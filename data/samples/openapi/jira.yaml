@@ -2,11 +2,7 @@ openapi: "3.0.3"
 info:
   title: "Jira API (FFCore örnek alt kümesi)"
   version: "1.0.0-sample"
-  description: >-
-    Agent aracı olarak yayınlamak için seçilmiş 4 Jira Server/Data Center işlemi (REST v2).
-    Sentetik örnek (paket 16): issue ara ve getir okuma; issue oluştur ve yorum ekle yazma
-    işlemidir, 05'te yayınlanırken onaylı (requires_approval) seçilir. Gerçek bir Jira adresi
-    içermez; testler yerel sahte sunucuya bağlanır.
+  description: "Agent aracı olarak yayınlamak için seçilmiş 4 Jira Server/Data Center işlemi (REST v2). Sentetik örnek (paket 16): issue ara ve getir okuma; issue oluştur ve yorum ekle yazma işlemidir, 05'te yayınlanırken onaylı (requires_approval) seçilir. Gerçek bir Jira adresi içermez; testler yerel sahte sunucuya bağlanır."
 servers:
   - url: "http://jira.ornek.local"
 security:
@@ -62,7 +58,7 @@ paths:
             pattern: "^[A-Z][A-Z0-9]+-[0-9]+$"
       responses:
         "200":
-          description: "Issue"
+          description: Issue
           content:
             application/json:
               schema:
@@ -192,15 +188,20 @@ components:
                         format: date-time
     IssueCreate:
       type: object
-      required: [fields]
+      required:
+        - fields
       properties:
         fields:
           type: object
-          required: [project, summary, issuetype]
+          required:
+            - project
+            - summary
+            - issuetype
           properties:
             project:
               type: object
-              required: [key]
+              required:
+                - key
               properties:
                 key:
                   type: string
@@ -211,7 +212,8 @@ components:
               type: string
             issuetype:
               type: object
-              required: [name]
+              required:
+                - name
               properties:
                 name:
                   type: string
@@ -224,7 +226,8 @@ components:
           type: string
     CommentCreate:
       type: object
-      required: [body]
+      required:
+        - body
       properties:
         body:
           type: string
