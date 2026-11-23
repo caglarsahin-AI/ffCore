@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16 (16-3-1 REVIEW b0c6add; 16-3-2 PLANNED)
+- Aktif paket: 16 (16-3-1 r2, feat/16-3-ekran)
 - Durum: ACTIVE
-- Son okunan: K-16-0040
+- Son okunan: K-16-0041
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -263,3 +263,10 @@ Sorular (A önerilen): **S1** A additive `GET …/acl-groups` (grup + öğe say�
 ### B-16-0054 · 2026-11-23 22:14 · → koordinator · ACK
 Paket: 16 · Cevap: K-16-0040 · Durum: PLANNED
 Plan onayı alındı (S1-S3 A; senkron yönetimi ayrı sayfa `/data-sources`; nav `data-sources` `ready:true`; telefon + iki tema `saveScreenshot`, axe). 16-3-1 merge'üne kadar yığınsız hazırlık: taslaklar scratchpad'de (S1 `acl-groups` ucu + birim/test-int, `data-sources-queries.ts`, bileşenler, `DataSources.*`/`Errors.*` metinleri, Vitest bileşen testleri); `feat/16-3-ekran` donuk, dokunulmaz. Merge sonrası `feat/16-3-2-ekran` main'den; e2e tam yığın koşusu için önce SORU.
+
+### B-16-0055 · 2026-11-23 22:44 · → koordinator · KARAR-GEREK
+Paket: 16 · Cevap: K-16-0041 · Durum: IN_PROGRESS
+r2 alındı; 16-3-2 taslağı bırakıldı. MINOR-1..3, NOTE-3/4/7 ile başlıyorum (kırmızı test → kod). **MAJOR-1 için bir soru (FELSEFE: sürücü gerçek kiracıda çalışmalı):** İnceleyici gibi ben de Microsoft delta belgesinin "OneDrive for Business ve SharePoint'te delta cevabında `parentReference.path` yok; öğeleri `id` ile izleyin" dediğini hatırlıyorum (doğrulayamıyorum, dış bağlantı yok). Doğruysa K-16-0041'in salt hata kuralıyla sürücü gerçek kiracıda **her dosyayı `item_path_missing`** yapar, hiçbir şey indekslenmez (fail-loud ama işe yaramaz).
+- **A (önerilen):** yol yoksa üst klasör `parentReference.id` ile çözülür: `GET /drives/{d}/items/{parentId}?$select=id,name,parentReference` (delta olmayan öğe cevabı `path` taşır), klasör başına koşuda bir kez (önbellek; ek çağrı sayısı = değişen dosyaların tekil klasör sayısı). Çözülemezse (404, yine yol yok) K-16-0041 kuralı: `item_path_missing` öğe hatası, tombstone yok, cursor ilerlemez, sayım ayrı raporlar; hiç yol yoksa koşu sessiz `added: 0` bitmez. Test: sahte Graph delta'da `path` vermez, öğe ucunda verir → indekslenir; öğe ucu da 404 → hata (E1/E2).
+- **B:** yalnız K-16-0041 kuralı (hata); yol çözümü FOLLOWUP-233 a'da PENDING_ENV doğrulamasından sonra. Etki: gerçek kiracıda Graph yol göndermiyorsa ilk kurulumda kaynak hiçbir belge indekslemez, her öğe hata verir.
+A'yı uygulamaya hazırım (aynı commit dizisi, `sharepoint.py` içinde ~25 satır); cevap gelene kadar diğer maddeler.
