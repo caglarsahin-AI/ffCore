@@ -131,8 +131,7 @@ async def update_user(
 
 
 def _provider_configured(target: str, settings: Settings) -> bool:
-    # OIDC arrives with 17-2; until then no account can be linked to it.
-    return settings.ldap_enabled if target == "ldap" else False
+    return settings.ldap_enabled if target == "ldap" else settings.oidc_enabled
 
 
 def _audit(request: Request, actor: Actor, user: User, action: str, after: dict) -> AuditEntry:

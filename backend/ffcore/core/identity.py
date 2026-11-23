@@ -103,6 +103,8 @@ class LoginResult:
     user: User
     source: str
     memberships: "MembershipDiff | None" = None
+    # Audit-only facts about the sign-in (17-2: groups_claim_absent).
+    flags: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -174,6 +176,21 @@ async def sign_in(
         raise _inactive(account)
     diff = await apply_group_mappings(session, account, found.provider, found.groups, settings)
     return LoginResult(account, "ldap", diff)
+
+
+async def sign_in_oidc(
+    session: AsyncSession, found: DirectoryUser, flags: dict, settings: Settings
+) -> LoginResult:
+    """17-2: the account of verified id_token claims (JIT, links, S1/S2 as for LDAP). The
+    provider already accepted the person, so identity_sync's own deactivation (`oidc_inactive`)
+    ends here; an administrator's does not. Commits nothing."""
+    account = await provision(session, found, settings)
+    if not account.is_active and account.deactivated_by == "identity_sync":
+        await reactivate(session, account, "oidc_sign_in")
+    if not account.is_active:
+        raise _inactive(account)
+    diff = await apply_group_mappings(session, account, "oidc", found.groups, settings)
+    return LoginResult(account, "oidc", diff, flags)
 
 
 def _local_sign_in(user: User, password: str, settings: Settings) -> LoginResult:

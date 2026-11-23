@@ -69,6 +69,8 @@ RESERVED_HOSTS = frozenset(
         # 12: egress forward proxy and TLS reverse proxy (llmaas overlays).
         "egress-proxy",
         "fake-llm",
+        # 17-2: the fake OIDC provider (test profile only).
+        "fake-oidc",
         "frontend",
         "langfuse-clickhouse",
         "langfuse-minio",

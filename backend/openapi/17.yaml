@@ -57,6 +57,118 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorBody'
+  /api/v1/auth/oidc/start:
+    get:
+      tags:
+      - identity
+      summary: Start signing in with the organisation account (OIDC)
+      description: 'No authentication. Redirects to the provider with state, nonce and a PKCE challenge,
+        and
+
+        sets the `ffcore_oidc` cookie (HttpOnly, SameSite=Lax, 10 minutes) that binds the flow to
+
+        this browser.'
+      operationId: oidc_start_api_v1_auth_oidc_start_get
+      responses:
+        '302':
+          description: To the identity provider's authorization endpoint.
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/v1/auth/oidc/callback:
+    post:
+      tags:
+      - identity
+      summary: Finish signing in with the organisation account (OIDC)
+      description: 'The console''s /login/callback page posts the provider''s `code` and `state` here
+        from the
+
+        console origin; the platform''s own session cookie is set on this answer. One state, one
+
+        use, this browser only. The provider''s tokens are never stored or returned.'
+      operationId: oidc_callback_api_v1_auth_oidc_callback_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OidcCallback'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
   /api/v1/identity-mappings:
     get:
       tags:
@@ -386,6 +498,58 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorBody'
+  /api/v1/identity-providers/oidc/test:
+    post:
+      tags:
+      - identity
+      summary: Test the identity provider (discovery document and keys)
+      description: 'Reads the discovery document and the key set and reports the time taken; changes
+
+        nothing, signs nobody in.'
+      operationId: test_oidc_api_v1_identity_providers_oidc_test_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderTestOut'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
   /api/v1/users/import:
     post:
       tags:
@@ -481,6 +645,38 @@ components:
       required:
       - file
       title: Body_import_users_api_v1_users_import_post
+    CurrentUser:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        email:
+          type: string
+          title: Email
+        full_name:
+          type: string
+          title: Full Name
+        is_superadmin:
+          type: boolean
+          title: Is Superadmin
+        auth_source:
+          type: string
+          enum:
+          - local
+          - ldap
+          - oidc
+          title: Auth Source
+        must_change_password:
+          type: boolean
+          title: Must Change Password
+      type: object
+      required:
+      - id
+      - email
+      - full_name
+      - is_superadmin
+      title: CurrentUser
     ErrorBody:
       properties:
         error:
@@ -721,6 +917,73 @@ components:
       - created_by
       - created_at
       title: MappingOut
+    MeResponse:
+      properties:
+        user:
+          $ref: '#/components/schemas/CurrentUser'
+        role:
+          anyOf:
+          - $ref: '#/components/schemas/Role'
+          - type: 'null'
+        access:
+          anyOf:
+          - $ref: '#/components/schemas/AccessMode'
+          - type: 'null'
+        memberships:
+          items:
+            $ref: '#/components/schemas/Membership'
+          type: array
+          title: Memberships
+      type: object
+      required:
+      - user
+      - role
+      - access
+      - memberships
+      title: MeResponse
+      description: '`role`/`access`: the superadmin''s own values, otherwise the highest membership role
+        and
+
+        that membership''s access; null without memberships. The API re-checks per project.'
+    Membership:
+      properties:
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        project_key:
+          type: string
+          title: Project Key
+        role:
+          $ref: '#/components/schemas/Role'
+        access:
+          $ref: '#/components/schemas/AccessMode'
+      type: object
+      required:
+      - project_id
+      - project_key
+      - role
+      - access
+      title: Membership
+    OidcCallback:
+      properties:
+        code:
+          type: string
+          maxLength: 4096
+          minLength: 1
+          title: Code
+        state:
+          type: string
+          maxLength: 512
+          minLength: 1
+          title: State
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      - state
+      title: OidcCallback
+      description: What the console's /login/callback page received from the provider.
     ProviderStatus:
       properties:
         provider:
@@ -744,6 +1007,16 @@ components:
           type: integer
           title: Accounts
           description: Platform accounts of this source.
+        issuer_host:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Issuer Host
+        code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Code
       type: object
       required:
       - provider

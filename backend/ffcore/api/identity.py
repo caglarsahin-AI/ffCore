@@ -10,9 +10,11 @@ import re
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Query, Request, Response, UploadFile
+from fastapi.responses import RedirectResponse
 from sqlalchemy import func, select
 
+from ffcore.api.auth import me_payload
 from ffcore.api.common import (
     ERROR_RESPONSES,
     SessionDep,
@@ -30,16 +32,41 @@ from ffcore.api.identity_schemas import (
     MappingCreate,
     MappingList,
     MappingOut,
+    OidcCallback,
     ProviderStatus,
     ProviderTestOut,
     SignInProviders,
 )
-from ffcore.core.audit import audited
+from ffcore.api.schemas import MeResponse
+from ffcore.core.audit import (
+    AuditEntry,
+    audited,
+    request_context,
+    write_event,
+    write_event_detached,
+)
 from ffcore.core.auth import Actor, require_role, require_superadmin
 from ffcore.core.config import Settings, get_settings
-from ffcore.core.identity import affected_members, normalise_group, temporary_password
-from ffcore.core.ldap_auth import LdapDirectory, get_ldap_directory
+from ffcore.core.errors import ApiError
+from ffcore.core.identity import (
+    LoginRefused,
+    affected_members,
+    normalise_group,
+    record_sign_in,
+    sign_in_oidc,
+    temporary_password,
+)
+from ffcore.core.ldap_auth import LdapDirectory, ProviderUnavailable, get_ldap_directory
+from ffcore.core.oidc_auth import (
+    STATE_COOKIE,
+    STATE_COOKIE_PATH,
+    STATE_TTL_S,
+    OidcProvider,
+    OidcRejected,
+    get_oidc_provider,
+)
 from ffcore.core.passwords import hash_password
+from ffcore.core.session import issue_token, set_session_cookie
 from ffcore.models.audit import AuditEvent
 from ffcore.models.identity import (
     ACCESS_MODES,
@@ -54,6 +81,7 @@ router = APIRouter(tags=["identity"], responses=ERROR_RESPONSES)
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 DirectoryDep = Annotated[LdapDirectory | None, Depends(get_ldap_directory)]
+OidcDep = Annotated[OidcProvider | None, Depends(get_oidc_provider)]
 ProjectAdmin = Annotated[Actor, Depends(require_role("admin"))]
 ProjectAdminWriter = Annotated[Actor, Depends(require_role("admin", write=True))]
 Reader = Annotated[Actor, Depends(require_superadmin())]
@@ -77,9 +105,168 @@ IMPORT_COLUMNS = ("email", "full_name", "role", "access", "project_keys")
 async def sign_in_providers(settings: SettingsDep):
     """No authentication: flags only, never an address or a setting value. `local` is false
     when LOCAL_LOGIN=off (the same form still signs in the superadmin and directory accounts)."""
+    oidc = settings.oidc_enabled and OidcProvider(settings).misconfiguration() is None
     return SignInProviders(
-        local=settings.local_login != "off", ldap=settings.ldap_enabled, oidc=False
+        local=settings.local_login != "off", ldap=settings.ldap_enabled, oidc=oidc
     )
+
+
+# --- OIDC sign-in (17-2) ---
+
+_REFUSAL_TYPES = {
+    400: "invalid_request_error",
+    401: "authentication_error",
+    403: "permission_error",
+    409: "conflict_error",
+    503: "api_error",
+}
+_UNAVAILABLE = "The organisation's identity provider cannot be reached; try again later."
+
+
+async def _redis_client(settings: Settings):
+    import redis.asyncio as aioredis
+
+    if settings.redis_url is None:
+        raise ApiError(
+            503, "api_error", "identity_provider_misconfigured", "OIDC sign-in needs REDIS_URL."
+        )
+    return aioredis.from_url(settings.redis_url.get_secret_value())
+
+
+def _usable(provider: OidcProvider | None) -> OidcProvider:
+    if provider is None:
+        raise ApiError(404, "not_found_error", "oidc_disabled", "OIDC sign-in is not configured.")
+    if provider.misconfiguration() is not None:
+        raise ApiError(
+            503,
+            "api_error",
+            "identity_provider_misconfigured",
+            "The organisation's identity provider is not reachable from this installation.",
+        )
+    return provider
+
+
+@router.get(
+    "/auth/oidc/start",
+    status_code=302,
+    response_class=RedirectResponse,
+    responses={302: {"description": "To the identity provider's authorization endpoint."}},
+    summary="Start signing in with the organisation account (OIDC)",
+)
+async def oidc_start(settings: SettingsDep, provider: OidcDep):
+    """No authentication. Redirects to the provider with state, nonce and a PKCE challenge, and
+    sets the `ffcore_oidc` cookie (HttpOnly, SameSite=Lax, 10 minutes) that binds the flow to
+    this browser."""
+    provider = _usable(provider)
+    redis = await _redis_client(settings)
+    try:
+        url, binding = await provider.start(redis)
+    except ProviderUnavailable:
+        raise ApiError(503, "api_error", "identity_provider_unavailable", _UNAVAILABLE) from None
+    finally:
+        await redis.aclose()
+    response = RedirectResponse(url, status_code=302)
+    response.set_cookie(
+        STATE_COOKIE,
+        binding,
+        max_age=STATE_TTL_S,
+        httponly=True,
+        secure=settings.session_cookie_secure,
+        samesite="lax",
+        path=STATE_COOKIE_PATH,
+    )
+    return response
+
+
+async def _refused(request: Request, status: int, code: str, reason: str, user_id=None) -> None:
+    request_id, ip = request_context(request)
+    await write_event_detached(
+        AuditEntry(
+            action="auth.login",
+            resource_type="auth",
+            outcome="error" if status >= 500 else "denied",
+            actor_type="system",
+            actor_id="anonymous",
+            resource_id=str(user_id) if user_id else None,
+            after={"code": code, "reason": reason, "source": "oidc"},
+            request_id=request_id,
+            ip=ip,
+        )
+    )
+
+
+@router.post(
+    "/auth/oidc/callback",
+    response_model=MeResponse,
+    summary="Finish signing in with the organisation account (OIDC)",
+)
+async def oidc_callback(
+    body: OidcCallback,
+    request: Request,
+    response: Response,
+    session: SessionDep,
+    settings: SettingsDep,
+    provider: OidcDep,
+):
+    """The console's /login/callback page posts the provider's `code` and `state` here from the
+    console origin; the platform's own session cookie is set on this answer. One state, one
+    use, this browser only. The provider's tokens are never stored or returned."""
+    provider = _usable(provider)
+    redis = await _redis_client(settings)
+    try:
+        claims = await provider.finish(
+            redis, body.code, body.state, request.cookies.get(STATE_COOKIE)
+        )
+        found, flags = provider.claims_to_user(claims)
+        result = await sign_in_oidc(session, found, flags, settings)
+    except OidcRejected as refused:
+        await session.rollback()
+        await _refused(request, refused.status, refused.code, refused.reason)
+        raise ApiError(
+            refused.status,
+            _REFUSAL_TYPES[refused.status],
+            refused.code,
+            "Signing in with the organisation account failed; start again.",
+        ) from None
+    except ProviderUnavailable as down:
+        await session.rollback()
+        await _refused(request, 503, "identity_provider_unavailable", down.reason)
+        raise ApiError(503, "api_error", "identity_provider_unavailable", _UNAVAILABLE) from None
+    except LoginRefused as refused:
+        await session.rollback()
+        await _refused(request, refused.status_code, refused.code, refused.reason, refused.user_id)
+        raise ApiError(
+            refused.status_code, refused.error_type, refused.code, refused.message
+        ) from None
+    finally:
+        await redis.aclose()
+    user = result.user
+    record_sign_in(user)
+    request_id, ip = request_context(request)
+    await write_event(
+        session,
+        AuditEntry(
+            action="auth.login",
+            resource_type="user",
+            outcome="success",
+            actor_type="user",
+            actor_id=str(user.id),
+            resource_id=str(user.id),
+            after={"source": "oidc", **result.flags},
+            request_id=request_id,
+            ip=ip,
+        ),
+    )
+    await session.commit()
+    set_session_cookie(response, issue_token(str(user.id), user.token_version, settings), settings)
+    response.delete_cookie(
+        STATE_COOKIE,
+        path=STATE_COOKIE_PATH,
+        secure=settings.session_cookie_secure,
+        httponly=True,
+        samesite="lax",
+    )
+    return await me_payload(session, user)
 
 
 # --- group mappings ---
@@ -258,6 +445,7 @@ async def identity_providers(actor: Reader, session: SessionDep, settings: Setti
             deactivated=after.get("deactivated"),
             error=after.get("error"),
         )
+    oidc = OidcProvider(settings) if settings.oidc_enabled else None
     return IdentityProvidersOut(
         local_login=settings.local_login,
         providers=[
@@ -267,7 +455,13 @@ async def identity_providers(actor: Reader, session: SessionDep, settings: Setti
                 transport=transport,
                 accounts=int(counts.get("ldap", 0)),
             ),
-            ProviderStatus(provider="oidc", enabled=False, accounts=int(counts.get("oidc", 0))),
+            ProviderStatus(
+                provider="oidc",
+                enabled=settings.oidc_enabled,
+                accounts=int(counts.get("oidc", 0)),
+                issuer_host=oidc.issuer_host() if oidc else None,
+                code=oidc.misconfiguration() if oidc else None,
+            ),
         ],
         last_sync=last_sync,
     )
@@ -286,6 +480,23 @@ async def test_ldap(request: Request, actor: Writer, session: SessionDep, direct
     result = await directory.probe()
     return ProviderTestOut(
         provider="ldap", ok=result.ok, elapsed_ms=result.elapsed_ms, code=result.code
+    )
+
+
+@router.post(
+    "/identity-providers/oidc/test",
+    response_model=ProviderTestOut,
+    summary="Test the identity provider (discovery document and keys)",
+)
+@audited("test_identity_provider", "identity_provider")
+async def test_oidc(request: Request, actor: Writer, session: SessionDep, provider: OidcDep):
+    """Reads the discovery document and the key set and reports the time taken; changes
+    nothing, signs nobody in."""
+    if provider is None:
+        raise invalid("identity_provider_disabled", "OIDC is not configured (OIDC_ISSUER).")
+    result = await provider.probe()
+    return ProviderTestOut(
+        provider="oidc", ok=result.ok, elapsed_ms=result.elapsed_ms, code=result.code
     )
 
 

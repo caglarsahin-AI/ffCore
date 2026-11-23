@@ -60,6 +60,10 @@ class ProviderStatus(BaseModel):
     # ldaps or ldap (plaintext allowed for a test directory); null when off.
     transport: Literal["ldaps", "ldap"] | None = None
     accounts: int = Field(description="Platform accounts of this source.")
+    # 17-2 (additive): the OIDC issuer's host name (no path, no secret) and a configuration
+    # problem code, e.g. oidc_issuer_external (airgap, issuer outside ALLOWED_INTERNAL_HOSTS).
+    issuer_host: str | None = None
+    code: str | None = None
 
 
 class LastSync(BaseModel):
@@ -83,6 +87,16 @@ class ProviderTestOut(BaseModel):
     code: str | None = Field(
         default=None, description="Why the test failed (e.g. service_bind_failed); no secret."
     )
+
+
+# --- OIDC ---
+
+
+class OidcCallback(Strict):
+    """What the console's /login/callback page received from the provider."""
+
+    code: str = Field(min_length=1, max_length=4096)
+    state: str = Field(min_length=1, max_length=512)
 
 
 # --- CSV import ---

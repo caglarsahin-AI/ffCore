@@ -91,6 +91,73 @@ LOCAL_LOGIN_VALUES = ("all", "superadmin_only", "off")
 TRUE_VALUES = ("1", "true", "yes", "on")
 
 
+def _host_matches(host: str, entries: list[str]) -> bool:
+    for entry in entries:
+        if entry.startswith("*.") and host.endswith(entry[1:]) and len(host) > len(entry) - 1:
+            return True
+        if host == entry:
+            return True
+    return False
+
+
+def _oidc(env: dict) -> list[str]:
+    """17-2: OIDC settings. airgap with an issuer outside ALLOWED_INTERNAL_HOSTS is an error
+    here (the backend still starts and answers 503 so the local superadmin can get in); llmaas
+    with an issuer outside EGRESS_ALLOWLIST is a warning (calls would be refused)."""
+    issuer = env.get("OIDC_ISSUER", "")
+    if not issuer:
+        return []
+    missing = [n for n in ("OIDC_CLIENT_ID", "OIDC_REDIRECT_URL") if not env.get(n)]
+    if missing:
+        raise PreflightError(
+            "oidc_incomplete", f"OIDC_ISSUER is set but {', '.join(missing)} is empty"
+        )
+    scheme, _, rest = issuer.partition("://")
+    host = rest.split("/", 1)[0].split(":", 1)[0].lower()
+    internal = [
+        h.strip().lower() for h in env.get("ALLOWED_INTERNAL_HOSTS", "").split(",") if h.strip()
+    ]
+    if scheme.lower() == "http":
+        allowed = env.get("OIDC_ALLOW_HTTP", "").lower() in TRUE_VALUES
+        if not (allowed and host in internal):
+            raise PreflightError(
+                "oidc_issuer_http",
+                "OIDC_ISSUER must be https; http only for a host in ALLOWED_INTERNAL_HOSTS with "
+                "OIDC_ALLOW_HTTP=true (a test provider)",
+            )
+    elif scheme.lower() != "https" or not host:
+        raise PreflightError("oidc_issuer_invalid", "OIDC_ISSUER must be https://host[/path]")
+    redirect = env["OIDC_REDIRECT_URL"]
+    r_scheme, _, r_rest = redirect.partition("://")
+    origin = f"{r_scheme.lower()}://{r_rest.split('/', 1)[0].lower()}"
+    origins = [o.strip().lower().rstrip("/") for o in env.get("CONSOLE_ORIGINS", "").split(",")]
+    if origin not in origins:
+        raise PreflightError(
+            "oidc_redirect_origin",
+            f"OIDC_REDIRECT_URL origin {origin} is not in CONSOLE_ORIGINS (the callback page "
+            "posts the code to the API from the console origin)",
+        )
+    lines = []
+    if env.get("DEPLOY_PROFILE") == "airgap" and host not in internal:
+        raise PreflightError(
+            "oidc_issuer_external",
+            f"airgap: the OIDC issuer {host} is not in ALLOWED_INTERNAL_HOSTS; an airgap "
+            "installation can only use an identity provider inside the network",
+        )
+    allowlist = [h.strip().lower() for h in env.get("EGRESS_ALLOWLIST", "").split(",") if h.strip()]
+    if (
+        env.get("DEPLOY_PROFILE") == "llmaas"
+        and host not in internal
+        and not _host_matches(host, allowlist)
+    ):
+        lines.append(
+            f"warning: oidc_issuer_not_allowlisted: {host} is not in EGRESS_ALLOWLIST; sign-in "
+            "would answer 503"
+        )
+    lines.append(f"identity: oidc ({host}), redirect {origin}")
+    return lines
+
+
 def _identity(env: dict) -> list[str]:
     """17: directory sign-in settings. The backend refuses the same mistakes at start-up; here
     they surface before anything starts, with the fix."""
@@ -100,13 +167,15 @@ def _identity(env: dict) -> list[str]:
             "local_login_invalid",
             f"LOCAL_LOGIN={local_login}; use one of {', '.join(LOCAL_LOGIN_VALUES)}",
         )
+    lines = _oidc(env)
     url = env.get("LDAP_URL", "")
     if not url:
-        return [f"identity: local accounts only (LOCAL_LOGIN={local_login})"]
+        if not lines:
+            return [f"identity: local accounts only (LOCAL_LOGIN={local_login})"]
+        return lines
     scheme = url.split("://", 1)[0].lower() if "://" in url else ""
     if scheme not in ("ldaps", "ldap"):
         raise PreflightError("ldap_url_invalid", "LDAP_URL must be ldaps://host[:port]")
-    lines = []
     if scheme == "ldap":
         if env.get("LDAP_ALLOW_PLAINTEXT", "").lower() not in TRUE_VALUES:
             raise PreflightError(
