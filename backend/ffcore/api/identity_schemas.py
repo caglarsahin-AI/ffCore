@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from ffcore.api.schemas import AccessMode, Role, Strict
 
@@ -93,10 +93,22 @@ class ProviderTestOut(BaseModel):
 
 
 class OidcCallback(Strict):
-    """What the console's /login/callback page received from the provider."""
+    """What the console's /login/callback page received from the provider: `code` on success,
+    or the provider's `error` (RFC 6749 4.1.2.1, e.g. access_denied), never both."""
 
-    code: str = Field(min_length=1, max_length=4096)
+    code: str | None = Field(default=None, min_length=1, max_length=4096)
+    # RFC 6749 4.1.2.1: error is %x20-21 / %x23-5B / %x5D-7E (no quote, no backslash)
+    error: str | None = Field(
+        default=None, min_length=1, max_length=64, pattern=r"^[\x20\x21\x23-\x5b\x5d-\x7e]+$"
+    )
+    error_description: str | None = Field(default=None, max_length=256)
     state: str = Field(min_length=1, max_length=512)
+
+    @model_validator(mode="after")
+    def _code_or_error(self) -> "OidcCallback":
+        if (self.code is None) == (self.error is None):
+            raise ValueError("exactly one of code and error")
+        return self
 
 
 # --- CSV import ---

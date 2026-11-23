@@ -12,6 +12,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Query, Request, Response, UploadFile
 from fastapi.responses import RedirectResponse
+from fastapi.routing import APIRoute
 from sqlalchemy import func, select
 
 from ffcore.api.auth import me_payload
@@ -78,6 +79,34 @@ from ffcore.models.identity import (
 )
 
 router = APIRouter(tags=["identity"], responses=ERROR_RESPONSES)
+
+
+class _NoStoreRoute(APIRoute):
+    """17-2 r2 NOTE-4: the OIDC start and callback answers (redirect, session, every error)
+    carry Cache-Control: no-store. Errors go through the app's own handlers, then get the
+    header."""
+
+    def get_route_handler(self):
+        handle = super().get_route_handler()
+
+        async def no_store(request: Request):
+            try:
+                response = await handle(request)
+            except Exception as exc:
+                handlers = request.app.exception_handlers
+                handler = next((handlers[c] for c in type(exc).__mro__ if c in handlers), None)
+                if handler is None:
+                    raise
+                response = await handler(request, exc)
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["Pragma"] = "no-cache"
+            return response
+
+        return no_store
+
+
+# start and callback; included into `router` at the end of this module
+oidc_router = APIRouter(tags=["identity"], responses=ERROR_RESPONSES, route_class=_NoStoreRoute)
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 DirectoryDep = Annotated[LdapDirectory | None, Depends(get_ldap_directory)]
@@ -146,7 +175,7 @@ def _usable(provider: OidcProvider | None) -> OidcProvider:
     return provider
 
 
-@router.get(
+@oidc_router.get(
     "/auth/oidc/start",
     status_code=302,
     response_class=RedirectResponse,
@@ -195,7 +224,7 @@ async def _refused(request: Request, status: int, code: str, reason: str, user_i
     )
 
 
-@router.post(
+@oidc_router.post(
     "/auth/oidc/callback",
     response_model=MeResponse,
     summary="Finish signing in with the organisation account (OIDC)",
@@ -214,6 +243,11 @@ async def oidc_callback(
     provider = _usable(provider)
     redis = await _redis_client(settings)
     try:
+        if body.error is not None:
+            # The provider refused (e.g. the user cancelled): the state is used up, the refusal
+            # audited with the provider's code; never a sign-in (17-2 r2 MINOR-2).
+            await provider.abandon(redis, body.state)
+            raise OidcRejected(400, "oidc_idp_error", body.error)
         claims = await provider.finish(
             redis, body.code, body.state, request.cookies.get(STATE_COOKIE)
         )
@@ -640,3 +674,6 @@ async def import_users(
         error=sum(1 for r in report if r.action == "error"),
     )
     return ImportReport(dry_run=dry_run, summary=summary, rows=report)
+
+
+router.include_router(oidc_router)

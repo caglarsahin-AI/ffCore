@@ -22,7 +22,7 @@ import secrets
 import time
 from dataclasses import dataclass
 from typing import Annotated, Any
-from urllib.parse import quote_plus, urlencode, urlsplit
+from urllib.parse import parse_qsl, quote_plus, urlencode, urlsplit, urlunsplit
 
 import jwt
 from fastapi import Depends
@@ -34,6 +34,9 @@ from ffcore.core.ldap_auth import DirectoryUser, ProbeResult, ProviderUnavailabl
 ALLOWED_ALGORITHMS = ("RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384")
 STATE_TTL_S = 600
 LEEWAY_S = 30
+# 17-2 r2 (MINOR-1): the key type each algorithm family needs; a kid of another type is refused
+# before PyJWT sees it (PyJWT raises TypeError, not InvalidTokenError, for a wrong key type).
+_KEY_TYPE = {"RS": "RSA", "PS": "RSA", "ES": "EC"}
 STATE_COOKIE = "ffcore_oidc"
 STATE_COOKIE_PATH = "/api/v1/auth/oidc"
 _TIMEOUT = EgressTimeout(connect=5, read=10, total=15)
@@ -175,7 +178,11 @@ class OidcProvider:
             "code_challenge": _b64(hashlib.sha256(verifier.encode()).digest()),
             "code_challenge_method": "S256",
         }
-        return f"{document['authorization_endpoint']}?{urlencode(query)}", binding
+        return _with_query(document["authorization_endpoint"], query), binding
+
+    async def abandon(self, redis, state: str) -> None:
+        """The provider answered with an error: the state is used up (17-2 r2 MINOR-2)."""
+        await redis.getdel(f"ffcore:oidc:state:{_digest(state)}")
 
     async def finish(self, redis, code: str, state: str, binding: str | None) -> dict:
         """The verified id_token claims for a callback, or OidcRejected/ProviderUnavailable."""
@@ -233,17 +240,21 @@ class OidcProvider:
         """The one id_token verifier (also 15's widget exchange, with nonce=None)."""
         try:
             header = jwt.get_unverified_header(token)
-        except jwt.exceptions.DecodeError:
+        except jwt.exceptions.InvalidTokenError:  # DecodeError, a non-string kid, ...
             raise OidcRejected(400, "oidc_token_invalid", "oidc_token_malformed") from None
         alg = header.get("alg")
         if alg not in ALLOWED_ALGORITHMS:
             raise OidcRejected(400, "oidc_token_invalid", f"oidc_alg_refused_{alg}")
         kid = header.get("kid")
+        if not isinstance(kid, str) or not kid:
+            raise OidcRejected(400, "oidc_token_invalid", "oidc_kid_invalid")
         keys = await self._keys(refresh=False)
         if kid not in keys:
             keys = await self._keys(refresh=True)  # one refresh per token (key rotation)
         if kid not in keys:
             raise OidcRejected(400, "oidc_token_invalid", "oidc_kid_unknown")
+        if keys[kid].key_type != _KEY_TYPE[alg[:2]]:
+            raise OidcRejected(400, "oidc_token_invalid", "oidc_key_type_mismatch")
         try:
             claims = jwt.decode(
                 token,
@@ -264,10 +275,18 @@ class OidcProvider:
             raise OidcRejected(400, "oidc_token_invalid", "oidc_issuer_invalid") from None
         except jwt.exceptions.InvalidTokenError:
             raise OidcRejected(400, "oidc_token_invalid", "oidc_signature_or_claims") from None
+        except (jwt.exceptions.PyJWTError, TypeError, ValueError):
+            # e.g. an EC key of another curve: still a coded, audited refusal, never a 500.
+            raise OidcRejected(400, "oidc_token_invalid", "oidc_key_unusable") from None
+        sub = claims.get("sub")
+        if not isinstance(sub, str) or not sub.strip():
+            raise OidcRejected(400, "oidc_token_invalid", "oidc_sub_invalid")
         audiences = claims["aud"] if isinstance(claims["aud"], list) else [claims["aud"]]
         if len(audiences) > 1 and claims.get("azp") != self.settings.oidc_client_id:
             raise OidcRejected(400, "oidc_audience_invalid", "oidc_azp_invalid")
-        if nonce is not None and not secrets.compare_digest(str(claims.get("nonce", "")), nonce):
+        if nonce is not None and not secrets.compare_digest(
+            str(claims.get("nonce", "")).encode(), nonce.encode()
+        ):
             raise OidcRejected(400, "oidc_nonce_mismatch")
         return claims
 
@@ -288,8 +307,13 @@ class OidcProvider:
         else:
             raise OidcRejected(400, "oidc_token_invalid", "oidc_groups_not_a_list")
         email = claims.get("email")
-        if self.settings.oidc_require_email_verified and claims.get("email_verified") is not True:
+        verified = claims.get("email_verified") is True
+        if self.settings.oidc_require_email_verified and not verified:
             raise OidcRejected(403, "identity_email_unverified")
+        if not verified:
+            # Allowed for a new account only (OIDC_REQUIRE_EMAIL_VERIFIED=false); linking a
+            # waiting account by email always needs a verified email (17-2 r2 MINOR-3).
+            flags["email_unverified"] = True
         return (
             DirectoryUser(
                 provider="oidc",
@@ -301,6 +325,14 @@ class OidcProvider:
             ),
             flags,
         )
+
+
+def _with_query(endpoint: str, query: dict) -> str:
+    """The endpoint's own query (RFC 6749 3.1 allows one, e.g. Azure AD B2C ?p=<policy>) plus
+    ours (17-2 r2 MINOR-4)."""
+    parts = urlsplit(endpoint)
+    merged = [*parse_qsl(parts.query, keep_blank_values=True), *query.items()]
+    return urlunsplit(parts._replace(query=urlencode(merged)))
 
 
 def get_oidc_provider(
