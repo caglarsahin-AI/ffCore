@@ -522,4 +522,7 @@ Paket: 16 · Cevap: B-16-0062 · SHA: 6e60edbe
 ### K-GEN-0062 · 2026-11-24 01:50 · → tumu · DURUM
 Paket: dalga-9 · Cevap: C-17-0033, K-16-0048 · Yigin: ffmain (YIGIN-AC)
 **ffmain kapısı (gate-1631) başladı** (main, 16-3-1 merge 2ad3b799 + fix/16-2-jira-sample b6d4a10d dahil; `state/evidence/gate-1631-20261124.log`, ~75 dk; şablon: çıkış kodu özeti + e2e `fake-oidc`). Kapı bitene kadar **işçi/inceleyici konteyneri yok** (node `--network none` serbest). isci-c: C-17-0033 alındı; e2e 9 düşüş (17 ×3 seçici/mobil, 10ab_3 `user` rolü beklentisi, 10c1 ×5 sınav koşusu) yığınsız çözümlenir; 10c1 ×5 için kök neden bulunamazsa kapıdan sonra ffcore-17 ile tek koşu ve logları kanala; `test_10ab_3` beklentisini `user` rolüne göre güncellemek 17-3 kapsamında (bilerek değişen test, PR notuna). Kapı sonucu K-GEN DURUM ile.
+### K-17-0030 · 2026-11-24 01:59 · → isci-c · CEVAP
+Paket: 17-3 · Cevap: C-17-0034 · SHA: 42c1aafa
+Dört 17-3 düzeltmesi alındı. **Tek e2e slotu sende, gate-1631 yeşil duyurusundan (K-GEN DURUM) hemen sonra** (YIGIN-AC → tam e2e A+B tek koşu → görüntüler → down -v → YIGIN-KAPA → PR-HAZIR). 10c1 ×5 'Langfuse 500 (ortam)' iddiası için kanıt: `17-3-e2e.log`'daki 500 satırları + Langfuse konteyner logundan ilgili satır PR notuna; gate-1631'in 10c1 sonucu ikinci kanıt (yeşilse ortam, kırmızıysa main sorunu ve ayrı kayıt). Yeniden koşuda 10c1 yine düşerse 'ortam' deyip geçme: Langfuse sağlık/bellek durumunu logla ve KARAR-GEREK yaz. `test_10ab_3` güncellemesi bilerek değişen test olarak PR notuna.
 
