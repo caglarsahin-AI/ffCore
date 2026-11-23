@@ -82,7 +82,7 @@ def test_17_2_token_rejections(fake, oidc, mode, code):
 def test_17_2_platform_tokens_are_never_accepted_as_id_tokens(fake, oidc):
     """C2 exception (K-17-0017): oidc_auth decodes only the provider's id_token. The platform's
     own tokens (session cookie, on-behalf-of) are refused, even when forged with the provider's
-    issuer, the client as audience and the right nonce, because they are HS256 with platform keys."""
+    issuer, the client as audience and the right nonce: they are HS256 with platform keys."""
     from ffcore.core import auth
 
     settings = oidc.settings
