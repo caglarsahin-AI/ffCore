@@ -9,7 +9,8 @@ import yaml
 from tests.fakes import fake_oidc
 
 REPO = Path(__file__).resolve().parents[3]
-SERVICES = yaml.safe_load((REPO / "deploy" / "docker-compose.yml").read_text(encoding="utf-8"))["services"]
+COMPOSE = (REPO / "deploy" / "docker-compose.yml").read_text(encoding="utf-8")
+SERVICES = yaml.safe_load(COMPOSE)["services"]
 
 
 def _env_test() -> dict[str, str]:
