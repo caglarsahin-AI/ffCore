@@ -247,15 +247,17 @@ through Microsoft Graph v1.0. `llmaas` only: the kind is refused with `OFFLINE=t
 |---|---|
 | `deployment` | `cloud` (the only one) |
 | `secret` | `{tenant_id, client_id, client_secret}` of an Entra ID application registration |
-| `config.site_ids` | Graph site ids, at least one (`GET /sites/{host}:/sites/{path}` gives one) |
+| `config.site_ids` | Graph site ids, at least one (`GET /sites/{host}:/sites/{path}` gives one, `host,guid,guid`); a path, query, `..` or space is refused (`422 config_invalid`) |
 | `config.drive_names` | library names to read; empty = every library of the sites |
-| `config.folder_paths` | folders inside a library (`/Policies`); empty = the whole library |
-| `config.include_globs`, `exclude_globs` | shell patterns on the path inside the library (`*` crosses `/`), as the network folder |
+| `config.folder_paths` | folders inside a library (`/Policies`); empty = the whole library; letter case does not matter (as in SharePoint) |
+| `config.include_globs`, `exclude_globs` | shell patterns on the path inside the library (`*` crosses `/`), as the network folder; letter case does not matter |
 | `config.graph_url`, `authority_url` | `https://graph.microsoft.com/v1.0`, `https://login.microsoftonline.com`; change only for a national cloud |
 
 - **Application permission:** grant the application `Sites.Selected` and give it read access to
   the chosen sites (least privilege), or `Files.Read.All` for every site. The token comes from
   the client credentials flow, is renewed once when Graph answers 401, and is never logged.
+  It is sent only to the Graph address: a link Graph gives to another host is not followed
+  (`foreign_url`), and the SharePoint host gets only the token-free downloads.
 - **Network:** add `graph.microsoft.com`, `login.microsoftonline.com` and the tenant's
   SharePoint host (`<tenant>.sharepoint.com`: file downloads come from there) to
   `EGRESS_ALLOWLIST`.
@@ -271,6 +273,12 @@ through Microsoft Graph v1.0. `llmaas` only: the kind is refused with `OFFLINE=t
   whose deletions are refused keeps its link and records a `prune_refused` error, so the next
   delta reports the same deletions again: they leave once the ratio is back under the limit
   or the project admin runs a full sync with `force_prune`.
+- **Path:** a file's place in the library comes from Graph's `parentReference.path`. Graph's
+  delta may leave it out for SharePoint and OneDrive for Business; the parent folder is then
+  read by its id (once per folder per run). A file whose path still cannot be told is
+  **not** deleted and not indexed: it is reported as `item_path_missing` on the item and in
+  the run's errors, and the link stays, so the next delta asks again. The connection test
+  names how many files came without a path.
 - **Count:** Graph has no file total for a library, so the driver counts by a metadata-only
   listing, before and after a full run (as Jira Cloud).
 - **Permissions:** the file's effective permissions (inherited included): Entra ID groups →
@@ -318,7 +326,10 @@ Error codes: `path_outside_base` (400), `fs_source_superadmin_only` (403),
 Confluence/Jira (16-2): `source_auth_failed`, `source_not_found`, `source_query_refused`,
 `source_unavailable`, `source_bad_response`, `rate_limited`, `foreign_url`, `attachment_gone`,
 `attachment_download_failed`, `pagination_loop`, `endpoint_is_platform` (400 at registration).
-SharePoint (16-3): the same codes; `item_not_listed`, `too_large` per file.
+SharePoint (16-3): the same codes; `item_not_listed`, `too_large`, `item_path_missing`,
+`item_malformed` (Graph answered an item or permission entry the driver cannot read) per
+file; `cursor_malformed` (the kept delta links are not readable: the next full run
+writes new ones), `pagination_loop`, `foreign_url` for the run.
 
 ## Settings
 

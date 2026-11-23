@@ -17,6 +17,10 @@ if anything.
   brought answers `409 document_from_source` (it used to delete it, and the source's next run
   brought it back); delete it at the source or narrow the source's filter.
 - **No migration.** The sync state's cursor column holds a driver token for SharePoint.
+- **Safety (review r1):** a file without a path is never taken for a deletion
+  (`item_path_missing`, resolved through its folder first); the Graph token goes to the
+  Graph address only; repeated next links stop with `pagination_loop`; site ids are
+  checked; every permission page is read; folders and patterns ignore letter case.
 
 ## 2026-11-23 · 17-1 · Directory sign-in (LDAP / Active Directory)
 
