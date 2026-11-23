@@ -26,6 +26,7 @@ SAFE = {
     "chunk_count",
     "created_at",
     "updated_at",
+    "data_source_id",  # 16-3: an id, no content
 }
 
 
@@ -33,6 +34,9 @@ def test_04a_r1_7_document_fields_are_classified():
     fields = set(DocumentOut.model_fields)
     assert fields == SAFE | set(DOCUMENT_AUDIT_MASKED), fields ^ (SAFE | set(DOCUMENT_AUDIT_MASKED))
     assert not SAFE & set(DOCUMENT_AUDIT_MASKED)
+    # 16-3: the source address carries the file path and name, the source label the
+    # library or space name (as the breadcrumb): both stay out of audit payloads.
+    assert {"source", "source_url"} <= set(DOCUMENT_AUDIT_MASKED)
 
 
 def test_04a_r1_7_masking_reaches_nested_upload_items():
