@@ -115,7 +115,7 @@ describe("test_16_3_2_data_sources", () => {
       prune_decision: "prune_refused",
       count_before: 100,
       count_after: 70,
-      errors: [{ code: "prune_refused", detail: "30 deletions held; cursor kept" }],
+      errors: [{ code: "prune_refused", detail: "30 deletions over the limit: ratio 0.4286 > 0.2; count 70" }],
     });
     const api = stubDetail({}, { [`GET ${DS}/d1/runs`]: { data: [refused] }, [`POST ${DS}/d1/sync`]: run({ status: "queued" }) });
     renderGov("admin", "edit", <DataSourcePage />);
@@ -124,7 +124,7 @@ describe("test_16_3_2_data_sources", () => {
     fireEvent.click(screen.getByTestId("data-source-sync-force"));
     const dialog = await screen.findByTestId("force-prune-dialog");
     expect(dialog.textContent).toContain("0.2");
-    expect(within(dialog).getByTestId("force-prune-last").textContent).toMatch(/100.*70.*30 deletions held/s);
+    expect(within(dialog).getByTestId("force-prune-last").textContent).toBe("30 deletions over the limit: ratio 0.4286 > 0.2; count 70");
     expect(api.some((c) => c.method === "POST" && c.path === `${DS}/d1/sync`)).toBe(false);
     fireEvent.click(within(dialog).getByTestId("force-prune-confirm"));
     await waitFor(() => {
