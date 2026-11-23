@@ -164,6 +164,15 @@ def test_16_1_mass_disappearance_is_refused_with_an_alert_then_forced(src_world,
     )
     (raw,) = full_sync(w, source["id"])
     assert raw["prune_decision"] == "prune_refused" and raw["deleted"] == 0
+    # K-16-0050 A: the refused full run says what it held back (the forced-delete dialog reads it).
+    held = [e for e in raw["errors"] if e["code"] == "prune_refused"]
+    assert held == [
+        {
+            "code": "prune_refused",
+            "detail": "10 deletions over the limit: ratio 1.0 > 0.2; count 10",
+        }
+    ], raw["errors"]
+    assert raw["status"] == "completed"
     assert len(documents(pg, w["kb"])) == 20
     (payload,) = pg.execute(
         "SELECT payload FROM alerts WHERE kind = 'prune_refused' AND project_id = %s",
