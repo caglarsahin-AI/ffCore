@@ -1,0 +1,5 @@
+HEAD=2ba340e2e262d872309d1c40f9f65da1a4975ea9 2026-11-23 21:49:33 red: audit field classification (code at 36994ce)
+/work/backend/tests/unit/test_04a_review_r1_audit_fields.py:35: AssertionError: {'source', 'source_url'}
+=========================== short test summary info ============================
+FAILED tests/unit/test_04a_review_r1_audit_fields.py::test_04a_r1_7_document_fields_are_classified
+1 failed, 1 passed in 6.62s

@@ -1,0 +1,6 @@
+HEAD=c973b7a7e177bf29fbb5bb536d5681f76260941c 2026-11-23 20:51:47 16-3 test fix (uncommitted: fake cut_delta_after, platform URL backend:9000 400): ruff + test_16_3 int
+ M backend/tests/fakes/fake_graph.py
+ M backend/tests/integration/test_16_3_sharepoint.py
+574 files already formatted
+All checks passed!
+6 passed in 190.69s (0:03:10)

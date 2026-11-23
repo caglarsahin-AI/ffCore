@@ -1,0 +1,18 @@
+HEAD=36994ce4bc9dac98e305824aa5365adf2bdd6c0b 2026-11-23 21:09:33 tools image rebuild (K-16-0037 form)
+ Volume "ffcore-16_postgres_data"  Creating
+ Volume "ffcore-16_postgres_data"  Created
+ Volume "ffcore-16_model_cache"  Creating
+ Volume "ffcore-16_model_cache"  Created
+ Container ffcore-16-tools-1  Creating
+ Container ffcore-16-tools-1  Created
+tools ldap3: 2.9.1
+2026-11-23 21:09:48 stack up --build (backend image too)
+ Container ffcore-16-langfuse-web-1  Healthy
+ Container ffcore-16-agent-worker-bg-1  Healthy
+ Container ffcore-16-redis-1  Healthy
+ Container ffcore-16-langfuse-redis-1  Healthy
+ Container ffcore-16-migrate-1  Exited
+ Container ffcore-16-fake-llm-1  Healthy
+ Container ffcore-16-mcp-sql-1  Healthy
+ Container ffcore-16-mcp-search-1  Healthy
+backend ldap3: 2.9.1

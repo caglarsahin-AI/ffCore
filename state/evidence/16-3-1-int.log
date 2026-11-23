@@ -1,0 +1,27 @@
+HEAD=c973b7a7e177bf29fbb5bb536d5681f76260941c 2026-11-23 20:34:32 targeted test-int: 16-3, 16-2 (atlassian, r2), 16-1 (all), 04a api
+E   AssertionError: {"id":"db5ada69-e700-4ec7-9ea0-a3933f332303","project_id":"147b1ec1-c595-409f-88e8-7029e7b0acd6","kb_id":"9c30ab13-eb09-4953-9375-651aad5cf009","key":"ic","name":"i","kind":"sharepoint","deployment":"cloud","config":{"site_ids":["s"],"graph_url":"https://graph.microsoft.com/v1.0","drive_names":[],"folder_paths":[],"authority_url":"http://postgres:5432","exclude_globs":[],"include_globs":[]},"secret":{"client_id":"***","client_secret":"***","tenant_id":"***"},"schedule":{"kind":"daily","minute":null,"at":"02:00","weekday":null},"sync_mode":"delta","prune_max_ratio":null,"effective_prune_max_ratio":0.2,"status":"active","last_sync_at":null,"last_error":null,"active_run":null,"items":0,"created_by":"7576bf28-1aa5-46cc-b247-c9be6c07e171","created_at":"2026-11-23T17:34:59.182573Z","updated_at":"2026-11-23T17:34:59.182573Z"}
+E   assert 201 == 422
+E    +  where 201 = <Response [201 Created]>.status_code
+    assert raw["status"] == "failed" and raw["prune_decision"] == "listing_failed"
+E   KeyError: 'prune_decision'
+2026-11-23 17:37:19,379 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 17:37:19,380 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 17:37:19,671 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 17:37:20,012 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 17:37:21,503 INFO ffcore.sources source_raw source=f4dbb211-36a3-48ce-aa1c-cc17bf69874a run=13bad6b3-6b07-43c7-ab48-90e64b48ac36 status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-11-23 17:37:23,147 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 17:37:23,147 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.sources:engine.py:447 source_raw source=f4dbb211-36a3-48ce-aa1c-cc17bf69874a run=13bad6b3-6b07-43c7-ab48-90e64b48ac36 status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 17:37:23,422 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 17:37:23,748 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+FAILED tests/integration/test_16_3_sharepoint.py::test_16_3_sharepoint_registration_masking_and_offline
+FAILED tests/integration/test_16_3_sharepoint.py::test_16_3_token_cursor_stays_when_the_run_fails
+2 failed, 71 passed in 831.59s (0:13:51)

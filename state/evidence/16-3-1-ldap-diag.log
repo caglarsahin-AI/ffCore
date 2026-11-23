@@ -1,0 +1,8 @@
+HEAD=36994ce4bc9dac98e305824aa5365adf2bdd6c0b 2026-11-23 21:03:16 test_17_ldap cause (16-3 diagnosis)
+      1 /work/backend/tests/ldap_fixture.py:45: ModuleNotFoundError: No module named 'ldap3'
+     14 E   ModuleNotFoundError: No module named 'ldap3'
+      1 ERROR tests/unit/test_17_ldap.py::test_17_ldap_probe - ModuleNotFoundError: N...
+      1 FAILED tests/unit/test_17_ldap.py::test_17_ldap_host_goes_through_egress_policy
+WARNING: Package(s) not found: ldap3
+
+Error response from daemon: No such image: ffcore-backend:0.0.0-16

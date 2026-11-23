@@ -1,0 +1,47 @@
+HEAD=837627b95d288292de903442c1479b9dbcedea78 2026-11-23 20:27:20 16-3-1 red: tests only (code at main 164fe14)
+==================================== ERRORS ====================================
+_____________ ERROR collecting tests/unit/test_16_3_sharepoint.py ______________
+ImportError while importing test module '/work/backend/tests/unit/test_16_3_sharepoint.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_16_3_sharepoint.py:18: in <module>
+    from ffcore.sources.sharepoint import SharePointConfig, SharePointDriver
+E   ModuleNotFoundError: No module named 'ffcore.sources.sharepoint'
+=========================== short test summary info ============================
+ERROR tests/unit/test_16_3_sharepoint.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.88s
+E   AssertionError: {"error":{"message":"no driver serves source kind 'sharepoint'","type":"invalid_request_error","code":"source_kind_unavailable"}}
+E   assert 422 == 201
+E    +  where 422 = <Response [422 Unprocessable Content]>.status_code
+E   AssertionError: {"error":{"message":"no driver serves source kind 'sharepoint'","type":"invalid_request_error","code":"source_kind_unavailable"}}
+E   assert 422 == 201
+E    +  where 422 = <Response [422 Unprocessable Content]>.status_code
+E   AssertionError: {"error":{"message":"no driver serves source kind 'sharepoint'","type":"invalid_request_error","code":"source_kind_unavailable"}}
+E   assert 422 == 201
+E    +  where 422 = <Response [422 Unprocessable Content]>.status_code
+E   AssertionError: {"error":{"message":"no driver serves source kind 'sharepoint'","type":"invalid_request_error","code":"source_kind_unavailable"}}
+E   assert 422 == 201
+E    +  where 422 = <Response [422 Unprocessable Content]>.status_code
+E   AssertionError: {"error":{"message":"no driver serves source kind 'sharepoint'","type":"invalid_request_error","code":"source_kind_unavailable"}}
+E   assert 422 == 201
+E    +  where 422 = <Response [422 Unprocessable Content]>.status_code
+E   AssertionError: {"error":{"message":"no driver serves source kind 'sharepoint'","type":"invalid_request_error","code":"source_kind_unavailable"}}
+E   assert 422 == 201
+E    +  where 422 = <Response [422 Unprocessable Content]>.status_code
+    assert error_code(response) == code
+E   AssertionError: assert 'source_kind_unavailable' == 'deployment_invalid'
+E     
+E     - deployment_invalid
+E     + source_kind_unavailable
+FAILED tests/integration/test_16_3_sharepoint.py::test_16_3_sharepoint_registration_masking_and_offline
+FAILED tests/integration/test_16_3_sharepoint.py::test_16_3_sharepoint_delta_tombstone_removes_in_the_same_run
+FAILED tests/integration/test_16_3_sharepoint.py::test_16_3_sharepoint_tombstone_ratio_refused_with_an_alert
+FAILED tests/integration/test_16_3_sharepoint.py::test_16_3_token_cursor_stays_when_the_run_fails
+FAILED tests/integration/test_16_3_sharepoint.py::test_16_3_sharepoint_permissions_map_and_sharing_links_stay_closed
+FAILED tests/integration/test_16_3_sharepoint.py::test_16_3_document_from_source_cannot_be_deleted
+FAILED tests/integration/test_16_1_api.py::test_16_1_validation_codes[extra4-deployment_invalid]
+7 failed, 18 passed in 205.28s (0:03:25)

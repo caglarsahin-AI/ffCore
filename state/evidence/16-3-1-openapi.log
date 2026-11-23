@@ -1,0 +1,16 @@
+HEAD=837627b95d288292de903442c1479b9dbcedea78 2026-11-23 20:31:32 openapi regenerate 04a 16 + gen:api check:api typecheck
+regenerated
+ backend/openapi/04a.yaml | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+gen=0
+check=0
+> node scripts/check-api.mjs
+
+API contract copies and generated types are current.
+typecheck=0
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+ M backend/openapi/04a.yaml
+ M frontend/lib/api/schema-04a.d.ts

@@ -1,0 +1,15 @@
+HEAD=36994ce4bc9dac98e305824aa5365adf2bdd6c0b 2026-11-23 21:12:41 make test llmaas + airgap (rebuilt tools image)
+profile=llmaas
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_04a_review_r1_audit_fields.py::test_04a_r1_7_document_fields_are_classified
+============ 1 failed, 2352 passed, 2 warnings in 206.02s (0:03:26) ============
+make: *** [Makefile:18: test] Error 1
+profile=airgap
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_04a_review_r1_audit_fields.py::test_04a_r1_7_document_fields_are_classified
+============ 1 failed, 2352 passed, 2 warnings in 194.58s (0:03:14) ============
+make: *** [Makefile:18: test] Error 1

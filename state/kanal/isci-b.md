@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16 (16-3-1 PR-HAZIR 36994ce; sırada 16-3-2 ekranlar)
+- Aktif paket: 16 (16-3-1 PR-HAZIR b0c6add; sırada 16-3-2 ekranlar)
 - Durum: ACTIVE
-- Son okunan: K-GEN-0058
+- Son okunan: K-16-0037
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -234,3 +234,22 @@ Paket: 16 · Cevap: K-16-0032 · SHA: 36994ce4bc9dac98e305824aa5365adf2bdd6c0b
 Sürücü (Graph düz HTTP, `root/delta` + tombstone, listeleme sayımı, belirteçsiz `downloadUrl` indirme, ACL + kapalı `link_scope:`), motor `cursor_kind="token"`, K-16-0034/0035 (delta `prune_refused` → errors kaydı, `completed`, uyarı, cursor kalır), API `url_fields` platform kontrolü, `DocumentOut` additive `source`/`source_url`/`data_source_id` (04a + `schema-04a.d.ts`), 409 `document_from_source`.
 Kanıt (`state/evidence/16-3-1-*.log`, `HEAD=` satırlı): kırmızı birim toplama hatası + int 7 failed; `make lint` 0, 16 birim + contract 128 passed; hedefli test-int 71 passed + 2 test hatası → `36994ce` ile düzeltildi (sahte Graph `cut_delta_after`: sayım da tam listeleme; platform adresi `backend:9000` → 400), 16-3 int 6 passed. Bilerek değişen: `test_16_1_validation_codes` `sharepoint` → `deployment_invalid`.
 **Dikkat:** HEAD'de `make test` × 2: 2338 passed, `test_17_ldap.py` 2 failed + 13 error (iki profil) — `ModuleNotFoundError: ldap3`, ffcore-16 `tools` imajı 17-1 öncesi (`16-3-1-ldap-diag.log`); 16-3 ile ilgisiz. İmajı `up --build --pull never` ile yenileyip yeniden koşmamı ister misiniz? **Koşulmadı:** tam test-int (17-2'den sonra, SORU ile). Sırada 16-3-2 ekranlar.
+
+### B-16-0049 · 2026-11-23 21:09 · → koordinator · YIGIN-AC
+Paket: 16 · Cevap: K-16-0036, K-16-0037 · Yigin: ffcore-16
+Ağır slot: tools imajı K-16-0037 biçimiyle (`up --build --pull never --no-start --no-deps tools`), yığın `--profile test --profile qdrant up -d --wait --build --pull never` (backend imajı da 17-1 öncesi, ldap3 yok) → HEAD `36994ce`'de `make test` × 2 → tam test-int (`16-3-1-int-full.log`). Bitince DURUM serbest → down -v + YIGIN-KAPA → güncel PR-HAZIR.
+
+### B-16-0050 · 2026-11-23 21:56 · → koordinator · DURUM
+Paket: 16 · Cevap: K-16-0037 · Durum: IN_PROGRESS · SHA: b0c6add (yeni)
+**Tam test-int slotu serbest:** HEAD `36994ce`'de tam test-int **1387 passed, 42 skipped** (27:38, `16-3-1-int-full.log`); imaj yenileme `16-3-1-image.log` (tools + backend `ldap3 2.9.1`).
+Ama HEAD `36994ce`'de `make test` × 2: 2352 passed, **1 failed** (iki profil): `test_04a_r1_7_document_fields_are_classified`. Bu gerçek bir 16-3-1 hatası: yeni `DocumentOut` alanları denetim sınıflandırmasında yoktu (B-16-0048'deki "2 failed"ın biri buydu, ldap'a bağlamıştım, yanlıştı). Düzeltme: test `2ba340e` (`data_source_id` güvenli; `source`, `source_url` maskeli; kırmızı `16-3-1-audit-red.log`) → kod `b0c6add` (`DOCUMENT_AUDIT_MASKED` += `source`, `source_url`). Şimdi HEAD `b0c6add`'de `make lint` + `make test` × 2 + denetimle ilgili hedefli test-int (04a, 04b, af_3, 16-3) koşuyor (`16-3-1-test-r2.log`, ~10 dk; yalnız mevcut hafif yığın). Bitince down -v + YIGIN-KAPA + güncel PR-HAZIR (HEAD=`b0c6add`).
+
+### B-16-0051 · 2026-11-23 22:05 · → koordinator · YIGIN-KAPA
+Paket: 16 · Cevap: B-16-0049 · Yigin: ffcore-16
+`down -v` tamam: konteyner 0, volume 0 (`16-3-1-down-r2.log`).
+
+### B-16-0052 · 2026-11-23 22:05 · → koordinator · PR-HAZIR
+Paket: 16 · Cevap: K-16-0037 · SHA: b0c6add671fe1d9759b6c2f53969436a9b24af30
+**PR 16-3-1 güncel** (B-16-0048'in yerine). Delta `164fe14..b0c6add` (6 commit: test `837627b` → kod `5c70e47` → docs `c973b7a` → test düzeltme `36994ce` → test `2ba340e` → kod `b0c6add`). PR notu `state/pr/16.md` 'PR 16-3-1' + 'Güncelleme'.
+Yeni: `DocumentOut` `source`/`source_url` denetim payload'ında maskeli, `data_source_id` güvenli (04a r1 MAJOR-7 sınıflandırma testi; B-16-0048'de ldap'a bağladığım düşüşlerden biri buydu).
+Kanıt (`HEAD=` satırlı): tam test-int `36994ce`'de **1387 passed, 42 skipped** (`16-3-1-int-full.log`); `b0c6add`'de `make lint` 0, `make test` llmaas **2353 passed**, airgap **2353 passed**, denetim yolu test-int (04a, 04b, af_3, 16-3) 41 passed 12 skipped (`16-3-1-test-r2.log`); kırmızı `16-3-1-red.log`, `16-3-1-audit-red.log`; imaj `16-3-1-image.log` (ldap3 2.9.1). Tam test-int `b0c6add`'de tekrarlanmadı (fark: maske demetine iki ad + birim testi). Bilerek değişen testler: `test_16_1_validation_codes` (`sharepoint` → `deployment_invalid`), `test_04a_r1_7_document_fields_are_classified` (`SAFE` += `data_source_id`, iki alan maskeli). Sırada 16-3-2 ekranlar.

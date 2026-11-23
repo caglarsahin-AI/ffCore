@@ -1,0 +1,50 @@
+HEAD=164fe1405d7fecc8907e33bd9cf9aaad4394549d 2026-11-23 20:25:24 ruff format + check (uncommitted 16-3-1)
+ M .env.example
+ M backend/ffcore/api/knowledge.py
+ M backend/ffcore/api/knowledge_schemas.py
+ M backend/ffcore/api/sources.py
+ M backend/ffcore/sources/atlassian.py
+ M backend/ffcore/sources/base.py
+ M backend/ffcore/sources/engine.py
+ M backend/ffcore/sources/registry.py
+ M backend/tests/integration/test_16_1_api.py
+ M docs/degisiklikler.md
+ M docs/veri-kaynaklari.md
+?? backend/ffcore/sources/sharepoint.py
+?? backend/tests/fakes/fake_graph.py
+?? backend/tests/integration/test_16_3_sharepoint.py
+?? backend/tests/unit/test_16_3_sharepoint.py
+3 files reformatted, 571 files left unchanged
+128 |     assert raw.content == "metin 1".encode() and raw.ext == "docx"
+    |                           ^^^^^^^^^^^^^^^^^^
+129 |     requests = seen(fake)
+130 |     assert [r["path"] for r in requests if r["method"] == "POST"] == ["/tenant-1/oauth2/v2.0/token"]
+    |
+help: Rewrite as bytes literal
+    |
+127 |     assert live[1].breadcrumb_parts == ("Operasyon", "Belgeler", "Raporlar", "rapor-1.docx")
+    -     assert raw.content == "metin 1".encode() and raw.ext == "docx"
+128 +     assert raw.content == b"metin 1" and raw.ext == "docx"
+129 |     requests = seen(fake)
+    |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+ruff=0
+ M .env.example
+ M backend/ffcore/api/knowledge.py
+ M backend/ffcore/api/knowledge_schemas.py
+ M backend/ffcore/api/sources.py
+ M backend/ffcore/sources/atlassian.py
+ M backend/ffcore/sources/base.py
+ M backend/ffcore/sources/engine.py
+ M backend/ffcore/sources/registry.py
+ M backend/tests/integration/test_16_1_api.py
+ M docs/degisiklikler.md
+ M docs/veri-kaynaklari.md
+?? backend/ffcore/sources/sharepoint.py
+?? backend/tests/fakes/fake_graph.py
+?? backend/tests/integration/test_16_3_sharepoint.py
+?? backend/tests/unit/test_16_3_sharepoint.py
+574 files already formatted
+All checks passed!

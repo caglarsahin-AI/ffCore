@@ -1,0 +1,16 @@
+HEAD=b0c6add671fe1d9759b6c2f53969436a9b24af30 2026-11-23 21:50:42 ruff + make lint + make test llmaas + airgap (after audit masking fix)
+All checks passed!
+ruff format --check backend scripts data/samples/scripts services tests/deploy
+639 files already formatted
+profile=llmaas
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 2353 passed, 2 warnings in 221.78s (0:03:41) =================
+profile=airgap
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 2353 passed, 2 warnings in 217.00s (0:03:37) =================
+2026-11-23 21:58:56 audit-related test-int (04a, 04b, af_3, 16-3)
+41 passed, 12 skipped in 235.33s (0:03:55)
