@@ -15,14 +15,14 @@ from tests.dummy import OBO_SECRET, SERVICE_TOKEN, SETTINGS_03A
 
 
 def base_settings(**changes) -> Settings:
-    return Settings(
-        deploy_profile="llmaas",
-        offline=False,
-        service_token=SERVICE_TOKEN,
-        obo_jwt_secret=OBO_SECRET,
+    values = {
+        "deploy_profile": "llmaas",
+        "offline": False,
+        "service_token": SERVICE_TOKEN,
+        "obo_jwt_secret": OBO_SECRET,
         **SETTINGS_03A,
-        **changes,
-    )
+    }
+    return Settings(**{**values, **changes})
 
 
 @pytest.fixture
