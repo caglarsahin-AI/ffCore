@@ -13,7 +13,9 @@ RSA key is made at every start, so no key ever lands in the repository. Endpoint
 - GET  /_test/counters                     discovery, jwks and token request counts
 
 Modes change the next id_token: ok, wrong_aud, expired, future_iat, alg_none, hs256,
-wrong_nonce, groups_overflow, unknown_kid, email_unverified, no_groups, wrong_iss. All values
+wrong_nonce, groups_overflow, unknown_kid, email_unverified, no_groups, wrong_iss, alg_mismatch
+(an RSA kid under an ES256 header, 17-2 r2), authorize_query (the authorization endpoint
+carries its own query, as Azure AD B2C's ?p=<policy>). All values
 are synthetic (example.test).
 
 Run in-process: `start(port=0)` returns (server, base_url); as a compose service:
@@ -116,7 +118,11 @@ class State:
         if mode == "hs256":
             return jwt.encode(claims, "dummy-not-secret-hs-key-0000000000", algorithm="HS256")
         kid = "unknown-kid" if mode == "unknown_kid" else self.kid
-        return jwt.encode(claims, self.key, algorithm="RS256", headers={"kid": kid})
+        token = jwt.encode(claims, self.key, algorithm="RS256", headers={"kid": kid})
+        if mode == "alg_mismatch":
+            header = _b64(json.dumps({"alg": "ES256", "kid": kid, "typ": "JWT"}).encode())
+            token = header + token[token.index(".") :]
+        return token
 
 
 def make_handler(state: State):
@@ -155,7 +161,8 @@ def make_handler(state: State):
                     200,
                     {
                         "issuer": base,
-                        "authorization_endpoint": f"{base}/authorize",
+                        "authorization_endpoint": f"{base}/authorize"
+                        + ("?p=b2c_1_signin" if state.mode == "authorize_query" else ""),
                         "token_endpoint": f"{base}/token",
                         "jwks_uri": f"{base}/jwks",
                         "response_types_supported": ["code"],
