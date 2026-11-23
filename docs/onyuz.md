@@ -403,6 +403,9 @@ used, so stacks never collide); the tests reach the backend inside the compose n
 `send_reply`, which needs approval). `ALLOWED_INTERNAL_HOSTS` is the `.env.test` list plus
 `fake-llm`: the provider connection tests make the backend call it directly (the agent runs reach
 it through LiteLLM, which needs no entry). The shell value wins over `.env.test`; no file changes.
+Keep `fake-oidc` in it: the organisation sign-in specs (`test_17_*`) go through the compose fake
+OIDC provider that `.env.test` points the backend at (17-3); without it the egress policy refuses
+the provider's private address (`egress_*`) and the organisation sign-in fails.
 Runs need the `platform_rules` prompt in Langfuse, so `seed-prompts` runs once per stack.
 
 The knowledge base tests run in two stages on the same stack. Stage 1 has no model weights and
@@ -417,7 +420,7 @@ stand-in reranker scores the share of query words found in a passage, so questio
 Turkish samples are asked in Turkish. `--workers=1` keeps the waits stable on a shared machine.
 
 ```bash
-export ALLOWED_INTERNAL_HOSTS=litellm,langfuse-web,mcp-search,mcp-sql,ticket-desk,fake-llm FFCORE_VERSION=0.0.0-10bp2 BACKEND_PORT=18010 FRONTEND_PORT=13010
+export ALLOWED_INTERNAL_HOSTS=litellm,langfuse-web,mcp-search,mcp-sql,ticket-desk,fake-oidc,fake-llm FFCORE_VERSION=0.0.0-10bp2 BACKEND_PORT=18010 FRONTEND_PORT=13010
 docker compose -p 10bp2 --env-file .env.test --profile test up -d --wait --build --pull never
 docker compose -p 10bp2 --env-file .env.test --profile test --profile e2e up --build --pull never --no-start --no-deps e2e
 docker compose -p 10bp2 --env-file .env.test --profile tools run --rm --no-deps tools make seed-prompts
@@ -484,7 +487,7 @@ in an installation, and no file changes. Without `E2E_UPSTREAM_HOST` the two spe
 fake (`test_10c3_1`, `test_10c3_3`) fail loudly.
 
 ```bash
-export ALLOWED_INTERNAL_HOSTS=litellm,langfuse-web,mcp-search,mcp-sql,ticket-desk,fake-llm,ffcore-10c3-e2e-upstream EGRESS_ALLOWLIST=superset.example.com FAKE_EMBED=1
+export ALLOWED_INTERNAL_HOSTS=litellm,langfuse-web,mcp-search,mcp-sql,ticket-desk,fake-oidc,fake-llm,ffcore-10c3-e2e-upstream EGRESS_ALLOWLIST=superset.example.com FAKE_EMBED=1
 docker compose -p ffcore-10c3 --env-file .env.test --profile test up -d --wait --pull never
 docker compose -p ffcore-10c3 --env-file .env.test --profile test --profile e2e up --build --pull never --no-start --no-deps e2e
 docker compose -p ffcore-10c3 --env-file .env.test --profile test --profile e2e run --rm --name ffcore-10c3-e2e-upstream -e E2E_UPSTREAM_HOST=ffcore-10c3-e2e-upstream e2e npx playwright test --grep-invert @model-missing --workers=1
