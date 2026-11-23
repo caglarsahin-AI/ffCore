@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { MappingTable } from "@/components/identity/mapping-table";
 import { LoginCallback } from "@/components/login-callback";
 import { LoginForm } from "@/components/login-form";
 import { PasswordForm } from "@/components/password-form";
@@ -239,6 +240,35 @@ describe("test_17_3_password_form", () => {
       new_password: "a-long-new-password-1",
     });
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+  });
+});
+
+describe("test_17_3_mapping_table", () => {
+  // e2e r1 (axe on a phone width): the read-only list on the identity screen scrolls sideways and
+  // has nothing focusable inside, so its scroll container must take the keyboard focus itself.
+  it("is a labelled, focusable scroll region even without a remove button", () => {
+    withIntl(
+      <MappingTable
+        showProject
+        rows={[
+          {
+            id: "m1",
+            project_id: "p1",
+            project_key: "alpha",
+            provider: "oidc",
+            external_group: "ffcore-chat",
+            role: "user",
+            access: "read",
+            created_by: "u1",
+            created_at: "2026-11-24T00:00:00Z",
+          },
+        ]}
+      />,
+    );
+    const region = screen.getByRole("region", { name: messages.Mappings.title });
+    expect(region.getAttribute("tabindex")).toBe("0");
+    expect(region.querySelector("table")).toBeTruthy();
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 });
 

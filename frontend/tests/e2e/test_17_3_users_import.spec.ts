@@ -49,7 +49,7 @@ test("test_17_3_import_then_forced_password", async ({ page, browser }) => {
   await other.goto("/overview");
   await expect(other).toHaveURL(/\/account\/password$/);
   await other.getByLabel(en.Password.current).fill(temporary);
-  await other.getByLabel(en.Password.new).fill(`${PASSWORD}-changed`);
+  await other.getByLabel(en.Password.new, { exact: true }).fill(`${PASSWORD}-changed`);
   await other.getByLabel(en.Password.confirm).fill(`${PASSWORD}-changed`);
   await other.getByTestId("password-form").locator('button[type="submit"]').click();
   await expect(other).toHaveURL(/\/overview$/);
