@@ -4,6 +4,20 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-11-23 · 16-3-1 · Data sources: SharePoint Online / OneDrive
+
+- **What:** a new data source kind `sharepoint` (Microsoft Graph, application identity) reads
+  SharePoint Online and OneDrive document libraries; deletions at the source leave the index in
+  the next delta run (same safe delete rule). Guide: `docs/veri-kaynaklari.md` "SharePoint
+  Online and OneDrive". `llmaas` only; refused with `OFFLINE=true`.
+- **Configuration:** nothing new; add `graph.microsoft.com`, `login.microsoftonline.com` and
+  `<tenant>.sharepoint.com` to `EGRESS_ALLOWLIST` before registering a SharePoint source.
+- **API (additive):** `DocumentOut` gains `source`, `source_url`, `data_source_id` (null for
+  uploads). **Behaviour change:** `DELETE …/documents/{id}` on a document a live data source
+  brought answers `409 document_from_source` (it used to delete it, and the source's next run
+  brought it back); delete it at the source or narrow the source's filter.
+- **No migration.** The sync state's cursor column holds a driver token for SharePoint.
+
 ## 2026-11-23 · 17-1 · Directory sign-in (LDAP / Active Directory)
 
 - **What:** organisation users sign in with their directory account on the same login form;

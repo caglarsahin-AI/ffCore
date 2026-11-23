@@ -4,7 +4,7 @@ A data source feeds one knowledge base from a live system on a schedule, instead
 uploads: what is added or changed at the source is indexed, what is really deleted there leaves
 the index, and the source's permissions are carried to the documents. 16-1 ships the core and
 the **network folder** source, 16-2 **Confluence** and **Jira** (Server/Data Center and Cloud);
-SharePoint/OneDrive and the console screen follow in 16-3. The word "connector" is not used
+16-3 **SharePoint Online/OneDrive**; the console screen follows in 16-3-2. The word "connector" is not used
 (TERMINOLOGY): a source is a *data source*, its code a *driver*.
 
 | Source | Profiles | Package |
@@ -237,13 +237,59 @@ the run.
 The Jira sample `data/samples/openapi/jira.yaml` (search, get, create, comment) can be published
 as agent tools through the OpenAPI → MCP road (05b); publish create and comment with approval.
 
+## SharePoint Online and OneDrive
+
+Document libraries of SharePoint Online sites (OneDrive for Business libraries are sites too),
+through Microsoft Graph v1.0. `llmaas` only: the kind is refused with `OFFLINE=true`
+(`422 source_kind_unavailable`); SharePoint Server on premises is not supported.
+
+| Field | Value |
+|---|---|
+| `deployment` | `cloud` (the only one) |
+| `secret` | `{tenant_id, client_id, client_secret}` of an Entra ID application registration |
+| `config.site_ids` | Graph site ids, at least one (`GET /sites/{host}:/sites/{path}` gives one) |
+| `config.drive_names` | library names to read; empty = every library of the sites |
+| `config.folder_paths` | folders inside a library (`/Policies`); empty = the whole library |
+| `config.include_globs`, `exclude_globs` | shell patterns on the path inside the library (`*` crosses `/`), as the network folder |
+| `config.graph_url`, `authority_url` | `https://graph.microsoft.com/v1.0`, `https://login.microsoftonline.com`; change only for a national cloud |
+
+- **Application permission:** grant the application `Sites.Selected` and give it read access to
+  the chosen sites (least privilege), or `Files.Read.All` for every site. The token comes from
+  the client credentials flow, is renewed once when Graph answers 401, and is never logged.
+- **Network:** add `graph.microsoft.com`, `login.microsoftonline.com` and the tenant's
+  SharePoint host (`<tenant>.sharepoint.com`: file downloads come from there) to
+  `EGRESS_ALLOWLIST`.
+- **Document:** each file is one document (converted like an upload; no attachments).
+  The breadcrumb is site › library › folders › file, `source_url` the file's web address.
+  Files are downloaded from Graph's pre-authenticated download address on the SharePoint host,
+  **without** the Graph token.
+- **Delta:** Graph's own change list (`root/delta`): a full run lists every file and keeps a
+  delta link per library; a delta run asks only for the changes since that link. A file deleted
+  at the source, or moved out of the configured folders or patterns, leaves the index in the
+  same delta run, under the same safe delete rule as a full run (over the ratio:
+  `prune_refused` and an alert). The link moves only when the run had no error. A delta run
+  whose deletions are refused keeps its link and records a `prune_refused` error, so the next
+  delta reports the same deletions again: they leave once the ratio is back under the limit
+  or the project admin runs a full sync with `force_prune`.
+- **Count:** Graph has no file total for a library, so the driver counts by a metadata-only
+  listing, before and after a full run (as Jira Cloud).
+- **Permissions:** the file's effective permissions (inherited included): Entra ID groups →
+  `group:<name>`, SharePoint groups → `sitegroup:<name>`, people → their e-mail (matched to
+  platform users). **Sharing links** with scope `organization` or `anonymous` are reported as
+  `link_scope:organization` / `link_scope:anonymous` and open nothing by themselves: map them
+  only if everyone in the project may read what such a link shares. A file with no permission
+  is for project admins only.
+
 ## API
 
 `/api/v1/projects/{project_id}/data-sources` (OpenAPI `backend/openapi/16.yaml`). Developers and
 above list, test and sync; a network-folder source is registered (and its root/filters
 changed) by a superadmin, the other kinds by the project admin; deleting a source, mapping
 permissions and `force_prune` are the project admin's. A knowledge base fed by an active source
-cannot be deleted (`409 knowledge_base_has_sources`: pause or delete the source first); a run
+cannot be deleted (`409 knowledge_base_has_sources`: pause or delete the source first); a
+document a source brought cannot be deleted by hand (`409 document_from_source`: delete
+it at the source or narrow the source's filter, and the next run removes it; the
+knowledge base document API shows `source`, `source_url` and `data_source_id`); a run
 of a source whose knowledge base is gone fails `kb_deleted` and writes nothing.
 
 | Method and path | Purpose |
@@ -272,6 +318,7 @@ Error codes: `path_outside_base` (400), `fs_source_superadmin_only` (403),
 Confluence/Jira (16-2): `source_auth_failed`, `source_not_found`, `source_query_refused`,
 `source_unavailable`, `source_bad_response`, `rate_limited`, `foreign_url`, `attachment_gone`,
 `attachment_download_failed`, `pagination_loop`, `endpoint_is_platform` (400 at registration).
+SharePoint (16-3): the same codes; `item_not_listed`, `too_large` per file.
 
 ## Settings
 
