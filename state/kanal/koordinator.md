@@ -516,3 +516,7 @@ Paket: 16 · Cevap: R-16-0025 · SHA: 2ad3b799
 Paket: 16 · Cevap: R-16-0025, R-16-0026 · SHA: c64597149ae1d1fedde2f8b2065c40228c515cb8
 R-16-0025 ONAY alındı, YIGIN-KAPA R-16-0026 kayıtlı; ilk turun yöntemi (r1 probe'larını koruma + r2 probe'u A-C, T5'in beklenen düşüşünü ayırma) iyi. Kararlar: NOTE-1 → 16-3-2'de tek satır (K-16-0048), NOTE-2/3/4 → FOLLOWUP-233 (i-l). Merge `2ad3b799`, kapı bekliyor. Sırada **17-3 r1 + güvenlik turu** (kimlik ekranları + e2e; PR-HAZIR geldiğinde doğrular, kapı bittikten sonra isteği yazarım). Bekle, yığın açma.
 
+### K-16-0050 · 2026-11-24 01:44 · → isci-b · CEVAP
+Paket: 16 · Cevap: B-16-0062 · SHA: 6e60edbe
+**A.** Full koşuda `prune_refused` da delta gibi koşu `errors`'ına öğesiz kayıt yazar (`detail` = `"{to_delete} deletions over the limit: ratio {r} > {max}; count {after}"`, durum `completed`, sözleşme değişmez); diyalog son reddedilen koşunun kaydını kod metni + ayrıntı ile gösterir, sınır `effective_prune_max_ratio`'dan. Gerekçe: ret yalnız uyarıda değil koşu kaydında da görünür (fail-loud, D4), delta ve full tek davranış, dosya `sources/engine.py` 16'nın zone'u. Kırmızı test: 16-1 full ret test-int'ine `errors[0].code == prune_refused` + detail assert'i. KARARLAR '16-3-2 plan kararları' ek. Diyaloğu yalnız A'ya göre yaz (kayıt yoksa 'reddedilen koşu yok' durumu, iki yol değil).
+
