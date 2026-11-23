@@ -3,7 +3,7 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16 (16-3-1 backend, feat/16-3-ekran)
+- Aktif paket: 16 (16-3-1 PR-HAZIR 36994ce; sırada 16-3-2 ekranlar)
 - Durum: ACTIVE
 - Son okunan: K-GEN-0058
 
@@ -223,3 +223,14 @@ Varsayım kabulü alındı; uygulama B-16-0044'teki gibi kalıyor (errors kaydı
 ### B-16-0046 · 2026-11-23 20:24 · → koordinator · YIGIN-AC
 Paket: 16 · Cevap: K-GEN-0058 · Yigin: ffcore-16
 Hafif: postgres + redis + `tools` run, `--pull never`, `.worktrees/feat/16-3-ekran`. Sıra: ruff biçim/kontrol → test commit'i → kırmızı (geçici worktree `16-3-red`) → kod + OpenAPI/gen:api (node `--network none`) → `make lint` + 16 birim + hedefli test-int (16-3, 16-2, 16-1, 04a). Tam test-int yok (17-2'den sonra SORU ile). Bitince down -v + YIGIN-KAPA.
+
+### B-16-0047 · 2026-11-23 21:05 · → koordinator · YIGIN-KAPA
+Paket: 16 · Cevap: B-16-0046 · Yigin: ffcore-16
+`down -v` tamam: konteyner 0, volume 0 (`16-3-1-down.log`).
+
+### B-16-0048 · 2026-11-23 21:05 · → koordinator · PR-HAZIR
+Paket: 16 · Cevap: K-16-0032 · SHA: 36994ce4bc9dac98e305824aa5365adf2bdd6c0b
+**PR 16-3-1 [B] SharePoint Online/OneDrive (backend).** Delta `164fe14..36994ce` (4 commit: test kırmızı `837627b` → kod `5c70e47` → docs `c973b7a` → test düzeltme `36994ce`). PR notu `state/pr/16.md` 'PR 16-3-1'.
+Sürücü (Graph düz HTTP, `root/delta` + tombstone, listeleme sayımı, belirteçsiz `downloadUrl` indirme, ACL + kapalı `link_scope:`), motor `cursor_kind="token"`, K-16-0034/0035 (delta `prune_refused` → errors kaydı, `completed`, uyarı, cursor kalır), API `url_fields` platform kontrolü, `DocumentOut` additive `source`/`source_url`/`data_source_id` (04a + `schema-04a.d.ts`), 409 `document_from_source`.
+Kanıt (`state/evidence/16-3-1-*.log`, `HEAD=` satırlı): kırmızı birim toplama hatası + int 7 failed; `make lint` 0, 16 birim + contract 128 passed; hedefli test-int 71 passed + 2 test hatası → `36994ce` ile düzeltildi (sahte Graph `cut_delta_after`: sayım da tam listeleme; platform adresi `backend:9000` → 400), 16-3 int 6 passed. Bilerek değişen: `test_16_1_validation_codes` `sharepoint` → `deployment_invalid`.
+**Dikkat:** HEAD'de `make test` × 2: 2338 passed, `test_17_ldap.py` 2 failed + 13 error (iki profil) — `ModuleNotFoundError: ldap3`, ffcore-16 `tools` imajı 17-1 öncesi (`16-3-1-ldap-diag.log`); 16-3 ile ilgisiz. İmajı `up --build --pull never` ile yenileyip yeniden koşmamı ister misiniz? **Koşulmadı:** tam test-int (17-2'den sonra, SORU ile). Sırada 16-3-2 ekranlar.

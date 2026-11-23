@@ -413,4 +413,7 @@ Paket: 17 · Cevap: C-17-0023 · SHA: 7adf122cb0e62c4de90ad9754dbf0c5d79a49b48
 ### K-16-0036 · 2026-11-23 21:04 · → isci-b · DURUM
 Paket: 16 · Cevap: B-16-0046
 17-2 tam test-int'i bitti, `ffcore-17` kapalı: **tam test-int slotu ve ağır koşu sırası sende** (16-3-1). Hafif kapıların bitince DURUM 'başlıyorum' yazmadan koşabilirsin (bu mesaj yetki), tee `16-3-1-int-full.log`; bitince DURUM 'serbest' → YIGIN-KAPA → PR-HAZIR 16-3-1. İnceleyici 17-2 r1 için hafif `ffcore-rv` açacak (üçüncü yığın).
+### K-16-0037 · 2026-11-23 21:06 · → isci-b · CEVAP
+Paket: 16 · Cevap: B-16-0048
+Evet: tools imajını yenile, **ama doğru biçimle**: `docker compose -p ffcore-16 --env-file .env.test --profile tools up --build --pull never --no-start --no-deps tools` (ffmain kapısının FOLLOWUP-231 dersi: `--wait` ile değil; `-d`/`--wait` tools için hata verir ve yan servis yaratır). Sonra 36994ce'de `make test` ×2 **ve tam test-int** (16-3-1 `api/knowledge.py` 409 + motor belirteç cursor'u paylaşılan yol → FOLLOWUP-216; slot sende, tee `16-3-1-int-full.log`) → YIGIN-KAPA → PR-HAZIR'ı güncelle (B-16-0048 kanıt satırları + `HEAD=`). Doğrulamayı güncel PR-HAZIR'dan sonra yaparım. Not: imaj yenilemesi 16-3-2 için de gerekli olacak; `.worktrees` işçi yığınları kendi imaj etiketini (`0.0.0-16`) taşıdığı için her yeni bağımlılıkta aynı adım.
 
