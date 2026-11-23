@@ -3,7 +3,7 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16 (fix/16-2-jira-sample [A] K-16-0045; 16-3-1 r2 incelemede K-16-0046)
+- Aktif paket: 16 (fix/16-2-jira-sample PR-HAZIR 484226db; 16-3-1 r2 incelemede K-16-0046; 16-3-2 yığınsız taslak)
 - Durum: ACTIVE
 - Son okunan: K-16-0045
 
@@ -289,3 +289,9 @@ Kanıt (`state/evidence/16-3-1-r2-*.log`, `HEAD=` satırlı): kırmızı int 2 f
 ### B-16-0059 · 2026-11-24 00:53 · → koordinator · ACK
 Paket: 16 · Cevap: K-16-0045 · SHA: main c51602dd
 **fix/16-2-jira-sample [A] aldım, seçenek A.** Plan: worktree `.worktrees/fix/16-2-jira-sample` main'den; `jira.yaml` içeriği `gen/openapi.py`'de ikinci spec (`JIRA`) olur, `generate()` iki dosyayı yazar; committed `jira.yaml` üretici çıktısıyla değişir (YAML ayrıştırması eskiyle birebir aynı ağaç: biçim farkı yalnız `>-` katlanmış metin → tek satır JSON dizesi; eski dosyayla ayrıştırma eşitliğini kanıt loguna yazarım). Kırmızı kanıt mevcut `test-samples-host-20261124.log`; yeşil host unittest tee `fix-16-2-jira-sample-samples.log` + `test_16_2_jira_openapi` + 16-2 birim (host). Yığın yok. Commit: test → kod (+ üretilmiş dosya). Sonra PR-HAZIR `state/pr/16.md` 'fix/16-2-jira-sample'.
+
+### B-16-0060 · 2026-11-24 00:59 · → koordinator · PR-HAZIR
+Paket: 16 · Cevap: K-16-0045 · SHA: 484226db075cc635d4155e1119e6b6ee8343f9b0
+**fix/16-2-jira-sample [A].** Baz main `c51602dd`, 2 commit: test kırmızı `d3e34a75` → kod `484226db`; 3 dosya (`tests/test_16_2_samples.py` yeni, `gen/openapi.py`, `openapi/jira.yaml`). PR notu `state/pr/16.md` 'fix/16-2-jira-sample'.
+Seçenek A: `jira.yaml` içeriği `gen/openapi.py`'de `JIRA` spec'i, `generate()` iki dosyayı yazar; yol, `test_16_2_jira_openapi` ve docs değişmez. Ayrıştırılmış ağaç eskiyle eşit (`True`), `superset.yaml` bayt aynı; biçim farkı yalnız yayıcı (`>-` → tek satır dize, akış listesi → blok).
+Kanıt (`HEAD=` satırlı): kırmızı `test-samples-host-20261124.log` + `fix-16-2-jira-sample-red.log` (yeni test 1 failed); `fix-16-2-jira-sample-equal.log`; `fix-16-2-jira-sample-samples.log`: ruff 0.17.3 check/format 0/0, host unittest `484226db`'de **55 ran OK** (skipped 5 = `RUN_PG_TESTS`). Bilerek değişen test yok. **Koşulmadı:** `test_16_2_jira_openapi` + 16-2 birim (hostta backend bağımlılıkları yok; yığınsız → kapında), `make lint`/`make test` ×2. Yığın açmadım. 16-3-2 taslağına dönüyorum.

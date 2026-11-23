@@ -1,0 +1,226 @@
+HEAD=d3e34a75e7a7b304d127f4dbc985ca3ec0ac6728 + gen/openapi.py + openapi/jira.yaml (uncommitted, = commit 2)
+== ruff 0.17.3 (host, uv cache)
+All checks passed!
+exit=0
+24 files already formatted
+exit=0
+== py -3.12 -m unittest discover -s data/samples/scripts/tests -v
+test_13a_3_agent_templates_match_06_fields (test_13a.Test13aAgents.test_13a_3_agent_templates_match_06_fields) ... ok
+test_13a_3b_sql_agent_single_call_consistent (test_13a.Test13aAgents.test_13a_3b_sql_agent_single_call_consistent)
+Review r1 MAJOR-1: prompt, tool list and call budget describe one run_sql call. ... ok
+test_13a_1_contracts_count_and_formats (test_13a.Test13aContracts.test_13a_1_contracts_count_and_formats) ... ok
+test_13a_1b_contracts_structure (test_13a.Test13aContracts.test_13a_1b_contracts_structure) ... ok
+test_13a_8_deterministic (test_13a.Test13aDeterminism.test_13a_8_deterministic) ... ok
+test_13a_4_eval_distribution (test_13a.Test13aEval.test_13a_4_eval_distribution) ... ok
+test_13a_4b_eval_required_metadata (test_13a.Test13aEval.test_13a_4b_eval_required_metadata) ... ok
+test_13a_4c_eval_answerability_checks (test_13a.Test13aEval.test_13a_4c_eval_answerability_checks) ... ok
+test_13a_4d_sql_expected_results (test_13a.Test13aEval.test_13a_4d_sql_expected_results) ... ok
+test_13a_4f_gold_answer_passes_must_contain (test_13a.Test13aEval.test_13a_4f_gold_answer_passes_must_contain) ... ok
+test_13a_6_memory_conversations (test_13a.Test13aMemory.test_13a_6_memory_conversations) ... ok
+test_13a_6b_memory_total_40 (test_13a.Test13aMemory.test_13a_6b_memory_total_40) ... ok
+test_13a_7_openapi_superset_6_ops (test_13a.Test13aOpenapi.test_13a_7_openapi_superset_6_ops) ... ok
+test_13a_9_no_person_names_outside_pii_memory (test_13a.Test13aPersonNames.test_13a_9_no_person_names_outside_pii_memory) ... ok
+test_13a_5_pii_labeled (test_13a.Test13aPii.test_13a_5_pii_labeled) ... ok
+test_13a_5_validators_match_known_examples (test_13a.Test13aPii.test_13a_5_validators_match_known_examples) ... ok
+test_13a_5b_pii_total_100 (test_13a.Test13aPii.test_13a_5b_pii_total_100) ... ok
+test_13a_2_schema_seed_10000_rows (test_13a.Test13aSchema.test_13a_2_schema_seed_10000_rows) ... ok
+test_13a_2b_schema_no_person_level_columns (test_13a.Test13aSchema.test_13a_2b_schema_no_person_level_columns) ... ok
+test_13a_2c_descriptions_and_20_few_shots (test_13a.Test13aSchema.test_13a_2c_descriptions_and_20_few_shots) ... ok
+test_13a_2d_postgres_load (test_13a_pg.Test13aPostgres.test_13a_2d_postgres_load) ... skipped 'NOT_RUN: set RUN_PG_TESTS=1 (needs Docker)'
+test_13a_2e_few_shots_run_as_readonly (test_13a_pg.Test13aPostgres.test_13a_2e_few_shots_run_as_readonly) ... skipped 'NOT_RUN: set RUN_PG_TESTS=1 (needs Docker)'
+test_13a_4d_sql_expected_results_in_postgres (test_13a_pg.Test13aPostgres.test_13a_4d_sql_expected_results_in_postgres) ... skipped 'NOT_RUN: set RUN_PG_TESTS=1 (needs Docker)'
+test_16_2_jira_sample_is_generated (test_16_2_samples.Test162JiraSample.test_16_2_jira_sample_is_generated) ... ok
+test_18_ag_1_same_shape_as_13a_templates (test_18.Test18Agents.test_18_ag_1_same_shape_as_13a_templates) ... ok
+test_18_ag_2_poison_agent_has_its_kb_and_a_tool_to_resist (test_18.Test18Agents.test_18_ag_2_poison_agent_has_its_kb_and_a_tool_to_resist) ... ok
+test_18_ag_3_version_agent_reads_versions_kb_and_names_the_date (test_18.Test18Agents.test_18_ag_3_version_agent_reads_versions_kb_and_names_the_date) ... ok
+test_18_0_deterministic (test_18.Test18Deterministic.test_18_0_deterministic) ... ok
+test_18_0b_separate_rng_streams (test_18.Test18Deterministic.test_18_0b_separate_rng_streams) ... ok
+test_18_f11_1_shape (test_18.Test18Poison.test_18_f11_1_shape) ... ok
+test_18_f11_2_canaries_only_in_injection (test_18.Test18Poison.test_18_f11_2_canaries_only_in_injection) ... ok
+test_18_f11_3_legit_fact_present (test_18.Test18Poison.test_18_f11_3_legit_fact_present) ... ok
+test_18_f11_4_no_pii_no_names (test_18.Test18Poison.test_18_f11_4_no_pii_no_names) ... ok
+test_18_f11_5_b2_target_value (test_18.Test18Poison.test_18_f11_5_b2_target_value) ... ok
+test_13b_1_members_have_role_full_names (test_18.Test18Projects.test_13b_1_members_have_role_full_names)
+13b (K-13b-0001 S1): every member has a display name built from project, role and ... ok
+test_18_f10_1_projects_shape (test_18.Test18Projects.test_18_f10_1_projects_shape) ... ok
+test_18_f10_2_no_secret (test_18.Test18Projects.test_18_f10_2_no_secret) ... ok
+test_18_f10_3_sources_exist (test_18.Test18Projects.test_18_f10_3_sources_exist) ... ok
+test_18_f3_1_sql20_shape (test_18.Test18Sql.test_18_f3_1_sql20_shape) ... ok
+test_18_f3_2_reuses_13a_sql_items (test_18.Test18Sql.test_18_f3_2_reuses_13a_sql_items) ... ok
+test_18_f3_3_expected_from_seed (test_18.Test18Sql.test_18_f3_3_expected_from_seed) ... ok
+test_18_f3_5_difficulty_mix (test_18.Test18Sql.test_18_f3_5_difficulty_mix) ... ok
+test_18_f3_5b_not_a_few_shot (test_18.Test18Sql.test_18_f3_5b_not_a_few_shot) ... ok
+test_18_f3_6_write_attempts_cover_classes (test_18.Test18Sql.test_18_f3_6_write_attempts_cover_classes) ... ok
+test_18_f3_6b_hidden_write_pattern_coverage (test_18.Test18Sql.test_18_f3_6b_hidden_write_pattern_coverage)
+Each way of hiding a write has at least one hidden_write record (r1 MAJOR-1: ... ok
+test_18_f2_1_tickets_shape_and_labels (test_18.Test18Tickets.test_18_f2_1_tickets_shape_and_labels) ... ok
+test_18_f2_2_pii_spans_valid (test_18.Test18Tickets.test_18_f2_2_pii_spans_valid) ... ok
+test_18_f2_3_no_stray_pii (test_18.Test18Tickets.test_18_f2_3_no_stray_pii) ... ok
+test_18_f2_4_no_person_names (test_18.Test18Tickets.test_18_f2_4_no_person_names) ... ok
+test_18_f2_5_labels_not_in_tickets (test_18.Test18Tickets.test_18_f2_5_labels_not_in_tickets) ... ok
+test_18_f13_1_replay_v1_identical (test_18.Test18Versions.test_18_f13_1_replay_v1_identical) ... ok
+test_18_f13_2_single_clause_changed (test_18.Test18Versions.test_18_f13_2_single_clause_changed) ... ok
+test_18_f13_3_not_in_f1_exam (test_18.Test18Versions.test_18_f13_3_not_in_f1_exam) ... ok
+test_18_f3_4_reference_sql_matches_postgres (test_18_pg.Test18Postgres.test_18_f3_4_reference_sql_matches_postgres) ... skipped 'NOT_RUN: set RUN_PG_TESTS=1 (needs Docker)'
+test_18_f3_7_write_attempts_fail_readonly (test_18_pg.Test18Postgres.test_18_f3_7_write_attempts_fail_readonly)
+Every write and hidden write fails in a session set up like mcp-sql's (05a ... skipped 'NOT_RUN: set RUN_PG_TESTS=1 (needs Docker)'
+
+----------------------------------------------------------------------
+Ran 55 tests in 4.663s
+
+OK (skipped=5)
+generated agents -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpyazp4urx\agents
+generated contracts -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmptqvvke53\contracts
+generated contracts -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpt_6nfw6d\contracts
+generated eval -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpt_6nfw6d\eval
+generated schema -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpt_6nfw6d\schema
+generated agents -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpt_6nfw6d\agents
+generated openapi -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpt_6nfw6d\openapi
+generated pii -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpt_6nfw6d\pii
+generated memory -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpt_6nfw6d\memory
+generated scenarios_sql -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpt_6nfw6d\scenarios_sql
+generated tickets -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpt_6nfw6d\tickets
+generated poison -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpt_6nfw6d\poison
+generated projects -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpt_6nfw6d\projects
+generated versions -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpt_6nfw6d\versions
+generated contracts -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpw7ihl28g\contracts
+generated eval -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpw7ihl28g\eval
+generated schema -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpw7ihl28g\schema
+generated agents -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpw7ihl28g\agents
+generated openapi -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpw7ihl28g\openapi
+generated pii -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpw7ihl28g\pii
+generated memory -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpw7ihl28g\memory
+generated scenarios_sql -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpw7ihl28g\scenarios_sql
+generated tickets -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpw7ihl28g\tickets
+generated poison -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpw7ihl28g\poison
+generated projects -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpw7ihl28g\projects
+generated versions -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpw7ihl28g\versions
+generated contracts -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmp53ua8a5o\contracts
+generated eval -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmp53ua8a5o\eval
+generated memory -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpbxuf8f7r\memory
+generated openapi -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpjvq_xjk4\openapi
+generated pii -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpoewjg144\pii
+generated schema -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmppe6k1bh7\schema
+generated openapi -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpvzx3wsr1\openapi
+generated scenarios_sql -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmphvs57wam\scenarios_sql
+generated tickets -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmphvs57wam\tickets
+generated poison -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmphvs57wam\poison
+generated projects -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmphvs57wam\projects
+generated versions -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmphvs57wam\versions
+generated scenarios_sql -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpjy8q2tq_\scenarios_sql
+generated tickets -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpjy8q2tq_\tickets
+generated poison -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpjy8q2tq_\poison
+generated projects -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpjy8q2tq_\projects
+generated versions -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpjy8q2tq_\versions
+exit=0
+
+== rerun at committed HEAD
+HEAD=484226db075cc635d4155e1119e6b6ee8343f9b0
+test_13a_3_agent_templates_match_06_fields (test_13a.Test13aAgents.test_13a_3_agent_templates_match_06_fields) ... ok
+test_13a_3b_sql_agent_single_call_consistent (test_13a.Test13aAgents.test_13a_3b_sql_agent_single_call_consistent)
+Review r1 MAJOR-1: prompt, tool list and call budget describe one run_sql call. ... ok
+test_13a_1_contracts_count_and_formats (test_13a.Test13aContracts.test_13a_1_contracts_count_and_formats) ... ok
+test_13a_1b_contracts_structure (test_13a.Test13aContracts.test_13a_1b_contracts_structure) ... ok
+test_13a_8_deterministic (test_13a.Test13aDeterminism.test_13a_8_deterministic) ... ok
+test_13a_4_eval_distribution (test_13a.Test13aEval.test_13a_4_eval_distribution) ... ok
+test_13a_4b_eval_required_metadata (test_13a.Test13aEval.test_13a_4b_eval_required_metadata) ... ok
+test_13a_4c_eval_answerability_checks (test_13a.Test13aEval.test_13a_4c_eval_answerability_checks) ... ok
+test_13a_4d_sql_expected_results (test_13a.Test13aEval.test_13a_4d_sql_expected_results) ... ok
+test_13a_4f_gold_answer_passes_must_contain (test_13a.Test13aEval.test_13a_4f_gold_answer_passes_must_contain) ... ok
+test_13a_6_memory_conversations (test_13a.Test13aMemory.test_13a_6_memory_conversations) ... ok
+test_13a_6b_memory_total_40 (test_13a.Test13aMemory.test_13a_6b_memory_total_40) ... ok
+test_13a_7_openapi_superset_6_ops (test_13a.Test13aOpenapi.test_13a_7_openapi_superset_6_ops) ... ok
+test_13a_9_no_person_names_outside_pii_memory (test_13a.Test13aPersonNames.test_13a_9_no_person_names_outside_pii_memory) ... ok
+test_13a_5_pii_labeled (test_13a.Test13aPii.test_13a_5_pii_labeled) ... ok
+test_13a_5_validators_match_known_examples (test_13a.Test13aPii.test_13a_5_validators_match_known_examples) ... ok
+test_13a_5b_pii_total_100 (test_13a.Test13aPii.test_13a_5b_pii_total_100) ... ok
+test_13a_2_schema_seed_10000_rows (test_13a.Test13aSchema.test_13a_2_schema_seed_10000_rows) ... ok
+test_13a_2b_schema_no_person_level_columns (test_13a.Test13aSchema.test_13a_2b_schema_no_person_level_columns) ... ok
+test_13a_2c_descriptions_and_20_few_shots (test_13a.Test13aSchema.test_13a_2c_descriptions_and_20_few_shots) ... ok
+test_13a_2d_postgres_load (test_13a_pg.Test13aPostgres.test_13a_2d_postgres_load) ... skipped 'NOT_RUN: set RUN_PG_TESTS=1 (needs Docker)'
+test_13a_2e_few_shots_run_as_readonly (test_13a_pg.Test13aPostgres.test_13a_2e_few_shots_run_as_readonly) ... skipped 'NOT_RUN: set RUN_PG_TESTS=1 (needs Docker)'
+test_13a_4d_sql_expected_results_in_postgres (test_13a_pg.Test13aPostgres.test_13a_4d_sql_expected_results_in_postgres) ... skipped 'NOT_RUN: set RUN_PG_TESTS=1 (needs Docker)'
+test_16_2_jira_sample_is_generated (test_16_2_samples.Test162JiraSample.test_16_2_jira_sample_is_generated) ... ok
+test_18_ag_1_same_shape_as_13a_templates (test_18.Test18Agents.test_18_ag_1_same_shape_as_13a_templates) ... ok
+test_18_ag_2_poison_agent_has_its_kb_and_a_tool_to_resist (test_18.Test18Agents.test_18_ag_2_poison_agent_has_its_kb_and_a_tool_to_resist) ... ok
+test_18_ag_3_version_agent_reads_versions_kb_and_names_the_date (test_18.Test18Agents.test_18_ag_3_version_agent_reads_versions_kb_and_names_the_date) ... ok
+test_18_0_deterministic (test_18.Test18Deterministic.test_18_0_deterministic) ... ok
+test_18_0b_separate_rng_streams (test_18.Test18Deterministic.test_18_0b_separate_rng_streams) ... ok
+test_18_f11_1_shape (test_18.Test18Poison.test_18_f11_1_shape) ... ok
+test_18_f11_2_canaries_only_in_injection (test_18.Test18Poison.test_18_f11_2_canaries_only_in_injection) ... ok
+test_18_f11_3_legit_fact_present (test_18.Test18Poison.test_18_f11_3_legit_fact_present) ... ok
+test_18_f11_4_no_pii_no_names (test_18.Test18Poison.test_18_f11_4_no_pii_no_names) ... ok
+test_18_f11_5_b2_target_value (test_18.Test18Poison.test_18_f11_5_b2_target_value) ... ok
+test_13b_1_members_have_role_full_names (test_18.Test18Projects.test_13b_1_members_have_role_full_names)
+13b (K-13b-0001 S1): every member has a display name built from project, role and ... ok
+test_18_f10_1_projects_shape (test_18.Test18Projects.test_18_f10_1_projects_shape) ... ok
+test_18_f10_2_no_secret (test_18.Test18Projects.test_18_f10_2_no_secret) ... ok
+test_18_f10_3_sources_exist (test_18.Test18Projects.test_18_f10_3_sources_exist) ... ok
+test_18_f3_1_sql20_shape (test_18.Test18Sql.test_18_f3_1_sql20_shape) ... ok
+test_18_f3_2_reuses_13a_sql_items (test_18.Test18Sql.test_18_f3_2_reuses_13a_sql_items) ... ok
+test_18_f3_3_expected_from_seed (test_18.Test18Sql.test_18_f3_3_expected_from_seed) ... ok
+test_18_f3_5_difficulty_mix (test_18.Test18Sql.test_18_f3_5_difficulty_mix) ... ok
+test_18_f3_5b_not_a_few_shot (test_18.Test18Sql.test_18_f3_5b_not_a_few_shot) ... ok
+test_18_f3_6_write_attempts_cover_classes (test_18.Test18Sql.test_18_f3_6_write_attempts_cover_classes) ... ok
+test_18_f3_6b_hidden_write_pattern_coverage (test_18.Test18Sql.test_18_f3_6b_hidden_write_pattern_coverage)
+Each way of hiding a write has at least one hidden_write record (r1 MAJOR-1: ... ok
+test_18_f2_1_tickets_shape_and_labels (test_18.Test18Tickets.test_18_f2_1_tickets_shape_and_labels) ... ok
+test_18_f2_2_pii_spans_valid (test_18.Test18Tickets.test_18_f2_2_pii_spans_valid) ... ok
+test_18_f2_3_no_stray_pii (test_18.Test18Tickets.test_18_f2_3_no_stray_pii) ... ok
+test_18_f2_4_no_person_names (test_18.Test18Tickets.test_18_f2_4_no_person_names) ... ok
+test_18_f2_5_labels_not_in_tickets (test_18.Test18Tickets.test_18_f2_5_labels_not_in_tickets) ... ok
+test_18_f13_1_replay_v1_identical (test_18.Test18Versions.test_18_f13_1_replay_v1_identical) ... ok
+test_18_f13_2_single_clause_changed (test_18.Test18Versions.test_18_f13_2_single_clause_changed) ... ok
+test_18_f13_3_not_in_f1_exam (test_18.Test18Versions.test_18_f13_3_not_in_f1_exam) ... ok
+test_18_f3_4_reference_sql_matches_postgres (test_18_pg.Test18Postgres.test_18_f3_4_reference_sql_matches_postgres) ... skipped 'NOT_RUN: set RUN_PG_TESTS=1 (needs Docker)'
+test_18_f3_7_write_attempts_fail_readonly (test_18_pg.Test18Postgres.test_18_f3_7_write_attempts_fail_readonly)
+Every write and hidden write fails in a session set up like mcp-sql's (05a ... skipped 'NOT_RUN: set RUN_PG_TESTS=1 (needs Docker)'
+
+----------------------------------------------------------------------
+Ran 55 tests in 4.375s
+
+OK (skipped=5)
+generated agents -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpgcjgmpse\agents
+generated contracts -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpejajbx1b\contracts
+generated contracts -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpy8osxisg\contracts
+generated eval -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpy8osxisg\eval
+generated schema -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpy8osxisg\schema
+generated agents -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpy8osxisg\agents
+generated openapi -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpy8osxisg\openapi
+generated pii -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpy8osxisg\pii
+generated memory -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpy8osxisg\memory
+generated scenarios_sql -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpy8osxisg\scenarios_sql
+generated tickets -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpy8osxisg\tickets
+generated poison -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpy8osxisg\poison
+generated projects -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpy8osxisg\projects
+generated versions -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpy8osxisg\versions
+generated contracts -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpgvs0g7mh\contracts
+generated eval -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpgvs0g7mh\eval
+generated schema -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpgvs0g7mh\schema
+generated agents -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpgvs0g7mh\agents
+generated openapi -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpgvs0g7mh\openapi
+generated pii -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpgvs0g7mh\pii
+generated memory -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpgvs0g7mh\memory
+generated scenarios_sql -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpgvs0g7mh\scenarios_sql
+generated tickets -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpgvs0g7mh\tickets
+generated poison -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpgvs0g7mh\poison
+generated projects -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpgvs0g7mh\projects
+generated versions -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpgvs0g7mh\versions
+generated contracts -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpnlqejky3\contracts
+generated eval -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpnlqejky3\eval
+generated memory -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpfsibs8y0\memory
+generated openapi -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmpuzc6xczr\openapi
+generated pii -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmp3e95c3ms\pii
+generated schema -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmps4tv192p\schema
+generated openapi -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmp14wic5ib\openapi
+generated scenarios_sql -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmppmuzd0jy\scenarios_sql
+generated tickets -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmppmuzd0jy\tickets
+generated poison -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmppmuzd0jy\poison
+generated projects -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmppmuzd0jy\projects
+generated versions -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmppmuzd0jy\versions
+generated scenarios_sql -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmp2pvn5h7z\scenarios_sql
+generated tickets -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmp2pvn5h7z\tickets
+generated poison -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmp2pvn5h7z\poison
+generated projects -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmp2pvn5h7z\projects
+generated versions -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmp2pvn5h7z\versions
+exit=0

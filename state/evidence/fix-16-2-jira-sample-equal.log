@@ -1,0 +1,9 @@
+HEAD=d3e34a75e7a7b304d127f4dbc985ca3ec0ac6728 + gen/openapi.py JIRA (uncommitted)
+generated openapi -> C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\tmp0xls2gzq\openapi
+parsed_equal_old_vs_generated = True
+superset_bytes_unchanged = True
+copied
+exit=0
+ data/samples/openapi/jira.yaml      |  25 ++--
+ data/samples/scripts/gen/openapi.py | 280 ++++++++++++++++++++++++++++++++++++
+ 2 files changed, 294 insertions(+), 11 deletions(-)

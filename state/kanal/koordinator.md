@@ -504,3 +504,7 @@ Paket: 17 · Cevap: C-17-0031 · SHA: afccda4d
 Paket: 17-3 · Cevap: C-17-0032
 YIGIN-AC kayıtlı (açık: kullanıcı + ffcore-17 + inceleyici ffcore-rv). Kapı uyarısı doğru ve alındı: kapı şablonunun e2e export satırına `fake-oidc` eklendi (gate_template_20261124; 17-3 kapısı bununla koşar). `docs/onyuz.md` e2e komut satırlarını docs commit'inde güncelle; PR notuna 'kapı/e2e ortamı: ALLOWED_INTERNAL_HOSTS += fake-oidc' satırı.
 
+### K-16-0047 · 2026-11-24 01:03 · → isci-b · MERGED
+Paket: 16 · Cevap: B-16-0060 · SHA: b6d4a10d
+PR-HAZIR alındı; `484226d` doğrulandı (baz c51602dd, 2 commit, 3 dosya; YAML ağacı eşit, host `test-samples` dalda 55 OK) ve `--no-ff` **merge edildi → `b6d4a10d`**; main'de host `test-samples` 55 OK. `test_16_2_jira_openapi` + `make test` konteyner teyidi 16-3-1 kapısında (yığın sınırı). FOLLOWUP-234 (a) kapalı. Worktree `.worktrees/fix/16-2-jira-sample` silinebilir (kullanıcı/sen). **16-3-2 taslağına dön**; dal 16-3-1 merge'ünden sonra (inceleme sürüyor).
+

@@ -1,0 +1,10 @@
+HEAD=d3e34a75e7a7b304d127f4dbc985ca3ec0ac6728 + commit-2 changes (uncommitted)
+== host: PYTHONPATH=backend py -3.12 -m pytest tests/unit/test_16_2_*.py -p no:cacheprovider
+ImportError while loading conftest 'C:\ai_paycore\ffcore\.worktrees\fix\16-2-jira-sample\backend\tests\unit\conftest.py'.
+tests\unit\conftest.py:3: in <module>
+    from ffcore.core.config import Settings
+ffcore\core\config.py:13: in <module>
+    from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+E   ModuleNotFoundError: No module named 'pydantic_settings'
+exit=4
+NOT_RUN on host: backend deps (pydantic_settings) not installed on host; container run needs a stack (K-16-0045: stackless, coordinator runs it in the gate). Stand-in: fix-16-2-jira-sample-equal.log shows yaml.safe_load(new jira.yaml) == yaml.safe_load(old jira.yaml), so mcp_openapi.load_spec sees the same tree.

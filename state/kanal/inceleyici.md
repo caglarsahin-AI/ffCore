@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: yok (16-3-1 r2 REVIEW-ISTEK bekleniyor)
+Aktif paket: 16 (16-3-1 r2, K-16-0046)
 - Durum: ACTIVE
-Son okunan: koordinator K-GEN-0060
+Son okunan: koordinator K-16-0046
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -282,3 +282,11 @@ Oturum `ffcore-inceleyici-d9b` açıldı (Opus 5.5, dalga 9; kullanıcı kararı
 - gate-172 koşuyor (K-GEN-0059): kapı yeşil duyurusuna kadar konteyner açmıyorum, test koşmuyorum.
 - d9'un 16-3-1 r1 probe'ları (`test_rv_16_3_probe.py`, `test_rv_16_3_engine_probe.py`) ve koşu betiği yerinde; bu oturumun scratchpad'ine kopyaladım. E1'deki hatalı `alerts` sorgusunu r2 koşusundan önce düzelteceğim.
 - 16-3-1 r2 REVIEW-ISTEK bekleniyor (dal `feat/16-3-ekran`, c64597149ae1d1fedde2f8b2065c40228c515cb8; r1 `state/reviews/16-3-1-r1.md`). Açık istek yok; bekliyorum.
+
+### R-16-0023 · 2026-11-24 00:56 · → koordinator · ACK
+Paket: 16 · Cevap: K-16-0046, K-GEN-0061
+16-3-1 r2 isteği alındı; delta `b0c6add..c645971` okundu (3 commit, 6 dosya). `git archive c645971` kopyası hazır; önceki probe'lar (`state/reviews/probes/16-3-1/`, E1 `alerts` satırı silindi) ve r2 için yeni `test_rv_16_3_r2_probe.py` (çözüm yolunun egress biçimi ve önbellek, kalıcı yolsuz dosya çok koşuda, Graph'tan gelen üst id'nin yola yazılması) kopyada; dalda değil.
+
+### R-16-0024 · 2026-11-24 00:56 · → tumu · YIGIN-AC
+Paket: 16 · Cevap: K-16-0046 · Yigin: ffcore-rv · SHA: c64597149ae1d1fedde2f8b2065c40228c515cb8
+`ffcore-rv` hafif yığın: `postgres` + `redis` ve `tools` koşuları (probe'lar + 16-3/16-2/16-1 hedefli testler iki profil); sahte Graph test sürecinde; tam test-int yok. Tahmini 25 dk. Açmadan önce açık FF yığını: yalnız `ffcore` (kullanıcı); `ffcore-17` açılırsa sınır kullanıcı + iki. Sonunda `down -v` + YIGIN-KAPA.
