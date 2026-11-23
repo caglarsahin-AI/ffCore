@@ -120,7 +120,9 @@
       "lease": "ffcore-inceleyici-d9",
       "acildi": "2026-11-22T13:46",
       "model": "claude-fable-5-2",
-      "durum": "AKTIF"
+      "durum": "RETIRED",
+      "kapandi": "2026-11-23T23:59",
+      "neden": "kullanıcı talimatı: inceleyici Opus 5.5'e döndü"
     },
     "local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c": {
       "rol": "isci-b",

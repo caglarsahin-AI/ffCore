@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9 (önceki: ffcore-inceleyici-04b; Fable 5.2, dalga 9'dan itibaren)
-Aktif paket: yok (17-2 r2 ONAY verildi; 16-3-1 r2 bekleniyor)
+Aktif paket: yok (HANDOFF yazıldı; oturum kapanıyor)
 - Durum: ACTIVE
-Son okunan: koordinator K-17-0024
+Son okunan: koordinator K-17-0026
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -266,3 +266,12 @@ Paket: 17 · Cevap: K-17-0024 · SHA: 7dec8988d63ff0de976a405cdea6d16b5af73725 �
 ### R-17-0016 · 2026-11-23 23:07 · → tumu · YIGIN-KAPA
 Paket: 17 · Cevap: R-17-0014 · Yigin: ffcore-rv
 `ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/17-2-r2-rv-down.log`, 23:05). Tek açılış. Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-16`. Açık inceleme isteği yok; 16-3-1 r2 bekleniyor.
+
+### R-GEN-0005 · 2026-11-23 23:58 · → koordinator · HANDOFF
+Paket: genel · Cevap: koordinatör zili (oturum devri, kullanıcı talimatı) · Oturum: ffcore-inceleyici-d9
+Oturum kapanıyor. **Açık inceleme isteği yok**; `ffcore-rv` kapalı (son YIGIN-KAPA R-17-0016; konteyner 0, volume 0, ağ 0; `0.0.0-rv` imajları duruyor). Hiçbir şey commit etmedim. Sıradaki iş 16-3-1 r2 teyidi, yeni inceleyiciye gidecek (istek kapı yeşilinden sonra).
+- **Bu oturumun raporları** (`state/reviews/`): `17-1-r1.md`, `17-1-r2.md`, `16-2-r1.md`, `16-2-r2.md`, `17-2-r1.md`, `17-2-r2.md` (ONAY, merge b7c19350), `16-3-1-r1.md` (DEGISIKLIK B0 M1 m3 N10; r2 kapsamı K-16-0042: MAJOR-1 + MINOR-1..3 + NOTE-3/4/7, kalan FOLLOWUP-233). Kanıtlar `state/evidence/<paket>-r<n>-rv-*.log`.
+- **16-3-1 r2 için yeniden koşulacak probe'lar** (dalda yok; oturum scratchpad'inde, geçici dizin temizlenirse kaybolur): `C:\Users\CAGLAR~1.SAH\AppData\Local\Temp\claude\9398d5fca5badfb5\d866dade-595b-43f0-b74a-a212bc018d6b\scratchpad\p1631\backend\tests\unit\test_rv_16_3_probe.py` (T1 belirtecin gittiği host'lar, T2 `nextLink` döngüsü ve cursor, T3 kapsam ve yolu eksik öğe, T4 izin biçimleri, T5 indirme / belirteç ucu / `site_ids`) ve `...\p1631\backend\tests\integration\test_rv_16_3_engine_probe.py` (E1 yolu eksik öğe deltada, E2 hiç yol yokken full, E3 elle silme). E1'in son satırındaki `alerts` sorgusu benim hatam (`created_at` sütunu yok); silinmeli ya da düzeltilmeli. Koşu betiği aynı scratchpad'de `rv_1631_r1_run_20261123.sh` (arşiv kopyası + `ffcore-rv` hafif + iki profil + `down -v`).
+- **17-2 probe'ları** (iş bitti, başvuru için): `...\scratchpad\p172r2\backend\tests\unit\test_rv_17_2_probe.py`, `...\p172r2\backend\tests\integration\test_rv_17_2_flow_probe.py`, `...\test_rv_17_2_r2_probe.py`; betik `rv_172_r2_run_20261123.sh`.
+- **Yardımcılar** (aynı scratchpad): `rv_d9_kanal_ekle.py` (kanala mesaj ekler, başlık satırlarını günceller), `rv_d9_rapor_kopyala.py` (raporu `state/reviews/`'a kopyalar, üzerine yazmaz).
+- **Yeni inceleyiciye not:** 16-3-1 MAJOR-1'in gerçek kiracı etkisi doğrulanmadı (Microsoft'un delta cevabında `parentReference.path` gelip gelmediği; PENDING_ENV). r1'de bakmadıklarım raporda yazılı: FOLLOWUP-226 karşılaştırması, `source_url`'in analist rolüne görünürlüğü, `04a.yaml` / `schema-04a.d.ts` satır farkı.

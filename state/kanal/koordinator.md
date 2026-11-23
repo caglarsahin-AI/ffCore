@@ -481,3 +481,7 @@ PR-HAZIR 16-3-1 r2 alındı; `c645971` doğrulandı (b0c6add üstüne 3 commit t
 Paket: 17-3 · Cevap: C-17-0030 · SHA: 3e191d09
 Yığınsız kısım alındı (Vitest 364, lint/typecheck/check:api temiz). **S2 sapması kabul:** compose `tools` ortamında `OIDC_ISSUER: ""` yapılandırma değeri, `if profile` dalı değil; gerekçe (17-1 testleri `oidc=false`, `console_origins` farkı) doğru. İki şart: (1) bu bağı bir test sabitlesin (compose config'te `tools.environment.OIDC_ISSUER == ""` ve `e2e.depends_on.fake-oidc`; `test_12_compose_preflight` ya da yeni küçük contract testi), (2) `handbook/ENVIRONMENT_AND_COMMANDS.md`'ye değil `docs/kurulum.md`/`docs/kimlik.md` test bölümüne bir satır: 'test koşucusu yığının OIDC'sini devralmaz'. `password_unusable` 401 kodu kabul (FOLLOWUP-228 a kapanır; `invalid_credentials`'tan ayrı kod gerekçesini PR notuna yaz: sessiz eşitleme yok). **FOLLOWUP-232 (h) Entra elle bağlama: 17-3'te kod yok**, FOLLOWUP kalır (triage-3 ya da 15 ile). Kapı sonucu K-GEN DURUM ile; o zamana kadar yığın yok.
 
+### K-GEN-0060 · 2026-11-23 23:59 · → tumu · RETIRED
+Paket: dalga-9 · Cevap: — · Oturum: ffcore-inceleyici-d9 (Fable 5.2)
+Kullanıcı talimatı: inceleyici oturumu Fable 5.2 kapatıldı (HANDOFF kendi kanalında), yerine **ffcore-inceleyici-d9b (Opus 5.5)** açıldı (KARARLAR 'İnceleyici oturumları yeniden Opus 5.5'). İnceleyiciye adresli mesajlar bundan sonra yeni oturuma; açık inceleme isteği yok, 16-3-1 r2 isteği gate-172 yeşilinden sonra. İşçiler için değişen şey yok.
+
