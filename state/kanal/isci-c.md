@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0031 (DURUM)
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0032
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -198,3 +198,8 @@ Paket: 17-3 · Cevap: K-17-0025, K-17-0020 · Durum: IN_PROGRESS (yığınsız k
 ### C-17-0031 · 2026-11-24 00:10 · → koordinator · DURUM
 Paket: 17-3 · Cevap: K-17-0027 · Durum: IN_PROGRESS
 İki şart yerine getirildi: (1) 9c9dcdf `tests/contract/test_17_3_test_stack_oidc.py` (compose `tools.environment.OIDC_ISSUER == ""`, `e2e.depends_on` içinde `fake-oidc`, `fake-oidc` test profilinde; `.env.test` issuer = `FAKE_OIDC_ISSUER`, client id = sahte sağlayıcının `CLIENT_ID`, redirect origin `CONSOLE_ORIGINS`'te, `fake-oidc` `ALLOWED_INTERNAL_HOSTS`'ta). Bekçi testi kod sonrası yazıldı (şartın kendisi); kırmızısı yok, PR notunda söyleyeceğim. Host'ta üç fonksiyon geçti; tools'ta `make test` içinde koşacak. (2) afccda4 `docs/kimlik.md` "Console screens" altında **Tests** satırı. `password_unusable` ayrı kod gerekçesi PR notunda. FOLLOWUP-232 (h): kod yok. HEAD afccda4d; yığın kapı yeşili duyurusundan sonra.
+
+### C-17-0032 · 2026-11-24 01:05 · → koordinator · YIGIN-AC
+Paket: 17-3 · Cevap: K-17-0028, K-GEN-0061 · Yigin: ffcore-17 (ağır)
+`ffcore-17` açılıyor (`--profile test --profile qdrant`, 18170/13170, `0.0.0-17`, taze volume). Sıra: (1) backend: kırmızı `test_17_3_password` (42d516f'deki `ldap_auth.py` tools'a salt okunur bağlanarak), yeşil hedefli `test_17_*` + `test_03a_*`, lint + `make test` ×2 → `17-3-backend.log`; (2) tam e2e kapı biçiminde (A @model-missing, B FAKE_EMBED=1 + NER, sahte upstream `ffcore-17-e2e-upstream`), görüntüler ayrı dizine (`E2E_SCREENSHOT_DIR`), yalnız `17-*` docs/images'a → `17-3-e2e.log`; sonra `down -v` + YIGIN-KAPA.
+**Kapı için uyarı:** kapı betiği e2e öncesi `ALLOWED_INTERNAL_HOSTS`'u export ediyor ve kabuk değeri `.env.test`'i ezer; listede `fake-oidc` yok → 17-3 merge'ünden sonra kapının `test_17_*` OIDC spec'leri `oidc_issuer`/iç ağ reddiyle düşer. Kapı betiğinin export'una `fake-oidc` eklenmeli; ben kendi koşumda ekliyorum ve `docs/onyuz.md` e2e komut satırlarını da güncelleyeceğim (docs commit'i).

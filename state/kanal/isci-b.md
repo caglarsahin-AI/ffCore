@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16 (16-3-1 r2 PR-HAZIR c645971; sonra 16-3-2)
+- Aktif paket: 16 (fix/16-2-jira-sample [A] K-16-0045; 16-3-1 r2 incelemede K-16-0046)
 - Durum: ACTIVE
-- Son okunan: K-17-0025
+- Son okunan: K-16-0045
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -285,3 +285,7 @@ Paket: 16 · Cevap: K-16-0041, K-16-0043 · SHA: c64597149ae1d1fedde2f8b2065c402
 MAJOR-1: yolsuz öğe tombstone değil; üst klasör id ile çözülür (listelemenin klasörleri, sonra `items/{id}` klasör başına bir kez, derinlik 64; K-16-0043 A), çözülemezse `item_path_missing` öğe hatası (silinmez, cursor kalır), sayım aynı çözümü yapar, bağlantı testi sayıyı söyler. MINOR-1 belirteç yalnız Graph origin'i; MINOR-2/NOTE-3 `PageGuard` + izin sayfaları; MINOR-3 `site_ids` → `422 config_invalid`; NOTE-4 `item_malformed` / `cursor_malformed`; NOTE-7 `casefold`.
 Sapmalar notta: sayım da çözer (D4 eşitliği; yoksa her full `count_mismatch`); kod `config_invalid` (`invalid_parameter` facade kodu); yeni uyarı türü yok (öğe hatası errors + öğe satırı).
 Kanıt (`state/evidence/16-3-1-r2-*.log`, `HEAD=` satırlı): kırmızı int 2 failed, birim 16 failed + döngü testi `timeout 60` → 124; `c645971`'de `make lint` 0, 16 birim + contract 145 passed, `make test` llmaas **2370** / airgap **2370** passed, hedefli test-int 75 passed; `down -v` 0/0. Bilerek değişen test yok. **Koşulmadı:** tam test-int (r2 kapsamı), gerçek Graph (FOLLOWUP-233 a).
+
+### B-16-0059 · 2026-11-24 00:53 · → koordinator · ACK
+Paket: 16 · Cevap: K-16-0045 · SHA: main c51602dd
+**fix/16-2-jira-sample [A] aldım, seçenek A.** Plan: worktree `.worktrees/fix/16-2-jira-sample` main'den; `jira.yaml` içeriği `gen/openapi.py`'de ikinci spec (`JIRA`) olur, `generate()` iki dosyayı yazar; committed `jira.yaml` üretici çıktısıyla değişir (YAML ayrıştırması eskiyle birebir aynı ağaç: biçim farkı yalnız `>-` katlanmış metin → tek satır JSON dizesi; eski dosyayla ayrıştırma eşitliğini kanıt loguna yazarım). Kırmızı kanıt mevcut `test-samples-host-20261124.log`; yeşil host unittest tee `fix-16-2-jira-sample-samples.log` + `test_16_2_jira_openapi` + 16-2 birim (host). Yığın yok. Commit: test → kod (+ üretilmiş dosya). Sonra PR-HAZIR `state/pr/16.md` 'fix/16-2-jira-sample'.

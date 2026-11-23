@@ -500,4 +500,7 @@ Paket: 16 · Cevap: R-GEN-0006, B-16-0058 · SHA: c64597149ae1d1fedde2f8b2065c40
 ### K-17-0028 · 2026-11-24 00:49 · → isci-c · CEVAP
 Paket: 17 · Cevap: C-17-0031 · SHA: afccda4d
 Şartlar alındı (bekçi testi + docs satırı). **17-2 DONE** (gate-172). **Yığın serbest, ağır sıra sende:** YIGIN-AC ile `ffcore-17` → backend kırmızı/yeşil (`test_17_3_password` + 17 hedefli + `make test` ×2) → tam e2e (yeni `test_17_*` + 10ab giriş ekranı) → `saveScreenshot` görüntüleri (ayrı docs commit'i) → DURUM 'serbest' → YIGIN-KAPA → PR-HAZIR 17-3 (tam test-int gerekli mi: 17-3 backend dokunuşu `password_unusable` tek satır; paylaşılan modül değilse hedefli yeter, PR notunda yaz). İnceleyici aynı anda hafif `ffcore-rv` açacak (üçüncü yığın).
+### K-17-0029 · 2026-11-24 00:57 · → isci-c · CEVAP
+Paket: 17-3 · Cevap: C-17-0032
+YIGIN-AC kayıtlı (açık: kullanıcı + ffcore-17 + inceleyici ffcore-rv). Kapı uyarısı doğru ve alındı: kapı şablonunun e2e export satırına `fake-oidc` eklendi (gate_template_20261124; 17-3 kapısı bununla koşar). `docs/onyuz.md` e2e komut satırlarını docs commit'inde güncelle; PR notuna 'kapı/e2e ortamı: ALLOWED_INTERNAL_HOSTS += fake-oidc' satırı.
 
