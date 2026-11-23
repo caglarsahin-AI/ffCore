@@ -109,7 +109,7 @@ once at sign-in and then uses its own session cookie (C6), so the session ends a
 | `OIDC_SCOPES` | `openid profile email groups` (must contain `openid`) |
 | `OIDC_GROUPS_CLAIM` | the claim with the user's groups (`groups`) |
 | `OIDC_REDIRECT_URL` | `https://<console>/login/callback`; its origin must be in `CONSOLE_ORIGINS` |
-| `OIDC_REQUIRE_EMAIL_VERIFIED` | `true`: an email the provider does not mark verified is refused (403 `identity_email_unverified`) |
+| `OIDC_REQUIRE_EMAIL_VERIFIED` | `true`: an email the provider does not mark verified is refused (403 `identity_email_unverified`). `false`: such an email may open a new account (audited `email_unverified: true`); linking a waiting account always needs a verified email |
 | `OIDC_DISCOVERY_TTL_S` | how long the discovery document is cached (3600) |
 | `OIDC_ALLOW_HTTP` | `http` issuer only for a test provider inside `ALLOWED_INTERNAL_HOSTS` |
 
@@ -120,6 +120,8 @@ once at sign-in and then uses its own session cookie (C6), so the session ends a
    this browser, then redirects to the provider.
 2. The provider sends the browser back to `OIDC_REDIRECT_URL`, the console's callback page,
    which posts `code` and `state` to `POST /api/v1/auth/oidc/callback` from the console origin.
+   When the provider answers with an error instead (the user cancelled: `error=access_denied`),
+   the page posts `error` and `state`: the state is used up and the refusal audited.
    The answer carries the platform's session cookie (a redirect straight to the API would lose
    the `SameSite=Strict` cookie on the way back from another site).
 3. The callback uses the `state` once (a second use, another browser or an expired one is 400
@@ -130,19 +132,24 @@ once at sign-in and then uses its own session cookie (C6), so the session ends a
 4. Then the same account rules as for LDAP: created at the first sign-in
    (`auth_source=oidc`, `external_id` = `sub`), group mappings with provider `oidc`, a local
    account with the same email answers 409 until a superadmin links it
-   (`{"auth_source": "oidc"}`).
+   (`{"auth_source": "oidc"}`). The link is made by email at the next sign-in, so it needs an
+   email the provider marks verified (`email_verified: true`) whatever
+   `OIDC_REQUIRE_EMAIL_VERIFIED` says; otherwise 403 `identity_email_unverified` and the
+   account stays unlinked. Start and callback answers are never cached
+   (`Cache-Control: no-store`).
 
 | Situation | Answer |
 |---|---|
 | state unknown, used, expired or from another browser | 400 `oidc_state_invalid` |
+| the provider answered with an error (`access_denied`, `login_required`, …) | 400 `oidc_idp_error`; the audit reason is the provider's error code |
 | the provider refused the code | 400 `oidc_code_invalid` |
-| bad signature, algorithm, issuer, issue time | 400 `oidc_token_invalid` |
+| bad signature, algorithm, a key of another type than the algorithm, issuer, issue time, empty `sub` | 400 `oidc_token_invalid` |
 | wrong audience / `azp` | 400 `oidc_audience_invalid` |
 | expired id_token | 400 `oidc_token_expired` |
 | nonce mismatch | 400 `oidc_nonce_mismatch` |
 | groups moved out of the token (Entra's `_claim_names` when a user has too many groups) | 400 `groups_claim_overflow` (no silent empty set; Graph lookups are out of scope) |
 | no groups claim at all | signs in, no project; the audit row says `groups_claim_absent: true` |
-| unverified email (with `OIDC_REQUIRE_EMAIL_VERIFIED=true`) | 403 `identity_email_unverified` |
+| unverified email (with `OIDC_REQUIRE_EMAIL_VERIFIED=true`), or linking a waiting account with an unverified email (always) | 403 `identity_email_unverified` |
 | provider unreachable, discovery refresh failed, egress refused | 503 `identity_provider_unavailable` |
 | airgap and the issuer outside `ALLOWED_INTERNAL_HOSTS` | 503 `identity_provider_misconfigured`; the backend keeps running (the local superadmin signs in) and the status screen shows `oidc_issuer_external`; the preflight refuses it |
 
@@ -162,7 +169,10 @@ client secret (`OIDC_CLIENT_SECRET`). Token configuration → Add groups claim (
 *Group ID*; the mapping then uses the group object ids). `OIDC_ISSUER` =
 `https://login.microsoftonline.com/<tenant id>/v2.0`. Entra sends no `email_verified`: set
 `OIDC_REQUIRE_EMAIL_VERIFIED=false` and make sure the `email` claim comes from a verified
-source in your tenant. Users in more than about 200 groups get `_claim_names` instead of
+source in your tenant. Because of that, a local account cannot be linked to an Entra identity
+(linking needs `email_verified: true`): a user whose email a tenant lets them edit could
+otherwise take over a waiting account and its memberships. With Entra, let the first sign-in
+create the account and give its projects through group mappings. Users in more than about 200 groups get `_claim_names` instead of
 `groups`: FFCore refuses them with `groups_claim_overflow`; assign groups to the application to
 keep the list short.
 
