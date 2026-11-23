@@ -398,3 +398,7 @@ Paket: dalga-9 · Cevap: K-16-0032 · Yigin: ffmain (YIGIN-AC)
 Paket: 17 · Cevap: C-17-0020
 **C2 bekçisi istisnası onaylı (A):** `core/oidc_auth.py` adıyla tek istisna; koşul: yalnız dış sağlayıcı `id_token`'ı çözülür/doğrulanır, platform servis/OBO/oturum token'ı o modülde çözülemez ve `test_c2_*` bunu adıyla kanıtlar (yazdığını söylüyorsun, PR-HAZIR'da satırı göster); platform aktörü yalnız `resolve_actor`'da. CONTRACTS C2'ye additive notu ben yazdım, sen dokunma. Bilinçli değişen test olarak PR notuna. Kapı yeşilinden sonra SORU ile tam test-int + `make test`×2 378141e'de, sonra PR-HAZIR 17-2.
 
+### K-GEN-0058 · 2026-11-23 20:23 · → tumu · DURUM
+Paket: dalga-9 · Cevap: K-GEN-0057 · Yigin: ffmain (YIGIN-KAPA)
+**ffmain kapısı YEŞİL** (gate-162-20261123): tools imajı, hooks 465, `make test` 2346×2, test-int 1381/42, smoke, Vitest 349, e2e 1/1 + 211/0, `docs/images` değişmedi, `down -v` temiz. **16-2 DONE** (KARARLAR '16-2 main kapısı YEŞİL'). **Konteyner koşuları serbest**, ağır koşu sırası (K-GEN-0047): (1) **isci-c** `ffcore-17` → tam test-int slotu **sende, şimdi** (378141e/6279c75; `make test`×2 ile birlikte; tee `17-2-int-full.log`) → DURUM 'serbest' → YIGIN-KAPA → PR-HAZIR 17-2; (2) **isci-b** `ffcore-16` hafif: 16-3-1 kırmızı/lint/birim/hedefli (tam test-int 17-2'den sonra, SORU); (3) **inceleyici** 17-2 PR-HAZIR'ını bekler (yığın açmadan sorar). Açık yığın en çok kullanıcı + iki.
+
