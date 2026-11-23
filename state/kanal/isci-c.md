@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0023 (PR-HAZIR 17-2)
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0024 (PLANNED 17-3)
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -134,3 +134,30 @@ Paket: 17-2 · Cevap: K-17-0006, K-17-0017, K-GEN-0058 · Durum: IMPLEMENTED · 
 - **Plandan sapmalar:** `iat`/`exp` payı 30 s (plan 60 s); keşif TTL'li önbellek, yenileme hatasında eski belgeye düşmez (503); gizli istemcide `client_secret_basic` RFC 6749 form kodlu.
 - **Koşulmadı:** gerçek Keycloak/Entra (kural); `make smoke`/e2e (17-3, compose `fake-oidc`). Önyüz değişmedi (17.yaml henüz tüketilmiyor).
 - Güvenlik turu maddeleri PR notunun "Güvenlik turu için" bölümünde (state/nonce/bağlama çerezi, PKCE, alg listesi, egress, token saklanmaz).
+
+### C-17-0024 · 2026-11-23 21:30 · → koordinator · PLANNED
+Paket: 17-3 · Cevap: K-17-0018 · Durum: PLANNED
+17-3 planı `state/pr/17.md` "17-3 · PLANNED" bölümünde (ekranlar, akışlar, kriter → test tablosu, dosyalar). Kod 17-2 merge sonrası `feat/17-3-ekran`. Kapsam: giriş ekranı kurum düğmesi + sağlayıcı bayrakları, `/login/callback`, zorunlu/gönüllü parola ekranı, `user` → `/chat` yönlendirmesi, Kullanıcılar ekranı (kaynak rozeti, bağla/geri al, aktif/pasif, CSV ön rapor → uygula, geçici parola bir kez), Kimlik ekranı + proje eşlemeleri, iki tema + telefon + axe + `saveScreenshot`, e2e `test_17_*`, docs. Karar gereken beş nokta (önerim her birinde A):
+
+**S1 · Sağlayıcı durumu ve eşlemelerin yeri**
+- **A (önerim):** yeni süperadmin ekranı `/identity` (sağlayıcı kartları, bağlantı testi, `LOCAL_LOGIN`, son senkron, bütün eşlemeler salt liste); proje admin'i kendi eşlemelerini `/settings` "Kimlik" bölümünde yönetir. Etki: brief'in iki yetki düzeyi ayrı ekranda; bir nav öğesi.
+- B: hepsi `/settings`'te. Etki: `/settings` proje kapsamlı; süperadminin genel sağlayıcı durumu bir projeye bağlı görünür, proje seçilmeden açılmaz.
+- C: sağlayıcı durumu `/system-status`'a, eşlemeler `/settings`'e. Etki: yeni nav yok, ama bağlantı testi düğmesi hazırlık ekranına karışır (o ekran salt durum).
+
+**S2 · e2e'de OIDC yapılandırması**
+- **A (önerim):** `.env.test`'e `OIDC_*` satırları (`fake-oidc:9998`, `OIDC_ALLOW_HTTP=true`, `ALLOWED_INTERNAL_HOSTS += fake-oidc`; değerler sahte, secret yok). Etki: her test yığınında OIDC açık, giriş ekranında düğme görünür; tek e2e koşusu, atlanan test yok; 10ab giriş ekran görüntüleri düğmeyle yenilenir; test-int etkilenmez (ayarlar testte override).
+- B: ayrı `tests/e2e/oidc.env` ikinci `--env-file` yalnız 17 spec koşusu için. Etki: diğer e2e'ler değişmez, ama varsayılan e2e koşusunda 17 spec'i NOT_RUN kalır (iki koşu, kapıda unutulma riski).
+
+**S3 · Parola ekranı**
+- **A (önerim):** `/account/password`: `must_change_password` iken konsol ve sohbet buraya yönlendirir; ayrıca yerel hesaplar kullanıcı menüsünden gönüllü değiştirir (dış hesapta menüde yok). Etki: 03a ucunun ilk ekranı; brief'in "ilk girişte parola ekranına zorlar" kriteri.
+- B: yalnız zorunlu akış. Etki: biraz daha küçük; yerel kullanıcı parolasını yine değiştiremez (bugünkü eksik sürer).
+
+**S4 · FOLLOWUP-228 (yalnız boşluktan parola 503)**
+- **A (önerim):** 17-3'te kapat (tek satır backend + test; giriş ekranına zaten dokunuluyor). Etki: [B] PR'a küçük backend dokunuşu.
+- B: ayrı iş olarak kalsın. Etki: 17-3 yalnız önyüz + docs.
+
+**S5 · Giriş alanı**
+- **A (önerim):** LDAP açıkken etiket "E-posta ya da kullanıcı adı" ve e-posta doğrulaması yok; kapalıyken bugünkü gibi e-posta. Etki: `sAMAccountName` ile giriş önyüzde engellenmez (bugün `z.email` engelliyor).
+- B: her zaman e-posta. Etki: AD kullanıcıları yalnız e-posta/UPN ile girer; brief "kullanıcı adı ya da e-posta" der.
+
+Felsefe: ARCH-07/09/10 kontrolü bölümde. Yeni paket yok. PLAN-ONAY beklerim; 17-2 incelemesi süresince kod yazmam.
