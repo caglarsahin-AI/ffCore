@@ -19,10 +19,18 @@ Control: GET /_requests, POST /_reset, POST /_state, POST /_fault
 {"rate_limit": n, "retry_after": s, "cut_listing_after": n, "cut_delta_after": n,
 "expire_token": true}. `cut_listing_after` drops every listing (the count too) from item n;
 `cut_delta_after` only a delta asked with a token (the count lists without one).
+r2 (R-16-0021): `page_size` n items per delta page; `next_link_base` an origin the first
+next link points at (another host); `self_next_link` a next link that names the page
+itself; `site_web_base` the origin of the site's webUrl (its download host).
+  GET  /v1.0/drives/{drive}/items/{id}    one item, with `parentReference.path` (r2: a delta
+                                            item marked `no_path` lacks it, as Graph's
+                                            delta may for SharePoint)
 
 State: {"tenant", "client_id", "client_secret", "sites": {site_id: {"name", "drives":
 {drive_id: {"name", "items": [{"id", "name", "path" ("/Folder/sub"), "content", "when",
-"version", "folder"?, "deleted"?, "permissions"?: [...]}]}}}}}. An item's `version` is the
+"version", "folder"?, "deleted"?, "permissions"?: [...], "permissions_page"?: n,
+"no_path"?: true, "no_item"?: true, "view"?: {...}}]}}}}} (`view`: the delta answers that
+dict as is, a malformed item; `no_item`: the item endpoint answers 404). An item's `version` is the
 change sequence: a delta with token t returns the items whose version is greater than t
 (deleted ones as `deleted` facets); the deltaLink token is the highest version.
 """
@@ -80,6 +88,7 @@ class Handler(BaseHTTPRequestHandler):
                     "path": url.path,
                     "query": parse_qs(url.query),
                     "authorization": "Authorization" in self.headers,
+                    "host": self.headers.get("Host"),
                 }
             )
 
@@ -208,7 +217,8 @@ class Handler(BaseHTTPRequestHandler):
                     "id": parts[1],
                     "name": site["name"],
                     "displayName": site["name"],
-                    "webUrl": f"{self._base()}/sites/{quote(site['name'])}",
+                    "webUrl": f"{FAULT.get('site_web_base') or self._base()}"
+                    f"/sites/{quote(site['name'])}",
                 },
             )
         elif len(parts) == 3 and parts[0] == "sites" and parts[2] == "drives":
@@ -233,7 +243,22 @@ class Handler(BaseHTTPRequestHandler):
             if item is None or item.get("deleted"):
                 self._send(404, {"error": {"code": "itemNotFound"}})
                 return
-            self._send(200, {"value": item.get("permissions", [])})
+            every = item.get("permissions", [])
+            size = item.get("permissions_page") or len(every) or 1
+            start = int(q.get("skip", 0))
+            payload = {"value": every[start : start + size]}
+            if start + size < len(every):
+                link = f"{self._base()}/v1.0/drives/{parts[1]}/items/{parts[3]}/permissions"
+                payload["@odata.nextLink"] = f"{link}?skip={start + size}"
+            self._send(200, payload)
+        elif len(parts) == 4 and parts[0] == "drives" and parts[2] == "items":
+            item = self._item(parts[1], parts[3])
+            if item is None or item.get("deleted") or item.get("no_item"):
+                self._send(404, {"error": {"code": "itemNotFound"}})
+                return
+            view = self._view(parts[1], {**item, "no_path": False})
+            view.pop("@microsoft.graph.downloadUrl", None)
+            self._send(200, view)
         else:
             self._send(404, {"error": {"code": "itemNotFound"}})
 
@@ -257,11 +282,16 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
             self.connection.shutdown(2)
             return
-        chunk = changed[start : start + PAGE]
+        page = FAULT.get("page_size") or PAGE
+        chunk = changed[start : start + page]
         base = f"{self._base()}/v1.0/drives/{drive_id}/root/delta"
         payload = {"value": [self._view(drive_id, i) for i in chunk]}
-        if start + PAGE < len(changed):
-            more = f"skip={start + PAGE}" + (f"&token={token}" if token is not None else "")
+        if FAULT.get("self_next_link"):
+            payload["@odata.nextLink"] = f"{self._base()}{self.path}"
+        elif start + page < len(changed):
+            more = f"skip={start + page}" + (f"&token={token}" if token is not None else "")
+            if start == 0 and FAULT.get("next_link_base"):
+                base = f"{FAULT['next_link_base']}/v1.0/drives/{drive_id}/root/delta"
             payload["@odata.nextLink"] = f"{base}?{more}"
         else:
             top = max([i.get("version", 0) for i in items] + [int(token or 0)])
@@ -269,6 +299,8 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, payload)
 
     def _view(self, drive_id: str, item: dict) -> dict:
+        if "view" in item:
+            return item["view"]
         if item.get("deleted"):
             return {
                 "id": item["id"],
@@ -283,6 +315,10 @@ class Handler(BaseHTTPRequestHandler):
             "webUrl": f"{self._base()}/sites/doc{quote(folder)}/{quote(item['name'])}",
             "parentReference": {"driveId": drive_id, "path": f"/drives/{drive_id}/root:{folder}"},
         }
+        if item.get("parent_id"):
+            view["parentReference"]["id"] = item["parent_id"]
+        if item.get("no_path"):
+            del view["parentReference"]["path"]
         if item.get("folder"):
             view["folder"] = {"childCount": 0}
         else:

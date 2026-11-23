@@ -351,3 +351,58 @@ def test_16_3_document_from_source_cannot_be_deleted(graph, pg):
     # The source keeps its documents until a full run removes them (16-1 delete rule).
     kept = w["admin"].delete(sources_url(w, f"/{source['id']}"))
     assert kept.status_code == 409 and kept.json()["error"]["code"] == "data_source_has_items"
+
+
+def test_16_3_1_r2_a_change_without_a_path_is_an_error_not_a_deletion(graph, pg):
+    # R-16-0021 MAJOR-1 E1: Graph sends a changed file without parentReference.path. The file
+    # stays indexed with its old text, the run carries a coded item error, the link stays.
+    w = graph
+    items = [item(n) for n in range(1, 11)]
+    control(w, "/_state", state(items))
+    source = create_source(w)
+    open_to_analysts(w, source["id"])
+    raw, *_ = full(w, source["id"])
+    assert raw["status"] == "completed" and raw["added"] == 10
+    before = cursor(pg, source["id"])
+    items[2] = item(3, marker="yolsuz", version=30, when=NEW, no_path=True)
+    control(w, "/_state", state(items))
+    raw, *_ = delta(w, source["id"])
+    assert raw["status"] == "completed" and raw["deleted"] == 0, raw
+    assert {"code": "item_path_missing", "external_id": "d1:i3"} in [
+        {k: e[k] for k in ("code", "external_id") if k in e} for e in raw["errors"]
+    ]
+    assert len(documents(pg, w["kb"])) == 10 and found(w, "analyst", "dosyaimi3")
+    assert cursor(pg, source["id"]) == before
+    # The item row names the error (the screen shows it per item).
+    (last_error,) = pg.execute(
+        "SELECT last_error FROM source_items WHERE data_source_id = %s AND external_id = %s",
+        (source["id"], "d1:i3"),
+    ).fetchone()
+    assert last_error == "item_path_missing"
+
+
+def test_16_3_1_r2_a_path_less_change_resolves_through_its_folder(graph, pg):
+    # K-16-0043 A: the same change without a path, its folder known to Graph: the document
+    # is updated in place (no deletion, no error) and the link moves.
+    w = graph
+    folder = {
+        "id": "f-rap",
+        "name": "Raporlar",
+        "path": "/",
+        "folder": True,
+        "when": OLD,
+        "version": 0,
+    }
+    items = [folder, *(item(n) for n in range(1, 6))]
+    control(w, "/_state", state(items))
+    source = create_source(w)
+    open_to_analysts(w, source["id"])
+    raw, *_ = full(w, source["id"])
+    assert raw["status"] == "completed" and raw["added"] == 5
+    items[3] = item(3, marker="yolsuzyeni", version=30, when=NEW, no_path=True, parent_id="f-rap")
+    control(w, "/_state", state(items))
+    raw, *_ = delta(w, source["id"])
+    assert raw["status"] == "completed" and raw["errors"] == [], raw
+    assert raw["updated"] == 1 and raw["deleted"] == 0
+    assert len(documents(pg, w["kb"])) == 5 and found(w, "analyst", "yolsuzyeni")
+    assert json.loads(cursor(pg, source["id"]))["d1"].endswith("token=30")
