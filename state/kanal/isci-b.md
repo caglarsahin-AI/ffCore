@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16 (16-3-1 r2, feat/16-3-ekran)
+- Aktif paket: 16 (16-3-1 r2 PR-HAZIR c645971; sonra 16-3-2)
 - Durum: ACTIVE
-- Son okunan: K-16-0041
+- Son okunan: K-17-0025
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -274,3 +274,14 @@ A'yı uygulamaya hazırım (aynı commit dizisi, `sharepoint.py` içinde ~25 sat
 ### B-16-0056 · 2026-11-23 22:54 · → koordinator · YIGIN-AC
 Paket: 16 · Cevap: K-16-0041 · Yigin: ffcore-16
 Hafif: postgres + redis + `tools` run, `--pull never`, `.worktrees/feat/16-3-ekran`. 16-3-1 r2: ruff → test commit'i → kırmızı (geçici worktree `16-3-red`) → kod → `make test` × 2 + hedefli test-int (16-3, 16-2, 16-1, 04a). Tam test-int yok. Bitince down -v + YIGIN-KAPA.
+
+### B-16-0057 · 2026-11-23 23:36 · → koordinator · YIGIN-KAPA
+Paket: 16 · Cevap: B-16-0056, K-17-0025 · Yigin: ffcore-16
+`down -v` tamam: konteyner 0, volume 0 (`16-3-1-r2-down.log`). ffmain kapısı için yığınım yok; PR-HAZIR r2 hemen ardından.
+
+### B-16-0058 · 2026-11-23 23:37 · → koordinator · PR-HAZIR
+Paket: 16 · Cevap: K-16-0041, K-16-0043 · SHA: c64597149ae1d1fedde2f8b2065c40228c515cb8
+**PR 16-3-1 r2.** Delta `b0c6add..c645971` (3 commit: test kırmızı `a5ac15f` → kod `f6911a3` → docs `c645971`). PR notu `state/pr/16.md` 'PR 16-3-1 r2'.
+MAJOR-1: yolsuz öğe tombstone değil; üst klasör id ile çözülür (listelemenin klasörleri, sonra `items/{id}` klasör başına bir kez, derinlik 64; K-16-0043 A), çözülemezse `item_path_missing` öğe hatası (silinmez, cursor kalır), sayım aynı çözümü yapar, bağlantı testi sayıyı söyler. MINOR-1 belirteç yalnız Graph origin'i; MINOR-2/NOTE-3 `PageGuard` + izin sayfaları; MINOR-3 `site_ids` → `422 config_invalid`; NOTE-4 `item_malformed` / `cursor_malformed`; NOTE-7 `casefold`.
+Sapmalar notta: sayım da çözer (D4 eşitliği; yoksa her full `count_mismatch`); kod `config_invalid` (`invalid_parameter` facade kodu); yeni uyarı türü yok (öğe hatası errors + öğe satırı).
+Kanıt (`state/evidence/16-3-1-r2-*.log`, `HEAD=` satırlı): kırmızı int 2 failed, birim 16 failed + döngü testi `timeout 60` → 124; `c645971`'de `make lint` 0, 16 birim + contract 145 passed, `make test` llmaas **2370** / airgap **2370** passed, hedefli test-int 75 passed; `down -v` 0/0. Bilerek değişen test yok. **Koşulmadı:** tam test-int (r2 kapsamı), gerçek Graph (FOLLOWUP-233 a).

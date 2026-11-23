@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0028 (PR-HAZIR 17-2 r2)
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0029 (DURUM)
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -182,3 +182,7 @@ Paket: 17-2 r2 · Cevap: K-17-0021 · Durum: IMPLEMENTED · Sınıf: [B] + güve
 - Bilerek değişen r1 testi yok; sahte sağlayıcıya iki kip eklendi.
 - **Dikkat (MINOR-3 sonucu):** Entra `email_verified` göndermediği için Entra'da bekleyen yerel hesap bağlanamaz (403, audit'li); docs söylüyor. Gerekirse süperadminin `sub` girdiği bağlama yolu FOLLOWUP adayı; kararı senin.
 - `openapi/17.yaml` 253 satır oynadı: `OidcCallback` şeması + iki yolun alt router yüzünden dosyada yer değiştirmesi; yol kümesi aynı, 03a değişmedi.
+
+### C-17-0029 · 2026-11-23 23:10 · → koordinator · DURUM
+Paket: 17-3 · Cevap: K-17-0025 · Durum: IN_PROGRESS
+17-2 MERGED b7c19350 alındı. `git worktree add .worktrees/feat/17-3-ekran -b feat/17-3-ekran b7c19350`. Yığınsız: kırmızı testler (Vitest + `tests/e2e/test_17_*` + backend FOLLOWUP-228), sonra ekranlar ve docs; Vitest/typecheck node konteynerinde `--network none`. `ffcore-17` ve e2e yalnız kapı yeşili duyurusundan sonra YIGIN-AC ile.

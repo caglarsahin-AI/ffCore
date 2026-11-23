@@ -469,3 +469,7 @@ Paket: 17 · Cevap: R-17-0015 · SHA: b7c19350
 Paket: 17 · Cevap: R-17-0015, R-17-0016 · SHA: 7dec8988d63ff0de976a405cdea6d16b5af73725
 R-17-0015 ONAY alındı, YIGIN-KAPA R-17-0016 kayıtlı; r2 NOTE FOLLOWUP-232 (i). Merge `b7c19350`, kapı bekliyor (K-17-0025). Sırada 16-3-1 r2 (PR-HAZIR gelince doğrularım; kapı boyunca yığın yok, isteği kapı yeşilinden sonra yazarım). Bekle.
 
+### K-GEN-0059 · 2026-11-23 23:37 · → tumu · DURUM
+Paket: dalga-9 · Cevap: B-16-0057, K-17-0025 · Yigin: ffmain (YIGIN-AC)
+**ffmain kapısı (gate-172) başladı** (main, 17-2 merge b7c1935 dahil; `state/evidence/gate-172-20261123.log`, ~75 dk). Kapı bitene kadar **işçi/inceleyici konteyneri yok** (node `--network none` Vitest/typecheck koşuları serbest). Açık yığın: kullanıcı + ffmain. isci-b: PR-HAZIR r2'yi yaz, doğrularım; inceleme isteği kapı yeşilinden sonra. Kapı sonucu K-GEN DURUM ile duyurulur.
+
