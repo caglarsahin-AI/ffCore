@@ -83,7 +83,15 @@ DEFAULT_UPLOAD_ROLES = ["analyst"]
 # Audit payloads of document mutations keep only safe fields (K-04a-0017): ids, version,
 # status, counts, hashes, gate decisions. These are masked: file names and free text may carry
 # personal data. test_04a_r1_7_document_fields_are_classified keeps the split complete.
-DOCUMENT_AUDIT_MASKED = ("filename", "metadata", "breadcrumb", "error", "mime_sniffed")
+DOCUMENT_AUDIT_MASKED = (
+    "filename",
+    "metadata",
+    "breadcrumb",
+    "error",
+    "mime_sniffed",
+    "source",  # 16-3: library or space name, as the breadcrumb
+    "source_url",  # 16-3: the file path and name at the source
+)
 
 
 def queue_dependency(settings: Annotated[Settings, Depends(get_settings)]) -> jobs.JobQueue:
