@@ -19,6 +19,10 @@ EXPECTED = {
     "/api/v1/identity-providers": {"get"},
     "/api/v1/identity-providers/ldap/test": {"post"},
     "/api/v1/users/import": {"post"},
+    # 17-2
+    "/api/v1/auth/oidc/start": {"get"},
+    "/api/v1/auth/oidc/callback": {"post"},
+    "/api/v1/identity-providers/oidc/test": {"post"},
 }
 
 
