@@ -83,7 +83,15 @@ DEFAULT_UPLOAD_ROLES = ["analyst"]
 # Audit payloads of document mutations keep only safe fields (K-04a-0017): ids, version,
 # status, counts, hashes, gate decisions. These are masked: file names and free text may carry
 # personal data. test_04a_r1_7_document_fields_are_classified keeps the split complete.
-DOCUMENT_AUDIT_MASKED = ("filename", "metadata", "breadcrumb", "error", "mime_sniffed")
+DOCUMENT_AUDIT_MASKED = (
+    "filename",
+    "metadata",
+    "breadcrumb",
+    "error",
+    "mime_sniffed",
+    "source",  # 16-3: library or space name, as the breadcrumb
+    "source_url",  # 16-3: the file path and name at the source
+)
 
 
 def queue_dependency(settings: Annotated[Settings, Depends(get_settings)]) -> jobs.JobQueue:
@@ -172,6 +180,9 @@ def _document_out(document: Document, chunk_count: int) -> DocumentOut:
         convert_engine=document.convert_engine,
         convert_seconds=document.convert_seconds,
         chunk_count=chunk_count,
+        source=document.meta.get("source") if document.source_item_id else None,
+        source_url=document.meta.get("source_url") if document.source_item_id else None,
+        data_source_id=document.meta.get("data_source_id") if document.source_item_id else None,
         created_at=document.created_at,
         updated_at=document.updated_at,
     )
@@ -651,6 +662,7 @@ async def delete_document(
 ) -> None:
     """Soft delete: the document leaves search at once (chunks removed); raw stays (D3)."""
     document = await _managed_document(request, actor, session, project_id, kb_id, document_id)
+    await _refuse_source_document(session, document)
     # One removal order for every caller (knowledge/removal.py): the vector store first, a
     # store failure leaves the document as it was (503); then rows, runs, retention, silver.
     try:
@@ -658,6 +670,25 @@ async def delete_document(
     except VectorStoreError as exc:
         raise _vector_error(exc) from None
     await removal.remove_rows(session, [document.id])
+
+
+async def _refuse_source_document(session, document: Document) -> None:
+    """16-3 (S4 A): a document a live data source brought back would return with its next run;
+    it leaves through the source (delete it there, or narrow the source's filter)."""
+    source_id = document.meta.get("data_source_id") if document.source_item_id else None
+    if source_id is None:
+        return
+    live = await session.scalar(
+        select(DataSource.id).where(
+            DataSource.id == uuid.UUID(source_id), DataSource.deleted_at.is_(None)
+        )
+    )
+    if live is not None:
+        raise conflict(
+            "document_from_source",
+            "This document comes from a data source; delete it at the source or narrow the"
+            " source's filter, and the next run removes it.",
+        )
 
 
 @router.post(

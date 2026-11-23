@@ -109,7 +109,8 @@ def test_16_1_root_through_a_symlink_is_400(src_world, tmp_path):
         ({"config": {"root": "paylasim", "extra": 1}}, "config_invalid"),
         ({"deployment": "cloud"}, "deployment_invalid"),
         ({"secret": {"token": "x"}}, "secret_unexpected"),
-        ({"kind": "sharepoint"}, "source_kind_unavailable"),
+        # 16-3: SharePoint is served (cloud only); its refusals are in test_16_3_sharepoint.
+        ({"kind": "sharepoint"}, "deployment_invalid"),
         ({"config": {"root": "prsim"}}, "prsim_requires_ner"),
     ],
 )

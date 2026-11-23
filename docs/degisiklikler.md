@@ -27,6 +27,24 @@ if anything.
   another type than the token's algorithm and an empty `sub` are 400 `oidc_token_invalid`;
   an authorization endpoint with its own query works; start and callback are `no-store`.
 
+## 2026-11-23 · 16-3-1 · Data sources: SharePoint Online / OneDrive
+
+- **What:** a new data source kind `sharepoint` (Microsoft Graph, application identity) reads
+  SharePoint Online and OneDrive document libraries; deletions at the source leave the index in
+  the next delta run (same safe delete rule). Guide: `docs/veri-kaynaklari.md` "SharePoint
+  Online and OneDrive". `llmaas` only; refused with `OFFLINE=true`.
+- **Configuration:** nothing new; add `graph.microsoft.com`, `login.microsoftonline.com` and
+  `<tenant>.sharepoint.com` to `EGRESS_ALLOWLIST` before registering a SharePoint source.
+- **API (additive):** `DocumentOut` gains `source`, `source_url`, `data_source_id` (null for
+  uploads). **Behaviour change:** `DELETE …/documents/{id}` on a document a live data source
+  brought answers `409 document_from_source` (it used to delete it, and the source's next run
+  brought it back); delete it at the source or narrow the source's filter.
+- **No migration.** The sync state's cursor column holds a driver token for SharePoint.
+- **Safety (review r1):** a file without a path is never taken for a deletion
+  (`item_path_missing`, resolved through its folder first); the Graph token goes to the
+  Graph address only; repeated next links stop with `pagination_loop`; site ids are
+  checked; every permission page is read; folders and patterns ignore letter case.
+
 ## 2026-11-23 · 17-1 · Directory sign-in (LDAP / Active Directory)
 
 - **What:** organisation users sign in with their directory account on the same login form;

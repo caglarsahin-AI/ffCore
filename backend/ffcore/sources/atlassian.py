@@ -110,7 +110,7 @@ class AtlassianHttp:
         download_gap: float = DOWNLOAD_GAP_S,
     ) -> None:
         self.base = base_url.rstrip("/")
-        self._origin = _origin(self.base)
+        self._origins = {_origin(self.base)}
         self._headers = {"Authorization": authorization, "Accept": "application/json"}
         self._settings = settings
         # One client per timeout class (a 500 MB download outlives a listing call's limit).
@@ -138,9 +138,14 @@ class AtlassianHttp:
         target = (
             link if "://" in link else self.base + (link if link.startswith("/") else "/" + link)
         )
-        if _origin(target) != self._origin:
+        if _origin(target) not in self._origins:
             raise SourceError("foreign_url", "the source linked to another host; not followed")
         return target
+
+    def allow_origin(self, url: str) -> None:
+        """Another origin the source itself names (16-3: a SharePoint site host serving the
+        pre-authenticated download URLs); links elsewhere stay `foreign_url`."""
+        self._origins.add(_origin(url))
 
     async def _pace(self, kind: str) -> None:
         async with self._lock:
@@ -172,14 +177,18 @@ class AtlassianHttp:
         raise AssertionError("unreachable")
 
     @asynccontextmanager
-    async def stream(self, link: str) -> AsyncIterator[AsyncIterator[bytes]]:
+    async def stream(
+        self, link: str, *, authorized: bool = True
+    ) -> AsyncIterator[AsyncIterator[bytes]]:
+        """`authorized=False` (16-3): a pre-authenticated URL gets no source credential."""
         url = self.url(link)
+        headers = {**self._headers, "Accept": "*/*"} if authorized else {"Accept": "*/*"}
         for attempt in range(1, MAX_TRIES + 1):
             async with self._slots:
                 await self._pace("download")
                 try:
                     async with self._http("download").stream(
-                        "GET", url, headers={**self._headers, "Accept": "*/*"}
+                        "GET", url, headers=headers
                     ) as response:
                         if response.status_code in RETRYABLE and attempt < MAX_TRIES:
                             delay = _retry_after(response, attempt)
