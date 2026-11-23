@@ -4,6 +4,19 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-11-23 · 17-3 · Identity screens and organisation sign-in in the console
+
+- **What:** the login screen offers "Sign in with your organisation account" when OIDC is on and
+  takes a directory user name when LDAP is on; new pages `/login/callback`,
+  `/account/password` (a temporary password must be changed first), Users (`/users`), Identity
+  (`/identity`) and the group mappings section in project settings. The `user` role can be
+  given to members and mappings; a `user` member opening a console address goes to the chat.
+  Guide: `docs/kimlik.md` "Console screens".
+- **Behaviour:** an LDAP password the client refuses before sending it (a control character) is
+  now 401 `invalid_credentials` (audit reason `password_unusable`), not 503 (FOLLOWUP-228).
+- **Test only:** `.env.test` turns OIDC on against the compose `fake-oidc` provider; the `tools`
+  test runner blanks `OIDC_ISSUER`. Nothing changes for an installation.
+
 ## 2026-11-23 · 17-2 · OIDC sign-in (Keycloak, Entra ID)
 
 - **What:** organisation accounts sign in through an OIDC provider (authorization code + PKCE);

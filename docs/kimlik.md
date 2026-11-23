@@ -5,10 +5,10 @@ Active Directory / LDAP account, their platform account is created at the first 
 directory's groups decide which projects they see and with which role. Nobody opens accounts by
 hand, and an account the directory disables stops working the next day.
 
-This page covers LDAP / Active Directory (17-1) and OIDC identity providers such as Keycloak
-and Entra ID (17-2, "OIDC" below). The login screen's "Sign in with your organisation
-account" button and its callback page arrive with 17-3; the widget's token exchange for
-channels is package 15's (it uses the same verifier and resolver, "Channels" below).
+This page covers LDAP / Active Directory (17-1), OIDC identity providers such as Keycloak
+and Entra ID (17-2, "OIDC" below) and the console's screens for them (17-3, "Console
+screens" below). The widget's token exchange for channels is package 15's (it uses the same
+verifier and resolver, "Channels" below).
 
 ## What changes for whom
 
@@ -306,7 +306,22 @@ sign-in. Hand them over the organisation's usual way.
 number of accounts per source, `LOCAL_LOGIN`, the last `identity_sync`. No address, account or
 password. `POST /api/v1/identity-providers/ldap/test` binds with the service account and returns
 `ok`, the time taken and, on failure, a code (`service_bind_failed`, `directory_unreachable`,
-`egress_*`). The console's Settings → Identity section shows both (17-3).
+`egress_*`). `POST /api/v1/identity-providers/oidc/test` reads the discovery document and the
+key set the same way. The console's Identity screen shows both (below).
+
+## Console screens
+
+| Screen | Who | What |
+|---|---|---|
+| Login (`/login`) | everyone | the local form; with LDAP on its field also takes a directory user name; with OIDC on a "Sign in with your organisation account" button. When neither a local nor a directory form is announced (`LOCAL_LOGIN=off`, no LDAP), "Administrator sign-in" still opens the local superadmin's form |
+| `/login/callback` | everyone | the provider sends the browser here (`OIDC_REDIRECT_URL`); the page posts `code` and `state` (or the provider's `error`) to the API and removes them from the address bar. A refusal shows its message and code, and a way back to the login |
+| `/account/password` | local accounts | a temporary password (CSV import, a link taken back) holds the session here until it is changed; any local account can also change its password from the user menu. Directory and OIDC accounts have no password here |
+| Users (`/users`) | superadmin | every account with its sign-in source, last sign-in and state; turn off / on; link a local account to the directory or the organisation account, or make it local again before its first sign-in (the temporary password is shown once); CSV import: "Check file" (dry run, line numbers) → "Apply import" (temporary passwords shown once) |
+| Identity (`/identity`) | superadmin | local sign-in policy, LDAP and OIDC state (accounts, host, configuration problem code), "Test connection", the last directory check, every project's group mappings (read only) |
+| Project settings → Groups from the organisation (`/settings`) | project admin | the project's group mappings: source, group, role (`user`, `analyst`, `admin`), access; add, remove (edit access); the number of members who came from a group |
+
+A `user` member (chat only) who opens a console address is sent to the chat. Screenshots:
+`docs/images/17-*.png` (both themes, desktop and phone width).
 
 ## Channels (package 15)
 

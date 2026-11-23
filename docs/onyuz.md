@@ -9,7 +9,11 @@ and system status).
 
 | Path | Screen | Minimum role | Status |
 |---|---|---|---|
-| `/login` | Sign in (email, password) | none | `POST /auth/login`; wrong email or password: one message |
+| `/login` | Sign in (email or directory user name, password; organisation account button) | none | `POST /auth/login`; wrong email or password: one message; options from `GET /auth/providers` (17) |
+| `/login/callback` | Finish the organisation sign-in (OIDC) | none | posts `code`/`state` or the provider's `error` to `POST /auth/oidc/callback` (17) |
+| `/account/password` | Change password | local account | forced while `must_change_password`; from the user menu otherwise (17) |
+| `/users` | Users | superadmin | list; turn off / on, link / make local, CSV import with dry run (superadmin + edit) (17) |
+| `/identity` | Identity providers and every group mapping | superadmin | read; connection test (superadmin + edit) (17) |
 | `/projects` | Projects | admin | list; create (superadmin only, 03a) |
 | `/projects/{id}/members` | Project members | admin | list; role, access, remove; add (superadmin: needs the user list) |
 | `/providers` | Providers | superadmin | list; add, edit, connection test, projects, deactivate / activate |
@@ -37,6 +41,7 @@ and system status).
 | `/quotas` | Quotas and limits, last quota warning per quota | developer | list; create, edit, delete (admin + edit) |
 | `/alerts` | Open alerts, history, rules, notification settings | developer | acknowledge (developer + edit); rules and notification settings (admin + edit); installation alerts (superadmin) |
 | `/retention` | Data retention of the installation | superadmin | policies, dry run, real run behind a confirmation, past passes (superadmin + edit) |
+| `/settings` | Project settings: memory, groups from the organisation | admin | memory settings (14); group mappings add / remove (admin + edit) (17) |
 | every other menu item | Later packages (14, 15, 16 and others) | see role matrix | "not available yet" page |
 | `/dev/theme` | Components in both themes side by side | none | done |
 
