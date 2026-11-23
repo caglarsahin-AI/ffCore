@@ -1,0 +1,33 @@
+=== 17-2 r2 red HEAD=40d0aa39e2fe792e2b2e11f485fa688ffb368971 (tests only, r1 code) status=0 2026-11-23 21:42:53
+2026-11-23 18:43:37,818 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+2026-11-23 18:43:41,064 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+2026-11-23 18:43:45,425 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+2026-11-23 18:43:45,679 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+2026-11-23 18:43:48,957 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+2026-11-23 18:43:57,238 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+FAILED tests/unit/test_17_2_r2.py::test_17_2_r2_key_type_must_match_algorithm_family[ES256]
+FAILED tests/unit/test_17_2_r2.py::test_17_2_r2_key_type_must_match_algorithm_family[ES384]
+FAILED tests/unit/test_17_2_r2.py::test_17_2_r2_fake_alg_mismatch_mode_is_refused
+FAILED tests/unit/test_17_2_r2.py::test_17_2_r2_kid_that_is_not_a_string_is_refused[kid0]
+FAILED tests/unit/test_17_2_r2.py::test_17_2_r2_kid_that_is_not_a_string_is_refused[kid1]
+FAILED tests/unit/test_17_2_r2.py::test_17_2_r2_kid_that_is_not_a_string_is_refused[7]
+FAILED tests/unit/test_17_2_r2.py::test_17_2_r2_non_ascii_nonce_is_a_mismatch_not_a_crash[\u011f\xfc\u015f\u0130-non-ascii]
+FAILED tests/unit/test_17_2_r2.py::test_17_2_r2_non_ascii_nonce_is_a_mismatch_not_a_crash[n1-\u011f]
+FAILED tests/unit/test_17_2_r2.py::test_17_2_r2_empty_sub_is_refused[] - Fail...
+FAILED tests/unit/test_17_2_r2.py::test_17_2_r2_empty_sub_is_refused[   ] - F...
+FAILED tests/unit/test_17_2_r2.py::test_17_2_r2_empty_sub_is_refused[\t] - Fa...
+FAILED tests/unit/test_17_2_r2.py::test_17_2_r2_authorization_endpoint_query_is_kept
+FAILED tests/unit/test_17_2_r2.py::test_17_2_r2_unverified_email_is_flagged
+FAILED tests/integration/test_17_2_r2.py::test_17_2_r2_idp_error_burns_state_and_is_audited
+FAILED tests/integration/test_17_2_r2.py::test_17_2_r2_alg_mismatch_is_coded_and_audited
+FAILED tests/integration/test_17_2_r2.py::test_17_2_r2_empty_sub_refused - as...
+FAILED tests/integration/test_17_2_r2.py::test_17_2_r2_linking_needs_verified_email_even_when_not_required
+FAILED tests/integration/test_17_2_r2.py::test_17_2_r2_unverified_jit_allowed_only_when_configured_and_flagged
+FAILED tests/integration/test_17_2_r2.py::test_17_2_r2_start_and_callback_are_not_cached
+19 failed, 1 passed in 58.41s

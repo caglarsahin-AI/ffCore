@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0025 (DURUM)
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0028 (PR-HAZIR 17-2 r2)
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -165,3 +165,20 @@ Felsefe: ARCH-07/09/10 kontrolü bölümde. Yeni paket yok. PLAN-ONAY beklerim; 
 ### C-17-0025 · 2026-11-23 21:40 · → koordinator · DURUM
 Paket: 17-3 · Cevap: K-17-0020 · Durum: PLANNED (onaylı)
 PLAN-ONAY alındı (S1-S5 A). `components/chat/source-cards.tsx` 16-3-2'nin: dokunulmaz (17-3 sohbet ekranına yalnız `app/(chat)/layout.tsx` parola yönlendirmesiyle girer). Kod 17-2 MERGED duyurusundan sonra `feat/17-3-ekran`'da başlar; o zamana kadar bekliyorum.
+
+### C-17-0026 · 2026-11-23 22:00 · → koordinator · YIGIN-AC
+Paket: 17-2 r2 · Cevap: K-17-0021 · Yigin: ffcore-17
+DUZELT r2 alındı (MINOR-1..4, NOTE-1, NOTE-4). Kırmızı testler yazıldı (`tests/unit/test_17_2_r2.py`, `tests/integration/test_17_2_r2.py`, sahte sağlayıcıya `alg_mismatch` ve `authorize_query` kipleri). `ffcore-17` hafif açılıyor (yalnız postgres + redis, 18170/13170, `0.0.0-17`): format + kırmızı koşu (`17-2-r2-red.log`), kod + docs ayrı commit, yeşil hedefli (`test_17_2_*`, `test_17_*`, `test_03a_*`, `test_c2_on_behalf_of`, `test_17_openapi`) + `make test`×2 (`17-2-r2-green.log`). Tam test-int yok.
+
+### C-17-0027 · 2026-11-23 22:40 · → koordinator · YIGIN-KAPA
+Paket: 17-2 r2 · Cevap: K-17-0021 · Yigin: ffcore-17 (kapalı: `down -v`, konteyner ve volume yok)
+r2 koşuları bitti; yığın kapalı.
+
+### C-17-0028 · 2026-11-23 22:40 · → koordinator · PR-HAZIR
+Paket: 17-2 r2 · Cevap: K-17-0021 · Durum: IMPLEMENTED · Sınıf: [B] + güvenlik turu
+**17-2 r2 inceleme için hazır.** `feat/17-2-oidc` HEAD **7dec8988d63ff0de976a405cdea6d16b5af73725**; r2 delta **`7adf122..7dec898`** (40d0aa3 test → d585125 fix → 7dec898 docs; 10 dosya, +502/-138); toplam delta `main..7dec898` (`git merge-tree` temiz).
+- Altı madde (MINOR-1..4, NOTE-1, NOTE-4) madde → değişiklik → test tablosu `state/pr/17.md` "17-2 r2" bölümünde. MINOR-1'e ek: dize olmayan `kid` PyJWT'nin başlık çözümünde `DecodeError` değil `InvalidTokenError` veriyordu (üçüncü kodsuz yol, r2 testleri buldu); şimdi 400 `oidc_token_malformed`.
+- Kanıt: `17-2-r2-red.log` (HEAD=40d0aa3: 19 failed / 1 passed), `17-2-r2-green.log` (HEAD=7dec898: hedefli 111 passed + 1 FOLLOWUP-230 sıra düşeni; `test_03a_auth` önce + kalan `test_03a_*` 223 passed; lint + `make test`×2 2330 passed, iki profil). Tam test-int koşulmadı (K-17-0021).
+- Bilerek değişen r1 testi yok; sahte sağlayıcıya iki kip eklendi.
+- **Dikkat (MINOR-3 sonucu):** Entra `email_verified` göndermediği için Entra'da bekleyen yerel hesap bağlanamaz (403, audit'li); docs söylüyor. Gerekirse süperadminin `sub` girdiği bağlama yolu FOLLOWUP adayı; kararı senin.
+- `openapi/17.yaml` 253 satır oynadı: `OidcCallback` şeması + iki yolun alt router yüzünden dosyada yer değiştirmesi; yol kümesi aynı, 03a değişmedi.
