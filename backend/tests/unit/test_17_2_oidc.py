@@ -4,6 +4,7 @@
 import asyncio
 import importlib.util
 import time
+import uuid
 from pathlib import Path
 
 import jwt
@@ -76,6 +77,35 @@ def test_17_2_token_rejections(fake, oidc, mode, code):
     fake.mode(mode)
     error = rejected(oidc.verify_id_token(fake.token("n1"), nonce="n1"))
     assert error.status == 400 and error.code == code
+
+
+def test_17_2_platform_tokens_are_never_accepted_as_id_tokens(fake, oidc):
+    """C2 exception (K-17-0017): oidc_auth decodes only the provider's id_token. The platform's
+    own tokens (session cookie, on-behalf-of) are refused, even when forged with the provider's
+    issuer, the client as audience and the right nonce, because they are HS256 with platform keys."""
+    from ffcore.core import auth
+
+    settings = oidc.settings
+    now = int(time.time())
+    forged = {
+        "iss": fake.issuer,
+        "aud": ox.CLIENT_ID,
+        "sub": "fake-oidc-user-0001",
+        "nonce": "n1",
+        "iat": now,
+        "exp": now + 300,
+    }
+    tokens = [
+        auth.issue_session_token(str(uuid.uuid4()), 0, settings),
+        auth.sign_on_behalf_of(
+            user_id="u", project_id="p", audience=ox.CLIENT_ID, settings=settings
+        ),
+        jwt.encode(forged, settings.secret_key.get_secret_value(), algorithm="HS256"),
+        jwt.encode(forged, settings.obo_jwt_secret.get_secret_value(), algorithm="HS256"),
+    ]
+    for token in tokens:
+        error = rejected(oidc.verify_id_token(token, nonce="n1"))
+        assert error.status == 400 and error.code == "oidc_token_invalid"
 
 
 def test_17_2_azp_checked_with_several_audiences(fake, oidc):
