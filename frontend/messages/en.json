@@ -47,7 +47,8 @@
       "audit": "Audit",
       "retention": "Data retention",
       "settings": "Settings",
-      "alerts": "Alerts"
+      "alerts": "Alerts",
+      "identity": "Identity"
     }
   },
   "Access": {
@@ -94,7 +95,14 @@
     "password": "Password",
     "submit": "Sign in",
     "emailInvalid": "Enter a valid email address.",
-    "passwordRequired": "Enter your password."
+    "passwordRequired": "Enter your password.",
+    "identifier": "Email or user name",
+    "identifierRequired": "Enter your email or user name.",
+    "oidc": "Sign in with your organisation account",
+    "or": "or",
+    "showLocal": "Administrator sign-in",
+    "noMethod": "No sign-in method is offered here. A local administrator can still sign in.",
+    "providersUnavailable": "Sign-in options could not be loaded; the form below still works for local and directory accounts."
   },
   "Projects": {
     "title": "Projects",
@@ -287,7 +295,8 @@
   "UserMenu": {
     "open": "Open user menu",
     "memory": "My memory",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "changePassword": "Change password"
   },
   "Ui": {
     "toggleSidebar": "Toggle sidebar",
@@ -543,7 +552,34 @@
     "egressRequestFailed": "The outbound request failed.",
     "sourceDeleted": "The cited document was deleted.",
     "sourceReindexed": "The cited passage is no longer in the knowledge base (the document was re-indexed).",
-    "sourceNotVisible": "The cited document is not visible to you (document access list)."
+    "sourceNotVisible": "The cited document is not visible to you (document access list).",
+    "identityProviderUnavailable": "The organisation's sign-in service cannot be reached. Try again later; if it continues, tell your administrator.",
+    "identityProviderMisconfigured": "Signing in with the organisation account is not set up correctly on this installation. Tell your administrator.",
+    "identityConflict": "An account with this email already exists. Ask your administrator to link it to your organisation account.",
+    "userInactive": "Your account is turned off. Ask your administrator.",
+    "identityEmailUnverified": "Your organisation account's email is not verified, so it cannot be used here. Ask your administrator.",
+    "identityEmailMissing": "Your organisation account has no email address. Ask your administrator.",
+    "defaultProjectMissing": "The project new users are added to does not exist. Tell your administrator.",
+    "externalIdentity": "This account signs in with the organisation account; its password is managed there.",
+    "passwordUnchanged": "The new password must be different from the current one.",
+    "passwordChangeRequired": "Change your temporary password first.",
+    "oidcStateInvalid": "This sign-in has expired or was started in another browser. Start again.",
+    "oidcCodeInvalid": "Your organisation did not accept this sign-in. Start again.",
+    "oidcTokenInvalid": "The answer from your organisation could not be verified. Start again; if it continues, tell your administrator.",
+    "oidcAudienceInvalid": "The answer from your organisation was meant for another application. Tell your administrator.",
+    "oidcTokenExpired": "The answer from your organisation has expired. Start again.",
+    "oidcNonceMismatch": "This sign-in does not match the one started here. Start again.",
+    "oidcIdpError": "Your organisation did not complete the sign-in (it was cancelled or refused).",
+    "oidcDisabled": "Signing in with the organisation account is not turned on.",
+    "groupsClaimOverflow": "Your organisation account is in too many groups to be read at sign-in. Ask your administrator to limit the groups sent to this application.",
+    "identityProviderNotConfigured": "This sign-in method is not set up on this installation.",
+    "identityProviderDisabled": "This sign-in method is turned off.",
+    "mappingExists": "This group already has a mapping in this project.",
+    "externalGroupInvalid": "The group name is not valid.",
+    "importTooLarge": "The file is too large to import.",
+    "importEncoding": "The file is not UTF-8 text.",
+    "importHeaderInvalid": "The first line must be: email,full_name,role,access,project_keys",
+    "importTooManyRows": "The file has too many rows; split it."
   },
   "ProviderTest": {
     "title": "Connection test",
@@ -2107,5 +2143,139 @@
     "voteSend": "Send rating",
     "voteThanks": "Thanks, your rating was saved.",
     "pollFailed": "Could not read the run: {message} ({code}). Trying again."
+  },
+  "LoginCallback": {
+    "title": "Signing you in",
+    "working": "Finishing the sign-in with your organisation account…",
+    "failedTitle": "Sign-in did not complete",
+    "malformed": "The answer from your organisation is incomplete. Start again.",
+    "code": "Code",
+    "retry": "Back to sign-in"
+  },
+  "Password": {
+    "title": "Change your password",
+    "description": "Use at least 12 characters. Every other session of this account ends.",
+    "forcedDescription": "Your account has a temporary password. Choose your own before you continue.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Repeat the new password",
+    "submit": "Change password",
+    "currentRequired": "Enter your current password.",
+    "tooShort": "The new password needs at least 12 characters.",
+    "mismatch": "The two new passwords are not the same."
+  },
+  "Users": {
+    "title": "Users",
+    "description": "Everyone who can sign in: local accounts and accounts from your organisation's directory. Import local accounts from a CSV file.",
+    "name": "Name",
+    "source": "Sign-in",
+    "lastLogin": "Last sign-in",
+    "never": "Never",
+    "statusLabel": "Status",
+    "actions": "Actions",
+    "emptyTitle": "No users yet",
+    "emptyBody": "Users appear here when they are created, imported or sign in with the organisation account.",
+    "sources": {
+      "local": "Local",
+      "ldap": "Directory (LDAP)",
+      "oidc": "Organisation (OIDC)"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Turned off"
+    },
+    "turnOff": "Turn off",
+    "turnOn": "Turn on",
+    "linkOidc": "Link to organisation account",
+    "linkLdap": "Link to directory",
+    "unlink": "Make local again",
+    "cancel": "Cancel",
+    "linkTitle": "Link {email}?",
+    "linkBody": "The local password is deleted and every session ends. At the next sign-in with the organisation account and the same email, the account is bound; its projects and history stay.",
+    "linkConfirm": "Link",
+    "unlinkTitle": "Make {email} local again?",
+    "unlinkBody": "Possible only before the first sign-in with the organisation account. A temporary password is shown once.",
+    "unlinkConfirm": "Make local",
+    "temporaryTitle": "Temporary password",
+    "temporaryBody": "Give it to the person now: it is shown only once and must be changed at first sign-in.",
+    "done": "Done, I have copied it",
+    "import": {
+      "title": "Import local accounts",
+      "description": "CSV with the columns email, full_name, role, access, project_keys (keys separated by ;). Check first: nothing is written until you apply.",
+      "file": "CSV file",
+      "check": "Check file",
+      "apply": "Apply import",
+      "summary": "{create} new, {update} updated, {error} refused",
+      "line": "Line",
+      "email": "Email",
+      "result": "Result",
+      "actions": {
+        "create": "New account",
+        "update": "Updated",
+        "error": "Refused"
+      },
+      "passwordLabel": "Temporary password",
+      "passwordsOnce": "These temporary passwords are shown only now. Give each to its person; they must be changed at first sign-in.",
+      "rowCodes": {
+        "row_columns": "The row has more columns than the header.",
+        "invalid_email": "Not a valid email address.",
+        "duplicate_email": "This email appears earlier in the file.",
+        "invalid_full_name": "The name is empty or longer than 200 characters.",
+        "invalid_role": "The role must be user, analyst or admin.",
+        "invalid_access": "The access must be edit or read.",
+        "unknown_project": "A project key in this row does not exist.",
+        "external_identity": "This account signs in with the organisation account; the directory manages it."
+      }
+    }
+  },
+  "Identity": {
+    "title": "Identity",
+    "description": "How people sign in: the local accounts, the organisation's directory (LDAP) and identity provider (OIDC). Settings live in the installation's configuration; here you see their state and test them.",
+    "providers": {
+      "local": "Local accounts",
+      "ldap": "Directory (LDAP / Active Directory)",
+      "oidc": "Organisation account (OIDC)"
+    },
+    "enabled": "On",
+    "disabled": "Off",
+    "accounts": "{count, plural, =0 {No accounts} one {# account} other {# accounts}}",
+    "issuer": "Provider",
+    "transport": "Connection",
+    "problem": "Configuration problem",
+    "test": "Test connection",
+    "testing": "Testing…",
+    "testOk": "Reachable",
+    "testElapsed": "{ms} ms",
+    "testFailed": "Not reachable",
+    "localLogin": "Local sign-in",
+    "localLoginValues": {
+      "all": "Everyone with a local account",
+      "superadmin_only": "Superadmins only",
+      "off": "Not offered (superadmin recovery only)"
+    },
+    "lastSync": "Last directory check",
+    "lastSyncNever": "Not run yet",
+    "lastSyncDeactivated": "{checked} checked, {deactivated} turned off",
+    "mappingsTitle": "Group mappings in every project",
+    "mappingsDescription": "Members of a group get the role in the project at each sign-in. Project admins manage their own project's mappings in project settings.",
+    "project": "Project"
+  },
+  "Mappings": {
+    "title": "Groups from the organisation",
+    "intro": "Members of a directory or organisation group get this role in the project at their next sign-in. Memberships given by hand are never changed.",
+    "provider": "Source",
+    "group": "Group",
+    "groupHint": "LDAP: the group's DN. OIDC: the value in the groups claim (Entra: the group's object id).",
+    "role": "Role",
+    "access": "Access",
+    "add": "Add mapping",
+    "remove": "Remove mapping",
+    "affected": "{count, plural, =0 {No member of this project came from a group} one {# member of this project came from a group} other {# members of this project came from a group}}",
+    "emptyTitle": "No group mappings",
+    "emptyBody": "Add one so that members of an organisation group join this project when they sign in.",
+    "providers": {
+      "ldap": "Directory (LDAP)",
+      "oidc": "Organisation (OIDC)"
+    }
   }
 }

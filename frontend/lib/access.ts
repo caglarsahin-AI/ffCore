@@ -9,8 +9,9 @@ export type AccessMode = components["schemas"]["AccessMode"];
 export const ROLES = ["user", "analyst", "developer", "admin"] as const satisfies readonly Role[];
 export const ACCESS_MODES = ["edit", "read"] as const satisfies readonly AccessMode[];
 
-// Roles a project membership can be given in the PoC (contract: developer and user reserved, A3).
-export const ASSIGNABLE_ROLES = ["analyst", "admin"] as const satisfies readonly Role[];
+// Roles a project membership (or a group mapping) can be given. 17 opened `user` (chat only);
+// `developer` stays reserved (A3).
+export const ASSIGNABLE_ROLES = ["user", "analyst", "admin"] as const satisfies readonly Role[];
 
 export type Session = { role: Role; access: AccessMode };
 

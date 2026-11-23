@@ -6,18 +6,70 @@ import { useState } from "react";
 import { z } from "zod";
 
 import { useReportError } from "@/components/use-report-error";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api/client";
+import { errorMessageKey } from "@/lib/api/errors";
+import type { SignInProviders } from "@/lib/api/identity-queries";
 import type { components } from "@/lib/api/schema";
 
 type LoginRequest = components["schemas"]["LoginRequest"];
 
-// POST /auth/login (03a): the backend sets the HttpOnly session cookie; a wrong email or password
-// is one 401 invalid_credentials, shown on the form without saying which field was wrong.
-// `next` is already checked by safeNext (same-origin path) on the server.
-export function LoginForm({ next }: { next: string }) {
+// Sign-in refusals shown on the form itself (a toast would vanish before it is read). The same
+// one 401 for a wrong email, user name or password: the form never says which field was wrong.
+const FORM_CODES = new Set([
+  "invalid_credentials",
+  "identity_provider_unavailable",
+  "identity_conflict",
+  "user_inactive",
+  "identity_email_missing",
+  "default_project_missing",
+]);
+
+// POST /auth/login (03a; 17 routes directory accounts on the same form): the backend sets the
+// HttpOnly session cookie. `providers` is GET /auth/providers (17): the organisation button when
+// OIDC is on; with LDAP on the field also takes a directory user name (K-17-0020 S5). When no
+// form is announced (LOCAL_LOGIN=off, no LDAP) the local superadmin's recovery form stays one
+// click away. `next` is already checked by safeNext (same-origin path) on the server.
+export function LoginForm({ next, providers }: { next: string; providers: SignInProviders }) {
+  const t = useTranslations("Login");
+  const [showForm, setShowForm] = useState(providers.local || providers.ldap);
+
+  return (
+    <div className="flex flex-col gap-4">
+      {providers.oidc && (
+        // A full navigation to the backend's redirect (it sets the ffcore_oidc cookie and sends
+        // the browser to the provider), not a console page: <Link> would try a client route.
+        // eslint-disable-next-line @next/next/no-html-link-for-pages
+        <a
+          href="/api/v1/auth/oidc/start"
+          className={buttonVariants({ variant: "default" })}
+          data-testid="login-oidc"
+        >
+          {t("oidc")}
+        </a>
+      )}
+      {providers.oidc && showForm && (
+        <p className="text-center text-sm text-muted-foreground" aria-hidden>
+          {t("or")}
+        </p>
+      )}
+      {showForm ? (
+        <PasswordSignIn next={next} directory={providers.ldap} primary={!providers.oidc} />
+      ) : (
+        <div className="flex flex-col gap-2">
+          {!providers.oidc && <p className="text-sm text-muted-foreground">{t("noMethod")}</p>}
+          <Button variant="ghost" size="sm" onClick={() => setShowForm(true)} data-testid="login-show-local">
+            {t("showLocal")}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PasswordSignIn({ next, directory, primary }: { next: string; directory: boolean; primary: boolean }) {
   const t = useTranslations("Login");
   const tErrors = useTranslations("Errors");
   const router = useRouter();
@@ -25,10 +77,10 @@ export function LoginForm({ next }: { next: string }) {
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const [pending, setPending] = useState(false);
 
-  const schema = z.object({
-    email: z.email(t("emailInvalid")),
-    password: z.string().min(1, t("passwordRequired")),
-  });
+  const identifier = directory
+    ? z.string().trim().min(1, t("identifierRequired"))
+    : z.email(t("emailInvalid"));
+  const schema = z.object({ email: identifier, password: z.string().min(1, t("passwordRequired")) });
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,8 +99,8 @@ export function LoginForm({ next }: { next: string }) {
       router.refresh();
     } catch (error) {
       setPending(false);
-      if (error instanceof ApiError && error.code === "invalid_credentials") {
-        setErrors({ form: tErrors("invalidCredentials") });
+      if (error instanceof ApiError && FORM_CODES.has(error.code)) {
+        setErrors({ form: tErrors(errorMessageKey(error.code) as "invalidCredentials") });
       } else {
         report(error);
       }
@@ -58,11 +110,11 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate data-testid="login-form">
       <div className="flex flex-col gap-2">
-        <Label htmlFor="email">{t("email")}</Label>
+        <Label htmlFor="email">{directory ? t("identifier") : t("email")}</Label>
         <Input
           id="email"
           name="email"
-          type="email"
+          type={directory ? "text" : "email"}
           autoComplete="username"
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? "email-error" : undefined}
@@ -94,7 +146,7 @@ export function LoginForm({ next }: { next: string }) {
           {errors.form}
         </p>
       )}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" variant={primary ? "default" : "outline"} disabled={pending}>
         {t("submit")}
       </Button>
     </form>

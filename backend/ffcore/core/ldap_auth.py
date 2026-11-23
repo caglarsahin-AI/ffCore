@@ -207,11 +207,22 @@ class LdapDirectory:
         )
 
     def _bind(self, user: str, password: str, *, service: bool):
-        from ldap3.core.exceptions import LDAPException
+        from ldap3.core.exceptions import (
+            LDAPException,
+            LDAPPasswordIsMandatoryError,
+            LDAPSASLPrepError,
+        )
 
         conn = self._connection(user, password)
         try:
             bound = conn.bind()
+        except (LDAPSASLPrepError, LDAPPasswordIsMandatoryError):
+            # 17-3 (FOLLOWUP-228): the client refuses the password before anything is sent (a
+            # control character fails SASLprep): a sign-in refusal, not an outage. A service
+            # account password like that is a configuration error.
+            if service:
+                raise ProviderUnavailable("service_password_unusable") from None
+            raise InvalidCredentials("password_unusable") from None
         except LDAPException:
             raise ProviderUnavailable("directory_unreachable") from None
         if bound:

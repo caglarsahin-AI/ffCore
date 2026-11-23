@@ -611,6 +611,9 @@ services:
       - model_cache:/models
     environment:
       <<: *app-env
+      # 17-3: the test runner never inherits the stack's OIDC provider (.env.test turns it on for
+      # the e2e backend); unit and integration tests configure OIDC themselves (tests/oidc_fixture.py).
+      OIDC_ISSUER: ""
       COMPOSE_PROFILES: ${COMPOSE_PROFILES:-}
       # 12 (FOLLOWUP-35): the preflight in `make smoke` checks profiles against overlay files.
       COMPOSE_FILE: ${COMPOSE_FILE:-}
@@ -666,6 +669,9 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+      # 17-3: the organisation sign-in specs (test_17_*) go through the fake provider.
+      fake-oidc:
+        condition: service_started
 
 volumes:
   e2e_node_modules:
