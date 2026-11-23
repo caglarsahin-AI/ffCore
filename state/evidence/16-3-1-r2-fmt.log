@@ -1,0 +1,15 @@
+HEAD=b0c6add671fe1d9759b6c2f53969436a9b24af30 2026-11-23 22:58:32 ruff format + check (uncommitted r2)
+ M backend/ffcore/sources/sharepoint.py
+ M backend/tests/fakes/fake_graph.py
+ M backend/tests/integration/test_16_3_sharepoint.py
+ M docs/degisiklikler.md
+ M docs/veri-kaynaklari.md
+?? backend/tests/unit/test_16_3_1_r2_sharepoint.py
+3 files reformatted, 572 files left unchanged
+All checks passed!
+ M backend/ffcore/sources/sharepoint.py
+ M backend/tests/fakes/fake_graph.py
+ M backend/tests/integration/test_16_3_sharepoint.py
+ M docs/degisiklikler.md
+ M docs/veri-kaynaklari.md
+?? backend/tests/unit/test_16_3_1_r2_sharepoint.py

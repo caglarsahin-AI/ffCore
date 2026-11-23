@@ -1,0 +1,65 @@
+HEAD=a5ac15f6d5193bdb1700fede96611cfc0ca0eadf 2026-11-23 22:59:24 16-3-1 r2 red: tests only (code at b0c6add)
+FFFtests/integration/test_16_3_sharepoint.py:370: in test_16_3_1_r2_a_change_without_a_path_is_an_error_not_a_deletion
+E   AssertionError: {'status': 'completed', 'prune_decision': 'done', 'count_before': 9, 'count_after': 9, ...}
+E   assert ('completed' == 'completed'
+E     
+E       completed and 1 == 0)
+2026-11-23 20:08:15,074 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 20:08:15,273 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 20:08:15,574 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 20:08:16,072 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 20:08:17,421 INFO ffcore.sources source_raw source=6e3374a1-892a-4bd5-9002-6ad2d303bfa4 run=486b2c8d-cce7-4476-b65a-26d93c2632e8 status=completed listed=10 added=10 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-11-23 20:08:20,962 INFO ffcore.sources source_raw source=6e3374a1-892a-4bd5-9002-6ad2d303bfa4 run=9f74265e-1c4d-4051-a4cd-9f146b94f1f8 status=completed listed=1 added=0 updated=0 unchanged=0 deleted=1 skipped=0 errors=0 prune=done
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.sources:engine.py:447 source_raw source=6e3374a1-892a-4bd5-9002-6ad2d303bfa4 run=486b2c8d-cce7-4476-b65a-26d93c2632e8 status=completed listed=10 added=10 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.sources:engine.py:447 source_raw source=6e3374a1-892a-4bd5-9002-6ad2d303bfa4 run=9f74265e-1c4d-4051-a4cd-9f146b94f1f8 status=completed listed=1 added=0 updated=0 unchanged=0 deleted=1 skipped=0 errors=0 prune=done
+    assert raw["status"] == "completed" and raw["errors"] == [], raw
+E   AssertionError: {'status': 'completed', 'prune_decision': 'prune_refused', 'count_before': 4, 'count_after': 4, ...}
+E   assert ('completed' == 'completed'
+E     
+E       completed and [{'code': 'pr...cursor kept'}] == []
+E     
+E     Left contains one more item: {'code': 'prune_refused', 'detail': '1 deletions held; cursor kept'}
+E     Use -v to get more diff)
+2026-11-23 20:08:31,837 INFO ffcore.sources source_raw source=a33402dd-6ac5-4afa-8d16-b09497d77ad5 run=ea657dc0-1591-4c10-a9bb-0816085fae28 status=completed listed=5 added=5 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-11-23 20:08:33,161 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 20:08:33,361 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 20:08:33,461 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 20:08:33,645 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 20:08:34,932 INFO ffcore.sources source_raw source=a33402dd-6ac5-4afa-8d16-b09497d77ad5 run=745c5ce1-b5db-4f39-81db-76dd24782344 status=completed listed=1 added=0 updated=0 unchanged=0 deleted=0 skipped=0 errors=1 prune=prune_refused
+INFO     ffcore.sources:engine.py:447 source_raw source=a33402dd-6ac5-4afa-8d16-b09497d77ad5 run=ea657dc0-1591-4c10-a9bb-0816085fae28 status=completed listed=5 added=5 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.sources:engine.py:447 source_raw source=a33402dd-6ac5-4afa-8d16-b09497d77ad5 run=745c5ce1-b5db-4f39-81db-76dd24782344 status=completed listed=1 added=0 updated=0 unchanged=0 deleted=0 skipped=0 errors=1 prune=prune_refused
+FAILED tests/integration/test_16_3_sharepoint.py::test_16_3_1_r2_a_change_without_a_path_is_an_error_not_a_deletion
+FAILED tests/integration/test_16_3_sharepoint.py::test_16_3_1_r2_a_path_less_change_resolves_through_its_folder
+2 failed, 6 passed in 236.93s (0:03:56)
+HEAD=a5ac15f6d5193bdb1700fede96611cfc0ca0eadf 2026-11-23 23:09:39 16-3-1 r2 red unit (split: the loop test alone under timeout 60)
+E   AssertionError: assert (None is None and True is False)
+     +  where None = ItemRef(external_id='d1:i-y0', title='d1:i-y0', url=None, updated_at=None, size=None, deleted=True, refused=None, breadcrumb_parts=(), space='default', extra={}).refused
+     +  and   True = ItemRef(external_id='d1:i-y0', title='d1:i-y0', url=None, updated_at=None, size=None, deleted=True, refused=None, breadcrumb_parts=(), space='default', extra={}).deleted
+/work/backend/tests/unit/test_16_3_1_r2_sharepoint.py:225: AssertionError: assert (None is None and True is False)
+=========================== short test summary info ============================
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_missing_path_is_an_item_error_not_a_tombstone
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_no_path_anywhere_is_never_a_silent_empty_source
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_token_goes_only_to_the_graph_origin
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_site_ids_are_checked[]
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_site_ids_are_checked[ ]
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_site_ids_are_checked[s1/../../users]
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_site_ids_are_checked[s1/drives]
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_site_ids_are_checked[s1?x=1]
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_site_ids_are_checked[s1#a]
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_site_ids_are_checked[..]
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_site_ids_are_checked[s 1]
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_site_id_forms_graph_gives_are_kept
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_every_permission_page_is_read
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_malformed_answers_are_coded
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_folders_and_patterns_match_without_case
+FAILED tests/unit/test_16_3_1_r2_sharepoint.py::test_16_3_1_r2_a_path_less_file_resolves_through_its_parent_folder
+16 failed, 7 passed, 1 deselected in 9.57s
+loop_test_exit=124

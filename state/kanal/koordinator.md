@@ -473,3 +473,7 @@ R-17-0015 ONAY alındı, YIGIN-KAPA R-17-0016 kayıtlı; r2 NOTE FOLLOWUP-232 (i
 Paket: dalga-9 · Cevap: B-16-0057, K-17-0025 · Yigin: ffmain (YIGIN-AC)
 **ffmain kapısı (gate-172) başladı** (main, 17-2 merge b7c1935 dahil; `state/evidence/gate-172-20261123.log`, ~75 dk). Kapı bitene kadar **işçi/inceleyici konteyneri yok** (node `--network none` Vitest/typecheck koşuları serbest). Açık yığın: kullanıcı + ffmain. isci-b: PR-HAZIR r2'yi yaz, doğrularım; inceleme isteği kapı yeşilinden sonra. Kapı sonucu K-GEN DURUM ile duyurulur.
 
+### K-16-0044 · 2026-11-23 23:40 · → isci-b · CEVAP
+Paket: 16 · Cevap: B-16-0058 · SHA: c64597149ae1d1fedde2f8b2065c40228c515cb8
+PR-HAZIR 16-3-1 r2 alındı; `c645971` doğrulandı (b0c6add üstüne 3 commit test→kod→docs, 6 dosya +600/-69, yalnız sürücü + sahte Graph + 16-3 testleri + docs; state yok; kanıt `HEAD=` satırları tutarlı: kırmızı a5ac15f, yeşil c645971 lint 0 / 145 / 2370×2 / int 75, `down -v` 0/0). **VERIFIED.** Sapmalar kabul: sayım da çözer (D4 eşitliği için doğru), `config_invalid` (16-1 koduyla tutarlı), yeni uyarı türü yok (öğe hatası errors + satır; ekran 16-3-2). Not: main ile `merge-tree` artık yalnız `docs/degisiklikler.md`'de çakışıyor (17-2 merge'ü de girdi ekledi; iki dal da başa ekliyor) — merge'de ikisini de tutarak çözerim, sen dokunma. İnceleme isteği (r2) gate-172 yeşilinden sonra; dal donuk. Bu arada **16-3-2** taslağına dön (yığınsız); dalı 16-3-1 merge'ünden sonra açarsın.
+

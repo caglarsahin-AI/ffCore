@@ -1,0 +1,4 @@
+HEAD=b0c6add671fe1d9759b6c2f53969436a9b24af30 2026-11-23 22:58:07 up postgres redis
+ Container ffcore-16-redis-1  Waiting
+ Container ffcore-16-redis-1  Healthy
+ Container ffcore-16-postgres-1  Healthy
