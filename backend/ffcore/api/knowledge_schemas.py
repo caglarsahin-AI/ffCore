@@ -167,6 +167,19 @@ class DocumentOut(BaseModel):
     convert_engine: str | None
     convert_seconds: float | None
     chunk_count: int
+    source: str | None = Field(
+        default=None,
+        description="`<kind>:<space>` when a data source brought the document (16-3); null for"
+        " an upload.",
+    )
+    source_url: str | None = Field(
+        default=None, description="The item's address in its source system, when it has one."
+    )
+    data_source_id: UUID | None = Field(
+        default=None,
+        description="The data source the document came from; such a document is removed by"
+        " the source's runs, not by hand (409 document_from_source).",
+    )
     created_at: datetime
     updated_at: datetime
 

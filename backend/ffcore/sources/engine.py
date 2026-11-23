@@ -367,9 +367,12 @@ async def _raw(ctx: _RawContext, *, store: VectorStore, ingest_queue) -> dict:
         return {"status": "failed", "error": code}
     async with db.session_scope() as session:
         state = await _cursor(session, source.id, "raw")
+    # A driver keeps either the run's start time (the default) or its own token (16-3:
+    # Graph deltaLinks); either moves only when the run had no error.
+    token = getattr(ctx.driver, "cursor_kind", "time") == "token"
     since = None
     if run.mode == "delta" and state is not None and state.cursor:
-        since = datetime.fromisoformat(state.cursor)
+        since = state.cursor if token else datetime.fromisoformat(state.cursor)
     listing_ok, cancelled = True, False
     try:
         n = 0
@@ -394,10 +397,21 @@ async def _raw(ctx: _RawContext, *, store: VectorStore, ingest_queue) -> dict:
             stats.error(None, "count_failed", _detail(exc))
     decision = await _prune(ctx, store, listing_ok, count_before, count_after)
     await _reresolve_acl(ctx, store)
+    # K-16-0034: a delta's refused tombstones are not lost behind a moved cursor; the run
+    # carries the error and the next delta reports them again (a forced full run, or a ratio
+    # back under the limit, lets them go).
+    held = run.mode == "delta" and decision.decision == "prune_refused"
+    if held:
+        stats.error(None, "prune_refused", f"{ctx.to_delete} deletions held; cursor kept")
     async with db.session_scope() as session:
         item_errors = _item_errors(stats)
-        if listing_ok and not item_errors and decision.decision != "prune_failed":
-            await _advance(session, source.id, "raw", run.started_at.isoformat())
+        if listing_ok and not item_errors and not held and decision.decision != "prune_failed":
+            await _advance(
+                session,
+                source.id,
+                "raw",
+                ctx.driver.next_cursor() if token else run.started_at.isoformat(),
+            )
         status = "completed" if listing_ok else "failed"
         await _finish(
             run.id,

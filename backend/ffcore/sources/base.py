@@ -120,8 +120,10 @@ class SourceDriver(Protocol):
         engine deletes nothing)."""
         ...
 
-    def list_changes(self, since: datetime | None) -> AsyncIterator[ItemRef]:
-        """Every item in scope (since=None) or those changed since the cursor."""
+    def list_changes(self, since: datetime | str | None) -> AsyncIterator[ItemRef]:
+        """Every item in scope (since=None) or those changed since the cursor: the last
+        error-free run's start time, or the driver's own token when it declares
+        `cursor_kind = "token"` and `next_cursor() -> str` (16-3, optional members)."""
         ...
 
     async def fetch_raw(self, item: ItemRef) -> RawPayload: ...

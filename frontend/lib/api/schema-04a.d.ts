@@ -331,6 +331,21 @@ export interface components {
             /** Chunk Count */
             chunk_count: number;
             /**
+             * Source
+             * @description `<kind>:<space>` when a data source brought the document (16-3); null for an upload.
+             */
+            source?: string | null;
+            /**
+             * Source Url
+             * @description The item's address in its source system, when it has one.
+             */
+            source_url?: string | null;
+            /**
+             * Data Source Id
+             * @description The data source the document came from; such a document is removed by the source's runs, not by hand (409 document_from_source).
+             */
+            data_source_id?: string | null;
+            /**
              * Created At
              * Format: date-time
              */

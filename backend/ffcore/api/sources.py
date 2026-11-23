@@ -162,7 +162,8 @@ def _validate(kind: str, deployment: str | None, config: dict, secret: dict | No
             )
         except ValidationError as exc:
             raise invalid("secret_invalid", _first_error(exc, values=False)) from None
-    refuse_platform_target(normalized.get("base_url"), settings, "base URL")
+    for field in getattr(driver, "url_fields", ("base_url",)):
+        refuse_platform_target(normalized.get(field), settings, field.replace("_", " "))
     check = getattr(driver, "check", None)  # 16-2: rules across config, secret and deployment
     if check is not None:
         try:

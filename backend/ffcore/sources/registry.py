@@ -16,9 +16,12 @@ from ffcore.sources.base import SourceError
 from ffcore.sources.confluence import ConfluenceDriver
 from ffcore.sources.fs import FsDriver
 from ffcore.sources.jira import JiraDriver
+from ffcore.sources.sharepoint import SharePointDriver
 
 GROUP = "ffcore.sources"
-BUILTIN: dict[str, type] = {d.kind: d for d in (FsDriver, ConfluenceDriver, JiraDriver)}
+BUILTIN: dict[str, type] = {
+    d.kind: d for d in (FsDriver, ConfluenceDriver, JiraDriver, SharePointDriver)
+}
 REQUIRED = (
     "kind",
     "tombstones",
