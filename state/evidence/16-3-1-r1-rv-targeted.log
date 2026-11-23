@@ -1,0 +1,31 @@
+HEAD=b0c6add671fe1d9759b6c2f53969436a9b24af30 stack=ffcore-rv (git archive copy)
+utc now 2026-11-23 19:15
+cmd: tools sh -c 'ls tests/integration/test_17_*.py tests/unit/test_17_*.py'
+tests/integration/test_16_1_api.py
+tests/integration/test_16_1_attachments.py
+tests/integration/test_16_1_migration.py
+tests/integration/test_16_1_r2.py
+tests/integration/test_16_1_scale.py
+tests/integration/test_16_1_scheduler.py
+tests/integration/test_16_1_sync.py
+tests/integration/test_16_2_atlassian.py
+tests/integration/test_16_2_r2.py
+tests/integration/test_16_3_sharepoint.py
+tests/unit/test_16_1_fs_driver.py
+tests/unit/test_16_1_r2_policy.py
+tests/unit/test_16_1_rules.py
+tests/unit/test_16_2_drivers.py
+tests/unit/test_16_2_fake_atlassian.py
+tests/unit/test_16_2_jira_openapi.py
+tests/unit/test_16_2_r2.py
+tests/unit/test_16_2_registry.py
+tests/unit/test_16_2_storage_format.py
+tests/unit/test_16_3_sharepoint.py
+cmd: tools pytest tests/unit/test_16_3_sharepoint.py tests/unit/test_16_2_drivers.py tests/unit/test_16_2_r2.py tests/unit/test_16_2_registry.py tests/unit/test_04a_review_r1_audit_fields.py tests/integration/test_16_3_sharepoint.py tests/integration/test_16_1_api.py tests/integration/test_16_2_atlassian.py tests/integration/test_16_2_r2.py -q (llmaas); ruff
+88 passed in 563.95s (0:09:23)
+All checks passed!
+20 files already formatted
+utc now 19:25
+cmd: tools (-e DEPLOY_PROFILE=airgap -e OFFLINE=true) pytest tests/unit/test_16_3_sharepoint.py tests/unit/test_16_2_drivers.py tests/unit/test_16_2_r2.py tests/unit/test_16_2_registry.py tests/unit/test_04a_review_r1_audit_fields.py tests/integration/test_16_3_sharepoint.py tests/integration/test_16_1_api.py tests/integration/test_16_2_atlassian.py tests/integration/test_16_2_r2.py -q
+88 passed in 588.96s (0:09:48)
+utc now 19:35

@@ -1,0 +1,8 @@
+HEAD=b0c6add671fe1d9759b6c2f53969436a9b24af30 stack=ffcore-rv (git archive copy)
+utc now 2026-11-23 19:35
+cmd: docker compose -p ffcore-rv --env-file .env.test --profile test --profile e2e --profile tools down -v
+ Network ffcore-rv_default  Removed
+containers=0 volumes=0 networks=0
+NAME                STATUS              CONFIG FILES
+ffcore              running(17)         C:\ai_paycore\ffcore\compose.yaml,C:\ai_paycore\ffcore\deploy\docker-compose.ollama.yml
+ffcore-17           running(3)          C:\ai_paycore\ffcore\.worktrees\feat\17-2-oidc\compose.yaml

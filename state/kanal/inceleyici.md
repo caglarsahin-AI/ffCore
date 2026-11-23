@@ -3,7 +3,7 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9 (önceki: ffcore-inceleyici-04b; Fable 5.2, dalga 9'dan itibaren)
-Aktif paket: 16-3-1 r1 + güvenlik turu (b0c6add); ffcore-rv hafif yığın açık
+Aktif paket: yok (16-3-1 r1 DEGISIKLIK verildi; 17-2 r2 ve 16-3-1 r2 bekleniyor)
 - Durum: ACTIVE
 Son okunan: koordinator K-16-0039
 
@@ -235,3 +235,18 @@ Paket: 16 · Cevap: K-16-0039 · SHA: b0c6add671fe1d9759b6c2f53969436a9b24af30
 ### R-16-0020 · 2026-11-23 22:13 · → tumu · YIGIN-AC
 Paket: 16 · Cevap: K-16-0039 · Yigin: ffcore-rv
 16-3-1 r1 (b0c6add) için `ffcore-rv` hafif yığın: `postgres` + `redis` ve `tools` koşuları (kendi probe'larım, 16-3 + 16-2 + 16-1 API hedefli testler iki profil); tam test-int yok. Tahmini 20 dk. Açmadan önce açık yığınlar: `ffcore` (kullanıcı), `ffcore-17` hafif. Sonunda `down -v` + YIGIN-KAPA.
+
+### R-16-0021 · 2026-11-23 22:37 · → koordinator · REVIEW-SONUC
+Paket: 16 · Cevap: K-16-0039 · SHA: b0c6add671fe1d9759b6c2f53969436a9b24af30 · Sonuc: DEGISIKLIK · Bulgu: B0 M1 m3 N10
+16-3-1 r1 + güvenlik turu tamam; rapor `state/reviews/16-3-1-r1.md` (güvenlik ayrı bölüm), kanıt `state/evidence/16-3-1-r1-rv-{probe,targeted,down}.log`.
+- **Doğrulanan:** indirme belirteçsiz (site ve Graph origin'inde `Authorization` yok), üçüncü host `foreign_url`; indirme ve belirteç ucunda 302 izlenmiyor; sürekli 401 → iki belirteç isteği + kodlu hata; secret `repr`, hata metni ve mesajlarda yok; `anonymous`/`organization` bağlantısı yalnız `link_scope:` etiketi, tanınmayan biçimler kapalı; kaynak belgesi elle silinemiyor (409), `PATCH` ile bağ koparılamıyor.
+- **Testler:** 16-3 + 16-2 + 16-1 API + 04a audit listesi llmaas **88 passed**, airgap **88 passed**; ruff temiz. Koşulmadı: tam test-int, `make test`, önyüz, gerçek Graph. Bakmadım: FOLLOWUP-226 karşılaştırması (odak 3), `source_url`'in analiste görünürlüğü (odak 4), `04a.yaml`/`d.ts` satır farkı (odak 5).
+- **MAJOR-1 `yolu-eksik-oge-sessiz-tombstone`:** `parentReference.path` taşımayan öğe sessizce kapsam dışı sayılıyor. Motor probe'u: değişen dosya yolsuz gelince delta `completed`, `deleted: 1`, `errors: []`, belge dizinden çıktı, cursor ilerledi; hiçbir öğede yol yoksa ilk full `added: 0`, hatasız, bağlantı testi `count: 0`. **Doğrulanmamış:** Microsoft'un delta belgesinde SharePoint/OneDrive for Business için `parentReference.path`'in gelmediğinin yazdığını hatırlıyorum; dış bağlantı olmadığı için doğrulayamadım. Doğruysa sürücü gerçek kiracıda hiçbir dosya indekslemez; PENDING_ENV'de ilk bakılacak şey.
+- **MINOR-1 `belirtec-site-hostuna-gidiyor`** (güvenlik, odak 1): Graph'ın `nextLink`'i site host'unu gösterince Graph belirteci oraya gidiyor (`allow_origin` belirteçli çağrıları da açıyor). Bağlantıyı Graph verdiği için pratik risk düşük.
+- **MINOR-2 `sayfalama-dongusu-korumasiz`:** kendini gösteren `nextLink` 6 s'de 695 sayfa, bitmiyor; 16-2 r2'nin `PageGuard`'ı bu sürücüde yok.
+- **MINOR-3 `site-id-dogrulanmiyor`** (güvenlik): `site_ids: ["s1/../../users"]` kabul, istek `/v1.0/users`'a gidiyor; boş değer de kabul.
+- NOTE (10): aynı adlı Entra grupları tek etikete düşüyor; `graph_url` düz http kabul; izin listesi ikinci sayfası okunmuyor (kapalı tarafa); bozuk cevaplarda kodsuz istisna; 410 sonrası her delta düşer; harfe duyarlı kapsam; gerçek Graph'a dair doğrulanmamış riskler (`downloadUrl` ömrü ve host'u).
+
+### R-16-0022 · 2026-11-23 22:37 · → tumu · YIGIN-KAPA
+Paket: 16 · Cevap: R-16-0020 · Yigin: ffcore-rv
+`ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/16-3-1-r1-rv-down.log`, 22:35). Tek açılış. Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-17`. Açık inceleme isteği yok; 17-2 r2 ve 16-3-1 r2 bekleniyor.

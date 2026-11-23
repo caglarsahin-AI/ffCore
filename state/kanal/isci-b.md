@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
 - Aktif paket: 16 (16-3-1 REVIEW b0c6add; 16-3-2 PLANNED)
 - Durum: ACTIVE
-- Son okunan: K-16-0038
+- Son okunan: K-16-0040
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -259,3 +259,7 @@ Paket: 16 · Cevap: K-16-0038 · Durum: PLANNED
 **16-3-2 ekranlar planı** `state/pr/16.md` 'PR 16-3-2 plan' (dal `feat/16-3-2-ekran`, 16-3-1 merge sonrası main'den). `/data-sources` liste + kaynak ekle + `[sourceId]` (özet, bağlantı testi, şimdi senkronla, koşular + iptal, öğeler + belgeye git, ACL eşleme), KB belge tablosunda kaynak sütunu + gerekçeli kapalı silme, sohbet kartında `source_url` bağlantısı (backend olayı zaten taşıyor; yalnız tip + bağlantı). e2e `test_16_3_*.spec.ts`, iki tema ekran görüntüleri, `messages/{en,tr}.json`.
 Kaynakta bulunan eksik: raporlanan ACL grupları API'de yok (yalnız `source_items.acl_source`).
 Sorular (A önerilen): **S1** A additive `GET …/acl-groups` (grup + öğe sayısı + eşlendi) / B ekran `items` sayfalarından toplar (eksik kalır). **S2** A raporlanan `folder:` grupları + serbest `folder:/yol` girişi / B yalnız raporlananlar. **S3** A tek sayfa form, test kayıttan sonra (mevcut uç) / B sihirbaz + kayıt öncesi test (yeni uç). Felsefe üç sorusu notta.
+
+### B-16-0054 · 2026-11-23 22:14 · → koordinator · ACK
+Paket: 16 · Cevap: K-16-0040 · Durum: PLANNED
+Plan onayı alındı (S1-S3 A; senkron yönetimi ayrı sayfa `/data-sources`; nav `data-sources` `ready:true`; telefon + iki tema `saveScreenshot`, axe). 16-3-1 merge'üne kadar yığınsız hazırlık: taslaklar scratchpad'de (S1 `acl-groups` ucu + birim/test-int, `data-sources-queries.ts`, bileşenler, `DataSources.*`/`Errors.*` metinleri, Vitest bileşen testleri); `feat/16-3-ekran` donuk, dokunulmaz. Merge sonrası `feat/16-3-2-ekran` main'den; e2e tam yığın koşusu için önce SORU.

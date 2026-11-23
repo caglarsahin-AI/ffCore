@@ -1,0 +1,161 @@
+HEAD=b0c6add671fe1d9759b6c2f53969436a9b24af30 stack=ffcore-rv (git archive copy) (+ reviewer probe files tests/unit/test_rv_16_3_probe.py and tests/integration/test_rv_16_3_engine_probe.py, not in the branch)
+utc now 2026-11-23 19:13
+cmd: docker compose -p ffcore-rv --env-file .env.test up -d --wait --pull never postgres redis
+2
+NAME                STATUS              CONFIG FILES
+ffcore              running(17)         C:\ai_paycore\ffcore\compose.yaml,C:\ai_paycore\ffcore\deploy\docker-compose.ollama.yml
+ffcore-17           running(3)          C:\ai_paycore\ffcore\.worktrees\feat\17-2-oidc\compose.yaml
+ffcore-rv           running(2)          C:\Users\caglar.sahin\AppData\Local\Temp\claude\9398d5fca5badfb5\d866dade-595b-43f0-b74a-a212bc018d6b\scratchpad\p1631\compose.yaml
+cmd: tools pytest tests/unit/test_rv_16_3_probe.py -q -s (llmaas)
+RV T1 listing with a nextLink on the site host: [('d1:i1', 'A/f1.docx'), ('d1:i2', 'A/f2.docx'), ('d1:i3', 'A/f3.docx'), ('d1:i4', 'A/f4.docx')]
+RV T1 requests so far: [('graph', 'POST', '/t/oauth2/v2.0/token', None), ('graph', 'GET', '/v1.0/sites/s1', 'Bearer'), ('graph', 'GET', '/v1.0/sites/s1/drives', 'Bearer'), ('graph', 'GET', '/v1.0/drives/d1/root/delta', 'Bearer'), ('site', 'GET', '/v1.0/page2', 'Bearer')]
+RV T1 download d1:i1: ok b'abc' | requests: [('site', 'GET', '/dl/1', None)]
+RV T1 download d1:i2: ok b'abc' | requests: [('graph', 'GET', '/dl/2', None)]
+RV T1 download d1:i3: SourceError foreign_url: the source linked to another host; not followed | requests: []
+RV T1 download d1:i4: SourceError attachment_gone: the listing gave no download link | requests: []
+RV T1 cursor: {"d1": "http://127.0.0.1:43699/v1.0/drives/d1/root/delta?token=DELTA1"}
+.RV T2 nextLink -> the same page: NO END within 6 s (no guard) | pages asked: 695
+RV T2 count() with the same loop: NO END within 6 s (no guard)
+RV T2 last page without deltaLink: [('d1:i1', 'A/f1.docx')] | cursor: {}
+RV T2 cursor not JSON: JSONDecodeError: Expecting value: line 1 column 1 (char 0) | new cursor: {}
+RV T2 cursor a JSON list: AttributeError: 'list' object has no attribute 'get' | new cursor: {}
+RV T2 cursor link on another host: SourceError foreign_url: the source linked to another host; not followed | new cursor: {}
+RV T2 cursor of a drive no longer in scope: [('d1:i1', 'A/f1.docx')] | new cursor: {"d1": "http://127.0.0.1:42039/v1.0/drives/d1/root/delta?token=DELTA1"}
+RV T2 delta answers 410: SourceError source_unavailable: the source answered 410 | token requests: 1
+RV T2 delta answers 404: SourceError source_not_found: the source has no such resource (404) | token requests: 1
+RV T2 delta answers 403: SourceError source_auth_failed: the source refused the credentials (403) | token requests: 2
+RV T2 delta answers 500: SourceError source_unavailable: the source answered 500 | token requests: 1
+RV T2 delta always 401: SourceError source_auth_failed: the source refused the credentials (401) | token requests: 2
+.RV T3 scope /Raporlar + *.docx: [('d1:i1', 'Raporlar/f1.docx'), ('d1:i2', 'TOMBSTONE'), ('d1:i3', 'TOMBSTONE'), ('d1:i4', 'TOMBSTONE'), ('d1:i5', 'Raporlar/alt/f5.docx'), ('d1:i6', 'TOMBSTONE'), ('d1:i7', 'Raporlar/f7.docx'), ('d1:i8', 'TOMBSTONE'), ('d1:i10', 'TOMBSTONE'), ('d1:i11', 'TOMBSTONE')]
+RV T3 count: 3
+RV T3 no filter at all: [('d1:i1', 'Raporlar/f1.docx'), ('d1:i2', 'Raporlar2/f2.docx'), ('d1:i3', 'raporlar/f3.docx'), ('d1:i4', 'Raporlar/OZET.DOCX'), ('d1:i5', 'Raporlar/alt/f5.docx'), ('d1:i6', 'TOMBSTONE'), ('d1:i7', 'Raporlar/f7.docx'), ('d1:i8', 'TOMBSTONE'), ('d1:i10', 'TOMBSTONE'), ('d1:i11', 'Raporlar/')]
+RV T3 count without filter: 7
+RV T3 bad date in an item: ValueError: Invalid isoformat string: 'yesterday'
+RV T3 item without id: KeyError: 'id'
+.RV T4 anonymous link                                 -> groups=['link_scope:anonymous'] emails=[] | token requests 1
+RV T4 organization link                              -> groups=['link_scope:organization'] emails=[] | token requests 1
+RV T4 users link with people                         -> groups=[] emails=['Ayse@Example.test'] | token requests 1
+RV T4 link without scope                             -> groups=[] emails=[] | token requests 1
+RV T4 link scope existingAccess                      -> groups=[] emails=[] | token requests 1
+RV T4 link scope ORGANIZATION (case)                 -> groups=[] emails=[] | token requests 1
+RV T4 link null, grantedToV2 user                    -> groups=[] emails=['Ayse@Example.test'] | token requests 1
+RV T4 legacy grantedTo only                          -> groups=[] emails=[] | token requests 1
+RV T4 legacy grantedToIdentities only                -> groups=[] emails=[] | token requests 1
+RV T4 group with name                                -> groups=['group:Finans'] emails=[] | token requests 1
+RV T4 group with id only                             -> groups=['group:g-1'] emails=[] | token requests 1
+RV T4 two groups, same name, different ids           -> groups=['group:Finans'] emails=[] | token requests 1
+RV T4 site group                                     -> groups=['sitegroup:Site Members'] emails=[] | token requests 1
+RV T4 everyone except external (siteUser, no email)  -> groups=[] emails=[] | token requests 1
+RV T4 user with userPrincipalName only               -> groups=[] emails=[] | token requests 1
+RV T4 user and siteUser both                         -> groups=[] emails=[] | token requests 1
+RV T4 roles empty / restricted                       -> groups=[] emails=['Ayse@Example.test'] | token requests 1
+RV T4 application identity                           -> groups=[] emails=[] | token requests 1
+RV T4 empty list                                     -> groups=[] emails=[] | token requests 1
+RV T4 grantedToV2 not a dict                         -> AttributeError: 'str' object has no attribute 'get' | token requests 1
+RV T4 second page holds an anonymous link        -> groups=[] emails=['Ayse@Example.test'] | token requests 1
+RV T4 permissions answer 403                      -> SourceError source_auth_failed: the source refused the credentials (403) | token requests 2
+RV T4 permissions answer 404                      -> SourceError source_not_found: the source has no such resource (404) | token requests 1
+RV T4 permissions answer 429                      -> SourceError rate_limited: the source kept answering 429 | token requests 1
+RV T4 permissions answer 500                      -> SourceError source_unavailable: the source answered 500 | token requests 1
+.RV T5 download 302 on the same host: SourceError egress_too_many_redirects: the source could not be reached
+RV T5 download 404: SourceError attachment_gone: the source has no such file
+RV T5 download 401 (link expired): SourceError attachment_download_failed: the source answered 401 to a download
+RV T5 download 200, 10 bytes (listing said 3): ok 10 bytes ext=docx
+RV T5 fetch_raw of an item not listed: SourceError item_not_listed: file d1:nope was not in the listing
+RV T5 token 200 without access_token: SourceError source_bad_response: the identity provider answered no token | token posts: 1 | secret in the message: False
+RV T5 token 200 not JSON: SourceError source_bad_response: the identity provider answered no token | token posts: 1 | secret in the message: False
+RV T5 token 400 invalid_client (body echoes the secret): SourceError source_auth_failed: the identity provider refused the credentials | token posts: 1 | secret in the message: False
+RV T5 token 302: SourceError egress_too_many_redirects: the identity provider could not be reached | token posts: 1 | secret in the message: False
+RV T5 token 500: SourceError source_unavailable: the source answered 500 | token posts: 1 | secret in the message: False
+RV T5 token 429 always: SourceError rate_limited: the source kept answering 429 | token posts: 4 | secret in the message: False
+RV T5 secret repr hides client_secret: True | str: True
+RV T5 tenant 'a/b' refused; secret in the error text: False
+RV T5 config site id with a path: accepted {'site_ids': ['s1/../../users'], 'folder_paths': [], 'graph_url': 'https://graph.microsoft.com/v1.0'}
+RV T5 config site id with a query: accepted {'site_ids': ['s1?$expand=x'], 'folder_paths': [], 'graph_url': 'https://graph.microsoft.com/v1.0'}
+RV T5 config site id empty: accepted {'site_ids': [''], 'folder_paths': [], 'graph_url': 'https://graph.microsoft.com/v1.0'}
+RV T5 config 51 sites: refused (too_long)
+RV T5 config graph_url http, external host: accepted {'site_ids': ['s'], 'folder_paths': [], 'graph_url': 'http://graph.example.test/v1.0'}
+RV T5 config graph_url with userinfo: refused (value_error)
+RV T5 config authority ftp: refused (value_error)
+RV T5 config folder ..: refused (value_error)
+RV T5 config unknown field: refused (extra_forbidden)
+RV T5 run with site id 's1/../../users': SourceError source_not_found: the source has no such resource (404) | paths asked: ['/v1.0/users', '/v1.0/users/drives']
+5 passed in 24.07s
+cmd: tools pytest tests/integration/test_rv_16_3_engine_probe.py -q -s (llmaas)
+2026-11-23 19:14:58,045 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:14:58,350 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:14:58,615 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:14:58,889 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV E1 full, every item with a path: {'status': 'completed', 'added': 10, 'updated': 0, 'deleted': 0, 'skipped': 0, 'prune_decision': 'none', 'errors': []} | documents: 10
+RV E1 delta, the changed file has no parent path: {'status': 'completed', 'added': 0, 'updated': 0, 'deleted': 1, 'skipped': 0, 'prune_decision': 'done', 'errors': []} | documents: 9
+RV E1 old text still found: False | new text found: False
+RV E1 cursor moved: {'d1': 'http://127.0.0.1:41589/v1.0/drives/d1/root/delta?token=21'}
+RV E2 connection test: 200 {"reachable":true,"count":0,"error_code":null,"detail":null}
+2026-11-23 19:15:11,944 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:15:12,237 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:15:12,435 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:15:12,788 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV E2 first full run, no item has a parent path: {'status': 'completed', 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 0, 'prune_decision': 'none', 'errors': []} | documents: 0
+2026-11-23 19:15:20,602 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:15:20,941 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:15:21,266 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:15:21,555 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV E3 world keys: ['admin', 'admin_id', 'analyst', 'analyst_email', 'analyst_id', 'base', 'database_url', 'developer', 'fake', 'ingest_queue', 'kb', 'project', 'root', 'settings', 'super', 'sync_queue']
+RV E3 document: 200 {'source': 'sharepoint:Belgeler', 'source_url': 'http://127.0.0.1:39681/sites/doc/Raporlar/rapor-001.md', 'data_source_id': 'd22d8d28-6f86-4b82-9f5c-b71818c46562'}
+RV E3 delete by hand: 409
+RV E3 patch metadata.data_source_id away: 422 {"error":{"message":"Invalid request: body.metadata","type":"invalid_request_error","code":"validation_error"}}
+RV E3 delete after the patch: 409
+RV E3 last audit row of the document: null
+        print("RV E1 full, every item with a path:", short(raw), "| documents:", len(documents(pg, w["kb"])))
+        print("RV E1 delta, the changed file has no parent path:", short(raw), "| documents:", len(documents(pg, w["kb"])))
+        print("RV E1 old text still found:", found(w, "analyst", "dosyaimi5"), "| new text found:", found(w, "analyst", "yenimetin"))
+        print("RV E1 cursor moved:", json.loads(cursor(pg, source["id"])))
+E           psycopg.errors.UndefinedColumn: column "created_at" does not exist
+E           LINE 1: SELECT kind, severity FROM alerts ORDER BY created_at DESC L...
+E                                                              ^
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+FAILED tests/integration/test_rv_16_3_engine_probe.py::test_rv_e1_item_without_parent_path
+1 failed, 2 passed in 56.35s
+utc now 19:15
+HEAD=b0c6add671fe1d9759b6c2f53969436a9b24af30 stack=ffcore-rv (git archive copy)
+utc now 2026-11-23 19:15
+cmd: tools sh -c 'ls tests/integration/test_17_*.py tests/unit/test_17_*.py'
+tests/integration/test_16_1_api.py
+tests/integration/test_16_1_attachments.py
+tests/integration/test_16_1_migration.py
+tests/integration/test_16_1_r2.py
+tests/integration/test_16_1_scale.py
+tests/integration/test_16_1_scheduler.py
+tests/integration/test_16_1_sync.py
+tests/integration/test_16_2_atlassian.py
+tests/integration/test_16_2_r2.py
+tests/integration/test_16_3_sharepoint.py
+tests/unit/test_16_1_fs_driver.py
+tests/unit/test_16_1_r2_policy.py
+tests/unit/test_16_1_rules.py
+tests/unit/test_16_2_drivers.py
+tests/unit/test_16_2_fake_atlassian.py
+tests/unit/test_16_2_jira_openapi.py
+tests/unit/test_16_2_r2.py
+tests/unit/test_16_2_registry.py
+tests/unit/test_16_2_storage_format.py
+tests/unit/test_16_3_sharepoint.py
+cmd: tools pytest tests/unit/test_16_3_sharepoint.py tests/unit/test_16_2_drivers.py tests/unit/test_16_2_r2.py tests/unit/test_16_2_registry.py tests/unit/test_04a_review_r1_audit_fields.py tests/integration/test_16_3_sharepoint.py tests/integration/test_16_1_api.py tests/integration/test_16_2_atlassian.py tests/integration/test_16_2_r2.py -q (llmaas); ruff
+88 passed in 563.95s (0:09:23)
+All checks passed!
+20 files already formatted
+utc now 19:25
+cmd: tools (-e DEPLOY_PROFILE=airgap -e OFFLINE=true) pytest tests/unit/test_16_3_sharepoint.py tests/unit/test_16_2_drivers.py tests/unit/test_16_2_r2.py tests/unit/test_16_2_registry.py tests/unit/test_04a_review_r1_audit_fields.py tests/integration/test_16_3_sharepoint.py tests/integration/test_16_1_api.py tests/integration/test_16_2_atlassian.py tests/integration/test_16_2_r2.py -q
+88 passed in 588.96s (0:09:48)
+utc now 19:35
+HEAD=b0c6add671fe1d9759b6c2f53969436a9b24af30 stack=ffcore-rv (git archive copy)
+utc now 2026-11-23 19:35
+cmd: docker compose -p ffcore-rv --env-file .env.test --profile test --profile e2e --profile tools down -v
+ Network ffcore-rv_default  Removed
+containers=0 volumes=0 networks=0
+NAME                STATUS              CONFIG FILES
+ffcore              running(17)         C:\ai_paycore\ffcore\compose.yaml,C:\ai_paycore\ffcore\deploy\docker-compose.ollama.yml
+ffcore-17           running(3)          C:\ai_paycore\ffcore\.worktrees\feat\17-2-oidc\compose.yaml
