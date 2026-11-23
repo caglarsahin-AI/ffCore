@@ -4,7 +4,7 @@ import { Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { WriteGate } from "@/components/write-gate";
 import type { Mapping } from "@/lib/api/identity-queries";
 
@@ -24,9 +24,18 @@ export function MappingTable({
   const t = useTranslations("Mappings");
   const tIdentity = useTranslations("Identity");
   const tAccess = useTranslations("Access");
+  // The list scrolls sideways on a phone; read only it has nothing focusable inside, so the scroll
+  // container itself takes the focus (WCAG 2.1.1, axe scrollable-region-focusable). The shared
+  // Table would add a second, unfocusable scroll container, so the table element is used directly.
   return (
-    <div className="overflow-x-auto">
-      <Table>
+    <div
+      role="region"
+      aria-label={t("title")}
+      tabIndex={0}
+      className="relative w-full overflow-x-auto rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      data-testid="mapping-table"
+    >
+      <table data-slot="table" className="w-full caption-bottom text-sm">
         <TableHeader>
           <TableRow>
             {showProject && <TableHead>{tIdentity("project")}</TableHead>}
@@ -69,7 +78,7 @@ export function MappingTable({
             </TableRow>
           ))}
         </TableBody>
-      </Table>
+      </table>
     </div>
   );
 }
