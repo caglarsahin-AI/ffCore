@@ -1,0 +1,115 @@
+=== 17-3 backend HEAD=afccda4d50abbb52eab282ac5b2ceab387a4cda0 2026-11-24 00:57:14
+
+=== 00:57:14 down -v (fresh volumes)
+Warning: No resource found to remove for project "ffcore-17".
+
+=== 00:57:25 tools image
+ Volume "ffcore-17_langfuse_clickhouse_data"  Creating
+ Volume "ffcore-17_langfuse_clickhouse_data"  Created
+ Container ffcore-17-tools-1  Creating
+ Container ffcore-17-tools-1  Created
+tools-build exit=0
+
+=== 00:57:43 up -d --build --pull never --wait (test + qdrant)
+ Container ffcore-17-litellm-1  Healthy
+ Container ffcore-17-langfuse-postgres-1  Healthy
+ Container ffcore-17-frontend-1  Healthy
+ Container ffcore-17-agent-worker-1  Healthy
+ Container ffcore-17-mcp-search-1  Healthy
+ Container ffcore-17-mcp-sql-1  Healthy
+up exit=0
+
+=== 01:01:25 alembic heads
+17_0001 (11, 06b, 03c, 16, 09, 03a, 08, 06a, 03b, 05b, 04b, 14, 07, 05a, 04a, 17, 12) (head)
+heads exit=0
+
+=== 01:01:39 RED: test_17_3_password against the 42d516f ldap_auth.py (read-only mount)
+
+tests/integration/test_17_3_password.py:16: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-11-23 22:02:23,665 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 22:02:23,723 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-11-23 22:02:23,733 INFO ffcore.access access method=POST path=/api/v1/auth/login status=503 ms=65
+------------------------------ Captured log call -------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=503 ms=65
+=============================== warnings summary ===============================
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+FAILED tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[pass\x00word]
+FAILED tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\x07]
+3 failed, 2 warnings in 32.40s
+red exit=1
+
+=== 01:02:26 GREEN: test_17_3_password
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3 passed, 2 warnings in 17.38s
+green-password exit=0
+
+=== 01:02:57 GREEN: targeted 17 + 03a (unit, contract, integration)
+
+no tests ran in 0.00s
+ERROR: file or directory not found: tests/integration/test_c2_on_behalf_of.py
+
+targeted exit=4
+
+=== 01:03:14 lint
+11 | REPO = Path(__file__).resolve().parents[3]
+12 | SERVICES = yaml.safe_load((REPO / "deploy" / "docker-compose.yml").read_text(encoding="utf-8"))["services"]
+   |                                                                                                     ^^^^^^^
+
+Found 1 error.
+make: *** [Makefile:9: lint] Error 1
+lint exit=2
+
+=== 01:03:36 make test llmaas
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2385 passed, 2 warnings in 240.48s (0:04:00)
+test exit=0
+
+=== 01:07:54 make test airgap
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2385 passed, 2 warnings in 220.43s (0:03:40)
+test-airgap exit=0
+
+=== 01:11:51 done
+
+=== 17-3 backend pass 2 HEAD=84923037a8df340d599b5c202e495cfe6badcd89 2026-11-24 01:12:39 (+ uncommitted:  M docs/onyuz.md )
+
+=== 01:12:41 lint
+ruff check backend scripts data/samples/scripts services tests/deploy
+All checks passed!
+ruff format --check backend scripts data/samples/scripts services tests/deploy
+644 files already formatted
+lint exit=0
+
+=== 01:12:52 GREEN: targeted 17 + 03a + C2 (unit, contract, integration)
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_03a_auth.py::test_03a_4_wrong_password_401_uniform
+1 failed, 410 passed, 2 warnings in 239.35s (0:03:59)
+targeted exit=1
+
+=== 01:17:06 done

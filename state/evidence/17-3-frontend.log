@@ -1,0 +1,65 @@
+=== 17-3 frontend first pass HEAD=42d516f538064e2eb7f33c4af32c979b1c25c3b8 (+ code uncommitted) 2026-11-23 23:32:37
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+
+
+/repo/frontend/app/(console)/identity/page.tsx
+   65:68  error  Missing JSX expression container around literal string: ":"  react/jsx-no-literals
+   72:24  error  Missing JSX expression container around literal string: ":"  react/jsx-no-literals
+  109:68  error  Missing JSX expression container around literal string: ":"  react/jsx-no-literals
+  115:71  error  Missing JSX expression container around literal string: ":"  react/jsx-no-literals
+  121:29  error  Missing JSX expression container around literal string: ":"  react/jsx-no-literals
+  143:60  error  Missing JSX expression container around literal string: "·"  react/jsx-no-literals
+  146:26  error  Missing JSX expression container around literal string: "·"  react/jsx-no-literals
+
+/repo/frontend/app/(console)/users/page.tsx
+  123:32  error  Missing JSX expression container around literal string: ":"  react/jsx-no-literals
+
+/repo/frontend/components/login-callback.tsx
+  71:22  error  Missing JSX expression container around literal string: ":"  react/jsx-no-literals
+
+/repo/frontend/components/login-form.tsx
+  42:9  error  Do not use an `<a>` element to navigate to `/api/v1/auth/oidc/start/`. Use `<Link />` from `next/link` instead. See: https://nextjs.org/docs/messages/no-html-link-for-pages  @next/next/no-html-link-for-pages
+
+/repo/frontend/components/users/import-report.tsx
+  52:43  error  Missing JSX expression container around literal string: ":"  react/jsx-no-literals
+
+✖ 11 problems (11 errors, 0 warnings)
+
+lint exit=0
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+typecheck exit=0
+=== 23:34:32 second pass (literals fixed)
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+> node scripts/check-api.mjs
+
+API contract copies and generated types are current.
+[31m     [31m×[31m has an icon for every menu item[39m[32m 7[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[41m[1m FAIL [22m[49m tests/unit/test_10c2_9_nav_icons.test.ts[2m > [22mtest_10c2_9_nav_icons[2m > [22mhas an icon for every menu item
+[31m[1mAssertionError[22m: identity: expected undefined to be truthy[39m
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m63 passed[39m[22m[90m (64)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m363 passed[39m[22m[90m (364)[39m
+=== 23:37:11 third pass (nav icon)
+1
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+[2m Test Files [22m [1m[32m64 passed[39m[22m[90m (64)[39m
+[2m      Tests [22m [1m[32m364 passed[39m[22m[90m (364)[39m

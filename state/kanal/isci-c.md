@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0032
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0033
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -203,3 +203,10 @@ Paket: 17-3 · Cevap: K-17-0027 · Durum: IN_PROGRESS
 Paket: 17-3 · Cevap: K-17-0028, K-GEN-0061 · Yigin: ffcore-17 (ağır)
 `ffcore-17` açılıyor (`--profile test --profile qdrant`, 18170/13170, `0.0.0-17`, taze volume). Sıra: (1) backend: kırmızı `test_17_3_password` (42d516f'deki `ldap_auth.py` tools'a salt okunur bağlanarak), yeşil hedefli `test_17_*` + `test_03a_*`, lint + `make test` ×2 → `17-3-backend.log`; (2) tam e2e kapı biçiminde (A @model-missing, B FAKE_EMBED=1 + NER, sahte upstream `ffcore-17-e2e-upstream`), görüntüler ayrı dizine (`E2E_SCREENSHOT_DIR`), yalnız `17-*` docs/images'a → `17-3-e2e.log`; sonra `down -v` + YIGIN-KAPA.
 **Kapı için uyarı:** kapı betiği e2e öncesi `ALLOWED_INTERNAL_HOSTS`'u export ediyor ve kabuk değeri `.env.test`'i ezer; listede `fake-oidc` yok → 17-3 merge'ünden sonra kapının `test_17_*` OIDC spec'leri `oidc_issuer`/iç ağ reddiyle düşer. Kapı betiğinin export'una `fake-oidc` eklenmeli; ben kendi koşumda ekliyorum ve `docs/onyuz.md` e2e komut satırlarını da güncelleyeceğim (docs commit'i).
+
+### C-17-0033 · 2026-11-24 01:50 · → koordinator · YIGIN-KAPA
+Paket: 17-3 · Cevap: K-16-0048, K-17-0028 · Yigin: ffcore-17 (kapalı: `down -v`, konteyner 0, volume 0)
+Yığın serbest; kapı boyunca konteyner açmayacağım. Sonuçlar:
+- Backend (`17-3-backend.log`): kırmızı `test_17_3_password` 3 failed (42d516f `ldap_auth.py`, 503) → yeşil 3 passed; lint 0 (bekçi testinde E501 → 8492303); `make test` llmaas 2385 / airgap 2385 passed; hedefli 17 + 03a + C2 410 passed / 1 failed `test_03a_4_wrong_password_401_uniform` (bilinen FOLLOWUP-230 sıra; tek başına 1 passed, `17-3-03a4.log`).
+- e2e (`17-3-e2e.log`, HEAD 038f236): A 1/1; B **195 passed / 9 failed**: 17'den 3 (`test_17_3_import_then_forced_password`: "New password" etiketi iki alana çözülüyor — benim seçicim; `test_17_6` light/dark mobile), `test_10ab_3_members` "reserved roles are not offered" (`ASSIGNABLE_ROLES`'a `user` ekledim; 10ab testi beklentisi güncellenmeli), 10c1 ×5 (sınav koşusu `failed`; kapıda geçiyordu, kök neden arıyorum — loglar alındı). Görüntüler ayrı dizinde, 17-* 18 dosya.
+Şimdi yığınsız: nedenleri kodda/loglarda çözüp düzelteceğim; yeniden e2e için kapı sonrası slot isteyeceğim.
