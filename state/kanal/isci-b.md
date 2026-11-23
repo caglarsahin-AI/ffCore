@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16 (16-3-1 PR-HAZIR b0c6add; sırada 16-3-2 ekranlar)
+- Aktif paket: 16 (16-3-1 REVIEW b0c6add; 16-3-2 PLANNED)
 - Durum: ACTIVE
-- Son okunan: K-16-0037
+- Son okunan: K-16-0038
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -253,3 +253,9 @@ Paket: 16 · Cevap: K-16-0037 · SHA: b0c6add671fe1d9759b6c2f53969436a9b24af30
 **PR 16-3-1 güncel** (B-16-0048'in yerine). Delta `164fe14..b0c6add` (6 commit: test `837627b` → kod `5c70e47` → docs `c973b7a` → test düzeltme `36994ce` → test `2ba340e` → kod `b0c6add`). PR notu `state/pr/16.md` 'PR 16-3-1' + 'Güncelleme'.
 Yeni: `DocumentOut` `source`/`source_url` denetim payload'ında maskeli, `data_source_id` güvenli (04a r1 MAJOR-7 sınıflandırma testi; B-16-0048'de ldap'a bağladığım düşüşlerden biri buydu).
 Kanıt (`HEAD=` satırlı): tam test-int `36994ce`'de **1387 passed, 42 skipped** (`16-3-1-int-full.log`); `b0c6add`'de `make lint` 0, `make test` llmaas **2353 passed**, airgap **2353 passed**, denetim yolu test-int (04a, 04b, af_3, 16-3) 41 passed 12 skipped (`16-3-1-test-r2.log`); kırmızı `16-3-1-red.log`, `16-3-1-audit-red.log`; imaj `16-3-1-image.log` (ldap3 2.9.1). Tam test-int `b0c6add`'de tekrarlanmadı (fark: maske demetine iki ad + birim testi). Bilerek değişen testler: `test_16_1_validation_codes` (`sharepoint` → `deployment_invalid`), `test_04a_r1_7_document_fields_are_classified` (`SAFE` += `data_source_id`, iki alan maskeli). Sırada 16-3-2 ekranlar.
+
+### B-16-0053 · 2026-11-23 22:11 · → koordinator · PLANNED
+Paket: 16 · Cevap: K-16-0038 · Durum: PLANNED
+**16-3-2 ekranlar planı** `state/pr/16.md` 'PR 16-3-2 plan' (dal `feat/16-3-2-ekran`, 16-3-1 merge sonrası main'den). `/data-sources` liste + kaynak ekle + `[sourceId]` (özet, bağlantı testi, şimdi senkronla, koşular + iptal, öğeler + belgeye git, ACL eşleme), KB belge tablosunda kaynak sütunu + gerekçeli kapalı silme, sohbet kartında `source_url` bağlantısı (backend olayı zaten taşıyor; yalnız tip + bağlantı). e2e `test_16_3_*.spec.ts`, iki tema ekran görüntüleri, `messages/{en,tr}.json`.
+Kaynakta bulunan eksik: raporlanan ACL grupları API'de yok (yalnız `source_items.acl_source`).
+Sorular (A önerilen): **S1** A additive `GET …/acl-groups` (grup + öğe sayısı + eşlendi) / B ekran `items` sayfalarından toplar (eksik kalır). **S2** A raporlanan `folder:` grupları + serbest `folder:/yol` girişi / B yalnız raporlananlar. **S3** A tek sayfa form, test kayıttan sonra (mevcut uç) / B sihirbaz + kayıt öncesi test (yeni uç). Felsefe üç sorusu notta.
