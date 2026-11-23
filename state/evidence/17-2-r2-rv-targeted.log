@@ -1,0 +1,10 @@
+HEAD=7dec8988d63ff0de976a405cdea6d16b5af73725 stack=ffcore-rv (git archive copy)
+utc now 2026-11-23 19:49
+cmd: tools pytest tests/unit/test_17_2_oidc.py tests/unit/test_17_2_r2.py tests/unit/test_03a_write_flag.py tests/contract/test_c2_on_behalf_of.py tests/contract/test_17_openapi.py tests/integration/test_17_2_oidc_flow.py tests/integration/test_17_2_r2.py tests/integration/test_17_identity.py tests/unit/test_17_ldap.py tests/integration/test_17_r2.py tests/unit/test_12_compose_preflight.py tests/unit/test_19_preflight.py -q (llmaas); ruff
+196 passed, 2 warnings in 472.12s (0:07:52)
+All checks passed!
+2 files already formatted
+utc now 19:57
+cmd: tools (-e DEPLOY_PROFILE=airgap -e OFFLINE=true) pytest tests/unit/test_17_2_oidc.py tests/unit/test_17_2_r2.py tests/unit/test_03a_write_flag.py tests/contract/test_c2_on_behalf_of.py tests/contract/test_17_openapi.py tests/integration/test_17_2_oidc_flow.py tests/integration/test_17_2_r2.py tests/integration/test_17_identity.py tests/unit/test_17_ldap.py tests/integration/test_17_r2.py tests/unit/test_12_compose_preflight.py tests/unit/test_19_preflight.py -q
+196 passed, 2 warnings in 464.33s (0:07:44)
+utc now 20:05

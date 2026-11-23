@@ -1,0 +1,304 @@
+HEAD=7dec8988d63ff0de976a405cdea6d16b5af73725 stack=ffcore-rv (git archive copy) (+ reviewer probe files test_rv_17_2_probe.py, test_rv_17_2_flow_probe.py, test_rv_17_2_r2_probe.py, not in the branch)
+utc now 2026-11-23 19:46
+cmd: docker compose -p ffcore-rv --env-file .env.test up -d --wait --pull never postgres redis
+2
+NAME                STATUS              CONFIG FILES
+ffcore              running(17)         C:\ai_paycore\ffcore\compose.yaml,C:\ai_paycore\ffcore\deploy\docker-compose.ollama.yml
+ffcore-rv           running(2)          C:\Users\caglar.sahin\AppData\Local\Temp\claude\9398d5fca5badfb5\d866dade-595b-43f0-b74a-a212bc018d6b\scratchpad\p172r2\compose.yaml
+cmd: tools pytest tests/unit/test_rv_17_2_probe.py -q -s (llmaas)
+RV V1 good RS256: ACCEPTED sub='s-1'
+RV V1 PS256 with the same RSA key: ACCEPTED sub='s-1'
+RV V1 RS512 with the same RSA key: ACCEPTED sub='s-1'
+RV V1 header ES256, kid of the RSA key: OidcRejected 400 oidc_token_invalid / oidc_key_type_mismatch
+RV V1 header ES384, kid of the RSA key: OidcRejected 400 oidc_token_invalid / oidc_key_type_mismatch
+RV V1 HS256 (public key as secret, classic confusion; signature not real): OidcRejected 400 oidc_token_invalid / oidc_alg_refused_HS256 | pem bytes 451
+RV V1 alg None header: OidcRejected 400 oidc_token_invalid / oidc_alg_refused_None
+RV V1 alg 'none': OidcRejected 400 oidc_token_invalid / oidc_alg_refused_none
+RV V1 alg 'rs256' lower case: OidcRejected 400 oidc_token_invalid / oidc_alg_refused_rs256
+RV V1 no kid header: OidcRejected 400 oidc_token_invalid / oidc_kid_invalid
+RV V1 jwks fetches for the token without kid: 0
+RV V1 another RSA key, the provider's kid: OidcRejected 400 oidc_token_invalid / oidc_signature_or_claims
+RV V1 real ES256 signature, the provider's RSA kid: OidcRejected 400 oidc_token_invalid / oidc_key_type_mismatch
+RV V1 header jwk embedded (attacker key): OidcRejected 400 oidc_token_invalid / oidc_signature_or_claims
+RV V1 not a token: OidcRejected 400 oidc_token_invalid / oidc_token_malformed | OidcRejected 400 oidc_token_invalid / oidc_token_malformed | OidcRejected 400 oidc_token_invalid / oidc_token_malformed
+RV V1 header is a JSON list: OidcRejected 400 oidc_token_invalid / oidc_token_malformed
+.RV V2 exp 20 s ago (inside leeway)             -> ACCEPTED sub='s-1'
+RV V2 exp 40 s ago                             -> OidcRejected 400 oidc_token_expired / oidc_token_expired
+RV V2 iat 20 s ahead                           -> ACCEPTED sub='s-1'
+RV V2 iat 40 s ahead                           -> OidcRejected 400 oidc_token_invalid / oidc_iat_future
+RV V2 iat 10 years ago, exp valid              -> ACCEPTED sub='s-1'
+RV V2 exp 10 years ahead                       -> ACCEPTED sub='s-1'
+RV V2 nbf 10 min ahead                         -> OidcRejected 400 oidc_token_invalid / oidc_iat_future
+RV V2 no exp                                   -> OidcRejected 400 oidc_token_invalid / oidc_signature_or_claims
+RV V2 no iat                                   -> OidcRejected 400 oidc_token_invalid / oidc_signature_or_claims
+RV V2 no sub                                   -> OidcRejected 400 oidc_token_invalid / oidc_signature_or_claims
+RV V2 sub empty                                -> OidcRejected 400 oidc_token_invalid / oidc_sub_invalid
+RV V2 sub blank                                -> OidcRejected 400 oidc_token_invalid / oidc_sub_invalid
+RV V2 sub number                               -> OidcRejected 400 oidc_token_invalid / oidc_signature_or_claims
+RV V2 exp as string                            -> ACCEPTED sub='s-1'
+RV V2 iat as string                            -> OidcRejected 400 oidc_token_invalid / oidc_signature_or_claims
+RV V2 iss with trailing slash                  -> OidcRejected 400 oidc_token_invalid / oidc_issuer_invalid
+RV V2 iss upper case host                      -> OidcRejected 400 oidc_token_invalid / oidc_issuer_invalid
+RV V2 aud list [client]                        -> ACCEPTED sub='s-1'
+RV V2 aud list [client, other], no azp         -> OidcRejected 400 oidc_audience_invalid / oidc_azp_invalid
+RV V2 aud list [client, other], azp client     -> ACCEPTED sub='s-1'
+RV V2 aud list [client, other], azp other      -> OidcRejected 400 oidc_audience_invalid / oidc_azp_invalid
+RV V2 aud single client, azp other             -> ACCEPTED sub='s-1'
+RV V2 aud [other], azp client                  -> OidcRejected 400 oidc_audience_invalid / oidc_audience_invalid
+RV V2 aud empty list                           -> OidcRejected 400 oidc_token_invalid / oidc_signature_or_claims
+RV V2N expected n1, no nonce claim       -> OidcRejected 400 oidc_nonce_mismatch / oidc_nonce_mismatch
+RV V2N expected n1, nonce null           -> OidcRejected 400 oidc_nonce_mismatch / oidc_nonce_mismatch
+RV V2N expected n1, nonce number 1       -> OidcRejected 400 oidc_nonce_mismatch / oidc_nonce_mismatch
+RV V2N expected n1, nonce list           -> OidcRejected 400 oidc_nonce_mismatch / oidc_nonce_mismatch
+RV V2N expected n1, nonce non-ASCII      -> OidcRejected 400 oidc_nonce_mismatch / oidc_nonce_mismatch
+RV V2N expected n1, nonce N1             -> OidcRejected 400 oidc_nonce_mismatch / oidc_nonce_mismatch
+RV V2N widget (None), nonce other        -> ACCEPTED sub='s-1'
+RV V2N widget (None), no nonce claim     -> ACCEPTED sub='s-1'
+.RV V3 strict groups list                    -> ok ('s-1', 'rv@example.test', None, ['a', 'b'], {})
+RV V3 strict groups a single string         -> OidcRejected 400 oidc_token_invalid / oidc_groups_not_a_list
+RV V3 strict groups null                    -> ok ('s-1', 'rv@example.test', None, [], {'groups_claim_absent': True})
+RV V3 strict groups empty list              -> ok ('s-1', 'rv@example.test', None, [], {})
+RV V3 strict groups list of objects         -> OidcRejected 400 oidc_token_invalid / oidc_groups_not_a_list
+RV V3 strict groups 5000 entries            -> ok ('s-1', 'rv@example.test', None, ['g0', 'g1', 'g10', 'g100', 'g1000', 'g1001', 'g1002', 'g1003', 'g1004', 'g1005', 'g1006', 'g1007', 'g1008', 'g1009', 'g101', 'g1010', 'g1011', 'g1012', 'g1013', 'g101
+RV V3 strict overflow and groups both       -> ok ('s-1', 'rv@example.test', None, ['a'], {})
+RV V3 strict _claim_names not a dict        -> OidcRejected 400 groups_claim_overflow / groups_claim_overflow
+RV V3 strict email_verified 'true' string   -> OidcRejected 403 identity_email_unverified / identity_email_unverified
+RV V3 strict email_verified 1               -> OidcRejected 403 identity_email_unverified / identity_email_unverified
+RV V3 strict email_verified missing         -> OidcRejected 403 identity_email_unverified / identity_email_unverified
+RV V3 strict email missing, verified true   -> ok ('s-1', None, None, [], {'groups_claim_absent': True})
+RV V3 strict email a list                   -> ok ('s-1', None, None, [], {'groups_claim_absent': True})
+RV V3 strict name 300 chars                 -> ok ('s-1', 'rv@example.test', 'NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+RV V3 strict sub 5000 chars                 -> ok ('ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
+RV V3 loose  email_verified false           -> ok ('s-1', 'rv@example.test', None, [], {'groups_claim_absent': True, 'email_unverified': True})
+RV V3 loose  email_verified missing         -> ok ('s-1', 'rv@example.test', None, [], {'groups_claim_absent': True, 'email_unverified': True})
+.RV V4 token endpoint on a host outside the allowlist   -> UNCAUGHT ffcore.core.ldap_auth.ProviderUnavailable: egress_not_allowlisted
+RV V4 token endpoint http on a foreign host            -> UNCAUGHT ffcore.core.ldap_auth.ProviderUnavailable: egress_not_allowlisted
+RV V4 token endpoint on the metadata address           -> UNCAUGHT ffcore.core.ldap_auth.ProviderUnavailable: egress_not_allowlisted
+RV V4 token endpoint file scheme                       -> UNCAUGHT ffcore.core.ldap_auth.ProviderUnavailable: egress_invalid_url
+RV V4 jwks_uri on a host outside the allowlist         -> UNCAUGHT ffcore.core.ldap_auth.ProviderUnavailable: egress_not_allowlisted
+RV V4 jwks_uri on the metadata address                 -> UNCAUGHT ffcore.core.ldap_auth.ProviderUnavailable: egress_not_allowlisted
+RV V4 authorization endpoint from the document is used as is: https://evil.example.test/authorize?x=1&response_type=code&client_id=ffcore-test&redirect_
+RV V4 redis record fields: ['binding', 'nonce', 'verifier'] | ttl 600 | key holds the raw state: False | binding stored raw: False
+RV V4 secret in settings repr: False | in model_dump str: False
+4 passed in 4.69s
+cmd: tools pytest tests/integration/test_rv_17_2_flow_probe.py -q -s (llmaas)
+RV F1 start: 302 | cache-control: no-store | referrer-policy: None
+RV F1 start cookies: ['ffcore_oidc [value 43 chars] HttpOnly; Max-Age=600; Path=/api/v1/auth/oidc; SameSite=lax; Secure']
+RV F1 callback: 200 ['access', 'memberships', 'role', 'user'] | cache-control: no-store
+RV F1 callback cookies: ['ffcore_session [value 228 chars] HttpOnly; Max-Age=28800; Path=/; SameSite=strict; Secure', 'ffcore_oidc [value 2 chars] expires=Mon, 23 Nov 2026 19:47:37 GMT; HttpOnly; Max-Age=0; Path=/api/v1/auth/oidc; SameSite=lax; Secure']
+RV F1 callback body has a token-like value: False | keys: ['access', 'memberships', 'role', 'user']
+RV F1 two tabs, first tab's callback: 400 oidc_state_invalid | second tab's: 200 ['access', 'memberships', 'role', 'user']
+RV F1 stranger with the victim's state: 400 oidc_state_invalid | then the victim: 400 oidc_state_invalid
+RV F1 audit of the last two: [('denied', 'oidc_state_invalid', 'oidc_state_unknown'), ('denied', 'oidc_state_invalid', 'oidc_state_other_browser')]
+RV F1 GET callback: 405
+RV F1 extra field: 422 validation_error
+RV F1 IdP error shape (error, state): 400 oidc_idp_error
+RV F1 state 600 chars: 422 validation_error
+RV F1 form-encoded body: 422
+RV F1 callback with a foreign Origin header (state still valid): 400 oidc_state_invalid
+RV F1 valid state, wrong code: 400 oidc_code_invalid | audit: {'code': 'oidc_code_invalid', 'reason': 'oidc_token_endpoint_400', 'source': 'oidc'}
+RV F1 same state again with the right code: 400 oidc_state_invalid
+RV F1 state keys left in redis (unfinished starts): 0 | ttl range: None
+.2026-11-23 19:47:41,147 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:41,380 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:41,535 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:42,014 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:42,667 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:44,885 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:45,023 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:47:45,025 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:47:45,025 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:47:45,026 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:47:45,027 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:47:47,815 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:47:48,014 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:47:48,288 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 same sub again                                 -> 200 ['access', 'memberships', 'role', 'user'] | audit success {'source': 'oidc'}
+2026-11-23 19:47:48,479 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 another sub, the same email                    -> 409 identity_conflict | audit denied {'code': 'identity_conflict', 'reason': 'email_taken_by_oidc', 'source': 'oidc'}
+2026-11-23 19:47:48,683 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 another sub, same email in upper case          -> 409 identity_conflict | audit denied {'code': 'identity_conflict', 'reason': 'email_taken_by_oidc', 'source': 'oidc'}
+2026-11-23 19:47:48,877 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 same sub, email changed (free)                 -> 200 ['access', 'memberships', 'role', 'user'] | audit success {'source': 'oidc'}
+RV F2 email after the change: moved-e3ba590d@example.test
+2026-11-23 19:47:49,086 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 same sub, email changed to a taken one         -> 409 identity_conflict | audit denied {'code': 'identity_conflict', 'reason': 'email_change_taken', 'source': 'oidc'}
+2026-11-23 19:47:49,292 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 same sub, no email claim                       -> 200 ['access', 'memberships', 'role', 'user'] | audit success {'source': 'oidc'}
+2026-11-23 19:47:49,494 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 new sub, no email claim                        -> 403 identity_email_missing | audit denied {'code': 'identity_email_missing', 'reason': 'identity_email_missing', 'source': 'oidc'}
+2026-11-23 19:47:49,691 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 new sub, email without @                       -> 200 ['access', 'memberships', 'role', 'user'] | audit success {'source': 'oidc'}
+2026-11-23 19:47:49,935 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 new sub, email 400 chars                       -> 200 ['access', 'memberships', 'role', 'user'] | audit success {'source': 'oidc'}
+2026-11-23 19:47:50,244 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 new sub 600 chars                              -> 200 ['access', 'memberships', 'role', 'user'] | audit success {'source': 'oidc'}
+2026-11-23 19:47:50,559 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:47:50,580 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV F2 new sub empty string                           -> 400 oidc_token_invalid | audit denied {'code': 'oidc_token_invalid', 'reason': 'oidc_sub_invalid', 'source': 'oidc'}
+2026-11-23 19:47:50,798 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:50,837 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:47:51,057 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV F2 another person, sub empty string too           -> 400 oidc_token_invalid | audit denied {'code': 'oidc_token_invalid', 'reason': 'oidc_sub_invalid', 'source': 'oidc'}
+2026-11-23 19:47:51,187 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:47:51,250 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV F2 email_verified false                           -> 403 identity_email_unverified | audit denied {'code': 'identity_email_unverified', 'reason': 'identity_email_unverified', 'source': 'oidc'}
+2026-11-23 19:47:51,460 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:51,471 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:47:51,616 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV F2 email_verified 'true' (string)                 -> 403 identity_email_unverified | audit denied {'code': 'identity_email_unverified', 'reason': 'identity_email_unverified', 'source': 'oidc'}
+2026-11-23 19:47:51,828 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 unverified email equal to a linked account's   -> 403 identity_email_unverified | audit denied {'code': 'identity_email_unverified', 'reason': 'email_unverified_link', 'source': 'oidc'}
+2026-11-23 19:47:52,369 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 unverified email equal to a local superadmin's -> 409 identity_conflict | audit denied {'code': 'identity_conflict', 'reason': 'email_taken_by_local', 'source': 'oidc'}
+2026-11-23 19:47:52,630 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 admin-deactivated account                      -> 403 user_inactive | audit denied {'code': 'user_inactive', 'reason': 'user_inactive', 'source': 'oidc'}
+2026-11-23 19:47:52,852 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 password form for the oidc account: 401 invalid_credentials | audit: {'code': 'invalid_credentials', 'reason': 'oidc_account_password_form', 'source': 'oidc'}
+RV F2 audit rows holding 'fake-oidc-access-token': 0
+RV F2 audit rows holding 'fake-oidc-refresh-token': 0
+RV F2 audit rows holding 'eyJ': 0
+.2026-11-23 19:47:57,137 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:57,355 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:57,543 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:57,755 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:58,001 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:58,332 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:58,620 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:58,941 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:59,290 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:59,524 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:47:59,891 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:00,419 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:00,687 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:00,916 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:03,464 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:03,538 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:03,861 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:04,827 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:05,247 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:05,545 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:08,266 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:10,470 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F3 header ES256 with the RSA kid                -> 400 oidc_token_invalid | new audit rows 1 | last denied {'code': 'oidc_token_invalid', 'reason': 'oidc_key_type_mismatch', 'source': 'oidc'}
+2026-11-23 19:48:10,831 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F3 id_token not a string                        -> 400 oidc_token_invalid | new audit rows 1 | last denied {'code': 'oidc_token_invalid', 'reason': 'oidc_id_token_missing', 'source': 'oidc'}
+2026-11-23 19:48:11,070 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F3 id_token empty                               -> 400 oidc_token_invalid | new audit rows 1 | last denied {'code': 'oidc_token_invalid', 'reason': 'oidc_token_malformed', 'source': 'oidc'}
+2026-11-23 19:48:11,340 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F3 good token (control)                         -> 200 ['access', 'memberships', 'role', 'user'] | new audit rows 1 | last success {'source': 'oidc'}
+2026-11-23 19:48:11,712 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:48:18,586 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:18,899 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:19,122 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:19,433 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:19,819 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV F3 provider down at the callback: 503 identity_provider_unavailable | audit: [('error', 'anonymous', {'code': 'identity_provider_unavailable', 'reason': 'egress_timeout', 'source': 'oidc'})]
+2026-11-23 19:48:22,524 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:48:24,360 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:24,361 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:24,624 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:24,900 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:26,329 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:26,360 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:29,134 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:29,135 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:29,397 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:29,693 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:48:30,113 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+RV F3 start while down: 503 identity_provider_unavailable
+2026-11-23 19:48:32,619 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F3 providers flag while down: {'local': True, 'ldap': False, 'oidc': True}
+3 passed in 90.42s (0:01:30)
+cmd: tools pytest tests/integration/test_rv_17_2_r2_probe.py -q -s (llmaas)
+RV R2 start: 302 cache-control=no-store pragma=no-cache
+RV R2 IdP error, this browser: 400 oidc_idp_error cache-control=no-store pragma=no-cache | audit: denied {'code': 'oidc_idp_error', 'reason': 'access_denied', 'source': 'oidc'}
+RV R2 code for the same state afterwards: 400 oidc_state_invalid
+RV R2 stranger posts error for the victim's state: 400 oidc_idp_error | then the victim's code: 400 oidc_state_invalid
+RV R2 five errors with made-up states -> new audit rows: 5 | last: {'code': 'oidc_idp_error', 'reason': 'access_denied', 'source': 'oidc'}
+RV R2 error and code both              -> 422 validation_error cache-control=no-store pragma=no-cache
+RV R2 neither                          -> 422 validation_error cache-control=no-store pragma=no-cache
+RV R2 error with a quote               -> 422 validation_error cache-control=no-store pragma=no-cache
+RV R2 error with a newline             -> 422 validation_error cache-control=no-store pragma=no-cache
+RV R2 error 65 chars                   -> 422 validation_error cache-control=no-store pragma=no-cache
+RV R2 error non-ASCII                  -> 422 validation_error cache-control=no-store pragma=no-cache
+RV R2 error_description 257 chars      -> 422 validation_error cache-control=no-store pragma=no-cache
+RV R2 error_description with markup    -> 400 oidc_idp_error cache-control=no-store pragma=no-cache
+RV R2 audit after the description case: {'code': 'oidc_idp_error', 'reason': 'login_required', 'source': 'oidc'}
+RV R2 success: 200 ['access', 'memberships', 'role', 'user'] cache-control=no-store pragma=no-cache
+RV R2 GET callback (405): cache-control=None pragma=None
+RV R2 authorization URL with the endpoint's own query: http://127.0.0.1:37937/authorize?p=b2c_1_signin&response_type=code&client_id=ffcore-test | '?' count: 1
+RV R2 flow through that endpoint: 200 ['access', 'memberships', 'role', 'user']
+.2026-11-23 19:49:10,345 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:49:10,651 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:49:10,653 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:49:10,654 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:49:10,654 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:49:10,655 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:49:10,655 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:49:10,966 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:49:11,127 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:49:20,690 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 19:49:21,034 ERROR ffcore.readiness warmup failed: ModelMissing
+RV R2E unverified email = waiting account (flag off)      -> 403 identity_email_unverified | audit denied {'code': 'identity_email_unverified', 'reason': 'email_unverified_link', 'source': 'oidc'}
+2026-11-23 19:49:21,368 ERROR ffcore.readiness warmup failed: ModelMissing
+RV R2E email_verified missing = waiting account           -> 403 identity_email_unverified | audit denied {'code': 'identity_email_unverified', 'reason': 'email_unverified_link', 'source': 'oidc'}
+2026-11-23 19:49:21,587 ERROR ffcore.readiness warmup failed: ModelMissing
+RV R2E email_verified 'true' string = waiting account     -> 403 identity_email_unverified | audit denied {'code': 'identity_email_unverified', 'reason': 'email_unverified_link', 'source': 'oidc'}
+RV R2E waiting account still unbound: True
+2026-11-23 19:49:21,775 ERROR ffcore.readiness warmup failed: ModelMissing
+RV R2E verified email = waiting account                   -> 200 ['access', 'memberships', 'role', 'user'] | audit success {'source': 'oidc'}
+RV R2E bound to the verified identity: True
+2026-11-23 19:49:21,985 ERROR ffcore.readiness warmup failed: ModelMissing
+RV R2E new account, unverified email (flag off)           -> 200 ['access', 'memberships', 'role', 'user'] | audit success {'source': 'oidc', 'email_unverified': True}
+2026-11-23 19:49:22,187 ERROR ffcore.readiness warmup failed: ModelMissing
+RV R2E existing account, unverified email change (free)   -> 200 ['access', 'memberships', 'role', 'user'] | audit success {'source': 'oidc', 'email_unverified': True}
+2026-11-23 19:49:22,392 ERROR ffcore.readiness warmup failed: ModelMissing
+RV R2E existing account, unverified email change (taken)  -> 409 identity_conflict | audit denied {'code': 'identity_conflict', 'reason': 'email_change_taken', 'source': 'oidc'}
+2026-11-23 19:49:22,591 ERROR ffcore.readiness warmup failed: ModelMissing
+RV R2E sub empty                                          -> 400 oidc_token_invalid | audit denied {'code': 'oidc_token_invalid', 'reason': 'oidc_sub_invalid', 'source': 'oidc'}
+2026-11-23 19:49:22,790 ERROR ffcore.readiness warmup failed: ModelMissing
+RV R2E sub blank                                          -> 400 oidc_token_invalid | audit denied {'code': 'oidc_token_invalid', 'reason': 'oidc_sub_invalid', 'source': 'oidc'}
+.2026-11-23 19:49:25,781 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:49:25,970 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:49:26,172 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:49:26,358 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 19:49:26,577 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV R2V good: ACCEPTED sub='s-1'
+RV R2V ES256 with the RSA kid       -> OidcRejected 400 oidc_token_invalid / oidc_key_type_mismatch
+RV R2V ES384 with the RSA kid       -> OidcRejected 400 oidc_token_invalid / oidc_key_type_mismatch
+RV R2V kid number                   -> OidcRejected 400 oidc_token_invalid / oidc_token_malformed
+RV R2V kid list                     -> OidcRejected 400 oidc_token_invalid / oidc_token_malformed
+RV R2V kid empty                    -> OidcRejected 400 oidc_token_invalid / oidc_kid_invalid
+RV R2V kid null                     -> OidcRejected 400 oidc_token_invalid / oidc_token_malformed
+RV R2V alg list                     -> OidcRejected 400 oidc_token_invalid / oidc_alg_refused_['RS256']
+RV R2V RS256, garbage signature     -> OidcRejected 400 oidc_token_invalid / oidc_signature_or_claims
+RV R2V PS256, garbage signature     -> OidcRejected 400 oidc_token_invalid / oidc_signature_or_claims
+RV R2V nonce non-ASCII claim       -> OidcRejected 400 oidc_nonce_mismatch / oidc_nonce_mismatch
+RV R2V expected nonce non-ASCII    -> ACCEPTED sub='s-1'
+RV R2V sub empty / blank / number  -> OidcRejected 400 oidc_token_invalid / oidc_sub_invalid | OidcRejected 400 oidc_token_invalid / oidc_sub_invalid | OidcRejected 400 oidc_token_invalid / oidc_signature_or_claims
+RV R2V _with_query: https://idp.example.test/authorize -> https://idp.example.test/authorize?state=S&redirect_uri=https%3A%2F%2Fconsole%2Fcb
+RV R2V _with_query: https://idp.example.test/authorize?p=b2c_1 -> https://idp.example.test/authorize?p=b2c_1&state=S&redirect_uri=https%3A%2F%2Fconsole%2Fcb
+RV R2V _with_query: https://idp.example.test/authorize?p=a&p=b&empty= -> https://idp.example.test/authorize?p=a&p=b&empty=&state=S&redirect_uri=https%3A%2F%2Fconsole%2Fcb
+RV R2V _with_query: https://idp.example.test/authorize?state=fixed&redirect_uri=https%3A%2F%2Fevil.example.test -> https://idp.example.test/authorize?state=fixed&redirect_uri=https%3A%2F%2Fevil.example.test&state=S&redirect_uri=https%3A%2F%2Fconsole%2Fcb
+RV R2V _with_query: https://idp.example.test/authorize#frag -> https://idp.example.test/authorize?state=S&redirect_uri=https%3A%2F%2Fconsole%2Fcb#frag
+3 passed in 37.35s
+utc now 19:49
+HEAD=7dec8988d63ff0de976a405cdea6d16b5af73725 stack=ffcore-rv (git archive copy)
+utc now 2026-11-23 19:49
+cmd: tools pytest tests/unit/test_17_2_oidc.py tests/unit/test_17_2_r2.py tests/unit/test_03a_write_flag.py tests/contract/test_c2_on_behalf_of.py tests/contract/test_17_openapi.py tests/integration/test_17_2_oidc_flow.py tests/integration/test_17_2_r2.py tests/integration/test_17_identity.py tests/unit/test_17_ldap.py tests/integration/test_17_r2.py tests/unit/test_12_compose_preflight.py tests/unit/test_19_preflight.py -q (llmaas); ruff
+196 passed, 2 warnings in 472.12s (0:07:52)
+All checks passed!
+2 files already formatted
+utc now 19:57
+cmd: tools (-e DEPLOY_PROFILE=airgap -e OFFLINE=true) pytest tests/unit/test_17_2_oidc.py tests/unit/test_17_2_r2.py tests/unit/test_03a_write_flag.py tests/contract/test_c2_on_behalf_of.py tests/contract/test_17_openapi.py tests/integration/test_17_2_oidc_flow.py tests/integration/test_17_2_r2.py tests/integration/test_17_identity.py tests/unit/test_17_ldap.py tests/integration/test_17_r2.py tests/unit/test_12_compose_preflight.py tests/unit/test_19_preflight.py -q
+196 passed, 2 warnings in 464.33s (0:07:44)
+utc now 20:05
+HEAD=7dec8988d63ff0de976a405cdea6d16b5af73725 stack=ffcore-rv (git archive copy)
+utc now 2026-11-23 20:05
+cmd: docker compose -p ffcore-rv --env-file .env.test --profile test --profile e2e --profile tools down -v
+ Network ffcore-rv_default  Removed
+containers=0 volumes=0 networks=0
+NAME                STATUS              CONFIG FILES
+ffcore              running(17)         C:\ai_paycore\ffcore\compose.yaml,C:\ai_paycore\ffcore\deploy\docker-compose.ollama.yml
+ffcore-16           running(3)          C:\ai_paycore\ffcore\.worktrees\feat\16-3-red\compose.yaml,C:\ai_paycore\ffcore\.worktrees\feat\16-3-ekran\compose.yaml

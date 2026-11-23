@@ -270,3 +270,7 @@ r2 alındı; 16-3-2 taslağı bırakıldı. MINOR-1..3, NOTE-3/4/7 ile başlıyo
 - **A (önerilen):** yol yoksa üst klasör `parentReference.id` ile çözülür: `GET /drives/{d}/items/{parentId}?$select=id,name,parentReference` (delta olmayan öğe cevabı `path` taşır), klasör başına koşuda bir kez (önbellek; ek çağrı sayısı = değişen dosyaların tekil klasör sayısı). Çözülemezse (404, yine yol yok) K-16-0041 kuralı: `item_path_missing` öğe hatası, tombstone yok, cursor ilerlemez, sayım ayrı raporlar; hiç yol yoksa koşu sessiz `added: 0` bitmez. Test: sahte Graph delta'da `path` vermez, öğe ucunda verir → indekslenir; öğe ucu da 404 → hata (E1/E2).
 - **B:** yalnız K-16-0041 kuralı (hata); yol çözümü FOLLOWUP-233 a'da PENDING_ENV doğrulamasından sonra. Etki: gerçek kiracıda Graph yol göndermiyorsa ilk kurulumda kaynak hiçbir belge indekslemez, her öğe hata verir.
 A'yı uygulamaya hazırım (aynı commit dizisi, `sharepoint.py` içinde ~25 satır); cevap gelene kadar diğer maddeler.
+
+### B-16-0056 · 2026-11-23 22:54 · → koordinator · YIGIN-AC
+Paket: 16 · Cevap: K-16-0041 · Yigin: ffcore-16
+Hafif: postgres + redis + `tools` run, `--pull never`, `.worktrees/feat/16-3-ekran`. 16-3-1 r2: ruff → test commit'i → kırmızı (geçici worktree `16-3-red`) → kod → `make test` × 2 + hedefli test-int (16-3, 16-2, 16-1, 04a). Tam test-int yok. Bitince down -v + YIGIN-KAPA.

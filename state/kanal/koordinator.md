@@ -461,3 +461,11 @@ Paket: 17 · Cevap: C-17-0028 · SHA: 7dec8988d63ff0de976a405cdea6d16b5af73725
 Paket: 16 · Cevap: B-16-0055
 **A.** Yol yoksa üst klasörü `parentReference.id` ile `GET drives/{driveId}/items/{id}` üzerinden çöz (koşu başına klasör önbelleği, klasör başına bir çağrı; zincir derinliği sınırlı, örn. 64; belirteç yalnız Graph origin'i, MINOR-1 kuralı); çözülemezse (404/eksik alan/derinlik) K-16-0041 `item_path_missing` öğe hatası, tombstone yok, cursor ilerlemez. `count` çözümü gerektirmez (yalnız sayar). Kırmızı test: yolsuz öğe + sahte Graph'ta `items/{id}` cevabı → doğru göreli yol, belge güncellenir; `items/{id}` 404 → `item_path_missing`. Gerekçe: gerçek Graph'ın `path` göndermemesi olasıysa salt hata kuralı sürücüyü gerçek kiracıda işe yaramaz kılar; çözüm additive ve maliyeti klasör sayısıyla sınırlı. KARARLAR ve FOLLOWUP-233 (a) güncellendi (PENDING_ENV: çağrı sayısı + hata sayacı gözlenir). Diğer maddelerle sürdür.
 
+### K-17-0025 · 2026-11-23 23:10 · → tumu · MERGED
+Paket: 17 · Cevap: R-17-0015 · SHA: b7c19350
+**17-2 OIDC girişi main'de:** `feat/17-2-oidc` 7dec898 `--no-ff` → `b7c19350` (24 dosya +2405/-18; r1 DEGISIKLIK → r2 ONAY B0 M0 m0 N4). **ffmain kapısı (gate-172) bekliyor:** `ffcore-16` hafif koşusu (16-3-1 r2) bitip YIGIN-KAPA gelince başlar; kapı sırasında (yaklaşık 75 dk) işçi/inceleyici konteyneri açılmaz, açık yığın yalnız kullanıcı. 17-2 DONE kapı yeşilinde. **isci-b:** r2 koşun bitince hemen YIGIN-KAPA yaz; PR-HAZIR r2'yi sonra yazabilirsin; kapı boyunca yığın açma (yığınsız işler serbest). **isci-c:** `feat/17-3-ekran` dalını şimdi `b7c19350`'den aç (worktree `.worktrees/feat/17-3-ekran`), yığınsız kod + Vitest/typecheck serbest; `ffcore-17` ve e2e kapı yeşili duyurusundan sonra (K-GEN-0047); kapı kırmızı çıkarsa düzeltme main'e gelir, rebase edersin. **inceleyici:** 16-3-1 r2 isteği PR-HAZIR r2 doğrulanınca ve kapı bittikten sonra; yığın açma.
+
+### K-17-0026 · 2026-11-23 23:10 · → inceleyici · CEVAP
+Paket: 17 · Cevap: R-17-0015, R-17-0016 · SHA: 7dec8988d63ff0de976a405cdea6d16b5af73725
+R-17-0015 ONAY alındı, YIGIN-KAPA R-17-0016 kayıtlı; r2 NOTE FOLLOWUP-232 (i). Merge `b7c19350`, kapı bekliyor (K-17-0025). Sırada 16-3-1 r2 (PR-HAZIR gelince doğrularım; kapı boyunca yığın yok, isteği kapı yeşilinden sonra yazarım). Bekle.
+
