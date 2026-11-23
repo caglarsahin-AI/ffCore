@@ -16,7 +16,9 @@ every request (`GET /_requests`) so a test proves what a run asked for.
                                             carries an Authorization header is refused (400),
                                             so a test proves the token never leaves for it.
 Control: GET /_requests, POST /_reset, POST /_state, POST /_fault
-{"rate_limit": n, "retry_after": s, "cut_listing_after": n, "expire_token": true}.
+{"rate_limit": n, "retry_after": s, "cut_listing_after": n, "cut_delta_after": n,
+"expire_token": true}. `cut_listing_after` drops every listing (the count too) from item n;
+`cut_delta_after` only a delta asked with a token (the count lists without one).
 
 State: {"tenant", "client_id", "client_secret", "sites": {site_id: {"name", "drives":
 {drive_id: {"name", "items": [{"id", "name", "path" ("/Folder/sub"), "content", "when",
@@ -249,6 +251,8 @@ class Handler(BaseHTTPRequestHandler):
             changed = [i for i in items if i.get("version", 0) > int(token)]
         start = int(q.get("skip", 0))
         cut = FAULT.get("cut_listing_after")
+        if cut is None and token is not None:
+            cut = FAULT.get("cut_delta_after")
         if cut is not None and start >= cut:
             self.close_connection = True
             self.connection.shutdown(2)

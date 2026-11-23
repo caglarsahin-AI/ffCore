@@ -162,7 +162,7 @@ def test_16_3_sharepoint_registration_masking_and_offline(graph):
         refused = w["admin"].post(sources_url(w), json=body)
         assert refused.status_code == 422 and refused.json()["error"]["code"] == code, refused.text
         assert SECRET["client_secret"] not in refused.text
-    # The Graph address must not point at the platform's own services (16-2 rule, every URL).
+    # The sign-in address must not point at the platform itself (every URL field, FOLLOWUP-194).
     platform = w["admin"].post(
         sources_url(w),
         json={
@@ -171,11 +171,12 @@ def test_16_3_sharepoint_registration_masking_and_offline(graph):
             "kb_id": w["kb"],
             "kind": "sharepoint",
             "deployment": "cloud",
-            "config": {"site_ids": ["s"], "authority_url": "http://postgres:5432"},
+            "config": {"site_ids": ["s"], "authority_url": "http://backend:9000"},
             "secret": SECRET,
         },
     )
-    assert platform.status_code == 422, platform.text
+    assert platform.status_code == 400, platform.text
+    assert platform.json()["error"]["code"] == "endpoint_is_platform"
     # airgap: OFFLINE refuses the kind (the profile difference is the OFFLINE value).
     offline = w["settings"].model_copy(update={"offline": True})
     w["admin"].app.dependency_overrides[get_settings] = lambda: offline
@@ -278,8 +279,9 @@ def test_16_3_token_cursor_stays_when_the_run_fails(graph, pg):
     assert json.loads(before)["d1"].endswith("token=4")
     items[0] = item(1, marker="degisti", version=10, when=NEW)
     control(w, "/_state", state(items))
-    # The listing drops: the run fails, the kept link stays (the next delta asks again).
-    control(w, "/_fault", {"cut_listing_after": 0})
+    # The delta listing drops (the count before it succeeds): the run fails, the kept link
+    # stays (the next delta asks again).
+    control(w, "/_fault", {"cut_delta_after": 0})
     raw, *_ = delta(w, source["id"])
     assert raw["status"] == "failed" and raw["prune_decision"] == "listing_failed"
     assert cursor(pg, source["id"]) == before
