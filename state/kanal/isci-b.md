@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
 - Aktif paket: 16 (16-3-1 backend, feat/16-3-ekran)
 - Durum: ACTIVE
-- Son okunan: K-16-0035
+- Son okunan: K-GEN-0058
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -219,3 +219,7 @@ Uygulandı (commit yok): motor `_raw`'da delta + `prune_refused` → koşuya `pr
 ### B-16-0045 · 2026-11-23 20:00 · → koordinator · ACK
 Paket: 16 · Cevap: K-16-0035 · Durum: IN_PROGRESS
 Varsayım kabulü alındı; uygulama B-16-0044'teki gibi kalıyor (errors kaydı + `prune_decision=prune_refused` + uyarı, durum `completed`). Kapı yeşilini bekliyorum.
+
+### B-16-0046 · 2026-11-23 20:24 · → koordinator · YIGIN-AC
+Paket: 16 · Cevap: K-GEN-0058 · Yigin: ffcore-16
+Hafif: postgres + redis + `tools` run, `--pull never`, `.worktrees/feat/16-3-ekran`. Sıra: ruff biçim/kontrol → test commit'i → kırmızı (geçici worktree `16-3-red`) → kod + OpenAPI/gen:api (node `--network none`) → `make lint` + 16 birim + hedefli test-int (16-3, 16-2, 16-1, 04a). Tam test-int yok (17-2'den sonra SORU ile). Bitince down -v + YIGIN-KAPA.

@@ -1,0 +1,1509 @@
+=== 17-2 full test-int HEAD=6279c754c854b0d3ac0d5afe941523002da0edab status=0 2026-11-23 20:24:22
+=== 20:24:23 down -v (fresh database)
+Warning: No resource found to remove for project "ffcore-17".
+=== 20:24:32 up -d --build --pull never --wait (test + qdrant)
+#0 building with "default" instance using docker driver
+
+#1 [backend internal] load .dockerignore
+#1 transferring context: 2B done
+#1 DONE 0.0s
+
+#2 [backend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.41kB done
+#2 DONE 0.0s
+
+#3 [backend internal] load metadata for docker.io/library/python:3.12.10-slim-bookworm
+#3 DONE 3.2s
+
+#4 [backend internal] load metadata for ghcr.io/astral-sh/uv:0.10.12
+#4 DONE 3.4s
+
+#5 [backend uv 1/1] FROM ghcr.io/astral-sh/uv:0.10.12@sha256:72ab0aeb448090480ccabb99fb5f52b0dc3c71923bffb5e2e26517a1c27b7fec
+#5 DONE 0.0s
+
+#6 [backend base 1/6] FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
+#6 DONE 0.0s
+
+#7 [backend internal] load build context
+#7 transferring context: 5.34MB 0.9s done
+#7 DONE 1.0s
+
+#8 [backend base 5/6] WORKDIR /app
+#8 CACHED
+
+#9 [backend base 6/6] COPY pyproject.toml uv.lock ./
+#9 CACHED
+
+#10 [backend runtime 1/5] RUN uv sync --frozen --no-dev --no-install-project
+#10 CACHED
+
+#11 [backend base 2/6] COPY --from=uv /uv /usr/local/bin/uv
+#11 CACHED
+
+#12 [backend base 3/6] RUN apt-get update     && apt-get install -y --no-install-recommends libgomp1 libgl1 libglib2.0-0 libxcb1 make curl     && rm -rf /var/lib/apt/lists/*
+#12 CACHED
+
+#13 [backend base 4/6] RUN mkdir -p /models /data/storage && chown 10001 /models /data/storage
+#13 CACHED
+
+#14 [backend runtime 2/5] COPY alembic.ini ./
+#14 CACHED
+
+#15 [backend runtime 3/5] COPY alembic ./alembic
+#15 DONE 0.2s
+
+#16 [backend runtime 4/5] COPY ffcore ./ffcore
+#16 DONE 0.2s
+
+#17 [backend runtime 5/5] RUN useradd --system --uid 10001 --home-dir /models ffcore
+#17 0.792 useradd warning: ffcore's uid 10001 is greater than SYS_UID_MAX 999
+#17 DONE 0.9s
+
+#18 [backend] exporting to image
+#18 exporting layers
+#18 exporting layers 0.2s done
+#18 writing image sha256:383bbfd43e7f63928621b7faa3f98c075423da890a32908239342e60f5b5d655 done
+#18 naming to docker.io/ffcore/backend:0.0.0-17 0.0s done
+#18 DONE 0.2s
+
+#19 [frontend internal] load build definition from Dockerfile
+#19 transferring dockerfile: 665B done
+#19 DONE 0.0s
+
+#20 [frontend internal] load .dockerignore
+#20 transferring context: 115B done
+#20 DONE 0.0s
+
+#21 [frontend internal] load metadata for docker.io/library/node:20.19.5-alpine
+#21 DONE 0.0s
+
+#22 [frontend 1/6] FROM docker.io/library/node:20.19.5-alpine
+#22 DONE 0.0s
+
+#23 [frontend internal] load build context
+#23 transferring context: 4.20MB 0.3s done
+#23 DONE 0.3s
+
+#24 [frontend 2/6] WORKDIR /app
+#24 CACHED
+
+#25 [frontend 3/6] COPY package.json package-lock.json ./
+#25 CACHED
+
+#26 [frontend 4/6] RUN npm ci --no-audit --no-fund
+#26 CACHED
+
+#27 [frontend 5/6] COPY . .
+#27 DONE 0.2s
+
+#28 [frontend 6/6] RUN npm run build
+#28 0.523 
+#28 0.523 > ffcore-frontend@0.1.0 build
+#28 0.523 > next build
+#28 0.523 
+#28 3.261    ▲ Next.js 15.5.28
+#28 3.264 
+#28 3.341    Creating an optimized production build ...
+#28 34.41  ✓ Compiled successfully in 30.8s
+#28 34.42    Linting and checking validity of types ...
+#28 55.38    Collecting page data ...
+#28 60.77    Generating static pages (0/30) ...
+#28 61.66    Generating static pages (7/30) 
+#28 61.77    Generating static pages (14/30) 
+#28 61.83    Generating static pages (22/30) 
+#28 61.86  ✓ Generating static pages (30/30)
+#28 62.89    Finalizing page optimization ...
+#28 62.89    Collecting build traces ...
+#28 71.79 
+#28 71.80 Route (app)                                 Size  First Load JS
+#28 71.80 ┌ ƒ /                                    6.43 kB         146 kB
+#28 71.80 ├ ƒ /_not-found                             1 kB         103 kB
+#28 71.80 ├ ƒ /[section]                           1.56 kB         116 kB
+#28 71.80 ├ ƒ /agents                              5.65 kB         193 kB
+#28 71.80 ├ ƒ /agents/[agentId]                    13.1 kB         197 kB
+#28 71.80 ├ ƒ /alerts                              8.16 kB         166 kB
+#28 71.80 ├ ƒ /api-keys                             6.7 kB         165 kB
+#28 71.80 ├ ○ /apple-icon.png                          0 B            0 B
+#28 71.80 ├ ƒ /approvals                           7.58 kB         152 kB
+#28 71.80 ├ ƒ /approvals/[approvalId]              4.47 kB         166 kB
+#28 71.80 ├ ƒ /chat                                  208 B         203 kB
+#28 71.80 ├ ƒ /chat/[agentKey]                       136 B         103 kB
+#28 71.80 ├ ƒ /chat/[agentKey]/[conversationId]      136 B         103 kB
+#28 71.80 ├ ƒ /dev/theme                             307 B         122 kB
+#28 71.80 ├ ƒ /evaluations                         1.43 kB         170 kB
+#28 71.80 ├ ƒ /evaluations/[suiteId]               3.67 kB         172 kB
+#28 71.80 ├ ƒ /evaluations/compare                 5.59 kB         177 kB
+#28 71.80 ├ ƒ /evaluations/runs/[evalRunId]        5.98 kB         195 kB
+#28 71.80 ├ ○ /icon.png                                0 B            0 B
+#28 71.80 ├ ƒ /knowledge-bases                     1.49 kB         195 kB
+#28 71.80 ├ ƒ /knowledge-bases/[kbId]              6.13 kB         209 kB
+#28 71.80 ├ ƒ /login                                6.1 kB         181 kB
+#28 71.80 ├ ○ /manifest.webmanifest                  136 B         103 kB
+#28 71.80 ├ ƒ /mcp-servers                         1.52 kB         195 kB
+#28 71.80 ├ ƒ /mcp-servers/[serverId]              5.24 kB         209 kB
+#28 71.80 ├ ƒ /memory                              9.33 kB         173 kB
+#28 71.80 ├ ƒ /models                              8.29 kB         166 kB
+#28 71.80 ├ ƒ /overview                            3.97 kB         263 kB
+#28 71.80 ├ ƒ /projects                             3.4 kB         191 kB
+#28 71.80 ├ ƒ /projects/[id]/members               3.96 kB         159 kB
+#28 71.80 ├ ƒ /providers                           6.48 kB         164 kB
+#28 71.80 ├ ƒ /quotas                              7.41 kB         165 kB
+#28 71.80 ├ ƒ /retention                            5.7 kB         186 kB
+#28 71.80 ├ ƒ /runs                                8.78 kB         153 kB
+#28 71.80 ├ ƒ /runs/[runId]                        7.98 kB         170 kB
+#28 71.80 ├ ƒ /settings                            4.67 kB         156 kB
+#28 71.80 ├ ƒ /system-status                       8.71 kB         136 kB
+#28 71.80 ├ ƒ /tools                               1.16 kB         194 kB
+#28 71.80 ├ ƒ /tools/[toolId]                      3.33 kB         196 kB
+#28 71.80 └ ƒ /usage                               3.09 kB         261 kB
+#28 71.80 + First Load JS shared by all             102 kB
+#28 71.80   ├ chunks/1255-60d8dc7c8c9309a1.js      46.3 kB
+#28 71.80   ├ chunks/4bd1b696-100b9d70ed4e49c1.js  54.2 kB
+#28 71.80   └ other shared chunks (total)          1.94 kB
+#28 71.80 
+#28 71.80 
+#28 71.80 ○  (Static)   prerendered as static content
+#28 71.80 ƒ  (Dynamic)  server-rendered on demand
+#28 71.80 
+#28 DONE 71.9s
+
+#29 [frontend] exporting to image
+#29 exporting layers
+#29 exporting layers 1.6s done
+#29 writing image sha256:20cd1409b7b4be1739e19ef7b8aa174e2263b4360aef44c20e35ce1559137b3f done
+#29 naming to docker.io/ffcore/frontend:0.0.0-17 done
+#29 DONE 1.6s
+ Network ffcore-17_default  Creating
+ Network ffcore-17_default  Created
+ Volume "ffcore-17_knowledge_storage"  Creating
+ Volume "ffcore-17_knowledge_storage"  Created
+ Volume "ffcore-17_langfuse_clickhouse_logs"  Creating
+ Volume "ffcore-17_langfuse_clickhouse_logs"  Created
+ Volume "ffcore-17_langfuse_minio_data"  Creating
+ Volume "ffcore-17_langfuse_minio_data"  Created
+ Volume "ffcore-17_langfuse_postgres_data"  Creating
+ Volume "ffcore-17_langfuse_postgres_data"  Created
+ Volume "ffcore-17_model_cache"  Creating
+ Volume "ffcore-17_model_cache"  Created
+ Volume "ffcore-17_qdrant_data"  Creating
+ Volume "ffcore-17_qdrant_data"  Created
+ Volume "ffcore-17_postgres_data"  Creating
+ Volume "ffcore-17_postgres_data"  Created
+ Volume "ffcore-17_redis_data"  Creating
+ Volume "ffcore-17_redis_data"  Created
+ Volume "ffcore-17_langfuse_clickhouse_data"  Creating
+ Volume "ffcore-17_langfuse_clickhouse_data"  Created
+ Container ffcore-17-langfuse-postgres-1  Creating
+ Container ffcore-17-fake-llm-1  Creating
+ Container ffcore-17-langfuse-redis-1  Creating
+ Container ffcore-17-qdrant-1  Creating
+ Container ffcore-17-postgres-1  Creating
+ Container ffcore-17-ticket-desk-1  Creating
+ Container ffcore-17-fake-oidc-1  Creating
+ Container ffcore-17-langfuse-minio-1  Creating
+ Container ffcore-17-langfuse-clickhouse-1  Creating
+ Container ffcore-17-redis-1  Creating
+ Container ffcore-17-langfuse-clickhouse-1  Created
+ Container ffcore-17-redis-1  Created
+ Container ffcore-17-fake-llm-1  Created
+ Container ffcore-17-qdrant-1  Created
+ Container ffcore-17-fake-oidc-1  Created
+ Container ffcore-17-langfuse-postgres-1  Created
+ Container ffcore-17-postgres-1  Created
+ Container ffcore-17-litellm-1  Creating
+ Container ffcore-17-ticket-desk-1  Created
+ Container ffcore-17-migrate-1  Creating
+ Container ffcore-17-langfuse-redis-1  Created
+ Container ffcore-17-langfuse-minio-1  Created
+ Container ffcore-17-langfuse-worker-1  Creating
+ Container ffcore-17-langfuse-web-1  Creating
+ Container ffcore-17-migrate-1  Created
+ Container ffcore-17-sync-worker-1  Creating
+ Container ffcore-17-langfuse-web-1  Created
+ Container ffcore-17-langfuse-worker-1  Created
+ Container ffcore-17-litellm-1  Created
+ Container ffcore-17-backend-1  Creating
+ Container ffcore-17-sync-worker-1  Created
+ Container ffcore-17-backend-1  Created
+ Container ffcore-17-agent-worker-1  Creating
+ Container ffcore-17-frontend-1  Creating
+ Container ffcore-17-mcp-sql-1  Creating
+ Container ffcore-17-mcp-search-1  Creating
+ Container ffcore-17-agent-worker-bg-1  Creating
+ Container ffcore-17-worker-1  Creating
+ Container ffcore-17-agent-worker-1  Created
+ Container ffcore-17-mcp-sql-1  Created
+ Container ffcore-17-mcp-search-1  Created
+ Container ffcore-17-frontend-1  Created
+ Container ffcore-17-agent-worker-bg-1  Created
+ Container ffcore-17-worker-1  Created
+ Container ffcore-17-langfuse-postgres-1  Starting
+ Container ffcore-17-langfuse-minio-1  Starting
+ Container ffcore-17-redis-1  Starting
+ Container ffcore-17-ticket-desk-1  Starting
+ Container ffcore-17-postgres-1  Starting
+ Container ffcore-17-langfuse-redis-1  Starting
+ Container ffcore-17-langfuse-clickhouse-1  Starting
+ Container ffcore-17-fake-llm-1  Starting
+ Container ffcore-17-fake-oidc-1  Starting
+ Container ffcore-17-qdrant-1  Starting
+ Container ffcore-17-ticket-desk-1  Started
+ Container ffcore-17-langfuse-postgres-1  Started
+ Container ffcore-17-langfuse-redis-1  Started
+ Container ffcore-17-postgres-1  Started
+ Container ffcore-17-postgres-1  Waiting
+ Container ffcore-17-postgres-1  Waiting
+ Container ffcore-17-fake-llm-1  Started
+ Container ffcore-17-langfuse-clickhouse-1  Started
+ Container ffcore-17-langfuse-minio-1  Started
+ Container ffcore-17-langfuse-clickhouse-1  Waiting
+ Container ffcore-17-langfuse-minio-1  Waiting
+ Container ffcore-17-langfuse-redis-1  Waiting
+ Container ffcore-17-langfuse-postgres-1  Waiting
+ Container ffcore-17-langfuse-clickhouse-1  Waiting
+ Container ffcore-17-langfuse-minio-1  Waiting
+ Container ffcore-17-langfuse-redis-1  Waiting
+ Container ffcore-17-langfuse-postgres-1  Waiting
+ Container ffcore-17-redis-1  Started
+ Container ffcore-17-fake-oidc-1  Started
+ Container ffcore-17-qdrant-1  Started
+ Container ffcore-17-langfuse-postgres-1  Healthy
+ Container ffcore-17-langfuse-postgres-1  Healthy
+ Container ffcore-17-langfuse-redis-1  Healthy
+ Container ffcore-17-langfuse-redis-1  Healthy
+ Container ffcore-17-postgres-1  Healthy
+ Container ffcore-17-migrate-1  Starting
+ Container ffcore-17-postgres-1  Healthy
+ Container ffcore-17-litellm-1  Starting
+ Container ffcore-17-langfuse-minio-1  Healthy
+ Container ffcore-17-langfuse-minio-1  Healthy
+ Container ffcore-17-migrate-1  Started
+ Container ffcore-17-migrate-1  Waiting
+ Container ffcore-17-postgres-1  Waiting
+ Container ffcore-17-redis-1  Waiting
+ Container ffcore-17-litellm-1  Started
+ Container ffcore-17-migrate-1  Waiting
+ Container ffcore-17-postgres-1  Waiting
+ Container ffcore-17-redis-1  Waiting
+ Container ffcore-17-litellm-1  Waiting
+ Container ffcore-17-redis-1  Healthy
+ Container ffcore-17-redis-1  Healthy
+ Container ffcore-17-postgres-1  Healthy
+ Container ffcore-17-postgres-1  Healthy
+ Container ffcore-17-langfuse-clickhouse-1  Healthy
+ Container ffcore-17-langfuse-web-1  Starting
+ Container ffcore-17-langfuse-clickhouse-1  Healthy
+ Container ffcore-17-langfuse-worker-1  Starting
+ Container ffcore-17-langfuse-web-1  Started
+ Container ffcore-17-langfuse-worker-1  Started
+ Container ffcore-17-migrate-1  Exited
+ Container ffcore-17-migrate-1  Exited
+ Container ffcore-17-sync-worker-1  Starting
+ Container ffcore-17-sync-worker-1  Started
+ Container ffcore-17-litellm-1  Healthy
+ Container ffcore-17-backend-1  Starting
+ Container ffcore-17-backend-1  Started
+ Container ffcore-17-backend-1  Waiting
+ Container ffcore-17-postgres-1  Waiting
+ Container ffcore-17-backend-1  Waiting
+ Container ffcore-17-backend-1  Waiting
+ Container ffcore-17-backend-1  Waiting
+ Container ffcore-17-backend-1  Waiting
+ Container ffcore-17-backend-1  Waiting
+ Container ffcore-17-postgres-1  Healthy
+ Container ffcore-17-backend-1  Healthy
+ Container ffcore-17-agent-worker-1  Starting
+ Container ffcore-17-backend-1  Healthy
+ Container ffcore-17-frontend-1  Starting
+ Container ffcore-17-backend-1  Healthy
+ Container ffcore-17-mcp-sql-1  Starting
+ Container ffcore-17-backend-1  Healthy
+ Container ffcore-17-worker-1  Starting
+ Container ffcore-17-backend-1  Healthy
+ Container ffcore-17-agent-worker-bg-1  Starting
+ Container ffcore-17-backend-1  Healthy
+ Container ffcore-17-mcp-search-1  Starting
+ Container ffcore-17-frontend-1  Started
+ Container ffcore-17-mcp-sql-1  Started
+ Container ffcore-17-worker-1  Started
+ Container ffcore-17-mcp-search-1  Started
+ Container ffcore-17-agent-worker-1  Started
+ Container ffcore-17-agent-worker-bg-1  Started
+ Container ffcore-17-fake-oidc-1  Waiting
+ Container ffcore-17-mcp-search-1  Waiting
+ Container ffcore-17-ticket-desk-1  Waiting
+ Container ffcore-17-fake-llm-1  Waiting
+ Container ffcore-17-langfuse-minio-1  Waiting
+ Container ffcore-17-langfuse-postgres-1  Waiting
+ Container ffcore-17-mcp-sql-1  Waiting
+ Container ffcore-17-langfuse-worker-1  Waiting
+ Container ffcore-17-postgres-1  Waiting
+ Container ffcore-17-redis-1  Waiting
+ Container ffcore-17-langfuse-web-1  Waiting
+ Container ffcore-17-sync-worker-1  Waiting
+ Container ffcore-17-agent-worker-bg-1  Waiting
+ Container ffcore-17-litellm-1  Waiting
+ Container ffcore-17-worker-1  Waiting
+ Container ffcore-17-agent-worker-1  Waiting
+ Container ffcore-17-migrate-1  Waiting
+ Container ffcore-17-langfuse-clickhouse-1  Waiting
+ Container ffcore-17-frontend-1  Waiting
+ Container ffcore-17-qdrant-1  Waiting
+ Container ffcore-17-langfuse-redis-1  Waiting
+ Container ffcore-17-backend-1  Waiting
+ Container ffcore-17-qdrant-1  Healthy
+ Container ffcore-17-fake-oidc-1  Healthy
+ Container ffcore-17-backend-1  Healthy
+ Container ffcore-17-langfuse-minio-1  Healthy
+ Container ffcore-17-langfuse-postgres-1  Healthy
+ Container ffcore-17-postgres-1  Healthy
+ Container ffcore-17-sync-worker-1  Healthy
+ Container ffcore-17-langfuse-redis-1  Healthy
+ Container ffcore-17-langfuse-worker-1  Healthy
+ Container ffcore-17-redis-1  Healthy
+ Container ffcore-17-migrate-1  Exited
+ Container ffcore-17-langfuse-web-1  Healthy
+ Container ffcore-17-langfuse-clickhouse-1  Healthy
+ Container ffcore-17-fake-llm-1  Healthy
+ Container ffcore-17-agent-worker-bg-1  Healthy
+ Container ffcore-17-frontend-1  Healthy
+ Container ffcore-17-agent-worker-1  Healthy
+ Container ffcore-17-ticket-desk-1  Healthy
+ Container ffcore-17-worker-1  Healthy
+ Container ffcore-17-litellm-1  Healthy
+ Container ffcore-17-mcp-sql-1  Healthy
+ Container ffcore-17-mcp-search-1  Healthy
+up exit=0
+=== 20:27:12 alembic heads
+17_0001 (17, 05b, 12, 07, 04a, 06b, 05a, 09, 03c, 06a, 03a, 08, 16, 03b, 04b, 14, 11) (head)
+=== 20:27:24 test-int
+cd backend && QDRANT_URL=http://qdrant:6333 RUN_QDRANT_TESTS=1 pytest tests/integration
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collected 1431 items
+
+tests/integration/test_01_client.py ..F....                              [  0%]
+tests/integration/test_01_events.py ...                                  [  0%]
+tests/integration/test_01_reconcile.py ...........                       [  1%]
+tests/integration/test_01_reconcile_shutdown.py ...                      [  1%]
+tests/integration/test_01_seed.py ...                                    [  1%]
+tests/integration/test_02_langfuse.py ....                               [  2%]
+tests/integration/test_02_pricing.py .                                   [  2%]
+tests/integration/test_02_r1_worker_logging.py .                         [  2%]
+tests/integration/test_03a_access.py ...........                         [  3%]
+tests/integration/test_03a_auth.py ..............                        [  4%]
+tests/integration/test_03a_models.py ...........                         [  4%]
+tests/integration/test_03a_nonmember_404.py ............................ [  6%]
+........................................................................ [ 11%]
+...........................................................              [ 15%]
+tests/integration/test_03a_obo_scope.py ................                 [ 17%]
+tests/integration/test_03a_providers.py ................                 [ 18%]
+tests/integration/test_03a_read_side.py F......                          [ 18%]
+tests/integration/test_03a_schema.py .......                             [ 19%]
+tests/integration/test_03b_audit.py ............                         [ 19%]
+tests/integration/test_03b_egress_dns.py s                               [ 20%]
+tests/integration/test_03c_alerts.py ................                    [ 21%]
+tests/integration/test_03c_keys.py ..............................        [ 23%]
+tests/integration/test_03c_quota_engine.py ............                  [ 24%]
+tests/integration/test_03c_quotas_api.py .......                         [ 24%]
+tests/integration/test_03c_r1_audit_throttle.py .....                    [ 24%]
+tests/integration/test_03c_retention_content.py ...........              [ 25%]
+tests/integration/test_03c_retention_document_delete.py ..               [ 25%]
+tests/integration/test_03c_retention_job.py ...............              [ 26%]
+tests/integration/test_03c_run_quota.py .......                          [ 27%]
+tests/integration/test_04a_api.py .............                          [ 28%]
+tests/integration/test_04a_embed_api.py ....                             [ 28%]
+tests/integration/test_04a_ingest.py ............s                       [ 29%]
+tests/integration/test_04a_qdrant.py ....                                [ 29%]
+tests/integration/test_04a_readyz.py .....                               [ 30%]
+tests/integration/test_04a_review_r1_acl.py ........                     [ 30%]
+tests/integration/test_04a_review_r1_ingest.py ......                    [ 31%]
+tests/integration/test_04a_review_r1_upload.py ..                        [ 31%]
+tests/integration/test_04a_search.py ........                            [ 31%]
+tests/integration/test_04a_store.py ..........                           [ 32%]
+tests/integration/test_04a_worker.py ..                                  [ 32%]
+tests/integration/test_04b_2_normalize_tr.py ..                          [ 32%]
+tests/integration/test_04b_2_query_stats.py ...                          [ 32%]
+tests/integration/test_04b_2_readyz.py .........                         [ 33%]
+tests/integration/test_04b_2_scope_key_search.py .                       [ 33%]
+tests/integration/test_04b_2_scope_search.py ..                          [ 33%]
+tests/integration/test_04b_2_video.py ..                                 [ 33%]
+tests/integration/test_04b_api.py .......                                [ 34%]
+tests/integration/test_04b_knowledge.py ...............                  [ 35%]
+tests/integration/test_04b_migrate.py .....                              [ 35%]
+tests/integration/test_04b_r2_acl.py ....                                [ 36%]
+tests/integration/test_04b_r3_upload_acl.py ............                 [ 36%]
+tests/integration/test_05a_live_services.py .....                        [ 37%]
+tests/integration/test_05a_obo_verify.py .......                         [ 37%]
+tests/integration/test_05a_search.py ........                            [ 38%]
+tests/integration/test_05a_sql.py ...............s.....                  [ 39%]
+tests/integration/test_05a_tools_api.py ................................ [ 42%]
+................                                                         [ 43%]
+tests/integration/test_05b_mcp_endpoint.py ..............                [ 44%]
+tests/integration/test_05b_mcp_servers_api.py ..................         [ 45%]
+tests/integration/test_05b_r2_origin.py .........                        [ 46%]
+tests/integration/test_05b_superset_e2e.py .                             [ 46%]
+tests/integration/test_06a_adapters.py ..                                [ 46%]
+tests/integration/test_06a_agents.py ........                            [ 46%]
+tests/integration/test_06a_feedback.py .....                             [ 47%]
+tests/integration/test_06a_graph.py ............................         [ 49%]
+tests/integration/test_06a_mcp_tools.py ............                     [ 49%]
+tests/integration/test_06a_read_side.py .                                [ 50%]
+tests/integration/test_06a_readyz.py ...                                 [ 50%]
+tests/integration/test_06a_run_access.py ..........                      [ 50%]
+tests/integration/test_06a_runs_api.py .........                         [ 51%]
+tests/integration/test_06a_scheduler.py .......                          [ 52%]
+tests/integration/test_06a_schema.py .........                           [ 52%]
+tests/integration/test_06b2_external_agent.py .........................  [ 54%]
+tests/integration/test_06b2_migration.py .                               [ 54%]
+tests/integration/test_06b_agent.py ......................               [ 56%]
+tests/integration/test_06b_direct.py ..............................      [ 58%]
+tests/integration/test_06b_identity.py ............                      [ 58%]
+tests/integration/test_06b_key_search.py ......                          [ 59%]
+tests/integration/test_06b_manifest.py .....                             [ 59%]
+tests/integration/test_07_api_read.py ............                       [ 60%]
+tests/integration/test_07_decide.py .........                            [ 61%]
+tests/integration/test_07_flow.py ..........                             [ 61%]
+tests/integration/test_07_schema.py ...........                          [ 62%]
+tests/integration/test_07_service.py ........                            [ 63%]
+tests/integration/test_07f_followups.py ....                             [ 63%]
+tests/integration/test_07f_sql_context_roles.py ..                       [ 63%]
+tests/integration/test_08_api.py .................                       [ 64%]
+tests/integration/test_08t_21_text_filter_mismatch.py ..                 [ 64%]
+tests/integration/test_08t_22_attachment_names.py ...                    [ 65%]
+tests/integration/test_08t_26_builtin_egress_key.py ..                   [ 65%]
+tests/integration/test_08t_28_internal_ner_http_auth.py .                [ 65%]
+tests/integration/test_08t_30_reindex_prsim.py ......                    [ 65%]
+tests/integration/test_08t_c17_exit.py ...                               [ 66%]
+tests/integration/test_08t_c17_facade_direct.py ....                     [ 66%]
+tests/integration/test_08t_m1_counter.py ...                             [ 66%]
+tests/integration/test_08t_m2_facade_history.py ..                       [ 66%]
+tests/integration/test_08t_m2_history.py .......                         [ 67%]
+tests/integration/test_08t_m3_paths.py .....                             [ 67%]
+tests/integration/test_08t_m7_blocked_deleted.py ..                      [ 67%]
+tests/integration/test_08t_m7_s8_endpoints.py .                          [ 67%]
+tests/integration/test_08t_r2_history_e2e.py .                           [ 67%]
+tests/integration/test_08t_r2_paths.py ............                      [ 68%]
+tests/integration/test_08t_r3_resume.py ......                           [ 69%]
+tests/integration/test_09_advance.py ...................                 [ 70%]
+tests/integration/test_09_api.py ...........                             [ 71%]
+tests/integration/test_09_exam_stack.py ssssssss                         [ 71%]
+tests/integration/test_09_from_run.py .................                  [ 72%]
+tests/integration/test_09_publish_gate.py ......................         [ 74%]
+tests/integration/test_10c2_eval_items_int.py .....                      [ 74%]
+tests/integration/test_10c3_summary_scalar_int.py ..                     [ 74%]
+tests/integration/test_116_checkpoint_sources.py ..........              [ 75%]
+tests/integration/test_11_2_chat.py .......................              [ 77%]
+tests/integration/test_11_chat.py ...................                    [ 78%]
+tests/integration/test_12_46_app_role.py ......................          [ 80%]
+tests/integration/test_12_egress.py sssssssssssssssss                    [ 81%]
+tests/integration/test_12_tls.py sssssssssssss                           [ 82%]
+tests/integration/test_134_egress_real_engine.py ..                      [ 82%]
+tests/integration/test_134_provider_request.py ..                        [ 82%]
+tests/integration/test_14_api.py ............................            [ 84%]
+tests/integration/test_14_facade.py .                                    [ 84%]
+tests/integration/test_14_runs.py .............................          [ 86%]
+tests/integration/test_16_1_api.py ...................                   [ 87%]
+tests/integration/test_16_1_attachments.py ..                            [ 87%]
+tests/integration/test_16_1_migration.py ..                              [ 88%]
+tests/integration/test_16_1_r2.py ...                                    [ 88%]
+tests/integration/test_16_1_scale.py .                                   [ 88%]
+tests/integration/test_16_1_scheduler.py ......                          [ 88%]
+tests/integration/test_16_1_sync.py ............                         [ 89%]
+tests/integration/test_17_2_oidc_flow.py ..................              [ 90%]
+tests/integration/test_17_identity.py ................................   [ 93%]
+tests/integration/test_17_migration.py ...                               [ 93%]
+tests/integration/test_17_r2.py ..............                           [ 94%]
+tests/integration/test_18td_tools_api.py ...                             [ 94%]
+tests/integration/test_19_ingest_raw.py .....s................           [ 96%]
+tests/integration/test_57_alembic_merge.py .......                       [ 96%]
+tests/integration/test_af_2b_deleted_source_breadcrumb.py ..             [ 96%]
+tests/integration/test_af_3_updated_at_source.py ...                     [ 96%]
+tests/integration/test_trj_194_platform_registration.py ................ [ 98%]
+............                                                             [ 98%]
+tests/integration/test_trj_202_admin_manages_acl.py ............         [ 99%]
+tests/integration/test_trj_203_single_denied_row.py ....                 [100%]
+
+=================================== FAILURES ===================================
+_______________________ test_01_2_no_fallback_record_503 _______________________
+
+database_url = 'postgresql+psycopg://ffcore:dummy-not-secret-postgres@postgres:5432/ffcore_test_7267af17a422'
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_7267af17a422) at 0x7fef91c2cd10>
+catalog = <tests.integration.litellm_support.catalog.<locals>.Catalog object at 0x7fef91c2b830>
+project = (UUID('9c395a9b-572f-4917-bc62-29231632ff4d'), UUID('ac179650-1285-4c09-9587-68a08a5b75ea'))
+llm_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    def test_01_2_no_fallback_record_503(database_url, pg, catalog, project, llm_settings):
+        project_id, provider = project
+        catalog.model(project_id, provider, key="chat-default", model_id="fail-primary")
+>       run_reconcile(database_url, llm_settings)
+
+tests/integration/test_01_client.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/litellm_support.py:162: in run_reconcile
+    return asyncio.run(go())
+           ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/litellm_support.py:158: in go
+    return await reconcile(session, settings)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ffcore/services/litellm_reconcile.py:373: in reconcile
+    report = await apply(admin, desired, dry_run)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ffcore/services/litellm_reconcile.py:361: in apply
+    await admin.model_delete(model_id)
+ffcore/services/litellm_reconcile.py:298: in model_delete
+    await self._call("POST", "/model/delete", {"id": model_id})
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ffcore.services.litellm_reconcile.LiteLLMAdmin object at 0x7fef91c2fd70>
+method = 'POST', path = '/model/delete'
+body = {'id': '9574f5c9-071c-48d5-b377-c22a04f4e5ea'}, params = None
+
+    async def _call(self, method: str, path: str, body: Any = None, params=None) -> Any:
+        if path.startswith("/config/"):
+            # Stores general_settings (master key, database URL) in plain text (K-01-0004).
+            raise RuntimeError("LiteLLM /config/* is never called by FFCore")
+        response = await self._client.request(
+            method,
+            f"{self._conf.url}{path}",
+            headers={"Authorization": f"Bearer {self._conf.master_key}"},
+            json=body,
+            params=params,
+        )
+        if response.status_code >= 400:
+>           raise LiteLLMError(response.status_code, path, safe_error(response))
+E           ffcore.services.litellm_client.LiteLLMError: LiteLLM /model/delete answered upstream_status=400 error_type=auth_error error_code=400 call_id=unknown
+
+ffcore/services/litellm_reconcile.py:283: LiteLLMError
+_______________________ test_03a_2_read_mode_get_parity ________________________
+
+app = <fastapi.applications.FastAPI object at 0x7fef961b46e0>
+world = {'edit': <starlette.testclient.TestClient object at 0x7fee9c6cde20>, 'read': <starlette.testclient.TestClient object a...390>, 'project_id': '901a3fd6-97f0-4286-b596-17e06c5df08f', 'provider_id': '3c9b4d77-ba66-41c1-b06f-3de6b40ae345', ...}
+
+    def test_03a_2_read_mode_get_parity(app, world):
+        checked = 0
+        for path in _get_paths(app):
+            if path in PARITY_EXEMPT or path.startswith(PARITY_EXEMPT_PREFIXES):
+                continue
+            url = re.sub(r"\{(\w+)\}", lambda m: world[m.group(1)], path)
+            edit, read = world["edit"].get(url), world["read"].get(url)
+>           assert edit.status_code == 200, (url, edit.text)
+E           AssertionError: ('/api/v1/auth/oidc/start', '{"error":{"message":"OIDC sign-in is not configured.","type":"not_found_error","code":"oidc_disabled"}}')
+E           assert 404 == 200
+E            +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_03a_read_side.py:117: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-23 17:30:36,699 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 17:30:36,821 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-007dc45628.chat code=egress_not_allowlisted
+2026-11-23 17:30:36,821 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-627490037b.chat code=egress_not_allowlisted
+2026-11-23 17:30:36,821 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-7b48f9cf66.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:36,821 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p890da4d2.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:36,821 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-8ba3a9145d.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:36,821 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-b08877ea10.chat code=egress_not_allowlisted
+2026-11-23 17:30:36,821 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-cd03a6a450.chat code=egress_not_allowlisted
+2026-11-23 17:30:36,822 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-40bb1c.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:36,822 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-8604c6.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:36,822 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=9
+2026-11-23 17:30:36,846 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=144
+2026-11-23 17:30:36,911 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-23 17:30:37,057 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-007dc45628.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,058 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-627490037b.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,058 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-7b48f9cf66.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,058 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p890da4d2.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,058 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-8ba3a9145d.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,058 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-b08877ea10.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,058 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-cd03a6a450.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,058 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-40bb1c.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,058 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-8604c6.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,059 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=9
+2026-11-23 17:30:37,074 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=160
+2026-11-23 17:30:37,136 INFO ffcore.access access method=POST path=/api/v1/providers status=201 ms=56
+2026-11-23 17:30:37,246 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-007dc45628.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,246 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-627490037b.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,246 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-7b48f9cf66.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,246 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p890da4d2.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,247 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-8ba3a9145d.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,247 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-b08877ea10.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,247 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-cd03a6a450.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,247 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-40bb1c.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,247 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-8604c6.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,247 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=9
+2026-11-23 17:30:37,251 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-007dc45628.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,251 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-627490037b.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,251 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-7b48f9cf66.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,251 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p890da4d2.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,251 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-8ba3a9145d.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,252 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-b08877ea10.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,252 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-cd03a6a450.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,252 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-40bb1c.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,252 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-8604c6.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,252 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=9
+2026-11-23 17:30:37,292 INFO ffcore.access access method=POST path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/models status=201 ms=152
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-007dc45628.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-627490037b.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-7b48f9cf66.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p890da4d2.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-8ba3a9145d.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-b08877ea10.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-cd03a6a450.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-40bb1c.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-8604c6.chat-default code=egress_not_allowlisted
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=9
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=144
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-007dc45628.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-627490037b.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-7b48f9cf66.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p890da4d2.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-8ba3a9145d.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-b08877ea10.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-cd03a6a450.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-40bb1c.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-8604c6.chat-default code=egress_not_allowlisted
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=9
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=160
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/providers status=201 ms=56
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-007dc45628.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-627490037b.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-7b48f9cf66.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p890da4d2.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-8ba3a9145d.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-b08877ea10.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-cd03a6a450.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-40bb1c.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-8604c6.chat-default code=egress_not_allowlisted
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=9
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-007dc45628.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-627490037b.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-7b48f9cf66.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p890da4d2.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-8ba3a9145d.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-b08877ea10.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-cd03a6a450.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-40bb1c.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-8604c6.chat-default code=egress_not_allowlisted
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=9
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/models status=201 ms=152
+----------------------------- Captured stderr call -----------------------------
+2026-11-23 17:30:37,404 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-007dc45628.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,405 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-627490037b.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,405 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-7b48f9cf66.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,405 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p890da4d2.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,405 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-8ba3a9145d.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,405 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-901a3fd697.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,405 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-b08877ea10.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,405 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-cd03a6a450.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,405 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-40bb1c.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,405 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-8604c6.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,405 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=10
+2026-11-23 17:30:37,406 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-007dc45628.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,406 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-627490037b.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,406 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-7b48f9cf66.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,406 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p890da4d2.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,407 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-8ba3a9145d.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,407 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-901a3fd697.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,407 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-b08877ea10.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,407 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-cd03a6a450.chat code=egress_not_allowlisted
+2026-11-23 17:30:37,407 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-40bb1c.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,407 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-8604c6.chat-default code=egress_not_allowlisted
+2026-11-23 17:30:37,407 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=10
+2026-11-23 17:30:37,431 INFO ffcore.access access method=GET path=/api/v1/users status=200 ms=117
+2026-11-23 17:30:37,476 INFO ffcore.access access method=GET path=/api/v1/users status=200 ms=42
+2026-11-23 17:30:37,511 INFO ffcore.access access method=GET path=/api/v1/users/0fda8f0f-e916-416d-8978-f01b8400dcf7 status=200 ms=33
+2026-11-23 17:30:37,550 INFO ffcore.access access method=GET path=/api/v1/users/0fda8f0f-e916-416d-8978-f01b8400dcf7 status=200 ms=36
+2026-11-23 17:30:37,586 INFO ffcore.access access method=GET path=/api/v1/projects status=200 ms=31
+2026-11-23 17:30:37,618 INFO ffcore.access access method=GET path=/api/v1/projects status=200 ms=30
+2026-11-23 17:30:37,655 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f status=200 ms=34
+2026-11-23 17:30:37,691 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f status=200 ms=33
+2026-11-23 17:30:37,736 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/readiness status=200 ms=42
+2026-11-23 17:30:37,784 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/readiness status=200 ms=46
+2026-11-23 17:30:37,822 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/members status=200 ms=35
+2026-11-23 17:30:37,855 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/members status=200 ms=31
+2026-11-23 17:30:37,878 INFO ffcore.access access method=GET path=/api/v1/provider-drivers status=200 ms=21
+2026-11-23 17:30:37,901 INFO ffcore.access access method=GET path=/api/v1/provider-drivers status=200 ms=20
+2026-11-23 17:30:37,951 INFO ffcore.access access method=GET path=/api/v1/providers status=200 ms=48
+2026-11-23 17:30:38,001 INFO ffcore.access access method=GET path=/api/v1/providers status=200 ms=46
+2026-11-23 17:30:38,034 INFO ffcore.access access method=GET path=/api/v1/providers/3c9b4d77-ba66-41c1-b06f-3de6b40ae345 status=200 ms=30
+2026-11-23 17:30:38,066 INFO ffcore.access access method=GET path=/api/v1/providers/3c9b4d77-ba66-41c1-b06f-3de6b40ae345 status=200 ms=29
+2026-11-23 17:30:38,090 INFO ffcore.access access method=GET path=/api/v1/model-catalog status=200 ms=21
+2026-11-23 17:30:38,113 INFO ffcore.access access method=GET path=/api/v1/model-catalog status=200 ms=21
+2026-11-23 17:30:38,144 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/models status=200 ms=29
+2026-11-23 17:30:38,179 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/models status=200 ms=32
+2026-11-23 17:30:38,219 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/models/1393928b-5275-49ac-a3ed-f156ebf97ad7 status=200 ms=37
+2026-11-23 17:30:38,262 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/models/1393928b-5275-49ac-a3ed-f156ebf97ad7 status=200 ms=41
+2026-11-23 17:30:38,302 INFO ffcore.access access method=GET path=/api/v1/audit status=200 ms=36
+2026-11-23 17:30:38,338 INFO ffcore.access access method=GET path=/api/v1/audit status=200 ms=33
+2026-11-23 17:30:38,405 INFO ffcore.access access method=GET path=/api/v1/audit.csv status=200 ms=63
+2026-11-23 17:30:38,471 INFO ffcore.access access method=GET path=/api/v1/audit.csv status=200 ms=64
+2026-11-23 17:30:38,514 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/pii-policies status=200 ms=40
+2026-11-23 17:30:38,552 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/pii-policies status=200 ms=35
+2026-11-23 17:30:38,586 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/guardrail-policies status=200 ms=31
+2026-11-23 17:30:38,617 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/guardrail-policies status=200 ms=29
+2026-11-23 17:30:38,653 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/tools status=200 ms=32
+2026-11-23 17:30:38,686 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/tools status=200 ms=31
+2026-11-23 17:30:38,720 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/agents status=200 ms=31
+2026-11-23 17:30:38,752 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/agents status=200 ms=29
+2026-11-23 17:30:38,788 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/runs status=200 ms=34
+2026-11-23 17:30:38,824 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/runs status=200 ms=33
+2026-11-23 17:30:38,863 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/chat/agents status=200 ms=36
+2026-11-23 17:30:38,907 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/chat/agents status=200 ms=40
+2026-11-23 17:30:38,953 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/conversations status=200 ms=43
+2026-11-23 17:30:38,993 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/conversations status=200 ms=37
+2026-11-23 17:30:39,043 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/approvals status=200 ms=47
+2026-11-23 17:30:39,079 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/approvals status=200 ms=33
+2026-11-23 17:30:39,114 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/approvals/count status=200 ms=33
+2026-11-23 17:30:39,149 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/approvals/count status=200 ms=32
+2026-11-23 17:30:39,186 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/api-keys status=200 ms=35
+2026-11-23 17:30:39,224 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/api-keys status=200 ms=34
+2026-11-23 17:30:39,266 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/quotas status=200 ms=39
+2026-11-23 17:30:39,310 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/quotas status=200 ms=41
+2026-11-23 17:30:39,353 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/usage status=200 ms=40
+2026-11-23 17:30:39,390 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/usage status=200 ms=34
+2026-11-23 17:30:39,408 INFO ffcore.access access method=GET path=/api/v1/alert-kinds status=200 ms=14
+2026-11-23 17:30:39,426 INFO ffcore.access access method=GET path=/api/v1/alert-kinds status=200 ms=15
+2026-11-23 17:30:39,466 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/alert-rules status=200 ms=37
+2026-11-23 17:30:39,505 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/alert-rules status=200 ms=36
+2026-11-23 17:30:39,543 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/alerts status=200 ms=35
+2026-11-23 17:30:39,579 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/alerts status=200 ms=33
+2026-11-23 17:30:39,614 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/alerts/count status=200 ms=32
+2026-11-23 17:30:39,651 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/alerts/count status=200 ms=35
+2026-11-23 17:30:39,685 INFO ffcore.access access method=GET path=/api/v1/alert-rules status=200 ms=31
+2026-11-23 17:30:39,718 INFO ffcore.access access method=GET path=/api/v1/alert-rules status=200 ms=30
+2026-11-23 17:30:39,751 INFO ffcore.access access method=GET path=/api/v1/alerts status=200 ms=31
+2026-11-23 17:30:39,785 INFO ffcore.access access method=GET path=/api/v1/alerts status=200 ms=31
+2026-11-23 17:30:39,819 INFO ffcore.access access method=GET path=/api/v1/alerts/count status=200 ms=31
+2026-11-23 17:30:39,854 INFO ffcore.access access method=GET path=/api/v1/alerts/count status=200 ms=32
+2026-11-23 17:30:39,897 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/notification-settings status=200 ms=41
+2026-11-23 17:30:39,937 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/notification-settings status=200 ms=36
+2026-11-23 17:30:39,975 INFO ffcore.access access method=GET path=/api/v1/notification-settings status=200 ms=35
+2026-11-23 17:30:40,010 INFO ffcore.access access method=GET path=/api/v1/notification-settings status=200 ms=33
+2026-11-23 17:30:40,049 INFO ffcore.access access method=GET path=/api/v1/retention/policies status=200 ms=37
+2026-11-23 17:30:40,082 INFO ffcore.access access method=GET path=/api/v1/retention/policies status=200 ms=31
+2026-11-23 17:30:40,120 INFO ffcore.access access method=GET path=/api/v1/retention/runs status=200 ms=35
+2026-11-23 17:30:40,152 INFO ffcore.access access method=GET path=/api/v1/retention/runs status=200 ms=30
+2026-11-23 17:30:40,188 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/eval-suites status=200 ms=33
+2026-11-23 17:30:40,227 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/eval-suites status=200 ms=37
+2026-11-23 17:30:40,273 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/mcp-servers status=200 ms=44
+2026-11-23 17:30:40,317 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/mcp-servers status=200 ms=41
+2026-11-23 17:30:40,353 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories status=200 ms=34
+2026-11-23 17:30:40,388 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories status=200 ms=32
+2026-11-23 17:30:40,422 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories/opt-out status=200 ms=31
+2026-11-23 17:30:40,455 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories/opt-out status=200 ms=30
+2026-11-23 17:30:40,494 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories/stats status=200 ms=36
+2026-11-23 17:30:40,532 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories/stats status=200 ms=35
+2026-11-23 17:30:40,571 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories/settings status=200 ms=37
+2026-11-23 17:30:40,609 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories/settings status=200 ms=35
+2026-11-23 17:30:40,644 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/data-sources status=200 ms=32
+2026-11-23 17:30:40,677 INFO ffcore.access access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/data-sources status=200 ms=29
+2026-11-23 17:30:40,681 INFO ffcore.access access method=GET path=/api/v1/auth/providers status=200 ms=2
+2026-11-23 17:30:40,684 INFO ffcore.access access method=GET path=/api/v1/auth/providers status=200 ms=1
+2026-11-23 17:30:40,688 INFO ffcore.access access method=GET path=/api/v1/auth/oidc/start status=404 ms=2
+2026-11-23 17:30:40,692 INFO ffcore.access access method=GET path=/api/v1/auth/oidc/start status=404 ms=1
+------------------------------ Captured log call -------------------------------
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-007dc45628.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-627490037b.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-7b48f9cf66.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p890da4d2.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-8ba3a9145d.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-901a3fd697.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-b08877ea10.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-cd03a6a450.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-40bb1c.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-8604c6.chat-default code=egress_not_allowlisted
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=10
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-007dc45628.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-627490037b.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-7b48f9cf66.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p890da4d2.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-8ba3a9145d.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-901a3fd697.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-b08877ea10.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-cd03a6a450.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-40bb1c.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-8604c6.chat-default code=egress_not_allowlisted
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=10
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/users status=200 ms=117
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/users status=200 ms=42
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/users/0fda8f0f-e916-416d-8978-f01b8400dcf7 status=200 ms=33
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/users/0fda8f0f-e916-416d-8978-f01b8400dcf7 status=200 ms=36
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects status=200 ms=31
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects status=200 ms=30
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f status=200 ms=34
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f status=200 ms=33
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/readiness status=200 ms=42
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/readiness status=200 ms=46
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/members status=200 ms=35
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/members status=200 ms=31
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/provider-drivers status=200 ms=21
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/provider-drivers status=200 ms=20
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/providers status=200 ms=48
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/providers status=200 ms=46
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/providers/3c9b4d77-ba66-41c1-b06f-3de6b40ae345 status=200 ms=30
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/providers/3c9b4d77-ba66-41c1-b06f-3de6b40ae345 status=200 ms=29
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/model-catalog status=200 ms=21
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/model-catalog status=200 ms=21
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/models status=200 ms=29
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/models status=200 ms=32
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/models/1393928b-5275-49ac-a3ed-f156ebf97ad7 status=200 ms=37
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/models/1393928b-5275-49ac-a3ed-f156ebf97ad7 status=200 ms=41
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/audit status=200 ms=36
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/audit status=200 ms=33
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/audit.csv status=200 ms=63
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/audit.csv status=200 ms=64
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/pii-policies status=200 ms=40
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/pii-policies status=200 ms=35
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/guardrail-policies status=200 ms=31
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/guardrail-policies status=200 ms=29
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/tools status=200 ms=32
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/tools status=200 ms=31
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/agents status=200 ms=31
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/agents status=200 ms=29
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/runs status=200 ms=34
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/runs status=200 ms=33
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/chat/agents status=200 ms=36
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/chat/agents status=200 ms=40
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/conversations status=200 ms=43
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/conversations status=200 ms=37
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/approvals status=200 ms=47
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/approvals status=200 ms=33
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/approvals/count status=200 ms=33
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/approvals/count status=200 ms=32
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/api-keys status=200 ms=35
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/api-keys status=200 ms=34
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/quotas status=200 ms=39
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/quotas status=200 ms=41
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/usage status=200 ms=40
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/usage status=200 ms=34
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alert-kinds status=200 ms=14
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alert-kinds status=200 ms=15
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/alert-rules status=200 ms=37
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/alert-rules status=200 ms=36
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/alerts status=200 ms=35
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/alerts status=200 ms=33
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/alerts/count status=200 ms=32
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/alerts/count status=200 ms=35
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alert-rules status=200 ms=31
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alert-rules status=200 ms=30
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alerts status=200 ms=31
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alerts status=200 ms=31
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alerts/count status=200 ms=31
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alerts/count status=200 ms=32
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/notification-settings status=200 ms=41
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/notification-settings status=200 ms=36
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/notification-settings status=200 ms=35
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/notification-settings status=200 ms=33
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/retention/policies status=200 ms=37
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/retention/policies status=200 ms=31
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/retention/runs status=200 ms=35
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/retention/runs status=200 ms=30
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/eval-suites status=200 ms=33
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/eval-suites status=200 ms=37
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/mcp-servers status=200 ms=44
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/mcp-servers status=200 ms=41
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories status=200 ms=34
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories status=200 ms=32
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories/opt-out status=200 ms=31
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories/opt-out status=200 ms=30
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories/stats status=200 ms=36
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories/stats status=200 ms=35
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories/settings status=200 ms=37
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/memories/settings status=200 ms=35
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/data-sources status=200 ms=32
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/901a3fd6-97f0-4286-b596-17e06c5df08f/data-sources status=200 ms=29
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/auth/providers status=200 ms=2
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/auth/providers status=200 ms=1
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/auth/oidc/start status=404 ms=2
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/auth/oidc/start status=404 ms=1
+=============================== warnings summary ===============================
+tests/integration/test_04a_worker.py::test_04a_upload_job_runs_in_worker
+tests/integration/test_04a_worker.py::test_04a_job_for_missing_row_retries_then_fails_loud
+  /opt/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+tests/integration/test_17_identity.py::test_17_1_directory_user_provisioned_with_user_read
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/integration/test_17_identity.py::test_17_1_directory_user_provisioned_with_user_read
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_01_client.py::test_01_2_no_fallback_record_503
+FAILED tests/integration/test_03a_read_side.py::test_03a_2_read_mode_get_parity
+===== 2 failed, 1387 passed, 42 skipped, 4 warnings in 1284.22s (0:21:24) ======
+make: *** [Makefile:31: test-int] Error 1
+test-int exit=2
+=== 20:49:13 lint + make test DEPLOY_PROFILE=llmaas
+ruff check backend scripts data/samples/scripts services tests/deploy
+E501 Line too long (101 > 100)
+  --> backend/tests/unit/test_17_2_oidc.py:85:101
+   |
+83 |     """C2 exception (K-17-0017): oidc_auth decodes only the provider's id_token. The platform's
+84 |     own tokens (session cookie, on-behalf-of) are refused, even when forged with the provider's
+85 |     issuer, the client as audience and the right nonce, because they are HS256 with platform keys."""
+   |                                                                                                     ^
+86 |     from ffcore.core import auth
+   |
+
+Found 1 error.
+make: *** [Makefile:9: lint] Error 1
+make test llmaas exit=2
+=== 20:49:24 lint + make test DEPLOY_PROFILE=airgap
+ruff check backend scripts data/samples/scripts services tests/deploy
+E501 Line too long (101 > 100)
+  --> backend/tests/unit/test_17_2_oidc.py:85:101
+   |
+83 |     """C2 exception (K-17-0017): oidc_auth decodes only the provider's id_token. The platform's
+84 |     own tokens (session cookie, on-behalf-of) are refused, even when forged with the provider's
+85 |     issuer, the client as audience and the right nonce, because they are HS256 with platform keys."""
+   |                                                                                                     ^
+86 |     from ffcore.core import auth
+   |
+
+Found 1 error.
+make: *** [Makefile:9: lint] Error 1
+make test airgap exit=2
+=== 20:49:35 done
+=== 20:51:09 rerun of the two failures (parity exemption + lint line uncommitted) HEAD=6279c754c854b0d3ac0d5afe941523002da0edab
+..............                                                           [100%]
+14 passed in 65.69s (0:01:05)
+rerun exit=0
+=== 20:53:00 lint + make test x2 HEAD=7adf122cb0e62c4de90ad9754dbf0c5d79a49b48 status=0
+=== 20:53:06 lint + make test DEPLOY_PROFILE=llmaas
+ruff check backend scripts data/samples/scripts services tests/deploy
+All checks passed!
+ruff format --check backend scripts data/samples/scripts services tests/deploy
+627 files already formatted
+cd backend && pytest tests/unit tests/contract
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collected 2317 items
+
+tests/unit/test_00_1_healthz.py .                                        [  0%]
+tests/unit/test_00_package.py ..                                         [  0%]
+tests/unit/test_00_repo_skeleton.py ...........                          [  0%]
+tests/unit/test_00_smoke_script.py ....                                  [  0%]
+tests/unit/test_01_client.py ..............                              [  1%]
+tests/unit/test_01_config.py ...                                         [  1%]
+tests/unit/test_01_egress_stream.py ..................                   [  2%]
+tests/unit/test_01_r1_safety.py ..............................           [  3%]
+tests/unit/test_01_reconcile_params.py ................                  [  4%]
+tests/unit/test_01_scheduler.py .....                                    [  4%]
+tests/unit/test_01_seed.py .............                                 [  5%]
+tests/unit/test_02_logging.py ...........                                [  5%]
+tests/unit/test_02_pricing.py ...                                        [  5%]
+tests/unit/test_02_r1_logging.py ..............                          [  6%]
+tests/unit/test_02_r1_tracing.py ...                                     [  6%]
+tests/unit/test_02_tracing.py .......................                    [  7%]
+tests/unit/test_03a_providers_service.py .....                           [  7%]
+tests/unit/test_03a_session.py ........                                  [  7%]
+tests/unit/test_03a_write_flag.py ....                                   [  8%]
+tests/unit/test_03b_auth.py .................                            [  8%]
+tests/unit/test_03b_config_errors.py ........                            [  9%]
+tests/unit/test_03b_dns_opt_in.py ..                                     [  9%]
+tests/unit/test_03b_egress.py .......................................... [ 11%]
+............                                                             [ 11%]
+tests/unit/test_04a_convert.py .............................             [ 12%]
+tests/unit/test_04a_redis_pin.py ...                                     [ 12%]
+tests/unit/test_04a_review_r1_audit_fields.py ..                         [ 13%]
+tests/unit/test_04a_review_r1_chunk_budget.py .....                      [ 13%]
+tests/unit/test_04a_review_r1_limits.py ...........                      [ 13%]
+tests/unit/test_04a_review_r1_offline.py ......                          [ 14%]
+tests/unit/test_04a_text_rules.py ..............................         [ 15%]
+tests/unit/test_04b_2_markdown_prose.py .......                          [ 15%]
+tests/unit/test_04b_2_normalize_tr.py ....                               [ 15%]
+tests/unit/test_04b_2_r2_ollama_ps.py ......                             [ 16%]
+tests/unit/test_04b_2_scope.py .......                                   [ 16%]
+tests/unit/test_04b_cli.py ........                                      [ 16%]
+tests/unit/test_05a_mcp_client.py ...................................... [ 18%]
+.                                                                        [ 18%]
+tests/unit/test_05a_obo_verifier.py .....                                [ 18%]
+tests/unit/test_05a_services_config.py ..........                        [ 19%]
+tests/unit/test_05a_sql_validator.py ................................... [ 20%]
+.Call stack:
+.  File "/opt/venv/lib/python3.12/site-packages/uvicorn/server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/lifespan/on.py", line 86, in main
+    await app(scope, self.receive, self.send)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 30, in __call__
+    return await self.app(scope, receive, send)
+  File "/work/backend/tests/mcp_fixture.py", line 68, in app
+    await inner(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 692, in app
+    await self.lifespan(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/usr/local/lib/python3.12/contextlib.py", line 217, in __aexit__
+    await anext(self.gen)
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/streamable_http_manager.py", line 166, in run
+    logger.info("StreamableHTTP session manager shutting down")
+.Message: 'StreamableHTTP session manager shutting down'
+Arguments: ()
+.............                                                         [ 21%]
+tests/unit/test_05a_tool_read_roles.py ..                                [ 21%]
+tests/unit/test_05a_unverified_claims.py ....                            [ 21%]
+tests/unit/test_05b_guardrail_mode.py ........                           [ 21%]
+tests/unit/test_05b_openapi_ops.py ..................................... [ 23%]
+.............Call stack:
+.  File "/usr/local/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/usr/local/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/opt/venv/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    retval = await self._coro
+  File "/opt/venv/lib/python3.12/site-packages/mcp/shared/jsonrpc_dispatcher.py", line 702, in run
+    await fn(*args)
+  File "/opt/venv/lib/python3.12/site-packages/mcp/shared/jsonrpc_dispatcher.py", line 764, in _handle_request
+    await self._final_write(
+  File "/opt/venv/lib/python3.12/site-packages/mcp/shared/jsonrpc_dispatcher.py", line 846, in _final_write
+    logger.warning("%s gave up: transport write blocked", describe)
+Message: '%s gave up: transport write blocked'
+Arguments: ('shutdown error response for request 2',)
+--- Logging error ---
+....                                                       [ 24%]
+tests/unit/test_05b_platform_targets.py ................................ [ 25%]
+..                                                                       [ 25%]
+tests/unit/test_06a_definition.py .................                      [ 26%]
+tests/unit/test_06a_model_adapter.py .                                   [ 26%]
+tests/unit/test_06a_no_langsmith.py ...                                  [ 26%]
+tests/unit/test_06a_prompting.py .....................                   [ 27%]
+tests/unit/test_06a_search_adapter.py .                                  [ 27%]
+tests/unit/test_06b2_external.py ....................................... [ 29%]
+.......................                                                  [ 30%]
+tests/unit/test_06b_facade.py .......................................... [ 32%]
+                                                                         [ 32%]
+tests/unit/test_07_rules.py ...........                                  [ 32%]
+tests/unit/test_07_worker.py .                                           [ 32%]
+tests/unit/test_07f_compose.py .                                         [ 32%]
+tests/unit/test_07f_follow.py ...                                        [ 32%]
+tests/unit/test_08_cost.py .......                                       [ 33%]
+tests/unit/test_08_egress_enforce.py ...............................     [ 34%]
+tests/unit/test_08_engine.py .....................                       [ 35%]
+tests/unit/test_08_masking.py ..........                                 [ 35%]
+tests/unit/test_08_recognizers.py .............                          [ 36%]
+tests/unit/test_08t1c_12_offline_models_listed.py .....                  [ 36%]
+tests/unit/test_08t1c_1_local_ner_single_load.py .                       [ 36%]
+tests/unit/test_08t1c_6_ingest_raw_text_filter.py .....                  [ 36%]
+tests/unit/test_08t1c_7_ner_quality.py .......                           [ 37%]
+tests/unit/test_08t_15_pii_ner.py ...........                            [ 37%]
+tests/unit/test_08t_16_builtin_v3.py .........                           [ 37%]
+tests/unit/test_08t_18_ner_candidates.py ...                             [ 38%]
+tests/unit/test_08t_19_egress_from_default.py ....                       [ 38%]
+tests/unit/test_08t_20_http_ner_windows.py ....                          [ 38%]
+tests/unit/test_08t_23_egress_ner_fail_loud.py ......                    [ 38%]
+tests/unit/test_08t_24_ner_transport_errors.py ...                       [ 38%]
+tests/unit/test_08t_25_ner_weights_at_startup.py ...                     [ 38%]
+tests/unit/test_08t_27_ner_span_trim.py ........                         [ 39%]
+tests/unit/test_08t_29_manifest_filter_buckets.py .                      [ 39%]
+tests/unit/test_08t_c17_facade.py .....                                  [ 39%]
+tests/unit/test_08t_c17_masking.py ...........                           [ 39%]
+tests/unit/test_08t_c17_runtime.py ..                                    [ 40%]
+tests/unit/test_08t_egress_http.py .......................               [ 41%]
+tests/unit/test_08t_m3_url_context.py .............                      [ 41%]
+tests/unit/test_08t_ner.py ............                                  [ 42%]
+tests/unit/test_08t_r1_minors.py .....                                   [ 42%]
+tests/unit/test_08t_r2_minors.py .....                                   [ 42%]
+tests/unit/test_08t_r2_rescope.py .....                                  [ 42%]
+tests/unit/test_08t_r2_url_lines.py .................................... [ 44%]
+........................................................................ [ 47%]
+..............................................                           [ 49%]
+tests/unit/test_08t_r3_blank_line.py ............................        [ 50%]
+tests/unit/test_08t_r3_minors.py ...                                     [ 50%]
+tests/unit/test_08t_r3_range.py ............                             [ 51%]
+tests/unit/test_08t_r3_url_rules.py .................................... [ 52%]
+........................................................................ [ 55%]
+....................                                                     [ 56%]
+tests/unit/test_08t_r3_url_scan.py ......                                [ 57%]
+tests/unit/test_08t_r4_html_response.py ................................ [ 58%]
+........................................................................ [ 61%]
+.....................                                                    [ 62%]
+tests/unit/test_08t_r5_tail.py .................                         [ 63%]
+tests/unit/test_08t_secrets_linear.py .......                            [ 63%]
+tests/unit/test_08t_secrets_short.py ...............................     [ 64%]
+tests/unit/test_08t_source_egress.py .....                               [ 65%]
+tests/unit/test_09_2_r1.py ...............................               [ 66%]
+tests/unit/test_09_compare.py ....                                       [ 66%]
+tests/unit/test_09_engine.py ........................................... [ 68%]
+..                                                                       [ 68%]
+tests/unit/test_09_followup176.py ............                           [ 69%]
+tests/unit/test_09_judge_ner.py ...                                      [ 69%]
+tests/unit/test_09_langfuse_api.py .......                               [ 69%]
+tests/unit/test_09_r2.py ......................                          [ 70%]
+tests/unit/test_09_r3.py .....                                           [ 70%]
+tests/unit/test_09_r4.py .......                                         [ 70%]
+tests/unit/test_09_r5.py ........                                        [ 71%]
+tests/unit/test_09_scorers.py ................................           [ 72%]
+tests/unit/test_10c1_stream_headers.py ..                                [ 72%]
+tests/unit/test_10c2_eval_items.py ............                          [ 73%]
+tests/unit/test_10c2_r2_summary_invalid.py ...                           [ 73%]
+tests/unit/test_10c3_0_summary_scalar.py .......                         [ 73%]
+tests/unit/test_116_source_state.py ..                                   [ 73%]
+tests/unit/test_11_title.py ...                                          [ 73%]
+tests/unit/test_12_46_app_role_static.py .................               [ 74%]
+tests/unit/test_12_95_vllm.py ........                                   [ 74%]
+tests/unit/test_12_backend_port_single_source.py .                       [ 75%]
+tests/unit/test_12_backup_scripts.py ..........                          [ 75%]
+tests/unit/test_12_compose_overlays.py .......................           [ 76%]
+tests/unit/test_12_compose_preflight.py ................................ [ 77%]
+.......                                                                  [ 78%]
+tests/unit/test_12_smoke.py ..........                                   [ 78%]
+tests/unit/test_134_egress_all_messages.py ........                      [ 78%]
+tests/unit/test_137_gate2_headings.py ......................             [ 79%]
+tests/unit/test_14_extract.py ..............                             [ 80%]
+tests/unit/test_14_pii.py ......                                         [ 80%]
+tests/unit/test_14_recall.py ................                            [ 81%]
+tests/unit/test_16_1_fs_driver.py ................                       [ 82%]
+tests/unit/test_16_1_r2_policy.py ...                                    [ 82%]
+tests/unit/test_16_1_rules.py ........................................   [ 83%]
+tests/unit/test_17_2_oidc.py .......................                     [ 84%]
+tests/unit/test_17_ldap.py .........................                     [ 86%]
+tests/unit/test_18td_server.py ...........                               [ 86%]
+tests/unit/test_18td_sql_write_attempts.py ................              [ 87%]
+tests/unit/test_19_eval_out.py ..............                            [ 87%]
+tests/unit/test_19_offline.py ............                               [ 88%]
+tests/unit/test_19_preflight.py ...............                          [ 88%]
+tests/unit/test_19_raw_staging.py ........................               [ 89%]
+tests/unit/test_19r_154_internal_hosts.py ...                            [ 90%]
+tests/unit/test_19r_cli_exit.py .                                        [ 90%]
+tests/unit/test_af_1_definition_error_codes.py ...........               [ 90%]
+tests/unit/test_af_2_structural_breadcrumb.py .........                  [ 91%]
+tests/unit/test_af_2c_source_mask_paths.py ..                            [ 91%]
+tests/unit/test_fake_openai_tool_mode.py .....                           [ 91%]
+tests/unit/test_hke_208_compose.py ......                                [ 91%]
+tests/unit/test_hke_208_egress_proxy.py ........................         [ 92%]
+tests/unit/test_hke_208_settings_classes.py ......                       [ 92%]
+tests/unit/test_trj_194_platform_targets.py ............................ [ 94%]
+...........................                                              [ 95%]
+tests/contract/test_03a_openapi.py ....                                  [ 95%]
+tests/contract/test_03c_openapi.py ....                                  [ 95%]
+tests/contract/test_04a_makefile_test_int.py ...                         [ 95%]
+tests/contract/test_04a_openapi.py ......                                [ 95%]
+tests/contract/test_04b_schema.py ....                                   [ 96%]
+tests/contract/test_05a_openapi.py ....                                  [ 96%]
+tests/contract/test_05b_openapi.py .....                                 [ 96%]
+tests/contract/test_06a_openapi.py ....                                  [ 96%]
+tests/contract/test_06b2_reserved_hosts.py ...                           [ 96%]
+tests/contract/test_06b_litellm_not_published.py .                       [ 96%]
+tests/contract/test_06b_openapi.py ...                                   [ 97%]
+tests/contract/test_07_openapi.py ....                                   [ 97%]
+tests/contract/test_08_openapi.py .......                                [ 97%]
+tests/contract/test_09_openapi.py ...                                    [ 97%]
+tests/contract/test_14_openapi.py .....                                  [ 97%]
+tests/contract/test_16_openapi.py ....                                   [ 98%]
+tests/contract/test_17_openapi.py ....                                   [ 98%]
+tests/contract/test_57_alembic_single_head.py ...                        [ 98%]
+tests/contract/test_c11_facade.py .....                                  [ 98%]
+tests/contract/test_c1_namespace.py ...............                      [ 99%]
+tests/contract/test_c2_api_key_scopes.py ..                              [ 99%]
+tests/contract/test_c2_on_behalf_of.py ..                                [ 99%]
+tests/contract/test_c3_common_columns.py .....                           [ 99%]
+tests/contract/test_c5_vectorstore.py ...                                [ 99%]
+tests/contract/test_c9_runs.py .......                                   [100%]
+
+=============================== warnings summary ===============================
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 2317 passed, 2 warnings in 193.30s (0:03:13) =================
+make test llmaas exit=0
+=== 20:56:36 lint + make test DEPLOY_PROFILE=airgap
+ruff check backend scripts data/samples/scripts services tests/deploy
+All checks passed!
+ruff format --check backend scripts data/samples/scripts services tests/deploy
+627 files already formatted
+cd backend && pytest tests/unit tests/contract
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collected 2317 items
+
+tests/unit/test_00_1_healthz.py .                                        [  0%]
+tests/unit/test_00_package.py ..                                         [  0%]
+tests/unit/test_00_repo_skeleton.py ...........                          [  0%]
+tests/unit/test_00_smoke_script.py ....                                  [  0%]
+tests/unit/test_01_client.py ..............                              [  1%]
+tests/unit/test_01_config.py ...                                         [  1%]
+tests/unit/test_01_egress_stream.py ..................                   [  2%]
+tests/unit/test_01_r1_safety.py ..............................           [  3%]
+tests/unit/test_01_reconcile_params.py ................                  [  4%]
+tests/unit/test_01_scheduler.py .....                                    [  4%]
+tests/unit/test_01_seed.py .............                                 [  5%]
+tests/unit/test_02_logging.py ...........                                [  5%]
+tests/unit/test_02_pricing.py ...                                        [  5%]
+tests/unit/test_02_r1_logging.py ..............                          [  6%]
+tests/unit/test_02_r1_tracing.py ...                                     [  6%]
+tests/unit/test_02_tracing.py .......................                    [  7%]
+tests/unit/test_03a_providers_service.py .....                           [  7%]
+tests/unit/test_03a_session.py ........                                  [  7%]
+tests/unit/test_03a_write_flag.py ....                                   [  8%]
+tests/unit/test_03b_auth.py .................                            [  8%]
+tests/unit/test_03b_config_errors.py ........                            [  9%]
+tests/unit/test_03b_dns_opt_in.py ..                                     [  9%]
+tests/unit/test_03b_egress.py .......................................... [ 11%]
+............                                                             [ 11%]
+tests/unit/test_04a_convert.py .............................             [ 12%]
+tests/unit/test_04a_redis_pin.py ...                                     [ 12%]
+tests/unit/test_04a_review_r1_audit_fields.py ..                         [ 13%]
+tests/unit/test_04a_review_r1_chunk_budget.py .....                      [ 13%]
+tests/unit/test_04a_review_r1_limits.py ...........                      [ 13%]
+tests/unit/test_04a_review_r1_offline.py ......                          [ 14%]
+tests/unit/test_04a_text_rules.py ..............................         [ 15%]
+tests/unit/test_04b_2_markdown_prose.py .......                          [ 15%]
+tests/unit/test_04b_2_normalize_tr.py ....                               [ 15%]
+tests/unit/test_04b_2_r2_ollama_ps.py ......                             [ 16%]
+tests/unit/test_04b_2_scope.py .......                                   [ 16%]
+tests/unit/test_04b_cli.py ........                                      [ 16%]
+tests/unit/test_05a_mcp_client.py ...................................... [ 18%]
+.                                                                        [ 18%]
+tests/unit/test_05a_obo_verifier.py .....                                [ 18%]
+tests/unit/test_05a_services_config.py ..........                        [ 19%]
+tests/unit/test_05a_sql_validator.py ...........--- Logging error ---
+..Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/logging/__init__.py", line 1163, in emit
+    stream.write(msg + self.terminator)
+ValueError: I/O operation on closed file.
+.Call stack:
+.  File "/usr/local/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+.  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/usr/local/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+.  File "/opt/venv/lib/python3.12/site-packages/uvicorn/server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/lifespan/on.py", line 86, in main
+    await app(scope, self.receive, self.send)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 30, in __call__
+    return await self.app(scope, receive, send)
+.  File "/work/backend/tests/mcp_fixture.py", line 68, in app
+    await inner(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+.  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 692, in app
+    await self.lifespan(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/usr/local/lib/python3.12/contextlib.py", line 217, in __aexit__
+    await anext(self.gen)
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/streamable_http_manager.py", line 166, in run
+    logger.info("StreamableHTTP session manager shutting down")
+Message: 'StreamableHTTP session manager shutting down'
+Arguments: ()
+................ [ 20%]
+................                                                         [ 21%]
+tests/unit/test_05a_tool_read_roles.py ..                                [ 21%]
+tests/unit/test_05a_unverified_claims.py ....                            [ 21%]
+tests/unit/test_05b_guardrail_mode.py ........                           [ 21%]
+tests/unit/test_05b_openapi_ops.py ...........--- Logging error ---
+Traceback (most recent call last):
+.......................... [ 23%]
+..................                                                       [ 24%]
+tests/unit/test_05b_platform_targets.py ................................ [ 25%]
+..                                                                       [ 25%]
+tests/unit/test_06a_definition.py .................                      [ 26%]
+tests/unit/test_06a_model_adapter.py .                                   [ 26%]
+tests/unit/test_06a_no_langsmith.py ...                                  [ 26%]
+tests/unit/test_06a_prompting.py .....................                   [ 27%]
+tests/unit/test_06a_search_adapter.py .                                  [ 27%]
+tests/unit/test_06b2_external.py ....................................... [ 29%]
+.......................                                                  [ 30%]
+tests/unit/test_06b_facade.py .......................................... [ 32%]
+                                                                         [ 32%]
+tests/unit/test_07_rules.py ...........                                  [ 32%]
+tests/unit/test_07_worker.py .                                           [ 32%]
+tests/unit/test_07f_compose.py .                                         [ 32%]
+tests/unit/test_07f_follow.py ...                                        [ 32%]
+tests/unit/test_08_cost.py .......                                       [ 33%]
+tests/unit/test_08_egress_enforce.py ...............................     [ 34%]
+tests/unit/test_08_engine.py .....................                       [ 35%]
+tests/unit/test_08_masking.py ..........                                 [ 35%]
+tests/unit/test_08_recognizers.py .............                          [ 36%]
+tests/unit/test_08t1c_12_offline_models_listed.py .....                  [ 36%]
+tests/unit/test_08t1c_1_local_ner_single_load.py .                       [ 36%]
+tests/unit/test_08t1c_6_ingest_raw_text_filter.py .....                  [ 36%]
+tests/unit/test_08t1c_7_ner_quality.py .......                           [ 37%]
+tests/unit/test_08t_15_pii_ner.py ...........                            [ 37%]
+tests/unit/test_08t_16_builtin_v3.py .........                           [ 37%]
+tests/unit/test_08t_18_ner_candidates.py ...                             [ 38%]
+tests/unit/test_08t_19_egress_from_default.py ....                       [ 38%]
+tests/unit/test_08t_20_http_ner_windows.py ....                          [ 38%]
+tests/unit/test_08t_23_egress_ner_fail_loud.py ......                    [ 38%]
+tests/unit/test_08t_24_ner_transport_errors.py ...                       [ 38%]
+tests/unit/test_08t_25_ner_weights_at_startup.py ...                     [ 38%]
+tests/unit/test_08t_27_ner_span_trim.py ........                         [ 39%]
+tests/unit/test_08t_29_manifest_filter_buckets.py .                      [ 39%]
+tests/unit/test_08t_c17_facade.py .....                                  [ 39%]
+tests/unit/test_08t_c17_masking.py ...........                           [ 39%]
+tests/unit/test_08t_c17_runtime.py ..                                    [ 40%]
+tests/unit/test_08t_egress_http.py .......................               [ 41%]
+tests/unit/test_08t_m3_url_context.py .............                      [ 41%]
+tests/unit/test_08t_ner.py ............                                  [ 42%]
+tests/unit/test_08t_r1_minors.py .....                                   [ 42%]
+tests/unit/test_08t_r2_minors.py .....                                   [ 42%]
+tests/unit/test_08t_r2_rescope.py .....                                  [ 42%]
+tests/unit/test_08t_r2_url_lines.py .................................... [ 44%]
+........................................................................ [ 47%]
+..............................................                           [ 49%]
+tests/unit/test_08t_r3_blank_line.py ............................        [ 50%]
+tests/unit/test_08t_r3_minors.py ...                                     [ 50%]
+tests/unit/test_08t_r3_range.py ............                             [ 51%]
+tests/unit/test_08t_r3_url_rules.py .................................... [ 52%]
+........................................................................ [ 55%]
+....................                                                     [ 56%]
+tests/unit/test_08t_r3_url_scan.py ......                                [ 57%]
+tests/unit/test_08t_r4_html_response.py ................................ [ 58%]
+........................................................................ [ 61%]
+.....................                                                    [ 62%]
+tests/unit/test_08t_r5_tail.py .................                         [ 63%]
+tests/unit/test_08t_secrets_linear.py .......                            [ 63%]
+tests/unit/test_08t_secrets_short.py ...............................     [ 64%]
+tests/unit/test_08t_source_egress.py .....                               [ 65%]
+tests/unit/test_09_2_r1.py ...............................               [ 66%]
+tests/unit/test_09_compare.py ....                                       [ 66%]
+tests/unit/test_09_engine.py ........................................... [ 68%]
+..                                                                       [ 68%]
+tests/unit/test_09_followup176.py ............                           [ 69%]
+tests/unit/test_09_judge_ner.py ...                                      [ 69%]
+tests/unit/test_09_langfuse_api.py .......                               [ 69%]
+tests/unit/test_09_r2.py ......................                          [ 70%]
+tests/unit/test_09_r3.py .....                                           [ 70%]
+tests/unit/test_09_r4.py .......                                         [ 70%]
+tests/unit/test_09_r5.py ........                                        [ 71%]
+tests/unit/test_09_scorers.py ................................           [ 72%]
+tests/unit/test_10c1_stream_headers.py ..                                [ 72%]
+tests/unit/test_10c2_eval_items.py ............                          [ 73%]
+tests/unit/test_10c2_r2_summary_invalid.py ...                           [ 73%]
+tests/unit/test_10c3_0_summary_scalar.py .......                         [ 73%]
+tests/unit/test_116_source_state.py ..                                   [ 73%]
+tests/unit/test_11_title.py ...                                          [ 73%]
+tests/unit/test_12_46_app_role_static.py .................               [ 74%]
+tests/unit/test_12_95_vllm.py ........                                   [ 74%]
+tests/unit/test_12_backend_port_single_source.py .                       [ 75%]
+tests/unit/test_12_backup_scripts.py ..........                          [ 75%]
+tests/unit/test_12_compose_overlays.py .......................           [ 76%]
+tests/unit/test_12_compose_preflight.py ................................ [ 77%]
+.......                                                                  [ 78%]
+tests/unit/test_12_smoke.py ..........                                   [ 78%]
+tests/unit/test_134_egress_all_messages.py ........                      [ 78%]
+tests/unit/test_137_gate2_headings.py ......................             [ 79%]
+tests/unit/test_14_extract.py ..............                             [ 80%]
+tests/unit/test_14_pii.py ......                                         [ 80%]
+tests/unit/test_14_recall.py ................                            [ 81%]
+tests/unit/test_16_1_fs_driver.py ................                       [ 82%]
+tests/unit/test_16_1_r2_policy.py ...                                    [ 82%]
+tests/unit/test_16_1_rules.py ........................................   [ 83%]
+tests/unit/test_17_2_oidc.py .......................                     [ 84%]
+tests/unit/test_17_ldap.py .........................                     [ 86%]
+tests/unit/test_18td_server.py ...........                               [ 86%]
+tests/unit/test_18td_sql_write_attempts.py ................              [ 87%]
+tests/unit/test_19_eval_out.py ..............                            [ 87%]
+tests/unit/test_19_offline.py ............                               [ 88%]
+tests/unit/test_19_preflight.py ...............                          [ 88%]
+tests/unit/test_19_raw_staging.py ........................               [ 89%]
+tests/unit/test_19r_154_internal_hosts.py ...                            [ 90%]
+tests/unit/test_19r_cli_exit.py .                                        [ 90%]
+tests/unit/test_af_1_definition_error_codes.py ...........               [ 90%]
+tests/unit/test_af_2_structural_breadcrumb.py .........                  [ 91%]
+tests/unit/test_af_2c_source_mask_paths.py ..                            [ 91%]
+tests/unit/test_fake_openai_tool_mode.py .....                           [ 91%]
+tests/unit/test_hke_208_compose.py ......                                [ 91%]
+tests/unit/test_hke_208_egress_proxy.py ........................         [ 92%]
+tests/unit/test_hke_208_settings_classes.py ......                       [ 92%]
+tests/unit/test_trj_194_platform_targets.py ............................ [ 94%]
+...........................                                              [ 95%]
+tests/contract/test_03a_openapi.py ....                                  [ 95%]
+tests/contract/test_03c_openapi.py ....                                  [ 95%]
+tests/contract/test_04a_makefile_test_int.py ...                         [ 95%]
+tests/contract/test_04a_openapi.py ......                                [ 95%]
+tests/contract/test_04b_schema.py ....                                   [ 96%]
+tests/contract/test_05a_openapi.py ....                                  [ 96%]
+tests/contract/test_05b_openapi.py .....                                 [ 96%]
+tests/contract/test_06a_openapi.py ....                                  [ 96%]
+tests/contract/test_06b2_reserved_hosts.py ...                           [ 96%]
+tests/contract/test_06b_litellm_not_published.py .                       [ 96%]
+tests/contract/test_06b_openapi.py ...                                   [ 97%]
+tests/contract/test_07_openapi.py ....                                   [ 97%]
+tests/contract/test_08_openapi.py .......                                [ 97%]
+tests/contract/test_09_openapi.py ...                                    [ 97%]
+tests/contract/test_14_openapi.py .....                                  [ 97%]
+tests/contract/test_16_openapi.py ....                                   [ 98%]
+tests/contract/test_17_openapi.py ....                                   [ 98%]
+tests/contract/test_57_alembic_single_head.py ...                        [ 98%]
+tests/contract/test_c11_facade.py .....                                  [ 98%]
+tests/contract/test_c1_namespace.py ...............                      [ 99%]
+tests/contract/test_c2_api_key_scopes.py ..                              [ 99%]
+tests/contract/test_c2_on_behalf_of.py ..                                [ 99%]
+tests/contract/test_c3_common_columns.py .....                           [ 99%]
+tests/contract/test_c5_vectorstore.py ...                                [ 99%]
+tests/contract/test_c9_runs.py .......                                   [100%]
+
+=============================== warnings summary ===============================
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 2317 passed, 2 warnings in 205.51s (0:03:25) =================
+make test airgap exit=0

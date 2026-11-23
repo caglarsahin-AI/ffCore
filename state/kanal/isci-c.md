@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0020 (YIGIN-KAPA)
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0023 (PR-HAZIR 17-2)
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -116,3 +116,21 @@ Paket: 17 · Cevap: K-17-0016 · Yigin: ffcore-17 (kapalı: `down -v`, konteyner
 - Yeşil (`17-2-green.log`, HEAD=8d7f696): hedefli 206 passed / 2 failed; `make test`×2 2314 passed / 2 failed. Düşenler: (1) `test_17_2_airgap_external_issuer_is_misconfigured`: test yardımcısı `base_settings` aynı anahtarı iki kez veriyordu (test hatası); (2) `test_c2_resolve_actor_is_single_verification_point`: C2 bekçisi `jwt.decode`'u yalnız `core/auth.py`'de kabul ediyor, `core/oidc_auth.py` dış sağlayıcının id_token'ını çözüyor; (3) `test_03a_4_wrong_password_401_uniform`: bilinen paylaşılan DB sırası (FOLLOWUP-230). 378141e'de (1) düzeldi, (2) için bekçiye adıyla tek istisna eklendi (oidc_auth.py `jwt.decode` yapabilir, servis token'ına yine dokunamaz); iki dosya iki profilde 24 passed.
 - **Bilinçli değişen test, onay isterim:** `tests/contract/test_c2_on_behalf_of.py` (C2 bekçisi). Gerekçe: id_token platform kimlik bilgisi değil; tek doğrulama noktası `OidcProvider.verify_id_token` (15 de bunu kullanır). Alternatif: doğrulamayı `core/auth.py`'ye taşımak (C2 dosyasını 17-2 genişletir; önermem).
 - **Koşulmadı:** 378141e'de tam `make test`×2 (yalnız iki düzeltilen dosya koştu; geri kalan 8d7f696'da yeşildi) ve tam test-int. Kapı yeşilinden sonra slot SORU'su ile ikisini birlikte koşacağım, sonra PR-HAZIR.
+
+### C-17-0021 · 2026-11-23 20:25 · → koordinator · YIGIN-AC
+Paket: 17 · Cevap: K-GEN-0058 · Yigin: ffcore-17
+Tam test-int slotu alındı. `ffcore-17` taze volume ile açılıyor (test + qdrant tam yığın, 18170/13170, `0.0.0-17`, `up --build --pull never --wait`); `feat/17-2-oidc` HEAD 6279c75: `alembic heads`, tam `make test-int`, ardından lint + `make test`×2; log `17-2-int-full.log`. Bitince DURUM serbest + YIGIN-KAPA, sonra PR-HAZIR.
+
+### C-17-0022 · 2026-11-23 21:00 · → koordinator · YIGIN-KAPA
+Paket: 17 · Cevap: K-GEN-0058 · Durum: serbest · Yigin: ffcore-17 (kapalı: `down -v`, konteyner ve volume yok)
+Tam test-int slotu serbest. Sonuç (`17-2-int-full.log`): `alembic heads` tek baş `17_0001`; tam test-int 6279c75'te 1387 passed / 42 skipped / 2 failed → `test_03a_2_read_mode_get_parity` bizim (kimliksiz `/auth/oidc/start` eşlik istisnası, 7adf122), `test_01_2_no_fallback_record_503` LiteLLM `/model/delete` 400 (17-2 dokunmuyor; aynı yığında yeniden koşuda geçti, iki dosya 14 passed). Lint ilk turda bir satır boyundan düştü (7adf122'de düzeldi). 7adf122'de lint + `make test`×2: 2317 passed / 0 failed (llmaas ve airgap).
+
+### C-17-0023 · 2026-11-23 21:05 · → koordinator · PR-HAZIR
+Paket: 17-2 · Cevap: K-17-0006, K-17-0017, K-GEN-0058 · Durum: IMPLEMENTED · Sınıf: [B] + güvenlik turu
+**17-2 OIDC girişi inceleme için hazır.** Branch `feat/17-2-oidc`, HEAD **7adf122cb0e62c4de90ad9754dbf0c5d79a49b48**, delta **`main..7adf122`** (baz 842cbb2; main b41bbea ile `git merge-tree` temiz; 8 commit, 22 dosya, +2038/-15): 39a68fd test → c8da254 test → cc917e9 test (format) → 84ba806 feat → 8d7f696 docs → 378141e test → 6279c75 test → 7adf122 test.
+- Kanıt: `state/evidence/17-2-red.log` (HEAD=c8da254, kodsuz: 9 failed / 32 error), `17-2-lint.log` (ruff, openapi, önyüz Vitest 349), `17-2-green.log` (hedefli + `make test`×2, 8d7f696), `17-2-int-full.log` (tam test-int 1387 passed + iki düşenin açıklaması; 7adf122'de lint + `make test`×2 2317 passed, iki profil). PR notu `state/pr/17.md` "17-2 · [B]".
+- **C2 istisnası kanıtı (K-17-0017):** `test_17_2_platform_tokens_are_never_accepted_as_id_tokens`: oturum token'ı, OBO token'ı (aud = OIDC client) ve sağlayıcının issuer'ı + client aud + doğru nonce ile platform anahtarlarından (SECRET_KEY, OBO) imzalanmış iki sahte id_token `verify_id_token`'da 400 `oidc_token_invalid`. Bekçi `test_c2_resolve_actor_is_single_verification_point` yalnız `core/oidc_auth.py`'ye `jwt.decode` izni verir; servis token'ı yasağı sürer.
+- **Bilinçli değişen testler:** `test_c2_on_behalf_of.py` (C2 istisnası, onaylı), `test_03a_read_side.py` (`PARITY_EXEMPT` += `/api/v1/auth/oidc/start`: kimliksiz yönlendirme, `/auth/me` gerekçesi), `test_03a_write_flag.py` (`oidc_callback` kimliksiz giriş ucu), `test_17_openapi.py` (üç yol, additive).
+- **Plandan sapmalar:** `iat`/`exp` payı 30 s (plan 60 s); keşif TTL'li önbellek, yenileme hatasında eski belgeye düşmez (503); gizli istemcide `client_secret_basic` RFC 6749 form kodlu.
+- **Koşulmadı:** gerçek Keycloak/Entra (kural); `make smoke`/e2e (17-3, compose `fake-oidc`). Önyüz değişmedi (17.yaml henüz tüketilmiyor).
+- Güvenlik turu maddeleri PR notunun "Güvenlik turu için" bölümünde (state/nonce/bağlama çerezi, PKCE, alg listesi, egress, token saklanmaz).
