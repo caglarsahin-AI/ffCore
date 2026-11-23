@@ -4,6 +4,24 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-11-23 · 17-2 · OIDC sign-in (Keycloak, Entra ID)
+
+- **What:** organisation accounts sign in through an OIDC provider (authorization code + PKCE);
+  accounts are created at the first sign-in and groups map to projects as for LDAP. The
+  provider's tokens are never stored. The login screen's button and callback page come with
+  17-3. Guide: `docs/kimlik.md` "OIDC".
+- **Configuration:** new `.env` names `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`,
+  `OIDC_SCOPES`, `OIDC_GROUPS_CLAIM`, `OIDC_REDIRECT_URL`, `OIDC_REQUIRE_EMAIL_VERIFIED` (true),
+  `OIDC_ALLOW_HTTP`, `OIDC_DISCOVERY_TTL_S`; empty `OIDC_ISSUER` keeps OIDC off. Incoherent
+  settings stop the start-up; the preflight adds `oidc_incomplete`, `oidc_issuer_http`,
+  `oidc_redirect_origin`, `oidc_issuer_external` (airgap) and a warning for an issuer outside
+  `EGRESS_ALLOWLIST`.
+- **API (additive, `openapi/17.yaml`):** `GET /auth/oidc/start`, `POST /auth/oidc/callback`,
+  `POST /identity-providers/oidc/test`; `GET /auth/providers` reports `oidc`;
+  `/identity-providers` gains `issuer_host` and `code`. `PATCH /users/{id}` links to `oidc`
+  when OIDC is configured.
+- **Test only:** compose `fake-oidc` service in the `test` profile.
+
 ## 2026-11-23 · 17-1 · Directory sign-in (LDAP / Active Directory)
 
 - **What:** organisation users sign in with their directory account on the same login form;

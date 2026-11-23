@@ -5,9 +5,10 @@ Active Directory / LDAP account, their platform account is created at the first 
 directory's groups decide which projects they see and with which role. Nobody opens accounts by
 hand, and an account the directory disables stops working the next day.
 
-This page covers LDAP / Active Directory (17-1). Sign-in with an OIDC identity provider
-(Keycloak, Entra ID) follows in 17-2; the widget's token exchange for channels is package 15's
-(it uses the same resolver, "Channels" below).
+This page covers LDAP / Active Directory (17-1) and OIDC identity providers such as Keycloak
+and Entra ID (17-2, "OIDC" below). The login screen's "Sign in with your organisation
+account" button and its callback page arrive with 17-3; the widget's token exchange for
+channels is package 15's (it uses the same verifier and resolver, "Channels" below).
 
 ## What changes for whom
 
@@ -94,6 +95,79 @@ only the superadmin signs in with a local password. `off`: the same, and the log
 longer advertises local accounts (`GET /auth/providers` `local: false`). The superadmin can
 always sign in locally, whatever the value: it is the recovery account when the directory is
 down. A superadmin is always a local account (the database refuses anything else).
+
+## OIDC (Keycloak, Entra ID)
+
+Authorization code with PKCE. FFCore never stores the provider's tokens: it checks the id_token
+once at sign-in and then uses its own session cookie (C6), so the session ends after
+`SESSION_TTL_S` whatever the provider's token lifetime.
+
+| Setting | Meaning |
+|---|---|
+| `OIDC_ISSUER` | the issuer exactly as the provider names itself; `https` required. Empty: OIDC is off |
+| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | the client registered for FFCore; the secret only for a confidential client |
+| `OIDC_SCOPES` | `openid profile email groups` (must contain `openid`) |
+| `OIDC_GROUPS_CLAIM` | the claim with the user's groups (`groups`) |
+| `OIDC_REDIRECT_URL` | `https://<console>/login/callback`; its origin must be in `CONSOLE_ORIGINS` |
+| `OIDC_REQUIRE_EMAIL_VERIFIED` | `true`: an email the provider does not mark verified is refused (403 `identity_email_unverified`) |
+| `OIDC_DISCOVERY_TTL_S` | how long the discovery document is cached (3600) |
+| `OIDC_ALLOW_HTTP` | `http` issuer only for a test provider inside `ALLOWED_INTERNAL_HOSTS` |
+
+**The flow.**
+
+1. The button opens `GET /api/v1/auth/oidc/start`: FFCore keeps `state`, `nonce` and the PKCE
+   verifier in Redis for 10 minutes and sets a short `ffcore_oidc` cookie that ties them to
+   this browser, then redirects to the provider.
+2. The provider sends the browser back to `OIDC_REDIRECT_URL`, the console's callback page,
+   which posts `code` and `state` to `POST /api/v1/auth/oidc/callback` from the console origin.
+   The answer carries the platform's session cookie (a redirect straight to the API would lose
+   the `SameSite=Strict` cookie on the way back from another site).
+3. The callback uses the `state` once (a second use, another browser or an expired one is 400
+   `oidc_state_invalid`), exchanges the code with the verifier, and checks the id_token:
+   signature with the provider's keys (refreshed once when a key is unknown), algorithm (no
+   `none`, no `HS*`), issuer, audience (and `azp` with several audiences), expiry, issue time
+   and nonce.
+4. Then the same account rules as for LDAP: created at the first sign-in
+   (`auth_source=oidc`, `external_id` = `sub`), group mappings with provider `oidc`, a local
+   account with the same email answers 409 until a superadmin links it
+   (`{"auth_source": "oidc"}`).
+
+| Situation | Answer |
+|---|---|
+| state unknown, used, expired or from another browser | 400 `oidc_state_invalid` |
+| the provider refused the code | 400 `oidc_code_invalid` |
+| bad signature, algorithm, issuer, issue time | 400 `oidc_token_invalid` |
+| wrong audience / `azp` | 400 `oidc_audience_invalid` |
+| expired id_token | 400 `oidc_token_expired` |
+| nonce mismatch | 400 `oidc_nonce_mismatch` |
+| groups moved out of the token (Entra's `_claim_names` when a user has too many groups) | 400 `groups_claim_overflow` (no silent empty set; Graph lookups are out of scope) |
+| no groups claim at all | signs in, no project; the audit row says `groups_claim_absent: true` |
+| unverified email (with `OIDC_REQUIRE_EMAIL_VERIFIED=true`) | 403 `identity_email_unverified` |
+| provider unreachable, discovery refresh failed, egress refused | 503 `identity_provider_unavailable` |
+| airgap and the issuer outside `ALLOWED_INTERNAL_HOSTS` | 503 `identity_provider_misconfigured`; the backend keeps running (the local superadmin signs in) and the status screen shows `oidc_issuer_external`; the preflight refuses it |
+
+Every refusal is an `auth.login` audit row with `source: oidc` and the reason.
+
+**Keycloak.** In the realm: Clients → Create client, type *OpenID Connect*, client ID as
+`OIDC_CLIENT_ID`; *Client authentication* off (public client, PKCE) or on (then copy the
+secret into `OIDC_CLIENT_SECRET`); *Standard flow* on, everything else off; *Valid redirect
+URIs* = `OIDC_REDIRECT_URL`; Advanced → *Proof Key for Code Exchange Code Challenge Method* =
+`S256`. Groups: Client scopes → the client's dedicated scope → Add mapper → *Group Membership*,
+token claim name `groups`, *Full group path* off (the mapping compares the plain names), *Add
+to ID token* on. `OIDC_ISSUER` = `https://<keycloak>/realms/<realm>`.
+
+**Entra ID.** App registrations → New registration; Authentication → platform *Single-page
+application* or *Web* with the redirect URI `OIDC_REDIRECT_URL`; for a Web platform create a
+client secret (`OIDC_CLIENT_SECRET`). Token configuration → Add groups claim (security groups,
+*Group ID*; the mapping then uses the group object ids). `OIDC_ISSUER` =
+`https://login.microsoftonline.com/<tenant id>/v2.0`. Entra sends no `email_verified`: set
+`OIDC_REQUIRE_EMAIL_VERIFIED=false` and make sure the `email` claim comes from a verified
+source in your tenant. Users in more than about 200 groups get `_claim_names` instead of
+`groups`: FFCore refuses them with `groups_claim_overflow`; assign groups to the application to
+keep the list short.
+
+In `llmaas` the provider's host must be in `EGRESS_ALLOWLIST` (the preflight warns); in
+`airgap` it must be inside the network and in `ALLOWED_INTERNAL_HOSTS`.
 
 ## Group mappings
 
@@ -226,6 +300,8 @@ password. `POST /api/v1/identity-providers/ldap/test` binds with the service acc
 
 ## Channels (package 15)
 
+`ffcore.core.oidc_auth.OidcProvider.verify_id_token(token, nonce=None)` is the one id_token
+check the widget's exchange (15) uses.
 `ffcore.core.identity.resolve_external_identity(email | upn | external_id)` is the one place a
 channel or widget identity becomes a platform account. It returns the live, active account or
 nothing; with `AUTO_PROVISION_FROM_CHANNELS=true` a user the directory knows by email gets an
