@@ -200,9 +200,7 @@ def test_17_2_oidc_llmaas_not_allowlisted(configure, client_factory, pg):
     assert response.json()["error"]["code"] == "identity_provider_unavailable"
 
 
-def test_17_2_oidc_no_tokens_stored_or_logged(
-    configure, fake, person, client_factory, pg, caplog
-):
+def test_17_2_oidc_no_tokens_stored_or_logged(configure, fake, person, client_factory, pg, caplog):
     caplog.set_level("DEBUG")
     assert sign_in(client_factory()).status_code == 200
     for marker in ("fake-oidc-access-token", "fake-oidc-refresh-token", "eyJ"):
@@ -245,9 +243,7 @@ def test_17_2_oidc_link_and_bind(configure, fake, person, root, make_user, clien
     assert user_row(pg, person["sub"])[0] == local_id
 
 
-def test_17_2_oidc_sync_deactivated_reopens_at_sign_in(
-    configure, fake, person, client_factory, pg
-):
+def test_17_2_oidc_sync_deactivated_reopens_at_sign_in(configure, fake, person, client_factory, pg):
     assert sign_in(client_factory()).status_code == 200
     pg.execute(
         "UPDATE users SET is_active = false, deactivated_by = 'identity_sync'"

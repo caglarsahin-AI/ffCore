@@ -80,8 +80,14 @@ def test_17_2_token_rejections(fake, oidc, mode, code):
 
 def test_17_2_azp_checked_with_several_audiences(fake, oidc):
     now = int(time.time())
-    claims = {"iss": fake.issuer, "sub": "s", "aud": [ox.CLIENT_ID, "other"], "azp": "other",
-              "iat": now, "exp": now + 300}
+    claims = {
+        "iss": fake.issuer,
+        "sub": "s",
+        "aud": [ox.CLIENT_ID, "other"],
+        "azp": "other",
+        "iat": now,
+        "exp": now + 300,
+    }
     token = jwt.encode(claims, fake.state.key, algorithm="RS256", headers={"kid": fake.state.kid})
     error = rejected(oidc.verify_id_token(token, nonce=None))
     assert error.code == "oidc_audience_invalid"
@@ -146,9 +152,7 @@ def test_17_2_email_verified_rule(fake):
     with pytest.raises(OidcRejected) as caught:
         strict.claims_to_user(claims)
     assert caught.value.status == 403 and caught.value.code == "identity_email_unverified"
-    entra = OidcProvider(
-        ox.oidc_settings(base_settings(), fake, oidc_require_email_verified=False)
-    )
+    entra = OidcProvider(ox.oidc_settings(base_settings(), fake, oidc_require_email_verified=False))
     user, _ = entra.claims_to_user(claims)
     assert user.email == "oidc-user@example.test"
 
@@ -197,7 +201,9 @@ def test_17_2_settings_refuse(changes, code):
 
 def test_17_2_settings_http_only_internal_and_explicit():
     with pytest.raises(ValueError):
-        base_settings(**{**GOOD, "oidc_issuer": "http://idp.internal/realm", "oidc_allow_http": True})
+        base_settings(
+            **{**GOOD, "oidc_issuer": "http://idp.internal/realm", "oidc_allow_http": True}
+        )
     ok = base_settings(
         **{**GOOD, "oidc_issuer": "http://idp.internal/realm", "oidc_allow_http": True},
         allowed_internal_hosts=["idp.internal"],
@@ -246,7 +252,8 @@ def test_17_2_preflight_oidc():
     assert code_of(OIDC_REDIRECT_URL="https://other.example.test/cb") == "oidc_redirect_origin"
     assert code_of(OIDC_CLIENT_ID="") == "oidc_incomplete"
     assert code_of(DEPLOY_PROFILE="airgap") == "oidc_issuer_external"
-    internal = preflight.check({**BASE, "DEPLOY_PROFILE": "airgap",
-                                "ALLOWED_INTERNAL_HOSTS": "login.example.test"})
+    internal = preflight.check(
+        {**BASE, "DEPLOY_PROFILE": "airgap", "ALLOWED_INTERNAL_HOSTS": "login.example.test"}
+    )
     assert any(line.startswith("identity: oidc") for line in internal)
     assert code_of(OIDC_ISSUER="http://login.example.test/realm") == "oidc_issuer_http"

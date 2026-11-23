@@ -68,14 +68,30 @@ class State:
         numbers = self.key.public_key().public_numbers()
         n = numbers.n.to_bytes((numbers.n.bit_length() + 7) // 8, "big")
         e = numbers.e.to_bytes((numbers.e.bit_length() + 7) // 8, "big")
-        return {"keys": [{"kty": "RSA", "use": "sig", "alg": "RS256", "kid": self.kid,
-                          "n": _b64(n), "e": _b64(e)}]}
+        return {
+            "keys": [
+                {
+                    "kty": "RSA",
+                    "use": "sig",
+                    "alg": "RS256",
+                    "kid": self.kid,
+                    "n": _b64(n),
+                    "e": _b64(e),
+                }
+            ]
+        }
 
     def id_token(self, nonce: str | None) -> str:
         now = int(time.time())
         user = dict(self.user)
-        claims = {"iss": self.issuer, "aud": CLIENT_ID, "iat": now, "exp": now + 300,
-                  "nonce": nonce, **user}
+        claims = {
+            "iss": self.issuer,
+            "aud": CLIENT_ID,
+            "iat": now,
+            "exp": now + 300,
+            "nonce": nonce,
+            **user,
+        }
         mode = self.mode
         if mode == "wrong_aud":
             claims["aud"] = "someone-else"
@@ -123,24 +139,30 @@ def make_handler(state: State):
         def do_GET(self) -> None:  # noqa: N802
             parts = urlsplit(self.path)
             if parts.path == "/_test/counters":
-                return self._json(200, {
-                    "discovery": state.discovery_requests,
-                    "jwks": state.jwks_requests,
-                    "token": state.token_requests,
-                })
+                return self._json(
+                    200,
+                    {
+                        "discovery": state.discovery_requests,
+                        "jwks": state.jwks_requests,
+                        "token": state.token_requests,
+                    },
+                )
             if parts.path == "/.well-known/openid-configuration":
                 with state.lock:
                     state.discovery_requests += 1
                 base = state.issuer
-                return self._json(200, {
-                    "issuer": base,
-                    "authorization_endpoint": f"{base}/authorize",
-                    "token_endpoint": f"{base}/token",
-                    "jwks_uri": f"{base}/jwks",
-                    "response_types_supported": ["code"],
-                    "id_token_signing_alg_values_supported": ["RS256"],
-                    "code_challenge_methods_supported": ["S256"],
-                })
+                return self._json(
+                    200,
+                    {
+                        "issuer": base,
+                        "authorization_endpoint": f"{base}/authorize",
+                        "token_endpoint": f"{base}/token",
+                        "jwks_uri": f"{base}/jwks",
+                        "response_types_supported": ["code"],
+                        "id_token_signing_alg_values_supported": ["RS256"],
+                        "code_challenge_methods_supported": ["S256"],
+                    },
+                )
             if parts.path == "/jwks":
                 with state.lock:
                     state.jwks_requests += 1
@@ -158,8 +180,10 @@ def make_handler(state: State):
                         "redirect_uri": query.get("redirect_uri"),
                         "nonce": query.get("nonce"),
                     }
-                target = query["redirect_uri"] + "?" + urlencode(
-                    {"code": code, "state": query.get("state", "")}
+                target = (
+                    query["redirect_uri"]
+                    + "?"
+                    + urlencode({"code": code, "state": query.get("state", "")})
                 )
                 self.send_response(302)
                 self.send_header("Location", target)
@@ -190,14 +214,17 @@ def make_handler(state: State):
                 verifier = body.get("code_verifier", "")
                 if _b64(hashlib.sha256(verifier.encode()).digest()) != grant["challenge"]:
                     return self._json(400, {"error": "invalid_grant"})
-                return self._json(200, {
-                    "token_type": "Bearer",
-                    "expires_in": 300,
-                    # Recognisable dummies: tests scan logs, audit and the database for them.
-                    "access_token": "fake-oidc-access-token-" + secrets.token_hex(8),
-                    "refresh_token": "fake-oidc-refresh-token-" + secrets.token_hex(8),
-                    "id_token": state.id_token(grant["nonce"]),
-                })
+                return self._json(
+                    200,
+                    {
+                        "token_type": "Bearer",
+                        "expires_in": 300,
+                        # Recognisable dummies: tests scan logs, audit and the database for them.
+                        "access_token": "fake-oidc-access-token-" + secrets.token_hex(8),
+                        "refresh_token": "fake-oidc-refresh-token-" + secrets.token_hex(8),
+                        "id_token": state.id_token(grant["nonce"]),
+                    },
+                )
             return self._json(404, {"error": "not_found"})
 
         def log_message(self, *args) -> None:
