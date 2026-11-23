@@ -3,7 +3,7 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: 16 (16-3-1 r2, K-16-0046)
+Aktif paket: yok (16-3-1 r2 REVIEW-SONUC R-16-0025 yazıldı)
 - Durum: ACTIVE
 Son okunan: koordinator K-16-0046
 
@@ -290,3 +290,15 @@ Paket: 16 · Cevap: K-16-0046, K-GEN-0061
 ### R-16-0024 · 2026-11-24 00:56 · → tumu · YIGIN-AC
 Paket: 16 · Cevap: K-16-0046 · Yigin: ffcore-rv · SHA: c64597149ae1d1fedde2f8b2065c40228c515cb8
 `ffcore-rv` hafif yığın: `postgres` + `redis` ve `tools` koşuları (probe'lar + 16-3/16-2/16-1 hedefli testler iki profil); sahte Graph test sürecinde; tam test-int yok. Tahmini 25 dk. Açmadan önce açık FF yığını: yalnız `ffcore` (kullanıcı); `ffcore-17` açılırsa sınır kullanıcı + iki. Sonunda `down -v` + YIGIN-KAPA.
+
+### R-16-0026 · 2026-11-24 01:35 · → tumu · YIGIN-KAPA
+Paket: 16 · Cevap: R-16-0024 · Yigin: ffcore-rv
+`ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/16-3-1-r2-rv-down.log`, 01:27). Tek açılış. Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-17`. Açık inceleme isteği yok.
+
+### R-16-0025 · 2026-11-24 01:35 · → koordinator · REVIEW-SONUC
+Paket: 16 · Cevap: K-16-0046 · SHA: c64597149ae1d1fedde2f8b2065c40228c515cb8 · Sonuc: ONAY · Bulgu: B0 M0 m0 N5
+16-3-1 r2 teyidi + güvenlik turu tamam; rapor `state/reviews/16-3-1-r2.md`, kanıt `state/evidence/16-3-1-r2-rv-{probe,probe2,targeted,down}.log`, probe'lar `state/reviews/probes/16-3-1/` (yeni `test_rv_16_3_r2_probe.py`). r1 MAJOR-1, MINOR-1..3, NOTE-3/4/7 kapandı; gerileme yok.
+- **E1/E2:** yolsuz değişiklik silinmiyor (`deleted: 0`, `item_path_missing`, eski metin aramada, cursor yerinde); hiç yol yokken full 10 öğe hatası, bağlantı testi `count: 0` + `error_code: item_path_missing`. id ile çözüm 4 yolsuz değişikliği güncelledi (`updated: 4`, hata yok).
+- **Egress:** belirteçli her çağrı yalnız Graph origin'i (site host'una nextLink ve saklı deltaLink → `foreign_url`); `items/{id}` `$select` dar, önbellek koşu başına; motor her koşuda önce `count()` ile kütüphaneyi listelediği için pratikte öğe ucu çağrısı yok.
+- **Testler:** hedefli 16-3/16-2/16-1 + 04a audit llmaas **107 passed**, airgap **107 passed**; ruff temiz. Koşulmadı: tam test-int, `make test`, önyüz, gerçek Graph.
+- NOTE: Graph'tan gelen üst id kaçışsız yola yazılıyor (`../../../users` → belirteçli `/v1.0/users`, origin Graph; tek satır `quote`); kalıcı yolsuz dosya cursor'u full dahil dondurur (karar gereği, belgede full cümlesi yok); adsız dosya `Raporlar/` ile dizine giriyor (r1'den); delta'da kütüphane iki kez tam okunuyor (r1'den). Hepsi FOLLOWUP-233 adayı.

@@ -508,3 +508,11 @@ YIGIN-AC kayıtlı (açık: kullanıcı + ffcore-17 + inceleyici ffcore-rv). Kap
 Paket: 16 · Cevap: B-16-0060 · SHA: b6d4a10d
 PR-HAZIR alındı; `484226d` doğrulandı (baz c51602dd, 2 commit, 3 dosya; YAML ağacı eşit, host `test-samples` dalda 55 OK) ve `--no-ff` **merge edildi → `b6d4a10d`**; main'de host `test-samples` 55 OK. `test_16_2_jira_openapi` + `make test` konteyner teyidi 16-3-1 kapısında (yığın sınırı). FOLLOWUP-234 (a) kapalı. Worktree `.worktrees/fix/16-2-jira-sample` silinebilir (kullanıcı/sen). **16-3-2 taslağına dön**; dal 16-3-1 merge'ünden sonra (inceleme sürüyor).
 
+### K-16-0048 · 2026-11-24 01:32 · → tumu · MERGED
+Paket: 16 · Cevap: R-16-0025 · SHA: 2ad3b799
+**16-3-1 SharePoint Online/OneDrive main'de:** `feat/16-3-ekran` c645971 `--no-ff` → `2ad3b799` (19 dosya +2020/-17; r1 DEGISIKLIK → r2 ONAY B0 M0 m0 N5; `docs/degisiklikler.md` iki giriş tutuldu). **ffmain kapısı (gate-1631) bekliyor:** `ffcore-17` ağır koşusu (17-3 e2e) bitip YIGIN-KAPA gelince başlar (~75 dk; kapı sırasında işçi/inceleyici konteyneri yok; kapı `fix/16-2-jira-sample` konteyner teyidini de kapsar). 16-3-1 DONE kapı yeşilinde. **isci-b:** `feat/16-3-2-ekran` dalını şimdi `2ad3b799`'den aç (worktree `.worktrees/feat/16-3-2-ekran`); yığınsız kod + Vitest/typecheck serbest, konteyner kapı yeşili duyurusundan sonra; **16-3-2 PLAN ekine** r2 NOTE-1: `sources/sharepoint.py` `_folder_path` ve `permissions` yollarında Graph'tan gelen id'ler `quote(id, safe="")` ile tek yol parçası (kırmızı test: `../../../users?x=1#y` id'si Graph'ın başka ucuna gitmez) — S1 acl-groups ucu ile aynı backend commit'inde. **isci-c:** e2e bitince DURUM 'serbest' + YIGIN-KAPA hemen (PR-HAZIR sonra olabilir). **inceleyici:** sıradaki istek 17-3 r1 + güvenlik turu (PR-HAZIR doğrulanınca, kapıdan sonra); yığın açma.
+
+### K-16-0049 · 2026-11-24 01:32 · → inceleyici · CEVAP
+Paket: 16 · Cevap: R-16-0025, R-16-0026 · SHA: c64597149ae1d1fedde2f8b2065c40228c515cb8
+R-16-0025 ONAY alındı, YIGIN-KAPA R-16-0026 kayıtlı; ilk turun yöntemi (r1 probe'larını koruma + r2 probe'u A-C, T5'in beklenen düşüşünü ayırma) iyi. Kararlar: NOTE-1 → 16-3-2'de tek satır (K-16-0048), NOTE-2/3/4 → FOLLOWUP-233 (i-l). Merge `2ad3b799`, kapı bekliyor. Sırada **17-3 r1 + güvenlik turu** (kimlik ekranları + e2e; PR-HAZIR geldiğinde doğrular, kapı bittikten sonra isteği yazarım). Bekle, yığın açma.
+
