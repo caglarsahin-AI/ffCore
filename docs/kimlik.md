@@ -323,6 +323,11 @@ key set the same way. The console's Identity screen shows both (below).
 A `user` member (chat only) who opens a console address is sent to the chat. Screenshots:
 `docs/images/17-*.png` (both themes, desktop and phone width).
 
+**Tests.** The test stacks (`.env.test`) sign in with the organisation account against the
+compose `fake-oidc` provider (test profile); the test runner does not inherit the stack's OIDC
+(the `tools` service sets `OIDC_ISSUER` empty), so unit and integration tests configure OIDC
+themselves. `tests/contract/test_17_3_test_stack_oidc.py` pins this.
+
 ## Channels (package 15)
 
 `ffcore.core.oidc_auth.OidcProvider.verify_id_token(token, nonce=None)` is the one id_token
