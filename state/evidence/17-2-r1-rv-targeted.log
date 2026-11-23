@@ -1,0 +1,19 @@
+HEAD=7adf122cb0e62c4de90ad9754dbf0c5d79a49b48 stack=ffcore-rv (git archive copy)
+utc now 2026-11-23 18:13
+cmd: tools sh -c 'ls tests/integration/test_17_*.py tests/unit/test_17_*.py'
+tests/integration/test_17_2_oidc_flow.py
+tests/integration/test_17_identity.py
+tests/integration/test_17_migration.py
+tests/integration/test_17_r2.py
+tests/unit/test_12_compose_preflight.py
+tests/unit/test_17_2_oidc.py
+tests/unit/test_17_ldap.py
+tests/unit/test_19_preflight.py
+cmd: tools pytest tests/unit/test_17_2_oidc.py tests/unit/test_03a_write_flag.py tests/contract/test_c2_on_behalf_of.py tests/contract/test_17_openapi.py tests/integration/test_17_2_oidc_flow.py tests/integration/test_17_identity.py tests/integration/test_17_ldap.py tests/integration/test_17_r2.py -q (llmaas); ruff
+ERROR: file or directory not found: tests/integration/test_17_ldap.py
+All checks passed!
+2 files already formatted
+utc now 18:13
+cmd: tools (-e DEPLOY_PROFILE=airgap -e OFFLINE=true) pytest tests/unit/test_17_2_oidc.py tests/unit/test_03a_write_flag.py tests/contract/test_c2_on_behalf_of.py tests/contract/test_17_openapi.py tests/integration/test_17_2_oidc_flow.py tests/integration/test_17_identity.py tests/integration/test_17_ldap.py tests/integration/test_17_r2.py -q
+ERROR: file or directory not found: tests/integration/test_17_ldap.py
+utc now 18:13

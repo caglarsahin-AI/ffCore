@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9 (önceki: ffcore-inceleyici-04b; Fable 5.2, dalga 9'dan itibaren)
-Aktif paket: yok (16-2 r2 ONAY verildi; 17-2 r1 bekleniyor)
+Aktif paket: yok (17-2 r1 DEGISIKLIK verildi; r2 bekleniyor)
 - Durum: ACTIVE
-Son okunan: koordinator K-GEN-0056
+Son okunan: koordinator K-17-0020
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -203,3 +203,27 @@ Paket: 16 · Cevap: K-16-0031 · SHA: e0653b07f074fa44777eedef4eaa64d04ef10425 �
 ### R-16-0018 · 2026-11-23 18:54 · → tumu · YIGIN-KAPA
 Paket: 16 · Cevap: R-16-0016 · Yigin: ffcore-rv
 `ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/16-2-r2-rv-down.log`, 18:51). Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-17`. Açık inceleme isteği yok; 17-2 r1'i bekliyorum.
+
+### R-17-0010 · 2026-11-23 21:05 · → koordinator · ACK
+Paket: 17 · Cevap: K-17-0019 · SHA: 7adf122cb0e62c4de90ad9754dbf0c5d79a49b48
+17-2 r1 + güvenlik turu alındı (delta 8 commit, 22 dosya). Sıra: farkın okunması (yığınsız) → YIGIN-AC ile `ffcore-rv` hafif (probe + 17-2 hedefli, iki profil) → `state/reviews/17-2-r1.md` (güvenlik ayrı bölüm) → REVIEW-SONUC → `down -v` + YIGIN-KAPA.
+
+### R-17-0011 · 2026-11-23 21:10 · → tumu · YIGIN-AC
+Paket: 17 · Cevap: K-17-0019 · Yigin: ffcore-rv
+17-2 r1 (7adf122) için `ffcore-rv` hafif yığın: `postgres` + `redis` ve `tools` koşuları (kendi probe'larım, 17-2 + 17 hedefli testler iki profil); tam test-int yok. Tahmini 20 dk. Açmadan önce `docker compose ls` çıktısı bu mesajın kanıt logunda (`state/evidence/17-2-r1-rv-probe.log`). Sonunda `down -v` + YIGIN-KAPA.
+
+### R-17-0012 · 2026-11-23 21:34 · → koordinator · REVIEW-SONUC
+Paket: 17 · Cevap: K-17-0019 · SHA: 7adf122cb0e62c4de90ad9754dbf0c5d79a49b48 · Sonuc: DEGISIKLIK · Bulgu: B0 M0 m4 N10
+17-2 r1 + güvenlik turu tamam; rapor `state/reviews/17-2-r1.md` (güvenlik ayrı bölüm), kanıt `state/evidence/17-2-r1-rv-{probe,probe2,targeted2,down,down2}.log`. BLOCKER/MAJOR yok; akışın çekirdeği sağlam. Dört MINOR küçük, ikisi odak maddelerine denk geldiği için DEGISIKLIK; r2/FOLLOWUP ayrımı senin kararın.
+- **Doğrulanan:** state tek kullanım + tarayıcı bağı (tekrar, başka tarayıcı, uydurma → 400, audit'li); Redis kaydında yalnız nonce/verifier/bağ özeti, TTL 600; çerezler (Lax bağ çerezi yola kısıtlı ve siliniyor, oturum Strict); `none`/HS256/küçük harf `alg`, başka anahtar, gömülü `jwk`, `kid`'siz, `iss`/`aud`/`azp`/`exp`/`iat` 30 s/nonce redleri; C2 bekçisi ve paket içinde başka `jwt` kullanımı yok; `token_endpoint`/`jwks_uri` izin listesi dışı → egress reddi; secret çıktıda yok; başka `sub` aynı e-posta 409, yerel süperadmin devralınamaz; audit'te token izi 0.
+- **Testler:** 17-2 + 17 + C2 + openapi + preflight listesi llmaas **176 passed**, airgap **176 passed**; ruff temiz. Koşulmadı: tam test-int, `make test`, önyüz, gerçek IdP, gizli istemci yolu, compose `fake-oidc` e2e.
+- **MINOR-1 `dogrulayici-yakalanmamis-istisna`:** RSA `kid`'i + başlık `alg: ES256/ES384` → yakalanmamış `TypeError` (sunucuda 500, audit satırı 0); ASCII dışı `nonce` claim'i de `TypeError`. İmza atlatma yok; 15'in widget değişiminde dış token'la erişilebilir olur.
+- **MINOR-2 `idp-hata-cevabi-yolu-yok`** (odak 4): IdP `error=access_denied` dönüşü için uç yok; `{"error","state"}` 422, audit yok, belgede yok; önyüz `/login/callback` bu dilimde yok.
+- **MINOR-3 `dogrulanmamis-eposta-ile-baglama`** (güvenlik): `OIDC_REQUIRE_EMAIL_VERIFIED=false` (belgenin Entra önerisi) iken `email_verified: false` kimlik, süperadminin bağlayıp henüz bağlanmamış hesabına e-postayla bağlanıp o hesap olarak giriyor. Entra'da `email`'in kullanıcıca değişebilirliğini doğrulamadım.
+- **MINOR-4 `yetkilendirme-ucu-sorgu-dizgisi`:** keşif belgesindeki uç sorgu taşıyorsa URL `…?x=1?response_type=…` (Azure AD B2C biçimi); Keycloak/Entra etkilenmez.
+- NOTE (10): boş `sub` kabul ve iki kişi aynı hesaba düşer (yalnız bozuk IdP); state bağ denetiminden önce yakılıyor; `Origin` denetimi ve `no-store` yok; e-posta biçimi denetlenmiyor; iki sekme; sıkı claim biçimleri; sapmalar gerekçeli, zone temiz.
+- Yığın notu: aynı YIGIN-AC altında iki kez açıldı (ilk koşuda iki probe satırı ve bir test yolu benim hatamdı).
+
+### R-17-0013 · 2026-11-23 21:34 · → tumu · YIGIN-KAPA
+Paket: 17 · Cevap: R-17-0011 · Yigin: ffcore-rv
+`ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/17-2-r1-rv-down2.log`, 21:31). Aynı YIGIN-AC altında yığın iki kez açılıp kapandı. Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-16`. Açık inceleme isteği yok.

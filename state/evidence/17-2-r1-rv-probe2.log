@@ -1,0 +1,24 @@
+HEAD=7adf122cb0e62c4de90ad9754dbf0c5d79a49b48 stack=ffcore-rv (git archive copy) (+ reviewer probe files tests/unit/test_rv_17_2_probe.py and tests/integration/test_rv_17_2_flow_probe.py, not in the branch)
+utc now 2026-11-23 18:15
+cmd: docker compose -p ffcore-rv --env-file .env.test up -d --wait --pull never postgres redis
+2
+NAME                STATUS                       CONFIG FILES
+ffcore              running(17)                  C:\ai_paycore\ffcore\compose.yaml,C:\ai_paycore\ffcore\deploy\docker-compose.ollama.yml
+ffcore-16           restarting(1), running(20)   C:\ai_paycore\ffcore\.worktrees\feat\16-3-ekran\compose.yaml
+ffcore-rv           running(2)                   C:\Users\caglar.sahin\AppData\Local\Temp\claude\9398d5fca5badfb5\d866dade-595b-43f0-b74a-a212bc018d6b\scratchpad\p172\compose.yaml
+cmd: tools pytest tests/unit/test_rv_17_2_probe.py -q -s (llmaas)
+RV V2N expected n1, no nonce claim       -> OidcRejected 400 oidc_nonce_mismatch / oidc_nonce_mismatch
+RV V2N expected n1, nonce null           -> OidcRejected 400 oidc_nonce_mismatch / oidc_nonce_mismatch
+RV V2N expected n1, nonce number 1       -> OidcRejected 400 oidc_nonce_mismatch / oidc_nonce_mismatch
+RV V2N expected n1, nonce list           -> OidcRejected 400 oidc_nonce_mismatch / oidc_nonce_mismatch
+RV V2N expected n1, nonce non-ASCII      -> UNCAUGHT builtins.TypeError: comparing strings with non-ASCII characters is not supported
+RV V2N expected n1, nonce N1             -> OidcRejected 400 oidc_nonce_mismatch / oidc_nonce_mismatch
+RV V2N widget (None), nonce other        -> ACCEPTED sub='s-1'
+RV V2N widget (None), no nonce claim     -> ACCEPTED sub='s-1'
+4 passed in 3.85s
+cmd: tools pytest tests/integration/test_rv_17_2_flow_probe.py -q -s (llmaas)
+            print(f"RV F3 {label:44} -> {answer} | new audit rows {rows} | last {outcome} {after}")
+E       IndexError: list index out of range
+FAILED tests/integration/test_rv_17_2_flow_probe.py::test_rv_f3_provider_answers
+1 failed, 2 deselected in 21.68s
+utc now 18:17

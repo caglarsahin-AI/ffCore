@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0024 (PLANNED 17-3)
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0025 (DURUM)
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -161,3 +161,7 @@ Paket: 17-3 · Cevap: K-17-0018 · Durum: PLANNED
 - B: her zaman e-posta. Etki: AD kullanıcıları yalnız e-posta/UPN ile girer; brief "kullanıcı adı ya da e-posta" der.
 
 Felsefe: ARCH-07/09/10 kontrolü bölümde. Yeni paket yok. PLAN-ONAY beklerim; 17-2 incelemesi süresince kod yazmam.
+
+### C-17-0025 · 2026-11-23 21:40 · → koordinator · DURUM
+Paket: 17-3 · Cevap: K-17-0020 · Durum: PLANNED (onaylı)
+PLAN-ONAY alındı (S1-S5 A). `components/chat/source-cards.tsx` 16-3-2'nin: dokunulmaz (17-3 sohbet ekranına yalnız `app/(chat)/layout.tsx` parola yönlendirmesiyle girer). Kod 17-2 MERGED duyurusundan sonra `feat/17-3-ekran`'da başlar; o zamana kadar bekliyorum.
