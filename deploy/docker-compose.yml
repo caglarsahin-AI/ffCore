@@ -144,6 +144,16 @@ x-app-env: &app-env
   AUTO_PROVISION_FROM_CHANNELS: ${AUTO_PROVISION_FROM_CHANNELS:-false}
   OIDC_INACTIVE_AFTER_DAYS: ${OIDC_INACTIVE_AFTER_DAYS:-90}
   IDENTITY_SYNC_MAX_DEACTIVATE_RATIO: ${IDENTITY_SYNC_MAX_DEACTIVATE_RATIO:-0.2}
+  # 17-2 OIDC (.env.example; OIDC_ISSUER empty = OIDC off). The client secret is optional.
+  OIDC_ISSUER: ${OIDC_ISSUER:-}
+  OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+  OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+  OIDC_SCOPES: ${OIDC_SCOPES:-openid profile email groups}
+  OIDC_GROUPS_CLAIM: ${OIDC_GROUPS_CLAIM:-groups}
+  OIDC_REDIRECT_URL: ${OIDC_REDIRECT_URL:-}
+  OIDC_REQUIRE_EMAIL_VERIFIED: ${OIDC_REQUIRE_EMAIL_VERIFIED:-true}
+  OIDC_ALLOW_HTTP: ${OIDC_ALLOW_HTTP:-false}
+  OIDC_DISCOVERY_TTL_S: ${OIDC_DISCOVERY_TTL_S:-3600}
   # 03c API keys: failed attempts per client address per minute; last_used_at write buffer.
   API_KEY_AUTH_FAILURES_PER_MIN: ${API_KEY_AUTH_FAILURES_PER_MIN:-20}
   API_KEY_LAST_USED_FLUSH_S: ${API_KEY_LAST_USED_FLUSH_S:-60}
@@ -554,6 +564,19 @@ services:
     image: ${REGISTRY_PREFIX}ffcore/backend:${FFCORE_VERSION:?FFCORE_VERSION tanımlı değil}
     profiles: ["test"]
     command: ["python", "/fakes/fake_openai.py"]
+    volumes:
+      - ./backend/tests/fakes:/fakes:ro
+    restart: "no"
+
+  fake-oidc:
+    # Test only (package 17-2): fake OIDC provider for the e2e sign-in (discovery, JWKS,
+    # authorize without a screen, token with PKCE). A fresh RSA key at every start; never part
+    # of an installation. Integration tests run the same file in process.
+    image: ${REGISTRY_PREFIX}ffcore/backend:${FFCORE_VERSION:?FFCORE_VERSION tanımlı değil}
+    profiles: ["test"]
+    command: ["python", "/fakes/fake_oidc.py"]
+    environment:
+      FAKE_OIDC_ISSUER: http://fake-oidc:9998
     volumes:
       - ./backend/tests/fakes:/fakes:ro
     restart: "no"

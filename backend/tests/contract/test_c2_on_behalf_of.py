@@ -29,12 +29,19 @@ def test_c2_obo_claim_names_and_header():
     assert auth.OBO_MAX_LIFETIME_S == 300
 
 
+# 17-2: the one id_token check for an external OIDC provider (signed with the provider's
+# keys, never a platform credential). It may decode a JWT but never touch the service token.
+EXTERNAL_ID_TOKEN_VERIFIER = Path("core") / "oidc_auth.py"
+
+
 def test_c2_resolve_actor_is_single_verification_point():
     offenders = []
     for path in PACKAGE.rglob("*.py"):
         if path.name == "auth.py" and path.parent.name == "core":
             continue
         source = path.read_text(encoding="utf-8")
-        if "jwt.decode" in source or "service_token.get_secret_value" in source:
-            offenders.append(str(path.relative_to(PACKAGE)))
+        relative = path.relative_to(PACKAGE)
+        decodes = "jwt.decode" in source and relative != EXTERNAL_ID_TOKEN_VERIFIER
+        if decodes or "service_token.get_secret_value" in source:
+            offenders.append(str(relative))
     assert offenders == []

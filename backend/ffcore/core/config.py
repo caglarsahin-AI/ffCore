@@ -287,6 +287,24 @@ class Settings(BaseSettings):
     # --force` overrides it once.
     identity_sync_max_deactivate_ratio: float = Field(default=0.2, gt=0, le=1)
 
+    # --- 17-2: OIDC sign-in (authorization code + PKCE; Keycloak, Entra ID, others) ---
+    # Unset OIDC_ISSUER: OIDC is off. The issuer is https; http only for an internal host with
+    # OIDC_ALLOW_HTTP=true (a test provider, K-17-0006 S4).
+    oidc_issuer: str | None = None
+    oidc_client_id: str | None = None
+    # Optional: a public client signs in with PKCE alone.
+    oidc_client_secret: SecretStr | None = None
+    oidc_scopes: str = "openid profile email groups"
+    oidc_groups_claim: str = "groups"
+    # The console's /login/callback, registered at the provider; its origin is a console origin.
+    oidc_redirect_url: str | None = None
+    # Refuse an `email_verified` that is not true (Entra ID does not send it: set false there,
+    # docs/kimlik.md). The email links channel identities (15), so it must be the person's.
+    oidc_require_email_verified: bool = True
+    oidc_allow_http: bool = False
+    # How long the provider's discovery document is cached; a failed refresh is 503.
+    oidc_discovery_ttl_s: int = Field(default=3600, gt=0)
+
     # --- 03c governance ---
     # Wrong API keys from one client address per minute before 429 too_many_auth_failures.
     api_key_auth_failures_per_min: int = Field(default=20, gt=0)
@@ -337,6 +355,10 @@ class Settings(BaseSettings):
         "ldap_user_base",
         "ldap_ca_file",
         "default_project_for_new_users",
+        "oidc_issuer",
+        "oidc_client_id",
+        "oidc_client_secret",
+        "oidc_redirect_url",
         mode="before",
     )
     @classmethod
@@ -404,6 +426,48 @@ class Settings(BaseSettings):
     @property
     def ldap_enabled(self) -> bool:
         return self.ldap_url is not None
+
+    @model_validator(mode="after")
+    def _oidc_coherent(self) -> "Settings":
+        """17-2: an incoherent OIDC setup stops the start-up with the names; an issuer outside
+        the airgap network does not (it is reported and sign-in answers 503, so the local
+        superadmin can still get in)."""
+        if self.oidc_issuer is None:
+            return self
+        missing = [
+            name
+            for name, value in (
+                ("OIDC_CLIENT_ID", self.oidc_client_id),
+                ("OIDC_REDIRECT_URL", self.oidc_redirect_url),
+            )
+            if value is None
+        ]
+        if missing:
+            raise ValueError(f"oidc_incomplete: OIDC_ISSUER is set but {', '.join(missing)} not")
+        issuer = urlsplit(self.oidc_issuer)
+        if issuer.scheme not in ("https", "http") or not issuer.hostname:
+            raise ValueError("oidc_issuer_invalid: OIDC_ISSUER must be https://host[/path]")
+        if issuer.scheme == "http":
+            internal = {h.rstrip(".") for h in self.allowed_internal_hosts}
+            if not self.oidc_allow_http or issuer.hostname.lower() not in internal:
+                raise ValueError(
+                    "oidc_issuer_http: OIDC_ISSUER must be https; http only for a host in "
+                    "ALLOWED_INTERNAL_HOSTS with OIDC_ALLOW_HTTP=true (a test provider)"
+                )
+        redirect = urlsplit(self.oidc_redirect_url)
+        origin = f"{redirect.scheme}://{redirect.netloc}".lower()
+        if not redirect.scheme or origin not in set(self.console_origins):
+            raise ValueError(
+                "oidc_redirect_origin: OIDC_REDIRECT_URL must be on a console origin "
+                "(CONSOLE_ORIGINS); the callback page posts the code to the API from there"
+            )
+        if "openid" not in self.oidc_scopes.split():
+            raise ValueError("oidc_scopes_invalid: OIDC_SCOPES must contain openid")
+        return self
+
+    @property
+    def oidc_enabled(self) -> bool:
+        return self.oidc_issuer is not None
 
     @model_validator(mode="after")
     def _no_langsmith(self) -> "Settings":

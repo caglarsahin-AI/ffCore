@@ -10,6 +10,8 @@ MUTATING = {"POST", "PUT", "PATCH", "DELETE"}
 # Own-data endpoints that stay open in read-only access mode (brief 03 "salt-okunur modun
 # istisnaları"): signing in and out, changing one's own password.
 WRITE_EXEMPT = {"login", "logout", "change_password"}
+# 17-2: the OIDC callback is signing in (no session yet), like login.
+WRITE_EXEMPT |= {"oidc_callback"}
 # 08: the guardrail test panel is a POST dry run (nothing stored, open in read-only mode),
 # and the service-account-only internal evaluation endpoint (no user role applies there).
 WRITE_EXEMPT |= {"test_guardrails", "evaluate_guardrails"}

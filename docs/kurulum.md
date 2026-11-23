@@ -182,6 +182,7 @@ starts a comment, as in compose. `make smoke` runs the same check first. The rul
 | `db_role_invalid` | `APP_DB_USER` other than `ffcore_app` |
 | `local_login_invalid` | `LOCAL_LOGIN` other than `all`, `superadmin_only`, `off` (17) |
 | `ldap_url_invalid` / `ldap_plaintext_forbidden` / `ldap_incomplete` | `LDAP_URL` not `ldaps://` (plaintext only with `LDAP_ALLOW_PLAINTEXT=true`, then a warning line), or without `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD`, `LDAP_USER_BASE` (17; directory sign-in, `docs/kimlik.md`) |
+| `oidc_incomplete` / `oidc_issuer_http` / `oidc_redirect_origin` / `oidc_issuer_external` | `OIDC_ISSUER` without `OIDC_CLIENT_ID`/`OIDC_REDIRECT_URL`; an http issuer outside `ALLOWED_INTERNAL_HOSTS` or without `OIDC_ALLOW_HTTP=true`; a redirect URL outside `CONSOLE_ORIGINS`; airgap with an issuer outside the network. llmaas with the issuer outside `EGRESS_ALLOWLIST` is a warning line (17-2) |
 
 Use a comma as the path separator so the same `.env` line works on every OS:
 
