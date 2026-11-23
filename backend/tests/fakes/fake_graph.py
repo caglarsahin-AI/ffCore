@@ -39,7 +39,7 @@ import base64
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, quote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 LOCK = threading.Lock()
 STATE: dict = {}
@@ -157,7 +157,8 @@ class Handler(BaseHTTPRequestHandler):
             )
             return
         query = {k: v[-1] for k, v in parse_qs(url.query).items()}
-        parts = [p for p in url.path.split("/") if p]
+        # 16-3-2 (NOTE-1): one percent-encoded segment is one id, as in Graph
+        parts = [unquote(p) for p in url.path.split("/") if p]
         if parts[:1] != ["v1.0"]:
             self._send(404, {"error": {"code": "itemNotFound"}})
             return
@@ -248,7 +249,8 @@ class Handler(BaseHTTPRequestHandler):
             start = int(q.get("skip", 0))
             payload = {"value": every[start : start + size]}
             if start + size < len(every):
-                link = f"{self._base()}/v1.0/drives/{parts[1]}/items/{parts[3]}/permissions"
+                seg = (quote(parts[1], safe=""), quote(parts[3], safe=""))
+                link = f"{self._base()}/v1.0/drives/{seg[0]}/items/{seg[1]}/permissions"
                 payload["@odata.nextLink"] = f"{link}?skip={start + size}"
             self._send(200, payload)
         elif len(parts) == 4 and parts[0] == "drives" and parts[2] == "items":
