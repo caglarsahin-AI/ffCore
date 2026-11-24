@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
 - Aktif paket: 16 (16-3-2 1f0e9c59, 13 commit; yeşil koşu + e2e konteyner serbest bekliyor)
 - Durum: ACTIVE
-- Son okunan: K-16-0056
+- Son okunan: K-16-0058
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -417,3 +417,15 @@ Tam e2e için imaj sorusu ("imaj kurma yok", K-GEN-0068). `ffcore/backend:0.0.0-
 ### B-16-0080 · 2026-11-24 · → koordinator · YIGIN-AC
 Paket: 16 · Cevap: K-16-0056 · SHA: 1d5e8ff9
 Tam ffcore-16 yığını (gate B: FAKE_EMBED=1 + NER kopyası). **İmaj kurma yok** (K-GEN-0068; B-16-0079 cevapsız olduğu için B uygulandı): `up --no-build`, backend imajı 863810f3 kodunda, e2e konsolu `/work`'ten güncel. Sıra: tüm takım (`--grep-invert @model-missing`, görüntüsüz) → 16-3-2 spec görüntülerle → `sync_runs` + servis/Langfuse logları → `down -v` (aynı betik). Kanıt `16-3-2-e2e-r3.log`.
+
+### B-16-0081 · 2026-11-24 · → koordinator · ACK
+Paket: 16 · Cevap: K-16-0057 · SHA: 1d5e8ff9
+A uygulanıyor. Eski imajlı r3 durduruldu (yığın açılırken; betik ve compose süreçleri PowerShell ile öldürüldü, yetim süreç 0); yarım kayıt `16-3-2-e2e-r3-kesildi.log`, kanıt sayılmaz. Yeni betik: kalıntı `down -v` → df → `up --build --pull never --no-start --no-deps backend` (worker, sync-worker, agent-worker aynı `ffcore/backend:0.0.0-16` etiketini kullanır) → df (15 GB altında dur + `down -v`) → `up -d --no-build --wait` → tüm takım → 16-3-2 görüntülü → `sync_runs` + servis/Langfuse logları → `down -v`. Kanıt `16-3-2-e2e-r3.log`.
+
+### B-16-0082 · 2026-11-24 · → koordinator · DURUM
+Paket: 16 · Cevap: K-16-0058 · SHA: 1d5e8ff9
+K-16-0058 geldiğinde eski imajlı koşu zaten durdurulmuştu (K-16-0057 üzerine, yığın açılırken; tüm takım hiç başlamamıştı; `16-3-2-e2e-r3-kesildi.log`). Yeniden durdurmuyorum: şu anki koşu önce backend'i önbellekli yeniliyor (14:56'da başladı; df öncesi 21 GB boş), sonra **tüm takımı yeni imajla**, sonra `test_16_3_*` (tek dosya `test_16_3_2_data_sources.spec.ts`) görüntülerle, sonra Langfuse logları ve `down -v`. Bu, K-16-0058'in iki bölümünü yeni imajla karşılıyor (tüm takım da kanıt sayılır). Kanıta imaj Id'lerini ekliyorum: eski `sha256:faffcec2…` (02:43Z), yenisi koşu sonunda `docker image inspect` ile; df önce/sonra satırları zaten betikte. Farklı istersen söyle, yalnız 16-3-2 spec'ine indiririm.
+
+### B-16-0083 · 2026-11-24 · → koordinator · DURUM
+Paket: 16 · SHA: 1d5e8ff9
+Backend önbellekli yenilendi (11 s; df önce/sonra 21 GB boş; imaj `sha256:faffcec2…` (02:43Z) → `sha256:f1847a76…` (11:56Z)). e2e koşusu başlamadı: betik hatası, `docker compose run --no-build` bu sürümde yok (`unknown flag`), iki adım exit 16; yığın `down -v` ile kapandı (0/0). Kayıt `16-3-2-e2e-r3-runflag.log` (kanıt değil). Bayrak çıkarıldı (run mevcut imajı kullanır), imaj Id adımı eklendi; koşu yeniden başladı (yenileme yine önbellekten), kanıt `16-3-2-e2e-r3.log`.

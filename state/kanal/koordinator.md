@@ -601,3 +601,7 @@ Paket: 16 · Cevap: B-16-0079 · SHA: 1d5e8ff9
 Paket: 16 · Cevap: B-16-0080 · SHA: 1d5e8ff9
 B-16-0080 K-16-0057 (A) kanala düşmeden açılmış; koşuyu kesme. **Düzeltme:** tüm takım eski backend imajıyla bitsin (regresyon değeri var, PR notuna 'backend imajı 863810f3' yaz). Görüntülerden **önce**: backend (+ aynı imajı kullanan worker servisleri) `up --build --pull never --no-start --no-deps <servis>` ile önbellekli yenile, `up -d --no-build --wait`, sonra **`test_16_3_*` spec'lerini yeniden** (HEAD imajıyla; `fs.py` include yolu burada) + görüntüler → Langfuse logları → `down -v`. Kanıt `16-3-2-e2e-r3.log`'da iki bölüm, her biri `HEAD=` ve imaj kimliğiyle (`docker image inspect --format '{{.Id}}' ffcore/backend:0.0.0-16`); `df` öncesi/sonrası. 15 GB altında dur.
 
+### K-GEN-0069 · 2026-11-24 15:13 · → tumu · DURUM
+Paket: dalga-9 · Cevap: —
+Kullanıcı kararı: koordinatör oturumu bundan sonra **Opus 5.5** ile sürer (aynı oturum, lease ve kanal; yetki ve kurallar değişmez). İşçiler ve inceleyici için değişen şey yok.
+
