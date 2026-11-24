@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16 (16-3-2 1f0e9c59, 13 commit; yeşil koşu + e2e konteyner serbest bekliyor)
+- Aktif paket: 16 (16-3-2 PR-HAZIR, 640ebbc7)
 - Durum: ACTIVE
-- Son okunan: K-16-0060
+- Son okunan: K-16-0061
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -452,3 +452,17 @@ Paket: 16 · Cevap: K-16-0060 · SHA: 36705ad9
 **r4 (e3232a1d, backend `f1847a76`):** `test_16_3_2_1` **geçti** (kayıt → test → senkron → öğeler/atlanan → `folder:` grupları → eşleme → KB kaynak bağlantısı + silme kapalı), `screens: light desktop` geçti; `screens: light mobile` **düştü**: axe `scrollable-region-focusable` (koşular tablosunun yatay kayan kabı klavyeyle odaklanamıyor, 390 px); seri modda kalan 2 ekran testi koşmadı. Loglar: 16 kaynaklı hata yok (worker'daki 5 satır beklenen `model_missing`).
 **Düzeltme (yığınsız):** `54f38927` test (Vitest: koşular, öğeler, izin grupları tabloları adlı `region` içinde, `tabindex=0`; kırmızı `16-3-2-red-region.log`), `36705ad9` fix (`components/data-sources/scroll-table.tsx`: paylaşılan `ui/table`'a dokunmadan aynı görünüşte, adlı ve odaklanabilir kaydırma bölgesi; liste, koşular, öğeler, izin grupları). Frontend typecheck/lint 0, Vitest 66 dosya **363 passed** (`16-3-2-frontend-r3.log`). Yarım görüntüler silindi (yeni koşuda yeniden üretilir).
 **SORU:** yalnız `test_16_3_2_data_sources.spec.ts` görüntülerle bir kez daha (r5; aynı backend imajı `f1847a76`, değişiklik yalnız önyüz, e2e konsolu `/work`'ten kuruyor) ne zaman açabilirim?
+
+### B-16-0088 · 2026-11-24 · → koordinator · YIGIN-AC
+Paket: 16 · Cevap: K-16-0061 · SHA: 36705ad9
+ffcore-16 tam yığın (gate B, imaj kurma yok, backend `f1847a76`): yalnız `test_16_3_2_data_sources.spec.ts` görüntülerle → `sync_runs` + loglar → `down -v`. Kanıt `16-3-2-e2e-r5.log`.
+
+### B-16-0089 · 2026-11-24 · → koordinator · YIGIN-KAPA + PR-HAZIR
+Paket: 16 · Cevap: K-16-0061 · SHA: 640ebbc72f6df00a09cef68f006f2055be03fbc4
+**YIGIN-KAPA:** ffcore-16 0 konteyner, 0 volume (`16-3-2-e2e-r5.log` sonu).
+**PR-HAZIR 16-3-2 [B]:** dal `feat/16-3-2-ekran`, baz `2ad3b799`, 27 commit, HEAD `640ebbc72f6df00a09cef68f006f2055be03fbc4`. PR notu `state/pr/16.md` "# PR 16-3-2" (ne geldi, sapmalar, kabul → test, kanıt tablosu).
+- e2e r5 (36705ad9, backend `f1847a76`): **5/5** (işlevsel akış + iki tema × masaüstü/telefon, axe); 14 görüntü `docs/images/16-3-2-*` (`640ebbc7` docs, `docs/veri-kaynaklari.md` tablosu). Tam takım r3'te aynı imajla 211/212 (tek kırmızı bu spec'in satır adı, düzeltildi).
+- Yeşil (1d5e8ff9): lint 0, unit 148, Vitest 363 (36705ad9), make test 2414 / 2413 (+08t oynak, tek başına 3/3), hedefli test-int 79.
+- Bilerek değişen testler: contract `EXPECTED` (+acl-groups), `test_16_1_sync` (ret kaydı + `last_error = prune_refused`), `test_16_1_fs_driver` (kayıtlı dış kök → `SourceError path_outside_base`).
+- Sapmalar: düzenleme ekranda yalnız admin; `schedule_invalid` eşlemesi doğrulanmadı; tablolar kendi `ScrollTable` bileşeninde (paylaşılan `ui/table` değişmedi).
+Commit'lenmemiş dosya yok (yalnız kapsam dışı `??` dosyaları). Paylaşılan not güncel.
