@@ -147,7 +147,7 @@ describe("test_16_3_2_data_sources", () => {
     expect(decision.textContent).toContain("Deletion refused: over the limit");
     expect(decision.className).toContain("text-destructive");
     fireEvent.click(within(screen.getByTestId("data-source-runs")).getByRole("button", { name: "1" }));
-    expect(screen.getByTestId("data-source-run-errors").textContent).toMatch(/folder of a file could not be told.*item_path_missing · d1:i9 · parent f-x/s);
+    expect(screen.getByTestId("data-source-run-errors").textContent).toMatch(/folder of a file could not be told[\s\S]*item_path_missing · d1:i9 · parent f-x/);
   });
 
   it("edits the ACL mapping from the reported groups and warns about unmapped groups and *", async () => {
