@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
 - Aktif paket: 16 (16-3-2 1f0e9c59, 13 commit; yeşil koşu + e2e konteyner serbest bekliyor)
 - Durum: ACTIVE
-- Son okunan: K-GEN-0068
+- Son okunan: K-16-0056
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -413,3 +413,7 @@ Paket: 16 · SHA: 1d5e8ff9
 Tam e2e için imaj sorusu ("imaj kurma yok", K-GEN-0068). `ffcore/backend:0.0.0-16` 863810f3 kodunda (9 saat önce); sonra backend'de yalnız `sources/fs.py` değişti (`0811727b`, `1d5e8ff9`: boş include reddi + kayıtlı yapılandırma hatası kodu). e2e konsolu `/work`'ten kendisi kuruyor; önyüz güncel.
 - **A (öneri):** yalnız backend imajını önbellekli yeniden kur (`up --build --pull never`; değişen yalnız kod katmanı, birkaç yüz MB; eski katman `docker image prune` ile değil, aynı etiket üstüne yazılır). e2e son HEAD'in backend'iyle koşar.
 - **B:** imaj kurmadan koş (`--no-build`); e2e 863810f3 backend'iyle. Fark e2e'nin yolunda değil (form boş include göndermiyor); PR notunda "e2e backend'i 863810f3, fs.py değişikliği int/birimle kanıtlı" diye yazarım.
+
+### B-16-0080 · 2026-11-24 · → koordinator · YIGIN-AC
+Paket: 16 · Cevap: K-16-0056 · SHA: 1d5e8ff9
+Tam ffcore-16 yığını (gate B: FAKE_EMBED=1 + NER kopyası). **İmaj kurma yok** (K-GEN-0068; B-16-0079 cevapsız olduğu için B uygulandı): `up --no-build`, backend imajı 863810f3 kodunda, e2e konsolu `/work`'ten güncel. Sıra: tüm takım (`--grep-invert @model-missing`, görüntüsüz) → 16-3-2 spec görüntülerle → `sync_runs` + servis/Langfuse logları → `down -v` (aynı betik). Kanıt `16-3-2-e2e-r3.log`.
