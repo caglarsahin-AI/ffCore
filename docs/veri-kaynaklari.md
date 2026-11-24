@@ -324,6 +324,14 @@ source page) and its delete button is disabled with the reason. In the console t
 the chat, a cited source synced from Confluence, Jira or SharePoint links to the item in its
 source (http(s) addresses only).
 
+| Screen | Light | Dark |
+|---|---|---|
+| List | ![](images/16-3-2-list-light-desktop.png) | ![](images/16-3-2-list-dark-desktop.png) |
+| Add a source | ![](images/16-3-2-form-light.png) | ![](images/16-3-2-form-dark.png) |
+| Source, runs | ![](images/16-3-2-detail-light-desktop.png) | ![](images/16-3-2-detail-dark-desktop.png) |
+| Permissions | ![](images/16-3-2-permissions-light-desktop.png) | ![](images/16-3-2-permissions-dark-desktop.png) |
+| Phone: list, source, permissions | ![](images/16-3-2-list-light-mobile.png) ![](images/16-3-2-detail-light-mobile.png) ![](images/16-3-2-permissions-light-mobile.png) | ![](images/16-3-2-list-dark-mobile.png) ![](images/16-3-2-detail-dark-mobile.png) ![](images/16-3-2-permissions-dark-mobile.png) |
+
 ## API
 
 `/api/v1/projects/{project_id}/data-sources` (OpenAPI `backend/openapi/16.yaml`). Developers and
