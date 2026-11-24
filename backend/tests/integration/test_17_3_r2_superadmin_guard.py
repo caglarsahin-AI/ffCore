@@ -1,7 +1,7 @@
 # ruff: noqa: F811 (the fixtures imported from test_17_identity are used as parameters)
-"""17-3 r2 (R-17-0019 MAJOR-1, K-17-0034 A): the installation always keeps one active local superadmin
-that can write. A superadmin cannot turn off, demote, downgrade to read or delete their own
-account, and no change may leave zero active local edit superadmins: 409
+"""17-3 r2 (R-17-0019 MAJOR-1, K-17-0034 A): the installation always keeps one active local
+superadmin that can write. A superadmin cannot turn off, demote, downgrade to read or delete
+their own account, and no change may leave zero active local edit superadmins: 409
 `last_superadmin_protected`, audited as denied with the reason. CSV import and identity_sync
 never touch a superadmin's state."""
 
