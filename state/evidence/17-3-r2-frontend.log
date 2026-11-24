@@ -1,0 +1,52 @@
+=== 17-3 r2 frontend HEAD=233cd05482729d215bafba7e3bcc45402ff695e9 2026-11-24 14:25:19
+
+=== RED: Vitest test_17_3_identity_screens on aee8672 sources (+ guard lib only)
+     [32m✓[39m opens the users screen and adds the identity screen for superadmins only[32m 4[2mms[22m[39m
+     [32m✓[39m sends a forced password change first, a `user` member to the chat, others nowhere[32m 1[2mms[22m[39m
+     [32m✓[39m offers the user role when adding members and mappings[32m 1[2mms[22m[39m
+[31m     [31m×[31m maps every 17 error code to its own message[39m[32m 7[2mms[22m[39m
+     [32m✓[39m takes code+state, or the provider's error+state, and nothing else[32m 1[2mms[22m[39m
+[31m     [31m×[31m refuses a repeated state, code or error[39m[32m 2[2mms[22m[39m
+     [32m✓[39m shows the organisation button only when OIDC is on[32m 52[2mms[22m[39m
+     [32m✓[39m has no organisation button without OIDC[32m 6[2mms[22m[39m
+     [32m✓[39m accepts a directory user name when LDAP is on (no email check)[32m 31[2mms[22m[39m
+[31m     [31m×[31m says to use the organisation account when local sign-in is off[39m[33m 1020[2mms[22m[39m
+     [32m✓[39m keeps a recovery form for the local superadmin when no form is announced[32m 11[2mms[22m[39m
+     [32m✓[39m posts code and state from the console origin and goes home[32m 55[2mms[22m[39m
+     [32m✓[39m reports the provider's refusal to the backend and shows a clear message[32m 9[2mms[22m[39m
+     [32m✓[39m refuses a malformed callback address without calling the backend[32m 10[2mms[22m[39m
+     [32m✓[39m checks length and confirmation before calling the API[32m 31[2mms[22m[39m
+     [32m✓[39m changes the password, then the session is fresh[32m 20[2mms[22m[39m
+[31m     [31m×[31m says on the form when the current password is wrong[39m[33m 1018[2mms[22m[39m
+     [32m✓[39m is a labelled, focusable scroll region even without a remove button[32m 98[2mms[22m[39m
+     [32m✓[39m lists refused rows with their line numbers and shows temporary passwords once[32m 48[2mms[22m[39m
+[31m     [31m×[31m copies a temporary password[39m[32m 129[2mms[22m[39m
+     [32m✓[39m blocks turning off your own account, even with another writer[32m 0[2mms[22m[39m
+     [32m✓[39m blocks turning off the last active local edit superadmin[32m 0[2mms[22m[39m
+     [32m✓[39m allows other accounts while a writer stays[32m 0[2mms[22m[39m
+     [32m✓[39m never blocks turning an inactive account back on[32m 0[2mms[22m[39m
+[31m     [31m×[31m has a reason text for each block[39m[32m 1[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[41m[1m FAIL [22m[49m tests/unit/test_17_3_identity_screens.test.tsx[2m > [22mtest_17_3_navigation_and_roles[2m > [22mmaps every 17 error code to its own message
+[41m[1m FAIL [22m[49m tests/unit/test_17_3_identity_screens.test.tsx[2m > [22mtest_17_3_callback_body[2m > [22mrefuses a repeated state, code or error
+[41m[1m FAIL [22m[49m tests/unit/test_17_3_identity_screens.test.tsx[2m > [22mtest_17_3_login_form[2m > [22msays to use the organisation account when local sign-in is off
+[41m[1m FAIL [22m[49m tests/unit/test_17_3_identity_screens.test.tsx[2m > [22mtest_17_3_password_form[2m > [22msays on the form when the current password is wrong
+[41m[1m FAIL [22m[49m tests/unit/test_17_3_identity_screens.test.tsx[2m > [22mtest_17_3_import_report[2m > [22mcopies a temporary password
+[41m[1m FAIL [22m[49m tests/unit/test_17_3_identity_screens.test.tsx[2m > [22mtest_17_3_r2_superadmin_guard[2m > [22mhas a reason text for each block
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m19 passed[39m[22m[90m (25)[39m
+red exit=0
+
+=== GREEN: lint + typecheck + check:api + Vitest at HEAD
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+
+lint exit=0
+tsc rc
+> node scripts/check-api.mjs
+
+API contract copies and generated types are current.
+[2m Test Files [22m [1m[32m64 passed[39m[22m[90m (64)[39m
+[2m      Tests [22m [1m[32m374 passed[39m[22m[90m (374)[39m
+=== done

@@ -605,3 +605,7 @@ B-16-0080 K-16-0057 (A) kanala düşmeden açılmış; koşuyu kesme. **Düzeltm
 Paket: dalga-9 · Cevap: —
 Kullanıcı kararı: koordinatör oturumu bundan sonra **Opus 5.5** ile sürer (aynı oturum, lease ve kanal; yetki ve kurallar değişmez). İşçiler ve inceleyici için değişen şey yok.
 
+### K-17-0037 · 2026-11-24 15:19 · → isci-c · CEVAP
+Paket: 17-3 r2 · Cevap: C-17-0043 · SHA: 8c620ee98b9604537195d6a84af1ca7a85c60020
+Hafif kapı yeşil ve kırmızı kanıtı yerinde (backend 7 failed → 12/12, Vitest 6 failed → 374); fikstür düzeltmesi (`configure`, kod değişmedi) kabul; `test_03a_4` FOLLOWUP-230. **A.** isci-b'nin YIGIN-KAPA'sından sonra: (1) `df` satırı; (2) `docker compose -p ffcore-17 --env-file .env.test up --build --pull never --no-start --no-deps backend frontend` (önbellekli; `--wait`/`-d` değil); (3) `df` + yeni imaj id'leri; (4) etiketi düşen eski iki imajı **id ile** hemen kaldır (yalnız seninkiler; `image prune -a` yok, ENV-218); (5) boş alan 12 GB altındaysa dur, KARAR-GEREK; (6) taze yığın `--profile test` → e2e A @model-missing + B yalnız `test_17_*` + `test_10ab_3` (tüm takım değil; 16-3-2 tam takımı az önce koştu, kapı da koşacak) + Langfuse logları → `down -v` → YIGIN-KAPA → PR-HAZIR r2 (`HEAD=`, imaj id, df satırları). Görüntüler değiştiyse ayrı docs commit'i. Ardından inceleyiciye r2 teyidi + P2 tek istekte.
+

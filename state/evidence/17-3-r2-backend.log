@@ -1,0 +1,101 @@
+=== 17-3 r2 backend HEAD=233cd05482729d215bafba7e3bcc45402ff695e9 2026-11-24 14:25:17
+
+=== 14:25:18 down -v (fresh volumes)
+Warning: No resource found to remove for project "ffcore-17".
+
+=== 14:25:26 up postgres redis (--no-build)
+ Container ffcore-17-redis-1  Waiting
+ Container ffcore-17-redis-1  Healthy
+ Container ffcore-17-postgres-1  Healthy
+up exit=0
+
+=== 14:25:39 RED: r2 backend tests against the aee8672 api/users.py (read-only mount)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+target_id = UUID('d4176ab9-f06a-45e8-b774-e4d34d0275ed')
+actor_id = UUID('a11d1c26-5276-46b8-9076-2ea4bee01dae'), hold = 0.5
+
+    def _demote(target_id, actor_id, *, hold=0.0):
+        """One demotion in its own session, through the guard update_user calls."""
+>       from ffcore.api.users import _guard_superadmin
+E       ImportError: cannot import name '_guard_superadmin' from 'ffcore.api.users' (/work/backend/ffcore/api/users.py)
+
+tests/integration/test_17_3_r2_superadmin_guard.py:207: ImportError
+=============================== warnings summary ===============================
+tests/integration/test_17_3_r2_superadmin_guard.py::test_17_3_r2_self_change_refused[body0-is_active]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/integration/test_17_3_r2_superadmin_guard.py::test_17_3_r2_self_change_refused[body0-is_active]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_17_3_r2_superadmin_guard.py::test_17_3_r2_self_change_refused[body0-is_active]
+FAILED tests/integration/test_17_3_r2_superadmin_guard.py::test_17_3_r2_self_change_refused[body1-is_superadmin]
+FAILED tests/integration/test_17_3_r2_superadmin_guard.py::test_17_3_r2_self_change_refused[body2-superadmin_access]
+FAILED tests/integration/test_17_3_r2_superadmin_guard.py::test_17_3_r2_self_delete_refused
+FAILED tests/integration/test_17_3_r2_superadmin_guard.py::test_17_3_r2_read_superadmin_is_not_a_writer
+FAILED tests/integration/test_17_3_r2_superadmin_guard.py::test_17_3_r2_last_writer_refused_whoever_asks
+FAILED tests/integration/test_17_3_r2_superadmin_guard.py::test_17_3_r2_two_demotions_at_once_one_refused
+7 failed, 9 passed, 2 warnings in 72.57s (0:01:12)
+red exit=1
+
+=== 14:27:11 GREEN: r2 tests
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_17_3_r2_superadmin_guard.py::test_17_3_r2_last_writer_refused_whoever_asks
+FAILED tests/integration/test_17_3_r2_superadmin_guard.py::test_17_3_r2_two_demotions_at_once_one_refused
+2 failed, 14 passed, 2 warnings in 63.95s (0:01:03)
+green-r2 exit=1
+
+=== 14:28:34 GREEN: targeted 17 + 03a + C2 + openapi
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_17_3_r2_superadmin_guard.py::test_17_3_r2_last_writer_refused_whoever_asks
+FAILED tests/integration/test_17_3_r2_superadmin_guard.py::test_17_3_r2_two_demotions_at_once_one_refused
+FAILED tests/integration/test_03a_auth.py::test_03a_4_wrong_password_401_uniform
+3 failed, 421 passed, 2 warnings in 1924.39s (0:32:04)
+targeted exit=1
+
+=== 15:00:54 lint
+ruff check backend scripts data/samples/scripts services tests/deploy
+All checks passed!
+ruff format --check backend scripts data/samples/scripts services tests/deploy
+645 files already formatted
+lint exit=0
+
+=== 15:01:05 make test llmaas
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2386 passed, 2 warnings in 278.89s (0:04:38)
+test exit=0
+
+=== 15:06:00 make test airgap
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2386 passed, 2 warnings in 317.48s (0:05:17)
+test-airgap exit=0
+
+=== 15:11:45 done
+
+=== 15:15:44 FIX: two direct-guard tests reached the unmigrated default DB (no app fixture); configure added (8c620ee9)
+E           psycopg.errors.UndefinedTable: relation "users" does not exist
+=== GREEN rerun: test_17_3_r2_superadmin_guard.py
+12 passed in 92.53s (0:01:32)
+=== 15:16:00 FOLLOWUP-230: test_03a_4 alone
+1 passed, 13 deselected in 25.43s

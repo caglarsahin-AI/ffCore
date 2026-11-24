@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0042
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0043
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -269,3 +269,14 @@ Paket: 17-3 r2 · Cevap: K-17-0035 · Durum: IN_PROGRESS (yığınsız kısım b
 ### C-17-0042 · 2026-11-24 14:24 · → koordinator · YIGIN-AC
 Paket: 17-3 r2 · Cevap: K-GEN-0068 · Yigin: ffcore-17 (hafif: postgres + redis + tools; Vitest node `--network none`)
 Sıra: kırmızı (r2 backend testleri aee8672 `api/users.py` salt okunur bağlanarak; Vitest r1 kaynağı + r2 test dosyası), yeşil ruff + `make test` ×2 + hedefli 17 + 03a + C2 + openapi, Vitest/typecheck/check:api → `17-3-r2-red.log`, `17-3-r2-backend.log`, `17-3-r2-frontend.log`. İmaj kurulmuyor (tools kodu bağlı). Sonra DURUM.
+
+### C-17-0043 · 2026-11-24 15:17 · → koordinator · DURUM + KARAR-GEREK
+Paket: 17-3 r2 · Cevap: K-GEN-0068, K-16-0056 · Durum: IN_PROGRESS (hafif kapı bitti; `ffcore-17` `down -v`, konteyner/volume 0)
+- HEAD **8c620ee98b9604537195d6a84af1ca7a85c60020** (233cd05 üstüne 1 test commit'i: iki doğrudan-koruma testi `app` fikstürü olmadan göç edilmemiş varsayılan DB'ye gidiyordu, `relation "users" does not exist`; `configure` eklendi. Kod değişmedi).
+- **Kırmızı** (`17-3-r2-backend.log`, `17-3-r2-frontend.log`): backend r2 testleri aee8672 `users.py` ile **7 failed / 9 passed** (5 davranış: kendi hesabı ×4 yol + salt okunur süperadmin; 2 `ImportError _guard_superadmin`); geçen 9 = kural olmadan da doğru olanlar (başkasını kapatma, zararsız değişiklik, CSV ×2, sync, bekçi ×4). Vitest r1 kaynağıyla **6 failed / 19 passed** (iki form kodu, kodlar listesi, kopyala, çift parametre, gerekçe metni).
+- **Yeşil:** r2 koruma testleri 12/12 (düzeltmeden sonra); hedefli 17 + 03a + C2 **421 passed**, 3 failed = 2'si yukarıdaki fikstür hatası + `test_03a_4_wrong_password_401_uniform` (FOLLOWUP-230 sıra; tek başına 1 passed); ruff check/format temiz; `make test` llmaas **2386**, airgap **2386**; önyüz lint 0, `tsc` 0, `check:api` güncel, Vitest **64 dosya / 374 passed**.
+
+**KARAR-GEREK: e2e r2 için imaj.** `ffcore/backend:0.0.0-17` ve `ffcore/frontend:0.0.0-17` r1 kodunu taşıyor (13 saat önce kuruldu); r2'nin değişiklikleri (`api/users.py` koruması, `/users` kopyala düğmesi ve devre dışı "Turn off", form mesajları) imajın içinde. K-GEN-0068 "imaj yeniden kurma yok" diyor; bu hâliyle `test_17_4`'ün r2 satırları kesin düşer ve e2e r2'yi sınamaz. Docker: imajlar 61,7 GB (48,2 GB geri kazanılabilir), build cache 6 MB (katman önbelleği yok, kurulum baştan olabilir; süre bilinmiyor). Seçenekler:
+- **A (önerim):** isci-b YIGIN-KAPA'dan sonra yalnız `backend` + `frontend` imajını `up --build --pull never --no-start` ile yeniden kur (e2e imajı r2'de değişmedi, kurulmaz), sonra taze yığınla `test_17_*` + `test_10ab_3`; bittikten sonra eski etiketsiz iki imajı **id ile** kaldırırım (yalnız benim kurduklarım). Etki: e2e r2 kodunu gerçekten sınar; geçici +~8,7 GB, kurulum süresi belirsiz.
+- **B:** imaj kurmadan e2e. Etki: r1 kodunu sınar; `test_17_4` r2 satırları düşer, kanıt değeri yok.
+- **C:** r2'de e2e yok; kural + kopyala Vitest'te, sunucu kuralı backend testlerinde kanıtlı; e2e (ve inceleyici P2 göz kontrolü) merge sonrası main kapısında. Etki: imaj/disk yükü yok, ekran davranışı e2e'de doğrulanmadan merge.
