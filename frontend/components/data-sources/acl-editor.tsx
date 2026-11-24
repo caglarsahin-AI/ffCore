@@ -12,7 +12,8 @@ import { useAccess } from "@/components/session-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ScrollTable } from "@/components/data-sources/scroll-table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useReportError } from "@/components/use-report-error";
 import { ROLES, hasRole } from "@/lib/access";
 import { useAclGroups, useAclMappings, usePutAclMappings } from "@/lib/api/data-sources-queries";
@@ -93,7 +94,7 @@ export function AclEditor({ projectId, source }: { projectId: string; source: Da
           {groups.data.data.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("noGroups")}</p>
           ) : (
-            <Table>
+            <ScrollTable label={t("reported")}>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("group")}</TableHead>
@@ -123,7 +124,7 @@ export function AclEditor({ projectId, source }: { projectId: string; source: Da
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>
+            </ScrollTable>
           )}
         </section>
       )}

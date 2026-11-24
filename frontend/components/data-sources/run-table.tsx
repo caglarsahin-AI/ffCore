@@ -7,7 +7,8 @@ import { isWarningDecision, runVariant } from "@/components/data-sources/source-
 import { ListState } from "@/components/screen";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ScrollTable } from "@/components/data-sources/scroll-table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useReportError } from "@/components/use-report-error";
 import { WriteGate } from "@/components/write-gate";
 import { errorMessageKey } from "@/lib/api/errors";
@@ -21,6 +22,7 @@ const ACTIVE = new Set(["queued", "running"]);
 // cancelled (it stops between items, brief 16 "iptal edilebilir").
 export function RunTable({ projectId, sourceId, running }: { projectId: string; sourceId: string; running: boolean }) {
   const t = useTranslations("DataSources.runs");
+  const tTabs = useTranslations("DataSources.tabs");
   const tErrors = useTranslations("Errors");
   const format = useFormatter();
   const report = useReportError();
@@ -36,7 +38,7 @@ export function RunTable({ projectId, sourceId, running }: { projectId: string; 
   return (
     <ListState query={runs} empty={{ title: t("emptyTitle"), body: t("emptyBody") }}>
       {(rows) => (
-        <Table data-testid="data-source-runs">
+        <ScrollTable label={tTabs("runs")} data-testid="data-source-runs">
           <TableHeader>
             <TableRow>
               <TableHead>{t("started")}</TableHead>
@@ -129,7 +131,7 @@ export function RunTable({ projectId, sourceId, running }: { projectId: string; 
               </Fragment>
             ))}
           </TableBody>
-        </Table>
+        </ScrollTable>
       )}
     </ListState>
   );

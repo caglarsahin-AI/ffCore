@@ -13,7 +13,8 @@ import { useSession } from "@/components/session-provider";
 import { StatusPage } from "@/components/status-page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ScrollTable } from "@/components/data-sources/scroll-table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useDataSources } from "@/lib/api/data-sources-queries";
 
 // Data sources (16): a network folder, Confluence, Jira or SharePoint synced into a knowledge base
@@ -44,7 +45,7 @@ function SourceList({ projectId }: { projectId: string }) {
       {adding && <SourceForm projectId={projectId} onDone={() => setAdding(false)} />}
       <ListState query={sources} empty={{ title: t("emptyTitle"), body: t("emptyBody") }}>
         {(rows) => (
-          <Table data-testid="data-source-table">
+          <ScrollTable label={t("title")} data-testid="data-source-table">
             <TableHeader>
               <TableRow>
                 <TableHead>{t("name")}</TableHead>
@@ -83,7 +84,7 @@ function SourceList({ projectId }: { projectId: string }) {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </ScrollTable>
         )}
       </ListState>
     </Screen>

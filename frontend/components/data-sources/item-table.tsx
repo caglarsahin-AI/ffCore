@@ -9,7 +9,8 @@ import { FieldShell, SELECT } from "@/components/form-parts";
 import { QueryError } from "@/components/screen";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ScrollTable } from "@/components/data-sources/scroll-table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ITEMS_PAGE, useSourceItems } from "@/lib/api/data-sources-queries";
 import type { ItemFilter } from "@/lib/api/data-sources-queries";
 
@@ -27,6 +28,7 @@ function filterOf(view: View, offset: number): ItemFilter {
 // an ACL mapping is admin-only (default_admin) and says so.
 export function ItemTable({ projectId, sourceId, kbId }: { projectId: string; sourceId: string; kbId: string }) {
   const t = useTranslations("DataSources.itemList");
+  const tTabs = useTranslations("DataSources.tabs");
   const format = useFormatter();
   const [view, setView] = useState<View>("active");
   const [offset, setOffset] = useState(0);
@@ -59,7 +61,7 @@ export function ItemTable({ projectId, sourceId, kbId }: { projectId: string; so
       {items.data && items.data.data.length === 0 && <p className="text-muted-foreground" data-testid="data-source-items-empty">{t("empty")}</p>}
       {items.data && items.data.data.length > 0 && (
         <>
-          <Table data-testid="data-source-items">
+          <ScrollTable label={tTabs("items")} data-testid="data-source-items">
             <TableHeader>
               <TableRow>
                 <TableHead>{t("title")}</TableHead>
@@ -110,7 +112,7 @@ export function ItemTable({ projectId, sourceId, kbId }: { projectId: string; so
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </ScrollTable>
           <div className="flex items-center gap-2 text-sm">
             <span>{t("range", { from: offset + 1, to: offset + items.data.data.length, total: items.data.total })}</span>
             <Button variant="outline" size="sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - ITEMS_PAGE))}>
