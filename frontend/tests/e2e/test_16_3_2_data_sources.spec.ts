@@ -33,13 +33,14 @@ async function noSideScroll(page: Page, width: number) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 }
 
-// The three layers of one sync finished (raw → silver → gold), read through the API.
+// One sync finished, read through the API: raw, then silver (gold runs inside silver; a gold
+// run of its own is only an explicit reindex).
 async function synced(projectId: string, sourceId: string) {
   await expect(async () => {
     const runs = await apiCall<{ data: Run[] }>("GET", `/projects/${projectId}/data-sources/${sourceId}/runs?limit=10`);
     const done = new Set(runs.data.filter((r) => r.status === "completed").map((r) => r.layer));
     expect(runs.data.filter((r) => r.status === "failed")).toEqual([]);
-    expect([...done].sort()).toEqual(["gold", "raw", "silver"]);
+    expect([...done].sort()).toEqual(["raw", "silver"]);
   }).toPass({ timeout: 180_000, intervals: [2_000] });
 }
 
@@ -78,7 +79,7 @@ test("test_16_3_2_1: register, test, sync, items, groups, mapping, KB source col
   await page.reload();
   const runs = page.getByTestId("data-source-runs");
   await expect(runs.locator('[data-testid="data-source-run-raw"][data-status="completed"]')).toBeVisible();
-  await expect(runs.locator('[data-testid="data-source-run-gold"][data-status="completed"]')).toBeVisible();
+  await expect(runs.locator('[data-testid="data-source-run-silver"][data-status="completed"]')).toBeVisible();
 
   await page.getByRole("tab", { name: "Items" }).click();
   await expect(page.getByTestId("data-source-item").first()).toBeVisible();
