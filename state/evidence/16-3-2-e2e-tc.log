@@ -1,0 +1,6 @@
+HEAD=1d5e8ff9 + uncommitted e2e spec testid fix 2026-11-24 15:29:23 frontend typecheck + eslint e2e spec
+typecheck=0
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+eslint=0

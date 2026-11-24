@@ -1,4 +1,4 @@
-HEAD=5006037a3a13084f4c772ca5d3d4af8ceb192e92 2026-11-24 07:05:33 frontend check:api typecheck lint vitest (node --network none)
+HEAD=1d5e8ff9b8d922e8ccdd3d1a887f5cdde67a7d76 2026-11-24 14:25:14 frontend check:api typecheck lint vitest (node --network none)
 checkapi=0
 
 API contract copies and generated types are current.

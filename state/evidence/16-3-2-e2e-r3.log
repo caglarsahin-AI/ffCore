@@ -1,0 +1,108 @@
+=== 16-3-2 e2e r3 HEAD=1d5e8ff9b8d922e8ccdd3d1a887f5cdde67a7d76 2026-11-24 15:01:35 (K-16-0057 A: backend image rebuilt with cache)
+0
+
+=== 15:01:36 VM disk headroom
+overlay         118G   92G   21G  82% /
+
+=== 15:01:40 image ids
+ffcore/backend:0.0.0-16 sha256:f1847a76df78537f8ff59074a03ec330c1b929858b875e8d5ad91ad1ca7668ef 2026-11-24T11:56:53.483951Z
+ffcore/e2e:0.0.0-16 sha256:07a47ca6e38116460c6495296e0a32e62e1bba30aeb09385e1e2d6519aadbf26 2026-11-24T01:40:42.9772615Z
+
+=== 15:01:42 leftover down -v (stopped r3)
+Warning: No resource found to remove for project "ffcore-16".
+
+=== 15:01:50 VM disk before build
+overlay         118G   92G   21G  82% /
+
+=== 15:01:52 backend image (cached rebuild: up --build --pull never --no-start --no-deps backend)
+ Volume "ffcore-16_redis_data"  Creating
+ Volume "ffcore-16_redis_data"  Created
+ Volume "ffcore-16_langfuse_postgres_data"  Creating
+ Volume "ffcore-16_langfuse_postgres_data"  Created
+ Container ffcore-16-backend-1  Creating
+ Container ffcore-16-backend-1  Created
+backend-image exit=0
+
+=== 15:02:05 VM disk after build
+overlay         118G   92G   21G  82% /
+avail_gb=21
+
+=== 15:02:10 NER weights (copy from ffcore_model_cache, no network)
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
+
+=== 15:02:19 stack (up --no-build --pull never --wait)
+ Container ffcore-16-redis-1  Healthy
+ Container ffcore-16-mcp-search-1  Healthy
+ Container ffcore-16-mcp-sql-1  Healthy
+up exit=0
+
+=== 15:03:28 seed (prompts + superadmin)
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+superadmin created: 8cdc673d-2b46-42ef-8f2b-fa2bcd8abe66
+
+=== 15:04:03 whole suite (grep-invert @model-missing), no screenshots
+e2e-main exit=1
+  ✓   67 [chromium] › tests/e2e/test_10af_3_provider_test.spec.ts:12:5 › test_10af_3_provider_test: an unsaved configuration is tested, and a failed test does not block saving (3.4s)
+  ✓   87 [chromium] › tests/e2e/test_10bp1_12_query_failures.spec.ts:7:5 › test_10bp1_12_query_failures: a failed knowledge base read is an error, never an empty screen (1.6s)
+  ✓   93 [chromium] › tests/e2e/test_10bp1_4_gate_reject.spec.ts:10:5 › test_10bp1_4_gate_reject: a rejected and a failed file stay in the list with their reason and code (4.4s)
+  ✓  119 [chromium] › tests/e2e/test_10bp2_13_query_failures.spec.ts:9:5 › test_10bp2_13_query_failures: a missing record or a failed list is an error, never an empty screen (4.2s)
+  ✘  212 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:49:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column (17.3s)
+  -  213 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:109:9 › test_16_3_2_2_screens: light desktop
+  -  214 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:109:9 › test_16_3_2_2_screens: light mobile
+  -  215 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:109:9 › test_16_3_2_2_screens: dark desktop
+  -  216 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:109:9 › test_16_3_2_2_screens: dark mobile
+  1) [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:49:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column 
+    Error: expect(locator).toHaveAttribute(expected) failed
+        at /work/frontend/tests/e2e/test_16_3_2_data_sources.spec.ts:103:70
+    Error Context: test-results/test_16_3_2_data_sources-t-88c14-ps-mapping-KB-source-column-chromium/error-context.md
+    test-results/test_16_3_2_data_sources-t-88c14-ps-mapping-KB-source-column-chromium/trace.zip
+        npx playwright show-trace test-results/test_16_3_2_data_sources-t-88c14-ps-mapping-KB-source-column-chromium/trace.zip
+  1 failed
+    [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:49:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column 
+  211 passed (19.3m)
+
+=== 15:23:58 16-3-2 spec with screenshots
+e2e-shots exit=1
+  ✘  1 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:49:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column (13.5s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: element(s) not found
+  1 failed
+
+=== 15:26:24 sync_runs
+ layer  | mode  |  status   | error | listed | added | skipped 
+--------+-------+-----------+-------+--------+-------+---------
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+(4 rows)
+
+
+=== 15:26:34 service + Langfuse logs (error lines per service)
+backend lines=6128 errors=110
+worker lines=138 errors=5
+sync-worker lines=154 errors=0
+agent-worker lines=203 errors=0
+langfuse-web lines=1198 errors=0
+langfuse-worker lines=294 errors=6
+langfuse-clickhouse lines=11 errors=0
+langfuse-postgres lines=74 errors=0
+
+=== 15:27:37 image ids after
+ffcore/backend:0.0.0-16 sha256:f1847a76df78537f8ff59074a03ec330c1b929858b875e8d5ad91ad1ca7668ef 2026-11-24T11:56:53.483951Z
+
+=== 15:27:39 docs/images after
+
+=== 15:27:40 down -v
+ Volume ffcore-16_redis_data  Removed
+ Volume ffcore-16_e2e_node_modules  Removed
+containers=0 volumes=0
+
+=== 15:28:07 exit summary
+e2e-main exit=1
+e2e-shots exit=1
+E2E=KIRMIZI
+
+=== 15:28:08 done

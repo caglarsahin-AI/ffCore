@@ -1,21 +1,10 @@
-HEAD=5006037a3a13084f4c772ca5d3d4af8ceb192e92 2026-11-24 07:04:52 make lint + 16 unit + contract 16
+HEAD=1d5e8ff9b8d922e8ccdd3d1a887f5cdde67a7d76 2026-11-24 14:24:33 make lint + 16 unit + contract 16
 ruff check backend scripts data/samples/scripts services tests/deploy
 All checks passed!
 ruff format --check backend scripts data/samples/scripts services tests/deploy
 653 files already formatted
 lint=0
+........................................................................ [ 48%]
 ........................................................................ [ 97%]
 ....                                                                     [100%]
-=================================== FAILURES ===================================
-______________ test_16_1_fs_config_refuses_paths_out_of_the_base _______________
-tests/unit/test_16_1_fs_driver.py:131: in test_16_1_fs_config_refuses_paths_out_of_the_base
-    driver(settings, base, root)
-tests/unit/test_16_1_fs_driver.py:22: in driver
-    return FsDriver(spec, None, None, settings)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ffcore/sources/fs.py:86: in __init__
-    raise SourceError("config_invalid", f"{where}: {error.get('msg', 'invalid')}") from None
-E   ffcore.sources.base.SourceError: config_invalid: root: Value error, path_outside_base: root must be relative to FS_SOURCES_BASE, not an absolute path
-=========================== short test summary info ============================
-FAILED tests/unit/test_16_1_fs_driver.py::test_16_1_fs_config_refuses_paths_out_of_the_base
-1 failed, 147 passed in 27.12s
+148 passed in 28.04s

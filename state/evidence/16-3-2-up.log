@@ -1,4 +1,7 @@
-HEAD=c289342b4f3a0723b1496adad09b3a40bc18addb 2026-11-24 07:03:17 up postgres redis
- Container ffcore-16-postgres-1  Healthy
+HEAD=1d5e8ff9b8d922e8ccdd3d1a887f5cdde67a7d76 2026-11-24 14:24:09 leftover down -v, then up postgres redis (no build)
+ Volume ffcore-16_redis_data  Removed
+ Volume ffcore-16_langfuse_minio_data  Removed
+ Network ffcore-16_default  Removed
  Container ffcore-16-redis-1  Healthy
+ Container ffcore-16-postgres-1  Healthy
 up=0

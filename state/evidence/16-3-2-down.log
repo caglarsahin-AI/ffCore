@@ -1,5 +1,4 @@
-HEAD=863810f3644e5323ff5dd90eaf9afc5d0795ea70 2026-11-24 05:32:37 down -v
- Volume ffcore-16_langfuse_clickhouse_data  Removed
- Volume ffcore-16_model_cache  Removed
+HEAD=e3232a1d770dededa9dbf61523111b0910c37c6f 2026-11-24 15:30:31 down -v (r4 stopped, slot to isci-c)
+ Volume ffcore-16_langfuse_minio_data  Removed
  Network ffcore-16_default  Removed
 containers=0 volumes=0

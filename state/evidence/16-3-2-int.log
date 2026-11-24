@@ -1,2 +1,2 @@
-HEAD=863810f3644e5323ff5dd90eaf9afc5d0795ea70 2026-11-24 05:16:07 (UTC 02:16:08) targeted test-int rerun after K-16-0052: 16-3-2, 16-3, 16-2, 16-1 (all), 04a api
-77 passed, 1 warning in 937.75s (0:15:37)
+HEAD=1d5e8ff9b8d922e8ccdd3d1a887f5cdde67a7d76 2026-11-24 14:36:31 targeted test-int: 16-3-2, 16-3, 16-2, 16-1 (all), 04a api
+79 passed, 1 warning in 850.81s (0:14:10)
