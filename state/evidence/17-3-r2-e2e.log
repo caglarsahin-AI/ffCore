@@ -1,0 +1,59 @@
+=== 17-3 r2 e2e HEAD=8c620ee98b9604537195d6a84af1ca7a85c60020 2026-11-24 15:31:48
+old backend=sha256:d1b261e7ed68f803ea98d8b9e2ac554b8f2e839cc8ae0cdae3b646ee2b91ec3f
+
+=== 15:31:50 disk before build
+Docker VM free 21 GB
+
+=== 15:31:54 build backend (--pull never --no-start --no-deps)
+ Volume "ffcore-17_langfuse_clickhouse_data"  Creating
+ Volume "ffcore-17_langfuse_clickhouse_data"  Created
+ Volume "ffcore-17_langfuse_clickhouse_logs"  Creating
+ Volume "ffcore-17_langfuse_clickhouse_logs"  Created
+ Container ffcore-17-backend-1  Creating
+ Container ffcore-17-backend-1  Created
+build exit=0
+new backend=sha256:5a1de2a3310d574c2d5421d144e5ba973ab4b74897d0efc81d5a80f9902b3174
+
+=== 15:32:07 remove the old backend image by id (only if replaced)
+Deleted: sha256:990d57f8336aeabe56e4f88979e47047e4dddac770bacc440472e318b45f64d7
+Deleted: sha256:ab9e36c8f8d99ca084c87b0c5b65360ddef5fd041ce7d34560c484734050c8fc
+
+=== 15:32:10 disk after build
+Docker VM free 21 GB
+
+=== 15:32:17 NER weights (copy from ffcore_model_cache, read-only, no network)
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
+
+=== 15:32:28 stack (B form, --no-build)
+ Container ffcore-17-mcp-sql-1  Healthy
+ Container ffcore-17-mcp-search-1  Healthy
+up exit=0
+
+=== 15:33:44 seed (prompts + superadmin)
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+superadmin created: 8c948764-5105-495e-a49a-99a6c5a9a060
+
+=== 15:34:13 e2e test_17_* + test_10ab_3 (screenshots to e2e-shots-17)
+  ✓   1 [chromium] › tests/e2e/test_10ab_3_members.spec.ts:7:5 › test_10ab_3_members: add an analyst, switch to read, remove (5.8s)
+  ✓   2 [chromium] › tests/e2e/test_10ab_3_members.spec.ts:30:5 › test_10ab_3_members: reserved roles are not offered (2.7s)
+  ✓   3 [chromium] › tests/e2e/test_17_1_oidc_sign_in.spec.ts:10:5 › test_17_1_oidc_sign_in_chat_only: the organisation button signs in, the console redirects to the chat (3.2s)
+  ✓   4 [chromium] › tests/e2e/test_17_1_oidc_sign_in.spec.ts:26:5 › test_17_2_callback_errors: the provider's refusal and a broken address sign nobody in (1.4s)
+  ✓   5 [chromium] › tests/e2e/test_17_3_users_import.spec.ts:9:5 › test_17_3_import_then_forced_password (8.4s)
+  ✓   6 [chromium] › tests/e2e/test_17_4_users_link.spec.ts:9:5 › test_17_4_users_link_unlink_toggle (3.6s)
+  ✓   7 [chromium] › tests/e2e/test_17_4_users_link.spec.ts:40:5 › test_17_4_users_read_only_superadmin (1.3s)
+  ✓   8 [chromium] › tests/e2e/test_17_5_mappings_providers.spec.ts:9:5 › test_17_5_project_admin_mappings (2.0s)
+  ✓   9 [chromium] › tests/e2e/test_17_5_mappings_providers.spec.ts:32:5 › test_17_5_identity_screen (1.8s)
+  ✓  10 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: light desktop (9.3s)
+  ✓  11 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: light mobile (8.4s)
+  ✓  12 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: dark desktop (11.1s)
+  ✓  13 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: dark mobile (8.4s)
+  13 passed (3.3m)
+e2e exit=0
+
+=== 15:38:07 screenshots
+24
+
+=== 15:38:08 done
+=== backend image check: _guard_superadmin x3 in ffcore/api/users.py

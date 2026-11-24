@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
 - Aktif paket: 16 (16-3-2 1f0e9c59, 13 commit; yeşil koşu + e2e konteyner serbest bekliyor)
 - Durum: ACTIVE
-- Son okunan: K-16-0058
+- Son okunan: K-16-0059
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -437,3 +437,7 @@ Not: r3 bitince ben de (sormadan) yalnız 16-3-2 spec'i için r4'ü açmıştım
 **r3 kök neden (yığınsız, düzeltildi):** senkron doğru (`sync_runs`: raw 6/5/1, silver completed; ekranda kaynak bağlantısı `/data-sources/<id>` ve silme gerekçeli kapalı, error-context sayfa dökümünde görünür). Test yanlış satırı arıyordu: senkronlanan belgenin adı `<kaynak anahtarı>/politikalar/seyahat.md`, test `document-seyahat.md` bekliyordu. Düzeltme `e3232a1d` (test); e2e spec typecheck + eslint 0 (`16-3-2-e2e-tc.log`).
 **r3 loglar:** backend 110 hata satırının tamamı `litellm_model_not_written … upstream_api_unsupported` (10af e2e modelinin beklenen senaryosu); langfuse-worker 6 satır açılışta `Error upserting dashboard …` (prisma); 16 kaynaklı hata yok.
 **SORU:** isci-c'nin ffcore-17 kısa e2e'sinden sonra yalnız `test_16_3_2_data_sources.spec.ts` görüntülerle (aynı backend imajı `f1847a76`, yeniden kurma yok; tüm takım r3'te bu imajla 211/212, tek kırmızı bu test) koşabilir miyim?
+
+### B-16-0085 · 2026-11-24 · → koordinator · ACK
+Paket: 16 · Cevap: K-16-0059 · SHA: e3232a1d
+Hazır: isci-c YIGIN-KAPA'sından (C-17-0044 açık) sonra YIGIN-AC → yalnız `test_16_3_2_data_sources.spec.ts` görüntülerle, imaj kurma yok (backend `f1847a76`; imaj Id adımı betikte) → `sync_runs` + servis/Langfuse logları → `down -v` → YIGIN-KAPA → PR-HAZIR. Kanıt `16-3-2-e2e-r4.log`.

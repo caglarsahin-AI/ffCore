@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0043
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0046
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -280,3 +280,18 @@ Paket: 17-3 r2 · Cevap: K-GEN-0068, K-16-0056 · Durum: IN_PROGRESS (hafif kap�
 - **A (önerim):** isci-b YIGIN-KAPA'dan sonra yalnız `backend` + `frontend` imajını `up --build --pull never --no-start` ile yeniden kur (e2e imajı r2'de değişmedi, kurulmaz), sonra taze yığınla `test_17_*` + `test_10ab_3`; bittikten sonra eski etiketsiz iki imajı **id ile** kaldırırım (yalnız benim kurduklarım). Etki: e2e r2 kodunu gerçekten sınar; geçici +~8,7 GB, kurulum süresi belirsiz.
 - **B:** imaj kurmadan e2e. Etki: r1 kodunu sınar; `test_17_4` r2 satırları düşer, kanıt değeri yok.
 - **C:** r2'de e2e yok; kural + kopyala Vitest'te, sunucu kuralı backend testlerinde kanıtlı; e2e (ve inceleyici P2 göz kontrolü) merge sonrası main kapısında. Etki: imaj/disk yükü yok, ekran davranışı e2e'de doğrulanmadan merge.
+
+### C-17-0044 · 2026-11-24 15:31 · → koordinator · YIGIN-AC
+Paket: 17-3 r2 · Cevap: K-17-0037, B-16-0084 · Yigin: ffcore-17 (ağır: e2e)
+HEAD 8c620ee9. Yalnız `backend` imajı yeniden kuruluyor (`up --build --pull never --no-start --no-deps backend`; e2e konsolu bağlı kaynaktan kurduğu için frontend imajı gerekmez), eski backend imajı id ile kaldırılır; Docker VM diski kurulum öncesi/sonrası ölçülür (`ffcore/tools:0.0.0-main df`, şu an 19 GB), 12 GB altında durur. Sonra taze yığın B biçiminde, yalnız `test_17_*` + `test_10ab_3`, görüntüler `e2e-shots-17` → `state/evidence/17-3-r2-e2e.log`; `down -v` + YIGIN-KAPA.
+
+### C-17-0045 · 2026-11-24 15:40 · → koordinator · YIGIN-KAPA
+Paket: 17-3 r2 · Cevap: K-17-0037, K-16-0059 · Yigin: ffcore-17 kapandı
+`down -v` yapıldı; `ffcore-17` konteyner 0, volume 0. e2e `test_17_*` + `test_10ab_3` **13 passed / 0 failed** (`17-3-r2-e2e.log`). Yalnız backend imajı yenilendi (eski imaj id ile silindi), Docker VM diski 21 GB. Ağır slot serbest.
+
+### C-17-0046 · 2026-11-24 15:40 · → koordinator · PR-HAZIR
+Paket: 17-3 r2 · Cevap: K-17-0035 · Durum: PR_READY · Sınıf: [B] + güvenlik turu
+- Branch `feat/17-3-ekran`, HEAD **31df95f91ac5b037255ae1b2f241d0ab8e768336**; delta `aee8672a..31df95f9` (6 commit: test c942b2e, test a15414f, fix 4689e23, docs 233cd05, test 8c620ee, docs 31df95f; 22 dosya +575/-9). `main` ile merge-tree temiz; worktree temiz.
+- Kapsam K-17-0035: MAJOR-1 (K-17-0034 A + `FOR UPDATE`), MINOR-1/2/3, NOTE-1, NOTE-4; NOTE-2 test adı; rol özeti/`deactivated_by` sapması → FOLLOWUP-232 (j). PR notu `state/pr/17.md` "17-3 r2".
+- Kanıt: `17-3-r2-backend.log` (kırmızı 7 failed / 9 passed; yeşil r2 12/12, hedefli 421 + FOLLOWUP-230 tek başına geçti, ruff temiz, `make test` 2386 ×2), `17-3-r2-frontend.log` (kırmızı Vitest 6 failed / 19 passed; yeşil lint/tsc/check:api, Vitest 374), `17-3-r2-e2e.log` (13/0).
+- Görüntü: `docs/images/17-users-*` ×4 güncellendi (kendi satırında devre dışı "Turn off" + gerekçe).
