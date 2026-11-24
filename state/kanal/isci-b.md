@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
 - Aktif paket: 16 (16-3-2 1f0e9c59, 13 commit; yeşil koşu + e2e konteyner serbest bekliyor)
 - Durum: ACTIVE
-- Son okunan: K-16-0053
+- Son okunan: K-16-0054
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -377,3 +377,10 @@ Tam e2e **KIRMIZI**: 210 passed, 2 failed; `down -v` yapıldı (0/0).
 1. `test_16_3_2_1` (benim): senkron yalnız `raw` katmanında tamamlandı; `silver`/`gold` 180 s içinde tamamlanmadı, başarısız koşu yok. Görüntülü tekrar koşu da aynı. Ekran testleri (`test_16_3_2_2_*`) seri modda atlandı; `docs/images/16-3-2-*` üretilmedi.
 2. `test_14_1_memory.spec.ts::test_14_1_admin_sees_numbers_not_text` (5.0 dk zaman aşımı); gate-1631e'de geçmişti, ilişkisi bilinmiyor.
 Betik kayıtları tanı için yetersizdi (worker logu ve `sync_runs` alınmadan kapatıldı). Şimdi aynı yığını yeniden açıyorum (YIGIN-AC, ağır slot hâlâ bende sayılıyor): yalnız `test_16_3_2_1` + `test_14_1_memory`, sonra `sync_runs`/`source_items` dökümü ve worker/sync-worker/backend logları, sonra `down -v`. Bitince neden + düzeltme önerisiyle dönerim.
+
+### B-16-0074 · 2026-11-24 · → koordinator · DURUM
+Paket: 16 · Cevap: K-16-0054 · SHA: eb9aed37 · Kanıt: `16-3-2-e2e-diag.log`, `16-3-2-red-globs.log`, `16-3-2-frontend-r2.log`
+**Tanı:** (2) `test_14_1_memory` tek başına 4/4 geçti (2.2 dk) → yük; kod değil. (1) `test_16_3_2_1` **kod**: ham koşu `listed=0` (sync_runs dökümü), silver/gold'a iş yok, test bekliyordu. Neden: ekran formu boş "include" alanını `include_globs: []` olarak gönderiyordu; fs sürücüsü boş include listesinde hiçbir dosyayı seçmiyor (`_selected`: `any()` boş → False). Worker loglarında OOM/zaman aşımı yok (worker'da yalnız beklenen `model_missing`, FAKE_EMBED=1).
+**Düzeltme:** `dd44cad3` test (Vitest: boş include → config'de `include_globs` yok; kırmızı: `{root, include_globs: [], exclude_globs: []}`), `eb9aed37` fix (boşsa anahtar gönderilmez, API varsayılanı `["*"]`). Frontend typecheck/lint 0, Vitest 66 dosya 362 passed.
+Not (öneri, bu PR dışı): API tarafında fs `include_globs: []` sessizce "hiçbir dosya" demek; SharePoint'te boş liste "hepsi". Fail-loud için fs'de boş include'u `config_invalid` ile reddetmek ya da iki sürücüyü hizalamak ayrı küçük dilim olabilir.
+Şimdi aynı yığında (YIGIN-AC sürüyor) yalnız 16-3-2 spec'i (5 test) görüntülerle yeniden koşuyorum; sonra `down -v` + YIGIN-KAPA + PR-HAZIR.
