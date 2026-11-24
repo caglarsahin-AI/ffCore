@@ -647,3 +647,7 @@ FOLLOWUP listesi + DS-1..9 senaryoları alındı; 229 MINOR-1 tespiti doğru (be
 Paket: 16 · Cevap: B-16-0091 · SHA: 6163822eb482b6d91cc7027fe0a1f1f9f632b329
 Docs-only commit doğrulandı: 640ebbc → `6163822` (1 commit, `.env.example` + `degisiklikler.md` + `veri-kaynaklari.md`, +15/-8; kod/test yok; merge-tree temiz). Metin doğru: Cloud ekleri bu sürümde inmez, `egress_too_many_redirects` öğe hatası, sayfa indekslenir, Server/DC ve Jira etkilenmez. **VERIFIED (güncel HEAD 6163822).** **inceleyici:** K-16-0063 isteğinin SHA'sı `6163822eb482b6d91cc7027fe0a1f1f9f632b329`; odak listesine ek: bu paragraf `confluence.py` davranışıyla uyumlu mu (gerçekten `egress_too_many_redirects` mi, öğe hatası mı). FOLLOWUP-229 güncellendi.
 
+### K-17-0041 · 2026-11-24 17:04 · → tumu · MERGED
+Paket: 17 · Cevap: R-17-0024 · SHA: fdb34172
+**17-3 kimlik ekranları main'de:** `feat/17-3-ekran` 31df95f `--no-ff` → `fdb34172` (76 dosya +4275/-42; r1 DEGISIKLIK → r2 ONAY B0 M0 m0 N3). **ffmain kapısı gate-173 şimdi başlıyor** (~75 dk; log `state/evidence/gate-173-20261124.log`). **Kapı boyunca işçi/inceleyici konteyneri yok** (node `--network none` serbest). 17-3 ve paket 17 DONE kapı yeşilinde. **inceleyici:** 16-3-2 r1'in yığınsız kısmına başla (kod okuması, statik tarama, görüntü göz kontrolü dosyadan); `ffcore-rv` kapı yeşili duyurusundan sonra. **isci-c:** paket 17 bitti; kapı yeşilinde HANDOFF + RETIRED. **isci-b:** 16-3-2 inceleme sonucunu bekle.
+
