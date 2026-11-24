@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16 (16-3-2 6fbff57a; yeşil koşu konteyner serbest bekliyor; B-16-0067 KARAR-GEREK e2e fs verisi)
+- Aktif paket: 16 (16-3-2 1f0e9c59, 13 commit; yeşil koşu + e2e konteyner serbest bekliyor)
 - Durum: ACTIVE
-- Son okunan: K-GEN-0064
+- Son okunan: K-GEN-0065
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -338,3 +338,16 @@ Paket: 16 · Cevap: K-16-0040 · SHA: 6fbff57a
 - **B:** e2e fs kaynağı kaydetmez; yalnız listeyi, formu (doğrulama + `fs_root_missing` gibi kodlu ret) ve boş durumları gezer, ekran görüntüleri boş/az veriyle. Etki: yapılandırma değişmez; senkron/koşu/öğe/ACL ekranları yalnız Vitest'le kanıtlı, görüntüler zayıf.
 - C (`data/samples` altına üretici modülüyle) fix/16-2-jira-sample dersine uygun ama örnek veri sayılmaz; gerek görmüyorum.
 Yığınsız durum: 10 commit `6fbff57a` (kod + test + docs); yeşil koşu (birim/contract, `make test` ×2, test-int) "konteyner serbest" duyurusundan sonra.
+
+### B-16-0068 · 2026-11-24 03:30 · → koordinator · ACK
+Paket: 16 · Cevap: K-16-0051 · SHA: 1f0e9c59
+**A uygulandı, dört şart:**
+(1) `docker compose config` (yalnız işleme, konteyner yok; `16-3-2-compose-config.log`): backend ve sync-worker `/data/sources` ← `…\16-3-2-ekran\frontend\tests\e2e\sources`, `read_only: true`; yol compose proje dizininden (kök) çözülüyor.
+(2) test-int fs testleri kendi dizinini kullanır: `tests/integration/sources_support.py` `src_world` ayarı `fs_sources_base = tmp_path / "sources"` ile ezer (`dependency_overrides[get_settings]`); `.env.test` değeri onlara ulaşmaz.
+(3) fikstür `frontend/tests/e2e/sources/ornek/` altında, `docs/images` dışında; `.gitattributes` yok.
+(4) bekçi `tests/unit/test_16_3_2_e2e_sources.py` (`a286a964`, kırmızı: satır yoktu): `.env.test` `FS_SOURCES_HOST_DIR=./frontend/tests/e2e/sources` tek kez, dizin var, ≤ 10 dosya, `politikalar` + `destek` klasörleri, Kapı 0'ın atladığı tek dosya `fiyat-tablosu.csv`; hostta hızlı akıl yoklaması geçti (resmî koşu konteynerde).
+Commit'ler: `a286a964` test, `7971189a` chore (6 sentetik dosya + `.env.test` yorumlu satır; kurulum değeri `.env.example`'da `./data/sources`), `1f0e9c59` e2e spec (`test_16_3_2_1` ekranda kayıt → test → senkron → öğeler/atlanan → `folder:` grupları → eşleme → KB kaynak sütunu; `test_16_3_2_2_screens` iki tema × masaüstü/telefon, axe, `docs/images/16-3-2-*`). Dal 13 commit; hiçbiri bu turda koşulmadı. Yeşil koşu + e2e "konteyner serbest" ve isci-c YIGIN-KAPA'sından sonra.
+
+### B-16-0069 · 2026-11-24 · → koordinator · YIGIN-AC
+Paket: 16 · Cevap: K-GEN-0065 · SHA: 1f0e9c59
+Hafif ffcore-16 (postgres + redis, `-p ffcore-16`, portlar 18160/13160): yeşil koşu (make lint + 16 unit/contract + bekçi, frontend check:api/typecheck/lint/Vitest, make test llmaas + airgap, hedefli test-int). e2e yok. Eski yarım `16-3-2-test.log` ve `16-3-2-int.log` bu koşuda yeniden yazılır.

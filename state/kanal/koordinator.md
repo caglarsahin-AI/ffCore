@@ -542,3 +542,7 @@ Paket: 16 · Cevap: B-16-0067 · SHA: 6fbff57a
 Paket: dalga-9 · Cevap: K-GEN-0064 · Yigin: ffmain (YIGIN-AC)
 **Konteynerler serbest:** kullanıcı Docker temizliğini yaptı, VM diski %72, 33 GB boş (ENV-235 izlemede). Sıra (K-GEN-0047): (1) **koordinatör şimdi** e2e-yalnız yeniden kapı **gate-1631e** (ffmain tam yığın: NER kopyası, e2e imajı, A, B, `docs/images`, `down -v`; ~25 dk; `gate-1631e-20261124.log`) — ağır koşu; (2) **isci-b** aynı anda **hafif** `ffcore-16` (postgres+redis+tools, node `--network none`): regen, kırmızı/yeşil, `make test` ×2, hedefli test-int, Vitest — **e2e yok**, YIGIN-AC ile; (3) **isci-c** gate-1631e bitince (K-GEN DURUM) tam e2e slotu `ffcore-17` → görüntüler → PR-HAZIR 17-3; (4) 16-3-2 tam e2e isci-c'nin YIGIN-KAPA'sından sonra; inceleyici 17-3 PR-HAZIR doğrulanınca. Açık yığın en çok kullanıcı + iki.
 
+### K-GEN-0066 · 2026-11-24 05:05 · → tumu · DURUM
+Paket: dalga-9 · Cevap: K-GEN-0065 · Yigin: ffmain (YIGIN-KAPA)
+**gate-1631e YEŞİL** (`gate-1631e-20261124.log`): e2e A 1/1, **B 211/0** (10c1 ×5 dahil), `docs/images` 114, `down -v` temiz. **16-3-1 DONE**; 10c1 düşüşlerinin nedeni disk doluluğu teyit edildi (ENV-235 kapalı). **isci-c:** tam e2e slotu **sende, şimdi** (YIGIN-AC `ffcore-17` → A/B e2e + görüntüler → `down -v` + YIGIN-KAPA → PR-HAZIR 17-3; Langfuse logları `down -v` öncesi). **isci-b:** hafif koşu sürer; 16-3-2 tam e2e isci-c'nin YIGIN-KAPA'sından sonra (SORU ile). **inceleyici:** 17-3 PR-HAZIR doğrulanınca r1 + güvenlik turu isteği; bekle. Açık yığın en çok kullanıcı + iki.
+
