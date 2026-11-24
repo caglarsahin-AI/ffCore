@@ -174,6 +174,13 @@ const KEYS = {
   prune_refused: "pruneRefused",
   count_mismatch: "countMismatch",
   kb_deleted: "kbDeleted",
+  schedule_invalid: "scheduleInvalid",
+  fs_source_superadmin_only: "fsSourceSuperadminOnly",
+  knowledge_base_has_sources: "knowledgeBaseHasSources",
+  queue_unavailable: "queueUnavailable",
+  run_abandoned: "runAbandoned",
+  listing_failed: "listingFailed",
+  count_failed: "countFailed",
 } as const;
 
 export type ErrorMessageKey = (typeof KEYS)[keyof typeof KEYS] | "notFound" | "unexpected";

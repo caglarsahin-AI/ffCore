@@ -42,6 +42,7 @@ const FIELD_OF: Record<string, Field> = {
   secret_required: "secret",
   secret_invalid: "secret",
   secret_unexpected: "secret",
+  schedule_invalid: "schedule",
 };
 
 // One value per line (folder paths, globs, space keys, site ids); empty lines are dropped,

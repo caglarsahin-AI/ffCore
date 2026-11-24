@@ -578,7 +578,14 @@
     "tooLarge": "Dosya giriş sınırından büyük.",
     "pruneRefused": "Kaynağın sınırından çok öğe silinecekti; hiçbir şey silinmedi.",
     "countMismatch": "Kaynağın sayımı listelemeyle uyuşmadı; hiçbir şey silinmedi.",
-    "kbDeleted": "Kaynağın bilgi tabanı silindi."
+    "kbDeleted": "Kaynağın bilgi tabanı silindi.",
+    "scheduleInvalid": "Zamanlama geçerli değil (saatlik 0-59 arası dakika; günlük ve haftalık SS:DD saat; haftalık bir gün ister).",
+    "fsSourceSuperadminOnly": "Ağ klasörünü yalnız kurulum süper yöneticisi kaydedebilir ya da okuduğunu değiştirebilir.",
+    "knowledgeBaseHasSources": "Bu bilgi tabanını etkin bir veri kaynağı besliyor; önce kaynağı duraklatın ya da silin.",
+    "queueUnavailable": "Senkron kuyruğuna ulaşılamıyor; biraz sonra yeniden deneyin.",
+    "runAbandoned": "Koşu bitmeden durdu (işçi yeniden başladı); yeniden başlatın.",
+    "listingFailed": "Kaynağın listelemesi başarısız oldu; hiçbir şey silinmedi.",
+    "countFailed": "Kaynağın öğe sayısı okunamadı; hiçbir şey silinmedi."
   },
   "ProviderTest": {
     "title": "Bağlantı testi",

@@ -578,7 +578,14 @@
     "tooLarge": "The file is larger than the intake limit.",
     "pruneRefused": "More items would be deleted than the source's limit allows; nothing was deleted.",
     "countMismatch": "The source's count did not match the listing; nothing was deleted.",
-    "kbDeleted": "The source's knowledge base was deleted."
+    "kbDeleted": "The source's knowledge base was deleted.",
+    "scheduleInvalid": "The schedule is not valid (hourly needs a minute 0-59; daily and weekly need a time HH:MM; weekly a day).",
+    "fsSourceSuperadminOnly": "Only the installation superadmin can register a network folder or change what it reads.",
+    "knowledgeBaseHasSources": "An active data source feeds this knowledge base; pause or delete the source first.",
+    "queueUnavailable": "The sync queue is not reachable; try again in a moment.",
+    "runAbandoned": "The run stopped without finishing (the worker restarted); start it again.",
+    "listingFailed": "The source's listing failed, so nothing was deleted.",
+    "countFailed": "The source's item count could not be read, so nothing was deleted."
   },
   "ProviderTest": {
     "title": "Connection test",
