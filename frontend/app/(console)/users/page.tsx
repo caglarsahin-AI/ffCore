@@ -5,6 +5,8 @@ import { useState } from "react";
 
 import { ListState, Screen } from "@/components/screen";
 import { useReportError } from "@/components/use-report-error";
+import { useSession } from "@/components/session-provider";
+import { CopyButton } from "@/components/users/copy-button";
 import { ImportPanel } from "@/components/users/import-panel";
 import {
   AlertDialog,
@@ -19,6 +21,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { WriteGate } from "@/components/write-gate";
 import { useIdentityProviders, useUpdateUser, useUserList } from "@/lib/api/identity-queries";
 import type { User } from "@/lib/api/identity-queries";
+import { turnOffBlock, type TurnOffBlock } from "@/lib/superadmin-guard";
 
 type Source = "local" | "ldap" | "oidc";
 type Pending = { kind: "link"; user: User; to: "ldap" | "oidc" } | { kind: "unlink"; user: User } | null;
@@ -32,6 +35,7 @@ export default function UsersPage() {
   const providers = useIdentityProviders();
   const update = useUpdateUser();
   const report = useReportError();
+  const { me } = useSession();
   const [pending, setPending] = useState<Pending>(null);
   const [temporary, setTemporary] = useState<{ email: string; password: string } | null>(null);
 
@@ -76,6 +80,7 @@ export default function UsersPage() {
                     key={user.id}
                     user={user}
                     canLink={{ ldap: enabled("ldap"), oidc: enabled("oidc") }}
+                    block={turnOffBlock(user, me.user.id, rows)}
                     onLink={(to) => setPending({ kind: "link", user, to })}
                     onUnlink={() => setPending({ kind: "unlink", user })}
                     onToggle={() =>
@@ -121,6 +126,9 @@ export default function UsersPage() {
             <AlertDialogDescription>{t("temporaryBody")}</AlertDialogDescription>
             <p className="break-all text-sm">{temporary.email}</p>
             <code className="select-all break-all rounded-md border p-2 text-sm">{temporary.password}</code>
+            <div>
+              <CopyButton value={temporary.password} testId="user-temporary-password-copy" />
+            </div>
             <AlertDialogFooter>
               <Button onClick={() => setTemporary(null)} data-testid="user-temporary-password-done">
                 {t("done")}
@@ -139,9 +147,11 @@ function UserRow({
   onLink,
   onUnlink,
   onToggle,
+  block,
 }: {
   user: User;
   canLink: { ldap: boolean; oidc: boolean };
+  block: TurnOffBlock;
   onLink: (to: "ldap" | "oidc") => void;
   onUnlink: () => void;
   onToggle: () => void;
@@ -171,12 +181,26 @@ function UserRow({
         </span>
       </TableCell>
       <TableCell>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* r2 (K-17-0034 A): your own account and the last writer cannot be turned off; the
+              API refuses it too (409 last_superadmin_protected), the screen says why first. */}
           <WriteGate>
-            <Button variant="outline" size="sm" onClick={onToggle} data-testid="user-active">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onToggle}
+              disabled={block !== null}
+              aria-describedby={block ? `user-active-why-${user.id}` : undefined}
+              data-testid="user-active"
+            >
               {user.is_active ? t("turnOff") : t("turnOn")}
             </Button>
           </WriteGate>
+          {block && (
+            <span id={`user-active-why-${user.id}`} className="text-xs text-muted-foreground" data-testid="user-active-why">
+              {t(`turnOffBlocked.${block}`)}
+            </span>
+          )}
           {source === "local" && !user.is_superadmin && canLink.oidc && (
             <WriteGate>
               <Button variant="ghost" size="sm" onClick={() => onLink("oidc")} data-testid="user-link-oidc">

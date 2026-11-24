@@ -166,6 +166,10 @@ const KEYS = {
   import_encoding: "importEncoding",
   import_header_invalid: "importHeaderInvalid",
   import_too_many_rows: "importTooManyRows",
+  // 17-3 r2 (R-17-0019)
+  invalid_current_password: "invalidCurrentPassword",
+  local_login_disabled: "localLoginDisabled",
+  last_superadmin_protected: "lastSuperadminProtected",
 } as const;
 
 export type ErrorMessageKey = (typeof KEYS)[keyof typeof KEYS] | "notFound" | "unexpected";

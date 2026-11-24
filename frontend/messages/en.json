@@ -579,7 +579,10 @@
     "importTooLarge": "The file is too large to import.",
     "importEncoding": "The file is not UTF-8 text.",
     "importHeaderInvalid": "The first line must be: email,full_name,role,access,project_keys",
-    "importTooManyRows": "The file has too many rows; split it."
+    "importTooManyRows": "The file has too many rows; split it.",
+    "invalidCurrentPassword": "The current password is incorrect.",
+    "localLoginDisabled": "Sign in with your organisation account.",
+    "lastSuperadminProtected": "This change would lock the installation: your own superadmin account, and the last superadmin who can make changes, stay on."
   },
   "ProviderTest": {
     "title": "Connection test",
@@ -2226,6 +2229,12 @@
         "unknown_project": "A project key in this row does not exist.",
         "external_identity": "This account signs in with the organisation account; the directory manages it."
       }
+    },
+    "copy": "Copy",
+    "copied": "Copied",
+    "turnOffBlocked": {
+      "self": "You cannot turn off your own account.",
+      "last_edit_superadmin": "The last superadmin who can make changes stays on."
     }
   },
   "Identity": {

@@ -579,7 +579,10 @@
     "importTooLarge": "Dosya içe aktarmak için çok büyük.",
     "importEncoding": "Dosya UTF-8 metin değil.",
     "importHeaderInvalid": "İlk satır şu olmalı: email,full_name,role,access,project_keys",
-    "importTooManyRows": "Dosyada çok fazla satır var; bölün."
+    "importTooManyRows": "Dosyada çok fazla satır var; bölün.",
+    "invalidCurrentPassword": "Mevcut parola hatalı.",
+    "localLoginDisabled": "Kurum hesabınızla giriş yapın.",
+    "lastSuperadminProtected": "Bu değişiklik kurulumu kilitler: kendi süperadmin hesabınız ve değişiklik yapabilen son süperadmin açık kalır."
   },
   "ProviderTest": {
     "title": "Bağlantı testi",
@@ -2226,6 +2229,12 @@
         "unknown_project": "Bu satırdaki bir proje anahtarı yok.",
         "external_identity": "Bu hesap kurum hesabıyla giriyor; onu dizin yönetiyor."
       }
+    },
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "turnOffBlocked": {
+      "self": "Kendi hesabınızı kapatamazsınız.",
+      "last_edit_superadmin": "Değişiklik yapabilen son süperadmin açık kalır."
     }
   },
   "Identity": {

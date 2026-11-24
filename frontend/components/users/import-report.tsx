@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { CopyButton } from "@/components/users/copy-button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { ImportReport } from "@/lib/api/identity-queries";
 
@@ -48,11 +49,12 @@ export function ImportReportView({ report }: { report: ImportReport }) {
                     </span>
                   )}
                   {row.temporary_password && (
-                    <span className="flex flex-wrap gap-x-2 text-xs">
+                    <span className="flex flex-wrap items-center gap-x-2 text-xs">
                       <span>{t("passwordLabel")}</span>
                       <code className="select-all" data-testid={`import-password-${row.line}`}>
                         {row.temporary_password}
                       </code>
+                      <CopyButton value={row.temporary_password} testId={`import-copy-${row.line}`} />
                     </span>
                   )}
                 </div>

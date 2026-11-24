@@ -14,7 +14,13 @@ import type { components } from "@/lib/api/schema";
 
 type PasswordChange = components["schemas"]["PasswordChangeRequest"];
 const MIN_LENGTH = 12; // 03a PasswordChangeRequest.new_password
-const FORM_CODES = new Set(["invalid_credentials", "password_unchanged", "external_identity", "validation_error"]);
+const FORM_CODES = new Set([
+  "invalid_credentials",
+  "invalid_current_password",
+  "password_unchanged",
+  "external_identity",
+  "validation_error",
+]);
 
 type Field = "current" | "next" | "confirm";
 

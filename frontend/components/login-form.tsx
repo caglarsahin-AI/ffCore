@@ -23,6 +23,7 @@ const FORM_CODES = new Set([
   "identity_provider_unavailable",
   "identity_conflict",
   "user_inactive",
+  "local_login_disabled",
   "identity_email_missing",
   "default_project_missing",
 ]);
