@@ -184,6 +184,22 @@ describe("test_16_3_2_data_sources", () => {
     });
   });
 
+  it("puts each wide table in a named region a keyboard can scroll (axe scrollable-region-focusable)", async () => {
+    // e2e 16-3-2 on a phone width: the runs table scrolled sideways in a container no key reached.
+    stubDetail();
+    renderGov("admin", "edit", <DataSourcePage />);
+    const runs = await screen.findByRole("region", { name: "Runs" });
+    expect(runs.getAttribute("tabindex")).toBe("0");
+    expect(within(runs).getByTestId("data-source-runs")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Items" }));
+    const items = await screen.findByRole("region", { name: "Items" });
+    expect(items.getAttribute("tabindex")).toBe("0");
+    expect(within(items).getByTestId("data-source-items")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Permissions" }));
+    const groups = await screen.findByRole("region", { name: en.DataSources.acl.reported });
+    expect(groups.getAttribute("tabindex")).toBe("0");
+  });
+
   it("leaves a network folder's empty include list to the API default (every file)", async () => {
     // e2e 16-3-2 (B-16-0074): `include_globs: []` selects no file of a network folder.
     const api = stubApi({
