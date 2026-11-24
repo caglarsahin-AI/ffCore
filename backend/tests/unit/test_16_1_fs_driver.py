@@ -127,8 +127,11 @@ def test_16_1_fs_test_connection(settings, tree):
 def test_16_1_fs_config_refuses_paths_out_of_the_base(settings, tree):
     base, _ = tree
     for root in ("/", "../..", "/etc/passwd"):
-        with pytest.raises(ValueError, match="path_outside_base"):
+        # 16-3-2 (K-16-0055): a stored configuration the model refuses is a coded SourceError, so
+        # the run and the connection test fail with that code.
+        with pytest.raises(SourceError) as caught:
             driver(settings, base, root)
+        assert caught.value.code == "path_outside_base", root
 
 
 # --- registry ------------------------------------------------------------------------------
