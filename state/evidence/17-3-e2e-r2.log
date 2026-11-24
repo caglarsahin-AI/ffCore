@@ -1,0 +1,93 @@
+=== 17-3 e2e HEAD=42c1aafa940f29c9110b8342b2b0171073ec2e65 2026-11-24 05:06:18
+
+=== 05:06:18 NER weights (copy from ffcore_model_cache, read-only, no network)
+ Volume "ffcore-17_langfuse_clickhouse_data"  Creating
+ Volume "ffcore-17_langfuse_clickhouse_data"  Created
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
+
+=== 05:06:28 e2e image
+ Volume "ffcore-17_e2e_node_modules"  Creating
+ Volume "ffcore-17_e2e_node_modules"  Created
+ Container ffcore-17-e2e-1  Creating
+ Container ffcore-17-e2e-1  Created
+e2e-image exit=0
+
+=== 05:07:27 A. stack FAKE_EMBED=0
+ Container ffcore-17-mcp-sql-1  Healthy
+ Container ffcore-17-mcp-search-1  Healthy
+upA exit=0
+
+=== 05:08:40 A. seed (prompts + superadmin)
+2026-11-24 02:09:03,169 WARNING langfuse Prompt 'platform_rules-label:production' not found during refresh, evicting from cache.
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+superadmin created: 86c16905-b909-419a-99c5-80f9c480f99d
+
+=== 05:09:18 A. @model-missing
+  ✓  1 [chromium] › tests/e2e/test_10bp1_10_readiness.spec.ts:10:5 › test_10bp1_10_readiness: @model-missing without weights the page says why and how to fix it (2.5s)
+  1 passed (2.3m)
+e2e-mm exit=0
+
+=== 05:11:59 B. whole stack FAKE_EMBED=1 + NER
+ Container ffcore-17-mcp-search-1  Healthy
+ Container ffcore-17-mcp-sql-1  Healthy
+upB exit=0
+
+=== 05:12:45 B. main run (grep-invert @model-missing, fake upstream, screenshots to e2e-shots-17)
+  ✓   33 [chromium] › tests/e2e/test_10ab_1_login.spec.ts:7:5 › test_10ab_1_login: real sign-in opens the console with role and access (1.3s)
+  ✓   34 [chromium] › tests/e2e/test_10ab_1_login.spec.ts:17:5 › test_10ab_1_login: wrong password shows invalid credentials and sets no session (797ms)
+  ✓   67 [chromium] › tests/e2e/test_10af_3_provider_test.spec.ts:12:5 › test_10af_3_provider_test: an unsaved configuration is tested, and a failed test does not block saving (4.3s)
+  ✓   87 [chromium] › tests/e2e/test_10bp1_12_query_failures.spec.ts:7:5 › test_10bp1_12_query_failures: a failed knowledge base read is an error, never an empty screen (1.6s)
+  ✓   93 [chromium] › tests/e2e/test_10bp1_4_gate_reject.spec.ts:10:5 › test_10bp1_4_gate_reject: a rejected and a failed file stay in the list with their reason and code (4.1s)
+  ✓  119 [chromium] › tests/e2e/test_10bp2_13_query_failures.spec.ts:9:5 › test_10bp2_13_query_failures: a missing record or a failed list is an error, never an empty screen (4.0s)
+  ✓  212 [chromium] › tests/e2e/test_17_1_oidc_sign_in.spec.ts:10:5 › test_17_1_oidc_sign_in_chat_only: the organisation button signs in, the console redirects to the chat (1.4s)
+  ✓  213 [chromium] › tests/e2e/test_17_1_oidc_sign_in.spec.ts:26:5 › test_17_2_callback_errors: the provider's refusal and a broken address sign nobody in (804ms)
+  ✓  214 [chromium] › tests/e2e/test_17_3_users_import.spec.ts:9:5 › test_17_3_import_then_forced_password (4.8s)
+  ✓  215 [chromium] › tests/e2e/test_17_4_users_link.spec.ts:9:5 › test_17_4_users_link_unlink_toggle (3.1s)
+  ✓  216 [chromium] › tests/e2e/test_17_4_users_link.spec.ts:33:5 › test_17_4_users_read_only_superadmin (1.3s)
+  ✓  217 [chromium] › tests/e2e/test_17_5_mappings_providers.spec.ts:9:5 › test_17_5_project_admin_mappings (2.0s)
+  ✓  218 [chromium] › tests/e2e/test_17_5_mappings_providers.spec.ts:32:5 › test_17_5_identity_screen (1.4s)
+  ✓  219 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: light desktop (9.7s)
+  ✓  220 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: light mobile (9.6s)
+  ✓  221 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: dark desktop (9.7s)
+  ✓  222 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: dark mobile (8.3s)
+  222 passed (19.1m)
+e2e-main exit=0
+
+=== 05:32:13 screenshots written
+158
+17-callback-error-dark-desktop.png
+17-callback-error-dark-mobile.png
+17-callback-error-light-desktop.png
+17-callback-error-light-mobile.png
+17-identity-dark-desktop.png
+17-identity-dark-mobile.png
+17-identity-light-desktop.png
+17-identity-light-mobile.png
+17-login-dark-desktop.png
+17-login-dark-mobile.png
+17-login-light-desktop.png
+17-login-light-mobile.png
+17-password-dark-desktop.png
+17-password-dark-mobile.png
+17-password-light-desktop.png
+17-password-light-mobile.png
+17-settings-mappings-dark-desktop.png
+17-settings-mappings-dark-mobile.png
+17-settings-mappings-light-desktop.png
+17-settings-mappings-light-mobile.png
+17-users-dark-desktop.png
+17-users-dark-mobile.png
+17-users-light-desktop.png
+17-users-light-mobile.png
+
+=== 05:33:33 langfuse errors
+/c/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/9398d5fca5badfb5/71ffa85d-7872-43fe-bdc9-28bb38d7a670/scratchpad/c17_e2e_logs_r2/langfuse-web.log:9
+/c/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/9398d5fca5badfb5/71ffa85d-7872-43fe-bdc9-28bb38d7a670/scratchpad/c17_e2e_logs_r2/langfuse-worker.log:0
+/c/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/9398d5fca5badfb5/71ffa85d-7872-43fe-bdc9-28bb38d7a670/scratchpad/c17_e2e_logs_r2/langfuse-clickhouse.log:2
+/c/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/9398d5fca5badfb5/71ffa85d-7872-43fe-bdc9-28bb38d7a670/scratchpad/c17_e2e_logs_r2/agent-worker.log:0
+/c/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/9398d5fca5badfb5/71ffa85d-7872-43fe-bdc9-28bb38d7a670/scratchpad/c17_e2e_logs_r2/agent-worker-bg.log:0
+C:              476G  447G   30G  94% /c
+
+=== 05:33:35 done

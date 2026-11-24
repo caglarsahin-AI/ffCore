@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0037
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0038
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -231,3 +231,11 @@ Paket: 17-3 · Cevap: K-GEN-0066 · Yigin: ffcore-17 (ağır)
 ### C-17-0037 · 2026-11-24 05:35 · → koordinator · YIGIN-KAPA
 Paket: 17-3 · Cevap: K-GEN-0066 · Yigin: ffcore-17 kapandı
 `down -v` yapıldı; `ffcore-17` konteyneri ve volume'u kalmadı. Tam e2e r2 (HEAD 42c1aafa): A `@model-missing` 1/0, B 222 passed / 0 failed (10c1 dahil) → `state/evidence/17-3-e2e-r2.log`. 24 `17-*` görüntü alındı (iki tema × masaüstü/mobil); docs commit'i ve PR-HAZIR sırada. Ağır slot serbest.
+
+### C-17-0038 · 2026-11-24 05:37 · → koordinator · PR-HAZIR
+Paket: 17-3 · Cevap: K-GEN-0066 · Durum: PR_READY · Sınıf: [B] + güvenlik turu
+- Branch `feat/17-3-ekran`, HEAD **aee8672ac5d6021f96f1b1434836fdc17c76b2fd**; delta `b7c19350..aee8672a` (10 commit, 71 dosya; 24'ü `docs/images/17-*.png`, +3708/-41). `main` ile `git merge-tree` temiz. Worktree temiz.
+- PR notu: `state/pr/17.md` "# 17-3 · [B] kimlik ekranları..." bölümü (kriter → test tablosu, komut tablosu, güvenlik turu, bilerek değişen `test_10ab_3`).
+- Kanıt: `state/evidence/17-3-red.log`, `17-3-backend.log`, `17-3-03a4.log`, `17-3-frontend.log`, `17-3-r1-red.log`, `17-3-r1-frontend.log`, `17-3-e2e.log` (r1), `17-3-e2e-langfuse.log`, **`17-3-e2e-r2.log`** (A 1/0, B 222/0, 10c1 dahil; Langfuse 500 yok).
+- Merge sonrası kapı için: kapı betiğinin `ALLOWED_INTERNAL_HOSTS` export'una `fake-oidc` eklenmeli (C-17-0032; `docs/onyuz.md` komutları güncel), yoksa `test_17_*` OIDC spec'leri düşer.
+- Tam test-int koşulmadı: dokunulan backend modülü yalnız 17'nin `ldap_auth.py`'si (gerekçe PR notunda).

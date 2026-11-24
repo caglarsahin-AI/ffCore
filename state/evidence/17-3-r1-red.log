@@ -1,0 +1,25 @@
+        [36m</table>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m tests/unit/test_17_3_identity_screens.test.tsx:[2m268:27[22m[39m
+    [90m266|[39m       [33m/[39m[33m>[39m[33m,[39m
+    [90m267|[39m     )[33m;[39m
+    [90m268|[39m     const region = screen.getByRole("region", { name: messages.Mapping…
+    [90m   |[39m                           [31m^[39m
+    [90m269|[39m     [34mexpect[39m(region[33m.[39m[34mgetAttribute[39m([32m"tabindex"[39m))[33m.[39m[34mtoBe[39m([32m"0"[39m)[33m;[39m
+    [90m270|[39m     [34mexpect[39m(region[33m.[39m[34mquerySelector[39m([32m"table"[39m))[33m.[39m[34mtoBeTruthy[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m15 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 22:53:49
+[2m   Duration [22m 5.72s[2m (transform 2.47s, setup 0ms, import 3.38s, tests 545ms, environment 1.50s)[22m
+
