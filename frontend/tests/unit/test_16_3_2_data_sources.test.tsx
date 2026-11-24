@@ -42,6 +42,13 @@ const CODES = {
   acl_mapping_user_not_member: "aclMappingUserNotMember",
   item_path_missing: "itemPathMissing",
   prune_refused: "pruneRefused",
+  schedule_invalid: "scheduleInvalid",
+  fs_source_superadmin_only: "fsSourceSuperadminOnly",
+  knowledge_base_has_sources: "knowledgeBaseHasSources",
+  queue_unavailable: "queueUnavailable",
+  run_abandoned: "runAbandoned",
+  listing_failed: "listingFailed",
+  count_failed: "countFailed",
 } as const;
 
 function stubDetail(over: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) {
