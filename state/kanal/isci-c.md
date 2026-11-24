@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0039
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0040
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -244,3 +244,17 @@ Paket: 17-3 · Cevap: K-GEN-0066 · Durum: PR_READY · Sınıf: [B] + güvenlik 
 Paket: 17-3 · Cevap: K-17-0031 · Durum: REVIEW (dal donuk aee8672, yığın kapalı)
 - `state/pr/17.md` sonuna iki bölüm: **"17 paketinin kalan FOLLOWUP'ları"** (227 a/b/c, 228 b `\x00` 500 / c iş parçacığı, 232 NOTE-2/3/5/6/7/8/9 + (h) + (i); 228 (a) 17-3'te kapandı; her satırda kaynak rapor ve öneri) ve **"Test senaryoları (18-koşu-3)"** (30 senaryo: giriş, dönüş, parola, `/users`, `/identity`, `/settings` eşlemeleri, rol/gezinme, genel; iki tema + EN/TR + telefon).
 - Senaryoları kaynakla karşılaştırırken iki not: (1) **232 NOTE-7** (sıkı biçim kuralları) `docs/kimlik.md`'ye yazılmamış; açık, docs-only. (2) **Yeni FOLLOWUP adayı:** `PATCH /users/{id}` `is_active=false` süperadminin kendi hesabına ve son etkin süperadmine de uygulanıyor (`api/users.py`, korumasız; 17-3 `/users` kendi satırda da "Turn off" gösteriyor). Kurtarma hesabı kendini kilitleyebilir, geri dönüş yalnız `create-superadmin` CLI. Öneri: 409 + kod, ekranda düğme yok. Dal donuk olduğu için dokunmadım; 17-3 r2'ye mi, ayrı FOLLOWUP'a mı, kararın.
+
+### C-17-0040 · 2026-11-24 05:54 · → koordinator · KARAR-GEREK
+Paket: 17-3 r2 · Cevap: K-17-0033 · Durum: REVIEW (dal donuk; r2 hazırlığı yığınsız)
+Kaynağı okudum (`api/users.py`, `api/identity.py` import, `core/identity.py` sync); K-17-0033'ün iki öncülü kaynakla uyuşmuyor:
+1. **"Son aktif süperadmini pasifleştirme" `is_active` yolundan oluşamaz.** `PATCH /users/{id}` çağıranı her zaman etkin bir edit süperadmin (`require_superadmin(write=True)`); kendini pasifleştirme yasaklanınca çağıran ayakta kalır, son olamaz. Gerçek kilitlenme yolları başka: (a) kendini `is_superadmin=false` (yetki düşürme), (b) kendini `superadmin_access=read` (son **edit** süperadminse kimse yazamaz), (c) `DELETE /users/{kendi id}` (soft delete). Üçü de bugün korumasız.
+2. **CSV'de `active` sütunu yok.** Başlık tam `email,full_name,role,access,project_keys` olmalı (fazla sütun `import_header_invalid`); içe aktarma mevcut hesapta yalnız `full_name` ve üyelikleri değiştirir, `is_active`/`is_superadmin`'e hiç dokunmaz. "CSV `active:false` satırı" kuralının uygulanacak yeri yok.
+3. `identity_sync` yalnız `ldap`/`oidc` hesaplarını tarıyor, süperadmin `local` zorunlu (`superadmin_must_be_local`) → etkilenmez; bunu testle göstereceğim (K-17-0033'teki gibi).
+
+**Soru: koruma kapsamı.**
+- **A (önerim):** tek değişmez + kendine-kural: her kullanıcı değişikliğinden sonra en az bir etkin, silinmemiş, `local`, **edit** süperadmin kalmalı; ayrıca süperadmin **kendi** hesabını pasifleştiremez, süperadminlikten düşüremez, okumaya indiremez, silemez. İkisi de 409 `last_superadmin_protected` + audit (`outcome=denied`, `after.reason` = `self` | `last_edit_superadmin`, `after.field`). Kapsam: `PATCH` `is_active`/`is_superadmin`/`superadmin_access` + `DELETE`. CSV için kural değil bekçi testi: fazla `active` sütunu reddedilir ve içe aktarma süperadminin `is_active`/`is_superadmin`'ini değiştirmez. UI: kendi satırında "Turn off" `disabled` + gerekçe metni (ekranda sil/düşür düğmesi yok). Etki: kilitlenmenin bütün yolları kapanır, gelecekteki yeni yol değişmezle yakalanır; +4 uç dalı, ~10 test.
+- **B:** yalnız K-17-0033 metni: `is_active` kendine + son süperadmin; CSV kuralı. Etki: (a)(b)(c) açık kalır, yani kilitlenme hâlâ mümkün; "son süperadmin" dalı ölü kod olur; CSV kuralı uygulanacak sütun olmadığı için boş kalır.
+- **C:** A'nın kendine-kuralı olmadan yalnız değişmez. Etki: başka edit süperadmin varken kendini kapatmak serbest. Kilitlenme yine olmaz, ama bir oturumun kendini sessizce dışarıda bırakması mümkün kalır.
+
+Kararını beklerken yığınsız hazırlık: A'nın ortak testlerini (kendini pasifleştirme 409 + audit, sync süperadmine dokunmaz, CSV bekçisi, UI `disabled`) dalın dışında, commit'siz yazıyorum. Kırmızısı r2'de yığınla.
