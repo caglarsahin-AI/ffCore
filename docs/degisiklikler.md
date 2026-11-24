@@ -15,7 +15,9 @@ if anything.
   reported groups with item count, `mapped`, `unmapped`, `wildcard`.
 - **Behaviour:** a refused full run (`prune_refused`) now also writes an item-less run error
   with the count, ratio, limit and source count, as a delta run already did; a delta's detail
-  ends with `cursor kept`.
+  ends with `cursor kept`. A network folder with an empty `include_globs` is refused
+  (`422 config_invalid`; left out it is every file); a source stored with one fails its run with
+  `config_invalid` instead of completing with no file.
 - **Safety (16-3-1 review r2 NOTE-1):** SharePoint ids Graph answers with are sent as one path
   segment, so an odd id cannot point the app token at another Graph endpoint.
 - **Nothing to configure.**

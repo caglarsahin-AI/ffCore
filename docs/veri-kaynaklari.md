@@ -141,7 +141,9 @@ path **relative** to that directory; an absolute path, `..` or a symlink out is 
 registration (`400 path_outside_base`) and again for every file at sync time (the file is
 skipped and listed with `path_outside_base`; a symlink inside the base is `symlink_refused`).
 So `.env`, the application and the storage tree cannot be indexed. `include_globs` /
-`exclude_globs` select files by their relative path (shell patterns, `*` crosses `/`).
+`exclude_globs` select files by their relative path (shell patterns, `*` crosses `/`). Left
+out, `include_globs` is `["*"]` (every file); an empty list would select nothing and is refused
+(`422 config_invalid`); a source stored with one fails its run and its test with `config_invalid`.
 
 A delta lists files whose modification time is newer than the cursor and compares their bytes.
 A file that keeps an old modification time (moved, renamed, copied with its original date, e.g.
