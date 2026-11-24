@@ -14,6 +14,7 @@ import { ASSIGNABLE_ROLES } from "@/lib/access";
 import { errorMessageKey } from "@/lib/api/errors";
 import { canOpen, itemForPath, sessionRedirect, visibleGroups } from "@/lib/navigation";
 import { callbackBody } from "@/lib/oidc-callback";
+import { turnOffBlock } from "@/lib/superadmin-guard";
 import messages from "@/messages/en.json";
 
 const replace = vi.fn();
@@ -117,6 +118,10 @@ describe("test_17_3_navigation_and_roles", () => {
       "import_encoding",
       "import_header_invalid",
       "import_too_many_rows",
+      // r2 (R-17-0019 MINOR-1/2, MAJOR-1)
+      "invalid_current_password",
+      "local_login_disabled",
+      "last_superadmin_protected",
     ]) {
       expect(errorMessageKey(code), code).not.toBe("unexpected");
     }
@@ -138,6 +143,14 @@ describe("test_17_3_callback_body", () => {
     expect(callbackBody(new URLSearchParams(""))).toBeNull();
     // a description longer than the API accepts is cut by nobody: the body is refused as a whole
     expect(callbackBody(new URLSearchParams(`error=x&state=s&error_description=${"d".repeat(300)}`))).toBeNull();
+  });
+
+  // r2 (R-17-0019 NOTE-4): a repeated parameter is refused as a whole, never "the first one".
+  it("refuses a repeated state, code or error", () => {
+    expect(callbackBody(new URLSearchParams("code=c&state=s1&state=s2"))).toBeNull();
+    expect(callbackBody(new URLSearchParams("code=c1&code=c2&state=s"))).toBeNull();
+    expect(callbackBody(new URLSearchParams("error=a&error=b&state=s"))).toBeNull();
+    expect(callbackBody(new URLSearchParams("error=a&error_description=x&error_description=y&state=s"))).toBeNull();
   });
 });
 
@@ -164,6 +177,21 @@ describe("test_17_3_login_form", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/api/v1/auth/login");
     expect(JSON.parse(init.body)).toEqual({ email: "jdoe", password: "secret" });
+  });
+
+  // r2 (R-17-0019 MINOR-2): LOCAL_LOGIN=superadmin_only|off refuses a local account's right
+  // password with local_login_disabled; the form says to use the organisation account.
+  it("says to use the organisation account when local sign-in is off", async () => {
+    fetchMock.mockResolvedValue(
+      json(403, {
+        error: { type: "permission_error", code: "local_login_disabled", message: "Sign in with your organisation account." },
+      }),
+    );
+    withIntl(<LoginForm next="/overview" providers={{ local: true, ldap: false, oidc: true }} />);
+    fireEvent.change(screen.getByLabelText(messages.Login.email), { target: { value: "a@example.org" } });
+    fireEvent.change(screen.getByLabelText(messages.Login.password), { target: { value: "right-password" } });
+    fireEvent.submit(screen.getByTestId("login-form"));
+    expect(await screen.findByText(messages.Errors.localLoginDisabled)).toBeTruthy();
   });
 
   it("keeps a recovery form for the local superadmin when no form is announced", () => {
@@ -241,6 +269,23 @@ describe("test_17_3_password_form", () => {
     });
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
   });
+
+  // r2 (R-17-0019 MINOR-1): a mistyped temporary password is said on the form, not as an
+  // "unexpected" notice.
+  it("says on the form when the current password is wrong", async () => {
+    fetchMock.mockResolvedValue(
+      json(400, {
+        error: { type: "invalid_request_error", code: "invalid_current_password", message: "Password is incorrect." },
+      }),
+    );
+    withIntl(<PasswordForm forced />);
+    fireEvent.change(screen.getByLabelText(messages.Password.current), { target: { value: "wrong-temporary" } });
+    fireEvent.change(screen.getByLabelText(messages.Password.new), { target: { value: "a-long-new-password-1" } });
+    fireEvent.change(screen.getByLabelText(messages.Password.confirm), { target: { value: "a-long-new-password-1" } });
+    fireEvent.submit(screen.getByTestId("password-form"));
+    expect(await screen.findByText(messages.Errors.invalidCurrentPassword)).toBeTruthy();
+    expect(replace).not.toHaveBeenCalled();
+  });
 });
 
 describe("test_17_3_mapping_table", () => {
@@ -290,5 +335,56 @@ describe("test_17_3_import_report", () => {
     expect(screen.getByTestId("import-row-3").textContent).toContain("invalid_email");
     expect(screen.getByTestId("import-row-2").textContent).toContain("Tmp-pass-0001");
     expect(screen.getByTestId("import-passwords-once")).toBeTruthy();
+  });
+
+  // r2 (R-17-0019 MINOR-3): each temporary password has a copy button.
+  it("copies a temporary password", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    withIntl(
+      <ImportReportView
+        report={{
+          dry_run: false,
+          summary: { create: 1, update: 0, error: 0 },
+          rows: [{ line: 2, email: "new@example.org", action: "create", code: null, temporary_password: "Tmp-pass-0001" }],
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: messages.Users.copy }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("Tmp-pass-0001"));
+  });
+});
+
+// r2 (R-17-0019 MAJOR-1, K-17-0034 A): the users screen never offers a change the API refuses
+// with last_superadmin_protected.
+describe("test_17_3_r2_superadmin_guard", () => {
+  const base = { auth_source: "local" as const, is_active: true };
+  const self = { ...base, id: "me", is_superadmin: true, superadmin_access: "edit" as const };
+  const otherWriter = { ...base, id: "w2", is_superadmin: true, superadmin_access: "edit" as const };
+  const reader = { ...base, id: "r1", is_superadmin: true, superadmin_access: "read" as const };
+  const member = { ...base, id: "u1", is_superadmin: false, superadmin_access: null };
+
+  it("blocks turning off your own account, even with another writer", () => {
+    expect(turnOffBlock(self, "me", [self, otherWriter])).toBe("self");
+  });
+
+  it("blocks turning off the last active local edit superadmin", () => {
+    const offSelf = { ...self, is_active: false };
+    expect(turnOffBlock(otherWriter, "me", [offSelf, otherWriter])).toBe("last_edit_superadmin");
+  });
+
+  it("allows other accounts while a writer stays", () => {
+    expect(turnOffBlock(otherWriter, "me", [self, otherWriter])).toBeNull();
+    expect(turnOffBlock(reader, "me", [self, reader])).toBeNull();
+    expect(turnOffBlock(member, "me", [self, member])).toBeNull();
+  });
+
+  it("never blocks turning an inactive account back on", () => {
+    expect(turnOffBlock({ ...otherWriter, is_active: false }, "me", [self])).toBeNull();
+  });
+
+  it("has a reason text for each block", () => {
+    expect(messages.Users.turnOffBlocked.self).toBeTruthy();
+    expect(messages.Users.turnOffBlocked.last_edit_superadmin).toBeTruthy();
   });
 });

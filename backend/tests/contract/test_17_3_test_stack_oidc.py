@@ -33,6 +33,14 @@ def test_17_3_e2e_waits_for_fake_oidc():
     assert "test" in SERVICES["fake-oidc"]["profiles"]
 
 
+def test_17_3_backend_takes_oidc_from_the_env_file():
+    """r2 (R-17-0019 NOTE-1): the backend reads OIDC_ISSUER and OIDC_ALLOW_HTTP from the env
+    file through x-app-env; a missing mapping or a fixed value would leave .env.test unread."""
+    backend = SERVICES["backend"]["environment"]
+    assert backend["OIDC_ISSUER"] == "${OIDC_ISSUER:-}"
+    assert backend["OIDC_ALLOW_HTTP"] == "${OIDC_ALLOW_HTTP:-false}"
+
+
 def test_17_3_env_test_points_at_fake_oidc():
     env = _env_test()
     assert env["OIDC_ISSUER"] == SERVICES["fake-oidc"]["environment"]["FAKE_OIDC_ISSUER"]

@@ -20,6 +20,8 @@ test("test_17_4_users_link_unlink_toggle", async ({ page }) => {
   await row.getByTestId("user-unlink").click();
   await page.getByTestId("user-unlink-confirm").click();
   await expect(page.getByTestId("user-temporary-password")).toBeVisible();
+  // r2 (R-17-0019 MINOR-3): the temporary password can be copied
+  await expect(page.getByTestId("user-temporary-password").getByRole("button", { name: en.Users.copy })).toBeVisible();
   await expect(row.getByTestId("user-source")).toHaveText(en.Users.sources.local);
   await page.getByTestId("user-temporary-password-done").click();
   await expect(page.getByTestId("user-temporary-password")).toHaveCount(0);
@@ -28,6 +30,11 @@ test("test_17_4_users_link_unlink_toggle", async ({ page }) => {
   await expect(row.getByTestId("user-status")).toHaveText(en.Users.status.inactive);
   await row.getByTestId("user-active").click();
   await expect(row.getByTestId("user-status")).toHaveText(en.Users.status.active);
+
+  // r2 (R-17-0019 MAJOR-1, K-17-0034 A): your own account cannot be turned off from here
+  const own = page.getByTestId(`user-${superadmin.email}`);
+  await expect(own.getByTestId("user-active")).toBeDisabled();
+  await expect(own.getByTestId("user-active-why")).toHaveText(en.Users.turnOffBlocked.self);
 });
 
 test("test_17_4_users_read_only_superadmin", async ({ page }) => {
