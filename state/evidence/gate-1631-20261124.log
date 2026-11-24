@@ -1,0 +1,394 @@
+=== gate-1631 main 1c3f95f0 HEAD=1c3f95f0e2db64a2869187c62743aadc84f8b6e8 2026-11-24 01:50:35
+
+=== 01:50:35 hook tests (host py -3.12, FOLLOWUP-212)
+.................................                                        [100%]
+465 passed in 110.43s (0:01:50)
+hooks exit=0
+
+=== 01:52:29 compose config
+config exit=0
+
+=== 01:52:37 compose config egress+tls
+config-egress-tls exit=0
+
+=== 01:52:46 compose config vllm
+config-vllm exit=0
+
+=== 01:52:54 compose config e2e
+config-e2e exit=0
+
+=== 01:53:04 up -d --build --pull never --wait (+ tools image: FOLLOWUP tools profile was never rebuilt by the gate)
+ Volume "ffmain_model_cache"  Creating
+ Volume "ffmain_model_cache"  Created
+ Container ffmain-tools-1  Creating
+ Container ffmain-tools-1  Created
+tools-build exit=0
+ Container ffmain-postgres-1  Healthy
+ Container ffmain-langfuse-worker-1  Healthy
+ Container ffmain-langfuse-minio-1  Healthy
+ Container ffmain-agent-worker-bg-1  Healthy
+ Container ffmain-langfuse-postgres-1  Healthy
+ Container ffmain-sync-worker-1  Healthy
+ Container ffmain-backend-1  Healthy
+ Container ffmain-langfuse-web-1  Healthy
+ Container ffmain-mcp-sql-1  Healthy
+ Container ffmain-mcp-search-1  Healthy
+up exit=0
+ffcore/frontend:0.0.0-main 2026-11-24 01:54:43 +0300 +03
+ffcore/backend:0.0.0-main 2026-11-24 01:53:27 +0300 +03
+ffcore/e2e:0.0.0-main 2026-11-23 12:36:17 +0300 +03
+ffcore/tools:0.0.0-main 2026-11-23 11:34:19 +0300 +03
+
+=== 01:56:16 lint
+ruff check backend scripts data/samples/scripts services tests/deploy
+All checks passed!
+ruff format --check backend scripts data/samples/scripts services tests/deploy
+648 files already formatted
+lint exit=0
+
+=== 01:56:38 alembic heads
+17_0001 (16, 03c, 04b, 06a, 05b, 05a, 08, 07, 12, 03a, 17, 04a, 11, 06b, 14, 09, 03b) (head)
+heads exit=0
+
+=== 01:56:57 make test llmaas
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+..............................                                           [100%]
+=============================== warnings summary ===============================
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2406 passed, 2 warnings in 305.21s (0:05:05)
+test exit=0
+
+=== 02:02:30 make test airgap
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+..................................Call stack:
+  File "/usr/local/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+.  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/usr/local/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/opt/venv/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    retval = await self._coro
+  File "/opt/venv/lib/python3.12/site-packages/sse_starlette/sse.py", line 513, in cancel_on_finish
+    await coro()
+  File "/opt/venv/lib/python3.12/site-packages/sse_starlette/sse.py", line 403, in _listen_for_disconnect
+    logger.debug("Got event: http.disconnect. Stop streaming.")
+Message: 'Got event: http.disconnect. Stop streaming.'
+Arguments: ()
+..................................... [ 17%]
+.............--- Logging error ---
+.Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/logging/__init__.py", line 1163, in emit
+    stream.write(msg + self.terminator)
+Call stack:
+  File "/usr/local/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+  File "/usr/local/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+.  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/lifespan/on.py", line 86, in main
+    await app(scope, self.receive, self.send)
+.  File "/opt/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 30, in __call__
+    return await self.app(scope, receive, send)
+  File "/work/backend/tests/mcp_fixture.py", line 68, in app
+    await inner(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+.  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 692, in app
+    await self.lifespan(scope, receive, send)
+.  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/usr/local/lib/python3.12/contextlib.py", line 217, in __aexit__
+    await anext(self.gen)
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/streamable_http_manager.py", line 166, in run
+    logger.info("StreamableHTTP session manager shutting down")
+Message: 'StreamableHTTP session manager shutting down'
+Arguments: ()
+...................................................... [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+..............................                                           [100%]
+=============================== warnings summary ===============================
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2406 passed, 2 warnings in 257.41s (0:04:17)
+test-airgap exit=0
+
+=== 02:07:04 test-samples
+
+----------------------------------------------------------------------
+Ran 55 tests in 4.726s
+
+OK (skipped=5)
+samples exit=0
+
+=== 02:07:20 test-int
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+......................................................................s. [ 19%]
+........................................................................ [ 24%]
+.............................................................s.......... [ 29%]
+........................................................................ [ 34%]
+............................................................s........... [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 49%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+..........ssssssss...................................................... [ 74%]
+..................................................................ssssss [ 79%]
+ssssssssssssssssssssssss................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+...............s........................................................ [ 98%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+tests/integration/test_04a_worker.py::test_04a_upload_job_runs_in_worker
+tests/integration/test_04a_worker.py::test_04a_job_for_missing_row_retries_then_fails_loud
+  /opt/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+tests/integration/test_17_identity.py::test_17_1_directory_user_provisioned_with_user_read
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/integration/test_17_identity.py::test_17_1_directory_user_provisioned_with_user_read
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/integration/test_03b_egress_dns.py: NOT_RUN: needs RUN_DNS_TESTS=1
+SKIPPED [1] tests/integration/test_04a_ingest.py:280: NOT_RUN: needs RUN_MODEL_TESTS=1
+SKIPPED [1] tests/integration/test_05a_sql.py:301: NOT_RUN: needs RUN_MODEL_TESTS=1
+SKIPPED [1] tests/integration/test_09_exam_stack.py:83: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:92: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:98: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:123: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:129: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:140: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:155: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:166: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_12_egress.py:48: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:54: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:58: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:62: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:66: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:73: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:79: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:119: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:126: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:167: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [3] tests/integration/test_12_egress.py:173: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:184: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:193: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:201: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:209: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_tls.py:31: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [1] tests/integration/test_12_tls.py:38: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [1] tests/integration/test_12_tls.py:44: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [5] tests/integration/test_12_tls.py:49: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [1] tests/integration/test_12_tls.py:56: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [3] tests/integration/test_12_tls.py:81: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [1] tests/integration/test_12_tls.py:98: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [1] tests/integration/test_19_ingest_raw.py:157: root ignores file modes; the mount test runs :ro
+1414 passed, 42 skipped, 4 warnings in 1717.91s (0:28:37)
+test-int exit=0
+
+=== 02:36:21 smoke
+python scripts/smoke.py
+ok    DEPLOY_PROFILE=llmaas INFERENCE_BACKEND=ollama
+ok    database: application connects as ffcore_app
+ok    identity: local accounts only (LOCAL_LOGIN=all)
+ok    backend /healthz 200
+ok    litellm /health/liveliness 200, /key/info 404 (schema present)
+ok    langfuse /api/public/health 200, /api/public/projects 200
+ok    mcp-search /healthz 200
+ok    mcp-sql /healthz 200
+ok    sync-worker sync:health-check present
+ok    skipped: ollama profile inactive
+smoke: passed
+smoke exit=0
+
+=== 02:36:30 frontend typecheck/check:api/vitest (node, --network none, repo root)
+typecheck_exit=0
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+checkapi_exit=0
+> node scripts/check-api.mjs
+
+API contract copies and generated types are current.
+vitest_exit=0
+
+[2m Test Files [22m [1m[32m63 passed[39m[22m[90m (63)[39m
+[2m      Tests [22m [1m[32m349 passed[39m[22m[90m (349)[39m
+[2m   Start at [22m 23:37:04
+[2m   Duration [22m 45.38s[2m (transform 99.24s, setup 0ms, import 146.16s, tests 56.72s, environment 39.26s)[22m
+
+
+=== 02:37:50 NER weights for the memory e2e specs (14-2 S8): copy from ffcore_model_cache, no network)
+99995f7d2be4b3a28c74f0d36ee97f8c04ee0571
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
+
+=== 02:38:01 e2e image (up --build --pull never --no-start --no-deps e2e)
+#9 [e2e] exporting to image
+#9 exporting layers done
+#9 writing image sha256:7dd6d942820ce8007bdef30d45e7d7873b54c640fe015157f34df009c08965fa done
+#9 naming to docker.io/ffcore/e2e:0.0.0-main done
+ Volume "ffmain_e2e_node_modules"  Creating
+ Volume "ffmain_e2e_node_modules"  Created
+ Container ffmain-e2e-1  Creating
+ Container ffmain-e2e-1  Created
+e2e-image exit=0
+
+=== 02:38:26 e2e A. stack FAKE_EMBED=0 (model-missing stage)
+ Container ffmain-langfuse-worker-1  Healthy
+ Container ffmain-mcp-search-1  Healthy
+ Container ffmain-mcp-sql-1  Healthy
+upA exit=0
+
+=== 02:39:09 e2e A. seed (prompts + superadmin)
+2026-11-23 23:39:29,146 WARNING langfuse Prompt 'platform_rules-label:production' not found during refresh, evicting from cache.
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+superadmin created: e7189e74-2935-44b4-92f1-c974d0318caf
+
+=== 02:39:40 e2e A. @model-missing
+  ✓  1 [chromium] › tests/e2e/test_10bp1_10_readiness.spec.ts:10:5 › test_10bp1_10_readiness: @model-missing without weights the page says why and how to fix it (1.5s)
+  1 passed (1.7m)
+e2e-mm exit=0
+
+=== 02:41:44 e2e B. whole stack FAKE_EMBED=1 + NER (memory specs)
+ Container ffmain-backend-1  Healthy
+ Container ffmain-mcp-sql-1  Healthy
+ Container ffmain-mcp-search-1  Healthy
+upB exit=0
+FAKE_EMBED=1
+
+=== 02:42:33 e2e B. main run (grep-invert @model-missing, fake upstream)
+  ✓   67 [chromium] › tests/e2e/test_10af_3_provider_test.spec.ts:12:5 › test_10af_3_provider_test: an unsaved configuration is tested, and a failed test does not block saving (2.0s)
+  ✓   87 [chromium] › tests/e2e/test_10bp1_12_query_failures.spec.ts:7:5 › test_10bp1_12_query_failures: a failed knowledge base read is an error, never an empty screen (1.8s)
+  ✓   93 [chromium] › tests/e2e/test_10bp1_4_gate_reject.spec.ts:10:5 › test_10bp1_4_gate_reject: a rejected and a failed file stay in the list with their reason and code (3.7s)
+  ✓  119 [chromium] › tests/e2e/test_10bp2_13_query_failures.spec.ts:9:5 › test_10bp2_13_query_failures: a missing record or a failed list is an error, never an empty screen (3.1s)
+  ✘  128 [chromium] › tests/e2e/test_10c1_1_suite_run_stream.spec.ts:9:5 › test_10c1_1_suite_run_stream: analyst builds a suite, adds an item, runs the exam and reads it (4.1m)
+  ✘  130 [chromium] › tests/e2e/test_10c1_3_compare.spec.ts:10:5 › test_10c1_3_compare: two completed exams compare; a mismatched pair shows eval_runs_not_comparable (29.1s)
+  ✘  131 [chromium] › tests/e2e/test_10c1_4_publish_gate.spec.ts:10:5 › test_10c1_4_publish_gate: reasons readable, force admin-only with a reason, exam link on the version (35.0s)
+  ✘  132 [chromium] › tests/e2e/test_10c1_5_read_only.spec.ts:46:7 › test_10c1_5_read_only: suites in edit and read mode (0ms)
+  ✘  138 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: suites light (0ms)
+    Error: expect(locator).toHaveText(expected) failed
+      55 |   // The result: passed, n/N, complete, and the full item table from the items endpoint (10c-2 D8,
+    Received: "failed"
+    Received: "failed"
+    Received: "failed"
+    Received: "failed"
+  5 failed
+  188 passed (18.6m)
+e2e-main exit=1
+
+=== 03:01:31 docs/images after e2e (FOLLOWUP-221: expect no new change)
+114
+
+=== 03:01:32 down -v
+ Volume ffmain_postgres_data  Removed
+ Volume ffmain_knowledge_storage  Removed
+
+=== 03:01:56 exit code summary (FOLLOWUP-234: every step, non-zero => GATE=KIRMIZI)
+e2e-main exit=1
+GATE=KIRMIZI
+
+=== 03:01:57 done
+gate script exit 0

@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16 (16-3-2 feat/16-3-2-ekran baz 2ad3b799; kod yığınsız, koşu kapı sonrası)
+- Aktif paket: 16 (16-3-2 kod yazıldı b156e7b1 + commit edilmemiş kod; koşu kapı sonrası; B-16-0062 KARAR-GEREK açık)
 - Durum: ACTIVE
-- Son okunan: K-16-0048
+- Son okunan: K-16-0050
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -308,3 +308,16 @@ Paket: 16 · Cevap: K-16-0040 · SHA: 6e60edbe
 - **B:** motor değişmez; diyalog limit + son koşunun `count_before`/`count_after`'ını gösterir, "silinecek sayı" yazmaz (plandan sapma PR notunda). Etki: yalnız önyüz; yönetici sayıyı uyarıdan okur.
 - C (`SyncRunOut.to_delete` additive alan + migration) maliyetine değmez, önermiyorum.
 Cevaba kadar diyaloğu ikisiyle de çalışır yazıyorum (kayıt varsa ayrıntı, yoksa sayımlar).
+
+### B-16-0063 · 2026-11-24 02:02 · → koordinator · DURUM
+Paket: 16 · Cevap: K-16-0048 · SHA: b156e7b1
+**16-3-2 kod yazıldı, hiçbiri koşulmadı (yığınsız).** Dal `feat/16-3-2-ekran` (baz `2ad3b799`):
+- Commit: `6e60edbe` test backend (S1 acl-groups test-int; NOTE-1 birim 3 test: `../../../users?x=1#y` üst id'si, `/`'lı item id'si, çıplak `..` id'si; sahte Graph yol parçalarını `unquote` eder), `b156e7b1` test önyüz (Vitest: ekran, kaynak bağlantısı, belge kaynak sütunu).
+- Commit edilmemiş (kırmızı kanıtından sonra commit): backend `sharepoint.py` `_seg()` = `quote(id, safe="")` (+ tek başına `.`/`..` noktaları `%2E`; httpx nokta parçalarını çözüyor, quote noktayı kaçırmıyor) üç Graph yolunda (üst klasör, izinler, delta drive); S1 `GET …/acl-groups` (admin okuma). Önyüz: `data-sources` liste + ayrıntı (özet, test, duraklat/sürdür, düzenle/sil admin, şimdi senkronla developer, force_prune admin + onay diyaloğu, koşular + iptal + hata ayrıntısı, öğeler filtre/sayfa + "belgeye git" `#doc-<id>`, İzinler: raporlanan gruplar + eşlenmemiş/`*`/`link_scope:` uyarıları + eşleme düzenleyici), nav `ready: true`, 35 hata kodu en/tr, `document-table` kaynak sütunu + kaynaklı belgede sil kapalı + gerekçe, `source-cards` `source_url` bağlantısı (yalnız http(s)).
+- Sapma (PR notuna): düzenle admin'de (API PATCH developer'a açık ama yapılandırma değişikliği kayıtçı ister; ekran güvenli tarafta). Sil metni API'ye göre (`data_source_has_items`).
+**Sırada (konteyner, kapı yeşilinden sonra, YIGIN-AC):** OpenAPI 16 yenile + `gen:api` (`AclGroupList` tipleri; typecheck o zamana kadar kırmızı), kırmızı kanıt (test commit'lerinde), kod commit'leri, `make test` ×2, Vitest/typecheck, hedefli test-int, görüntüler. B-16-0062 KARAR-GEREK cevabını bekliyorum.
+
+### B-16-0064 · 2026-11-24 02:07 · → koordinator · ACK
+Paket: 16 · Cevap: K-16-0050 · SHA: 0d2bc81a
+**A uygulandı (commit edilmemiş kod, kırmızı test commit'li).** `17f852f0` test: 16-1 `test_16_1_mass_disappearance_is_refused_with_an_alert_then_forced`'a assert (koşu `errors` = tek öğesiz `prune_refused`, `detail` `"10 deletions over the limit: ratio 1.0 > 0.2; count 10"`, durum `completed`). Kod: `engine.py` her `prune_refused`'ta bu kaydı yazar (delta'da sonuna `; cursor kept`; oran 4 basamak, sonsuzsa `inf`, sınır kaynak değeri ya da ayar). `0d2bc81a` test: diyalog yalnız bu kaydı gösterir (tek yol; `count_before/after` satırları kaldırıldı). Mevcut testlerde reddedilen full koşuda `errors == []` bekleyen yok (tarandı).
+Kapı yeşili duyurusunu bekliyorum; sonra YIGIN-AC ile hafif `ffcore-16` (OpenAPI regen + gen:api, kırmızı/yeşil, `make test` ×2, Vitest); tam e2e isci-c YIGIN-KAPA'sından sonra.

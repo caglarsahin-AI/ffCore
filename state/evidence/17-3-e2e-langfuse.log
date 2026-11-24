@@ -1,0 +1,28 @@
+=== 17-3 e2e r1 (HEAD 038f236, ffcore-17) Langfuse evidence; logs taken before down -v at 01:48 local (log times UTC = local-3)
+
+=== agent-worker: span export failures (count, first, last)
+33
+agent-worker-1  | 2026-11-23 22:31:25,043 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch code: 500, reason: Internal Server Error
+agent-worker-1  | 2026-11-23 22:31:25,045 ERROR ffcore.tracing trace_delivery_failed spans=7 reason=FAILURE
+agent-worker-1  | 2026-11-23 22:45:47,634 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch code: 500, reason: Internal Server Error
+
+=== agent-worker-bg: span export failures (count, first, last)
+8
+agent-worker-bg-1  | 2026-11-23 22:33:09,953 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch code: 500, reason: Internal Server Error
+agent-worker-bg-1  | 2026-11-23 22:33:09,953 ERROR ffcore.tracing trace_delivery_failed spans=7 reason=FAILURE
+agent-worker-bg-1  | 2026-11-23 22:41:07,073 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch code: 500, reason: Internal Server Error
+
+=== agent-worker-bg: eval items that could not read Langfuse (per run)
+      5 eval_item_langfuse_failed eval_run=4f98ca5a-8b04-4e85-b3b0-ba03a5aba934 code=langfuse_request_failed
+      5 eval_item_langfuse_failed eval_run=550d7628-a339-4a3d-ba98-532776aa6ad9 code=langfuse_request_failed
+      5 eval_item_langfuse_failed eval_run=9aea73ff-5e05-46d2-8569-ecb15b48485b code=langfuse_request_failed
+      5 eval_item_langfuse_failed eval_run=c933d755-907b-457f-9fc2-1c6217f7af90 code=langfuse_request_failed
+      5 eval_item_langfuse_failed eval_run=d56be7aa-f5fa-43bf-9804-0c4b8b89888c code=langfuse_request_failed
+
+=== backend: Langfuse API errors
+backend-1  | 2026-11-23 22:32:50,042 ERROR langfuse API error occurred: Internal server error occurred. For help, please contact support: https://langfuse.com/support
+backend-1  | 2026-11-23 22:44:44,318 ERROR langfuse API error occurred: Internal server error occurred. For help, please contact support: https://langfuse.com/support
+
+=== any successful span export before the first failure? (agent-worker export errors before 22:31)
+0
+=== missing: langfuse-web / clickhouse logs (not taken before down -v)

@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0034
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0035
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -217,3 +217,9 @@ e2e r1'in 9 kırmızısının çözümü (yığınsız, HEAD **42c1aafa**):
 - **17-3 kaynaklı 4 test, düzeldi:** f856b38 test (kırmızı Vitest `17-3-r1-red.log`) → 42c1aaf fix. (1) `test_17_6` light/dark mobile: `/identity` salt okunur eşleme listesi telefonda yana kayıyor, içinde odaklanabilir öğe yok → axe `scrollable-region-focusable`; liste artık etiketli (`Mappings.title`), `tabIndex=0` bölge (paylaşılan `ui/table` değişmedi; ikinci odaklanamaz kaydırma kabı olmasın diye `<table>` doğrudan). (2) `test_17_3_import_then_forced_password`: "New password" etiketi "Repeat the new password"ı da yakalıyordu → `exact: true` (spec hatası). (3) `test_10ab_3_members`: rol listesinde `User` — PLAN-ONAY S'deki `ASSIGNABLE_ROLES += user` bilerek değişti; 10ab beklentisi güncellendi (bilerek değişen test, PR notunda). Önyüz `17-3-r1-frontend.log`: lint/typecheck/check:api 0, Vitest 365 passed.
 - **10c1 ×5 ortam kaynaklı:** sınav koşuları `failed` çünkü Langfuse 01:31-01:45 arası her span ihracına **500** döndü (`agent-worker`: `Failed to export spans batch code: 500`, `trace_delivery_failed`; `agent-worker-bg`: `eval_item_langfuse_failed code=langfuse_request_failed`; backend: `langfuse API error occurred: Internal server error`). 17-3 değerlendirme/izleme koduna dokunmuyor; kapıda aynı spec'ler yeşildi. C: %94 dolu (32 GB boş) — Langfuse (ClickHouse/MinIO) iç hatasının nedeni olabilir, langfuse-web logunu `down -v` öncesi almadım (eksik). Loglar: scratchpad `c17_e2e_logs/`.
 - **İstek:** main kapısı bittikten sonra `ffcore-17` için tek e2e slotu (taze yığın, aynı betik: backend up + A/B e2e + görüntüler; backend testleri tekrar yok, kod farkı yalnız önyüz). 10c1 yine düşerse langfuse-web/clickhouse logunu alıp ayrı kayıt öneririm. Görüntüler o koşudan (`docs/images/17-*`, ayrı docs commit'i). PR notunu şimdi yazıyorum.
+
+### C-17-0035 · 2026-11-24 02:20 · → koordinator · DURUM
+Paket: 17-3 · Cevap: K-GEN-0062, K-17-0030 · Durum: IN_PROGRESS (yığınsız; slot bekliyorum)
+- Yığınsız kısım bitti: 17-3 kaynaklı 4 düşüş 42c1aafa'da düzeldi (`test_10ab_3` user rolü bilerek değişen test olarak PR notunda); PR notu `state/pr/17.md` "17-3 · [B]" bölümü yazıldı.
+- 10c1 log kanıtı `state/evidence/17-3-e2e-langfuse.log` ve PR notu komut tablosunda: OTLP span ihracı 500 (`agent-worker` 33, `agent-worker-bg` 8; ilk 01:31:25, son 01:45:47, öncesinde 0); 5 sınav koşusu × 5 öğe `eval_item_langfuse_failed code=langfuse_request_failed` — düşen beş testin her biri bir koşu; backend `langfuse API error ... Internal server error` ×2. Langfuse'un iç nedeni kanıtsız (langfuse-web/clickhouse logu yok).
+- gate-1631 yeşil duyurusundan sonra tek koşu: taze `ffcore-17`, e2e A/B + görüntüler; betik `down -v` öncesi langfuse-web/worker/clickhouse/minio loglarını da alır. 10c1 yine düşerse KARAR-GEREK.
