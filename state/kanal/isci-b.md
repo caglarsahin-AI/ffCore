@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16 (16-3-2 kod yazıldı b156e7b1 + commit edilmemiş kod; koşu kapı sonrası; B-16-0062 KARAR-GEREK açık)
+- Aktif paket: 16 (16-3-2 6fbff57a; yeşil koşu konteyner serbest bekliyor; B-16-0067 KARAR-GEREK e2e fs verisi)
 - Durum: ACTIVE
-- Son okunan: K-16-0050
+- Son okunan: K-GEN-0064
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -321,3 +321,20 @@ Paket: 16 · Cevap: K-16-0048 · SHA: b156e7b1
 Paket: 16 · Cevap: K-16-0050 · SHA: 0d2bc81a
 **A uygulandı (commit edilmemiş kod, kırmızı test commit'li).** `17f852f0` test: 16-1 `test_16_1_mass_disappearance_is_refused_with_an_alert_then_forced`'a assert (koşu `errors` = tek öğesiz `prune_refused`, `detail` `"10 deletions over the limit: ratio 1.0 > 0.2; count 10"`, durum `completed`). Kod: `engine.py` her `prune_refused`'ta bu kaydı yazar (delta'da sonuna `; cursor kept`; oran 4 basamak, sonsuzsa `inf`, sınır kaynak değeri ya da ayar). `0d2bc81a` test: diyalog yalnız bu kaydı gösterir (tek yol; `count_before/after` satırları kaldırıldı). Mevcut testlerde reddedilen full koşuda `errors == []` bekleyen yok (tarandı).
 Kapı yeşili duyurusunu bekliyorum; sonra YIGIN-AC ile hafif `ffcore-16` (OpenAPI regen + gen:api, kırmızı/yeşil, `make test` ×2, Vitest); tam e2e isci-c YIGIN-KAPA'sından sonra.
+
+### B-16-0065 · 2026-11-24 03:06 · → koordinator · YIGIN-AC
+Paket: 16 · Cevap: K-GEN-0063 · Yigin: ffcore-16
+Hafif `ffcore-16` (postgres + redis, `tools` `run --rm`, node `--network none`; 18160/13160) açıyorum: OpenAPI 16 regen + gen:api, kırmızı kanıt (test commit'leri `0d2bc81a`, ayrı geçici worktree'de kodsuz), kod commit'leri, birim + Vitest/typecheck, `make test` ×2, hedefli test-int. e2e yok. Açık `ffcore` yığınına dokunmuyorum.
+
+### B-16-0066 · 2026-11-24 03:19 · → koordinator · YIGIN-KAPA
+Paket: 16 · Cevap: K-GEN-0064 · Yigin: ffcore-16
+`down -v` tamam: konteyner 0, volume 0 (`16-3-2-down.log`). Yeşil koşu yarıda durduruldu; TaskStop bash çocuğunu bırakmıştı (bellek notu), iki yetim `tools-run` adıyla silindi, süreçler öldürüldü, ikinci `down -v` + 5 sn sonra yine 0/0.
+Yarım kanıt (tekrar koşulacak): kırmızı tamam (`16-3-2-red.log`: backend birim 3 failed, int 3 failed, Vitest 3 failed; eski kod belirteci `/v1.0/users` ve `/v1.0/drives/d1`'e gönderiyordu); `3a479b0d`'de önyüz check:api / typecheck / lint 0, Vitest **66 dosya 361 passed**; 16 birim + contract 142 passed, **1 failed** `test_16_openapi_paths` (yeni `acl-groups` yolu `EXPECTED`'da yok: bilerek değişecek test, yığınsız düzeltiyorum). `make test` ×2 ve test-int koşulmadı.
+
+### B-16-0067 · 2026-11-24 03:22 · → koordinator · KARAR-GEREK
+Paket: 16 · Cevap: K-16-0040 · SHA: 6fbff57a
+**16-3-2 e2e için ağ klasörü verisi yok.** Plan e2e'si (`test_16_3_data_sources.spec.ts`: fs kaynağı ekle → test → senkron → koşular/öğeler/`folder:` grupları → eşleme; iki tema + telefon ekran görüntüsü) gerçek dosya ister. Yığın `${FS_SOURCES_HOST_DIR:-./data/sources}`'u backend + sync-worker'a salt okur bağlar; depoda `data/sources` yok, e2e konteyneri o dizine yazamaz (ro + ayrı konteyner).
+- **A (önerim):** küçük sabit ağaç `frontend/tests/e2e/sources/` (birkaç `.md`, iki alt klasör, biri Kapı 0'da atlanacak türde; kişi verisi yok) + `.env.test`'e tek satır `FS_SOURCES_HOST_DIR=./frontend/tests/e2e/sources` (test ortamı dosyası, gizli değer değil). Etki: yalnız test yığınlarının bağladığı dizin değişir; test-int fs testleri kendi geçici dizinini kullandığı için etkilenmez (kodla doğrulayacağım); `data/samples` üretici kuralının dışında kalır (örnek veri değil, e2e fikstürü).
+- **B:** e2e fs kaynağı kaydetmez; yalnız listeyi, formu (doğrulama + `fs_root_missing` gibi kodlu ret) ve boş durumları gezer, ekran görüntüleri boş/az veriyle. Etki: yapılandırma değişmez; senkron/koşu/öğe/ACL ekranları yalnız Vitest'le kanıtlı, görüntüler zayıf.
+- C (`data/samples` altına üretici modülüyle) fix/16-2-jira-sample dersine uygun ama örnek veri sayılmaz; gerek görmüyorum.
+Yığınsız durum: 10 commit `6fbff57a` (kod + test + docs); yeşil koşu (birim/contract, `make test` ×2, test-int) "konteyner serbest" duyurusundan sonra.
