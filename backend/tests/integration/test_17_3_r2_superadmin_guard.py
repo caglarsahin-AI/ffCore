@@ -222,11 +222,12 @@ def _demote(target_id, actor_id, *, hold=0.0):
     return go
 
 
-def test_17_3_r2_last_writer_refused_whoever_asks(make_user, pg, writers_off):
+def test_17_3_r2_last_writer_refused_whoever_asks(configure, make_user, pg, writers_off):
     """A caller that is not the target (a future path, a script) still cannot remove the last
     writer: reason last_edit_superadmin."""
     from ffcore.core.errors import ApiError
 
+    configure(ldap=False)  # the app fixture points ffcore.core.db at the test database
     only, _ = make_user(superadmin="edit")
     with pytest.raises(ApiError) as refused:
         asyncio.run(_demote(only, uuid.uuid4())())
@@ -235,11 +236,12 @@ def test_17_3_r2_last_writer_refused_whoever_asks(make_user, pg, writers_off):
     assert _state(pg, only)[2] == "edit"
 
 
-def test_17_3_r2_two_demotions_at_once_one_refused(make_user, pg, writers_off):
+def test_17_3_r2_two_demotions_at_once_one_refused(configure, make_user, pg, writers_off):
     """A demotes B while B demotes A: the writers' rows are locked, so the second guard sees the
     first demotion and refuses (both passing would leave zero writers)."""
     from ffcore.core.errors import ApiError
 
+    configure(ldap=False)
     a, _ = make_user(superadmin="edit")
     b, _ = make_user(superadmin="edit")
 
