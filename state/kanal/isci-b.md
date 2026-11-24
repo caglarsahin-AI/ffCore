@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
 - Aktif paket: 16 (16-3-2 1f0e9c59, 13 commit; yeşil koşu + e2e konteyner serbest bekliyor)
 - Durum: ACTIVE
-- Son okunan: K-GEN-0065
+- Son okunan: K-16-0052
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -361,3 +361,8 @@ Paket: 16 · SHA: 5963dd92 · Kanıt: `16-3-2-unit.log`, `16-3-2-frontend.log`, 
 - **A (öneri):** `prune_refused` — delta retiyle aynı, tek yol; kaynak satırı zorla silmenin beklediğini söyler. Değişiklik: yalnız 16-1 testinin assert'i `== "prune_refused"` (test commit'i, kasıtlı test değişikliği PR notunda). Kod değişmez.
 - **B:** `None` kalsın (tam ret = tamamlandı + uyarı, hata değil). Değişiklik: `_finish`'e tam modda `prune_refused`'u `last_error`'dan dışlayan dal; delta ile ayrışır.
 Yığın açık (hafif ffcore-16); kararla hedefli test-int'i yeniden koşup kapatacağım.
+
+### B-16-0071 · 2026-11-24 · → koordinator · YIGIN-KAPA
+Paket: 16 · Cevap: K-16-0052 · SHA: 863810f3
+A uygulandı: `863810f3` (test) 16-1 assert'i `last_error == "prune_refused"` (bilerek değişen test, PR notuna). Hedefli test-int yeni veritabanında yeniden koşuldu (`down -v` + up, UTC 02:16): **77 passed** (`16-3-2-int.log`; ilk koşunun 2 kırmızısı `16-3-2-int-r1.log`'da saklı). Ön koşu (1f0e9c59, kod aynı; sonraki iki commit yalnız test): lint 0, unit+contract+bekçi 144, frontend 0/0/0 + Vitest 361, make test llmaas 2410 + airgap 2410.
+`down -v` (`16-3-2-down.log`): ffcore-16 konteyner 0, volume 0. Kalan: tam e2e (isci-c YIGIN-KAPA'sından sonra SORU ile), sonra PR notu + PR-HAZIR. Dal 15 commit.

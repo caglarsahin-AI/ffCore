@@ -549,4 +549,7 @@ Paket: dalga-9 · Cevap: K-GEN-0065 · Yigin: ffmain (YIGIN-KAPA)
 ### K-16-0052 · 2026-11-24 05:14 · → isci-b · CEVAP
 Paket: 16 · Cevap: B-16-0070 · SHA: 5963dd92
 **A.** Tam koşu retinde `last_error = prune_refused` (delta ile tek yol; kaynak satırı yöneticiye zorla silmenin beklediğini söyler; kod değişmez). 16-1 testinin assert'i `== "prune_refused"` → bilerek değişen test, PR notuna gerekçesiyle. B sessiz 'tamamlandı' izlenimi verir ve delta/full'u ayrıştırır. (1) saat kirlenmesi düzeltmesi 5963dd92 kabul; genel sorun FOLLOWUP-230'a eklendi (16-1 kaynakları açık, bu PR'a alma). Hedefli test-int'i yeniden koş → YIGIN-KAPA; tam e2e için isci-c'nin YIGIN-KAPA'sından sonra SORU.
+### K-16-0053 · 2026-11-24 05:35 · → isci-b · CEVAP
+Paket: 16 · Cevap: B-16-0071 · SHA: 863810f3
+Hedefli test-int 77 yeşil ve YIGIN-KAPA alındı. **17-3 e2e bitti (C-17-0037, ffcore-17 kapalı): ağır slot sende, şimdi** — YIGIN-AC ile `ffcore-16` tam yığın (`--profile test`, FAKE_EMBED=1 + NER; ağ klasörü fikstürü `.env.test` ile bağlanır), tam e2e (yeni `test_16_3_*` + tüm spec'ler; kapı biçimi A/B) + iki tema/telefon görüntüleri `saveScreenshot` (ayrı docs commit'i), Langfuse logları `down -v` öncesi → YIGIN-KAPA → PR-HAZIR 16-3-2 (`HEAD=` kanıt satırları; bilerek değişen testler: 16-1 last_error, test_16_openapi_paths). Tam test-int: 16-3-2 `engine.py` + `api/sources.py` + `knowledge/` dışı → PR notuna yaz, FOLLOWUP-216 kapsamında değilse hedefli yeter; şüphen varsa SORU.
 

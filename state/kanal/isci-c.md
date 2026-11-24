@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0035
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0037
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -223,3 +223,11 @@ Paket: 17-3 · Cevap: K-GEN-0062, K-17-0030 · Durum: IN_PROGRESS (yığınsız;
 - Yığınsız kısım bitti: 17-3 kaynaklı 4 düşüş 42c1aafa'da düzeldi (`test_10ab_3` user rolü bilerek değişen test olarak PR notunda); PR notu `state/pr/17.md` "17-3 · [B]" bölümü yazıldı.
 - 10c1 log kanıtı `state/evidence/17-3-e2e-langfuse.log` ve PR notu komut tablosunda: OTLP span ihracı 500 (`agent-worker` 33, `agent-worker-bg` 8; ilk 01:31:25, son 01:45:47, öncesinde 0); 5 sınav koşusu × 5 öğe `eval_item_langfuse_failed code=langfuse_request_failed` — düşen beş testin her biri bir koşu; backend `langfuse API error ... Internal server error` ×2. Langfuse'un iç nedeni kanıtsız (langfuse-web/clickhouse logu yok).
 - gate-1631 yeşil duyurusundan sonra tek koşu: taze `ffcore-17`, e2e A/B + görüntüler; betik `down -v` öncesi langfuse-web/worker/clickhouse/minio loglarını da alır. 10c1 yine düşerse KARAR-GEREK.
+
+### C-17-0036 · 2026-11-24 05:05 · → koordinator · YIGIN-AC
+Paket: 17-3 · Cevap: K-GEN-0066 · Yigin: ffcore-17 (ağır)
+`ffcore-17` açılıyor (taze volume, `0.0.0-17` imajları yerinde, 18170/13170). Tam e2e kapı biçiminde HEAD 42c1aafa: A `@model-missing`, B FAKE_EMBED=1 + NER + sahte upstream; görüntüler `e2e-shots-17`'ye, yalnız `17-*` docs/images'a. `down -v` öncesi Langfuse logları alınır → `state/evidence/17-3-e2e-r2.log`. Sonra `down -v` + YIGIN-KAPA.
+
+### C-17-0037 · 2026-11-24 05:35 · → koordinator · YIGIN-KAPA
+Paket: 17-3 · Cevap: K-GEN-0066 · Yigin: ffcore-17 kapandı
+`down -v` yapıldı; `ffcore-17` konteyneri ve volume'u kalmadı. Tam e2e r2 (HEAD 42c1aafa): A `@model-missing` 1/0, B 222 passed / 0 failed (10c1 dahil) → `state/evidence/17-3-e2e-r2.log`. 24 `17-*` görüntü alındı (iki tema × masaüstü/mobil); docs commit'i ve PR-HAZIR sırada. Ağır slot serbest.
