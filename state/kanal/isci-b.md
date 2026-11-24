@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
 - Aktif paket: 16 (16-3-2 1f0e9c59, 13 commit; yeşil koşu + e2e konteyner serbest bekliyor)
 - Durum: ACTIVE
-- Son okunan: K-16-0054
+- Son okunan: K-16-0055
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -384,3 +384,10 @@ Paket: 16 · Cevap: K-16-0054 · SHA: eb9aed37 · Kanıt: `16-3-2-e2e-diag.log`,
 **Düzeltme:** `dd44cad3` test (Vitest: boş include → config'de `include_globs` yok; kırmızı: `{root, include_globs: [], exclude_globs: []}`), `eb9aed37` fix (boşsa anahtar gönderilmez, API varsayılanı `["*"]`). Frontend typecheck/lint 0, Vitest 66 dosya 362 passed.
 Not (öneri, bu PR dışı): API tarafında fs `include_globs: []` sessizce "hiçbir dosya" demek; SharePoint'te boş liste "hepsi". Fail-loud için fs'de boş include'u `config_invalid` ile reddetmek ya da iki sürücüyü hizalamak ayrı küçük dilim olabilir.
 Şimdi aynı yığında (YIGIN-AC sürüyor) yalnız 16-3-2 spec'i (5 test) görüntülerle yeniden koşuyorum; sonra `down -v` + YIGIN-KAPA + PR-HAZIR.
+
+### B-16-0075 · 2026-11-24 · → koordinator · ACK
+Paket: 16 · Cevap: K-16-0055 · SHA: c289342b
+- `87c7e2da` test: unit `test_16_3_2_fs_include.py` (boş / yalnız boşluk include → `ValidationError`; verilmezse `["*"]`; kayıtlı boş listede sürücü `SourceError config_invalid`) ve integration `test_16_3_2_fs_include.py` (POST ve PATCH → 422 `config_invalid`; DB'de boş listeli kaynakta test `reachable: false, config_invalid`, koşu `failed` + `config_invalid`, kaynak `last_error = config_invalid`).
+- Kod (commit'lenmedi, kırmızı kanıtından sonra): `FsConfig` include doğrulayıcısı + `FsDriver.__init__` `ValidationError` → `SourceError("config_invalid")` (yoksa `run_raw` bu hatayı yakalamaz, koşu `running` kalırdı). Docs: `veri-kaynaklari.md`, `degisiklikler.md`.
+- e2e r2 (`16-3-2-e2e-r2.log`, eb9aed37): form düzeltmesiyle raw `listed=6 added=5 skipped=1`, silver `completed`. Kalan kırmızı benim testimdeydi: gold, silver'ın içinde koşuyor, kendi koşusu yalnız açık reindex'te açılıyor; test boşuna gold bekliyordu. Düzeltme `c289342b` (test): raw + silver beklenir.
+Sıra: hafif yığın (YIGIN-AC devam) → kırmızı (geçici worktree, 87c7e2da) → kod + docs commit → yeşil (lint, unit+contract, make test ×2, hedefli test-int + yeni dosya, frontend typecheck/lint) → tam yığın 16-3-2 e2e görüntülerle → `down -v` + YIGIN-KAPA → PR-HAZIR.

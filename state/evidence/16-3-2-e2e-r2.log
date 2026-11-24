@@ -1,0 +1,37 @@
+=== 16-3-2 e2e r2 HEAD=eb9aed37a01b6e28de30b0207fc382baf3d36418 2026-11-24 06:51:25
+
+=== 06:51:25 NER weights
+ Volume "ffcore-16_redis_data"  Created
+ner-copy exit=0
+
+=== 06:51:36 stack
+ Container ffcore-16-mcp-search-1  Healthy
+ Container ffcore-16-mcp-sql-1  Healthy
+up exit=0
+
+=== 06:54:09 seed
+prompts already present: -
+superadmin created: 49f2941f-0363-4569-afa4-c1f4d8b2040f
+
+=== 06:54:42 16-3-2 spec (all) with screenshots
+e2e-1632 exit=1
+  ✘  1 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:48:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column (3.1m)
+    Error: expect(received).toEqual(expected) // deep equality
+      41 |     expect(runs.data.filter((r) => r.status === "failed")).toEqual([]);
+  1 failed
+
+=== 07:00:36 sync_runs
+ layer  | mode  |  status   | listed | added | skipped 
+--------+-------+-----------+--------+-------+---------
+ raw    | full  | completed |      6 |     5 |       1
+ silver | delta | completed |      5 |     5 |       0
+(2 rows)
+
+
+=== 07:00:42 docs/images
+
+=== 07:00:43 down -v
+ Volume ffcore-16_model_cache  Removed
+containers=0 volumes=0
+
+=== 07:01:07 done

@@ -1,0 +1,12 @@
+HEAD=87c7e2dac69384a83b566f1391d38489551dab46 2026-11-24 07:03:30 RED K-16-0055 fs include (tests only, temp worktree)
+E   Failed: DID NOT RAISE ValidationError
+/work/backend/tests/unit/test_16_3_2_fs_include.py:13: Failed: DID NOT RAISE ValidationError
+E   Failed: DID NOT RAISE ValidationError
+/work/backend/tests/unit/test_16_3_2_fs_include.py:13: Failed: DID NOT RAISE ValidationError
+E   Failed: DID NOT RAISE SourceError
+/work/backend/tests/unit/test_16_3_2_fs_include.py:28: Failed: DID NOT RAISE SourceError
+E   AssertionError: {"id":"cb12fb25-af2a-43cf-af33-7cb6e1602a6e","project_id":"b919884c-0b39-49ae-9b01-d08ee0c93d67","kb_id":"d8c640b1-580b-4381-8c5e-6cc0d22e101c","key":"bos-liste","name":"bos-liste","kind":"fs","deployment":null,"config":{"root":"paylasim","exclude_globs":[],"include_globs":[]},"secret":null,"schedule":{"kind":"manual","minute":null,"at":null,"weekday":null},"sync_mode":"delta","prune_max_ratio":null,"effective_prune_max_ratio":0.2,"status":"active","last_sync_at":null,"last_error":null,"active_run":null,"items":0,"created_by":"90049f1a-cca4-41bc-ac63-6d31a630e098","created_at":"2026-11-24T04:03:58.380944Z","updated_at":"2026-11-24T04:03:58.380944Z"}
+/work/backend/tests/integration/test_16_3_2_fs_include.py:32: AssertionError: {"id":"cb12fb25-af2a-43cf-af33-7cb6e1602a6e","project_id":"b919884c-0b39-49ae-9b01-d08ee0c93d67","kb_id":"d8c640b1-580b-4381-8c5e-6cc0d22e101c","key":"bos-liste","name":"bos-liste","kind":"fs","deployment":null,"config":{"root":"paylasim","exclude_globs":[],"include_globs":[]},"secret":null,"schedule":{"kind":"manual","minute":null,"at":null,"weekday":null},"sync_mode":"delta","prune_max_ratio":null,"effective_prune_max_ratio":0.2,"status":"active","last_sync_at":null,"last_error":null,"active_run":null,"items":0,"created_by":"90049f1a-cca4-41bc-ac63-6d31a630e098","created_at":"2026-11-24T04:03:58.380944Z","updated_at":"2026-11-24T04:03:58.380944Z"}
+E   assert True is False
+/work/backend/tests/integration/test_16_3_2_fs_include.py:55: assert True is False
+5 failed, 1 passed in 33.70s

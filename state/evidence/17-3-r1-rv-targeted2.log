@@ -1,0 +1,3 @@
+HEAD=aee8672ac5d6021f96f1b1434836fdc17c76b2fd stack=ffcore-rv (git archive copy; targeted 17 + 03a)
+utc now 2026-11-24 03:51
+cmd: tools pytest <17 + 03a unit/contract/integration> -q (llmaas)

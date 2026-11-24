@@ -1,0 +1,26 @@
+HEAD=aee8672ac5d6021f96f1b1434836fdc17c76b2fd stack=ffcore-rv (git archive copy + rv probe file)
+utc now 2026-11-24 03:49
+cmd: docker compose -p ffcore-rv --env-file .env.test up -d --wait --pull never postgres redis
+ Container ffcore-rv-postgres-1  Healthy
+ Container ffcore-rv-redis-1  Healthy
+cmd: tools pytest tests/integration/test_rv_17_3_lockout_probe.py -q -s (llmaas)
+RV E self is_superadmin=false: 200 None row(superadmin,access,active,deleted)=(False, None, True, False) edit_superadmins 1->0 same-session GET /users -> 403 new sign-in -> 200
+.2026-11-24 03:50:12,368 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 03:50:16,241 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 03:50:19,875 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-24 03:50:22,211 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-24 03:50:22,465 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E self superadmin_access=read: 200 None row(superadmin,access,active,deleted)=(True, 'read', True, False) edit_superadmins 1->0 same-session GET /users -> 200 new sign-in -> 200
+.2026-11-24 03:50:25,368 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-24 03:50:25,693 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E self is_active=false: 200 None row(superadmin,access,active,deleted)=(True, 'edit', False, False) edit_superadmins 1->0 same-session GET /users -> 401 new sign-in -> 403
+.2026-11-24 03:50:33,880 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-24 03:50:34,113 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E self DELETE: 204 None row(superadmin,access,active,deleted)=(True, 'edit', True, True) edit_superadmins 1->0 same-session GET /users -> 401 new sign-in -> 401
+.2026-11-24 03:50:42,281 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E demote other -> 200; demote self -> 200; row A (True, 'read', True, False)
+.2026-11-24 03:50:50,492 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E csv import own superadmin email -> 200 rows=[{'line': 2, 'email': 'user-5281b8ca@example.test', 'action': 'update', 'code': None, 'temporary_password': None}]
+RV E csv after row(superadmin,access,active,deleted)=(True, 'edit', True, False)
+RV E csv membership given to the superadmin: ('user', 'read')
+6 passed in 62.39s (0:01:02)

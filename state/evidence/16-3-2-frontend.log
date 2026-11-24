@@ -1,0 +1,17 @@
+HEAD=5006037a3a13084f4c772ca5d3d4af8ceb192e92 2026-11-24 07:05:33 frontend check:api typecheck lint vitest (node --network none)
+checkapi=0
+
+API contract copies and generated types are current.
+typecheck=0
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+lint=0
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+
+vitest=0
+ Test Files  66 passed (66)
+      Tests  362 passed (362)

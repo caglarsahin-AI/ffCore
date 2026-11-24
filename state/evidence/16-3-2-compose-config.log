@@ -1,0 +1,3 @@
+HEAD=a286a964b5c2908cb057ca9335f214ab244476b0 + .env.test line + fixture (uncommitted) 2026-11-24 03:28:10 docker compose config (render only, no container): /data/sources source
+backend C:\ai_paycore\ffcore\.worktrees\feat\16-3-2-ekran\frontend\tests\e2e\sources read_only= True
+sync-worker C:\ai_paycore\ffcore\.worktrees\feat\16-3-2-ekran\frontend\tests\e2e\sources read_only= True

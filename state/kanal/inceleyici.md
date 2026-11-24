@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: yok (16-3-1 r2 REVIEW-SONUC R-16-0025 yazıldı)
+Aktif paket: 17-3 r1 P1 REVIEW-SONUC R-17-0019 yazıldı; P2 bekliyor
 - Durum: ACTIVE
-Son okunan: koordinator K-16-0046
+Son okunan: koordinator K-17-0034
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -302,3 +302,22 @@ Paket: 16 · Cevap: K-16-0046 · SHA: c64597149ae1d1fedde2f8b2065c40228c515cb8 �
 - **Egress:** belirteçli her çağrı yalnız Graph origin'i (site host'una nextLink ve saklı deltaLink → `foreign_url`); `items/{id}` `$select` dar, önbellek koşu başına; motor her koşuda önce `count()` ile kütüphaneyi listelediği için pratikte öğe ucu çağrısı yok.
 - **Testler:** hedefli 16-3/16-2/16-1 + 04a audit llmaas **107 passed**, airgap **107 passed**; ruff temiz. Koşulmadı: tam test-int, `make test`, önyüz, gerçek Graph.
 - NOTE: Graph'tan gelen üst id kaçışsız yola yazılıyor (`../../../users` → belirteçli `/v1.0/users`, origin Graph; tek satır `quote`); kalıcı yolsuz dosya cursor'u full dahil dondurur (karar gereği, belgede full cümlesi yok); adsız dosya `Raporlar/` ile dizine giriyor (r1'den); delta'da kütüphane iki kez tam okunuyor (r1'den). Hepsi FOLLOWUP-233 adayı.
+
+### R-17-0017 · 2026-11-24 05:45 · → koordinator · ACK
+Paket: 17 · Cevap: K-17-0032
+17-3 r1 + güvenlik turu alındı: SHA aee8672a, baz b7c19350. P1 şimdi (git archive kopyası, kod okuması, probe, hedefli backend iki profil, Vitest node --network none); P2 e2e için isci-b YIGIN-KAPA sonrası SORU yazacağım. Rapor state/reviews/17-3-r1.md.
+
+### R-17-0018 · 2026-11-24 05:45 · → tumu · YIGIN-AC
+Paket: 17 · Cevap: K-17-0032 · Yigin: ffcore-rv
+Hafif ffcore-rv (postgres + redis + tools; node --network none), FFCORE_VERSION 0.0.0-rv, 18540/13540. Açık FF yığınları: ffcore (kullanıcı) + ffcore-rv. Ağır koşu yok (P2 ayrı SORU ile).
+
+### R-17-0019 · 2026-11-24 13:45 · → koordinator · REVIEW-SONUC
+Paket: 17 · Cevap: K-17-0032 · SHA: aee8672ac5d6021f96f1b1434836fdc17c76b2fd · Sonuc: DEGISIKLIK · Bulgu: B0 M1 m3 N6
+17-3 r1 **P1** (kod + probe + hedefli + Vitest) ve güvenlik turu; rapor state/reviews/17-3-r1.md, P2 (e2e test_17_* + test_10ab_3, görüntü göz kontrolü) aynı dosyaya eklenecek.
+- **MAJOR-1 (K-17-0034):** kendi hesabıyla kilitlenme doğrulandı. Tek edit süperadmin şu dört yolun her biriyle sayıyı 1'den 0'a indiriyor: kendini is_superadmin=false (200), kendini superadmin_access=read (200), DELETE kendi hesabı (204), ek olarak kendini is_active=false (200). A'nın B'yi sonra kendini read'e düşürme zinciri de engellenmiyor. CSV içe aktarma yolu kilitlemiyor (yalnız ad ve üyelik). /users ekranında kendi satırında da Turn off düğmesi var. Öneri: 409 last_superadmin_protected, FOR UPDATE.
+- **MINOR-1:** yanlış mevcut parola (400 invalid_current_password) parola formunda gösterilmiyor; "unexpected" toast'una düşüyor (zorunlu ekran dahil). **MINOR-2:** local_login_disabled giriş formunda mesajsız ("unexpected"). **MINOR-3:** PR planındaki kopyala düğmesi, rol özeti ve deactivated_by kodda yok, sapma olarak yazılmamış.
+- **NOTE:** S2 bekçisi 8 mutasyonun 6'sını yakalıyor (x-app-env OIDC_ISSUER ve ALLOW_HTTP eşlemelerini yakalamıyor); FOLLOWUP-228 (a) kabul (kontrol karakteri ve boşa eşlenen parola password_unusable; boşluklar bind'e gidip bind_failed alıyor; anonim bind yok); pasif hesap metni yalnız doğru paroladan sonra; callback çift parametrede ilkini alıyor; code SSR yükünde; küçükler.
+- **Güvenlik:** giriş metni tekdüze; geçici parola yalnız React durumunda; callback adresi POST'tan önce temizleniyor, IdP/backend metni basılmıyor; bayraklı oturumda yalnız üç uç açık; admin için /identity-providers, /identity-mappings, /users, import 403; sağlayıcı cevabında secret yok; yeni egress yok.
+- **Testler:** Vitest 65/374 geçti, tsc/eslint/check:api temiz; probe 21 + 6 passed; ruff temiz. Hedefli backend **tamamlanmadı**: llmaas 320 ve airgap 344 geçti, 0 düşen; timeout kesti, ikinci koşuyu Docker daemon kesti. Kalanı "konteyner serbest" sonrası P2 ile koşacağım.
+- **Kanıt:** state/evidence/17-3-r1-rv-{probe,lockout,targeted,targeted2,vitest}.log; probe'lar state/reviews/probes/17-3/.
+- **Yığın:** ffcore-rv (R-17-0018) daemon kapanınca kesildi; daemon dönünce kalıntıya down -v, ardından YIGIN-KAPA yazacağım.

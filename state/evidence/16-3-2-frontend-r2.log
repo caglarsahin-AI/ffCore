@@ -1,0 +1,14 @@
+HEAD=863810f3 + uncommitted test+fix (= eb9aed37) 2026-11-24 frontend typecheck lint vitest (node --network none)
+typecheck=0
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+lint=0
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+
+vitest=0
+ Test Files  66 passed (66)
+      Tests  362 passed (362)
