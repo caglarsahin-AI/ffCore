@@ -18,6 +18,10 @@ if anything.
   ends with `cursor kept`. A network folder with an empty `include_globs` is refused
   (`422 config_invalid`; left out it is every file); a source stored with one fails its run with
   `config_invalid` instead of completing with no file.
+- **Docs correction (FOLLOWUP-229):** Confluence Cloud attachments are not downloaded in this
+  release (each is a coded run error, `egress_too_many_redirects`; the page is indexed; Jira and
+  Confluence Server / Data Center attachments are not affected); allowing
+  `api.media.atlassian.com` is no longer suggested.
 - **Safety (16-3-1 review r2 NOTE-1):** SharePoint ids Graph answers with are sent as one path
   segment, so an odd id cannot point the app token at another Graph endpoint.
 - **Nothing to configure.**

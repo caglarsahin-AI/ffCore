@@ -169,11 +169,13 @@ refused with `OFFLINE=true` (`source_kind_unavailable`); with the egress overlay
 worker goes through the forward proxy (add the site to `EGRESS_ALLOWLIST`). A Server/Data
 Center host inside the network goes into `ALLOWED_INTERNAL_HOSTS`.
 
-**Cloud attachments.** Confluence Cloud answers an attachment download with a redirect to its
-media host; add `api.media.atlassian.com` to `EGRESS_ALLOWLIST` in llmaas. Redirects are not
-followed for any source (`max_redirects=0`), so without it each Confluence Cloud attachment
-fails loudly with an `egress_*` code in the run (the page itself is indexed). Jira asks for
-attachments with `redirect=false` and gets the bytes directly. Any other answer than a 2xx to a
+**Cloud attachments.** Confluence Cloud attachments are **not downloaded in this release**.
+Confluence Cloud answers an attachment download with a redirect to its media host, and no source
+follows redirects (`max_redirects=0`), so allowing `api.media.atlassian.com` does not help: each
+Confluence Cloud attachment is an item error with the code `egress_too_many_redirects` in the run,
+and the page itself is indexed. Confluence Server / Data Center attachments are not affected.
+Jira (Server / Data Center and Cloud) asks for attachments with `redirect=false` and gets the
+bytes directly, so Jira attachments are downloaded. Any other answer than a 2xx to a
 download is `attachment_download_failed` (a 404 is `attachment_gone`), never a file.
 
 - **What is read:** pages (`type=page`) with their storage-format body; Server/Data Center
