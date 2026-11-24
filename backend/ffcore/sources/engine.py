@@ -401,8 +401,16 @@ async def _raw(ctx: _RawContext, *, store: VectorStore, ingest_queue) -> dict:
     # carries the error and the next delta reports them again (a forced full run, or a ratio
     # back under the limit, lets them go).
     held = run.mode == "delta" and decision.decision == "prune_refused"
-    if held:
-        stats.error(None, "prune_refused", f"{ctx.to_delete} deletions held; cursor kept")
+    if decision.decision == "prune_refused":
+        # K-16-0050 A: a refused full run says what it held back too (the console's forced
+        # delete dialog reads this entry; the alert carries the same numbers).
+        limit = ctx.source.prune_max_ratio or ctx.settings.prune_max_ratio
+        ratio = "inf" if decision.ratio in (None, float("inf")) else round(decision.ratio, 4)
+        detail = (
+            f"{ctx.to_delete} deletions over the limit: ratio {ratio} > {limit}; "
+            f"count {count_after}"
+        )
+        stats.error(None, "prune_refused", f"{detail}; cursor kept" if held else detail)
     async with db.session_scope() as session:
         item_errors = _item_errors(stats)
         if listing_ok and not item_errors and not held and decision.decision != "prune_failed":

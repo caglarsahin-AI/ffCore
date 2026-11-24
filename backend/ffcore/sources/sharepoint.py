@@ -33,7 +33,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime
 from posixpath import join as posix_join
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -64,6 +64,14 @@ AUTHORITY_URL = "https://login.microsoftonline.com"
 SCOPE = "https://graph.microsoft.com/.default"
 MAX_BYTES = 500 * 1024 * 1024  # Kapı 0's attachment limit; a library file is read whole
 MAX_DEPTH = 64  # K-16-0043: folders above a path-less file resolved one by one, at most
+
+
+def _seg(graph_id: str) -> str:
+    """An id Graph answered with, as one path segment (16-3-1 r2 NOTE-1): `/`, `?`, `#` and
+    `%` are escaped, so the app token never reaches another Graph endpoint. A whole `.` or `..`
+    segment would still be resolved by the HTTP client, so its dots are escaped too."""
+    segment = quote(graph_id, safe="")
+    return segment.replace(".", "%2E") if segment in (".", "..") else segment
 
 
 def _http_url(value: str) -> str:
@@ -282,7 +290,7 @@ class SharePointDriver:
         else:
             try:
                 body = await self._http.get_json(
-                    f"/drives/{drive_id}/items/{folder_id}",
+                    f"/drives/{_seg(drive_id)}/items/{_seg(folder_id)}",
                     {"$select": "id,name,parentReference,root"},
                 )
             except SourceError as exc:
@@ -351,7 +359,7 @@ class SharePointDriver:
                 raise SourceError("source_bad_response", "Graph answered a malformed next link")
 
     async def _delta(self, drive: dict, link: str | None) -> AsyncIterator[dict]:
-        async for body in self._pages(link or f"/drives/{drive['id']}/root/delta"):
+        async for body in self._pages(link or f"/drives/{_seg(drive['id'])}/root/delta"):
             for item in body.get("value", []):
                 yield item
             if isinstance(body.get("@odata.deltaLink"), str):
@@ -491,7 +499,9 @@ class SharePointDriver:
         groups: list[str] = []
         emails: list[str] = []
         # NOTE-3: every page of the permission list (a missing page would close the file).
-        async for body in self._pages(f"/drives/{drive_id}/items/{item_id}/permissions"):
+        async for body in self._pages(
+            f"/drives/{_seg(drive_id)}/items/{_seg(item_id)}/permissions"
+        ):
             try:
                 _permissions(body.get("value", []), groups, emails)
             except (KeyError, TypeError, ValueError, AttributeError):

@@ -928,8 +928,120 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorBody'
+  /api/v1/projects/{project_id}/data-sources/{source_id}/acl-groups:
+    get:
+      tags:
+      - data-sources
+      summary: List reported source groups
+      description: 'The groups the source reported on its live items, with the item count and whether
+        a
+
+        mapping names them (16-3-2 S1): the screen shows every unmapped group, not a page of them.
+
+        Read only; a group that no live item carries any more is not listed.'
+      operationId: list_groups_api_v1_projects__project_id__data_sources__source_id__acl_groups_get
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Source Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AclGroupList'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
 components:
   schemas:
+    AclGroupList:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/AclGroupOut'
+          type: array
+          title: Data
+        unmapped:
+          type: integer
+          title: Unmapped
+          description: Reported groups no mapping names (they stay admin-only).
+        wildcard:
+          type: boolean
+          title: Wildcard
+          description: A '*' row maps every item.
+      type: object
+      required:
+      - data
+      - unmapped
+      - wildcard
+      title: AclGroupList
+    AclGroupOut:
+      properties:
+        external_group:
+          type: string
+          title: External Group
+          description: 'A group the source reported on a live item (fs: folder:/path; SharePoint: group:,
+            sitegroup:, link_scope:).'
+        items:
+          type: integer
+          title: Items
+          description: Live items that carry the group.
+        mapped:
+          type: boolean
+          title: Mapped
+          description: A mapping row names this group.
+      type: object
+      required:
+      - external_group
+      - items
+      - mapped
+      title: AclGroupOut
     AclMappingIn:
       properties:
         external_group:

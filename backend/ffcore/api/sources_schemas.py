@@ -233,3 +233,18 @@ class AclMappingOut(BaseModel):
 
 class AclMappingList(BaseModel):
     data: list[AclMappingOut]
+
+
+class AclGroupOut(BaseModel):
+    external_group: str = Field(
+        description="A group the source reported on a live item (fs: folder:/path; "
+        "SharePoint: group:, sitegroup:, link_scope:)."
+    )
+    items: int = Field(description="Live items that carry the group.")
+    mapped: bool = Field(description="A mapping row names this group.")
+
+
+class AclGroupList(BaseModel):
+    data: list[AclGroupOut]
+    unmapped: int = Field(description="Reported groups no mapping names (they stay admin-only).")
+    wildcard: bool = Field(description="A '*' row maps every item.")

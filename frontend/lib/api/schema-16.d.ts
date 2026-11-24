@@ -186,10 +186,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/data-sources/{source_id}/acl-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List reported source groups
+         * @description The groups the source reported on its live items, with the item count and whether a
+         *     mapping names them (16-3-2 S1): the screen shows every unmapped group, not a page of them.
+         *     Read only; a group that no live item carries any more is not listed.
+         */
+        get: operations["list_groups_api_v1_projects__project_id__data_sources__source_id__acl_groups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AclGroupList */
+        AclGroupList: {
+            /** Data */
+            data: components["schemas"]["AclGroupOut"][];
+            /**
+             * Unmapped
+             * @description Reported groups no mapping names (they stay admin-only).
+             */
+            unmapped: number;
+            /**
+             * Wildcard
+             * @description A '*' row maps every item.
+             */
+            wildcard: boolean;
+        };
+        /** AclGroupOut */
+        AclGroupOut: {
+            /**
+             * External Group
+             * @description A group the source reported on a live item (fs: folder:/path; SharePoint: group:, sitegroup:, link_scope:).
+             */
+            external_group: string;
+            /**
+             * Items
+             * @description Live items that carry the group.
+             */
+            items: number;
+            /**
+             * Mapped
+             * @description A mapping row names this group.
+             */
+            mapped: boolean;
+        };
         /** AclMappingIn */
         AclMappingIn: {
             /**
@@ -1570,6 +1625,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AclMappingList"];
+                };
+            };
+            /** @description Invalid request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not authenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Role or access mode not sufficient, or cross-origin request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body or parameters failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_groups_api_v1_projects__project_id__data_sources__source_id__acl_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AclGroupList"];
                 };
             };
             /** @description Invalid request. */

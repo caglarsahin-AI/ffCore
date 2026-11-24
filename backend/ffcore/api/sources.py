@@ -28,6 +28,8 @@ from ffcore.api.common import (
     path_resource,
 )
 from ffcore.api.sources_schemas import (
+    AclGroupList,
+    AclGroupOut,
     AclMappingList,
     AclMappingOut,
     AclMappingsPut,
@@ -73,6 +75,8 @@ router = APIRouter(
 Reader = Annotated[Actor, Depends(require_role("developer"))]
 Editor = Annotated[Actor, Depends(require_role("developer", write=True))]
 Admin = Annotated[Actor, Depends(require_role("admin", write=True))]
+# 16-3-2 S1: the reported groups name the source's people and folders; project admins read them
+GroupReader = Annotated[Actor, Depends(require_role("admin"))]
 FORCE_PRUNE = require_role("admin", write=True)
 # 16-1 r1 MAJOR-1 (A): who registers each kind and changes what it reads (sources/policy.py).
 REGISTRARS = {
@@ -631,6 +635,37 @@ async def list_mappings(project_id: UUID, source_id: UUID, actor: Reader, sessio
         )
     ).all()
     return AclMappingList(data=[_mapping_out(r) for r in rows])
+
+
+@router.get(
+    "/{source_id}/acl-groups", response_model=AclGroupList, summary="List reported source groups"
+)
+async def list_groups(project_id: UUID, source_id: UUID, actor: GroupReader, session: SessionDep):
+    """The groups the source reported on its live items, with the item count and whether a
+    mapping names them (16-3-2 S1): the screen shows every unmapped group, not a page of them.
+    Read only; a group that no live item carries any more is not listed."""
+    source = await _source(session, project_id, source_id)
+    group = func.jsonb_array_elements_text(SourceItem.acl_source["groups"]).column_valued("g")
+    rows = (
+        await session.execute(
+            select(group, func.count())
+            .select_from(SourceItem)
+            .where(SourceItem.data_source_id == source.id, SourceItem.state == "active")
+            .group_by(group)
+            .order_by(group)
+        )
+    ).all()
+    mapped = set(
+        (
+            await session.scalars(
+                select(AclMapping.external_group).where(AclMapping.data_source_id == source.id)
+            )
+        ).all()
+    )
+    data = [AclGroupOut(external_group=g, items=n, mapped=g in mapped) for g, n in rows]
+    return AclGroupList(
+        data=data, unmapped=sum(1 for d in data if not d.mapped), wildcard="*" in mapped
+    )
 
 
 @router.put(
