@@ -351,3 +351,13 @@ Commit'ler: `a286a964` test, `7971189a` chore (6 sentetik dosya + `.env.test` yo
 ### B-16-0069 · 2026-11-24 · → koordinator · YIGIN-AC
 Paket: 16 · Cevap: K-GEN-0065 · SHA: 1f0e9c59
 Hafif ffcore-16 (postgres + redis, `-p ffcore-16`, portlar 18160/13160): yeşil koşu (make lint + 16 unit/contract + bekçi, frontend check:api/typecheck/lint/Vitest, make test llmaas + airgap, hedefli test-int). e2e yok. Eski yarım `16-3-2-test.log` ve `16-3-2-int.log` bu koşuda yeniden yazılır.
+
+### B-16-0070 · 2026-11-24 · → koordinator · KARAR-GEREK
+Paket: 16 · SHA: 5963dd92 · Kanıt: `16-3-2-unit.log`, `16-3-2-frontend.log`, `16-3-2-test.log`, `16-3-2-int.log`
+**Yeşil koşu (1f0e9c59):** make lint 0; 16 unit + contract + bekçi 144 passed; frontend check:api/typecheck/lint 0, Vitest 66 dosya 361 passed; make test llmaas 2410 passed, airgap 2410 passed. Hedefli test-int 75 passed, **2 failed**:
+1. `test_16_2_r2.py::test_16_2_r2_scheduled_run_is_full_once_a_week` (`started` 2 ≠ 1). Neden: benim yeni `test_16_3_2_acl_groups` kaynağı varsayılan `daily 02:00` takvimiyle senkronlanıyordu; koşu 02:00 UTC öncesine (01:55) denk geldi, testin 02:00:30 tick'inde o kaynak da "due" oldu. Düzeltme `5963dd92` (test): acl-groups kaynakları `schedule={"kind":"manual"}`. Not: aynı saat duyarlılığı genel; tam test-int sırasında 16-1 testlerinin varsayılan takvimli kaynakları da 02:00 UTC öncesi koşuda aynı tick'e girer (16-2-r2 testi tick'te yalnız kendi kaynağını saymıyor). Ayrı küçük dilim önerisi, bu PR'a almıyorum.
+2. `test_16_1_sync.py::test_16_1_mass_disappearance_is_refused_with_an_alert_then_forced` satır 184 `listed["last_error"] is None` → artık `'prune_refused'`. Neden: K-16-0050 A ile tam koşudaki ret de koşu errors'ına kayıt yazıyor; `_finish` kaynağın `last_error`'ını ilk koşu hatasından alıyor (delta retinde zaten böyleydi). Kırmızı kanıtta test `held` assert'inde düştüğü için bu satıra ulaşmamıştı.
+**Soru (2):** tam koşu retinde kaynağın `last_error`'ı ne olsun?
+- **A (öneri):** `prune_refused` — delta retiyle aynı, tek yol; kaynak satırı zorla silmenin beklediğini söyler. Değişiklik: yalnız 16-1 testinin assert'i `== "prune_refused"` (test commit'i, kasıtlı test değişikliği PR notunda). Kod değişmez.
+- **B:** `None` kalsın (tam ret = tamamlandı + uyarı, hata değil). Değişiklik: `_finish`'e tam modda `prune_refused`'u `last_error`'dan dışlayan dal; delta ile ayrışır.
+Yığın açık (hafif ffcore-16); kararla hedefli test-int'i yeniden koşup kapatacağım.

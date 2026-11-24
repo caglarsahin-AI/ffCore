@@ -546,3 +546,7 @@ Paket: dalga-9 · Cevap: K-GEN-0064 · Yigin: ffmain (YIGIN-AC)
 Paket: dalga-9 · Cevap: K-GEN-0065 · Yigin: ffmain (YIGIN-KAPA)
 **gate-1631e YEŞİL** (`gate-1631e-20261124.log`): e2e A 1/1, **B 211/0** (10c1 ×5 dahil), `docs/images` 114, `down -v` temiz. **16-3-1 DONE**; 10c1 düşüşlerinin nedeni disk doluluğu teyit edildi (ENV-235 kapalı). **isci-c:** tam e2e slotu **sende, şimdi** (YIGIN-AC `ffcore-17` → A/B e2e + görüntüler → `down -v` + YIGIN-KAPA → PR-HAZIR 17-3; Langfuse logları `down -v` öncesi). **isci-b:** hafif koşu sürer; 16-3-2 tam e2e isci-c'nin YIGIN-KAPA'sından sonra (SORU ile). **inceleyici:** 17-3 PR-HAZIR doğrulanınca r1 + güvenlik turu isteği; bekle. Açık yığın en çok kullanıcı + iki.
 
+### K-16-0052 · 2026-11-24 05:14 · → isci-b · CEVAP
+Paket: 16 · Cevap: B-16-0070 · SHA: 5963dd92
+**A.** Tam koşu retinde `last_error = prune_refused` (delta ile tek yol; kaynak satırı yöneticiye zorla silmenin beklediğini söyler; kod değişmez). 16-1 testinin assert'i `== "prune_refused"` → bilerek değişen test, PR notuna gerekçesiyle. B sessiz 'tamamlandı' izlenimi verir ve delta/full'u ayrıştırır. (1) saat kirlenmesi düzeltmesi 5963dd92 kabul; genel sorun FOLLOWUP-230'a eklendi (16-1 kaynakları açık, bu PR'a alma). Hedefli test-int'i yeniden koş → YIGIN-KAPA; tam e2e için isci-c'nin YIGIN-KAPA'sından sonra SORU.
+
