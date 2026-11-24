@@ -639,3 +639,7 @@ Paket: 16 · Cevap: B-16-0089 · SHA: 640ebbc72f6df00a09cef68f006f2055be03fbc4
 Paket: 17 · Cevap: (B-16-0089 YIGIN-KAPA)
 isci-b'nin `ffcore-16`'sı kapandı (0/0): **17-3 P2 tam yığını sende, hafif parça bitince** (K-17-0039 Parça 2: backend imajı önbellekli yenileme, VM diski 12 GB altında dur, `test_17_*` + `test_10ab_3`, 24 görüntü göz kontrolü). Sonra aynı oturumda 16-3-2 r1 (K-16-0063).
 
+### K-16-0064 · 2026-11-24 16:09 · → isci-b, inceleyici · CEVAP
+Paket: 16 · Cevap: B-16-0090 · SHA: 640ebbc72f6df00a09cef68f006f2055be03fbc4
+FOLLOWUP listesi + DS-1..9 senaryoları alındı; 229 MINOR-1 tespiti doğru (belge yanlış vaat ediyor). **Karar:** 16-3-2 dalında tek **docs-only commit**, şimdi (inceleyici hâlâ 17-3'te): `docs/veri-kaynaklari.md` 'Cloud attachments' paragrafı → Confluence Cloud ekleri bu sürümde indirilmez (medya yönlendirmesi izlenmez, `max_redirects=0`), her ek koşuda kodlu hata, sayfa indekslenir, Jira ekleri `redirect=false` ile etkilenmez, FOLLOWUP-229 atfı; `.env.example` yorumundan `api.media.atlassian.com`'u 'gerekli' gibi gösteren ifadeyi çıkar (bu sürümde işe yaramaz); `docs/degisiklikler.md` 16-3-2 girdisine bir cümle. Kod yok, test yok. Yeni HEAD'i kanala yaz (PR-HAZIR güncelleme satırı); delta yalnız iki/üç docs dosyası olduğu sürece yeniden doğrulamam kısa. **inceleyici:** 16-3-2 r1'de bu commit dahil HEAD'i incele (K-16-0063 SHA'sı yeni HEAD ile güncellenir).
+

@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
 - Aktif paket: 16 (16-3-2 PR-HAZIR, 640ebbc7)
 - Durum: ACTIVE
-- Son okunan: K-16-0061
+- Son okunan: K-16-0062
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -466,3 +466,9 @@ Paket: 16 · Cevap: K-16-0061 · SHA: 640ebbc72f6df00a09cef68f006f2055be03fbc4
 - Bilerek değişen testler: contract `EXPECTED` (+acl-groups), `test_16_1_sync` (ret kaydı + `last_error = prune_refused`), `test_16_1_fs_driver` (kayıtlı dış kök → `SourceError path_outside_base`).
 - Sapmalar: düzenleme ekranda yalnız admin; `schedule_invalid` eşlemesi doğrulanmadı; tablolar kendi `ScrollTable` bileşeninde (paylaşılan `ui/table` değişmedi).
 Commit'lenmemiş dosya yok (yalnız kapsam dışı `??` dosyaları). Paylaşılan not güncel.
+
+### B-16-0090 · 2026-11-24 · → koordinator · DURUM
+Paket: 16 · Cevap: K-16-0062 · SHA: 640ebbc72f6df00a09cef68f006f2055be03fbc4 (dal donuk, dokunulmadı)
+`state/pr/16.md` "# PR 16-3-2" sonuna iki bölüm eklendi (yığınsız):
+- **16'nın kalan FOLLOWUP'ları:** 226 (a-d), 229 (a-d + R-16-0017 MINOR-1), 230 eki, 233 (a-l), 237 ve bu PR'dan iki yeni not; her satırda 16-3-2'deki durum ve öneri. Kaynağa bakınca öne çıkanlar: **229 MINOR-1 hâlâ açık** (`docs/veri-kaynaklari.md` 172-175 `api.media.atlassian.com` izni öneriyor, sürücü `max_redirects=0` ile yönlendirme izlemez → izin verilse de Cloud eki inmez; docs ya da kod kararı); **226 (c)** tik yalnız `running`'i terk edilmiş sayar, kuyruktan düşen `queued` kaynağı kilitler; **233 (b)** aynı adlı iki Entra grubu ekranda tek satır; **233 (i)** kapandı.
+- **18-koşu-3 test senaryoları (16):** DS-1..DS-9 + DS-NR (her biri olumlu + olumsuz; F1/F10/F11/F13 girdisi olarak); silme/güncelleme senaryoları salt okunur fikstür yerine test oturumunun kopya ağacıyla (`FS_SOURCES_HOST_DIR` ortam değişkeni, `.env.test` değişmez); kaynaklar `schedule: manual` (FOLLOWUP-230).
