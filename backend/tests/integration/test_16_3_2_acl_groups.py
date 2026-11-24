@@ -27,7 +27,8 @@ def test_16_3_2_acl_groups_lists_every_reported_group_with_counts(src_world):
             "sozlesmeler/yonetim/b.md": document_text("B"),
         },
     )
-    source = create_fs_source(w)
+    # Manual: a synced daily source would be due in the other scheduler tests' ticks (shared DB).
+    source = create_fs_source(w, schedule={"kind": "manual"})
     empty = groups(w, source["id"])
     assert empty.status_code == 200, empty.text
     assert empty.json() == {"data": [], "unmapped": 0, "wildcard": False}
@@ -64,7 +65,7 @@ def test_16_3_2_acl_groups_lists_every_reported_group_with_counts(src_world):
 
 def test_16_3_2_acl_groups_is_for_project_admins(src_world):
     w = src_world
-    source = create_fs_source(w)
+    source = create_fs_source(w, schedule={"kind": "manual"})
     for client in ("developer", "analyst"):
         assert groups(w, source["id"], client).status_code == 403, client
     other = w["admin"].get(sources_url(w, "/00000000-0000-0000-0000-000000000000/acl-groups"))
