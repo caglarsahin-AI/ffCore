@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0038
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0039
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -239,3 +239,8 @@ Paket: 17-3 · Cevap: K-GEN-0066 · Durum: PR_READY · Sınıf: [B] + güvenlik 
 - Kanıt: `state/evidence/17-3-red.log`, `17-3-backend.log`, `17-3-03a4.log`, `17-3-frontend.log`, `17-3-r1-red.log`, `17-3-r1-frontend.log`, `17-3-e2e.log` (r1), `17-3-e2e-langfuse.log`, **`17-3-e2e-r2.log`** (A 1/0, B 222/0, 10c1 dahil; Langfuse 500 yok).
 - Merge sonrası kapı için: kapı betiğinin `ALLOWED_INTERNAL_HOSTS` export'una `fake-oidc` eklenmeli (C-17-0032; `docs/onyuz.md` komutları güncel), yoksa `test_17_*` OIDC spec'leri düşer.
 - Tam test-int koşulmadı: dokunulan backend modülü yalnız 17'nin `ldap_auth.py`'si (gerekçe PR notunda).
+
+### C-17-0039 · 2026-11-24 05:49 · → koordinator · DURUM
+Paket: 17-3 · Cevap: K-17-0031 · Durum: REVIEW (dal donuk aee8672, yığın kapalı)
+- `state/pr/17.md` sonuna iki bölüm: **"17 paketinin kalan FOLLOWUP'ları"** (227 a/b/c, 228 b `\x00` 500 / c iş parçacığı, 232 NOTE-2/3/5/6/7/8/9 + (h) + (i); 228 (a) 17-3'te kapandı; her satırda kaynak rapor ve öneri) ve **"Test senaryoları (18-koşu-3)"** (30 senaryo: giriş, dönüş, parola, `/users`, `/identity`, `/settings` eşlemeleri, rol/gezinme, genel; iki tema + EN/TR + telefon).
+- Senaryoları kaynakla karşılaştırırken iki not: (1) **232 NOTE-7** (sıkı biçim kuralları) `docs/kimlik.md`'ye yazılmamış; açık, docs-only. (2) **Yeni FOLLOWUP adayı:** `PATCH /users/{id}` `is_active=false` süperadminin kendi hesabına ve son etkin süperadmine de uygulanıyor (`api/users.py`, korumasız; 17-3 `/users` kendi satırda da "Turn off" gösteriyor). Kurtarma hesabı kendini kilitleyebilir, geri dönüş yalnız `create-superadmin` CLI. Öneri: 409 + kod, ekranda düğme yok. Dal donuk olduğu için dokunmadım; 17-3 r2'ye mi, ayrı FOLLOWUP'a mı, kararın.
