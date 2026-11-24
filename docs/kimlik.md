@@ -96,6 +96,16 @@ longer advertises local accounts (`GET /auth/providers` `local: false`). The sup
 always sign in locally, whatever the value: it is the recovery account when the directory is
 down. A superadmin is always a local account (the database refuses anything else).
 
+**The recovery account cannot be locked out.** The installation always keeps at least one
+active local superadmin with edit access. A superadmin cannot turn off, demote
+(`is_superadmin: false`), downgrade to read (`superadmin_access: read`) or delete their own
+account, and no `PATCH /users/{id}` or `DELETE /users/{id}` may leave zero such superadmins:
+409 `last_superadmin_protected`, audited as `denied` with `reason` (`self` or
+`last_edit_superadmin`) and `field`. Two superadmins demoting each other at the same moment
+cannot both succeed. The CSV import and `identity_sync` never change a superadmin (the CSV has
+no state columns; the sync reads directory accounts only). On the Users screen the "Turn off"
+button of your own row, and of the last such superadmin, is disabled with the reason.
+
 ## OIDC (Keycloak, Entra ID)
 
 Authorization code with PKCE. FFCore never stores the provider's tokens: it checks the id_token
@@ -316,7 +326,7 @@ key set the same way. The console's Identity screen shows both (below).
 | Login (`/login`) | everyone | the local form; with LDAP on its field also takes a directory user name; with OIDC on a "Sign in with your organisation account" button. When neither a local nor a directory form is announced (`LOCAL_LOGIN=off`, no LDAP), "Administrator sign-in" still opens the local superadmin's form |
 | `/login/callback` | everyone | the provider sends the browser here (`OIDC_REDIRECT_URL`); the page posts `code` and `state` (or the provider's `error`) to the API and removes them from the address bar. A refusal shows its message and code, and a way back to the login |
 | `/account/password` | local accounts | a temporary password (CSV import, a link taken back) holds the session here until it is changed; any local account can also change its password from the user menu. Directory and OIDC accounts have no password here |
-| Users (`/users`) | superadmin | every account with its sign-in source, last sign-in and state; turn off / on; link a local account to the directory or the organisation account, or make it local again before its first sign-in (the temporary password is shown once); CSV import: "Check file" (dry run, line numbers) → "Apply import" (temporary passwords shown once) |
+| Users (`/users`) | superadmin | every account with its sign-in source, last sign-in and state; turn off / on; link a local account to the directory or the organisation account, or make it local again before its first sign-in (the temporary password is shown once, with a copy button); your own account and the last superadmin who can make changes cannot be turned off (the button says why); CSV import: "Check file" (dry run, line numbers) → "Apply import" (temporary passwords shown once, each with a copy button) |
 | Identity (`/identity`) | superadmin | local sign-in policy, LDAP and OIDC state (accounts, host, configuration problem code), "Test connection", the last directory check, every project's group mappings (read only) |
 | Project settings → Groups from the organisation (`/settings`) | project admin | the project's group mappings: source, group, role (`user`, `analyst`, `admin`), access; add, remove (edit access); the number of members who came from a group |
 

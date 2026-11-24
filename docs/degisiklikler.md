@@ -4,6 +4,18 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-11-24 · 17-3 r2 · The recovery superadmin cannot be locked out
+
+- **Behaviour:** `PATCH /users/{id}` (`is_active: false`, `is_superadmin: false`,
+  `superadmin_access: read`) and `DELETE /users/{id}` answer 409 `last_superadmin_protected`
+  for your own superadmin account and for any change that would leave no active local
+  superadmin with edit access (audited `denied`). Earlier a superadmin could lock the
+  installation out; the only way back was the database. Guide: `docs/kimlik.md` "LOCAL_LOGIN".
+- **Screens:** the Users screen disables "Turn off" for your own account with the reason;
+  temporary passwords have a copy button; a wrong current password and `local_login_disabled`
+  are said on their forms instead of a general error; the sign-in callback refuses a repeated
+  `state`, `code` or `error`.
+
 ## 2026-11-23 · 17-3 · Identity screens and organisation sign-in in the console
 
 - **What:** the login screen offers "Sign in with your organisation account" when OIDC is on and
