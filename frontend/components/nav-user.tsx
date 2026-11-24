@@ -1,6 +1,6 @@
 "use client";
 
-import { BrainIcon, ChevronsUpDownIcon, LogOutIcon, UserCircleIcon } from "lucide-react";
+import { BrainIcon, ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon, UserCircleIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -61,6 +61,13 @@ export function NavUser() {
               <BrainIcon />
               {t("memory")}
             </DropdownMenuItem>
+            {/* 17-3: only a local account has a password here (a directory's is managed there). */}
+            {(me.user.auth_source ?? "local") === "local" && (
+              <DropdownMenuItem render={<Link href="/account/password" />} data-testid="user-menu-password">
+                <KeyRoundIcon />
+                {t("changePassword")}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onClick={signOut} data-testid="sign-out">
               <LogOutIcon />
               {t("logout")}

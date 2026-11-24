@@ -43,7 +43,9 @@ export const NAV_GROUPS: NavGroup[] = [
     key: "admin",
     items: [
       { key: "projects", href: "/projects", minRole: "admin", ready: true },
-      { key: "users", href: "/users", minRole: "admin", ready: false, superadmin: true },
+      { key: "users", href: "/users", minRole: "admin", ready: true, superadmin: true },
+      // 17-3 (K-17-0020 S1): identity providers' status and test, every group mapping.
+      { key: "identity", href: "/identity", minRole: "admin", ready: true, superadmin: true },
       { key: "apiKeys", href: "/api-keys", minRole: "admin", ready: true },
       { key: "quotas", href: "/quotas", minRole: "developer", ready: true },
       { key: "audit", href: "/audit", minRole: "admin", ready: false, superadmin: true },
@@ -83,4 +85,18 @@ export function homePath(role: Role, superadmin: boolean): string {
     .flatMap((group) => group.items)
     .find((item) => item.ready);
   return first?.href ?? "/overview";
+}
+
+// 17-3: where a signed-in session must go before the requested screen. A temporary password is
+// changed first (the backend answers 403 password_change_required to everything else); a `user`
+// member (not a superadmin) has no console screen and is sent to the chat. null: stay.
+type RedirectMe = {
+  user: { is_superadmin: boolean; must_change_password?: boolean };
+  role: Role | null;
+};
+
+export function sessionRedirect(me: RedirectMe, area: "console" | "chat"): string | null {
+  if (me.user.must_change_password) return "/account/password";
+  if (area === "console" && me.role === "user" && !me.user.is_superadmin) return "/chat";
+  return null;
 }

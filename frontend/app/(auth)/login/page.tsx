@@ -6,6 +6,7 @@ import { LocaleSwitcher } from "@/components/locale-switcher";
 import { LoginForm } from "@/components/login-form";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { safeNext } from "@/lib/login-redirect";
+import { signInProviders } from "@/lib/sign-in-providers";
 import { getSession } from "@/lib/session";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
@@ -14,6 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   // signing in then reports the error instead of looping.
   if ((await getSession()).status === "signedIn") redirect(next);
   const t = await getTranslations("Login");
+  const providers = await signInProviders();
   const tHome = await getTranslations("Home");
   const tBrand = await getTranslations("Brand");
   return (
@@ -37,7 +39,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
-        <LoginForm next={next} />
+        {providers === null && (
+          <p role="status" className="mb-4 text-sm text-muted-foreground" data-testid="login-providers-unknown">
+            {t("providersUnavailable")}
+          </p>
+        )}
+        <LoginForm next={next} providers={providers ?? { local: true, ldap: true, oidc: false }} />
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <LocaleSwitcher />

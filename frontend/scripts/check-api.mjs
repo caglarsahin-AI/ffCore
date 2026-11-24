@@ -1,6 +1,6 @@
 // Fails when the frontend contract copy or the generated types drift from the backend contract.
 //   npm run check:api   (CI and before every PR; `npm run gen:api` fixes both)
-// 03a keeps its copy in mocks/ (10a); 03c, 04a, 05a, 05b, 06a, 06b, 07, 09 and 14 types come straight from the backend spec
+// 03a keeps its copy in mocks/ (10a); 03c, 04a, 05a, 05b, 06a, 06b, 07, 09, 14, 16 and 17 types come straight from the backend spec
 // (K-10bp-0002: one source, no copy to drift).
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -23,6 +23,8 @@ const SPECS = [
   { backend: "../backend/openapi/14.yaml", copy: null, types: "lib/api/schema-14.d.ts" },
   // 16: data sources (the console's Data sources screen, 16-3).
   { backend: "../backend/openapi/16.yaml", copy: null, types: "lib/api/schema-16.d.ts" },
+  // 17: identity (17-3: users, identity providers, group mappings, OIDC sign-in).
+  { backend: "../backend/openapi/17.yaml", copy: null, types: "lib/api/schema-17.d.ts" },
 ];
 
 const problems = [];

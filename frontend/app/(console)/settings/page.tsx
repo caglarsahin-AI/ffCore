@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { ProjectMappings } from "@/components/identity/project-mappings";
 import { MemorySettingsForm } from "@/components/memory/settings-form";
 import { MemoryStats } from "@/components/memory/stats-cards";
 import { Screen } from "@/components/screen";
@@ -31,6 +32,7 @@ function Settings({ projectId }: { projectId: string }) {
         <MemorySettingsForm projectId={projectId} agentId={null} />
       </section>
       <MemoryStats projectId={projectId} />
+      <ProjectMappings projectId={projectId} />
     </Screen>
   );
 }

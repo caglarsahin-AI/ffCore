@@ -47,7 +47,8 @@
       "audit": "Audit",
       "retention": "Veri Saklama",
       "settings": "Ayarlar",
-      "alerts": "Uyarılar"
+      "alerts": "Uyarılar",
+      "identity": "Kimlik"
     }
   },
   "Access": {
@@ -94,7 +95,14 @@
     "password": "Şifre",
     "submit": "Giriş yap",
     "emailInvalid": "Geçerli bir e-posta adresi girin.",
-    "passwordRequired": "Şifrenizi girin."
+    "passwordRequired": "Şifrenizi girin.",
+    "identifier": "E-posta ya da kullanıcı adı",
+    "identifierRequired": "E-postanızı ya da kullanıcı adınızı girin.",
+    "oidc": "Kurum hesabıyla giriş yap",
+    "or": "ya da",
+    "showLocal": "Yönetici girişi",
+    "noMethod": "Burada giriş yöntemi sunulmuyor. Yerel yönetici yine de girebilir.",
+    "providersUnavailable": "Giriş seçenekleri yüklenemedi; aşağıdaki form yerel ve dizin hesapları için yine çalışır."
   },
   "Projects": {
     "title": "Projeler",
@@ -287,7 +295,8 @@
   "UserMenu": {
     "open": "Kullanıcı menüsünü aç",
     "memory": "Hafızam",
-    "logout": "Çıkış yap"
+    "logout": "Çıkış yap",
+    "changePassword": "Parolayı değiştir"
   },
   "Ui": {
     "toggleSidebar": "Kenar çubuğunu aç/kapat",
@@ -543,7 +552,37 @@
     "egressRequestFailed": "Dış istek başarısız oldu.",
     "sourceDeleted": "Alıntılanan belge silinmiş.",
     "sourceReindexed": "Alıntılanan parça artık bilgi tabanında yok (belge yeniden indekslenmiş).",
-    "sourceNotVisible": "Alıntılanan belge size görünür değil (belge erişim listesi)."
+    "sourceNotVisible": "Alıntılanan belge size görünür değil (belge erişim listesi).",
+    "identityProviderUnavailable": "Kurumun giriş hizmetine ulaşılamıyor. Biraz sonra yeniden deneyin; sürerse yöneticinize bildirin.",
+    "identityProviderMisconfigured": "Kurum hesabıyla giriş bu kurulumda doğru yapılandırılmamış. Yöneticinize bildirin.",
+    "identityConflict": "Bu e-postayla bir hesap zaten var. Yöneticinizden onu kurum hesabınıza bağlamasını isteyin.",
+    "userInactive": "Hesabınız kapalı. Yöneticinize başvurun.",
+    "identityEmailUnverified": "Kurum hesabınızın e-postası doğrulanmamış, bu yüzden burada kullanılamıyor. Yöneticinize başvurun.",
+    "identityEmailMissing": "Kurum hesabınızda e-posta adresi yok. Yöneticinize başvurun.",
+    "defaultProjectMissing": "Yeni kullanıcıların eklendiği proje yok. Yöneticinize bildirin.",
+    "externalIdentity": "Bu hesap kurum hesabıyla giriyor; parolası orada yönetilir.",
+    "passwordUnchanged": "Yeni parola şimdikinden farklı olmalı.",
+    "passwordChangeRequired": "Önce geçici parolanızı değiştirin.",
+    "oidcStateInvalid": "Bu giriş süresi doldu ya da başka bir tarayıcıda başlatıldı. Yeniden başlayın.",
+    "oidcCodeInvalid": "Kurumunuz bu girişi kabul etmedi. Yeniden başlayın.",
+    "oidcTokenInvalid": "Kurumunuzdan gelen cevap doğrulanamadı. Yeniden başlayın; sürerse yöneticinize bildirin.",
+    "oidcAudienceInvalid": "Kurumunuzdan gelen cevap başka bir uygulama içindi. Yöneticinize bildirin.",
+    "oidcTokenExpired": "Kurumunuzdan gelen cevabın süresi doldu. Yeniden başlayın.",
+    "oidcNonceMismatch": "Bu giriş burada başlatılanla eşleşmiyor. Yeniden başlayın.",
+    "oidcIdpError": "Kurumunuz girişi tamamlamadı (iptal edildi ya da reddedildi).",
+    "oidcDisabled": "Kurum hesabıyla giriş açık değil.",
+    "groupsClaimOverflow": "Kurum hesabınız girişte okunamayacak kadar çok grupta. Yöneticinizden bu uygulamaya gönderilen grupları sınırlamasını isteyin.",
+    "identityProviderNotConfigured": "Bu giriş yöntemi bu kurulumda yapılandırılmamış.",
+    "identityProviderDisabled": "Bu giriş yöntemi kapalı.",
+    "mappingExists": "Bu grubun bu projede zaten bir eşlemesi var.",
+    "externalGroupInvalid": "Grup adı geçerli değil.",
+    "importTooLarge": "Dosya içe aktarmak için çok büyük.",
+    "importEncoding": "Dosya UTF-8 metin değil.",
+    "importHeaderInvalid": "İlk satır şu olmalı: email,full_name,role,access,project_keys",
+    "importTooManyRows": "Dosyada çok fazla satır var; bölün.",
+    "invalidCurrentPassword": "Mevcut parola hatalı.",
+    "localLoginDisabled": "Kurum hesabınızla giriş yapın.",
+    "lastSuperadminProtected": "Bu değişiklik kurulumu kilitler: kendi süperadmin hesabınız ve değişiklik yapabilen son süperadmin açık kalır."
   },
   "ProviderTest": {
     "title": "Bağlantı testi",
@@ -2107,5 +2146,145 @@
     "voteSend": "Değerlendirmeyi gönder",
     "voteThanks": "Teşekkürler, değerlendirmeniz kaydedildi.",
     "pollFailed": "Koşu okunamadı: {message} ({code}). Yeniden deneniyor."
+  },
+  "LoginCallback": {
+    "title": "Giriş yapılıyor",
+    "working": "Kurum hesabınızla giriş tamamlanıyor…",
+    "failedTitle": "Giriş tamamlanmadı",
+    "malformed": "Kurumunuzdan gelen cevap eksik. Yeniden başlayın.",
+    "code": "Kod",
+    "retry": "Giriş ekranına dön"
+  },
+  "Password": {
+    "title": "Parolanızı değiştirin",
+    "description": "En az 12 karakter kullanın. Bu hesabın diğer bütün oturumları kapanır.",
+    "forcedDescription": "Hesabınızın geçici parolası var. Devam etmeden önce kendi parolanızı seçin.",
+    "current": "Şimdiki parola",
+    "new": "Yeni parola",
+    "confirm": "Yeni parolayı tekrarlayın",
+    "submit": "Parolayı değiştir",
+    "currentRequired": "Şimdiki parolanızı girin.",
+    "tooShort": "Yeni parola en az 12 karakter olmalı.",
+    "mismatch": "İki yeni parola aynı değil."
+  },
+  "Users": {
+    "title": "Kullanıcılar",
+    "description": "Giriş yapabilen herkes: yerel hesaplar ve kurum dizininden gelen hesaplar. Yerel hesapları CSV dosyasından içe aktarın.",
+    "name": "Ad",
+    "source": "Giriş",
+    "lastLogin": "Son giriş",
+    "never": "Hiç",
+    "statusLabel": "Durum",
+    "actions": "İşlemler",
+    "emptyTitle": "Henüz kullanıcı yok",
+    "emptyBody": "Kullanıcılar oluşturulunca, içe aktarılınca ya da kurum hesabıyla girince burada görünür.",
+    "sources": {
+      "local": "Yerel",
+      "ldap": "Dizin (LDAP)",
+      "oidc": "Kurum (OIDC)"
+    },
+    "status": {
+      "active": "Etkin",
+      "inactive": "Kapalı"
+    },
+    "turnOff": "Kapat",
+    "turnOn": "Aç",
+    "linkOidc": "Kurum hesabına bağla",
+    "linkLdap": "Dizine bağla",
+    "unlink": "Yeniden yerel yap",
+    "cancel": "Vazgeç",
+    "linkTitle": "{email} bağlansın mı?",
+    "linkBody": "Yerel parola silinir ve bütün oturumlar kapanır. Aynı e-postayla kurum hesabından ilk girişte hesap bağlanır; projeleri ve geçmişi kalır.",
+    "linkConfirm": "Bağla",
+    "unlinkTitle": "{email} yeniden yerel olsun mu?",
+    "unlinkBody": "Yalnız kurum hesabıyla ilk girişten önce yapılabilir. Geçici parola bir kez gösterilir.",
+    "unlinkConfirm": "Yerel yap",
+    "temporaryTitle": "Geçici parola",
+    "temporaryBody": "Kişiye şimdi verin: yalnız bir kez gösterilir ve ilk girişte değiştirilmesi gerekir.",
+    "done": "Tamam, kopyaladım",
+    "import": {
+      "title": "Yerel hesapları içe aktar",
+      "description": "email, full_name, role, access, project_keys sütunlu CSV (anahtarlar ; ile ayrılır). Önce denetleyin: uygulayana kadar hiçbir şey yazılmaz.",
+      "file": "CSV dosyası",
+      "check": "Dosyayı denetle",
+      "apply": "İçe aktarmayı uygula",
+      "summary": "{create} yeni, {update} güncellenen, {error} reddedilen",
+      "line": "Satır",
+      "email": "E-posta",
+      "result": "Sonuç",
+      "actions": {
+        "create": "Yeni hesap",
+        "update": "Güncellendi",
+        "error": "Reddedildi"
+      },
+      "passwordLabel": "Geçici parola",
+      "passwordsOnce": "Bu geçici parolalar yalnız şimdi gösteriliyor. Her birini sahibine verin; ilk girişte değiştirilmeleri gerekir.",
+      "rowCodes": {
+        "row_columns": "Satırda başlıktan fazla sütun var.",
+        "invalid_email": "Geçerli bir e-posta adresi değil.",
+        "duplicate_email": "Bu e-posta dosyada daha önce geçiyor.",
+        "invalid_full_name": "Ad boş ya da 200 karakterden uzun.",
+        "invalid_role": "Rol user, analyst ya da admin olmalı.",
+        "invalid_access": "Erişim edit ya da read olmalı.",
+        "unknown_project": "Bu satırdaki bir proje anahtarı yok.",
+        "external_identity": "Bu hesap kurum hesabıyla giriyor; onu dizin yönetiyor."
+      }
+    },
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "turnOffBlocked": {
+      "self": "Kendi hesabınızı kapatamazsınız.",
+      "last_edit_superadmin": "Değişiklik yapabilen son süperadmin açık kalır."
+    }
+  },
+  "Identity": {
+    "title": "Kimlik",
+    "description": "Kişilerin nasıl girdiği: yerel hesaplar, kurum dizini (LDAP) ve kimlik sağlayıcısı (OIDC). Ayarlar kurulumun yapılandırmasındadır; burada durumlarını görür ve denersiniz.",
+    "providers": {
+      "local": "Yerel hesaplar",
+      "ldap": "Dizin (LDAP / Active Directory)",
+      "oidc": "Kurum hesabı (OIDC)"
+    },
+    "enabled": "Açık",
+    "disabled": "Kapalı",
+    "accounts": "{count, plural, =0 {Hesap yok} other {# hesap}}",
+    "issuer": "Sağlayıcı",
+    "transport": "Bağlantı",
+    "problem": "Yapılandırma sorunu",
+    "test": "Bağlantıyı dene",
+    "testing": "Deneniyor…",
+    "testOk": "Ulaşılabiliyor",
+    "testElapsed": "{ms} ms",
+    "testFailed": "Ulaşılamıyor",
+    "localLogin": "Yerel giriş",
+    "localLoginValues": {
+      "all": "Yerel hesabı olan herkes",
+      "superadmin_only": "Yalnız süperadminler",
+      "off": "Sunulmuyor (yalnız süperadmin kurtarma girişi)"
+    },
+    "lastSync": "Son dizin denetimi",
+    "lastSyncNever": "Henüz koşmadı",
+    "lastSyncDeactivated": "{checked} denetlendi, {deactivated} kapatıldı",
+    "mappingsTitle": "Bütün projelerdeki grup eşlemeleri",
+    "mappingsDescription": "Bir grubun üyeleri her girişte projede bu rolü alır. Proje admin'leri kendi projelerinin eşlemelerini proje ayarlarında yönetir.",
+    "project": "Proje"
+  },
+  "Mappings": {
+    "title": "Kurumdan gelen gruplar",
+    "intro": "Dizin ya da kurum grubunun üyeleri bir sonraki girişlerinde projede bu rolü alır. Elle verilen üyelikler hiç değişmez.",
+    "provider": "Kaynak",
+    "group": "Grup",
+    "groupHint": "LDAP: grubun DN'i. OIDC: groups claim'indeki değer (Entra: grubun nesne kimliği).",
+    "role": "Rol",
+    "access": "Erişim",
+    "add": "Eşleme ekle",
+    "remove": "Eşlemeyi kaldır",
+    "affected": "{count, plural, =0 {Bu projenin hiçbir üyesi gruptan gelmedi} other {Bu projenin # üyesi gruptan geldi}}",
+    "emptyTitle": "Grup eşlemesi yok",
+    "emptyBody": "Bir kurum grubunun üyeleri girişte bu projeye katılsın diye bir eşleme ekleyin.",
+    "providers": {
+      "ldap": "Dizin (LDAP)",
+      "oidc": "Kurum (OIDC)"
+    }
   }
 }

@@ -8,6 +8,7 @@ import { getSession } from "@/lib/session";
 export default async function Home() {
   const session = await getSession();
   if (session.status === "signedOut") redirect("/login");
+  if (session.status !== "unavailable" && session.me.user.must_change_password) redirect("/account/password");
   if (session.status !== "signedIn") return <SessionStatusPage session={session} />;
   const { role, user } = session.me;
   redirect(homePath(role, user.is_superadmin));

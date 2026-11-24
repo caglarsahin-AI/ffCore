@@ -22,7 +22,15 @@ export type Fixture = {
   alpha: { id: string; key: string };
   beta: { id: string; key: string };
   memory: { id: string; key: string }; // 14-2: memory on; analyst, analystReader, projectAdmin
+  // 17-3: the fake OIDC provider's group (fake_oidc.DEFAULT_USER) maps to this project as
+  // user/read, so its identity lands in the chat only.
+  oidc: { id: string; key: string };
+  identityTarget: Account; // 17-3: linked to OIDC, taken back, turned off and on in the users spec
+  mustChange: Account & { temporaryPassword: string }; // 17-3: imported, never changes its password
 };
+
+// 17-3: the fake OIDC provider's fixed identity and group (backend/tests/fakes/fake_oidc.py).
+export const OIDC_USER = { email: "oidc-user@example.test", group: "ffcore-chat" };
 
 export function fixture(): Fixture {
   const raw = process.env.E2E_FIXTURE;
