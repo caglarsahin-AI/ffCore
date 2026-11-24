@@ -4,7 +4,7 @@ A data source feeds one knowledge base from a live system on a schedule, instead
 uploads: what is added or changed at the source is indexed, what is really deleted there leaves
 the index, and the source's permissions are carried to the documents. 16-1 ships the core and
 the **network folder** source, 16-2 **Confluence** and **Jira** (Server/Data Center and Cloud);
-16-3 **SharePoint Online/OneDrive**; the console screen follows in 16-3-2. The word "connector" is not used
+16-3 **SharePoint Online/OneDrive**, 16-3-2 the **Data sources** console screen. The word "connector" is not used
 (TERMINOLOGY): a source is a *data source*, its code a *driver*.
 
 | Source | Profiles | Package |
@@ -288,6 +288,40 @@ through Microsoft Graph v1.0. `llmaas` only: the kind is refused with `OFFLINE=t
   only if everyone in the project may read what such a link shares. A file with no permission
   is for project admins only.
 
+## Console: Data sources
+
+**Build → Data sources** (developers and above) lists the project's sources: kind (and Server /
+Data Center or Cloud), state (syncing, paused, last sync failed, active), schedule in UTC, last
+sync, items and last error. A running sync refreshes every few seconds.
+
+- **Add a source** (project admin; a network folder only for the superadmin, the option is
+  shown disabled with the reason otherwise): one page with the knowledge base, kind, what to read
+  (one folder, pattern, space key or site id per line), credentials, schedule, sync mode and
+  the deletion limit (empty keeps the installation default). Saving does not start a run.
+  Credentials are never shown again; when editing, they are sent only if typed anew.
+- **Source page:** test the connection (the item count, or a coded error such as
+  `item_path_missing` with the number of files), pause or resume, edit and delete (admin;
+  delete is refused while documents still come from the source).
+- **Sync now** (developers and above): changes only or full. On a full run a project admin can
+  tick **Delete past the limit**; a confirmation names the limit and the last refused run's own
+  entry (`N deletions over the limit: ratio r > limit; count c`), and the run is audited.
+- **Runs:** per layer (read, convert, index) the added, updated, unchanged, deleted and skipped
+  counts, the deletion decision (refused, counts differ and failed stand out), and every error
+  with its code; a queued or running run can be cancelled.
+- **Items:** active, with errors, skipped by Kapı 0 or deleted, a page at a time; each links to
+  the item in its source and to its document row in the knowledge base. An item no mapping
+  reaches is marked **Admins only**.
+- **Permissions:** the groups the source reported on live items with their item count and
+  whether a mapping names them (`GET …/acl-groups`, project admin), a warning with the number of
+  unmapped groups, a note on SharePoint sharing links (`link_scope:`), and a red warning while a
+  `*` row exists. Mapping rows name one role or one member; a network folder's `folder:/path`
+  may be typed before that folder has synced. Saving replaces the whole list.
+
+In the knowledge base, the document table names each synced document's source (a link to the
+source page) and its delete button is disabled with the reason. In the console test panel and
+the chat, a cited source synced from Confluence, Jira or SharePoint links to the item in its
+source (http(s) addresses only).
+
 ## API
 
 `/api/v1/projects/{project_id}/data-sources` (OpenAPI `backend/openapi/16.yaml`). Developers and
@@ -309,6 +343,7 @@ of a source whose knowledge base is gone fails `kb_deleted` and writes nothing.
 | `GET /{id}/runs`, `GET /{id}/runs/{run_id}`, `POST …/cancel` | history, one run, cancel |
 | `GET /{id}/items?state=&errors=&skipped=` | items, their document, Kapı 0 and last error |
 | `GET`, `PUT /{id}/acl-mappings` | permission mappings (PUT replaces the list) |
+| `GET /{id}/acl-groups` | groups the source reported on live items, item count, mapped (project admin) |
 
 Credentials are stored encrypted and returned as `***`; a field sent back as `***` keeps its
 stored value; they never reach logs or audit rows. A source still feeding documents cannot be
@@ -322,6 +357,7 @@ Error codes: `path_outside_base` (400), `fs_source_superadmin_only` (403),
 `acl_mapping_duplicate`, `acl_mapping_user_not_member` (422), `data_source_key_taken`,
 `data_source_paused`, `data_source_has_items`, `sync_running`, `sync_run_finished`,
 `knowledge_base_has_sources` (409), `queue_unavailable` (503). Run errors (in the run row):
+`prune_refused` (with the count, ratio, limit and source count; a delta adds `cursor kept`),
 `kb_deleted`, `count_failed`, `listing_failed`, `prune_failed`, `raw_failed`, `run_abandoned`.
 Confluence/Jira (16-2): `source_auth_failed`, `source_not_found`, `source_query_refused`,
 `source_unavailable`, `source_bad_response`, `rate_limited`, `foreign_url`, `attachment_gone`,

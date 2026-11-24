@@ -4,6 +4,22 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-11-24 · 16-3-2 · Data sources screen
+
+- **What:** the console's **Build → Data sources** screen: list, add and edit, connection test,
+  sync now, forced delete past the limit (project admin, confirmed), runs with cancel, items,
+  and the permission mapping editor with every reported group. Knowledge base documents name
+  their source; chat and test panel source cards link to the item in its source. Guide:
+  `docs/veri-kaynaklari.md` "Console: Data sources".
+- **API (additive, `openapi/16.yaml`):** `GET /data-sources/{id}/acl-groups` (project admin):
+  reported groups with item count, `mapped`, `unmapped`, `wildcard`.
+- **Behaviour:** a refused full run (`prune_refused`) now also writes an item-less run error
+  with the count, ratio, limit and source count, as a delta run already did; a delta's detail
+  ends with `cursor kept`.
+- **Safety (16-3-1 review r2 NOTE-1):** SharePoint ids Graph answers with are sent as one path
+  segment, so an odd id cannot point the app token at another Graph endpoint.
+- **Nothing to configure.**
+
 ## 2026-11-23 · 17-2 · OIDC sign-in (Keycloak, Entra ID)
 
 - **What:** organisation accounts sign in through an OIDC provider (authorization code + PKCE);
