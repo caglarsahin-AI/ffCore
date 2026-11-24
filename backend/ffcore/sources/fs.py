@@ -12,6 +12,7 @@ others go on. Permissions are folder based: the folder chain is the item's group
 import asyncio
 import fnmatch
 import os
+import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
@@ -80,10 +81,15 @@ class FsDriver:
         try:
             self._config = FsConfig.model_validate(spec.config)
         except ValidationError as exc:
-            # A configuration stored before a check: the run and the test fail with its code.
+            # A configuration stored before a check: the run and the test fail with its code (a
+            # coded refusal such as `path_outside_base` keeps its code, else `config_invalid`).
             error = exc.errors()[0]
             where = ".".join(str(p) for p in error.get("loc", ())) or "config"
-            raise SourceError("config_invalid", f"{where}: {error.get('msg', 'invalid')}") from None
+            message = str(error.get("msg", "invalid")).removeprefix("Value error, ")
+            code, sep, detail = message.partition(": ")
+            if not (sep and re.fullmatch(r"[a-z][a-z0-9_]*", code)):
+                code, detail = "config_invalid", f"{where}: {message}"
+            raise SourceError(code, detail) from None
         self._base = settings.fs_sources_base
 
     def _root(self) -> Path:
