@@ -114,7 +114,13 @@ function initial(source?: DataSource): Values {
 function configBody(v: Values): Record<string, unknown> {
   switch (v.kind) {
     case "fs":
-      return { root: v.root.trim(), include_globs: lines(v.include_globs), exclude_globs: lines(v.exclude_globs) };
+      // An empty include list is left to the API default (every file, `*`): sent as `[]` it would
+      // select no file of the folder (16-3-2 e2e).
+      return {
+        root: v.root.trim(),
+        ...(lines(v.include_globs).length ? { include_globs: lines(v.include_globs) } : {}),
+        exclude_globs: lines(v.exclude_globs),
+      };
     case "confluence":
       return { base_url: v.base_url.trim(), space_keys: lines(v.space_keys), attachments_enabled: v.attachments_enabled };
     case "jira":
