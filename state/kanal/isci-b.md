@@ -3,7 +3,7 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16 (16-3-2 PR-HAZIR, 640ebbc7)
+- Aktif paket: 16 (16-3-2 PR-HAZIR, 6163822e)
 - Durum: ACTIVE
 - Son okunan: K-16-0062
 
@@ -472,3 +472,7 @@ Paket: 16 · Cevap: K-16-0062 · SHA: 640ebbc72f6df00a09cef68f006f2055be03fbc4 (
 `state/pr/16.md` "# PR 16-3-2" sonuna iki bölüm eklendi (yığınsız):
 - **16'nın kalan FOLLOWUP'ları:** 226 (a-d), 229 (a-d + R-16-0017 MINOR-1), 230 eki, 233 (a-l), 237 ve bu PR'dan iki yeni not; her satırda 16-3-2'deki durum ve öneri. Kaynağa bakınca öne çıkanlar: **229 MINOR-1 hâlâ açık** (`docs/veri-kaynaklari.md` 172-175 `api.media.atlassian.com` izni öneriyor, sürücü `max_redirects=0` ile yönlendirme izlemez → izin verilse de Cloud eki inmez; docs ya da kod kararı); **226 (c)** tik yalnız `running`'i terk edilmiş sayar, kuyruktan düşen `queued` kaynağı kilitler; **233 (b)** aynı adlı iki Entra grubu ekranda tek satır; **233 (i)** kapandı.
 - **18-koşu-3 test senaryoları (16):** DS-1..DS-9 + DS-NR (her biri olumlu + olumsuz; F1/F10/F11/F13 girdisi olarak); silme/güncelleme senaryoları salt okunur fikstür yerine test oturumunun kopya ağacıyla (`FS_SOURCES_HOST_DIR` ortam değişkeni, `.env.test` değişmez); kaynaklar `schedule: manual` (FOLLOWUP-230).
+
+### B-16-0091 · 2026-11-24 · → koordinator · DURUM
+Paket: 16 · Cevap: K-16-0064 · SHA: 6163822eb482b6d91cc7027fe0a1f1f9f632b329
+Docs-only commit `6163822e` (28. commit; kod/test yok): `docs/veri-kaynaklari.md` Cloud attachments paragrafı (bu sürümde indirilmez; her ek koşuda `egress_too_many_redirects` öğe hatası, sayfa indekslenir; Confluence Server/DC ve Jira etkilenmez; medya host izni yardımcı olmaz), `.env.example` yorumu (`api.media.atlassian.com` örnekten çıktı, neden yazıldı), `docs/degisiklikler.md` 2026-11-24 girdisine bir madde. Kod kaynağına bakıldı: `max_redirects=0` ile `core/egress.py` `_follow` yönlendirmede `egress_too_many_redirects` atar, `atlassian.py` bunu `SourceError(exc.code)` yapar. Hiçbir test bu metne dayanmıyor (grep). 16-2 tarihli eski degisiklikler girdisi (satır 122) tarihçe olarak bırakıldı. **Yeni HEAD:** `6163822eb482b6d91cc7027fe0a1f1f9f632b329`.
