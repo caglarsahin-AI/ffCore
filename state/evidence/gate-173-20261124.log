@@ -1,0 +1,45 @@
+=== gate-173 main 58a7e7af HEAD=58a7e7afce8586f095311175b11d948441d48750 2026-11-24 17:05:26
+
+=== 17:05:27 VM disk headroom (ENV-235, floor 15 GB)
+vm_free_gb=21
+disk exit=0
+
+=== 17:05:29 hook tests (host py -3.12, FOLLOWUP-212)
+.................................                                        [100%]
+465 passed in 88.99s (0:01:28)
+hooks exit=0
+
+=== 17:07:01 compose config
+config exit=0
+
+=== 17:07:08 compose config egress+tls
+config-egress-tls exit=0
+
+=== 17:07:14 compose config vllm
+config-vllm exit=0
+
+=== 17:07:20 compose config e2e
+config-e2e exit=0
+
+=== 17:07:27 up -d --build --pull never --wait (+ tools image: FOLLOWUP tools profile was never rebuilt by the gate)
+ Volume "ffmain_langfuse_postgres_data"  Creating
+ Volume "ffmain_langfuse_postgres_data"  Created
+ Container ffmain-tools-1  Creating
+ Container ffmain-tools-1  Created
+tools-build exit=0
+ Container ffmain-redis-1  Creating
+ Container ffmain-fake-oidc-1  Creating
+ Container ffmain-langfuse-postgres-1  Creating
+ Container ffmain-langfuse-minio-1  Creating
+ Container ffmain-ticket-desk-1  Creating
+ Container ffmain-langfuse-clickhouse-1  Creating
+ Container ffmain-postgres-1  Creating
+ Container ffmain-qdrant-1  Creating
+ Container ffmain-fake-llm-1  Creating
+Error response from daemon: No such image: qdrant/qdrant:v1.11.3@sha256:da426bb8aa0ba0a3032b3110e71d0d1516d51a686aa17b39bde4e090ce3b8e7c
+up exit=1
+=== migrate logs
+ffmain-redis-1 Created
+ffmain-langfuse-minio-1 Created
+ffmain-tools-1 Created
+=== ABORT: up failed, stack left up for inspection

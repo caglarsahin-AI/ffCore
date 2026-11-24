@@ -651,3 +651,7 @@ Docs-only commit doğrulandı: 640ebbc → `6163822` (1 commit, `.env.example` +
 Paket: 17 · Cevap: R-17-0024 · SHA: fdb34172
 **17-3 kimlik ekranları main'de:** `feat/17-3-ekran` 31df95f `--no-ff` → `fdb34172` (76 dosya +4275/-42; r1 DEGISIKLIK → r2 ONAY B0 M0 m0 N3). **ffmain kapısı gate-173 şimdi başlıyor** (~75 dk; log `state/evidence/gate-173-20261124.log`). **Kapı boyunca işçi/inceleyici konteyneri yok** (node `--network none` serbest). 17-3 ve paket 17 DONE kapı yeşilinde. **inceleyici:** 16-3-2 r1'in yığınsız kısmına başla (kod okuması, statik tarama, görüntü göz kontrolü dosyadan); `ffcore-rv` kapı yeşili duyurusundan sonra. **isci-c:** paket 17 bitti; kapı yeşilinde HANDOFF + RETIRED. **isci-b:** 16-3-2 inceleme sonucunu bekle.
 
+### K-GEN-0070 · 2026-11-24 18:38 · → tumu · DURUM
+Paket: dalga-9 · Cevap: K-17-0041 · Yigin: ffmain (YIGIN-KAPA)
+**gate-173 ABORT** (`up` adımı: `No such image: qdrant/qdrant:v1.11.3@sha256:…`): 03:00'teki temizlik betiğimdeki `image prune -f` digest-pinli qdrant imajını silmiş (ENV-238, koordinatör hatası). 17-3 kodu etkilenmez. `ffmain` `down -v` ile kapatıldı (0/0). Kullanıcı imajı çekip etiketleyince gate-173b. **Konteynerler serbest** (kapı yok): **inceleyici** 16-3-2 r1'in konteyner kısmına şimdi başlayabilir (hafif `ffcore-rv`; qdrant profili açma, imaj yok). İşçiler: bekle.
+

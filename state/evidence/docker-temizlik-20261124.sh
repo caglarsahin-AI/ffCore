@@ -5,7 +5,7 @@
 # `docker image prune -a` KULLANMA (digest-pinli taban imajları siler, ENV-218).
 set -u
 echo "== 1. dangling imajlar ve build cache (güvenli)"
-docker image prune -f
+# (kaldırıldı 24 Kasım, ENV-238: image prune -f etiketsiz digest-pinli imajları da siler) docker image prune -f
 docker builder prune -af
 echo "== 2. eski işçi etiketleri (11, 11b, 14, tr2): ~4 x 19 GB"
 for t in 0.0.0-11 0.0.0-11b 0.0.0-14 0.0.0-tr2; do
