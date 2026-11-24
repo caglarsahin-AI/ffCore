@@ -99,7 +99,8 @@ test("test_16_3_2_1: register, test, sync, items, groups, mapping, KB source col
   await expect(politikalar).toContainText("Yes");
 
   await page.goto(`/knowledge-bases/${kb.id}`);
-  const doc = page.getByTestId("document-seyahat.md");
+  // A synced document is named `<source key>/<path in the folder>` (16-1 document_filename).
+  const doc = page.getByTestId(`document-${key}/politikalar/seyahat.md`);
   await expect(doc.getByTestId("document-source").getByRole("link")).toHaveAttribute("href", `/data-sources/${sourceId}`);
   await expect(doc.getByRole("button", { name: "Delete" })).toBeDisabled();
 });
