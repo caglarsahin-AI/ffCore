@@ -184,6 +184,29 @@ describe("test_16_3_2_data_sources", () => {
     });
   });
 
+  it("leaves a network folder's empty include list to the API default (every file)", async () => {
+    // e2e 16-3-2 (B-16-0074): `include_globs: []` selects no file of a network folder.
+    const api = stubApi({
+      [`GET ${DS}`]: { data: [] },
+      [`POST ${DS}`]: source({ kind: "fs", deployment: null }),
+      "GET /api/v1/projects/p1/knowledge-bases": { data: [{ id: "kb1", key: "kb", name: "KB" }] },
+    });
+    renderGov("admin", "edit", <DataSourcesPage />, { superadmin: true });
+    fireEvent.click(await screen.findByTestId("primary-action"));
+    const form = await screen.findByTestId("data-source-form");
+    fireEvent.change(within(form).getByLabelText("Key"), { target: { value: "klasor" } });
+    fireEvent.change(within(form).getByLabelText("Name"), { target: { value: "Folder" } });
+    await within(form).findByRole("option", { name: "KB" });
+    fireEvent.change(within(form).getByLabelText("Knowledge base"), { target: { value: "kb1" } });
+    fireEvent.change(within(form).getByLabelText("Kind"), { target: { value: "fs" } });
+    fireEvent.change(within(form).getByLabelText("Folder", { exact: true }), { target: { value: "ornek" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      const sent = api.find((c) => c.method === "POST" && c.path === DS);
+      expect((sent?.body as { config: unknown } | undefined)?.config).toEqual({ root: "ornek", exclude_globs: [] });
+    });
+  });
+
   it("sends only re-entered credentials when a source is changed", async () => {
     const api = stubDetail({}, { [`PATCH ${DS}/d1`]: source({ name: "Policies 2" }), "GET /api/v1/projects/p1/knowledge-bases": { data: [] } });
     renderGov("admin", "edit", <DataSourcePage />);
