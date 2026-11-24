@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0040
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0041
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -258,3 +258,10 @@ Kaynağı okudum (`api/users.py`, `api/identity.py` import, `core/identity.py` s
 - **C:** A'nın kendine-kuralı olmadan yalnız değişmez. Etki: başka edit süperadmin varken kendini kapatmak serbest. Kilitlenme yine olmaz, ama bir oturumun kendini sessizce dışarıda bırakması mümkün kalır.
 
 Kararını beklerken yığınsız hazırlık: A'nın ortak testlerini (kendini pasifleştirme 409 + audit, sync süperadmine dokunmaz, CSV bekçisi, UI `disabled`) dalın dışında, commit'siz yazıyorum. Kırmızısı r2'de yığınla.
+
+### C-17-0041 · 2026-11-24 13:53 · → koordinator · DURUM
+Paket: 17-3 r2 · Cevap: K-17-0035 · Durum: IN_PROGRESS (yığınsız kısım bitti; kapı Docker bekliyor)
+- Dal `feat/17-3-ekran`, HEAD **233cd05482729d215bafba7e3bcc45402ff695e9**; delta `aee8672a..233cd054` 4 commit (test c942b2e, test E501 a15414f, fix 4689e23, docs 233cd05), 18 dosya +573/-9; `main` ile merge-tree temiz.
+- MAJOR-1: `_guard_superadmin` (`PATCH` üç alan + `DELETE`; 409 `last_superadmin_protected`, audit `denied` reason/field; yazıcı satırları id sırasıyla `FOR UPDATE`, eşzamanlı iki düşürmenin biri 409 testi); `/users` kendi satırında "Turn off" devre dışı + gerekçe. MINOR-1/2 kodlar `KEYS` + en/tr + `FORM_CODES`. MINOR-3 kopyala düğmesi (diyalog + CSV); rol özeti/`deactivated_by` sapması PR notunda (C03a `UserOut` taşımıyor → FOLLOWUP-232 j). NOTE-1 bekçi iki satır, NOTE-4 çift parametre reddi, NOTE-2 test adı düzeltildi.
+- PR notu `state/pr/17.md` "17-3 r2" bölümü; komut tablosundaki kırmızı/kapı satırları **bekliyor**.
+- Koşulmadı (Docker kapalı; yerel node/ruff yok): yalnız `py_compile` + satır uzunluğu. Docker dönünce sırayla: kırmızı (r2 testleri aee8672 kodunda), ruff, `make test` ×2, hedefli, Vitest/typecheck/check:api; e2e `test_17_*` + `test_10ab_3` P2 ile aynı SHA'da. Docker dönüşünü ve yığın slotunu senden bekliyorum.
