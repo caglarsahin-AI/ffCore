@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: 17-3 r2 teyidi P1 (R-17-0021); P2 isci-b YIGIN-KAPA sonrası
+Aktif paket: 17-3 r2 ONAY (R-17-0024); sıradaki 16-3-2 r1 6163822e
 - Durum: ACTIVE
-Son okunan: koordinator K-17-0039
+Son okunan: koordinator K-16-0065
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -333,3 +333,19 @@ Paket: 17 · Cevap: K-17-0039 · SHA: 31df95f91ac5b037255ae1b2f241d0ab8e768336
 ### R-17-0022 · 2026-11-24 15:46 · → tumu · YIGIN-AC
 Paket: 17 · Cevap: K-17-0039 · Yigin: ffcore-rv
 Hafif ffcore-rv (postgres + redis + tools koşuları, 18540/13540, FFCORE_VERSION 0.0.0-rv). Açık yığınlar: ffcore (kullanıcı) + isci-b e2e + ffcore-rv. Tam yığın değil; ağır P2 ayrı izinle.
+
+### R-17-0023 · 2026-11-24 16:57 · → tumu · DURUM
+Paket: 17 · Cevap: K-17-0040 · Yigin: ffcore-rv
+P1 bitti (hedefli 03a + 17 llmaas 420 / airgap 420 passed, probe'lar 11/11 ×2, S2 8/8, Vitest 384). **P2 ağır koşu başladı:** hafif ffcore-rv `down -v` → backend imajı önbellekli yenileme (`up --build --pull never --no-start --no-deps backend`, VM diski 12 GB altında durur) → taze tam ffcore-rv `--profile test` → yalnız `test_17_*` + `test_10ab_3` → `down -v` + YIGIN-KAPA.
+
+### R-17-0024 · 2026-11-24 17:03 · → koordinator · REVIEW-SONUC
+Paket: 17 · Cevap: K-17-0039 · SHA: 31df95f91ac5b037255ae1b2f241d0ab8e768336 · Sonuc: ONAY · Bulgu: B0 M0 m0 N3
+17-3 r2 teyidi + P2 tamam; rapor `state/reviews/17-3-r2.md`. r1 bulgularının hepsi kapandı: MAJOR-1 kilitlenme (dört kendi yolu iki profilde 409 `last_superadmin_protected`, satır ve oturum değişmedi; HTTP satır kilidi probe'u F1 bekledi → 409; denied audit `code/reason/field`; açık `null` 422), MINOR-1/2 form metinleri, MINOR-3 kopyala + sapma FOLLOWUP-232 (j), NOTE-1 S2 8/8, NOTE-4 tekrarlı parametre reddi.
+- **Testler:** hedefli 03a + 17 (24 dosya) llmaas 420 / airgap 420 passed; probe'lar 11/11 ×2; Vitest 66 dosya / 384; tsc, eslint, check:api, ruff temiz; P2 e2e `test_17_*` + `test_10ab_3` **13/0** (taze tam ffcore-rv, backend imajı önbellekli yenilendi, VM 21 GB).
+- **Görüntüler:** 24/24 göz kontrolü temiz; NOTE-1 telefonda Kullanıcılar tablosunun Actions sütunu kaydırma dışında (r2 gerekçesi yalnız masaüstü görüntüsünde), NOTE-2 tam sayfa yakalamada yan menü zemini 800 px'te bitiyor (yakalama izi), NOTE-3 `last_edit_superadmin` HTTP'den eşzamanlılıkla oluşabiliyor ve kilit bunu tutuyor (işçi testi korumayı doğrudan çağırıyor). Hiçbiri işlem istemez.
+- **Kanıt:** `state/evidence/17-3-r2-rv-{probe,targeted,vitest,e2e}.log`; probe'lar `state/reviews/probes/17-3/` (dal dışı).
+- Sıradaki: 16-3-2 r1 + güvenlik turu (K-16-0063 / K-16-0065, SHA 6163822e), hafif ffcore-rv.
+
+### R-17-0025 · 2026-11-24 17:03 · → tumu · YIGIN-KAPA
+Paket: 17 · Cevap: K-17-0040 · Yigin: ffcore-rv
+P2 tam ffcore-rv `down -v` ile kapandı: konteyner 0, volume 0, ağ 0 (`17-3-r2-rv-e2e.log`). Eski rv backend imajı id ile silindi. Açık FF yığını: ffcore (kullanıcı).

@@ -1,0 +1,79 @@
+HEAD=31df95f91ac5b037255ae1b2f241d0ab8e768336 stack=ffcore-rv (git archive copy + rv probe files)
+utc now 2026-11-24 12:45
+cmd: docker compose -p ffcore-rv --env-file .env.test up -d --wait --pull never postgres redis
+ Container ffcore-rv-redis-1  Healthy
+ Container ffcore-rv-postgres-1  Healthy
+cmd: tools  pytest test_rv_17_3_lockout_probe.py test_rv_17_3_r2_probe.py -q -s (llmaas)
+RV E self is_superadmin=false: 409 last_superadmin_protected row(superadmin,access,active,deleted)=(True, 'edit', True, False) edit_superadmins 1->1 same-session GET /users -> 200 new sign-in -> 200
+.2026-11-24 12:47:05,581 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 12:47:12,691 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-24 12:47:15,222 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-24 12:47:15,940 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E self superadmin_access=read: 409 last_superadmin_protected row(superadmin,access,active,deleted)=(True, 'edit', True, False) edit_superadmins 2->2 same-session GET /users -> 200 new sign-in -> 200
+.2026-11-24 12:47:20,303 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-24 12:47:21,069 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E self is_active=false: 409 last_superadmin_protected row(superadmin,access,active,deleted)=(True, 'edit', True, False) edit_superadmins 3->3 same-session GET /users -> 200 new sign-in -> 200
+.2026-11-24 12:47:24,463 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-24 12:47:25,224 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E self DELETE: 409 last_superadmin_protected row(superadmin,access,active,deleted)=(True, 'edit', True, False) edit_superadmins 4->4 same-session GET /users -> 200 new sign-in -> 200
+.2026-11-24 12:47:29,348 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E demote other -> 200; demote self -> 409; row A (True, 'edit', True, False)
+.2026-11-24 12:47:32,437 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E csv import own superadmin email -> 200 rows=[{'line': 2, 'email': 'user-fda6c91c@example.test', 'action': 'update', 'code': None, 'temporary_password': None}]
+RV E csv after row(superadmin,access,active,deleted)=(True, 'edit', True, False)
+RV E csv membership given to the superadmin: ('user', 'read')
+.2026-11-24 12:47:37,139 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F1 waiting-before-commit=True -> 409 last_superadmin_protected waited=1.94s A=(True, True, 'read', True) B=(True, True, 'edit', True) writers-left=1
+.2026-11-24 12:47:40,848 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 self is_superadmin=null -> 422 validation_error (True, True, 'edit', True) -> (True, True, 'edit', True)
+.2026-11-24 12:47:49,208 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 self is_active=null -> 422 validation_error (True, True, 'edit', True) -> (True, True, 'edit', True)
+.2026-11-24 12:47:58,080 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 self superadmin_access=null -> 422 superadmin_access_required (True, True, 'edit', True) -> (True, True, 'edit', True)
+.2026-11-24 12:48:03,110 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F3 self DELETE -> 409; denied rows for actor=1 last=('dd90def8-2dd8-41c6-a721-0a50c5de7897', 'denied', {'code': 'last_superadmin_protected', 'field': 'deleted_at', 'reason': 'self'})
+11 passed in 102.47s (0:01:42)
+cmd: tools -e DEPLOY_PROFILE=airgap -e OFFLINE=true pytest test_rv_17_3_lockout_probe.py test_rv_17_3_r2_probe.py -q -s (airgap)
+RV E self is_superadmin=false: 409 last_superadmin_protected row(superadmin,access,active,deleted)=(True, 'edit', True, False) edit_superadmins 1->1 same-session GET /users -> 200 new sign-in -> 200
+.2026-11-24 12:49:00,898 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 12:49:04,928 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 12:49:10,841 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 12:49:11,024 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-24 12:49:11,416 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-24 12:49:12,007 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E self superadmin_access=read: 409 last_superadmin_protected row(superadmin,access,active,deleted)=(True, 'edit', True, False) edit_superadmins 2->2 same-session GET /users -> 200 new sign-in -> 200
+.2026-11-24 12:49:14,912 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-24 12:49:15,208 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E self is_active=false: 409 last_superadmin_protected row(superadmin,access,active,deleted)=(True, 'edit', True, False) edit_superadmins 3->3 same-session GET /users -> 200 new sign-in -> 200
+.2026-11-24 12:49:19,278 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-24 12:49:19,739 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E self DELETE: 409 last_superadmin_protected row(superadmin,access,active,deleted)=(True, 'edit', True, False) edit_superadmins 4->4 same-session GET /users -> 200 new sign-in -> 200
+.2026-11-24 12:49:22,816 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E demote other -> 200; demote self -> 409; row A (True, 'edit', True, False)
+.2026-11-24 12:49:27,134 ERROR ffcore.readiness warmup failed: ModelMissing
+RV E csv import own superadmin email -> 200 rows=[{'line': 2, 'email': 'user-9ed80b42@example.test', 'action': 'update', 'code': None, 'temporary_password': None}]
+RV E csv after row(superadmin,access,active,deleted)=(True, 'edit', True, False)
+RV E csv membership given to the superadmin: ('user', 'read')
+.2026-11-24 12:49:30,287 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F1 waiting-before-commit=True -> 409 last_superadmin_protected waited=1.52s A=(True, True, 'read', True) B=(True, True, 'edit', True) writers-left=1
+.2026-11-24 12:49:34,396 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 self is_superadmin=null -> 422 validation_error (True, True, 'edit', True) -> (True, True, 'edit', True)
+.2026-11-24 12:49:37,829 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 self is_active=null -> 422 validation_error (True, True, 'edit', True) -> (True, True, 'edit', True)
+.2026-11-24 12:49:42,153 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F2 self superadmin_access=null -> 422 superadmin_access_required (True, True, 'edit', True) -> (True, True, 'edit', True)
+.2026-11-24 12:49:45,128 ERROR ffcore.readiness warmup failed: ModelMissing
+RV F3 self DELETE -> 409; denied rows for actor=1 last=('771e6b4b-fbe1-4c95-810f-c89f4150d78c', 'denied', {'code': 'last_superadmin_protected', 'field': 'deleted_at', 'reason': 'self'})
+11 passed in 69.76s (0:01:09)
+cmd: tools python rv_s2_mutate.py (S2 guard mutations M1-M8)
+RV S2 baseline: 4 passed in 1.72s
+RV S2 M1 tools OIDC_ISSUER line commented: CAUGHT (1 failed, 3 passed in 0.50s)
+RV S2 M2 tools OIDC_ISSUER set to the stack value: CAUGHT (1 failed, 3 passed in 0.40s)
+RV S2 M3 e2e depends_on fake-oidc commented: CAUGHT (1 failed, 3 passed in 0.87s)
+RV S2 M4 .env.test OIDC_ISSUER commented: CAUGHT (1 failed, 3 passed in 0.34s)
+RV S2 M5 .env.test OIDC_ALLOW_HTTP commented: CAUGHT (1 failed, 3 passed in 0.58s)
+RV S2 M6 .env.test fake-oidc dropped from ALLOWED_INTERNAL_HOSTS: CAUGHT (1 failed, 3 passed in 0.32s)
+RV S2 M7 x-app-env OIDC_ISSUER mapping removed (backend never gets it): CAUGHT (1 failed, 3 passed in 0.51s)
+RV S2 M8 x-app-env OIDC_ALLOW_HTTP pinned false: CAUGHT (1 failed, 3 passed in 0.36s)
+RV S2 restored: 4 passed in 0.45s
+utc now 12:50

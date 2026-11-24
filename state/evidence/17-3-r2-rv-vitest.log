@@ -1,0 +1,28 @@
+HEAD=31df95f91ac5b037255ae1b2f241d0ab8e768336 node=ffcore/e2e:0.0.0-rv --network none (git archive copy + rv probe file)
+utc now 2026-11-24 12:46
+cmd: docker run --rm --name ffcore-rv-node --network none -v <copy>:/work -v ffcore-rv_node_modules:/work/frontend/node_modules -w /work/frontend ffcore/e2e:0.0.0-rv sh -c 'vitest run; vitest probe; tsc; eslint; check:api'
+     [33m[2m✓[22m[39m shows failed, incomplete, n/N, not-run reasons and errors as written (nothing invented) [33m 379[2mms[22m[39m
+[2m Test Files [22m [1m[32m66 passed[39m[22m[90m (66)[39m
+[2m      Tests [22m [1m[32m384 passed[39m[22m[90m (384)[39m
+vitest_exit=0
+[22m[39mRV E [["me alone, self","self"],["other writer, rows me+other",null],["other writer, only writer (me not listed)","last_edit_superadmin"],["reader, me only writer",null],["plain user",null],["inactive writer back on",null]]
+[22m[39mRV A url-at-post="" url-now=""
+RV A text="Sign-in did not completeYour organisation did not complete the sign-in (it was cancelled or refused).Codeoidc_idp_errorBack to sign-in"
+RV A body={"error":"access_denied","error_description":"EVIL-IDP-TEXT <img src=x onerror=alert(1)>","state":"s1"}
+[22m[39mRV A2 url-now="http://localhost:3000/login/callback" replace=[["/chat"]]
+[22m[39mRV B code+error: posted=0 body=null
+[22m[39mRV B no state: posted=0 body=null
+[22m[39mRV B long description: posted=0 body=null
+[22m[39mRV B two states: posted=0 body=null
+[22m[39mRV B two codes: posted=0 body=null
+[22m[39mRV C {"wrong-password":"Email or password is incorrect.","unknown-email":"Email or password is incorrect.","inactive (right password)":"Your account is turned off. Ask your administrator.","provider down":"The organisation's sign-in service cannot be reached. Try again later; if it continues, tell your administrator.","local login off":"Sign in with your organisation account."}
+[22m[39mRV D form-text="The current password is incorrect." mapped=invalidCurrentPassword local_login_disabled=localLoginDisabled
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+typecheck_exit=0
+lint done
+API contract copies and generated types are current.
+check_api done
+cmd: docker volume rm ffcore-rv_node_modules
+ffcore-rv_node_modules
+utc now 12:49

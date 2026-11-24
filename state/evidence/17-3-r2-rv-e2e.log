@@ -1,0 +1,50 @@
+HEAD=31df95f91ac5b037255ae1b2f241d0ab8e768336 stack=ffcore-rv full (git archive copy, rv probe files removed)
+utc now 2026-11-24 13:56
+cmd: docker compose -p ffcore-rv --env-file .env.test --profile test --profile e2e --profile tools down -v (light stack of P1)
+ Volume ffcore-rv_langfuse_clickhouse_data  Removed
+ Network ffcore-rv_default  Removed
+old backend=sha256:335323ca2702af96ff6fd51fc2a78a8ea1f70fa2f6da91e4392da007d1c77988
+disk before: overlay         118G   92G   21G  82% /
+cmd: docker compose -p ffcore-rv --env-file .env.test up --build --pull never --no-start --no-deps backend
+ Volume "ffcore-rv_langfuse_clickhouse_logs"  Created
+ Container ffcore-rv-backend-1  Creating
+ Container ffcore-rv-backend-1  Created
+build exit=0
+new backend=sha256:b438b3a83abfe21b88a9412725f96ea8d184ee8e9a1e4df8c6eb77d746220ad0
+cmd: docker rmi sha256:335323ca2702af96ff6fd51fc2a78a8ea1f70fa2f6da91e4392da007d1c77988 (old rv backend, by id)
+Deleted: sha256:8e201de0c6bdeeae9c7009022bc71145abedc745b4825312f920a90dd882c585
+Deleted: sha256:0f3ccf8479e27025102a931410c70ee7c946a43b1aeaa1734dacd4cca056ad53
+disk after: overlay         118G   92G   21G  82% /
+image check: 3
+cmd: docker compose -p ffcore-rv --env-file .env.test --profile test up -d --wait --pull never
+ Container ffcore-rv-agent-worker-bg-1  Healthy
+ Container ffcore-rv-mcp-search-1  Healthy
+ Container ffcore-rv-mcp-sql-1  Healthy
+up exit=0
+cmd: tools make seed-prompts
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+cmd: backend create-superadmin (fixture password from docs/onyuz.md)
+superadmin created: 9b001782-b7c6-4796-9b51-186e89fcf867
+cmd: e2e npx playwright test tests/e2e/test_17_ tests/e2e/test_10ab_3 --workers=1
+  ✓   1 [chromium] › tests/e2e/test_10ab_3_members.spec.ts:7:5 › test_10ab_3_members: add an analyst, switch to read, remove (2.5s)
+  ✓   2 [chromium] › tests/e2e/test_10ab_3_members.spec.ts:30:5 › test_10ab_3_members: reserved roles are not offered (1.6s)
+  ✓   3 [chromium] › tests/e2e/test_17_1_oidc_sign_in.spec.ts:10:5 › test_17_1_oidc_sign_in_chat_only: the organisation button signs in, the console redirects to the chat (1.4s)
+  ✓   4 [chromium] › tests/e2e/test_17_1_oidc_sign_in.spec.ts:26:5 › test_17_2_callback_errors: the provider's refusal and a broken address sign nobody in (731ms)
+  ✓   5 [chromium] › tests/e2e/test_17_3_users_import.spec.ts:9:5 › test_17_3_import_then_forced_password (4.5s)
+  ✓   6 [chromium] › tests/e2e/test_17_4_users_link.spec.ts:9:5 › test_17_4_users_link_unlink_toggle (2.5s)
+  ✓   7 [chromium] › tests/e2e/test_17_4_users_link.spec.ts:40:5 › test_17_4_users_read_only_superadmin (1.4s)
+  ✓   8 [chromium] › tests/e2e/test_17_5_mappings_providers.spec.ts:9:5 › test_17_5_project_admin_mappings (2.2s)
+  ✓   9 [chromium] › tests/e2e/test_17_5_mappings_providers.spec.ts:32:5 › test_17_5_identity_screen (1.5s)
+  ✓  10 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: light desktop (8.0s)
+  ✓  11 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: light mobile (6.9s)
+  ✓  12 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: dark desktop (7.5s)
+  ✓  13 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: dark mobile (6.6s)
+  13 passed (2.5m)
+cmd: backend logs (ERROR lines, last 15)
+backend-1  | 2026-11-24 13:58:03,116 ERROR ffcore.readiness warmup failed: ModelMissing
+cmd: docker compose -p ffcore-rv --env-file .env.test --profile test --profile e2e --profile tools down -v
+ Volume ffcore-rv_langfuse_postgres_data  Removed
+ Volume ffcore-rv_e2e_node_modules  Removed
+left: containers=0 volumes=0 networks=0
+utc now 14:02
