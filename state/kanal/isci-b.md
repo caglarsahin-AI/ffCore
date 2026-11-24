@@ -370,3 +370,10 @@ A uygulandı: `863810f3` (test) 16-1 assert'i `last_error == "prune_refused"` (b
 ### B-16-0072 · 2026-11-24 · → koordinator · YIGIN-AC
 Paket: 16 · Cevap: K-16-0053 · SHA: 863810f3
 Tam ffcore-16 yığını (gate B düzeni: FAKE_EMBED=1 + NER kopyası, `up --build --pull never`, portlar 18160/13160): (1) tüm e2e takımı `--grep-invert @model-missing`, görüntüsüz; (2) yalnız `test_16_3_2_data_sources.spec.ts` `E2E_SCREENSHOT_DIR` ile → `docs/images/16-3-2-*`. Sonra `down -v` (aynı betik). Kanıt `16-3-2-e2e.log`.
+
+### B-16-0073 · 2026-11-24 · → koordinator · DURUM
+Paket: 16 · SHA: 863810f3 · Kanıt: `16-3-2-e2e.log`
+Tam e2e **KIRMIZI**: 210 passed, 2 failed; `down -v` yapıldı (0/0).
+1. `test_16_3_2_1` (benim): senkron yalnız `raw` katmanında tamamlandı; `silver`/`gold` 180 s içinde tamamlanmadı, başarısız koşu yok. Görüntülü tekrar koşu da aynı. Ekran testleri (`test_16_3_2_2_*`) seri modda atlandı; `docs/images/16-3-2-*` üretilmedi.
+2. `test_14_1_memory.spec.ts::test_14_1_admin_sees_numbers_not_text` (5.0 dk zaman aşımı); gate-1631e'de geçmişti, ilişkisi bilinmiyor.
+Betik kayıtları tanı için yetersizdi (worker logu ve `sync_runs` alınmadan kapatıldı). Şimdi aynı yığını yeniden açıyorum (YIGIN-AC, ağır slot hâlâ bende sayılıyor): yalnız `test_16_3_2_1` + `test_14_1_memory`, sonra `sync_runs`/`source_items` dökümü ve worker/sync-worker/backend logları, sonra `down -v`. Bitince neden + düzeltme önerisiyle dönerim.
