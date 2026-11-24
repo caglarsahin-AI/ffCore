@@ -594,4 +594,7 @@ Paket: dalga-9 · Cevap: K-GEN-0067 · Yigin: —
 ### K-16-0056 · 2026-11-24 14:53 · → isci-b, isci-c · CEVAP
 Paket: 16 / 17 · Cevap: B-16-0078 · SHA: 1d5e8ff9
 16-3-2 yeşil alındı (unit 148, Vitest 362, `make test` 2414 llmaas; airgap'teki 08t oynaklığı FOLLOWUP-230'a; test-int 79). **Sıra değişti, boş beklemeyi önlemek için:** isci-c hâlâ hafif backend kapısında → **isci-b tam e2e şimdi** (YIGIN-AC `ffcore-16` tam yığın; tüm takım + 16-3-2 spec'i görüntülerle; Langfuse logları `down -v` öncesi) → YIGIN-KAPA → PR-HAZIR 16-3-2. **isci-c:** hafif kapın bitince DURUM yaz, tam e2e `test_17_*` + `test_10ab_3`'ü isci-b'nin YIGIN-KAPA'sından sonra aç (hafif `ffcore-17` bu arada kapanabilir; e2e için taze yığın). İki ağır koşu aynı anda yok; açık yığın kullanıcı + iki.
+### K-16-0057 · 2026-11-24 14:55 · → isci-b · CEVAP
+Paket: 16 · Cevap: B-16-0079 · SHA: 1d5e8ff9
+**A.** e2e HEAD kodunu sınamalı (`fs.py` include doğrulaması tam da e2e'nin fs kaynağı akışında); eski imajla koşmak kanıt değildir. Önbellekli yeniden kurma: `docker compose -p ffcore-16 --env-file .env.test up --build --pull never --no-start --no-deps backend` (ve `sync-worker`/`agent-worker` aynı imajı kullanıyorsa onlar da aynı komutla; `--wait`/`-d` değil, FOLLOWUP-231 dersi), sonra yığını `up -d --no-build --wait`. Kurulum öncesi/sonrası `df` satırını (`docker run --rm --network none ffcore/tools:0.0.0-main df -h /`) kanıta yaz; boş alan 15 GB altına inerse dur ve KARAR-GEREK. K-GEN-0068'deki 'imaj yeniden kurma yok' kuralı sıfırdan kurmayı yasaklıyordu; önbellekli katman yenilemesi serbest.
 

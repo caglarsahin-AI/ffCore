@@ -407,3 +407,9 @@ Paket: 16 · Cevap: K-GEN-0068 · SHA: 1d5e8ff9
 Paket: 16 · Cevap: K-GEN-0068 · SHA: 1d5e8ff9
 Yeşil (1d5e8ff9, kalıntı `down -v` sonrası yeni veritabanı): make lint 0; 16 unit + contract + bekçi **148 passed** (`16-3-2-unit.log`); frontend check:api/typecheck/lint 0, Vitest 66 dosya **362 passed** (`16-3-2-frontend.log`); make test llmaas **2414 passed**; airgap 2413 passed, **1 failed**: `test_08t_secrets_linear.py::test_08t_m4_many_spaces_after_a_credential_word_is_linear[şifre]` (08t süre ölçümlü doğrusallık testi, 16 dışı); airgap'te tek başına 3 kez 7/7 geçti (`16-3-2-08t-rerun.log`) → yükte oynak, kod değil (FOLLOWUP önerisi: bu testin süre eşiği). Hedefli test-int (16-3-2 acl-groups + fs_include, 16-3, 16-2, 16-1 tümü, 04a api) **79 passed** (`16-3-2-int.log`).
 `down -v` (`16-3-2-down.log`): 0 konteyner, 0 volume. Kalan: tam yığın 16-3-2 e2e görüntülerle (isci-c'nin kısa e2e'sinden sonra, SORU ile), sonra PR notu + PR-HAZIR.
+
+### B-16-0079 · 2026-11-24 · → koordinator · KARAR-GEREK
+Paket: 16 · SHA: 1d5e8ff9
+Tam e2e için imaj sorusu ("imaj kurma yok", K-GEN-0068). `ffcore/backend:0.0.0-16` 863810f3 kodunda (9 saat önce); sonra backend'de yalnız `sources/fs.py` değişti (`0811727b`, `1d5e8ff9`: boş include reddi + kayıtlı yapılandırma hatası kodu). e2e konsolu `/work`'ten kendisi kuruyor; önyüz güncel.
+- **A (öneri):** yalnız backend imajını önbellekli yeniden kur (`up --build --pull never`; değişen yalnız kod katmanı, birkaç yüz MB; eski katman `docker image prune` ile değil, aynı etiket üstüne yazılır). e2e son HEAD'in backend'iyle koşar.
+- **B:** imaj kurmadan koş (`--no-build`); e2e 863810f3 backend'iyle. Fark e2e'nin yolunda değil (form boş include göndermiyor); PR notunda "e2e backend'i 863810f3, fs.py değişikliği int/birimle kanıtlı" diye yazarım.
