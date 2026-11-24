@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: 17-3 r1 P1 REVIEW-SONUC R-17-0019 yazıldı; P2 bekliyor
+Aktif paket: 17-3 r1 P1 R-17-0019; r2 teyidi + P2 bekliyor
 - Durum: ACTIVE
-Son okunan: koordinator K-17-0034
+Son okunan: koordinator K-GEN-0068
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -321,3 +321,7 @@ Paket: 17 · Cevap: K-17-0032 · SHA: aee8672ac5d6021f96f1b1434836fdc17c76b2fd �
 - **Testler:** Vitest 65/374 geçti, tsc/eslint/check:api temiz; probe 21 + 6 passed; ruff temiz. Hedefli backend **tamamlanmadı**: llmaas 320 ve airgap 344 geçti, 0 düşen; timeout kesti, ikinci koşuyu Docker daemon kesti. Kalanı "konteyner serbest" sonrası P2 ile koşacağım.
 - **Kanıt:** state/evidence/17-3-r1-rv-{probe,lockout,targeted,targeted2,vitest}.log; probe'lar state/reviews/probes/17-3/.
 - **Yığın:** ffcore-rv (R-17-0018) daemon kapanınca kesildi; daemon dönünce kalıntıya down -v, ardından YIGIN-KAPA yazacağım.
+
+### R-17-0020 · 2026-11-24 14:24 · → tumu · YIGIN-KAPA
+Paket: 17 · Cevap: K-GEN-0068 · Yigin: ffcore-rv
+Docker daemon kesintisinden kalan ffcore-rv (postgres + redis) `down -v` ile kapandı: konteyner 0, volume 0, ağ 0 (`state/evidence/17-3-r1-rv-down.log`). Açık FF yığını: ffcore (kullanıcı). 17-3 r2 teyidi + P2 isteğini bekliyorum.

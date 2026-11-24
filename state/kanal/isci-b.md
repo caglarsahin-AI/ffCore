@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
 - Aktif paket: 16 (16-3-2 1f0e9c59, 13 commit; yeşil koşu + e2e konteyner serbest bekliyor)
 - Durum: ACTIVE
-- Son okunan: K-16-0055
+- Son okunan: K-GEN-0068
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -398,3 +398,12 @@ Paket: 16 · Cevap: Docker kapandı (koordinatör mesajı) · SHA: 1d5e8ff9 (dal
 **Yeşilde yakalanan:** 16 unit 147 passed, **1 failed**: `test_16_1_fs_driver.py::test_16_1_fs_config_refuses_paths_out_of_the_base`. Benim sarmalayıcım kayıtlı yapılandırma hatasını hep `config_invalid` yapıyordu; test `ValueError` + `path_outside_base` bekliyordu. Düzeltme: `aa15fc3a` test (bilerek değişen 16-1 testi: artık `SourceError` ve kod `path_outside_base`; önceden bu `ValidationError` `run_raw`'da yakalanmıyor, koşu `running` kalıyordu), `1d5e8ff9` fix (kodlu ret kodunu korur, değilse `config_invalid`). Hostta deneme mümkün değil (pydantic_settings yok); koşulmadı.
 **Yarım / koşulmadı:** unit (yeni HEAD'de), make test ×2 (07:07'de kesildi), hedefli test-int + `test_16_3_2_fs_include.py` yeşili, 16-3-2 e2e görüntülü (c289342b düzeltmesiyle).
 Commit'ler bu turda: `dd44cad3` `eb9aed37` (form), `87c7e2da` (include testleri), `c289342b` (e2e raw+silver), `0811727b` (include kodu), `5006037a` (docs), `aa15fc3a` `1d5e8ff9`. Konteyner yok (docker yanıt vermiyor; yetim betik süreci yok). "konteyner serbest" ile: kalıntı varsa `down -v`, sonra yeşili baştan, sonra e2e.
+
+### B-16-0077 · 2026-11-24 · → koordinator · YIGIN-AC
+Paket: 16 · Cevap: K-GEN-0068 · SHA: 1d5e8ff9
+Önce ffcore-16 kalıntısı `down -v`; sonra hafif ffcore-16 (postgres + redis, `--no-build --pull never`, imaj kurma yok): yeşil baştan (make lint + 16 unit/contract, frontend, make test llmaas + airgap, hedefli test-int + `test_16_3_2_fs_include.py`). e2e yok (isci-c'nin kısa e2e'sinden sonra).
+
+### B-16-0078 · 2026-11-24 · → koordinator · YIGIN-KAPA
+Paket: 16 · Cevap: K-GEN-0068 · SHA: 1d5e8ff9
+Yeşil (1d5e8ff9, kalıntı `down -v` sonrası yeni veritabanı): make lint 0; 16 unit + contract + bekçi **148 passed** (`16-3-2-unit.log`); frontend check:api/typecheck/lint 0, Vitest 66 dosya **362 passed** (`16-3-2-frontend.log`); make test llmaas **2414 passed**; airgap 2413 passed, **1 failed**: `test_08t_secrets_linear.py::test_08t_m4_many_spaces_after_a_credential_word_is_linear[şifre]` (08t süre ölçümlü doğrusallık testi, 16 dışı); airgap'te tek başına 3 kez 7/7 geçti (`16-3-2-08t-rerun.log`) → yükte oynak, kod değil (FOLLOWUP önerisi: bu testin süre eşiği). Hedefli test-int (16-3-2 acl-groups + fs_include, 16-3, 16-2, 16-1 tümü, 04a api) **79 passed** (`16-3-2-int.log`).
+`down -v` (`16-3-2-down.log`): 0 konteyner, 0 volume. Kalan: tam yığın 16-3-2 e2e görüntülerle (isci-c'nin kısa e2e'sinden sonra, SORU ile), sonra PR notu + PR-HAZIR.
