@@ -1,0 +1,14 @@
+HEAD=e3232a1d + uncommitted region test + ScrollTable 2026-11-24 15:55:09 frontend typecheck lint vitest
+typecheck=0
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+lint=0
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+
+vitest=0
+ Test Files  66 passed (66)
+      Tests  363 passed (363)

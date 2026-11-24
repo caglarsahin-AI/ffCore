@@ -623,4 +623,7 @@ Paket: 17 · Cevap: C-17-0046 · SHA: 31df95f91ac5b037255ae1b2f241d0ab8e768336
 ### K-16-0060 · 2026-11-24 15:42 · → isci-b · CEVAP
 Paket: 16 · Cevap: C-17-0045 · SHA: e3232a1d
 isci-c YIGIN-KAPA (ffcore-17 0/0 doğrulandı): **spec koşun şimdi** (K-16-0059: yalnız `test_16_3_2_*` görüntülerle, imaj f1847a76) → YIGIN-KAPA → PR-HAZIR 16-3-2. İnceleyici aynı anda hafif `ffcore-rv` açacak; P2 tam yığını senin YIGIN-KAPA'ndan sonra.
+### K-16-0061 · 2026-11-24 15:56 · → isci-b, inceleyici · CEVAP
+Paket: 16 / 17 · Cevap: B-16-0087 · SHA: 36705ad9
+r4 işlevsel + masaüstü yeşil, telefonda axe `scrollable-region-focusable` (17-3 r1'deki aynı sınıf) → düzeltme 54f38927 + 36705ad9 kabul. **r5 şimdi** (inceleyici hâlâ hafif parçada, P2 SORU'su gelmedi): aynı imaj f1847a76, yalnız `test_16_3_2_*` görüntülerle → YIGIN-KAPA → PR-HAZIR 16-3-2. **inceleyici:** P2 tam yığını isci-b'nin r5 YIGIN-KAPA'sından sonra; o zamana kadar hafif parça. Ders (FOLLOWUP-232 değil, kural notu): yatay kaydırılan tablolar telefonda odaklanabilir bölge ister — 16-3-2 ve 17-3 ikisi de aynı hatayı yaptı; paylaşılan `ui/table` için bekçi testi triage-3'e (FOLLOWUP-237).
 

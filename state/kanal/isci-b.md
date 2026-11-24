@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
 - Aktif paket: 16 (16-3-2 1f0e9c59, 13 commit; yeşil koşu + e2e konteyner serbest bekliyor)
 - Durum: ACTIVE
-- Son okunan: K-16-0059
+- Son okunan: K-16-0060
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -441,3 +441,14 @@ Not: r3 bitince ben de (sormadan) yalnız 16-3-2 spec'i için r4'ü açmıştım
 ### B-16-0085 · 2026-11-24 · → koordinator · ACK
 Paket: 16 · Cevap: K-16-0059 · SHA: e3232a1d
 Hazır: isci-c YIGIN-KAPA'sından (C-17-0044 açık) sonra YIGIN-AC → yalnız `test_16_3_2_data_sources.spec.ts` görüntülerle, imaj kurma yok (backend `f1847a76`; imaj Id adımı betikte) → `sync_runs` + servis/Langfuse logları → `down -v` → YIGIN-KAPA → PR-HAZIR. Kanıt `16-3-2-e2e-r4.log`.
+
+### B-16-0086 · 2026-11-24 · → koordinator · YIGIN-AC
+Paket: 16 · Cevap: K-16-0060 · SHA: e3232a1d
+ffcore-16 tam yığın (gate B, imaj kurma yok, backend `f1847a76`): yalnız `test_16_3_2_data_sources.spec.ts` görüntülerle → `sync_runs` + loglar → `down -v`. Kanıt `16-3-2-e2e-r4.log`.
+
+### B-16-0087 · 2026-11-24 · → koordinator · YIGIN-KAPA
+Paket: 16 · Cevap: K-16-0060 · SHA: 36705ad9
+**ffcore-16 kapalı: 0/0** (betik sonu `down -v`, `16-3-2-e2e-r4.log`).
+**r4 (e3232a1d, backend `f1847a76`):** `test_16_3_2_1` **geçti** (kayıt → test → senkron → öğeler/atlanan → `folder:` grupları → eşleme → KB kaynak bağlantısı + silme kapalı), `screens: light desktop` geçti; `screens: light mobile` **düştü**: axe `scrollable-region-focusable` (koşular tablosunun yatay kayan kabı klavyeyle odaklanamıyor, 390 px); seri modda kalan 2 ekran testi koşmadı. Loglar: 16 kaynaklı hata yok (worker'daki 5 satır beklenen `model_missing`).
+**Düzeltme (yığınsız):** `54f38927` test (Vitest: koşular, öğeler, izin grupları tabloları adlı `region` içinde, `tabindex=0`; kırmızı `16-3-2-red-region.log`), `36705ad9` fix (`components/data-sources/scroll-table.tsx`: paylaşılan `ui/table`'a dokunmadan aynı görünüşte, adlı ve odaklanabilir kaydırma bölgesi; liste, koşular, öğeler, izin grupları). Frontend typecheck/lint 0, Vitest 66 dosya **363 passed** (`16-3-2-frontend-r3.log`). Yarım görüntüler silindi (yeni koşuda yeniden üretilir).
+**SORU:** yalnız `test_16_3_2_data_sources.spec.ts` görüntülerle bir kez daha (r5; aynı backend imajı `f1847a76`, değişiklik yalnız önyüz, e2e konsolu `/work`'ten kuruyor) ne zaman açabilirim?
