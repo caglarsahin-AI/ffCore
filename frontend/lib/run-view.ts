@@ -16,6 +16,7 @@ export type SourceCard = {
   page?: number | null;
   breadcrumb?: string | null;
   rerank_score?: number | null;
+  source_url?: string | null; // 16-2, additive in the `sources` event: the item in its source (C9)
 };
 export type PendingApproval = { action: string; arguments: unknown; assignTo: string | null; approvalId: string | null };
 export type RunPhase = "starting" | "running" | "waiting_approval" | "waiting_user" | "done" | "failed";

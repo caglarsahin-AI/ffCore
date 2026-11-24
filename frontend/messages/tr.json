@@ -543,7 +543,42 @@
     "egressRequestFailed": "Dış istek başarısız oldu.",
     "sourceDeleted": "Alıntılanan belge silinmiş.",
     "sourceReindexed": "Alıntılanan parça artık bilgi tabanında yok (belge yeniden indekslenmiş).",
-    "sourceNotVisible": "Alıntılanan belge size görünür değil (belge erişim listesi)."
+    "sourceNotVisible": "Alıntılanan belge size görünür değil (belge erişim listesi).",
+    "dataSourceKeyTaken": "Bu anahtar projenin başka bir veri kaynağında kullanılıyor.",
+    "dataSourceHasItems": "Bu kaynaktan hâlâ belge geliyor; silmeden önce tam koşuyla kaldırın.",
+    "dataSourcePaused": "Kaynak duraklatıldı; senkronlamak için sürdürün.",
+    "syncRunning": "Bu kaynağın bir senkronu zaten sırada ya da çalışıyor.",
+    "syncRunFinished": "Koşu zaten bitti.",
+    "runNotQueued": "Koşu artık sırada değil.",
+    "forcePruneRequiresFull": "Sınırı aşarak silme yalnız tam koşuda yapılabilir.",
+    "sourceKindUnavailable": "Bu kaynak türü bu kurulumda kullanılamıyor (ör. çevrim dışıyken internet kaynağı).",
+    "deploymentInvalid": "Bu tür için Server / Data Center ya da Cloud seçin.",
+    "pathOutsideBase": "Klasör, kurulumun ağ klasörü kökü içinde kalmalı.",
+    "fsBaseMissing": "Kurulumda ağ klasörü kökü (FS_SOURCES_BASE) yok.",
+    "fsRootMissing": "Klasör ağ klasörü kökü altında yok.",
+    "configInvalid": "Kaynağın bir ayarı geçerli değil.",
+    "nameInvalid": "Ad geçerli değil.",
+    "secretRequired": "Bu kaynak türü kimlik bilgisi ister.",
+    "secretInvalid": "Kimlik bilgileri eksik ya da bu kurulum için geçerli değil.",
+    "secretUnexpected": "Bu kaynak türü kimlik bilgisi almaz.",
+    "aclMappingTarget": "Her eşleme tam olarak bir rol ya da bir üye adlandırır.",
+    "aclMappingDuplicate": "Aynı eşleme iki kez var.",
+    "aclMappingUserNotMember": "Eşlenen bir kullanıcı bu projenin üyesi değil.",
+    "sourceAuthFailed": "Kaynak kimlik bilgilerini reddetti.",
+    "sourceUnavailable": "Kaynak cevap vermedi.",
+    "sourceBadResponse": "Kaynak beklenmeyen bir cevap verdi.",
+    "sourceQueryRefused": "Kaynak sorguyu reddetti (JQL'i ya da alanları denetleyin).",
+    "rateLimited": "Kaynak yavaşlamayı istedi; sonra yeniden deneyin.",
+    "paginationLoop": "Kaynak daha önce gönderdiği bir sayfayı yine döndü; listeleme durdu.",
+    "foreignUrl": "Kaynak başka bir adrese yönlendirdi; istek gönderilmedi.",
+    "cursorMalformed": "Kayıtlı senkron konumu geçerli değil; tam senkron koşun.",
+    "itemPathMissing": "Bir dosyanın klasörü anlaşılamadı; dosya senkronlanmadı ve silinmedi.",
+    "itemMalformed": "Kaynak bir öğeyi okunamayan biçimde tanımladı.",
+    "itemGone": "Öğe koşu sırasında kaynaktan kayboldu.",
+    "tooLarge": "Dosya giriş sınırından büyük.",
+    "pruneRefused": "Kaynağın sınırından çok öğe silinecekti; hiçbir şey silinmedi.",
+    "countMismatch": "Kaynağın sayımı listelemeyle uyuşmadı; hiçbir şey silinmedi.",
+    "kbDeleted": "Kaynağın bilgi tabanı silindi."
   },
   "ProviderTest": {
     "title": "Bağlantı testi",
@@ -730,7 +765,11 @@
     "reindexFull": "Yalnızca değişenler değil, tüm belgeler",
     "reindex": "Yeniden üret",
     "reindexStarted": "{count, plural, one {# belge yeniden üretiliyor.} other {# belge yeniden üretiliyor.}}",
-    "outcomeLine": "{file}: {outcome}"
+    "outcomeLine": "{file}: {outcome}",
+    "source": "Kaynak",
+    "sourceUpload": "Yüklendi",
+    "sourceSynced": "Veri kaynağı",
+    "deleteFromSource": "Bu belge bir veri kaynağından geliyor; elle değil, kaynağın senkronuyla kaldırılır."
   },
   "Search": {
     "title": "Aramayı dene",
@@ -2024,6 +2063,299 @@
       "auditNote": "Bu sunucudaki değişiklikler audit kaydında {actions} eylemleriyle yer alır."
     }
   },
+  "DataSources": {
+    "title": "Veri kaynakları",
+    "description": "Bir bilgi tabanını ağ klasörü, Confluence, Jira ya da SharePoint ile güncel tutun. Her senkron kaynağı okur, değişeni dönüştürür ve indeksler; silmeler yapılmadan önce denetlenir.",
+    "add": "Kaynak ekle",
+    "needsAdmin": "Veri kaynaklarını yalnız proje yöneticisi ekleyebilir, değiştirebilir ya da senkronlayabilir.",
+    "emptyTitle": "Henüz veri kaynağı yok",
+    "emptyBody": "Bir bilgi tabanını ağ klasörü, Confluence, Jira ya da SharePoint'ten doldurmak için kaynak ekleyin, sonra ilk senkronu başlatın.",
+    "name": "Ad",
+    "kind": "Tür",
+    "state": "Durum",
+    "scheduleLabel": "Zamanlama",
+    "lastSync": "Son senkron",
+    "items": "Öğe",
+    "lastError": "Son hata",
+    "never": "Hiç",
+    "none": "Yok",
+    "kinds": {
+      "fs": "Ağ klasörü",
+      "confluence": "Confluence",
+      "jira": "Jira",
+      "sharepoint": "SharePoint"
+    },
+    "deployments": {
+      "server": "Server / Data Center",
+      "cloud": "Cloud"
+    },
+    "states": {
+      "running": "Senkronlanıyor",
+      "paused": "Duraklatıldı",
+      "failed": "Son senkron başarısız",
+      "idle": "Etkin"
+    },
+    "schedule": {
+      "manual": "Elle",
+      "hourly": "Saatte bir, :{minute}",
+      "daily": "Her gün {at} UTC",
+      "weekly": "Her hafta {weekday, select, 0 {pazartesi} 1 {salı} 2 {çarşamba} 3 {perşembe} 4 {cuma} 5 {cumartesi} other {pazar}} {at} UTC"
+    },
+    "form": {
+      "add": "Veri kaynağı ekle",
+      "edit": "Veri kaynağını değiştir",
+      "key": "Anahtar",
+      "keyHint": "Küçük harf, rakam ve tire; projede benzersiz, sonradan değişmez.",
+      "keyInvalid": "Harf ya da rakamla başlayan 2-63 küçük harf, rakam ya da tire kullanın.",
+      "name": "Ad",
+      "nameRequired": "Bir ad girin.",
+      "kb": "Bilgi tabanı",
+      "kbHint": "Kaynağın senkronlanacağı yer; kaydedildikten sonra değişmez.",
+      "kbPick": "Bilgi tabanı seçin",
+      "kbRequired": "Bir bilgi tabanı seçin.",
+      "kind": "Tür",
+      "kindHints": {
+        "fs": "Kurulumun ağ klasörü kökü altındaki bir dizin; iki profilde de okunur.",
+        "confluence": "Seçilen alanların sayfaları, blog yazıları ve ekleri.",
+        "jira": "JQL sorgusuna uyan issue'lar, yorumları ve ekleriyle.",
+        "sharepoint": "SharePoint belge kitaplıklarının dosyaları, Microsoft Graph üzerinden."
+      },
+      "fsNeedsSuperadmin": "Ağ klasörünü yalnız kurulum süper yöneticisi kaydedebilir.",
+      "bothProfiles": "iki profil",
+      "deployment": "Kurulum",
+      "deploymentHints": {
+        "server": "Kendi Server / Data Center kurulumunuz, kişisel erişim belirteciyle.",
+        "cloud": "Atlassian Cloud (yalnız llmaas), e-posta ve API belirteciyle."
+      },
+      "deployments": {
+        "server": "Server / Data Center",
+        "cloud": "Cloud"
+      },
+      "config": "Ne okunacak",
+      "root": "Klasör",
+      "rootHint": "Kurulumun ağ klasörü köküne göre, örneğin politikalar/2026.",
+      "include_globs": "Dahil desenleri",
+      "include_globsHint": "Her satıra bir desen, örneğin *.pdf; boşsa her dosya okunur.",
+      "exclude_globs": "Hariç desenleri",
+      "exclude_globsHint": "Her satıra bir desen; hariç dosya atlanır ve kaydedilir.",
+      "base_url": "Adres",
+      "base_urlHints": {
+        "server": "Kurulumun adresi, örneğin https://confluence.ornek.internal.",
+        "cloud": "Siteniz, örneğin https://siteniz.atlassian.net."
+      },
+      "space_keys": "Alanlar",
+      "space_keysHint": "Her satıra bir alan anahtarı; boşsa hesabın gördüğü her alan okunur.",
+      "jql": "JQL",
+      "jqlHint": "Hangi issue'lar okunacak, örneğin project = OPS; boşsa görünen her issue.",
+      "attachments_enabled": "Ekleri oku",
+      "site_ids": "Site id'leri",
+      "site_idsHint": "Her satıra bir Graph site id'si (host,site-guid,web-guid).",
+      "drive_names": "Kitaplıklar",
+      "drive_namesHint": "Her satıra bir belge kitaplığı adı; boşsa her kitaplık okunur.",
+      "folder_paths": "Klasörler",
+      "folder_pathsHint": "Her satıra bir klasör, örneğin /Politikalar; boşsa tüm kitaplık. Büyük-küçük harf fark etmez.",
+      "secret": "Kimlik bilgileri",
+      "secretRequired": "Her kimlik alanını doldurun.",
+      "secretKept": "Kayıtlı kimlik bilgileri korunur; yalnız değiştirmek için yenisini girin.",
+      "token": "Kişisel erişim belirteci",
+      "tokenHint": "Salt okur bir hesap yeter; belirteç şifreli saklanır ve bir daha gösterilmez.",
+      "email": "E-posta",
+      "api_token": "API belirteci",
+      "tenant_id": "Kiracı id'si",
+      "client_id": "İstemci id'si",
+      "client_secret": "İstemci gizli anahtarı",
+      "schedule": "Zamanlama",
+      "scheduleHint": "İlk senkronu her zaman bir kişi başlatır.",
+      "scheduleKinds": {
+        "manual": "Elle",
+        "hourly": "Saatlik",
+        "daily": "Günlük",
+        "weekly": "Haftalık"
+      },
+      "minute": "Dakika",
+      "weekday": "Gün",
+      "weekdays": "{weekday, select, 0 {Pazartesi} 1 {Salı} 2 {Çarşamba} 3 {Perşembe} 4 {Cuma} 5 {Cumartesi} other {Pazar}}",
+      "at": "Saat",
+      "atHint": "UTC.",
+      "sync_mode": "Senkron kipi",
+      "syncModeHints": {
+        "delta": "Yalnız son senkrondan beri değişeni okur; silinenleri tam senkron yakalar.",
+        "full": "Her seferinde tümünü listeler, kaynakta artık olmayanı siler (önce denetlenir)."
+      },
+      "syncModes": {
+        "delta": "Yalnız değişenler",
+        "full": "Tam"
+      },
+      "prune_max_ratio": "Silme sınırı",
+      "pruneRatioHint": "Bir senkronun onaysız silebileceği en büyük öğe oranı; boşsa {ratio} kalır.",
+      "ratioInvalid": "0'dan büyük, en çok 1 olan bir sayı girin.",
+      "save": "Kaydet",
+      "cancel": "Vazgeç"
+    },
+    "back": "Veri kaynakları",
+    "detailDescription": "Kaynağın ne okuduğu, nasıl senkronlandığı, koşuları ve öğeleri, belgelerini kimin okuyabileceği.",
+    "key": "Anahtar",
+    "test": "Bağlantıyı test et",
+    "pause": "Duraklat",
+    "resume": "Sürdür",
+    "edit": "Düzenle",
+    "delete": "Sil",
+    "deleteConfirm": "{name} silinsin mi? Yalnız indekste belgesi kalmamış kaynak silinebilir (önce tam koşuyla kaldırın); koşuları ve öğe kayıtları gider.",
+    "syncMode": "Senkron kipi",
+    "syncModes": {
+      "delta": "Yalnız değişenler",
+      "full": "Tam"
+    },
+    "pruneLimit": "Silme sınırı",
+    "credentials": "Kimlik bilgileri",
+    "credentialsStored": "Kayıtlı (gizli)",
+    "tabs": {
+      "runs": "Koşular",
+      "items": "Öğeler",
+      "acl": "İzinler"
+    },
+    "testResult": {
+      "reachable": "Erişilebilir",
+      "unreachable": "Erişilemiyor",
+      "count": "Senkronlanacak {count, plural, one {# öğe} other {# öğe}}"
+    },
+    "sync": {
+      "mode": "Koşu",
+      "modeHints": {
+        "delta": "Yalnız son senkrondan beri değişenler.",
+        "full": "Tümü; kaynakta artık olmayanı sınır içinde siler."
+      },
+      "modes": {
+        "delta": "Yalnız değişenler",
+        "full": "Tam"
+      },
+      "force": "Sınırı aşarak sil",
+      "start": "Şimdi senkronla",
+      "startForced": "Senkronla ve sil",
+      "running": "Senkronlanıyor…",
+      "queued": "Senkron sıraya alındı.",
+      "confirmTitle": "Sınır aşılarak silinsin mi?",
+      "confirmBody": "Bu tam koşu, kaynakta artık olmayan her öğeyi, sayı sınırı (kaynağın {ratio} oranı) aşsa bile siler. Silinen belgeler bilgi tabanından ve aramasından çıkar.",
+      "noRefusedRun": "Henüz silmeyi reddeden bir koşu yok.",
+      "confirm": "Sil ve senkronla",
+      "cancel": "Vazgeç"
+    },
+    "runs": {
+      "emptyTitle": "Henüz koşu yok",
+      "emptyBody": "Kaynağı bir kez senkronlayın; her katmanın koşusu burada listelenir.",
+      "started": "Başladı",
+      "layer": "Katman",
+      "layers": {
+        "raw": "Okuma",
+        "silver": "Dönüştürme",
+        "gold": "İndeksleme"
+      },
+      "modes": {
+        "delta": "değişenler",
+        "full": "tam"
+      },
+      "forced": "zorlanmış",
+      "status": "Durum",
+      "statuses": {
+        "queued": "Sırada",
+        "running": "Çalışıyor",
+        "completed": "Tamamlandı",
+        "failed": "Başarısız",
+        "cancelled": "İptal edildi"
+      },
+      "added": "Eklenen",
+      "updated": "Güncellenen",
+      "unchanged": "Değişmeyen",
+      "deleted": "Silinen",
+      "skipped": "Atlanan",
+      "prune": "Silme",
+      "decisions": {
+        "none": "Silinecek yok",
+        "done": "Silindi",
+        "forced": "Silindi (zorlanmış)",
+        "prune_refused": "Silme reddedildi: sınır aşıldı",
+        "listing_failed": "Denetlenmedi: listeleme başarısız",
+        "count_mismatch": "Silinmedi: sayımlar farklı",
+        "prune_failed": "Silme başarısız"
+      },
+      "counts": "indeks {before} · kaynak {after}",
+      "errors": "Hata",
+      "cancel": "İptal et",
+      "cancelling": "İptal ediliyor…"
+    },
+    "itemList": {
+      "view": "Göster",
+      "views": {
+        "active": "Etkin",
+        "errors": "Hatalı",
+        "skipped": "Atlanan",
+        "deleted": "Silinen"
+      },
+      "empty": "Gösterilecek bir şey yok.",
+      "title": "Öğe",
+      "state": "Durum",
+      "states": {
+        "active": "Etkin",
+        "deleted": "Silindi"
+      },
+      "updated": "Kaynakta değişti",
+      "gate0": "Giriş denetimi",
+      "gate0Statuses": {
+        "ok": "Kabul edildi",
+        "skipped": "Atlandı"
+      },
+      "error": "Son hata",
+      "document": "Belge",
+      "goToDocument": "Belgeye git",
+      "noDocument": "Belge yok",
+      "openInSource": "Kaynakta aç",
+      "adminOnly": "Yalnız yöneticiler",
+      "adminOnlyHint": "Bu öğenin gruplarına hiçbir izin eşlemesi ulaşmıyor; yalnız proje yöneticileri okuyabilir.",
+      "range": "{from}-{to} / {total}",
+      "previous": "Önceki",
+      "next": "Sonraki"
+    },
+    "acl": {
+      "intro": {
+        "fs": "Ağ klasörü klasörlerini grup olarak bildirir (folder:/yol). Bir klasörü bir role ya da üyeye eşleyin; alt klasör onu devralır. Henüz senkronlanmamış bir klasörü de yazabilirsiniz.",
+        "confluence": "Confluence alan ve sayfa kısıtlarını grup olarak bildirir. Her birini bir role ya da üyeye eşleyin; eşlenmeyen yalnız yöneticilere kalır.",
+        "jira": "Jira proje rollerini ve güvenlik düzeylerini grup olarak bildirir. Her birini bir role ya da üyeye eşleyin; eşlenmeyen yalnız yöneticilere kalır.",
+        "sharepoint": "SharePoint Entra gruplarını (group:), site gruplarını (sitegroup:) ve paylaşım bağlantılarını (link_scope:) bildirir. Her birini bir role ya da üyeye eşleyin; eşlenmeyen yalnız yöneticilere kalır."
+      },
+      "wildcardWarning": "Bir * satırı, kaynağın kendi izinleri ne derse desin, bu kaynağın her öğesini hedefine verir.",
+      "reported": "Kaynağın bildirdiği gruplar",
+      "unmapped": "{count, plural, one {# grup} other {# grup}} eşlenmemiş; öğeleri yalnız yöneticilere açık.",
+      "noGroups": "Henüz grup yok: önce kaynağı senkronlayın.",
+      "group": "Grup",
+      "items": "Öğe",
+      "mapped": "Eşlendi",
+      "yes": "Evet",
+      "no": "Hayır",
+      "map": "Eşle",
+      "linkScopeHint": "Bir paylaşım bağlantısı: adlı bir grup değil, bağlantının ulaştığı herkes.",
+      "mappings": "Eşlemeler",
+      "noMappings": "Eşleme yok: her öğe yalnız yöneticilere açık.",
+      "target": "Eşlenen",
+      "targets": {
+        "role": "Rol",
+        "user": "Üye"
+      },
+      "value": "Hedef",
+      "roles": {
+        "user": "Kullanıcı",
+        "analyst": "Analist",
+        "developer": "Geliştirici",
+        "admin": "Yönetici"
+      },
+      "pickMember": "Üye seçin",
+      "remove": "Kaldır",
+      "add": "Eşleme ekle",
+      "save": "Eşlemeleri kaydet",
+      "saved": "Eşlemeler kaydedildi; belge izinleri sonraki senkronda güncellenir.",
+      "discard": "Değişiklikleri at",
+      "rowIncomplete": "Her satırda bir grup ve bir hedef olmalı."
+    }
+  },
   "RunCards": {
     "toolPending": "Çalışıyor",
     "toolDone": "Bitti",
@@ -2056,7 +2388,8 @@
     "openApprovals": "Onaylar'ı aç",
     "answer": "Cevabınız",
     "sendAnswer": "Cevapla",
-    "approvalWaiting": "{role} ya da üstü bir rolün onayı bekleniyor. Karar verilince cevap burada sürer."
+    "approvalWaiting": "{role} ya da üstü bir rolün onayı bekleniyor. Karar verilince cevap burada sürer.",
+    "openInSource": "Kaynakta aç"
   },
   "Chat": {
     "title": "Sohbet",
