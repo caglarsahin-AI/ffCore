@@ -92,8 +92,16 @@ const SCREENS: Screen[] = [
       await page.goto(`/mcp-servers/${mktData().serverId}`);
       await page.getByRole("tab", { name: trText("McpServers.tabs.monitoring") }).click();
       await expect(page.getByTestId("mcp-calls-requests")).toHaveText(/[1-9]/);
-      // K-MKT-0005 (2): successful calls only on a fresh stack; no error code in the list.
-      await expect(page.getByText("upstream_http_404")).toHaveCount(0);
+      // K-MKT-0005 (2): successful calls only. Read from the product's calls summary: the tab's
+      // own help text names `upstream_http_404` as an example, so the page text cannot tell.
+      const cookie = await login(ADMIN);
+      const calls = await api<{ requests: number; errors: number }>(
+        cookie,
+        "GET",
+        `/projects/${mktData().projectId}/mcp-servers/${mktData().serverId}/calls`,
+      );
+      expect(calls.requests).toBeGreaterThan(0);
+      expect(calls.errors).toBe(0);
     },
   },
   {
