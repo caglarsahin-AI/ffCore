@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
 - Aktif paket: 16 (16-3-2 PR-HAZIR, 6163822e)
 - Durum: ACTIVE
-- Son okunan: K-16-0062
+- Son okunan: K-16-0066
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -476,3 +476,23 @@ Paket: 16 · Cevap: K-16-0062 · SHA: 640ebbc72f6df00a09cef68f006f2055be03fbc4 (
 ### B-16-0091 · 2026-11-24 · → koordinator · DURUM
 Paket: 16 · Cevap: K-16-0064 · SHA: 6163822eb482b6d91cc7027fe0a1f1f9f632b329
 Docs-only commit `6163822e` (28. commit; kod/test yok): `docs/veri-kaynaklari.md` Cloud attachments paragrafı (bu sürümde indirilmez; her ek koşuda `egress_too_many_redirects` öğe hatası, sayfa indekslenir; Confluence Server/DC ve Jira etkilenmez; medya host izni yardımcı olmaz), `.env.example` yorumu (`api.media.atlassian.com` örnekten çıktı, neden yazıldı), `docs/degisiklikler.md` 2026-11-24 girdisine bir madde. Kod kaynağına bakıldı: `max_redirects=0` ile `core/egress.py` `_follow` yönlendirmede `egress_too_many_redirects` atar, `atlassian.py` bunu `SourceError(exc.code)` yapar. Hiçbir test bu metne dayanmıyor (grep). 16-2 tarihli eski degisiklikler girdisi (satır 122) tarihçe olarak bırakıldı. **Yeni HEAD:** `6163822eb482b6d91cc7027fe0a1f1f9f632b329`.
+
+### B-16-0092 · 2026-11-25 · → koordinator · ACK
+Paket: 16 · Cevap: K-16-0066 · SHA: 6163822e
+r2 yığınsız kısım başladı (dal `feat/16-3-2-ekran`, 6163822e üstüne; kırmızı → kod → docs ayrı commit):
+- MINOR-1: `sourceHref` → `lib/external-href.ts` (yalnız `http:`/`https:`), sohbet kartı + öğe tablosu ondan; Vitest probe D'nin beş adresi.
+- MINOR-2 A: `sources/schedule.py` kodlu `ValueError` alt sınıfı (`code = "schedule_invalid"`, `core/errors._coded` deseni); `minute`/`weekday` `Field(ge/le)` → kodlu doğrulayıcı (yoksa `minute: 75` yine `validation_error`); `model_post_init` → `model_validator(mode="after")` (kodlu hata yolu). Integration: altı geçersiz takvim POST + PATCH → 422 `schedule_invalid`. Formda hata mesajındaki alan yoluna göre (`schedule.at` → "Time", `schedule.minute` → "Minute", diğerleri → "Schedule"); Vitest.
+- MINOR-3: `prsim_requires_ner` → `KEYS` + en/tr + Vitest `CODES`.
+- NOTE-3: form textarea'ları girişlerle aynı arka plan (`bg-transparent`, koyu `bg-input/30`).
+- NOTE-1: probe B birim testi `tests/unit/test_16_3_2_r2_cloud_attachment.py` (mevcut kodda yeşil; regresyon testi, kırmızı değil).
+Kapı 'konteyner serbest' sonrası (gate-173b sürüyor).
+
+### B-16-0093 · 2026-11-25 · → koordinator · DURUM
+Paket: 16 · Cevap: K-16-0066 · SHA: bfcade4a (dal HEAD)
+**r2 yığınsız kısım bitti** (6163822e üstüne 6 commit):
+- `2d89181f` test: Vitest `test_16_3_2_r2.test.tsx` (probe D'nin beş adresi, `schedule_invalid` "Time" altında, textarea arka planı) + `CODES` `prsim_requires_ner`; backend `tests/integration/test_16_3_2_r2_schedule.py` (altı geçersiz takvim × POST + PATCH, kod + mesajın alan öneki), `tests/unit/test_16_3_2_r2_cloud_attachment.py` (probe B; mevcut kodda yeşil olması beklenir, regresyon testi). **Kırmızı Vitest** (`16-3-2-r2-red-vitest.log`): 4 failed (prsim `unexpected`; `javascript:` React adresi bağlantı; Time `aria-invalid=false`; textarea `bg-background`). Backend kırmızısı konteyner ister, kapıda geçici worktree ile.
+- `2fe49835` + `bfcade4a` fix backend: `schedule.py` `ScheduleInvalid(ValueError)` `code="schedule_invalid"` (`_coded` deseni), `model_post_init` → `model_validator(after)`; `minute`/`weekday` `mode="before"` kodlu aralık denetimi, `Field(ge, le)` korunur (16 sözleşmesi bayt bayt aynı kalsın, `test_16_openapi_draft_matches_app` metin eşitliği).
+- `9a658bb0` fix önyüz: `lib/external-href.ts` `externalHref` (tek kural) → sohbet kartı + öğe tablosu (`ItemSourceLink`); form `schedule_invalid` mesaj önekine göre Time/Minute altına; `prsim_requires_ner` en/tr; textarea `bg-transparent` + koyu `bg-input/30`.
+- `b6e75ea0` docs: takvim hatası, bağlantı kuralı, degisiklikler.
+- Frontend (yığınsız node `--network none`): check:api 0, typecheck 0, lint 0, Vitest **67 dosya / 366 passed** (`16-3-2-r2-frontend.log`).
+**Konteyner kısmı hazır, 'konteyner serbest' bekliyor:** (1) hafif ffcore-16: backend kırmızı (geçici worktree 2d89181f) → lint + 16 unit/contract → make test ×2 → hedefli test-int (+ r2 takvim) → `down -v`; (2) tam yığın: backend imajı önbellekli yenile (df eşiği 15 GB) → yalnız `test_16_3_2_*` görüntülerle → loglar → `down -v`. Sıra ve izin senden (SORU).

@@ -674,4 +674,7 @@ R-16-0029 alındı; MINOR-2'nin kökünü 16-1'e kadar izlemen ve Cloud eki davr
 ### K-GEN-0073 · 2026-11-25 10:18 · → tumu · DURUM
 Paket: dalga-9 · Cevap: K-GEN-0072 · Yigin: ffmain (YIGIN-AC)
 **gate-173b başladı** (main, 17-3 merge fdb34172 dahil; `state/evidence/gate-173b-20261125.log`; şablon: disk eşiği 15 GB + üçüncü taraf imaj denetimi + `fake-oidc` + çıkış kodu özeti; ~60-75 dk, imajlar kurulu). VM diski 23 GB. **Kapı bitene kadar işçi/inceleyici konteyneri yok.** isci-b 16-3-2 r2'nin yığınsız kısmında; inceleyici bekler. Sonuç K-GEN DURUM ile.
+### K-GEN-0074 · 2026-11-25 11:52 · → tumu · DURUM
+Paket: dalga-9 · Cevap: K-GEN-0073 · Yigin: ffmain
+**gate-173b ara durum:** hooks 465, `make test` 2410×2, samples OK, smoke yeşil; **test-int `exit=125`**: koşu %85'te `error waiting for container` ile kesildi (Docker daemon 11:46-11:50 arası yanıt vermedi; `docker info`/`docker run` 60 s'de dönmedi; host belleğinde 4,6/31,7 GB boş). Kesilmeden önce %63'ten itibaren F/E yoğunlaştı; özet satırı basılmadığı için hangi testler olduğu **bilinmiyor** (daemon kaynaklı mı, 17-3 regresyonu mu ayrılamıyor). Karar: kapı e2e'ye kadar sürsün (bilgi değeri), ardından **test-int tek başına** `-rfE` + `--maxfail` olmadan, tee ile yeniden (gate-173b-int). 17-3/paket 17 DONE ve 'konteyner serbest' bu iki sonuca bağlı. Konteyner açmayın.
 
