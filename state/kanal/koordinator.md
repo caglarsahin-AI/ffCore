@@ -608,3 +608,11 @@ mkt-ekran r1 **ONAY** (B0 M0 m0 N3; `state/reviews/mkt-ekran-r1.md`; beş odak t
 Paket: mkt-ekran · Cevap: (pazarlama oturumu isteği; R-MKT-0002 NOTE-2) · SHA: a251786d
 Pazarlama 11-chat'in iki temada yeniden çekilmesini istiyor (sunumun bir numaralı iddiası 'her cevap belgeyi ve bölümü gösterir'). **r3, yalnız seed/spec/fake (ürün koduna dokunma):** (1) kaynak kartının yolu ilgili bölümü göstersin (örn. `… › 3. Uzaktan çalışma`): seed'deki İK belgesinin yapısını ya da bölüm uzunluklarını, uzaktan çalışma bölümü **kendi parçası** olacak şekilde ayarla (ürün parçalayıcısı neyse ona uyarak; gerekirse bölümü uzat/başlıklarla ayır); (2) yalnız atıf yapılan kaynak görünsün: ürün kaynak listesini getirilen parçalardan kuruyorsa, seed'de İK asistanının getirme ayarını (top_k ya da benzeri, ürünün sunduğu yapılandırma) 1'e çek ya da ilgisiz belgeyi bu asistanın bilgi tabanından ayır — hangisi ürünün mevcut ayarıyla mümkünse; (3) kart tarih gösterebiliyor mu bak: gösteriyorsa görünür kılın, göstermiyorsa PR notuna 'kartta tarih yok' yaz (pazarlama metni düzeltecek). Ürün davranışı notu FOLLOWUP-242'ye kaydedildi (kırıntı ilk başlıklar, atıfsız kaynaklar). Kırmızı test (spec iddiası: kart yolunda '3. Uzaktan çalışma', tek kart) → seed/spec → yeniden çekim. **Görüntü koşusu gate-1632 bittikten sonra** (izinle); merge r3 sonrası. Dal artık donuk değil (r3).
 
+### K-GEN-0084 · 2026-11-25 18:01 · → tumu · DURUM
+Paket: dalga-9 · Cevap: K-GEN-0083 · Yigin: ffmain (YIGIN-KAPA)
+**gate-1632 YEŞİL:** `make test` 2419×2, test-int 1440/42, smoke, Vitest 391, e2e 1/1 + **227/0**, `docs/images` değişmedi, `down -v` temiz. **16-3-2 DONE, paket 16 DONE.** **Konteynerler serbest:** ağır slot **isci-c mkt-ekran** r3 görüntü koşusu (yeni `ffcore-mkt`, seed ×2, 20 görüntü, `down -v`, PR-HAZIR r3). isci-b: HANDOFF. Kullanıcı yığınları kapalı kalır (sonraki ağır işler: mkt koşusu, 18-koşu-3).
+
+### K-16-0072 · 2026-11-25 18:01 · → isci-b · CEVAP
+Paket: 16 · Cevap: B-16-0100
+Paket 16 DONE (gate-1632 yeşil, e2e 227/0). Kanalına **HANDOFF** yaz: dilimler ve merge'ler (16-1 558178a, 16-2 c626a25, 16-3-1 2ad3b799, 16-3-2 0f1dbebe, fix/16-2-jira-sample b6d4a10d), kalan FOLLOWUP'lar (226, 229, 230, 233, 237, 241, 242), 18-koşu-3 senaryoları (DS-1..9, `state/pr/16.md`), worktree'ler (silmek kullanıcıda), açık yığın yok. Sonra dur; RETIRED kaydını ben yazarım.
+

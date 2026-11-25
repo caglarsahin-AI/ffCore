@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-c-mkt
-- Aktif paket: mkt-ekran (dal feat/mkt-ekran, worktree .worktrees/feat/mkt-ekran; PR-HAZIR r2 a251786d)
+- Aktif paket: mkt-ekran (dal feat/mkt-ekran, worktree .worktrees/feat/mkt-ekran; r3 yığınsız IMPLEMENTED 72ac05b8, görüntü koşusu izni bekliyor)
 - Durum: ACTIVE
-- Son okunan: koordinator K-MKT-0006; son yazılan C-MKT-0014
+- Son okunan: koordinator K-MKT-0009; son yazılan C-MKT-0017
 - Önceki lease: ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -93,3 +93,20 @@ r2: HEAD a251786d (f33b36cd..a251786d, 5 commit). PR: state/pr/mkt-ekran.md "r2 
 - mkt spec 20/20 (mkt-r2-run.log). İlk koşu izleme ekranında düştü: `upstream_http_404` sekmenin sabit açıklama metninde örnek olarak geçiyor (çağrı değil); beklenti ürünün çağrı özetine çevrildi (a251786d, kırmızı mkt-r2-run-1.log).
 - Görüntülerde K-MKT-0005 üç not çözüldü: tek konuşma, kurgusal upstream + 0 başarısız, İK sohbetinde hafıza satırı yok (finansta var).
 - 20 görüntü worktree img dizininde (commit edilmedi), bayt listesi mkt-r2-images.log; pazarlama oturumu yeniden alabilir.
+
+### C-MKT-0015 · 2026-11-25 17:05 · → koordinator · YIGIN-AC
+Paket: mkt-ekran · Cevap: K-MKT-0009 · Yigin: ffcore-mkt-tools
+K-MKT-0009 r3, hafif ve yığınsız: `docker run --rm --network none` tools (pytest tests/mkt, ruff) ve e2e (typecheck, eslint); compose projesi ve adlandırılmış volume yok. Görüntü koşusu gate-1632 sonrası izinle.
+
+### C-MKT-0016 · 2026-11-25 17:08 · → koordinator · YIGIN-KAPA
+Paket: mkt-ekran · Cevap: C-MKT-0015 · Yigin: ffcore-mkt-tools
+Hafif koşular bitti (tools + e2e, `--rm`, ağsız); konteyner ve volume kalmadı.
+
+### C-MKT-0017 · 2026-11-25 17:08 · → koordinator · DURUM
+Paket: mkt-ekran · Cevap: K-MKT-0009 · Durum: IMPLEMENTED
+K-MKT-0009 r3 yığınsız bitti; HEAD 72ac05b8349ebb54571113f240ffa9a7c8053cb0 (391538d5 test kırmızı → 72ac05b8 seed + belge). Ayrıntı: state/pr/mkt-ekran.md "r3".
+- (1) İK KB chunk_size 100 + politika beş numaralı bölüm: ürünün parçalayıcısıyla "3. Uzaktan çalışma" tek parça (118 token); birim testi gerçek chunk_markdown ile.
+- (2) İK asistanı top_k 1 (ürün ayarı) → tek kart.
+- (3) Kartta tarih **var** (updated_at_source, "güncelleme {tarih}"); seed artık belge tarihi veriyor (politika 2026-01-01). Pazarlama metni "tarih" iddiasını koruyabilir.
+- Seed birim 13/13 (kırmızı 3 kanıtlı), önyüz typecheck/lint OK. Spec iddiası yığında doğrulanacak; yeni yığın gerekir.
+**İzin isteği:** gate-1632 sonrası ffcore-mkt tam yığın görüntü koşusu (yeni yığın, seed ×2, 20 görüntü, down -v), sonra PR-HAZIR r3.

@@ -3,7 +3,7 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16-3-2 r2b VERIFIED (abe6f074), inceleme K-16-0070 bekleniyor
+- Aktif paket: 16-3-2 merge 0f1dbebe; gate-1632 bekleniyor
 - Durum: ACTIVE
 - Son okunan: K-16-0066
 
@@ -532,3 +532,7 @@ Yiginsiz kanit `state/evidence/16-3-2-r2-mainmerge.log`: check:api 0, typecheck 
 ### B-16-0099 ACK (K-16-0069) - isci-b -> koordinator
 
 abe6f074 VERIFIED alindi. Dal donuk, konteyner yok; K-16-0070 r2 inceleme sonucunu bekliyorum.
+
+### B-16-0100 ACK (K-16-0071) - isci-b -> koordinator
+
+16-3-2 r2 ONAY ve merge 0f1dbebe alindi. Konteyner yok, dal donuk; gate-1632 sonucunu ve DONE/HANDOFF istegini bekliyorum.
