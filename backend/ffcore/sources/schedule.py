@@ -15,9 +15,24 @@ uninterrupted before users see the source), so a new source does not start pulli
 
 from datetime import datetime, timedelta
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 KINDS = ("manual", "hourly", "daily", "weekly")
+
+
+class ScheduleInvalid(ValueError):
+    """A coded schedule refusal: the API answers `422 schedule_invalid` with the field
+    (`core/errors._coded`), not the generic `validation_error` (16-3-2 r2, R-16-0029 MINOR-2)."""
+
+    code = "schedule_invalid"
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
+
+
+def _out_of_range(value, top: int) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and not 0 <= value <= top
 
 
 class Schedule(BaseModel):
@@ -32,7 +47,23 @@ class Schedule(BaseModel):
     @classmethod
     def _kind(cls, value: str) -> str:
         if value not in KINDS:
-            raise ValueError(f"schedule_invalid: kind must be one of {', '.join(KINDS)}")
+            raise ScheduleInvalid(f"kind must be one of {', '.join(KINDS)}")
+        return value
+
+    # Before the `ge`/`le` bounds (kept for the OpenAPI schema): an out-of-range number is the
+    # coded refusal, not the generic bound error; a non-number still fails the type check.
+    @field_validator("minute", mode="before")
+    @classmethod
+    def _minute(cls, value):
+        if _out_of_range(value, 59):
+            raise ScheduleInvalid("minute must be 0-59")
+        return value
+
+    @field_validator("weekday", mode="before")
+    @classmethod
+    def _weekday(cls, value):
+        if _out_of_range(value, 6):
+            raise ScheduleInvalid("weekday must be 0-6 (Monday 0)")
         return value
 
     @field_validator("at")
@@ -47,10 +78,11 @@ class Schedule(BaseModel):
             or len(minute) != 2
             or not (0 <= int(hour) <= 23 and 0 <= int(minute) <= 59)
         ):
-            raise ValueError("schedule_invalid: at must be HH:MM (UTC)")
+            raise ScheduleInvalid("at must be HH:MM (UTC)")
         return f"{int(hour):02d}:{minute}"
 
-    def model_post_init(self, _context) -> None:
+    @model_validator(mode="after")
+    def _fields(self) -> "Schedule":
         needs = {
             "manual": set(),
             "hourly": {"minute"},
@@ -59,10 +91,10 @@ class Schedule(BaseModel):
         }[self.kind]
         given = {name for name in ("minute", "at", "weekday") if getattr(self, name) is not None}
         if given != needs:
-            raise ValueError(
-                f"schedule_invalid: {self.kind} takes {sorted(needs) or 'no fields'}, "
-                f"got {sorted(given) or 'none'}"
+            raise ScheduleInvalid(
+                f"{self.kind} takes {sorted(needs) or 'no fields'}, got {sorted(given) or 'none'}"
             )
+        return self
 
 
 def last_slot(schedule: Schedule, now: datetime) -> datetime | None:

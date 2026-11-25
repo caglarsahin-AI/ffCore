@@ -4,6 +4,32 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-11-24 · 16-3-2 · Data sources screen
+
+- **What:** the console's **Build → Data sources** screen: list, add and edit, connection test,
+  sync now, forced delete past the limit (project admin, confirmed), runs with cancel, items,
+  and the permission mapping editor with every reported group. Knowledge base documents name
+  their source; chat and test panel source cards link to the item in its source. Guide:
+  `docs/veri-kaynaklari.md` "Console: Data sources".
+- **API (additive, `openapi/16.yaml`):** `GET /data-sources/{id}/acl-groups` (project admin):
+  reported groups with item count, `mapped`, `unmapped`, `wildcard`.
+- **Behaviour:** a refused full run (`prune_refused`) now also writes an item-less run error
+  with the count, ratio, limit and source count, as a delta run already did; a delta's detail
+  ends with `cursor kept`. A network folder with an empty `include_globs` is refused
+  (`422 config_invalid`; left out it is every file); a source stored with one fails its run with
+  `config_invalid` instead of completing with no file.
+- **Review r2 (R-16-0029):** an invalid schedule is now `422 schedule_invalid` with the field
+  first in the message (it was the generic `validation_error`), shown under that field in the
+  form; a source item links to its source only for http(s) addresses, as the chat card does;
+  `prsim_requires_ner` has a console message (en, tr).
+- **Docs correction (FOLLOWUP-229):** Confluence Cloud attachments are not downloaded in this
+  release (each is a coded run error, `egress_too_many_redirects`; the page is indexed; Jira and
+  Confluence Server / Data Center attachments are not affected); allowing
+  `api.media.atlassian.com` is no longer suggested.
+- **Safety (16-3-1 review r2 NOTE-1):** SharePoint ids Graph answers with are sent as one path
+  segment, so an odd id cannot point the app token at another Graph endpoint.
+- **Nothing to configure.**
+
 ## 2026-11-24 · 17-3 r2 · The recovery superadmin cannot be locked out
 
 - **Behaviour:** `PATCH /users/{id}` (`is_active: false`, `is_superadmin: false`,

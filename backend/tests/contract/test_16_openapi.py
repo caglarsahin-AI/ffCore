@@ -21,6 +21,7 @@ EXPECTED = {
     P + "/{source_id}/runs/{run_id}/cancel": {"post"},
     P + "/{source_id}/items": {"get"},
     P + "/{source_id}/acl-mappings": {"get", "put"},
+    P + "/{source_id}/acl-groups": {"get"},  # 16-3-2 S1 (additive)
 }
 
 

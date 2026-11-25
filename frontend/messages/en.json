@@ -553,6 +553,49 @@
     "sourceDeleted": "The cited document was deleted.",
     "sourceReindexed": "The cited passage is no longer in the knowledge base (the document was re-indexed).",
     "sourceNotVisible": "The cited document is not visible to you (document access list).",
+    "dataSourceKeyTaken": "This key is already used by another data source of the project.",
+    "dataSourceHasItems": "Documents still come from this source; remove them with a full run before deleting it.",
+    "dataSourcePaused": "The source is paused; resume it to sync.",
+    "syncRunning": "A sync of this source is already queued or running.",
+    "syncRunFinished": "The run has already finished.",
+    "runNotQueued": "The run is no longer queued.",
+    "forcePruneRequiresFull": "Deleting past the limit is only possible on a full run.",
+    "sourceKindUnavailable": "This kind of source is not available on this installation (e.g. an internet source while offline).",
+    "deploymentInvalid": "Choose Server / Data Center or Cloud for this kind.",
+    "pathOutsideBase": "The folder must stay inside the installation's network folder base.",
+    "fsBaseMissing": "The installation has no network folder base (FS_SOURCES_BASE).",
+    "fsRootMissing": "The folder does not exist under the network folder base.",
+    "configInvalid": "A setting of the source is not valid.",
+    "nameInvalid": "The name is not valid.",
+    "secretRequired": "This kind of source needs credentials.",
+    "secretInvalid": "The credentials are incomplete or not valid for this deployment.",
+    "secretUnexpected": "This kind of source takes no credentials.",
+    "aclMappingTarget": "Each mapping names exactly one role or one member.",
+    "aclMappingDuplicate": "The same mapping appears twice.",
+    "aclMappingUserNotMember": "A mapped user is not a member of this project.",
+    "sourceAuthFailed": "The source refused the credentials.",
+    "sourceUnavailable": "The source did not answer.",
+    "sourceBadResponse": "The source answered something unexpected.",
+    "sourceQueryRefused": "The source refused the query (check the JQL or the spaces).",
+    "rateLimited": "The source asked to slow down; try again later.",
+    "paginationLoop": "The source returned a page it had already sent; the listing stopped.",
+    "foreignUrl": "The source pointed to another address; the request was not sent.",
+    "cursorMalformed": "The stored sync position is not valid; run a full sync.",
+    "itemPathMissing": "The folder of a file could not be told; the file is not synced or deleted.",
+    "itemMalformed": "The source described an item in a form it cannot be read.",
+    "itemGone": "The item disappeared from the source during the run.",
+    "tooLarge": "The file is larger than the intake limit.",
+    "pruneRefused": "More items would be deleted than the source's limit allows; nothing was deleted.",
+    "countMismatch": "The source's count did not match the listing; nothing was deleted.",
+    "kbDeleted": "The source's knowledge base was deleted.",
+    "scheduleInvalid": "The schedule is not valid (hourly needs a minute 0-59; daily and weekly need a time HH:MM; weekly a day).",
+    "prsimRequiresNer": "This folder holds personnel data; it is not indexed until name masking (NER) is turned on.",
+    "fsSourceSuperadminOnly": "Only the installation superadmin can register a network folder or change what it reads.",
+    "knowledgeBaseHasSources": "An active data source feeds this knowledge base; pause or delete the source first.",
+    "queueUnavailable": "The sync queue is not reachable; try again in a moment.",
+    "runAbandoned": "The run stopped without finishing (the worker restarted); start it again.",
+    "listingFailed": "The source's listing failed, so nothing was deleted.",
+    "countFailed": "The source's item count could not be read, so nothing was deleted.",
     "identityProviderUnavailable": "The organisation's sign-in service cannot be reached. Try again later; if it continues, tell your administrator.",
     "identityProviderMisconfigured": "Signing in with the organisation account is not set up correctly on this installation. Tell your administrator.",
     "identityConflict": "An account with this email already exists. Ask your administrator to link it to your organisation account.",
@@ -769,7 +812,11 @@
     "reindexFull": "All documents, not only changed ones",
     "reindex": "Rebuild",
     "reindexStarted": "{count, plural, one {Rebuilding # document.} other {Rebuilding # documents.}}",
-    "outcomeLine": "{file}: {outcome}"
+    "outcomeLine": "{file}: {outcome}",
+    "source": "Source",
+    "sourceUpload": "Uploaded",
+    "sourceSynced": "Data source",
+    "deleteFromSource": "This document comes from a data source; it is removed by the source's sync, not by hand."
   },
   "Search": {
     "title": "Try search",
@@ -2063,6 +2110,299 @@
       "auditNote": "Changes to this server are in the audit log as {actions}."
     }
   },
+  "DataSources": {
+    "title": "Data sources",
+    "description": "Keep a knowledge base in step with a network folder, Confluence, Jira or SharePoint. Each sync reads the source, converts what changed and indexes it; deletions are checked before they happen.",
+    "add": "Add a source",
+    "needsAdmin": "Only a project admin can add, change or sync data sources.",
+    "emptyTitle": "No data sources yet",
+    "emptyBody": "Add a source to fill a knowledge base from a network folder, Confluence, Jira or SharePoint, then run its first sync.",
+    "name": "Name",
+    "kind": "Kind",
+    "state": "State",
+    "scheduleLabel": "Schedule",
+    "lastSync": "Last sync",
+    "items": "Items",
+    "lastError": "Last error",
+    "never": "Never",
+    "none": "None",
+    "kinds": {
+      "fs": "Network folder",
+      "confluence": "Confluence",
+      "jira": "Jira",
+      "sharepoint": "SharePoint"
+    },
+    "deployments": {
+      "server": "Server / Data Center",
+      "cloud": "Cloud"
+    },
+    "states": {
+      "running": "Syncing",
+      "paused": "Paused",
+      "failed": "Last sync failed",
+      "idle": "Active"
+    },
+    "schedule": {
+      "manual": "Manual",
+      "hourly": "Hourly at :{minute}",
+      "daily": "Daily at {at} UTC",
+      "weekly": "Weekly on {weekday, select, 0 {Monday} 1 {Tuesday} 2 {Wednesday} 3 {Thursday} 4 {Friday} 5 {Saturday} other {Sunday}} at {at} UTC"
+    },
+    "form": {
+      "add": "Add a data source",
+      "edit": "Change the data source",
+      "key": "Key",
+      "keyHint": "Lowercase letters, digits and hyphens; unique in the project and never changed.",
+      "keyInvalid": "Use 2-63 lowercase letters, digits or hyphens, starting with a letter or digit.",
+      "name": "Name",
+      "nameRequired": "Enter a name.",
+      "kb": "Knowledge base",
+      "kbHint": "What this source syncs into; fixed once saved.",
+      "kbPick": "Choose a knowledge base",
+      "kbRequired": "Choose a knowledge base.",
+      "kind": "Kind",
+      "kindHints": {
+        "fs": "A directory under the installation's network folder base; read in both profiles.",
+        "confluence": "Pages, blog posts and their attachments of the chosen spaces.",
+        "jira": "Issues matching a JQL query, with comments and attachments.",
+        "sharepoint": "Files of SharePoint document libraries through Microsoft Graph."
+      },
+      "fsNeedsSuperadmin": "Only the installation superadmin can register a network folder.",
+      "bothProfiles": "both profiles",
+      "deployment": "Deployment",
+      "deploymentHints": {
+        "server": "Your own Server / Data Center installation, signed in with a personal access token.",
+        "cloud": "Atlassian Cloud (llmaas only), signed in with an e-mail and an API token."
+      },
+      "deployments": {
+        "server": "Server / Data Center",
+        "cloud": "Cloud"
+      },
+      "config": "What to read",
+      "root": "Folder",
+      "rootHint": "Relative to the installation's network folder base, for example policies/2026.",
+      "include_globs": "Include patterns",
+      "include_globsHint": "One pattern per line, for example *.pdf; empty reads every file.",
+      "exclude_globs": "Exclude patterns",
+      "exclude_globsHint": "One pattern per line; an excluded file is skipped and recorded.",
+      "base_url": "Address",
+      "base_urlHints": {
+        "server": "The installation's address, for example https://confluence.example.internal.",
+        "cloud": "Your site, for example https://your-site.atlassian.net."
+      },
+      "space_keys": "Spaces",
+      "space_keysHint": "One space key per line; empty reads every space the account can see.",
+      "jql": "JQL",
+      "jqlHint": "Which issues to read, for example project = OPS; empty reads every visible issue.",
+      "attachments_enabled": "Read attachments",
+      "site_ids": "Site ids",
+      "site_idsHint": "One Graph site id per line (host,site-guid,web-guid).",
+      "drive_names": "Libraries",
+      "drive_namesHint": "One document library name per line; empty reads every library.",
+      "folder_paths": "Folders",
+      "folder_pathsHint": "One folder per line, for example /Policies; empty reads the whole library. Case does not matter.",
+      "secret": "Credentials",
+      "secretRequired": "Enter every credential field.",
+      "secretKept": "The saved credentials are kept; enter new ones only to replace them.",
+      "token": "Personal access token",
+      "tokenHint": "A read-only account is enough; the token is stored encrypted and never shown again.",
+      "email": "E-mail",
+      "api_token": "API token",
+      "tenant_id": "Tenant id",
+      "client_id": "Client id",
+      "client_secret": "Client secret",
+      "schedule": "Schedule",
+      "scheduleHint": "The first sync is always started by a person.",
+      "scheduleKinds": {
+        "manual": "Manual",
+        "hourly": "Hourly",
+        "daily": "Daily",
+        "weekly": "Weekly"
+      },
+      "minute": "Minute",
+      "weekday": "Day",
+      "weekdays": "{weekday, select, 0 {Monday} 1 {Tuesday} 2 {Wednesday} 3 {Thursday} 4 {Friday} 5 {Saturday} other {Sunday}}",
+      "at": "Time",
+      "atHint": "UTC.",
+      "sync_mode": "Sync mode",
+      "syncModeHints": {
+        "delta": "Reads only what changed since the last sync; deletions are caught by a full sync.",
+        "full": "Lists everything each time and deletes what the source no longer has (checked first)."
+      },
+      "syncModes": {
+        "delta": "Changes only",
+        "full": "Full"
+      },
+      "prune_max_ratio": "Deletion limit",
+      "pruneRatioHint": "Largest share of items one sync may delete without confirmation; empty keeps {ratio}.",
+      "ratioInvalid": "Enter a number above 0 and at most 1.",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "back": "Data sources",
+    "detailDescription": "What this source reads, how it syncs, its runs and items, and who may read its documents.",
+    "key": "Key",
+    "test": "Test connection",
+    "pause": "Pause",
+    "resume": "Resume",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete {name}? Only a source with no indexed documents left can be deleted (remove them with a full run first); its runs and item records go.",
+    "syncMode": "Sync mode",
+    "syncModes": {
+      "delta": "Changes only",
+      "full": "Full"
+    },
+    "pruneLimit": "Deletion limit",
+    "credentials": "Credentials",
+    "credentialsStored": "Stored (hidden)",
+    "tabs": {
+      "runs": "Runs",
+      "items": "Items",
+      "acl": "Permissions"
+    },
+    "testResult": {
+      "reachable": "Reachable",
+      "unreachable": "Unreachable",
+      "count": "{count, plural, one {# item} other {# items}} to sync"
+    },
+    "sync": {
+      "mode": "Run",
+      "modeHints": {
+        "delta": "Only what changed since the last sync.",
+        "full": "Everything; deletes what the source no longer has, within the limit."
+      },
+      "modes": {
+        "delta": "Changes only",
+        "full": "Full"
+      },
+      "force": "Delete past the limit",
+      "start": "Sync now",
+      "startForced": "Sync and delete",
+      "running": "Syncing…",
+      "queued": "Sync queued.",
+      "confirmTitle": "Delete past the limit?",
+      "confirmBody": "This full run deletes every item the source no longer has, even if that is more than the limit ({ratio} of the source). Deleted documents leave the knowledge base and its search.",
+      "noRefusedRun": "No run has refused a deletion yet.",
+      "confirm": "Delete and sync",
+      "cancel": "Cancel"
+    },
+    "runs": {
+      "emptyTitle": "No runs yet",
+      "emptyBody": "Sync the source once; each layer's run is listed here.",
+      "started": "Started",
+      "layer": "Layer",
+      "layers": {
+        "raw": "Read",
+        "silver": "Convert",
+        "gold": "Index"
+      },
+      "modes": {
+        "delta": "changes",
+        "full": "full"
+      },
+      "forced": "forced",
+      "status": "Status",
+      "statuses": {
+        "queued": "Queued",
+        "running": "Running",
+        "completed": "Completed",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      },
+      "added": "Added",
+      "updated": "Updated",
+      "unchanged": "Unchanged",
+      "deleted": "Deleted",
+      "skipped": "Skipped",
+      "prune": "Deletion",
+      "decisions": {
+        "none": "Nothing to delete",
+        "done": "Deleted",
+        "forced": "Deleted (forced)",
+        "prune_refused": "Deletion refused: over the limit",
+        "listing_failed": "Not checked: listing failed",
+        "count_mismatch": "Not deleted: counts differ",
+        "prune_failed": "Deletion failed"
+      },
+      "counts": "index {before} · source {after}",
+      "errors": "Errors",
+      "cancel": "Cancel",
+      "cancelling": "Cancelling…"
+    },
+    "itemList": {
+      "view": "Show",
+      "views": {
+        "active": "Active",
+        "errors": "With errors",
+        "skipped": "Skipped",
+        "deleted": "Deleted"
+      },
+      "empty": "Nothing to show.",
+      "title": "Item",
+      "state": "State",
+      "states": {
+        "active": "Active",
+        "deleted": "Deleted"
+      },
+      "updated": "Changed in source",
+      "gate0": "Intake check",
+      "gate0Statuses": {
+        "ok": "Accepted",
+        "skipped": "Skipped"
+      },
+      "error": "Last error",
+      "document": "Document",
+      "goToDocument": "Go to document",
+      "noDocument": "No document",
+      "openInSource": "Open in the source",
+      "adminOnly": "Admins only",
+      "adminOnlyHint": "No permission mapping reaches this item's groups, so only project admins can read it.",
+      "range": "{from}-{to} of {total}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "acl": {
+      "intro": {
+        "fs": "A network folder reports its folders as groups (folder:/path). Map a folder to a role or a member; a subfolder inherits it. You may type a folder that has not synced yet.",
+        "confluence": "Confluence reports space and page restrictions as groups. Map each to a role or a member; anything unmapped stays admin-only.",
+        "jira": "Jira reports project roles and security levels as groups. Map each to a role or a member; anything unmapped stays admin-only.",
+        "sharepoint": "SharePoint reports Entra groups (group:), site groups (sitegroup:) and sharing links (link_scope:). Map each to a role or a member; anything unmapped stays admin-only."
+      },
+      "wildcardWarning": "A * row gives every item of this source to its target, whatever the source's own permissions say.",
+      "reported": "Groups the source reported",
+      "unmapped": "{count, plural, one {# group is} other {# groups are}} not mapped; their items are admin-only.",
+      "noGroups": "No groups yet: sync the source first.",
+      "group": "Group",
+      "items": "Items",
+      "mapped": "Mapped",
+      "yes": "Yes",
+      "no": "No",
+      "map": "Map",
+      "linkScopeHint": "A sharing link: everyone the link reaches, not a named group.",
+      "mappings": "Mappings",
+      "noMappings": "No mappings: every item is admin-only.",
+      "target": "Maps to",
+      "targets": {
+        "role": "Role",
+        "user": "Member"
+      },
+      "value": "Target",
+      "roles": {
+        "user": "User",
+        "analyst": "Analyst",
+        "developer": "Developer",
+        "admin": "Admin"
+      },
+      "pickMember": "Choose a member",
+      "remove": "Remove",
+      "add": "Add a mapping",
+      "save": "Save mappings",
+      "saved": "Mappings saved; document permissions update on the next sync.",
+      "discard": "Discard changes",
+      "rowIncomplete": "Every row needs a group and a target."
+    }
+  },
   "RunCards": {
     "toolPending": "Running",
     "toolDone": "Done",
@@ -2095,7 +2435,8 @@
     "openApprovals": "Open Approvals",
     "answer": "Your answer",
     "sendAnswer": "Answer",
-    "approvalWaiting": "Waiting for approval by {role} or above. The answer continues here once it is decided."
+    "approvalWaiting": "Waiting for approval by {role} or above. The answer continues here once it is decided.",
+    "openInSource": "Open in the source"
   },
   "Chat": {
     "title": "Chat",

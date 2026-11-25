@@ -1,6 +1,7 @@
 "use client";
 
 import { RefreshCwIcon } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -56,6 +57,7 @@ export function DocumentTable({ projectId, kbId }: { projectId: string; kbId: st
                 <TableHead className="text-right">{t("chunks")}</TableHead>
                 <TableHead className="text-right">{t("version")}</TableHead>
                 <TableHead>{t("access")}</TableHead>
+                <TableHead>{t("source")}</TableHead>
                 <TableHead>
                   <span className="sr-only">{t("delete")}</span>
                 </TableHead>
@@ -139,12 +141,33 @@ function DocumentRow({
       <TableCell className="align-top text-sm" data-testid="document-access">
         {open ? t("accessOpen") : [...document.acl_roles.map((role) => tAccess(`roles.${role}`)), ...document.acl_users].join(", ")}
       </TableCell>
+      <TableCell className="align-top text-sm" data-testid="document-source">
+        {document.data_source_id ? (
+          <Link className="font-mono text-primary underline-offset-4 hover:underline" href={`/data-sources/${document.data_source_id}`}>
+            {document.source ?? t("sourceSynced")}
+          </Link>
+        ) : (
+          <span className="text-muted-foreground">{t("sourceUpload")}</span>
+        )}
+      </TableCell>
       <TableCell className="text-right align-top">
-        <WriteGate projectId={projectId}>
-          <Button size="sm" variant="outline" onClick={() => onDelete(document)}>
-            {t("delete")}
-          </Button>
-        </WriteGate>
+        {document.data_source_id ? (
+          // A synced document leaves through its source's runs (409 document_from_source, 16-3).
+          <span className="inline-flex" title={t("deleteFromSource")} data-from-source="">
+            <Button size="sm" variant="outline" disabled aria-describedby={`doc-${document.id}-from-source`}>
+              {t("delete")}
+            </Button>
+            <span id={`doc-${document.id}-from-source`} className="sr-only">
+              {t("deleteFromSource")}
+            </span>
+          </span>
+        ) : (
+          <WriteGate projectId={projectId}>
+            <Button size="sm" variant="outline" onClick={() => onDelete(document)}>
+              {t("delete")}
+            </Button>
+          </WriteGate>
+        )}
       </TableCell>
     </TableRow>
   );

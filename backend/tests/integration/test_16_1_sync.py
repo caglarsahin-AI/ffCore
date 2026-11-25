@@ -164,6 +164,15 @@ def test_16_1_mass_disappearance_is_refused_with_an_alert_then_forced(src_world,
     )
     (raw,) = full_sync(w, source["id"])
     assert raw["prune_decision"] == "prune_refused" and raw["deleted"] == 0
+    # K-16-0050 A: the refused full run says what it held back (the forced-delete dialog reads it).
+    held = [e for e in raw["errors"] if e["code"] == "prune_refused"]
+    assert held == [
+        {
+            "code": "prune_refused",
+            "detail": "10 deletions over the limit: ratio 1.0 > 0.2; count 10",
+        }
+    ], raw["errors"]
+    assert raw["status"] == "completed"
     assert len(documents(pg, w["kb"])) == 20
     (payload,) = pg.execute(
         "SELECT payload FROM alerts WHERE kind = 'prune_refused' AND project_id = %s",
@@ -172,7 +181,8 @@ def test_16_1_mass_disappearance_is_refused_with_an_alert_then_forced(src_world,
     assert payload["to_delete"] == 10 and payload["count_after"] == 10
     assert payload["data_source_id"] == source["id"]
     listed = w["admin"].get(sources_url(w, f"/{source['id']}")).json()
-    assert listed["last_error"] is None and listed["active_run"] is None
+    # K-16-0052 A: like a refused delta run, the source says a forced delete is waiting.
+    assert listed["last_error"] == "prune_refused" and listed["active_run"] is None
 
     # force_prune is the admin's, on a full raw run only.
     refused = w["developer"].post(

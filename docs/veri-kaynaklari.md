@@ -4,7 +4,7 @@ A data source feeds one knowledge base from a live system on a schedule, instead
 uploads: what is added or changed at the source is indexed, what is really deleted there leaves
 the index, and the source's permissions are carried to the documents. 16-1 ships the core and
 the **network folder** source, 16-2 **Confluence** and **Jira** (Server/Data Center and Cloud);
-16-3 **SharePoint Online/OneDrive**; the console screen follows in 16-3-2. The word "connector" is not used
+16-3 **SharePoint Online/OneDrive**, 16-3-2 the **Data sources** console screen. The word "connector" is not used
 (TERMINOLOGY): a source is a *data source*, its code a *driver*.
 
 | Source | Profiles | Package |
@@ -47,7 +47,10 @@ cancelled; a running raw run stops between two items (no deletion, no cursor mov
 ## Schedule
 
 A source syncs on one of four fixed choices (no cron strings): `manual`, `hourly` (minute),
-`daily` (`HH:MM`), `weekly` (weekday 0 = Monday, `HH:MM`). Times are **UTC**. The default for a
+`daily` (`HH:MM`), `weekly` (weekday 0 = Monday, `HH:MM`). Times are **UTC**. An invalid schedule
+(`25:00`, `2am`, an unknown kind, a missing or extra field, minute outside 0-59) is
+`422 schedule_invalid`; the message starts with the field (`schedule.at: …`) and the console shows
+it under that field. The default for a
 new source is `daily` at `02:00` UTC (out of office hours; ingest slows chat on CPU). A scheduled
 run is a raw **delta**, except when the source's last completed full run is
 `FULL_SYNC_EVERY_DAYS` old (default 7; `0` = never): then that scheduled run is a **full** run
@@ -141,7 +144,9 @@ path **relative** to that directory; an absolute path, `..` or a symlink out is 
 registration (`400 path_outside_base`) and again for every file at sync time (the file is
 skipped and listed with `path_outside_base`; a symlink inside the base is `symlink_refused`).
 So `.env`, the application and the storage tree cannot be indexed. `include_globs` /
-`exclude_globs` select files by their relative path (shell patterns, `*` crosses `/`).
+`exclude_globs` select files by their relative path (shell patterns, `*` crosses `/`). Left
+out, `include_globs` is `["*"]` (every file); an empty list would select nothing and is refused
+(`422 config_invalid`); a source stored with one fails its run and its test with `config_invalid`.
 
 A delta lists files whose modification time is newer than the cursor and compares their bytes.
 A file that keeps an old modification time (moved, renamed, copied with its original date, e.g.
@@ -167,11 +172,13 @@ refused with `OFFLINE=true` (`source_kind_unavailable`); with the egress overlay
 worker goes through the forward proxy (add the site to `EGRESS_ALLOWLIST`). A Server/Data
 Center host inside the network goes into `ALLOWED_INTERNAL_HOSTS`.
 
-**Cloud attachments.** Confluence Cloud answers an attachment download with a redirect to its
-media host; add `api.media.atlassian.com` to `EGRESS_ALLOWLIST` in llmaas. Redirects are not
-followed for any source (`max_redirects=0`), so without it each Confluence Cloud attachment
-fails loudly with an `egress_*` code in the run (the page itself is indexed). Jira asks for
-attachments with `redirect=false` and gets the bytes directly. Any other answer than a 2xx to a
+**Cloud attachments.** Confluence Cloud attachments are **not downloaded in this release**.
+Confluence Cloud answers an attachment download with a redirect to its media host, and no source
+follows redirects (`max_redirects=0`), so allowing `api.media.atlassian.com` does not help: each
+Confluence Cloud attachment is an item error with the code `egress_too_many_redirects` in the run,
+and the page itself is indexed. Confluence Server / Data Center attachments are not affected.
+Jira (Server / Data Center and Cloud) asks for attachments with `redirect=false` and gets the
+bytes directly, so Jira attachments are downloaded. Any other answer than a 2xx to a
 download is `attachment_download_failed` (a 404 is `attachment_gone`), never a file.
 
 - **What is read:** pages (`type=page`) with their storage-format body; Server/Data Center
@@ -288,6 +295,50 @@ through Microsoft Graph v1.0. `llmaas` only: the kind is refused with `OFFLINE=t
   only if everyone in the project may read what such a link shares. A file with no permission
   is for project admins only.
 
+## Console: Data sources
+
+**Build → Data sources** (developers and above) lists the project's sources: kind (and Server /
+Data Center or Cloud), state (syncing, paused, last sync failed, active), schedule in UTC, last
+sync, items and last error. A running sync refreshes every few seconds.
+
+- **Add a source** (project admin; a network folder only for the superadmin, the option is
+  shown disabled with the reason otherwise): one page with the knowledge base, kind, what to read
+  (one folder, pattern, space key or site id per line), credentials, schedule, sync mode and
+  the deletion limit (empty keeps the installation default). Saving does not start a run.
+  Credentials are never shown again; when editing, they are sent only if typed anew.
+- **Source page:** test the connection (the item count, or a coded error such as
+  `item_path_missing` with the number of files), pause or resume, edit and delete (admin;
+  delete is refused while documents still come from the source).
+- **Sync now** (developers and above): changes only or full. On a full run a project admin can
+  tick **Delete past the limit**; a confirmation names the limit and the last refused run's own
+  entry (`N deletions over the limit: ratio r > limit; count c`), and the run is audited.
+- **Runs:** per layer (read, convert, index) the added, updated, unchanged, deleted and skipped
+  counts, the deletion decision (refused, counts differ and failed stand out), and every error
+  with its code; a queued or running run can be cancelled.
+- **Items:** active, with errors, skipped by Kapı 0 or deleted, a page at a time; each links to
+  the item in its source and to its document row in the knowledge base. An item no mapping
+  reaches is marked **Admins only**.
+- **Permissions:** the groups the source reported on live items with their item count and
+  whether a mapping names them (`GET …/acl-groups`, project admin), a warning with the number of
+  unmapped groups, a note on SharePoint sharing links (`link_scope:`), and a red warning while a
+  `*` row exists. Mapping rows name one role or one member; a network folder's `folder:/path`
+  may be typed before that folder has synced. Saving replaces the whole list.
+
+In the knowledge base, the document table names each synced document's source (a link to the
+source page) and its delete button is disabled with the reason. In the console test panel and
+the chat, a cited source synced from Confluence, Jira or SharePoint links to the item in its
+source. On the Items tab and in the chat the same rule applies: only an absolute `http:`/`https:`
+address the source gave becomes a link (opened in a new tab, `noopener noreferrer`); any other
+address (`javascript:`, `data:`, a scheme-relative `//host`) is shown without a link.
+
+| Screen | Light | Dark |
+|---|---|---|
+| List | ![](images/16-3-2-list-light-desktop.png) | ![](images/16-3-2-list-dark-desktop.png) |
+| Add a source | ![](images/16-3-2-form-light.png) | ![](images/16-3-2-form-dark.png) |
+| Source, runs | ![](images/16-3-2-detail-light-desktop.png) | ![](images/16-3-2-detail-dark-desktop.png) |
+| Permissions | ![](images/16-3-2-permissions-light-desktop.png) | ![](images/16-3-2-permissions-dark-desktop.png) |
+| Phone: list, source, permissions | ![](images/16-3-2-list-light-mobile.png) ![](images/16-3-2-detail-light-mobile.png) ![](images/16-3-2-permissions-light-mobile.png) | ![](images/16-3-2-list-dark-mobile.png) ![](images/16-3-2-detail-dark-mobile.png) ![](images/16-3-2-permissions-dark-mobile.png) |
+
 ## API
 
 `/api/v1/projects/{project_id}/data-sources` (OpenAPI `backend/openapi/16.yaml`). Developers and
@@ -309,6 +360,7 @@ of a source whose knowledge base is gone fails `kb_deleted` and writes nothing.
 | `GET /{id}/runs`, `GET /{id}/runs/{run_id}`, `POST …/cancel` | history, one run, cancel |
 | `GET /{id}/items?state=&errors=&skipped=` | items, their document, Kapı 0 and last error |
 | `GET`, `PUT /{id}/acl-mappings` | permission mappings (PUT replaces the list) |
+| `GET /{id}/acl-groups` | groups the source reported on live items, item count, mapped (project admin) |
 
 Credentials are stored encrypted and returned as `***`; a field sent back as `***` keeps its
 stored value; they never reach logs or audit rows. A source still feeding documents cannot be
@@ -322,6 +374,7 @@ Error codes: `path_outside_base` (400), `fs_source_superadmin_only` (403),
 `acl_mapping_duplicate`, `acl_mapping_user_not_member` (422), `data_source_key_taken`,
 `data_source_paused`, `data_source_has_items`, `sync_running`, `sync_run_finished`,
 `knowledge_base_has_sources` (409), `queue_unavailable` (503). Run errors (in the run row):
+`prune_refused` (with the count, ratio, limit and source count; a delta adds `cursor kept`),
 `kb_deleted`, `count_failed`, `listing_failed`, `prune_failed`, `raw_failed`, `run_abandoned`.
 Confluence/Jira (16-2): `source_auth_failed`, `source_not_found`, `source_query_refused`,
 `source_unavailable`, `source_bad_response`, `rate_limited`, `foreign_url`, `attachment_gone`,

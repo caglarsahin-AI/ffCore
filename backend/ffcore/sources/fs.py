@@ -12,12 +12,13 @@ others go on. Permissions are folder based: the folder chain is the item's group
 import asyncio
 import fnmatch
 import os
+import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from ffcore.core.config import Settings
 from ffcore.sources import acl, paths
@@ -58,6 +59,15 @@ class FsConfig(BaseModel):
             raise ValueError("glob_invalid: use POSIX '/' separators")
         return cleaned
 
+    @field_validator("include_globs")
+    @classmethod
+    def _include(cls, value: list[str]) -> list[str]:
+        # K-16-0055: an empty include list would select no file and complete a run that lists
+        # nothing; it is refused (left out, the default `*` is every file).
+        if not value:
+            raise ValueError("include_globs is empty; leave it out for every file ('*')")
+        return value
+
 
 class FsDriver:
     kind = "fs"
@@ -68,7 +78,18 @@ class FsDriver:
     secret_model = None
 
     def __init__(self, spec: SourceSpec, secret: dict | None, http, settings: Settings) -> None:
-        self._config = FsConfig.model_validate(spec.config)
+        try:
+            self._config = FsConfig.model_validate(spec.config)
+        except ValidationError as exc:
+            # A configuration stored before a check: the run and the test fail with its code (a
+            # coded refusal such as `path_outside_base` keeps its code, else `config_invalid`).
+            error = exc.errors()[0]
+            where = ".".join(str(p) for p in error.get("loc", ())) or "config"
+            message = str(error.get("msg", "invalid")).removeprefix("Value error, ")
+            code, sep, detail = message.partition(": ")
+            if not (sep and re.fullmatch(r"[a-z][a-z0-9_]*", code)):
+                code, detail = "config_invalid", f"{where}: {message}"
+            raise SourceError(code, detail) from None
         self._base = settings.fs_sources_base
 
     def _root(self) -> Path:
