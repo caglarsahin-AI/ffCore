@@ -1,0 +1,26 @@
+HEAD=c64597149ae1d1fedde2f8b2065c40228c515cb8 stack=ffcore-rv (git archive copy; probe A/C rerun, slicing fixed)
+utc now 2026-11-23 22:24
+cmd: tools pytest tests/integration/test_rv_16_3_r2_probe.py -k a_resolution -q -s (llmaas)
+2026-11-23 22:25:01,274 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 22:25:01,597 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 22:25:01,921 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 22:25:02,204 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV A full: {'status': 'completed', 'added': 6, 'updated': 0, 'deleted': 0, 'skipped': 0, 'prune_decision': 'none', 'errors': []}
+RV A delta, 4 path-less changes in 2 folders: {'status': 'completed', 'added': 0, 'updated': 4, 'deleted': 0, 'skipped': 0, 'prune_decision': 'none', 'errors': []}
+RV A item-endpoint calls this run: []
+RV A new texts found: [True, True, True, True]
+RV A cursor: {'d1': 'http://127.0.0.1:39673/v1.0/drives/d1/root/delta?token=43'}
+1 passed, 2 deselected in 34.63s
+cmd: tools pytest tests/integration/test_rv_16_3_r2_probe.py -k c_graph_supplied -q -s (llmaas)
+2026-11-23 22:25:42,237 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 22:25:42,559 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 22:25:42,772 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 22:25:43,036 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 22:25:45,969 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 22:25:46,280 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 22:25:46,512 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-23 22:25:46,761 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+RV C delta, parent id with dot segments and a query: {'status': 'completed', 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 1, 'prune_decision': 'none', 'errors': [{'code': 'item_path_missing', 'external_id': 'd1:i1', 'detail': 'refused while listing'}]}
+RV C item-endpoint and other calls this run: [('127.0.0.1:36973', '/v1.0/sites/site-1', {}, True), ('127.0.0.1:36973', '/v1.0/sites/site-1/drives', {}, True), ('127.0.0.1:36973', '/v1.0/users', {'$select': ['id,name,parentReference,root']}, True)]
+1 passed, 2 deselected in 31.22s
+utc now 22:25

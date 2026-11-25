@@ -1,0 +1,108 @@
+HEAD=6163822eb482b6d91cc7027fe0a1f1f9f632b329 stack=ffcore-rv light (git archive copy + rv probe files)
+utc now 2026-11-24 15:40
+cmd: docker compose -p ffcore-rv --env-file .env.test up -d --wait --pull never postgres redis
+ Container ffcore-rv-redis-1  Healthy
+ Container ffcore-rv-postgres-1  Healthy
+cmd: tools  pytest <rv probes> -q -s (llmaas)
+RV A POST schedule={'kind': 'daily', 'at': '25:00'} -> 422 validation_error | Invalid request: body.schedule.at
+RV A PATCH schedule={'kind': 'daily', 'at': '25:00'} -> 422 validation_error
+RV A POST schedule={'kind': 'daily', 'at': '2am'} -> 422 validation_error | Invalid request: body.schedule.at
+RV A PATCH schedule={'kind': 'daily', 'at': '2am'} -> 422 validation_error
+RV A POST schedule={'kind': 'yearly'} -> 422 validation_error | Invalid request: body.schedule.kind
+RV A PATCH schedule={'kind': 'yearly'} -> 422 validation_error
+RV A POST schedule={'kind': 'hourly'} -> 422 validation_error | Invalid request: body.schedule
+RV A PATCH schedule={'kind': 'hourly'} -> 422 validation_error
+RV A POST schedule={'kind': 'hourly', 'minute': 75} -> 422 validation_error | Invalid request: body.schedule.minute
+RV A PATCH schedule={'kind': 'hourly', 'minute': 75} -> 422 validation_error
+RV A POST schedule={'kind': 'daily', 'at': '02:00', 'weekday': 1} -> 422 validation_error | Invalid request: body.schedule
+RV A PATCH schedule={'kind': 'daily', 'at': '02:00', 'weekday': 1} -> 422 validation_error
+RV C acl-groups by role: {'super': (200, None), 'admin': (200, None), 'developer': (403, 'insufficient_role'), 'analyst': (403, 'insufficient_role')} keys=['admin', 'admin_id', 'analyst', 'analyst_email', 'analyst_id', 'base', 'database_url', 'developer', 'ingest_queue', 'kb', 'project', 'root', 'settings', 'super', 'sync_queue']
+RV C body keys=['data', 'unmapped', 'wildcard'] first=[]
+RV B code=egress_too_many_redirects detail='the source could not be reached' asked=['/wiki/download/attachments/123/a.pdf']
+RV A full: {'status': 'completed', 'added': 6, 'updated': 0, 'deleted': 0, 'skipped': 0, 'prune_decision': 'none', 'errors': []}
+2026-11-24 15:42:18,411 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:18,583 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:18,775 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:18,946 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV A delta, 4 path-less changes in 2 folders: {'status': 'completed', 'added': 0, 'updated': 4, 'deleted': 0, 'skipped': 0, 'prune_decision': 'none', 'errors': []}
+RV A item-endpoint calls this run: []
+RV A new texts found: [True, True, True, True]
+RV A cursor: {'d1': 'http://127.0.0.1:37641/v1.0/drives/d1/root/delta?token=43'}
+2026-11-24 15:42:36,026 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:36,131 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:36,363 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:36,563 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV B delta 1: {'status': 'completed', 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 1, 'prune_decision': 'none', 'errors': [{'code': 'item_path_missing', 'external_id': 'd1:i2', 'detail': 'refused while listing'}]} | cursor same: True
+2026-11-24 15:42:39,780 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:39,860 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:40,094 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:40,297 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+RV B delta 2: {'status': 'completed', 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 1, 'prune_decision': 'none', 'errors': [{'code': 'item_path_missing', 'external_id': 'd1:i2', 'detail': 'refused while listing'}]} | cursor same: True
+RV B delta 3 (+ a normal change): {'status': 'completed', 'added': 0, 'updated': 1, 'deleted': 0, 'skipped': 1, 'prune_decision': 'none', 'errors': [{'code': 'item_path_missing', 'external_id': 'd1:i2', 'detail': 'refused while listing'}]} | yeni4 found: True | cursor same: True
+2026-11-24 15:42:45,605 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:45,684 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:45,934 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:46,137 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+RV B full with the path-less file: {'status': 'completed', 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 1, 'prune_decision': 'none', 'errors': [{'code': 'item_path_missing', 'external_id': 'd1:i2', 'detail': 'refused while listing'}]} | documents: 5 | old text 2 found: True | cursor same: True
+RV B delta after the source deleted it: {'status': 'completed', 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 0, 'prune_decision': 'prune_refused', 'errors': [{'code': 'prune_refused', 'detail': '1 deletions over the limit: ratio 0.25 > 0.2; count 4; cursor kept'}]} | documents: 5 | cursor moved: False
+2026-11-24 15:42:58,867 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:59,042 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:59,237 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:42:59,416 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:43:02,725 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:43:02,834 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:43:02,989 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:43:03,177 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+RV C delta, parent id with dot segments and a query: {'status': 'completed', 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 1, 'prune_decision': 'none', 'errors': [{'code': 'item_path_missing', 'external_id': 'd1:i1', 'detail': 'refused while listing'}]}
+RV C item-endpoint and other calls this run: [('127.0.0.1:34747', '/v1.0/sites/site-1', {}, True), ('127.0.0.1:34747', '/v1.0/sites/site-1/drives', {}, True), ('127.0.0.1:34747', '/v1.0/drives/d1/items/..%2F..%2F..%2Fusers%3Fx%3D1%23y', {'$select': ['id,name,parentReference,root']}, True)]
+11 passed, 1 warning in 138.87s (0:02:18)
+cmd: tools -e DEPLOY_PROFILE=airgap -e OFFLINE=true pytest <rv probes> -q -s (airgap)
+RV A POST schedule={'kind': 'daily', 'at': '25:00'} -> 422 validation_error | Invalid request: body.schedule.at
+RV A PATCH schedule={'kind': 'daily', 'at': '25:00'} -> 422 validation_error
+RV A POST schedule={'kind': 'daily', 'at': '2am'} -> 422 validation_error | Invalid request: body.schedule.at
+RV A PATCH schedule={'kind': 'daily', 'at': '2am'} -> 422 validation_error
+RV A POST schedule={'kind': 'yearly'} -> 422 validation_error | Invalid request: body.schedule.kind
+RV A PATCH schedule={'kind': 'yearly'} -> 422 validation_error
+RV A POST schedule={'kind': 'hourly'} -> 422 validation_error | Invalid request: body.schedule
+RV A PATCH schedule={'kind': 'hourly'} -> 422 validation_error
+RV A POST schedule={'kind': 'hourly', 'minute': 75} -> 422 validation_error | Invalid request: body.schedule.minute
+RV A PATCH schedule={'kind': 'hourly', 'minute': 75} -> 422 validation_error
+RV A POST schedule={'kind': 'daily', 'at': '02:00', 'weekday': 1} -> 422 validation_error | Invalid request: body.schedule
+RV A PATCH schedule={'kind': 'daily', 'at': '02:00', 'weekday': 1} -> 422 validation_error
+RV C acl-groups by role: {'super': (200, None), 'admin': (200, None), 'developer': (403, 'insufficient_role'), 'analyst': (403, 'insufficient_role')} keys=['admin', 'admin_id', 'analyst', 'analyst_email', 'analyst_id', 'base', 'database_url', 'developer', 'ingest_queue', 'kb', 'project', 'root', 'settings', 'super', 'sync_queue']
+RV C body keys=['data', 'unmapped', 'wildcard'] first=[]
+RV B code=egress_too_many_redirects detail='the source could not be reached' asked=['/wiki/download/attachments/123/a.pdf']
+RV A full: {'status': 'completed', 'added': 6, 'updated': 0, 'deleted': 0, 'skipped': 0, 'prune_decision': 'none', 'errors': []}
+2026-11-24 15:44:31,288 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:44:31,464 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:44:31,638 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:44:31,803 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV A delta, 4 path-less changes in 2 folders: {'status': 'completed', 'added': 0, 'updated': 4, 'deleted': 0, 'skipped': 0, 'prune_decision': 'none', 'errors': []}
+RV A item-endpoint calls this run: []
+RV A new texts found: [True, True, True, True]
+RV A cursor: {'d1': 'http://127.0.0.1:44747/v1.0/drives/d1/root/delta?token=43'}
+2026-11-24 15:44:48,774 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:44:48,896 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:44:49,117 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:44:49,287 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV B delta 1: {'status': 'completed', 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 1, 'prune_decision': 'none', 'errors': [{'code': 'item_path_missing', 'external_id': 'd1:i2', 'detail': 'refused while listing'}]} | cursor same: True
+2026-11-24 15:44:52,509 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:44:52,635 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:44:52,869 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:44:53,070 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+RV B delta 2: {'status': 'completed', 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 1, 'prune_decision': 'none', 'errors': [{'code': 'item_path_missing', 'external_id': 'd1:i2', 'detail': 'refused while listing'}]} | cursor same: True
+RV B delta 3 (+ a normal change): {'status': 'completed', 'added': 0, 'updated': 1, 'deleted': 0, 'skipped': 1, 'prune_decision': 'none', 'errors': [{'code': 'item_path_missing', 'external_id': 'd1:i2', 'detail': 'refused while listing'}]} | yeni4 found: True | cursor same: True
+2026-11-24 15:44:58,347 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:44:58,471 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:44:58,704 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:44:58,906 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+RV B full with the path-less file: {'status': 'completed', 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 1, 'prune_decision': 'none', 'errors': [{'code': 'item_path_missing', 'external_id': 'd1:i2', 'detail': 'refused while listing'}]} | documents: 5 | old text 2 found: True | cursor same: True
+RV B delta after the source deleted it: {'status': 'completed', 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 0, 'prune_decision': 'prune_refused', 'errors': [{'code': 'prune_refused', 'detail': '1 deletions over the limit: ratio 0.25 > 0.2; count 4; cursor kept'}]} | documents: 5 | cursor moved: False
+2026-11-24 15:45:15,416 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:45:15,586 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:45:15,759 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-24 15:45:15,869 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV C delta, parent id with dot segments and a query: {'status': 'completed', 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 1, 'prune_decision': 'none', 'errors': [{'code': 'item_path_missing', 'external_id': 'd1:i1', 'detail': 'refused while listing'}]}
+RV C item-endpoint and other calls this run: [('127.0.0.1:40299', '/v1.0/sites/site-1', {}, True), ('127.0.0.1:40299', '/v1.0/sites/site-1/drives', {}, True), ('127.0.0.1:40299', '/v1.0/drives/d1/items/..%2F..%2F..%2Fusers%3Fx%3D1%23y', {'$select': ['id,name,parentReference,root']}, True)]
+11 passed, 1 warning in 127.97s (0:02:07)
+utc now 15:45

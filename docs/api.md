@@ -149,7 +149,9 @@ already exists. It writes a `user.create_superadmin` audit event with actor `sys
 Roles `user < analyst < developer < admin`; access mode `edit | read` per membership. In this
 release only `admin` and `analyst` can be assigned (422 `role_reserved` for the others).
 A superadmin (`users.is_superadmin`) acts as `admin` in every project with its own
-`superadmin_access`.
+`superadmin_access`. One active local superadmin with edit access always remains: changing or
+deleting your own superadmin account, or a change that would leave none, is 409
+`last_superadmin_protected` (17-3; `docs/kimlik.md`).
 
 | Scope | Who |
 |---|---|

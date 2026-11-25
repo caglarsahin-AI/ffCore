@@ -1,0 +1,10 @@
+HEAD=1d5e8ff9b8d922e8ccdd3d1a887f5cdde67a7d76 2026-11-24 14:24:33 make lint + 16 unit + contract 16
+ruff check backend scripts data/samples/scripts services tests/deploy
+All checks passed!
+ruff format --check backend scripts data/samples/scripts services tests/deploy
+653 files already formatted
+lint=0
+........................................................................ [ 48%]
+........................................................................ [ 97%]
+....                                                                     [100%]
+148 passed in 28.04s

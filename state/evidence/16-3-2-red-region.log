@@ -1,0 +1,6 @@
+HEAD=e3232a1d + uncommitted region test (form code unchanged) 2026-11-24 15:55:09 Vitest test_16_3_2_data_sources (red)
+     × puts each wide table in a named region a keyboard can scroll (axe scrollable-region-focusable) 1015ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/test_16_3_2_data_sources.test.tsx > test_16_3_2_data_sources > puts each wide table in a named region a keyboard can scroll (axe scrollable-region-focusable)
+TestingLibraryElementError: Unable to find role="region" and name "Runs"
+      Tests  1 failed | 8 passed (9)

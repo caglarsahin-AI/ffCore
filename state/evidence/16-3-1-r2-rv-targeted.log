@@ -1,0 +1,10 @@
+HEAD=c64597149ae1d1fedde2f8b2065c40228c515cb8 stack=ffcore-rv (git archive copy)
+utc now 2026-11-23 22:01
+cmd: tools pytest tests/unit/test_16_3_sharepoint.py tests/unit/test_16_3_1_r2_sharepoint.py tests/unit/test_16_2_drivers.py tests/unit/test_16_2_r2.py tests/unit/test_16_2_registry.py tests/unit/test_04a_review_r1_audit_fields.py tests/integration/test_16_3_sharepoint.py tests/integration/test_16_1_api.py tests/integration/test_16_2_atlassian.py tests/integration/test_16_2_r2.py -q (llmaas); ruff
+107 passed in 629.66s (0:10:29)
+All checks passed!
+20 files already formatted
+utc now 22:12
+cmd: tools (-e DEPLOY_PROFILE=airgap -e OFFLINE=true) pytest tests/unit/test_16_3_sharepoint.py tests/unit/test_16_3_1_r2_sharepoint.py tests/unit/test_16_2_drivers.py tests/unit/test_16_2_r2.py tests/unit/test_16_2_registry.py tests/unit/test_04a_review_r1_audit_fields.py tests/integration/test_16_3_sharepoint.py tests/integration/test_16_1_api.py tests/integration/test_16_2_atlassian.py tests/integration/test_16_2_r2.py -q
+107 passed in 612.69s (0:10:12)
+utc now 22:22

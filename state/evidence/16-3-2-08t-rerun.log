@@ -1,0 +1,7 @@
+HEAD=1d5e8ff9b8d922e8ccdd3d1a887f5cdde67a7d76 2026-11-24 14:51:19 airgap rerun of test_08t_secrets_linear x3 (08t timing test, outside 16)
+.......                                                                  [100%]
+7 passed in 8.54s
+.......                                                                  [100%]
+7 passed in 6.89s
+.......                                                                  [100%]
+7 passed in 7.15s

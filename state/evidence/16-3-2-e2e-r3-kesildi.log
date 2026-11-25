@@ -1,0 +1,12 @@
+=== 16-3-2 e2e r3 HEAD=1d5e8ff9b8d922e8ccdd3d1a887f5cdde67a7d76 2026-11-24 14:55:27 (images: backend 863810f3 build, no rebuild per K-GEN-0068)
+0
+
+=== 14:55:28 VM disk headroom
+overlay         118G   92G   21G  82% /
+
+=== 14:55:30 NER weights (copy from ffcore_model_cache, no network)
+ Volume "ffcore-16_langfuse_clickhouse_logs"  Created
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
+
+===  stack (up --no-build --pull never --wait)

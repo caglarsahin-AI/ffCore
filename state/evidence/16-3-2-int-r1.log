@@ -1,0 +1,12 @@
+HEAD=1f0e9c592edf140011afae6ba35cc1250d04cb2e 2026-11-24 04:54:24 targeted test-int: 16-3-2, 16-3, 16-2, 16-1 (all), 04a api
+E   AssertionError: {'abandoned': 0, 'started': ['f5c0dcf6-29fd-4002-a3b7-5802f55fd6eb', 'c05fc587-08bb-432e-94bc-b1b2074608c6']}
+E   assert 2 == 1
+E    +  where 2 = len(['f5c0dcf6-29fd-4002-a3b7-5802f55fd6eb', 'c05fc587-08bb-432e-94bc-b1b2074608c6'])
+INFO     ffcore.sources:engine.py:455 source_raw source=1123c6d8-c8b1-4b34-b165-682e93259a39 run=3dc043fd-276c-4cc6-9bcf-d90c7534298e status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+    assert listed["last_error"] is None and listed["active_run"] is None
+E   AssertionError: assert ('prune_refused' is None)
+INFO     ffcore.sources:engine.py:455 source_raw source=b5008083-cfd8-4519-bb63-96630049e480 run=798c7fa6-5dd5-470e-88bb-e80e65dfbe32 status=completed listed=20 added=20 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.sources:engine.py:455 source_raw source=b5008083-cfd8-4519-bb63-96630049e480 run=5a98f23b-fd90-4db9-aeb6-1a070f2e937d status=completed listed=10 added=0 updated=0 unchanged=10 deleted=0 skipped=0 errors=1 prune=prune_refused
+FAILED tests/integration/test_16_2_r2.py::test_16_2_r2_scheduled_run_is_full_once_a_week
+FAILED tests/integration/test_16_1_sync.py::test_16_1_mass_disappearance_is_refused_with_an_alert_then_forced
+2 failed, 75 passed, 1 warning in 904.42s (0:15:04)

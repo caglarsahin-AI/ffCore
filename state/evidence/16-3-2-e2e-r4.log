@@ -1,0 +1,80 @@
+=== 16-3-2 e2e r4 (K-16-0059: 16-3-2 spec only, same backend image f1847a76, no build) HEAD=e3232a1d770dededa9dbf61523111b0910c37c6f 2026-11-24 15:42:41 (K-16-0057 A: backend image rebuilt with cache)
+0
+
+=== 15:42:41 VM disk headroom
+overlay         118G   92G   21G  82% /
+
+=== 15:42:45 image ids
+ffcore/backend:0.0.0-16 sha256:f1847a76df78537f8ff59074a03ec330c1b929858b875e8d5ad91ad1ca7668ef 2026-11-24T11:56:53.483951Z
+ffcore/e2e:0.0.0-16 sha256:07a47ca6e38116460c6495296e0a32e62e1bba30aeb09385e1e2d6519aadbf26 2026-11-24T01:40:42.9772615Z
+
+=== 15:42:47 leftover down -v
+Warning: No resource found to remove for project "ffcore-16".
+
+=== 15:42:55 NER weights (copy from ffcore_model_cache, no network)
+ Volume "ffcore-16_redis_data"  Created
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
+
+=== 15:43:07 stack (up --no-build --pull never --wait)
+ Container ffcore-16-langfuse-web-1  Healthy
+ Container ffcore-16-mcp-search-1  Healthy
+ Container ffcore-16-mcp-sql-1  Healthy
+up exit=0
+
+=== 15:44:21 seed (prompts + superadmin)
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+superadmin created: 6e51cf9c-bfb6-4e82-9032-968735e68de6
+
+=== 15:44:57 16-3-2 spec with screenshots
+e2e-shots exit=1
+  ✓  1 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:49:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column (11.4s)
+  ✓  2 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: light desktop (10.8s)
+  ✘  3 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: light mobile (9.0s)
+    Error: expect(received).toEqual(expected) // deep equality
+  1 failed
+  2 passed (4.0m)
+
+=== 15:49:37 sync_runs
+ layer  | mode  |  status   | error | listed | added | skipped 
+--------+-------+-----------+-------+--------+-------+---------
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+(6 rows)
+
+
+=== 15:49:46 service + Langfuse logs (error lines per service)
+backend lines=172 errors=0
+worker lines=31 errors=5
+sync-worker lines=57 errors=0
+agent-worker lines=3 errors=0
+langfuse-web lines=1198 errors=0
+langfuse-worker lines=263 errors=0
+langfuse-clickhouse lines=11 errors=0
+langfuse-postgres lines=60 errors=0
+
+=== 15:50:58 image ids after
+ffcore/backend:0.0.0-16 sha256:f1847a76df78537f8ff59074a03ec330c1b929858b875e8d5ad91ad1ca7668ef 2026-11-24T11:56:53.483951Z
+
+=== 15:51:01 docs/images after
+?? docs/images/16-3-2-detail-light-desktop.png
+?? docs/images/16-3-2-form-light.png
+?? docs/images/16-3-2-list-light-desktop.png
+?? docs/images/16-3-2-list-light-mobile.png
+?? docs/images/16-3-2-permissions-light-desktop.png
+
+=== 15:51:01 down -v
+ Volume ffcore-16_e2e_node_modules  Removed
+ Volume ffcore-16_langfuse_clickhouse_logs  Removed
+containers=0 volumes=0
+
+=== 15:51:24 exit summary
+e2e-shots exit=1
+E2E=KIRMIZI
+
+=== 15:51:25 done

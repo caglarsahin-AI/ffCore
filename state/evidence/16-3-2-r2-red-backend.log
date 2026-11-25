@@ -1,0 +1,26 @@
+HEAD=2d89181f88d5fee541447fa21919b55b3df8918c 2026-11-25 15:48:53 RED r2 backend (tests only, temp worktree tmp-1632-r2-red-c; earlier two tries at fresh paths hit getcwd FileNotFoundError, mount race)
+E   AssertionError: {'message': 'Invalid request: body.schedule.at', 'type': 'invalid_request_error', 'code': 'validation_error'}
+    assert 'validation_error' == 'schedule_invalid'
+      + validation_error
+/work/backend/tests/integration/test_16_3_2_r2_schedule.py:37: AssertionError: {'message': 'Invalid request: body.schedule.at', 'type': 'invalid_request_error', 'code': 'validation_error'}
+E   AssertionError: {'message': 'Invalid request: body.schedule.at', 'type': 'invalid_request_error', 'code': 'validation_error'}
+    assert 'validation_error' == 'schedule_invalid'
+      + validation_error
+/work/backend/tests/integration/test_16_3_2_r2_schedule.py:37: AssertionError: {'message': 'Invalid request: body.schedule.at', 'type': 'invalid_request_error', 'code': 'validation_error'}
+E   AssertionError: {'message': 'Invalid request: body.schedule.kind', 'type': 'invalid_request_error', 'code': 'validation_error'}
+    assert 'validation_error' == 'schedule_invalid'
+      + validation_error
+/work/backend/tests/integration/test_16_3_2_r2_schedule.py:37: AssertionError: {'message': 'Invalid request: body.schedule.kind', 'type': 'invalid_request_error', 'code': 'validation_error'}
+E   AssertionError: {'message': 'Invalid request: body.schedule', 'type': 'invalid_request_error', 'code': 'validation_error'}
+    assert 'validation_error' == 'schedule_invalid'
+      + validation_error
+/work/backend/tests/integration/test_16_3_2_r2_schedule.py:37: AssertionError: {'message': 'Invalid request: body.schedule', 'type': 'invalid_request_error', 'code': 'validation_error'}
+E   AssertionError: {'message': 'Invalid request: body.schedule.minute', 'type': 'invalid_request_error', 'code': 'validation_error'}
+    assert 'validation_error' == 'schedule_invalid'
+      + validation_error
+/work/backend/tests/integration/test_16_3_2_r2_schedule.py:37: AssertionError: {'message': 'Invalid request: body.schedule.minute', 'type': 'invalid_request_error', 'code': 'validation_error'}
+E   AssertionError: {'message': 'Invalid request: body.schedule', 'type': 'invalid_request_error', 'code': 'validation_error'}
+    assert 'validation_error' == 'schedule_invalid'
+      + validation_error
+/work/backend/tests/integration/test_16_3_2_r2_schedule.py:37: AssertionError: {'message': 'Invalid request: body.schedule', 'type': 'invalid_request_error', 'code': 'validation_error'}
+6 failed, 41 passed in 60.92s (0:01:00)

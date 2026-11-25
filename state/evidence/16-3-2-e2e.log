@@ -1,0 +1,76 @@
+=== 16-3-2 e2e HEAD=863810f3644e5323ff5dd90eaf9afc5d0795ea70 2026-11-24 05:38:19
+0
+
+=== 05:38:20 VM disk headroom
+overlay         118G   83G   30G  74% /
+
+=== 05:38:23 NER weights (copy from ffcore_model_cache, no network)
+ Volume "ffcore-16_langfuse_minio_data"  Creating
+ Volume "ffcore-16_langfuse_minio_data"  Created
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
+
+=== 05:38:33 e2e image
+ Volume "ffcore-16_e2e_node_modules"  Creating
+ Volume "ffcore-16_e2e_node_modules"  Created
+ Container ffcore-16-e2e-1  Creating
+ Container ffcore-16-e2e-1  Created
+e2e-image exit=0
+
+=== 05:38:59 stack (up --build --pull never --wait)
+ Container ffcore-16-redis-1  Healthy
+ Container ffcore-16-migrate-1  Exited
+ Container ffcore-16-mcp-search-1  Healthy
+ Container ffcore-16-mcp-sql-1  Healthy
+up exit=0
+
+=== 05:49:38 seed (prompts + superadmin)
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+superadmin created: 6a67880b-eaba-4801-b8f9-e1d260d67672
+
+=== 05:50:30 whole suite (grep-invert @model-missing), no screenshots
+  ✓   67 [chromium] › tests/e2e/test_10af_3_provider_test.spec.ts:12:5 › test_10af_3_provider_test: an unsaved configuration is tested, and a failed test does not block saving (5.6s)
+  ✓   87 [chromium] › tests/e2e/test_10bp1_12_query_failures.spec.ts:7:5 › test_10bp1_12_query_failures: a failed knowledge base read is an error, never an empty screen (3.3s)
+  ✓   93 [chromium] › tests/e2e/test_10bp1_4_gate_reject.spec.ts:10:5 › test_10bp1_4_gate_reject: a rejected and a failed file stay in the list with their reason and code (5.2s)
+  ✓  119 [chromium] › tests/e2e/test_10bp2_13_query_failures.spec.ts:9:5 › test_10bp2_13_query_failures: a missing record or a failed list is an error, never an empty screen (4.2s)
+  ✘  207 [chromium] › tests/e2e/test_14_1_memory.spec.ts:81:5 › test_14_1_admin_sees_numbers_not_text (5.0m)
+  ✘  212 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:48:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column (3.1m)
+  -  213 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:108:9 › test_16_3_2_2_screens: light desktop
+  -  214 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:108:9 › test_16_3_2_2_screens: light mobile
+  -  215 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:108:9 › test_16_3_2_2_screens: dark desktop
+  -  216 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:108:9 › test_16_3_2_2_screens: dark mobile
+  2) [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:48:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column 
+      41 |     expect(runs.data.filter((r) => r.status === "failed")).toEqual([]);
+        at synced (/work/frontend/tests/e2e/test_16_3_2_data_sources.spec.ts:43:6)
+        at /work/frontend/tests/e2e/test_16_3_2_data_sources.spec.ts:77:9
+    Error Context: test-results/test_16_3_2_data_sources-t-88c14-ps-mapping-KB-source-column-chromium/error-context.md
+    test-results/test_16_3_2_data_sources-t-88c14-ps-mapping-KB-source-column-chromium/trace.zip
+        npx playwright show-trace test-results/test_16_3_2_data_sources-t-88c14-ps-mapping-KB-source-column-chromium/trace.zip
+  2 failed
+    [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:48:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column 
+  210 passed (33.0m)
+e2e-main exit=1
+
+=== 06:24:08 16-3-2 spec with screenshots
+  ✘  1 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:48:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column (3.1m)
+    Error: expect(received).toEqual(expected) // deep equality
+      41 |     expect(runs.data.filter((r) => r.status === "failed")).toEqual([]);
+      42 |     expect([...done].sort()).toEqual(["gold", "raw", "silver"]);
+    Error Context: test-results/test_16_3_2_data_sources-t-88c14-ps-mapping-KB-source-column-chromium/error-context.md
+  1 failed
+e2e-shots exit=1
+
+=== 06:29:54 docs/images after
+
+=== 06:29:54 down -v
+ Volume ffcore-16_langfuse_postgres_data  Removed
+ Volume ffcore-16_langfuse_clickhouse_logs  Removed
+containers=0 volumes=0
+
+=== 06:30:18 exit summary
+e2e-main exit=1
+e2e-shots exit=1
+E2E=KIRMIZI
+
+=== 06:30:19 done

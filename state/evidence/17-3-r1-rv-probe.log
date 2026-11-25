@@ -1,0 +1,65 @@
+HEAD=aee8672ac5d6021f96f1b1434836fdc17c76b2fd stack=ffcore-rv (git archive copy + rv probe file)
+utc now 2026-11-24 02:51
+cmd: docker compose -p ffcore-rv --env-file .env.test up -d --wait --pull never postgres redis
+ Container ffcore-rv-redis-1  Healthy
+ Container ffcore-rv-postgres-1  Healthy
+cmd: tools pytest tests/integration/test_rv_17_3_probe.py -q -s (llmaas)
+RV A prep '\xad' -> LDAPSASLPrepError
+.RV A prep '\u200b' -> b' '
+.RV A prep '\xad\u200b' -> b' '
+.RV A prep ' ' -> b' '
+.RV A prep '   ' -> b'   '
+.RV A prep '\xa0' -> b' '
+.RV A prep '\t' -> LDAPSASLPrepError
+.RV A prep 'pass\x00word' -> LDAPSASLPrepError
+.RV A prep 'اa' -> LDAPSASLPrepError
+RV A login '\xad' -> 401 {'error': {'message': 'Email or password is incorrect.', 'type': 'authentication_error', 'code': 'invalid_credentials'}} reason=password_unusable
+.2026-11-24 02:54:03,777 ERROR ffcore.readiness warmup failed: ModelMissing
+RV A login '\u200b' -> 401 {'error': {'message': 'Email or password is incorrect.', 'type': 'authentication_error', 'code': 'invalid_credentials'}} reason=bind_failed
+.2026-11-24 02:54:08,009 ERROR ffcore.readiness warmup failed: ModelMissing
+RV A login '\xad\u200b' -> 401 {'error': {'message': 'Email or password is incorrect.', 'type': 'authentication_error', 'code': 'invalid_credentials'}} reason=bind_failed
+.2026-11-24 02:54:11,027 ERROR ffcore.readiness warmup failed: ModelMissing
+RV A login ' ' -> 401 {'error': {'message': 'Email or password is incorrect.', 'type': 'authentication_error', 'code': 'invalid_credentials'}} reason=bind_failed
+.2026-11-24 02:54:19,232 ERROR ffcore.readiness warmup failed: ModelMissing
+RV A login '   ' -> 401 {'error': {'message': 'Email or password is incorrect.', 'type': 'authentication_error', 'code': 'invalid_credentials'}} reason=bind_failed
+.2026-11-24 02:54:27,317 ERROR ffcore.readiness warmup failed: ModelMissing
+RV A login '\xa0' -> 401 {'error': {'message': 'Email or password is incorrect.', 'type': 'authentication_error', 'code': 'invalid_credentials'}} reason=bind_failed
+.2026-11-24 02:54:30,409 ERROR ffcore.readiness warmup failed: ModelMissing
+RV A login '\t' -> 401 {'error': {'message': 'Email or password is incorrect.', 'type': 'authentication_error', 'code': 'invalid_credentials'}} reason=password_unusable
+.2026-11-24 02:54:39,074 ERROR ffcore.readiness warmup failed: ModelMissing
+RV A login 'pass\x00word' -> 401 {'error': {'message': 'Email or password is incorrect.', 'type': 'authentication_error', 'code': 'invalid_credentials'}} reason=password_unusable
+.2026-11-24 02:54:47,697 ERROR ffcore.readiness warmup failed: ModelMissing
+RV A login 'اa' -> 401 {'error': {'message': 'Email or password is incorrect.', 'type': 'authentication_error', 'code': 'invalid_credentials'}} reason=password_unusable
+.2026-11-24 02:54:52,208 ERROR ffcore.readiness warmup failed: ModelMissing
+RV B GET /api/v1/identity-providers -> 403 insufficient_role
+2026-11-24 02:54:55,166 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV B POST /api/v1/identity-providers/ldap/test -> 403 insufficient_role
+RV B POST /api/v1/identity-providers/oidc/test -> 403 insufficient_role
+RV B GET /api/v1/identity-mappings -> 403 insufficient_role
+RV B GET /api/v1/users -> 403 insufficient_role
+RV B POST /users/import -> 403
+RV B GET own project mappings -> 200
+.2026-11-24 02:54:56,371 ERROR ffcore.readiness warmup failed: ModelMissing
+RV C keys ['accounts', 'code', 'enabled', 'issuer_host', 'last_sync', 'local_login', 'provider', 'providers', 'transport']
+RV C body {"local_login": "all", "providers": [{"provider": "ldap", "enabled": true, "transport": "ldaps", "accounts": 0, "issuer_host": null, "code": null}, {"provider": "oidc", "enabled": false, "transport": null, "accounts": 0, "issuer_host": null, "code": null}], "last_sync": null}
+.2026-11-24 02:55:04,988 ERROR ffcore.readiness warmup failed: ModelMissing
+RV D /auth/me -> 200 must=True
+RV D GET /api/v1/projects -> 403 password_change_required
+RV D GET /api/v1/projects/2f67b40f-40b7-4da2-ab9a-3491e50032a8/identity-mappings -> 403 password_change_required
+RV D GET /api/v1/projects/2f67b40f-40b7-4da2-ab9a-3491e50032a8/members -> 403 password_change_required
+RV D GET /api/v1/auth/providers -> 200 None
+RV D POST /api/v1/projects/2f67b40f-40b7-4da2-ab9a-3491e50032a8/identity-mappings -> 403 password_change_required
+RV D /auth/password -> 204
+RV D after change /projects -> 200
+21 passed, 2 warnings in 139.04s (0:02:19)
+cmd: tools python rv_s2_mutate.py (S2 guard mutations)
+RV S2 baseline: 3 passed in 9.19s
+RV S2 M1 tools OIDC_ISSUER line commented: CAUGHT (1 failed, 2 passed in 6.00s)
+RV S2 M2 tools OIDC_ISSUER set to the stack value: CAUGHT (1 failed, 2 passed in 0.76s)
+RV S2 M3 e2e depends_on fake-oidc commented: CAUGHT (1 failed, 2 passed in 0.78s)
+RV S2 M4 .env.test OIDC_ISSUER commented: CAUGHT (1 failed, 2 passed in 0.73s)
+RV S2 M5 .env.test OIDC_ALLOW_HTTP commented: CAUGHT (1 failed, 2 passed in 0.93s)
+RV S2 M6 .env.test fake-oidc dropped from ALLOWED_INTERNAL_HOSTS: CAUGHT (1 failed, 2 passed in 1.15s)
+RV S2 M7 x-app-env OIDC_ISSUER mapping removed (backend never gets it): NOT CAUGHT (3 passed in 1.60s)
+RV S2 M8 x-app-env OIDC_ALLOW_HTTP pinned false: NOT CAUGHT (3 passed in 0.78s)
+RV S2 restored: 3 passed in 1.82s

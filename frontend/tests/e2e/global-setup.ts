@@ -1,4 +1,4 @@
-import { PASSWORD, SUPERADMIN } from "./fixtures";
+import { OIDC_USER, PASSWORD, SUPERADMIN } from "./fixtures";
 import type { Account, Fixture } from "./fixtures";
 
 // Builds the accounts and projects of one run through the real 03a API, called directly on the
@@ -49,6 +49,28 @@ export default async function globalSetup() {
     return { id: created.id, key };
   }
 
+  // 17-3: a local account made by the CSV import: its temporary password comes back once and
+  // it must change it at first sign-in (the password screen's fixture).
+  async function imported(name: string): Promise<Account & { temporaryPassword: string }> {
+    const email = `e2e-${name}-${run}@example.org`;
+    const form = new FormData();
+    const csv = ["email,full_name,role,access,project_keys", `${email},E2E ${name},analyst,read,`, ""];
+    form.append("file", new Blob([csv.join("\n")]), "users.csv");
+    const response = await fetch(`${base}/api/v1/users/import?dry_run=false`, {
+      method: "POST",
+      headers: { cookie },
+      body: form,
+    });
+    if (!response.ok) throw new Error(`POST /users/import → ${response.status} ${await response.text()}`);
+    const report = (await response.json()) as { rows: { email: string; action: string; temporary_password: string | null }[] };
+    const row = report.rows.find((r) => r.email === email);
+    if (!row?.temporary_password) throw new Error(`import did not create ${email}: ${JSON.stringify(report)}`);
+    const users = await fetch(`${base}/api/v1/users`, { headers: { cookie } }).then((r) => r.json());
+    const id = (users as { data: { id: string; email: string }[] }).data.find((u) => u.email === email)?.id;
+    if (!id) throw new Error(`imported ${email} is not in GET /users`);
+    return { email, id, temporaryPassword: row.temporary_password };
+  }
+
   const member = (projectId: string, userId: string, role: "admin" | "analyst", access: "edit" | "read") =>
     call("POST", `/projects/${projectId}/members`, { user_id: userId, role, access });
 
@@ -64,10 +86,20 @@ export default async function globalSetup() {
     memberCandidate: await user("candidate"),
     expiring: await user("expiring"),
     memoryUser: await user("memory"),
+    identityTarget: await user("identity-target"),
+    mustChange: await imported("must-change"),
     alpha: await project("alpha"),
     beta: await project("beta"),
     memory: await project("memory"),
+    oidc: await project("oidc"),
   };
+  // 17-3: the fake provider's group lands in the oidc project as user/read.
+  await call("POST", `/projects/${fixture.oidc.id}/identity-mappings`, {
+    provider: "oidc",
+    external_group: OIDC_USER.group,
+    role: "user",
+    access: "read",
+  });
   await member(fixture.alpha.id, fixture.projectAdmin.id, "admin", "edit");
   await member(fixture.beta.id, fixture.projectAdmin.id, "admin", "read");
   await member(fixture.alpha.id, fixture.analyst.id, "analyst", "edit");

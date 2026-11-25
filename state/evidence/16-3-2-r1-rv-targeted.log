@@ -1,0 +1,6 @@
+HEAD=6163822eb482b6d91cc7027fe0a1f1f9f632b329 stack=ffcore-rv light (git archive copy; targeted 16)
+utc now 2026-11-24 15:47
+cmd: tools  pytest <16 unit/contract/integration, 28 files> -q (llmaas)
+223 passed, 2 warnings in 969.95s (0:16:09)
+utc now 16:03
+cmd: tools -e DEPLOY_PROFILE=airgap -e OFFLINE=true pytest <16 unit/contract/integration, 28 files> -q (airgap)

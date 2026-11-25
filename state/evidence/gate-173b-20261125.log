@@ -1,0 +1,312 @@
+=== gate-173b main 8e90c769 HEAD=8e90c7696af504641dfe5362f43fe28c9c687eb7 2026-11-25 10:18:58
+
+=== 10:18:59 VM disk headroom (ENV-235, floor 15 GB)
+vm_free_gb=23
+disk exit=0
+
+=== 10:19:06 third-party images present (ENV-238)
+images exit=0
+
+=== 10:20:38 hook tests (host py -3.12, FOLLOWUP-212)
+.................................                                        [100%]
+465 passed in 178.33s (0:02:58)
+hooks exit=0
+
+=== 10:23:41 compose config
+config exit=0
+
+=== 10:23:51 compose config egress+tls
+config-egress-tls exit=0
+
+=== 10:24:01 compose config vllm
+config-vllm exit=0
+
+=== 10:24:11 compose config e2e
+config-e2e exit=0
+
+=== 10:24:21 up -d --build --pull never --wait (+ tools image: FOLLOWUP tools profile was never rebuilt by the gate)
+ Volume "ffmain_model_cache"  Creating
+ Volume "ffmain_model_cache"  Created
+ Container ffmain-tools-1  Creating
+ Container ffmain-tools-1  Created
+tools-build exit=0
+ Container ffmain-ticket-desk-1  Healthy
+ Container ffmain-sync-worker-1  Healthy
+ Container ffmain-langfuse-web-1  Healthy
+ Container ffmain-redis-1  Healthy
+ Container ffmain-langfuse-minio-1  Healthy
+ Container ffmain-langfuse-clickhouse-1  Healthy
+ Container ffmain-postgres-1  Healthy
+ Container ffmain-langfuse-postgres-1  Healthy
+ Container ffmain-mcp-search-1  Healthy
+ Container ffmain-mcp-sql-1  Healthy
+up exit=0
+ffcore/frontend:0.0.0-main 2026-11-24 18:33:30 +0300 +03
+ffcore/backend:0.0.0-main 2026-11-24 17:45:22 +0300 +03
+ffcore/tools:0.0.0-main 2026-11-24 17:41:03 +0300 +03
+ffcore/e2e:0.0.0-main 2026-11-24 04:40:42 +0300 +03
+
+=== 10:27:46 lint
+ruff check backend scripts data/samples/scripts services tests/deploy
+All checks passed!
+ruff format --check backend scripts data/samples/scripts services tests/deploy
+651 files already formatted
+lint exit=0
+
+=== 10:28:21 alembic heads
+17_0001 (14, 05b, 16, 03a, 11, 06a, 12, 08, 05a, 17, 03b, 03c, 06b, 09, 04a, 04b, 07) (head)
+heads exit=0
+
+=== 10:28:47 make test llmaas
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+.Call stack:
+  File "/usr/local/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/usr/local/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+.  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/opt/venv/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    retval = await self._coro
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/streamable_http_manager.py", line 372, in run_server
+    await self._discard_session(session_id, http_transport)
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/streamable_http_manager.py", line 395, in _discard_session
+    await transport.terminate()
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/streamable_http.py", line 855, in terminate
+    logger.info(f"Terminating session: {self.mcp_session_id}")
+Message: 'Terminating session: 77f2e2d0c4144c9c9c1d75c10104474a'
+Arguments: ()
+...................................................................... [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+..................................                                       [100%]
+=============================== warnings summary ===============================
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2410 passed, 2 warnings in 541.81s (0:09:01)
+test exit=0
+
+=== 10:38:20 make test airgap
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+..................................                                       [100%]
+=============================== warnings summary ===============================
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2410 passed, 2 warnings in 398.92s (0:06:38)
+test-airgap exit=0
+
+=== 10:45:28 test-samples
+
+----------------------------------------------------------------------
+Ran 55 tests in 6.859s
+
+OK (skipped=5)
+samples exit=0
+
+=== 10:45:50 test-int
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+......................................................................s. [ 19%]
+........................................................................ [ 24%]
+.............................................................s.......... [ 29%]
+........................................................................ [ 34%]
+............................................................s........... [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 53%]
+........................................................................ [ 58%]
+..........................................................F............. [ 63%]
+................F..............E..F.........E..............F..F....F.EE. [ 68%]
+..........ssssssss..............F.....F.....F.......E........F.......... [ 73%]
+F..E..F.......................E....FE.....F.......................ssssss [ 78%]
+ssssssssssssssssssssssss....E.....E..FF...EE..E...E..E.....FF....FF..... [ 83%]
+.FEEE.......F...E.....E..E....F..E.time="2026-11-25T11:51:26+03:00" level=error msg="error waiting for container: "
+test-int exit=125
+
+=== 11:51:26 smoke
+python scripts/smoke.py
+ok    DEPLOY_PROFILE=llmaas INFERENCE_BACKEND=ollama
+ok    database: application connects as ffcore_app
+ok    identity: local accounts only (LOCAL_LOGIN=all)
+ok    backend /healthz 200
+ok    litellm /health/liveliness 200, /key/info 404 (schema present)
+ok    langfuse /api/public/health 200, /api/public/projects 200
+ok    mcp-search /healthz 200
+ok    mcp-sql /healthz 200
+ok    sync-worker sync:health-check present
+ok    skipped: ollama profile inactive
+smoke: passed
+smoke exit=0
+
+=== 11:51:39 frontend typecheck/check:api/vitest (node, --network none, repo root)
+typecheck_exit=0
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+checkapi_exit=0
+> node scripts/check-api.mjs
+
+API contract copies and generated types are current.
+vitest_exit=0
+
+[2m Test Files [22m [1m[32m64 passed[39m[22m[90m (64)[39m
+[2m      Tests [22m [1m[32m374 passed[39m[22m[90m (374)[39m
+[2m   Start at [22m 08:53:04
+[2m   Duration [22m 81.61s[2m (transform 135.63s, setup 0ms, import 224.10s, tests 136.42s, environment 75.26s)[22m
+
+
+=== 11:54:26 NER weights for the memory e2e specs (14-2 S8): copy from ffcore_model_cache, no network)
+99995f7d2be4b3a28c74f0d36ee97f8c04ee0571
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
+
+=== 11:54:39 e2e image (up --build --pull never --no-start --no-deps e2e)
+#9 exporting layers done
+#9 writing image sha256:d4a6138fa4f47f4e1007a73a3bff9d948bdfddfc13df99c8ba6f3af590d19ace 0.0s done
+#9 naming to docker.io/ffcore/e2e:0.0.0-main
+#9 naming to docker.io/ffcore/e2e:0.0.0-main 0.0s done
+ Volume "ffmain_e2e_node_modules"  Creating
+ Volume "ffmain_e2e_node_modules"  Created
+ Container ffmain-e2e-1  Creating
+ Container ffmain-e2e-1  Created
+e2e-image exit=0
+
+=== 11:55:13 e2e A. stack FAKE_EMBED=0 (model-missing stage)
+ Container ffmain-langfuse-web-1  Healthy
+ Container ffmain-mcp-sql-1  Healthy
+ Container ffmain-mcp-search-1  Healthy
+upA exit=0
+
+=== 11:56:17 e2e A. seed (prompts + superadmin)
+2026-11-25 08:56:45,349 WARNING langfuse Prompt 'platform_rules-label:production' not found during refresh, evicting from cache.
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+superadmin created: dc9a71f6-18d2-466c-9e41-0807ea8331f6
+
+=== 11:57:05 e2e A. @model-missing
+  ✓  1 [chromium] › tests/e2e/test_10bp1_10_readiness.spec.ts:10:5 › test_10bp1_10_readiness: @model-missing without weights the page says why and how to fix it (3.6s)
+  1 passed (3.5m)
+e2e-mm exit=0
+
+=== 12:01:03 e2e B. whole stack FAKE_EMBED=1 + NER (memory specs)
+ Container ffmain-migrate-1  Exited
+ Container ffmain-mcp-search-1  Healthy
+ Container ffmain-mcp-sql-1  Healthy
+upB exit=0
+FAKE_EMBED=1
+
+=== 12:02:08 e2e B. main run (grep-invert @model-missing, fake upstream)
+  ✓   67 [chromium] › tests/e2e/test_10af_3_provider_test.spec.ts:12:5 › test_10af_3_provider_test: an unsaved configuration is tested, and a failed test does not block saving (3.4s)
+  ✓   87 [chromium] › tests/e2e/test_10bp1_12_query_failures.spec.ts:7:5 › test_10bp1_12_query_failures: a failed knowledge base read is an error, never an empty screen (2.3s)
+  ✓   93 [chromium] › tests/e2e/test_10bp1_4_gate_reject.spec.ts:10:5 › test_10bp1_4_gate_reject: a rejected and a failed file stay in the list with their reason and code (5.2s)
+  ✓  119 [chromium] › tests/e2e/test_10bp2_13_query_failures.spec.ts:9:5 › test_10bp2_13_query_failures: a missing record or a failed list is an error, never an empty screen (6.5s)
+  ✘  204 [chromium] › tests/e2e/test_14_1_memory.spec.ts:18:5 › test_14_1_used_note_and_forget: the next run has no memory block (5.6m)
+  ✘  208 [chromium] › tests/e2e/test_14_2_screens_themes.spec.ts:31:9 › test_14_2_screens_themes: light desktop (47.9s)
+  ✘  212 [chromium] › tests/e2e/test_17_1_oidc_sign_in.spec.ts:10:5 › test_17_1_oidc_sign_in_chat_only: the organisation button signs in, the console redirects to the chat (31.1s)
+  ✘  214 [chromium] › tests/e2e/test_17_3_users_import.spec.ts:9:5 › test_17_3_import_then_forced_password (33.9s)
+  ✘  217 [chromium] › tests/e2e/test_17_5_mappings_providers.spec.ts:9:5 › test_17_5_project_admin_mappings (37.1s)
+  ✘  218 [chromium] › tests/e2e/test_17_5_mappings_providers.spec.ts:32:5 › test_17_5_identity_screen (25.0s)
+  ✘  220 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: light mobile (3.1m)
+    Error: expect(locator).toBeVisible() failed
+    Error: expect(page).toHaveURL(expected) failed
+    Error: expect(locator).toContainText(expected) failed
+  7 failed
+  208 passed (43.6m)
+e2e-main exit=1
+
+=== 12:46:09 docs/images after e2e (FOLLOWUP-221: expect no new change)
+114
+
+=== 12:46:10 down -v
+ Volume ffmain_knowledge_storage  Removed
+ Volume ffmain_langfuse_postgres_data  Removed
+
+=== 12:46:35 exit code summary (FOLLOWUP-234: every step, non-zero => GATE=KIRMIZI)
+test-int exit=125
+e2e-main exit=1
+GATE=KIRMIZI
+
+=== 12:46:36 done
+gate script exit 0

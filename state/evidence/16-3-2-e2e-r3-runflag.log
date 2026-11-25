@@ -1,0 +1,75 @@
+=== 16-3-2 e2e r3 HEAD=1d5e8ff9b8d922e8ccdd3d1a887f5cdde67a7d76 2026-11-24 14:56:29 (K-16-0057 A: backend image rebuilt with cache)
+0
+
+=== 14:56:30 VM disk headroom
+overlay         118G   92G   20G  83% /
+
+=== 14:56:32 leftover down -v (stopped r3)
+ Volume ffcore-16_model_cache  Removed
+
+=== 14:56:39 VM disk before build
+overlay         118G   92G   21G  82% /
+
+=== 14:56:43 backend image (cached rebuild: up --build --pull never --no-start --no-deps backend)
+ Volume "ffcore-16_postgres_data"  Creating
+ Volume "ffcore-16_postgres_data"  Created
+ Volume "ffcore-16_langfuse_postgres_data"  Creating
+ Volume "ffcore-16_langfuse_postgres_data"  Created
+ Container ffcore-16-backend-1  Creating
+ Container ffcore-16-backend-1  Created
+backend-image exit=0
+
+=== 14:56:54 VM disk after build
+overlay         118G   92G   21G  82% /
+avail_gb=21
+
+=== 14:56:59 NER weights (copy from ffcore_model_cache, no network)
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
+
+=== 14:57:08 stack (up --no-build --pull never --wait)
+ Container ffcore-16-langfuse-clickhouse-1  Healthy
+ Container ffcore-16-mcp-search-1  Healthy
+ Container ffcore-16-mcp-sql-1  Healthy
+up exit=0
+
+=== 14:58:21 seed (prompts + superadmin)
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+superadmin created: 969c9950-857c-4da5-97d5-f328cb2b38a0
+
+=== 14:58:54 whole suite (grep-invert @model-missing), no screenshots
+e2e-main exit=16
+
+=== 14:59:03 16-3-2 spec with screenshots
+e2e-shots exit=16
+
+=== 14:59:09 sync_runs
+ layer | mode | status | error | listed | added | skipped 
+-------+------+--------+-------+--------+-------+---------
+(0 rows)
+
+
+=== 14:59:16 service + Langfuse logs (error lines per service)
+backend lines=14 errors=0
+worker lines=7 errors=5
+sync-worker lines=12 errors=0
+agent-worker lines=3 errors=0
+langfuse-web lines=1198 errors=0
+langfuse-worker lines=263 errors=0
+langfuse-clickhouse lines=11 errors=0
+langfuse-postgres lines=58 errors=0
+
+=== 15:00:23 docs/images after
+
+=== 15:00:24 down -v
+ Volume ffcore-16_knowledge_storage  Removed
+ Volume ffcore-16_langfuse_clickhouse_data  Removed
+containers=0 volumes=0
+
+=== 15:00:49 exit summary
+e2e-main exit=16
+e2e-shots exit=16
+E2E=KIRMIZI
+
+=== 15:00:50 done

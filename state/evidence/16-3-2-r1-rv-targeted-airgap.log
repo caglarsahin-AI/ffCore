@@ -1,0 +1,13 @@
+HEAD=6163822eb482b6d91cc7027fe0a1f1f9f632b329 stack=ffcore-rv light (git archive copy; targeted 16, airgap rerun after the Docker restart cut the first)
+utc now 2026-11-25 06:55
+cmd: tools -e DEPLOY_PROFILE=airgap -e OFFLINE=true pytest <16 unit/contract/integration, 28 files> -q (airgap)
+223 passed, 1 warning in 1137.80s (0:18:57)
+utc now 07:15
+cmd: tools ruff check + format --check (16-3-2 backend files)
+All checks passed!
+22 files already formatted
+cmd: docker compose -p ffcore-rv --env-file .env.test --profile tools down -v
+ Volume ffcore-rv_langfuse_postgres_data  Removed
+ Network ffcore-rv_default  Removed
+left: containers=0 volumes=0 networks=0
+utc now 07:15

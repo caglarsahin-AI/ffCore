@@ -1,0 +1,11 @@
+HEAD=b7bcfc4f + uncommitted code (regen done) 2026-11-24 03:09:45 typecheck + lint (node --network none)
+typecheck=0
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+lint=0
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+

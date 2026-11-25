@@ -19,6 +19,7 @@ from ffcore.api.schemas import UserCreate, UserList, UserOut, UserUpdate
 from ffcore.core.audit import AuditEntry, audited, request_context, write_event
 from ffcore.core.auth import Actor, require_superadmin
 from ffcore.core.config import Settings, get_settings
+from ffcore.core.errors import ApiError
 from ffcore.core.identity import temporary_password
 from ffcore.core.passwords import hash_password
 from ffcore.models.identity import User
@@ -107,6 +108,7 @@ async def update_user(
     source = target or user.auth_source
     if superadmin and source != "local":
         raise invalid("superadmin_must_be_local", "A superadmin must be a local account.")
+    await _guard_superadmin(session, actor, user, _lost_power(changes))
     temporary = None
     if target is not None and target != user.auth_source:
         if target == "local":
@@ -128,6 +130,70 @@ async def update_user(
     if temporary is not None:
         out.temporary_password = temporary  # this answer only; never stored in clear
     return out
+
+
+LAST_SUPERADMIN = "last_superadmin_protected"
+
+
+def _lost_power(changes: dict) -> str | None:
+    """The field through which a change takes a superadmin's power away, or None."""
+    if changes.get("is_active") is False:
+        return "is_active"
+    if changes.get("is_superadmin") is False:
+        return "is_superadmin"
+    if changes.get("superadmin_access") == "read":
+        return "superadmin_access"
+    return None
+
+
+def _is_writer(user: User) -> bool:
+    return bool(
+        user.is_superadmin
+        and user.superadmin_access == "edit"
+        and user.is_active
+        and user.auth_source == "local"
+        and user.deleted_at is None
+    )
+
+
+def _protected(reason: str, field: str) -> ApiError:
+    error = conflict(
+        LAST_SUPERADMIN,
+        "You cannot turn off, demote or delete your own superadmin account."
+        if reason == "self"
+        else "This change would leave no active local superadmin who can make changes.",
+    )
+    # audited() records the refusal as denied with this detail (core/audit.py).
+    error.audit_detail = {"code": LAST_SUPERADMIN, "reason": reason, "field": field}
+    return error
+
+
+async def _guard_superadmin(session, actor: Actor, user: User, field: str | None) -> None:
+    """17-3 r2 (R-17-0019 MAJOR-1, K-17-0034 A): a superadmin cannot take their own power away,
+    and no change may leave zero active local edit superadmins (the recovery account; a lockout
+    is undone only in the database). Every writer's row is locked in id order before counting,
+    so two superadmins demoting each other at the same time cannot both pass: the second waits,
+    then sees the first demotion."""
+    if field is None:
+        return
+    if user.is_superadmin and str(user.id) == actor.actor_id:
+        raise _protected("self", field)
+    if not _is_writer(user):
+        return
+    writers = await session.scalars(
+        select(User.id)
+        .where(
+            User.is_superadmin,
+            User.superadmin_access == "edit",
+            User.is_active,
+            User.auth_source == "local",
+            User.deleted_at.is_(None),
+        )
+        .order_by(User.id)
+        .with_for_update()
+    )
+    if not [writer for writer in writers if writer != user.id]:
+        raise _protected("last_edit_superadmin", field)
 
 
 def _provider_configured(target: str, settings: Settings) -> bool:
@@ -206,5 +272,6 @@ async def delete_user(
     user_id: UUID, request: Request, actor: Writer, session: SessionDep, resource_id: UserIdDep
 ) -> None:
     user = await _get(session, user_id)
+    await _guard_superadmin(session, actor, user, "deleted_at")
     user.deleted_at = func.now()
     user.token_version += 1

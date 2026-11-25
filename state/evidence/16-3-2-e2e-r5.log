@@ -1,0 +1,92 @@
+=== 16-3-2 e2e r5 (K-16-0061: 16-3-2 spec only, same backend image f1847a76, no build) HEAD=36705ad9cac0f2403587d04c9b285b58a60f4394 2026-11-24 15:56:33 (K-16-0057 A: backend image rebuilt with cache)
+0
+
+=== 15:56:34 VM disk headroom
+overlay         118G   92G   21G  82% /
+
+=== 15:56:37 image ids
+ffcore/backend:0.0.0-16 sha256:f1847a76df78537f8ff59074a03ec330c1b929858b875e8d5ad91ad1ca7668ef 2026-11-24T11:56:53.483951Z
+ffcore/e2e:0.0.0-16 sha256:07a47ca6e38116460c6495296e0a32e62e1bba30aeb09385e1e2d6519aadbf26 2026-11-24T01:40:42.9772615Z
+
+=== 15:56:40 leftover down -v
+Warning: No resource found to remove for project "ffcore-16".
+
+=== 15:56:47 NER weights (copy from ffcore_model_cache, no network)
+ Volume "ffcore-16_postgres_data"  Created
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
+
+=== 15:56:57 stack (up --no-build --pull never --wait)
+ Container ffcore-16-langfuse-web-1  Healthy
+ Container ffcore-16-mcp-sql-1  Healthy
+ Container ffcore-16-mcp-search-1  Healthy
+up exit=0
+
+=== 15:58:06 seed (prompts + superadmin)
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+superadmin created: f306ccaf-3ec7-4f38-a845-b7f48c955a38
+
+=== 15:58:45 16-3-2 spec with screenshots
+e2e-shots exit=0
+  ✓  1 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:49:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column (6.2s)
+  ✓  2 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: light desktop (8.3s)
+  ✓  3 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: light mobile (6.8s)
+  ✓  4 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: dark desktop (8.0s)
+  ✓  5 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: dark mobile (6.8s)
+  5 passed (2.5m)
+
+=== 16:02:01 sync_runs
+ layer  | mode  |  status   | error | listed | added | skipped 
+--------+-------+-----------+-------+--------+-------+---------
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+(10 rows)
+
+
+=== 16:02:08 service + Langfuse logs (error lines per service)
+backend lines=222 errors=0
+worker lines=47 errors=5
+sync-worker lines=55 errors=0
+agent-worker lines=3 errors=0
+langfuse-web lines=1198 errors=0
+langfuse-worker lines=263 errors=0
+langfuse-clickhouse lines=11 errors=0
+langfuse-postgres lines=59 errors=0
+
+=== 16:03:02 image ids after
+ffcore/backend:0.0.0-16 sha256:f1847a76df78537f8ff59074a03ec330c1b929858b875e8d5ad91ad1ca7668ef 2026-11-24T11:56:53.483951Z
+
+=== 16:03:04 docs/images after
+?? docs/images/16-3-2-detail-dark-desktop.png
+?? docs/images/16-3-2-detail-dark-mobile.png
+?? docs/images/16-3-2-detail-light-desktop.png
+?? docs/images/16-3-2-detail-light-mobile.png
+?? docs/images/16-3-2-form-dark.png
+?? docs/images/16-3-2-form-light.png
+?? docs/images/16-3-2-list-dark-desktop.png
+?? docs/images/16-3-2-list-dark-mobile.png
+?? docs/images/16-3-2-list-light-desktop.png
+?? docs/images/16-3-2-list-light-mobile.png
+?? docs/images/16-3-2-permissions-dark-desktop.png
+?? docs/images/16-3-2-permissions-dark-mobile.png
+?? docs/images/16-3-2-permissions-light-desktop.png
+?? docs/images/16-3-2-permissions-light-mobile.png
+
+=== 16:03:05 down -v
+ Volume ffcore-16_langfuse_minio_data  Removed
+ Volume ffcore-16_langfuse_postgres_data  Removed
+containers=0 volumes=0
+
+=== 16:03:28 exit summary
+E2E=YESIL
+
+=== 16:03:28 done

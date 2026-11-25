@@ -1,0 +1,86 @@
+=== 16-3-2 e2e diag HEAD=863810f3644e5323ff5dd90eaf9afc5d0795ea70 2026-11-24 06:33:01
+
+=== 06:33:01 NER weights
+ Volume "ffcore-16_redis_data"  Created
+ner-copy exit=0
+
+=== 06:33:10 stack
+ Container ffcore-16-mcp-sql-1  Healthy
+ Container ffcore-16-mcp-search-1  Healthy
+up exit=0
+
+=== 06:35:18 seed
+prompts already present: -
+superadmin created: 2a04c488-ba78-4df2-88fb-c4007d8cb3a0
+
+=== 06:35:47 spec 16-3-2 test_16_3_2_1
+e2e-1632 exit=1
+  ✘  1 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:48:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column (3.1m)
+      41 |     expect(runs.data.filter((r) => r.status === "failed")).toEqual([]);
+  1 failed
+
+=== 06:41:15 sync_runs + source_items
+-[ RECORD 1 ]-----------------------------
+layer      | raw
+mode       | full
+status     | completed
+error      | 
+listed     | 0
+added      | 0
+skipped    | 0
+created_at | 2026-11-24 03:38:12.517491+00
+
+-[ RECORD 1 ]----+-------------------------------------
+id               | fbf3efdf-0fe4-4b6f-b09c-8332ffedbf09
+data_source_id   | 4d5b625f-af3b-4c47-86f1-16b02a7f339f
+layer            | raw
+mode             | full
+trigger          | manual
+requested_by     | 2a04c488-ba78-4df2-88fb-c4007d8cb3a0
+force_prune      | f
+status           | completed
+cancel_requested | f
+created_at       | 2026-11-24 03:38:12.517491+00
+started_at       | 2026-11-24 03:38:12.837179+00
+ended_at         | 2026-11-24 03:38:12.934443+00
+listed           | 0
+added            | 0
+updated          | 0
+deleted          | 0
+skipped          | 0
+reused           | 0
+unchanged        | 0
+errors           | []
+count_before     | 0
+count_after      | 0
+prune_decision   | none
+error            | 
+
+(0 rows)
+
+
+=== 06:41:21 worker logs
+worker lines=7
+sync-worker lines=47
+backend lines=210
+worker-1  | 03:35:09: Starting worker for 3 functions: ingest_document_job, reindex_job, source_layer_job
+worker-1  | 2026-11-24 03:35:09,274 ERROR ffcore.knowledge.worker model_missing name=BAAI/bge-m3 path=/models/huggingface/hub (run `make models`)
+worker-1  | 2026-11-24 03:35:09,274 ERROR ffcore.knowledge.worker model_missing name=BAAI/bge-reranker-v2-m3 path=/models/huggingface/hub (run `make models`)
+worker-1  | 2026-11-24 03:35:09,274 ERROR ffcore.knowledge.worker model_missing name=docling-project/docling-models path=/models/huggingface/hub (run `make models`)
+worker-1  | 2026-11-24 03:35:09,275 ERROR ffcore.knowledge.worker model_missing name=docling-project/docling-layout-heron path=/models/huggingface/hub (run `make models`)
+worker-1  | 2026-11-24 03:35:09,275 ERROR ffcore.knowledge.worker model_missing name=PaddleOCR tr det path=/models/paddleocr/det (run `make models`)
+sync-worker-1  | 2026-11-24 03:38:12,954 INFO ffcore.sources source_raw source=4d5b625f-af3b-4c47-86f1-16b02a7f339f run=fbf3efdf-0fe4-4b6f-b09c-8332ffedbf09 status=completed listed=0 added=0 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+
+=== 06:41:41 spec 14-1 memory
+e2e-141 exit=0
+  ✓  1 [chromium] › tests/e2e/test_14_1_memory.spec.ts:18:5 › test_14_1_used_note_and_forget: the next run has no memory block (16.9s)
+  ✓  2 [chromium] › tests/e2e/test_14_1_memory.spec.ts:42:5 › test_14_1_delete_on_the_memory_page: the next run has no memory block (3.9s)
+  ✓  3 [chromium] › tests/e2e/test_14_1_memory.spec.ts:61:5 › test_14_1_opt_out: no memory is used while the member has it off (2.9s)
+  ✓  4 [chromium] › tests/e2e/test_14_1_memory.spec.ts:81:5 › test_14_1_admin_sees_numbers_not_text (5.9s)
+  4 passed (2.2m)
+
+=== 06:44:14 down -v
+ Volume ffcore-16_model_cache  Removed
+containers=0 volumes=0
+
+=== 06:44:39 done

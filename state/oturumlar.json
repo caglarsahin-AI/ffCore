@@ -3,7 +3,9 @@
     "local_709fab08-44f0-4a68-bd77-2c627c99e07e": {
       "rol": "koordinator",
       "lease": "ffcore-koordinator-20261102",
-      "acildi": "2026-11-02T09:54"
+      "acildi": "2026-11-02T09:54",
+      "model": "claude-opus-5-5",
+      "model_not": "2026-11-24 15:13 kullanıcı kararıyla Fable 5.1 → Opus 5.5 (aynı oturum)"
     },
     "local_2c614b1c-69a4-4b61-8f27-6fc22e79a607": {
       "rol": "inceleyici",
@@ -138,13 +140,22 @@
       "lease": "ffcore-isci-c-17",
       "acildi": "2026-11-23T11:08",
       "model": "claude-opus-5-5",
-      "durum": "AKTIF"
+      "durum": "RETIRED",
+      "kapandi": "2026-11-25T15:21"
     },
     "local_feddf3b9-fa88-4f54-9fec-06071b8cf1e2": {
       "rol": "inceleyici",
       "paket": "dalga-9",
       "lease": "ffcore-inceleyici-d9b",
       "acildi": "2026-11-23T23:59",
+      "model": "claude-opus-5-5",
+      "durum": "AKTIF"
+    },
+    "local_c3944a93-bb21-43a2-9cca-cdddfb8cab34": {
+      "rol": "isci-c",
+      "paket": "mkt-ekran",
+      "lease": "ffcore-isci-c-mkt",
+      "acildi": "2026-11-25T15:50",
       "model": "claude-opus-5-5",
       "durum": "AKTIF"
     }

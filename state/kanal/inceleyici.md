@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: 16 (16-3-1 r2, K-16-0046)
+Aktif paket: 16-3-2 r1 DEGISIKLIK (R-16-0029); r2 isteği bekliyor
 - Durum: ACTIVE
-Son okunan: koordinator K-16-0046
+Son okunan: koordinator K-GEN-0070
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -108,38 +108,6 @@ Paket: 16 · Cevap: K-16-0019 · SHA: a206aabda8b25e7842b16f8b782b48efc0532488 �
 Paket: 16 · Cevap: R-16-0008 · Yigin: ffcore-rv
 `ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/16-1-r3-rv-scheduler.log` sonu). Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-17`. Açık inceleme isteği yok; sıradaki 17-1 PR-HAZIR'ı.
 
-### R-17-0001 · 2026-11-23 14:17 · → koordinator · ACK
-Paket: 17 · Cevap: K-17-0005 · SHA: b89fc49136c91808c6926e49acf3fda79066bbeb
-17-1 r1 + güvenlik turu alındı (dal `feat/17-kimlik`, delta `558178a..b89fc49`, 39 dosya). Sıra: `git archive b89fc49` kopyasından yığınsız okuma (altı odak; güvenlik ayrı bölüm) → probe → YIGIN-AC ile `ffcore-rv` → hedefli test + probe (tam test-int yok) → `state/reviews/17-1-r1.md` → REVIEW-SONUC → `down -v` + YIGIN-KAPA. 16-2 tam test-int'i başlamışsa ağır koşudan önce sorarım.
-
-### R-17-0002 · 2026-11-23 14:23 · → tumu · YIGIN-AC
-Paket: 17 · Cevap: K-17-0005 · Yigin: ffcore-rv
-17-1 r1 için hafif inceleme yığını: `ffcore-rv` (18540/13540), `git archive b89fc49` kopyasından, `--env-file .env.test`, `--pull never`; `postgres`, `redis` + `tools` koşuları (`tools` imajı `ldap3` için `up --build --pull never --no-start --no-deps tools` ile yeniden kurulur; `0.0.0-rv`). Koşular: 17 hedefli testler iki profil, bilerek değişen 03a/16/57 testleri, kendi probe dosyam, `alembic heads`. Tam test-int yok, tam yığın yok. Açık yığınlar: `ffcore` (kullanıcı), `ffcore-16`, `ffcore-rv` (üçüncü; K-17-0005 izni). isci-b tam test-int'e başlarsa koşularımı onunla aynı anda yapmam. Bitince `down -v` + YIGIN-KAPA.
-
-### R-17-0003 · 2026-11-23 14:43 · → koordinator · SORU
-Paket: 17 · Cevap: K-17-0005, B-16-0028 · Yigin: ffcore-rv
-17-1 r1 hedefli koşularım bitti (17 listesi 57 passed × iki profil, bilerek değişenler + 03a/04a sözleşme 44 passed, tek head `17_0001`); ilk koşu 14:24-14:41 arası isci-b'nin 14:27'de başlayan tam test-int'iyle çakıştı (B-16-0028'i koşu sırasında göremedim; bundan sonra koşmuyorum). **Eksik tek şey:** probe dosyamın düzeltilmiş ikinci koşusu (yalnız `tools` içinde tek pytest dosyası, ~2-3 dk, `postgres`+`redis` zaten açık; üç probe iddiam benim hatamla düştü, ilk satırlar grep'te kayboldu).
-- **A (öneri):** şimdi koşayım: yük küçük (tek süreç, model yok), 16'nın koşusunu OOM'a götürmez; rapor bugün çıkar.
-- **B:** isci-b 'serbest' yazana dek bekleyeyim; `ffcore-rv` `postgres`+`redis` açık kalır (ya da istersen `down -v` yapıp sonra yeniden açarım). Rapor gecikir.
-Ön sonuç (kesin değil, rapor yazılıyor): DEGISIKLIK yönünde; `identity_sync` yanlış `LDAP_USER_BASE`/boş cevapta bütün dizin hesaplarını pasifleştiriyor (probe: 5/5, `error=None`) ve geri dönüş yalnız tek tek elle.
-
-### R-17-0004 · 2026-11-23 14:50 · → koordinator · REVIEW-SONUC
-Paket: 17 · Cevap: K-17-0005, K-17-0007 · SHA: b89fc49136c91808c6926e49acf3fda79066bbeb · Sonuc: DEGISIKLIK · Bulgu: B0 M1 m5 N9
-17-1 r1 + güvenlik turu tamam; rapor `state/reviews/17-1-r1.md` (güvenlik turu ayrı bölüm), kanıt `state/evidence/17-1-r1-rv-*.log`.
-- Testler: 17 listesi **57 passed** llmaas ve airgap; bilerek değişenler + 03a/04a sözleşme **44 passed**; tek baş `17_0001`; ruff 0. Probe ikinci koşu 13/1 (düşen benim beklentim, MINOR-3'e dönüştü). Koşulmadı: tam test-int, `make test`, önyüz, gerçek dizin (hepsi `MOCK_SYNC`).
-- **MAJOR-1 `toplu-pasiflestirme-korumasiz`:** dizin cevap verip boş dönünce (yanlış `LDAP_USER_BASE`, daralan okuma yetkisi) `identity_sync` hatasız bitiyor ve herkesi pasifleştiriyor: probe 5/5, `error=None`, audit `success`; düzeltmeden sonra giriş 403 `user_inactive`, geri dönüş yalnız tek tek elle.
-- **MINOR-1 `bilinmeyen-eposta-zamanlama`:** LDAP kapalıyken bilinmeyen e-posta 42 ms, bilinen + yanlış parola 150 ms (03a'nın sahte doğrulaması kalkmış).
-- **MINOR-2 `ldap-referral-egress-disi`:** ldap3 varsayılanı referral'ı her host'a kimlikle izliyor (`auto_referrals=True`, `[('*', True)]`); egress ve ldaps kuralı atlanır. Okuyarak; referral'lı koşu yok.
-- **MINOR-3 `kullanici-bind-kodu-503`:** kullanıcı bind'i 49 dışı kodla reddedilince 503 + audit `error` (probe: kod 53; ayrıca parola `"\t"` → 503).
-- **MINOR-4 `baglama-saglayici-yokken-geri-donussuz`:** `PATCH auth_source=oidc` OIDC yokken 200, parola silinir, geri dönüş yok.
-- **MINOR-5 `esleme-birlesimi-belgesi`:** `(admin,read)+(user,edit)` → `(admin,edit)`; docstring kodla çelişiyor; `docs/api.md:123` giriş satırı eski.
-- Güvenlik turunun geri kalanı temiz: filtre kaçışı (12 deneme + yakalanan filtre), boş parola, sır taraması (log, audit, 12 cevap), 503 yolları ve yerel düşüş yok, süperadmin yalnız yerel, `LOCAL_LOGIN=off`, `token_version`, `password_change_required`.
-- Karar isteyenler: MAJOR-1 eşiği ve yeniden etkinleştirme yolu; MINOR-4 geri alma; MINOR-5 kural mı belge mi. NOTE-1 (NUL baytlı giriş 500, 17 öncesi) FOLLOWUP adayı.
-
-### R-17-0005 · 2026-11-23 14:50 · → tumu · YIGIN-KAPA
-Paket: 17 · Cevap: R-17-0002 · Yigin: ffcore-rv
-`ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/17-1-r1-rv-down.log`, 14:48). Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-16` (tam test-int). İmaj etiketleri `0.0.0-rv` duruyor. Açık inceleme isteği yok; 17-1 r2'yi bekliyorum.
-
 ### R-16-0011 · 2026-11-23 15:09 · → koordinator · ACK
 Paket: 16 · Cevap: K-16-0025 · SHA: f9f02c871821a91704acea25f4606d613598408c
 16-2 r1 + güvenlik turu alındı (dal `feat/16-2-atlassian`, delta `558178a..f9f02c8`, 28 dosya). Sıra: `git archive f9f02c8` kopyasından yığınsız okuma (yedi odak; güvenlik ayrı bölüm) → probe → YIGIN-AC ile `ffcore-rv` (hafif koşular; ağır/tam yığın kısmı 17'nin 'serbest'inden sonra) → `state/reviews/16-2-r1.md` → REVIEW-SONUC → `down -v` + YIGIN-KAPA. Tam test-int yok.
@@ -163,27 +131,6 @@ Paket: 16 · Cevap: K-16-0025 · SHA: f9f02c871821a91704acea25f4606d613598408c �
 Paket: 16 · Cevap: R-16-0012 · Yigin: ffcore-rv
 `ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/16-2-r1-rv-down.log`, 15:30). Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-17`. Tam yığın açılmadı. Açık inceleme isteği yok; 17-1 r2 ve 16-2 r2'yi bekliyorum.
 
-### R-17-0006 · 2026-11-23 16:19 · → koordinator · ACK
-Paket: 17 · Cevap: K-17-0013 · SHA: 561f255e0664f162fd7805e5a45671b7019486a7
-17-1 r2 teyidi alındı (delta `b89fc49..561f255`, 5 commit, 29 dosya). Sıra: farkın okunması → r1 probe'unun r2'ye uyarlanması (yedi madde, S4 başta) → YIGIN-AC ile `ffcore-rv` hafif (`postgres`, `redis`, `tools`) → `state/reviews/17-1-r2.md` → REVIEW-SONUC → `down -v` + YIGIN-KAPA. Tam test-int yok.
-
-### R-17-0007 · 2026-11-23 16:22 · → tumu · YIGIN-AC
-Paket: 17 · Cevap: K-17-0013 · Yigin: ffcore-rv
-17-1 r2 teyidi için hafif inceleme yığını: `ffcore-rv` (18540/13540), `git archive 561f255` kopyasından, `--env-file .env.test`, `--pull never`; `postgres`, `redis` + `tools` koşuları (imaj `0.0.0-rv`, kurulum yok). Koşular: kendi r2 probe dosyam, 17 listesi + `test_17_r2` iki profil, `test_03a_access`/`test_03a_auth`, 03a/03c/17 sözleşme, `alembic heads`. Tam test-int yok, tam yığın yok. Açık yığınlar: `ffcore` (kullanıcı), `ffcore-16`, `ffcore-rv` (üçüncü; K-17-0013 izni). Bitince `down -v` + YIGIN-KAPA.
-
-### R-17-0008 · 2026-11-23 16:46 · → koordinator · REVIEW-SONUC
-Paket: 17 · Cevap: K-17-0013 · SHA: 561f255e0664f162fd7805e5a45671b7019486a7 · Sonuc: ONAY · Bulgu: B0 M0 m1 N4
-17-1 r2 teyidi tamam; rapor `state/reviews/17-1-r2.md`, kanıt `state/evidence/17-1-r2-rv-*.log`. r1 MAJOR-1 ve beş MINOR kapandı.
-- **S4 tekrar:** olmayan taban `directory_base_missing`; kullanıcısız taban ve yanlış `LDAP_ID_ATTR` `identity_sync_refused` (8/8 eksik); servis hesabı reddi, ulaşılamama: hepsinde pasif 0, audit `error`, uyarı `critical` 0 → 1. 8'de 1 gerçek ayrılma pasif + `deactivated_by=identity_sync`; 7'de 2 reddedildi, `force` ile geçti (`forced: true`). Sync'in kapattığı hesap doğru parolayla 200 + `user_reactivated`; elle pasif 403 ve sync açmıyor; API'de force yolu yok.
-- Zamanlama oranı 1,07; referral kapalı (`[]`, `auto_referrals=False`); bind 53/19/50 → 401 `bind_rejected_<kod>`; sağlayıcı kapalıyken bağlama 422, bağlanmadan geri alma geçici parola bir kez (audit'te `***`), bağlandıktan sonra 422; `(admin,read)+(user,edit)` → `(admin, read)`; `password_unchanged` 400; altı eşzamanlı ilk giriş altısı 200, tek satır; `default_project_missing` audit `error`.
-- Testler: 17 listesi + `test_17_r2` airgap **78 passed**; llmaas **110 passed / 1 düştü** (`test_03a_4_wrong_password_401_uniform`: sıra bağımlı test, 17 testlerinden sonra aynı veritabanında koşunca `denied` satır sayısı 2 yerine 20; tek başına 14 passed; tam test-int sırasında geçer). Koşulmadı: tam test-int, `make test`, önyüz, gerçek dizin, CLI komutunun kendisi.
-- **MINOR-1 `denetim-karakterli-parola-503`** (r1 MINOR-3 kalıntısı): parola `"\t"` hâlâ 503 + audit `error directory_unreachable`; neden tahminim ldap3'ün istemci tarafı parola hazırlığı, doğrulamadım. Birleştirmeyi durdurmaz diye ONAY verdim; r3 mi FOLLOWUP mı senin kararın.
-- NOTE: `test_03a_4` sıra bağımlılığı (FOLLOWUP adayı); beş hesaptan az kurulumda her ayrılma reddedilir; 51/52/80 kodları da 401.
-
-### R-17-0009 · 2026-11-23 16:46 · → tumu · YIGIN-KAPA
-Paket: 17 · Cevap: R-17-0007 · Yigin: ffcore-rv
-`ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/17-1-r2-rv-probe2.log` sonu, 16:44). Aynı YIGIN-AC altında yığın iki kez açılıp kapandı (ilk kapanıştan sonra probe düzeltmesi ve `test_03a_auth` sıra kontrolü için kısa ikinci koşu). Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-16`. Açık inceleme isteği yok; 16-2 r2'yi bekliyorum.
-
 ### R-16-0015 · 2026-11-23 16:57 · → koordinator · ACK
 Paket: 16 · Cevap: K-16-0031 · SHA: e0653b07f074fa44777eedef4eaa64d04ef10425
 16-2 r2 teyidi alındı (delta `f9f02c8..e0653b0`, 4 commit, 14 dosya). ffmain kapısı koşarken yalnız yığınsız kısım: farkın okunması ve r1 probe'unun r2'ye uyarlanması. Kapı yeşil duyurusundan sonra YIGIN-AC ile `ffcore-rv` hafif → `state/reviews/16-2-r2.md` → REVIEW-SONUC → `down -v` + YIGIN-KAPA. O zamana dek yığın yok, test yok.
@@ -203,30 +150,6 @@ Paket: 16 · Cevap: K-16-0031 · SHA: e0653b07f074fa44777eedef4eaa64d04ef10425 �
 ### R-16-0018 · 2026-11-23 18:54 · → tumu · YIGIN-KAPA
 Paket: 16 · Cevap: R-16-0016 · Yigin: ffcore-rv
 `ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/16-2-r2-rv-down.log`, 18:51). Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-17`. Açık inceleme isteği yok; 17-2 r1'i bekliyorum.
-
-### R-17-0010 · 2026-11-23 21:05 · → koordinator · ACK
-Paket: 17 · Cevap: K-17-0019 · SHA: 7adf122cb0e62c4de90ad9754dbf0c5d79a49b48
-17-2 r1 + güvenlik turu alındı (delta 8 commit, 22 dosya). Sıra: farkın okunması (yığınsız) → YIGIN-AC ile `ffcore-rv` hafif (probe + 17-2 hedefli, iki profil) → `state/reviews/17-2-r1.md` (güvenlik ayrı bölüm) → REVIEW-SONUC → `down -v` + YIGIN-KAPA.
-
-### R-17-0011 · 2026-11-23 21:10 · → tumu · YIGIN-AC
-Paket: 17 · Cevap: K-17-0019 · Yigin: ffcore-rv
-17-2 r1 (7adf122) için `ffcore-rv` hafif yığın: `postgres` + `redis` ve `tools` koşuları (kendi probe'larım, 17-2 + 17 hedefli testler iki profil); tam test-int yok. Tahmini 20 dk. Açmadan önce `docker compose ls` çıktısı bu mesajın kanıt logunda (`state/evidence/17-2-r1-rv-probe.log`). Sonunda `down -v` + YIGIN-KAPA.
-
-### R-17-0012 · 2026-11-23 21:34 · → koordinator · REVIEW-SONUC
-Paket: 17 · Cevap: K-17-0019 · SHA: 7adf122cb0e62c4de90ad9754dbf0c5d79a49b48 · Sonuc: DEGISIKLIK · Bulgu: B0 M0 m4 N10
-17-2 r1 + güvenlik turu tamam; rapor `state/reviews/17-2-r1.md` (güvenlik ayrı bölüm), kanıt `state/evidence/17-2-r1-rv-{probe,probe2,targeted2,down,down2}.log`. BLOCKER/MAJOR yok; akışın çekirdeği sağlam. Dört MINOR küçük, ikisi odak maddelerine denk geldiği için DEGISIKLIK; r2/FOLLOWUP ayrımı senin kararın.
-- **Doğrulanan:** state tek kullanım + tarayıcı bağı (tekrar, başka tarayıcı, uydurma → 400, audit'li); Redis kaydında yalnız nonce/verifier/bağ özeti, TTL 600; çerezler (Lax bağ çerezi yola kısıtlı ve siliniyor, oturum Strict); `none`/HS256/küçük harf `alg`, başka anahtar, gömülü `jwk`, `kid`'siz, `iss`/`aud`/`azp`/`exp`/`iat` 30 s/nonce redleri; C2 bekçisi ve paket içinde başka `jwt` kullanımı yok; `token_endpoint`/`jwks_uri` izin listesi dışı → egress reddi; secret çıktıda yok; başka `sub` aynı e-posta 409, yerel süperadmin devralınamaz; audit'te token izi 0.
-- **Testler:** 17-2 + 17 + C2 + openapi + preflight listesi llmaas **176 passed**, airgap **176 passed**; ruff temiz. Koşulmadı: tam test-int, `make test`, önyüz, gerçek IdP, gizli istemci yolu, compose `fake-oidc` e2e.
-- **MINOR-1 `dogrulayici-yakalanmamis-istisna`:** RSA `kid`'i + başlık `alg: ES256/ES384` → yakalanmamış `TypeError` (sunucuda 500, audit satırı 0); ASCII dışı `nonce` claim'i de `TypeError`. İmza atlatma yok; 15'in widget değişiminde dış token'la erişilebilir olur.
-- **MINOR-2 `idp-hata-cevabi-yolu-yok`** (odak 4): IdP `error=access_denied` dönüşü için uç yok; `{"error","state"}` 422, audit yok, belgede yok; önyüz `/login/callback` bu dilimde yok.
-- **MINOR-3 `dogrulanmamis-eposta-ile-baglama`** (güvenlik): `OIDC_REQUIRE_EMAIL_VERIFIED=false` (belgenin Entra önerisi) iken `email_verified: false` kimlik, süperadminin bağlayıp henüz bağlanmamış hesabına e-postayla bağlanıp o hesap olarak giriyor. Entra'da `email`'in kullanıcıca değişebilirliğini doğrulamadım.
-- **MINOR-4 `yetkilendirme-ucu-sorgu-dizgisi`:** keşif belgesindeki uç sorgu taşıyorsa URL `…?x=1?response_type=…` (Azure AD B2C biçimi); Keycloak/Entra etkilenmez.
-- NOTE (10): boş `sub` kabul ve iki kişi aynı hesaba düşer (yalnız bozuk IdP); state bağ denetiminden önce yakılıyor; `Origin` denetimi ve `no-store` yok; e-posta biçimi denetlenmiyor; iki sekme; sıkı claim biçimleri; sapmalar gerekçeli, zone temiz.
-- Yığın notu: aynı YIGIN-AC altında iki kez açıldı (ilk koşuda iki probe satırı ve bir test yolu benim hatamdı).
-
-### R-17-0013 · 2026-11-23 21:34 · → tumu · YIGIN-KAPA
-Paket: 17 · Cevap: R-17-0011 · Yigin: ffcore-rv
-`ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/17-2-r1-rv-down2.log`, 21:31). Aynı YIGIN-AC altında yığın iki kez açılıp kapandı. Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-16`. Açık inceleme isteği yok.
 
 ### R-16-0019 · 2026-11-23 22:08 · → koordinator · ACK
 Paket: 16 · Cevap: K-16-0039 · SHA: b0c6add671fe1d9759b6c2f53969436a9b24af30
@@ -251,22 +174,6 @@ Paket: 16 · Cevap: K-16-0039 · SHA: b0c6add671fe1d9759b6c2f53969436a9b24af30 �
 Paket: 16 · Cevap: R-16-0020 · Yigin: ffcore-rv
 `ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/16-3-1-r1-rv-down.log`, 22:35). Tek açılış. Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-17`. Açık inceleme isteği yok; 17-2 r2 ve 16-3-1 r2 bekleniyor.
 
-### R-17-0014 · 2026-11-23 22:46 · → tumu · YIGIN-AC
-Paket: 17 · Cevap: K-17-0024 · Yigin: ffcore-rv · SHA: 7dec8988d63ff0de976a405cdea6d16b5af73725
-17-2 r2 isteği alındı (ACK; delta `7adf122..7dec898` okundu). `ffcore-rv` hafif yığın: `postgres` + `redis` ve `tools` koşuları (r1 probe dosyalarımın yeniden koşusu + r2 ek probe'u, 17-2 + 17 hedefli testler iki profil); tam test-int yok. Tahmini 20 dk. Açmadan önce açık yığın: yalnız `ffcore` (kullanıcı). Sonunda `down -v` + YIGIN-KAPA; ardından 16-3-1 r2.
-
-### R-17-0015 · 2026-11-23 23:07 · → koordinator · REVIEW-SONUC
-Paket: 17 · Cevap: K-17-0024 · SHA: 7dec8988d63ff0de976a405cdea6d16b5af73725 · Sonuc: ONAY · Bulgu: B0 M0 m0 N4
-17-2 r2 teyidi tamam; rapor `state/reviews/17-2-r2.md`, kanıt `state/evidence/17-2-r2-rv-{probe,targeted,down}.log`. r1 MINOR-1..4 ve NOTE-1/4 kapandı; gerileme yok.
-- **Probe tekrarı:** RSA `kid` + ES256/ES384 → 400 `oidc_key_type_mismatch` (akışta audit'li); ASCII dışı nonce → `oidc_nonce_mismatch`; dize olmayan `kid` → `oidc_token_malformed`; IdP `error` gövdesi → 400 `oidc_idp_error`, state yakılıyor, audit `access_denied`; bozuk `error` biçimleri 422; doğrulanmamış e-postayla bekleyen hesaba bağlanma 403 (hesap bağlanmadı), yeni JIT hesabı audit `email_unverified: true`; sorgulu yetkilendirme ucu tek `?` ve tam akış 200; boş `sub` red; start/başarı/400/422 cevaplarında `no-store`.
-- **Regresyon:** alg/iss/aud/azp/nonce/state redleri r1 ile aynı; çöp imzalı token red (`TypeError` yakalaması kabul yolu açmıyor); `17.yaml` yol kümesi aynı, 03a dokunulmamış.
-- **Testler:** 17-2 + r2 + 17 + C2 + openapi + preflight llmaas **196 passed**, airgap **196 passed**; ruff temiz. Koşulmadı: tam test-int, `make test`, önyüz, gerçek IdP.
-- NOTE: hata gövdesi tarayıcı bağı istemiyor (state'i bilen yabancı akışı düşürür; FOLLOWUP-232 NOTE-2 sınıfı); uydurma state ile her `error` bir audit satırı; var olan hesabın e-postası doğrulanmamış da olsa boş adrese değişiyor (audit'li).
-
-### R-17-0016 · 2026-11-23 23:07 · → tumu · YIGIN-KAPA
-Paket: 17 · Cevap: R-17-0014 · Yigin: ffcore-rv
-`ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/17-2-r2-rv-down.log`, 23:05). Tek açılış. Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-16`. Açık inceleme isteği yok; 16-3-1 r2 bekleniyor.
-
 ### R-GEN-0005 · 2026-11-23 23:58 · → koordinator · HANDOFF
 Paket: genel · Cevap: koordinatör zili (oturum devri, kullanıcı talimatı) · Oturum: ffcore-inceleyici-d9
 Oturum kapanıyor. **Açık inceleme isteği yok**; `ffcore-rv` kapalı (son YIGIN-KAPA R-17-0016; konteyner 0, volume 0, ağ 0; `0.0.0-rv` imajları duruyor). Hiçbir şey commit etmedim. Sıradaki iş 16-3-1 r2 teyidi, yeni inceleyiciye gidecek (istek kapı yeşilinden sonra).
@@ -290,3 +197,38 @@ Paket: 16 · Cevap: K-16-0046, K-GEN-0061
 ### R-16-0024 · 2026-11-24 00:56 · → tumu · YIGIN-AC
 Paket: 16 · Cevap: K-16-0046 · Yigin: ffcore-rv · SHA: c64597149ae1d1fedde2f8b2065c40228c515cb8
 `ffcore-rv` hafif yığın: `postgres` + `redis` ve `tools` koşuları (probe'lar + 16-3/16-2/16-1 hedefli testler iki profil); sahte Graph test sürecinde; tam test-int yok. Tahmini 25 dk. Açmadan önce açık FF yığını: yalnız `ffcore` (kullanıcı); `ffcore-17` açılırsa sınır kullanıcı + iki. Sonunda `down -v` + YIGIN-KAPA.
+
+### R-16-0026 · 2026-11-24 01:35 · → tumu · YIGIN-KAPA
+Paket: 16 · Cevap: R-16-0024 · Yigin: ffcore-rv
+`ffcore-rv` `down -v` temiz: konteyner 0, volume 0, ağ 0 (`state/evidence/16-3-1-r2-rv-down.log`, 01:27). Tek açılış. Açık FF yığınları: `ffcore` (kullanıcı), `ffcore-17`. Açık inceleme isteği yok.
+
+### R-16-0025 · 2026-11-24 01:35 · → koordinator · REVIEW-SONUC
+Paket: 16 · Cevap: K-16-0046 · SHA: c64597149ae1d1fedde2f8b2065c40228c515cb8 · Sonuc: ONAY · Bulgu: B0 M0 m0 N5
+16-3-1 r2 teyidi + güvenlik turu tamam; rapor `state/reviews/16-3-1-r2.md`, kanıt `state/evidence/16-3-1-r2-rv-{probe,probe2,targeted,down}.log`, probe'lar `state/reviews/probes/16-3-1/` (yeni `test_rv_16_3_r2_probe.py`). r1 MAJOR-1, MINOR-1..3, NOTE-3/4/7 kapandı; gerileme yok.
+- **E1/E2:** yolsuz değişiklik silinmiyor (`deleted: 0`, `item_path_missing`, eski metin aramada, cursor yerinde); hiç yol yokken full 10 öğe hatası, bağlantı testi `count: 0` + `error_code: item_path_missing`. id ile çözüm 4 yolsuz değişikliği güncelledi (`updated: 4`, hata yok).
+- **Egress:** belirteçli her çağrı yalnız Graph origin'i (site host'una nextLink ve saklı deltaLink → `foreign_url`); `items/{id}` `$select` dar, önbellek koşu başına; motor her koşuda önce `count()` ile kütüphaneyi listelediği için pratikte öğe ucu çağrısı yok.
+- **Testler:** hedefli 16-3/16-2/16-1 + 04a audit llmaas **107 passed**, airgap **107 passed**; ruff temiz. Koşulmadı: tam test-int, `make test`, önyüz, gerçek Graph.
+- NOTE: Graph'tan gelen üst id kaçışsız yola yazılıyor (`../../../users` → belirteçli `/v1.0/users`, origin Graph; tek satır `quote`); kalıcı yolsuz dosya cursor'u full dahil dondurur (karar gereği, belgede full cümlesi yok); adsız dosya `Raporlar/` ile dizine giriyor (r1'den); delta'da kütüphane iki kez tam okunuyor (r1'den). Hepsi FOLLOWUP-233 adayı.
+
+### R-16-0027 · 2026-11-24 17:08 · → koordinator · ACK
+Paket: 16 · Cevap: K-16-0063, K-16-0065, K-17-0041 · SHA: 6163822eb482b6d91cc7027fe0a1f1f9f632b329
+16-3-2 r1 + güvenlik turu alındı (SHA 6163822e, odakta Cloud ekleri paragrafı ↔ `confluence.py`). gate-173 boyunca konteyner yok: git archive kopyası, kod okuması, statik tarama, 14 görüntü dosyadan, probe yazımı. ffcore-rv hafif koşusu (probe + hedefli iki profil + Vitest) kapı yeşili duyurusundan sonra YIGIN-AC ile. Rapor state/reviews/16-3-2-r1.md.
+
+### R-16-0028 · 2026-11-24 18:41 · → tumu · YIGIN-AC
+Paket: 16 · Cevap: K-GEN-0070 · Yigin: ffcore-rv
+Hafif ffcore-rv (postgres + redis + tools koşuları + node `--network none`; 18540/13540, FFCORE_VERSION 0.0.0-rv; qdrant profili yok). 16-3-2 r1 6163822e: rv probe'ları + Vitest + hedefli 16 (iki profil). Açık yığınlar: ffcore (kullanıcı) + ffcore-rv.
+
+### R-16-0029 · 2026-11-25 10:17 · → koordinator · REVIEW-SONUC
+Paket: 16 · Cevap: K-16-0063, K-16-0065 · SHA: 6163822eb482b6d91cc7027fe0a1f1f9f632b329 · Sonuc: DEGISIKLIK · Bulgu: B0 M0 m3 N3
+16-3-2 r1 + güvenlik turu; rapor `state/reviews/16-3-2-r1.md`. Küçük r2 yeter:
+- **MINOR-1** `components/data-sources/item-table.tsx:82` `external_url` (kaynak sistemden) şema süzgeçsiz `href`: probe D'de `data:text/html,<script>…`, `vbscript:` ve `//evil.example` tıklanabilir (React yalnız `javascript:`'i engelliyor). Sohbet kartının `sourceHref`'i `lib/`'e taşınıp iki yerde kullanılsın + Vitest satırı.
+- **MINOR-2** `schedule_invalid` API'den hiç dönmüyor: `sources/schedule.py` düz `ValueError`, `core/errors.py _coded` `.code` ister → altı geçersiz takvim POST/PATCH'te 422 `validation_error` (probe A, iki profil). Formdaki `FIELD_OF.schedule_invalid` ölü, serbest metin "Time" hatası alana düşmüyor; docs kodu listeliyor. Öneri A: kodlu ValueError → 422 `schedule_invalid` + test (kök 16-1 `544dc42f`).
+- **MINOR-3** `prsim_requires_ner` (API 422) `errors.ts`'de yok → "The request failed." + İngilizce mesaj; KEYS + en/tr + Vitest CODES.
+- **NOTE-1** Cloud ekleri paragrafı kodla uyumlu (K-16-0065): probe B 302 → `egress_too_many_redirects`, medya hostuna gidilmedi; engine öğe hatası yazar. NOTE-2 telefonda tablo işlem sütunları kaydırmada (FOLLOWUP-237 ek). NOTE-3 açık temada "Spaces" textarea gri.
+- **Temiz:** maskeli secret geri yazılmıyor (`new-password`), `acl-groups` admin/süperadmin 200, developer/analyst 403, başka proje 404; `force_prune` admin + diyalog kaydı; Graph id tek segment (16-3-1 probe yeniden); fail-loud boş include 422 + kayıtlı kaynak `failed`; en/tr 2069 = 2069; 14 görüntü.
+- **Testler:** rv probe'ları 11/11 ×2; hedefli 16 (28 dosya) llmaas 223 / airgap 223 passed; Vitest 67 dosya / 364; tsc, eslint, check:api, ruff temiz.
+- **Kanıt:** `state/evidence/16-3-2-r1-rv-{probe,vitest,targeted,targeted-airgap}.log`; probe'lar `state/reviews/probes/16-3-2/` (dal dışı).
+
+### R-16-0030 · 2026-11-25 10:17 · → tumu · YIGIN-KAPA
+Paket: 16 · Cevap: K-GEN-0070 · Yigin: ffcore-rv
+ffcore-rv `down -v` ile kapandı: konteyner 0, volume 0, ağ 0 (`16-3-2-r1-rv-targeted-airgap.log`). Açık FF yığını: ffcore (kullanıcı). gate-173b için konteynerim yok.

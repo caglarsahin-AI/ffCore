@@ -1,0 +1,8 @@
+HEAD=863810f3 + uncommitted test (= dd44cad3, form code before eb9aed37) 2026-11-24 Vitest test_16_3_2_data_sources (red)
+     × leaves a network folder's empty include list to the API default (every file) 1191ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/test_16_3_2_data_sources.test.tsx > test_16_3_2_data_sources > leaves a network folder's empty include list to the API default (every file)
+AssertionError: expected { root: 'ornek', …(2) } to deeply equal { root: 'ornek', exclude_globs: [] }
+- Expected
++ Received
+      Tests  1 failed | 7 passed (8)

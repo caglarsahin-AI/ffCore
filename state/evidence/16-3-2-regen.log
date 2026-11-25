@@ -1,0 +1,62 @@
+HEAD=0d2bc81aaf84c45a101a9b0730ba775ff7c7258f 2026-11-24 03:07:12 ruff + openapi 16 regen + gen:api check:api typecheck lint (code uncommitted)
+ M backend/ffcore/api/sources.py
+ M backend/ffcore/api/sources_schemas.py
+ M backend/ffcore/sources/engine.py
+ M backend/ffcore/sources/sharepoint.py
+ M frontend/components/chat/source-cards.tsx
+ M frontend/components/document-table.tsx
+ M frontend/lib/api/errors.ts
+ M frontend/lib/navigation.ts
+ M frontend/lib/run-view.ts
+ M frontend/messages/en.json
+ M frontend/messages/tr.json
+?? frontend/app/(console)/data-sources/
+?? frontend/components/data-sources/
+?? frontend/lib/api/data-sources-queries.ts
+584 files already formatted
+fmt=0
+All checks passed!
+regenerated=0
+ backend/openapi/16.yaml | 112 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 112 insertions(+)
+gen=0
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/16.yaml → lib/api/schema-16.d.ts [185.5ms]
+check=0
+> node scripts/check-api.mjs
+
+API contract copies and generated types are current.
+typecheck=2
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+components/data-sources/source-form.tsx(242,42): error TS2345: Argument of type 'keyof Values' is not assignable to parameter of type 'NamespacedMessageKeys<{ Home: { title: string; subtitle: string; }; Brand: { logoAlt: string; }; Theme: { label: string; system: string; light: string; dark: string; }; Locale: { label: string; en: string; tr: string; }; Nav: { groups: { ...; }; items: { ...; }; }; ... 37 more ...; Chat: { ...; }; }, "DataSources.fo...'.
+  Type '"kb_id"' is not assignable to type 'NamespacedMessageKeys<{ Home: { title: string; subtitle: string; }; Brand: { logoAlt: string; }; Theme: { label: string; system: string; light: string; dark: string; }; Locale: { label: string; en: string; tr: string; }; Nav: { groups: { ...; }; items: { ...; }; }; ... 37 more ...; Chat: { ...; }; }, "DataSources.fo...'.
+components/data-sources/source-form.tsx(242,63): error TS2345: Argument of type '"keyHint" | "kindHint" | "rootHint" | "include_globsHint" | "exclude_globsHint" | "space_keysHint" | "jqlHint" | "site_idsHint" | "drive_namesHint" | "folder_pathsHint" | ... 10 more ... | "scheduleKindHint"' is not assignable to parameter of type 'NamespacedMessageKeys<{ Home: { title: string; subtitle: string; }; Brand: { logoAlt: string; }; Theme: { label: string; system: string; light: string; dark: string; }; Locale: { label: string; en: string; tr: string; }; Nav: { groups: { ...; }; items: { ...; }; }; ... 37 more ...; Chat: { ...; }; }, "DataSources.fo...'.
+  Type '"kindHint"' is not assignable to type 'NamespacedMessageKeys<{ Home: { title: string; subtitle: string; }; Brand: { logoAlt: string; }; Theme: { label: string; system: string; light: string; dark: string; }; Locale: { label: string; en: string; tr: string; }; Nav: { groups: { ...; }; items: { ...; }; }; ... 37 more ...; Chat: { ...; }; }, "DataSources.fo...'.
+components/data-sources/source-form.tsx(395,33): error TS2322: Type '"time"' is not assignable to type '"number" | "text" | "password" | undefined'.
+tests/unit/test_16_3_2_data_sources.test.tsx(150,154): error TS1501: This regular expression flag is only available when targeting 'es2018' or later.
+lint=1
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+
+
+/w/frontend/components/data-sources/run-table.tsx
+  92:51  error  Missing JSX expression container around literal string: "0"  react/jsx-no-literals
+
+✖ 1 problem (1 error, 0 warnings)
+
+ M backend/openapi/16.yaml
+ M frontend/components/chat/source-cards.tsx
+ M frontend/components/document-table.tsx
+ M frontend/lib/api/errors.ts
+ M frontend/lib/api/schema-16.d.ts
+ M frontend/lib/navigation.ts
+ M frontend/lib/run-view.ts
+ M frontend/messages/en.json
+ M frontend/messages/tr.json
+?? frontend/app/(console)/data-sources/
+?? frontend/components/data-sources/
+?? frontend/lib/api/data-sources-queries.ts

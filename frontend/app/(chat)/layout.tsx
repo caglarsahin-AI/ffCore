@@ -13,6 +13,8 @@ import { getSession } from "@/lib/session";
 export default async function ChatLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   if (session.status === "signedOut") redirect("/login");
+  // 17-3: a temporary password is changed first (every other call answers 403 until then).
+  if (session.status !== "unavailable" && session.me.user.must_change_password) redirect("/account/password");
   if (session.status !== "signedIn") return <SessionStatusPage session={session} />;
   const projectId = selectedProject(session.me, (await cookies()).get(PROJECT_COOKIE)?.value);
   return (

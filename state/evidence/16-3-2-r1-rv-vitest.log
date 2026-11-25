@@ -1,0 +1,17 @@
+HEAD=6163822eb482b6d91cc7027fe0a1f1f9f632b329 node=ffcore/e2e:0.0.0-rv --network none (git archive copy + rv probe file)
+utc now 2026-11-24 15:45
+cmd: docker run --rm --name ffcore-rv-node --network none ... sh -c 'vitest run; vitest probe; tsc; eslint; check:api'
+     [33m[2m✓[22m[39m shows failed, incomplete, n/N, not-run reasons and errors as written (nothing invented) [33m 313[2mms[22m[39m
+[2m Test Files [22m [1m[32m67 passed[39m[22m[90m (67)[39m
+[2m      Tests [22m [1m[32m364 passed[39m[22m[90m (364)[39m
+vitest_exit=0
+[22m[39mRV D [["javascript:alert(document.domain)","javascript:throw new Error('React has blocked a javascript: URL as a security precaution.')"],["data:text/html,<script>alert(1)</script>","data:text/html,<script>alert(1)</script>"],["vbscript:msgbox(1)","vbscript:msgbox(1)"],["//evil.example/x","//evil.example/x"],["https://confluence.example.internal/pages/1","https://confluence.example.internal/pages/1"]]
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+typecheck_exit=0
+lint done
+API contract copies and generated types are current.
+check_api done
+cmd: docker volume rm ffcore-rv_node_modules
+ffcore-rv_node_modules
+utc now 15:47

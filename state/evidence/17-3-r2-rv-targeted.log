@@ -1,0 +1,11 @@
+HEAD=31df95f91ac5b037255ae1b2f241d0ab8e768336 stack=ffcore-rv (git archive copy; targeted 17 + 03a incl. r2 guard test)
+utc now 2026-11-24 12:50
+cmd: tools pytest <17 + 03a unit/contract/integration> -q (llmaas)
+420 passed, 2 warnings in 1975.00s (0:32:54)
+utc now 13:23
+cmd: tools -e DEPLOY_PROFILE=airgap -e OFFLINE=true pytest <same> -q (airgap)
+420 passed, 2 warnings in 1891.55s (0:31:31)
+cmd: tools ruff check + format --check (r2 backend files)
+All checks passed!
+3 files already formatted
+utc now 13:55

@@ -1,0 +1,33 @@
+=== 16-3-2 e2e r4 (16-3-2 spec only; whole suite 211/212 in r3 on the same backend image) HEAD=e3232a1d770dededa9dbf61523111b0910c37c6f 2026-11-24 15:29:37 (K-16-0057 A: backend image rebuilt with cache)
+0
+
+=== 15:29:38 VM disk headroom
+overlay         118G   92G   21G  82% /
+
+=== 15:29:42 image ids
+ffcore/backend:0.0.0-16 sha256:f1847a76df78537f8ff59074a03ec330c1b929858b875e8d5ad91ad1ca7668ef 2026-11-24T11:56:53.483951Z
+ffcore/e2e:0.0.0-16 sha256:07a47ca6e38116460c6495296e0a32e62e1bba30aeb09385e1e2d6519aadbf26 2026-11-24T01:40:42.9772615Z
+
+=== 15:29:44 leftover down -v
+Warning: No resource found to remove for project "ffcore-16".
+
+=== 15:29:51 VM disk before build
+overlay         118G   92G   21G  82% /
+
+=== 15:29:54 backend image (cached rebuild: up --build --pull never --no-start --no-deps backend)
+ Volume "ffcore-16_langfuse_minio_data"  Creating
+ Volume "ffcore-16_langfuse_minio_data"  Created
+ Volume "ffcore-16_postgres_data"  Creating
+ Volume "ffcore-16_postgres_data"  Created
+ Container ffcore-16-backend-1  Creating
+ Container ffcore-16-backend-1  Created
+backend-image exit=0
+
+=== 15:30:05 VM disk after build
+overlay         118G   92G   21G  82% /
+avail_gb=21
+
+=== 15:30:10 NER weights (copy from ffcore_model_cache, no network)
+ner-copy exit=127
+
+=== 15:30:16 stack (up --no-build --pull never --wait)

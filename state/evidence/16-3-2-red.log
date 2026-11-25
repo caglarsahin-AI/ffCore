@@ -1,0 +1,41 @@
+HEAD=b7bcfc4fb369713a1ca09072df3d08a832b2987b 2026-11-24 03:10:35 RED backend (tests only, no code; temp worktree)
+== unit test_16_3_2_graph_ids.py
+E   AssertionError: assert '/v1.0/drives/d1/items/..%2F..%2F..%2Fusers%3Fx%3D1%23y' in ['/tenant-1/oauth2/v2.0/token', '/v1.0/sites/site-1', '/v1.0/sites/site-1/drives', '/v1.0/drives/d1/root/delta', '/v1.0/users']
+/work/backend/tests/unit/test_16_3_2_graph_ids.py:35: AssertionError: assert '/v1.0/drives/d1/items/..%2F..%2F..%2Fusers%3Fx%3D1%23y' in ['/tenant-1/oauth2/v2.0/token', '/v1.0/sites/site-1', '/v1.0/sites/site-1/drives', '/v1.0/drives/d1/root/delta', '/v1.0/users']
+E   AssertionError: assert '/v1.0/drives/d1/items/%2E%2E' in ['/tenant-1/oauth2/v2.0/token', '/v1.0/sites/site-1', '/v1.0/sites/site-1/drives', '/v1.0/drives/d1/root/delta', '/v1.0/drives/d1']
+/work/backend/tests/unit/test_16_3_2_graph_ids.py:58: AssertionError: assert '/v1.0/drives/d1/items/%2E%2E' in ['/tenant-1/oauth2/v2.0/token', '/v1.0/sites/site-1', '/v1.0/sites/site-1/drives', '/v1.0/drives/d1/root/delta', '/v1.0/drives/d1']
+E   ffcore.sources.base.SourceError: source_not_found: the source has no such resource (404)
+/work/backend/ffcore/sources/atlassian.py:259: ffcore.sources.base.SourceError: source_not_found: the source has no such resource (404)
+3 failed in 3.45s
+exit=0
+== integration acl-groups + 16-1 full refusal
+E   AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+/work/backend/tests/integration/test_16_3_2_acl_groups.py:32: AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E   AssertionError: developer
+/work/backend/tests/integration/test_16_3_2_acl_groups.py:69: AssertionError: developer
+E   AssertionError: []
+INFO     ffcore.sources:engine.py:447 source_raw source=2fbedc8d-d684-4421-b1e1-0244923b68fb run=9f8403cb-7616-46b4-80c9-3e713c341d5a status=completed listed=20 added=20 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.sources:engine.py:447 source_raw source=2fbedc8d-d684-4421-b1e1-0244923b68fb run=82f5d66c-dcda-434a-9296-c4c1a3ecf02c status=completed listed=10 added=0 updated=0 unchanged=10 deleted=0 skipped=0 errors=0 prune=prune_refused
+/work/backend/tests/integration/test_16_1_sync.py:169: AssertionError: []
+3 failed in 39.69s
+HEAD=b7bcfc4fb369713a1ca09072df3d08a832b2987b 2026-11-24 03:11:42 RED frontend Vitest (tests only, no code)
+vitest=1
+Error: EROFS: read-only file system, open '/w/frontend/node_modules/.vite-temp/vitest.config.mts.timestamp-1795479105174-e9b40e1a4ad93.mjs'
+HEAD=b7bcfc4fb369713a1ca09072df3d08a832b2987b 2026-11-24 03:12:37 RED frontend Vitest rerun (node_modules volume writable, as the gate; first try EROFS on .vite-temp)
+vitest=1
+     × links a panel card to the item in its source 86ms
+     ✓ shows no panel link for a missing or non-http address 9ms
+     × links a chat card to the item in its source 11ms
+     ✓ shows no chat link for a missing or non-http address 10ms
+     × names the source of a synced document and refuses its manual delete with the reason 88ms
+ FAIL  tests/unit/test_16_3_2_data_sources.test.tsx [ tests/unit/test_16_3_2_data_sources.test.tsx ]
+Error: Failed to resolve import "@/app/(console)/data-sources/[sourceId]/page" from "tests/unit/test_16_3_2_data_sources.test.tsx". Does the file exist?
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/test_16_3_2_document_source.test.tsx > test_16_3_2_document_source > names the source of a synced document and refuses its manual delete with the reason
+TestingLibraryElementError: Unable to find an element by: [data-testid="document-source"]
+ FAIL  tests/unit/test_16_3_2_source_link.test.tsx > test_16_3_2_source_link > links a panel card to the item in its source
+TestingLibraryElementError: Unable to find an element by: [data-testid="source-link"]
+ FAIL  tests/unit/test_16_3_2_source_link.test.tsx > test_16_3_2_source_link > links a chat card to the item in its source
+TestingLibraryElementError: Unable to find an element by: [data-testid="source-link"]
+ Test Files  3 failed (3)
+      Tests  3 failed | 2 passed (5)
