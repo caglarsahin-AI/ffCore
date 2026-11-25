@@ -506,10 +506,10 @@ name in `ALLOWED_INTERNAL_HOSTS`. `MKT_PASSWORD` is any dummy value from the she
 images go to `assets/ffcore-sunum/img` and are not committed.
 
 ```bash
-export ALLOWED_INTERNAL_HOSTS=litellm,langfuse-web,mcp-search,mcp-sql,ticket-desk,fake-oidc,fake-llm,ffcore-mkt-e2e-upstream FAKE_EMBED=1 FFCORE_VERSION=0.0.0-main BACKEND_PORT=18180 FRONTEND_PORT=13180 MKT_PASSWORD=dummy-not-secret-mkt E2E_SCREENSHOT_DIR=../assets/ffcore-sunum/img
+export ALLOWED_INTERNAL_HOSTS=litellm,langfuse-web,mcp-search,mcp-sql,ticket-desk,fake-oidc,fake-llm,erp.ornek.local FAKE_EMBED=1 FFCORE_VERSION=0.0.0-main BACKEND_PORT=18180 FRONTEND_PORT=13180 MKT_PASSWORD=dummy-not-secret-mkt E2E_SCREENSHOT_DIR=../assets/ffcore-sunum/img
 docker compose -p ffcore-mkt --env-file .env.test --profile test up -d --wait --pull never
 docker compose -p ffcore-mkt --env-file .env.test --profile test --profile tools run --rm -e MKT_PASSWORD tools make seed-mkt
-docker compose -p ffcore-mkt --env-file .env.test --profile test --profile e2e run --rm --name ffcore-mkt-e2e-upstream -e MKT_PASSWORD e2e npx playwright test -c playwright.mkt.config.ts
+docker compose -p ffcore-mkt --env-file .env.test --profile test --profile e2e run --rm --name erp.ornek.local -e MKT_PASSWORD e2e npx playwright test -c playwright.mkt.config.ts
 docker compose -p ffcore-mkt --env-file .env.test --profile test --profile e2e --profile tools down -v
 ```
 
