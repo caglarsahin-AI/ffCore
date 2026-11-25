@@ -19,7 +19,7 @@
     {
       "id": "butce-tablosu",
       "keys": ["butce"],
-      "answer": "Tercihiniz gereği tutarlar TL cinsindendir.\n\n| Birim | 2026 bütçesi | Gerçekleşen |\n|---|---|---|\n| İnsan Kaynakları | 4.200.000 TL | 3.150.000 TL |\n| Satın Alma | 6.800.000 TL | 5.420.000 TL |\n| Bilgi Teknolojileri | 9.500.000 TL | 7.610.000 TL |"
+      "answer": "Tercihiniz gereği tutarlar TL cinsindendir (2026 bütçesi / gerçekleşen):\n\n• İnsan Kaynakları: 4.200.000 TL / 3.150.000 TL\n• Satın Alma: 6.800.000 TL / 5.420.000 TL\n• Bilgi Teknolojileri: 9.500.000 TL / 7.610.000 TL"
     },
     {
       "id": "odeme",
