@@ -23,6 +23,24 @@ async function signIn(page: Page, context: BrowserContext, baseURL: string, emai
   await selectProject(context, baseURL, mktData().projectId);
 }
 
+// K-MKT-0005 (1): the chat list shows one conversation per question, not one per earlier run.
+// Deletes the asker's own conversations titled `question` through the product's API; other
+// conversations (the seeded payment) stay.
+const CHAT_QUESTIONS = {
+  sourced: "Uzaktan çalışma haftada kaç gün olabilir?",
+  unknown: "Yarın yemekhane menüsünde ne var?",
+  budget: "Birim bütçelerini tablo yap.",
+};
+
+async function forgetConversations(question: string) {
+  const cookie = await login(ASKER);
+  const base = `/projects/${mktData().projectId}/conversations`;
+  const list = await api<{ items: { id: string; title: string }[] }>(cookie, "GET", `${base}?limit=200`);
+  for (const conversation of list.items.filter((c) => c.title === question.slice(0, 60))) {
+    await api(cookie, "DELETE", `${base}/${conversation.id}`);
+  }
+}
+
 async function ask(page: Page, question: string, answers: number) {
   await page.getByTestId("chat-input").fill(question);
   await page.getByTestId("chat-send").click();
@@ -74,7 +92,8 @@ const SCREENS: Screen[] = [
       await page.goto(`/mcp-servers/${mktData().serverId}`);
       await page.getByRole("tab", { name: trText("McpServers.tabs.monitoring") }).click();
       await expect(page.getByTestId("mcp-calls-requests")).toHaveText(/[1-9]/);
-      await expect(page.getByTestId("mcp-calls-errors")).toHaveText(/[1-9]/);
+      // K-MKT-0005 (2): successful calls only on a fresh stack; no error code in the list.
+      await expect(page.getByText("upstream_http_404")).toHaveCount(0);
     },
   },
   {
@@ -110,19 +129,23 @@ const SCREENS: Screen[] = [
     name: "11-chat",
     as: ASKER,
     open: async (page) => {
+      await forgetConversations(CHAT_QUESTIONS.sourced);
       await page.goto("/chat/ik-asistani");
-      await ask(page, "Uzaktan çalışma haftada kaç gün olabilir?", 1);
+      await ask(page, CHAT_QUESTIONS.sourced, 1);
       await expect(page.getByTestId("chat-source-card").first()).toBeVisible();
-      await ask(page, "Yarın yemekhane menüsünde ne var?", 2);
+      await ask(page, CHAT_QUESTIONS.unknown, 2);
       await expect(page.getByTestId("chat-answer").nth(1)).toContainText("Bu bilgi belgelerde yok.");
+      // K-MKT-0005 (3): memory is off for this assistant (seed), so no "remembered" line.
+      await expect(page.getByTestId("memory-used")).toHaveCount(0);
     },
   },
   {
     name: "14-chat-used",
     as: ASKER,
     open: async (page) => {
+      await forgetConversations(CHAT_QUESTIONS.budget);
       await page.goto("/chat/finans-asistani");
-      await ask(page, "Birim bütçelerini tablo yap.", 1);
+      await ask(page, CHAT_QUESTIONS.budget, 1);
       const used = page.getByTestId("memory-used");
       await expect(used).toBeVisible({ timeout: 30_000 });
       await used.getByTestId("memory-used-toggle").click();
@@ -147,12 +170,8 @@ test.beforeAll(async () => {
   const p = `/projects/${mktData().projectId}/tools/${mktData().toolId}/actions/listInvoices/invoke`;
   await api(cookie, "POST", p, { arguments: {} });
   await api(cookie, "POST", p, { arguments: { supplier: "Örnek Lojistik A.Ş." } });
-  await fetch(`${process.env.FFCORE_BACKEND_URL}/api/v1${p}`, {
-    method: "POST",
-    headers: { "content-type": "application/json", cookie },
-    body: JSON.stringify({ arguments: { supplier: "Bilinmeyen" } }),
-  }).then((r) => r.text());
-  expect(upstream.hits.length).toBe(3);
+  await api(cookie, "POST", p, { arguments: { supplier: "Örnek Temizlik Ltd." } });
+  expect(upstream.hits).toEqual(["GET /api/invoices", "GET /api/invoices", "GET /api/invoices"]);
 });
 
 test.afterAll(async () => {

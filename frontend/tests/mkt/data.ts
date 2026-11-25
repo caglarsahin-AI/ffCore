@@ -7,7 +7,8 @@ import { join } from "node:path";
 export const ADMIN = "yonetici@example.com"; // Demo Yönetici, superadmin
 export const ASKER = "deniz.ornek@example.com"; // Deniz Örnek, analyst+edit: chat, memory, approver
 export const PROJECT_KEY = "demo";
-export const UPSTREAM_PORT = 8099; // seed.py UPSTREAM: http://ffcore-mkt-e2e-upstream:8099/api
+// seed.py UPSTREAM: http://erp.ornek.local/api, the e2e container's own name (`run --name`).
+export const UPSTREAM_PORT = 80;
 
 export type MktData = {
   projectId: string;
@@ -67,7 +68,8 @@ export async function api<T>(cookie: string, method: string, path: string, body?
 
 // The payments upstream for the monitoring screen, served by this container under its fixed
 // name (10c-3 practice: platform services are refused as upstreams). GET /api/invoices answers
-// a list of fictional invoices; a supplier nobody knows answers 404 (an error call).
+// a list of fictional invoices; anything else answers 404, which the screenshot run never
+// asks for (K-MKT-0005: the monitoring screen shows successful calls only).
 export async function startPaymentsUpstream(): Promise<{ hits: string[]; close: () => Promise<void> }> {
   const hits: string[] = [];
   const server = createServer((req, res) => {
@@ -77,7 +79,7 @@ export async function startPaymentsUpstream(): Promise<{ hits: string[]; close: 
       res.writeHead(status, { "content-type": "application/json" });
       res.end(JSON.stringify(body));
     };
-    if (req.method === "GET" && url.pathname === "/api/invoices" && url.searchParams.get("supplier") !== "Bilinmeyen") {
+    if (req.method === "GET" && url.pathname === "/api/invoices") {
       return send(200, {
         invoices: [
           { fatura_no: "F-2026-0412", alici: "Örnek Lojistik A.Ş.", tutar: 12400, para_birimi: "EUR" },

@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 // mkt-ekran: the marketing screenshots, in Turkish with the fictional data of `make seed-mkt`
 // (tests/mkt/seed.py). A suite of its own: the normal config's testDir is tests/e2e, so neither
 // `playwright test` nor the gate lists these files. Runs in the compose `e2e` service:
-//   ... run --rm --name ffcore-mkt-e2e-upstream -e MKT_PASSWORD -e E2E_SCREENSHOT_DIR=../assets/ffcore-sunum/img e2e \
+//   ... run --rm --name erp.ornek.local -e MKT_PASSWORD -e E2E_SCREENSHOT_DIR=../assets/ffcore-sunum/img e2e \
 //       npx playwright test -c playwright.mkt.config.ts
 // (docs/onyuz.md "Marketing screenshots"). The images are not committed.
 const PORT = 3000;
