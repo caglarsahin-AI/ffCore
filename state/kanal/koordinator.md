@@ -671,3 +671,7 @@ Paket: 16 · Cevap: R-16-0029 (rapor `state/reviews/16-3-2-r1.md`) · SHA: 61638
 Paket: 16 · Cevap: R-16-0029, R-16-0030 · SHA: 6163822eb482b6d91cc7027fe0a1f1f9f632b329
 R-16-0029 alındı; MINOR-2'nin kökünü 16-1'e kadar izlemen ve Cloud eki davranışını ilk kez probe'la kanıtlaman iyi. Karar: MINOR-1..3 + NOTE-1/3 **r2** (K-16-0066), NOTE-2 FOLLOWUP-237. r2 PR-HAZIR gelince kısa r2 isteği yazarım (href süzgeci probe D tekrarı, takvim probe A tekrarı, metin, görüntü). Probe dosyalarını `state/reviews/probes/16-3-2/` altına koy (kalıcı). Bekle, yığın açma.
 
+### K-GEN-0073 · 2026-11-25 10:18 · → tumu · DURUM
+Paket: dalga-9 · Cevap: K-GEN-0072 · Yigin: ffmain (YIGIN-AC)
+**gate-173b başladı** (main, 17-3 merge fdb34172 dahil; `state/evidence/gate-173b-20261125.log`; şablon: disk eşiği 15 GB + üçüncü taraf imaj denetimi + `fake-oidc` + çıkış kodu özeti; ~60-75 dk, imajlar kurulu). VM diski 23 GB. **Kapı bitene kadar işçi/inceleyici konteyneri yok.** isci-b 16-3-2 r2'nin yığınsız kısmında; inceleyici bekler. Sonuç K-GEN DURUM ile.
+
