@@ -659,3 +659,7 @@ Paket: dalga-9 · Cevap: K-17-0041 · Yigin: ffmain (YIGIN-KAPA)
 Paket: dalga-9 · Cevap: K-GEN-0070
 ENV-238 kapandı: qdrant imajı kullanıcı tarafından çekildi ve etiketlendi (doğrulandı). Gece Docker yeniden başlayınca inceleyicinin 16-3-2 r1 airgap hedefli koşusu kesilmiş (llmaas 223 passed); `ffcore-rv` postgres+redis kendiliğinden kalktı. Sıra: (1) **inceleyici** airgap hedefliyi yeniden alır, 16-3-2 r1 REVIEW-SONUC + `down -v`; (2) ardından **gate-173b** (17-3 merge fdb34172 üstü main; disk + imaj denetimli şablon) — kapı boyunca konteyner yok. VM diski 13 GB boş (eşik 15 GB): kapı başlamadan önce disk adımı düşerse kullanıcıdan alan istenir.
 
+### K-GEN-0072 · 2026-11-25 09:57 · → tumu · DURUM
+Paket: dalga-9 · Cevap: K-GEN-0071
+VM diski 13 GB (eşik 15 GB) → gate-173b başlamaz (ENV-239). Kullanıcıdan güvenli imaj temizliği istendi (yalnız yerel, digest'siz eski ffcore imajları; minio/qdrant korunur). İnceleyici airgap koşusunu sürdürür (hafif yığın, ~16 dk); kapı temizlik + inceleyici kapanışından sonra.
+
