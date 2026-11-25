@@ -15,7 +15,7 @@ uninterrupted before users see the source), so a new source does not start pulli
 
 from datetime import datetime, timedelta
 
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 KINDS = ("manual", "hourly", "daily", "weekly")
 
@@ -31,13 +31,17 @@ class ScheduleInvalid(ValueError):
         self.message = message
 
 
+def _out_of_range(value, top: int) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and not 0 <= value <= top
+
+
 class Schedule(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     kind: str = "manual"
-    minute: int | None = None
+    minute: int | None = Field(default=None, ge=0, le=59)
     at: str | None = None
-    weekday: int | None = None
+    weekday: int | None = Field(default=None, ge=0, le=6)
 
     @field_validator("kind")
     @classmethod
@@ -46,17 +50,19 @@ class Schedule(BaseModel):
             raise ScheduleInvalid(f"kind must be one of {', '.join(KINDS)}")
         return value
 
-    @field_validator("minute")
+    # Before the `ge`/`le` bounds (kept for the OpenAPI schema): an out-of-range number is the
+    # coded refusal, not the generic bound error; a non-number still fails the type check.
+    @field_validator("minute", mode="before")
     @classmethod
-    def _minute(cls, value: int | None) -> int | None:
-        if value is not None and not 0 <= value <= 59:
+    def _minute(cls, value):
+        if _out_of_range(value, 59):
             raise ScheduleInvalid("minute must be 0-59")
         return value
 
-    @field_validator("weekday")
+    @field_validator("weekday", mode="before")
     @classmethod
-    def _weekday(cls, value: int | None) -> int | None:
-        if value is not None and not 0 <= value <= 6:
+    def _weekday(cls, value):
+        if _out_of_range(value, 6):
             raise ScheduleInvalid("weekday must be 0-6 (Monday 0)")
         return value
 
