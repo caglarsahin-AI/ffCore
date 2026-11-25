@@ -1,0 +1,17 @@
+HEAD=a251786da651117dba3f623c3e8d54bde0ecaf35 node=ffcore/e2e:0.0.0-rv --network none (git archive copy; no stack)
+utc now 2026-11-25 13:58
+cmd: docker run --rm --name ffcore-rv-node --network none -v <copy>:/work -v ffcore-rv_node_modules:/work/frontend/node_modules -w /work/frontend ffcore/e2e:0.0.0-rv sh -c '...'
+-- normal config --list
+Total: 223 tests in 86 files
+mkt_lines_in_normal=0
+-- mkt config --list
+Total: 20 tests in 1 file
+20
+-- tsc
+typecheck done
+-- eslint tests/mkt + config
+lint done
+cmd: docker volume rm ffcore-rv_node_modules
+ffcore-rv_node_modules
+left: containers=0 volumes=0
+utc now 13:59

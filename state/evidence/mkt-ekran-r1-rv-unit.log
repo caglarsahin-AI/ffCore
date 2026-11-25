@@ -1,0 +1,17 @@
+HEAD=a251786da651117dba3f623c3e8d54bde0ecaf35 tools=ffcore/tools:0.0.0-rv --network none (git archive copy + rv probe file; no stack)
+utc now 2026-11-25 13:58
+cmd: docker run --rm --name ffcore-rv-tools --network none --env-file .env.test -v <copy>:/work -w /work ffcore/tools:0.0.0-rv sh -c '...'
+-- backend fake tests + rv probe
+................RV P1 memory prompt has marker: True
+RV P1 unknown rule from real platform_rules: 'Bu bilgi belgelerde yok.'
+RV P1 fake answer with real rules: 200 'Bu bilgi belgelerde yok.'
+RV P1 fake answer to real memory prompt: 200 {"id": "fake", "object": "chat.completion", "created": 0, "model": "mkt-tr", "choices": [{"index": 0, "message": {"role"
+.RV P2 {"Uzaktan çalışma haftada kaç gün olabilir?": "uzaktan-calisma", "Yarın yemekhane menüsünde ne var?": "bilmiyorum", "Birim bütçelerini tablo yap.": "butce-tablosu", "F-2026-0412 faturası için Örnek Lojistik A.Ş.'ye 12.400 € ödeme yap.": "odeme"}
+.RV P3 {'ok-model': (200, 'hello'), 'empty-x': (200, ''), 'slow-x': (200, 'hello'), 'gpt-4o': (200, 'hello'), 'tool-x': (200, 'hello')}
+19 passed in 3.68s
+-- tests/mkt seed unit
+11 passed in 1.07s
+-- ruff
+All checks passed!
+9 files already formatted
+utc now 13:58

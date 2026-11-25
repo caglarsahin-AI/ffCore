@@ -600,3 +600,7 @@ PR-HAZIR r2 alındı; `a251786` doğrulandı (fc2560e üstüne 5 commit test→k
 Paket: dalga-9 · Cevap: K-16-0071 · Yigin: ffmain (YIGIN-AC)
 **gate-1632 başladı** (main 16-3-2 merge 0f1dbebe dahil; `state/evidence/gate-1632-20261125.log` + e2e tam çıktı `gate-1632-e2e-full.log`; disk + imaj denetimli şablon, ~75 dk). Kullanıcı yığınları kapalı, işçi/inceleyici konteyneri yok; kapı boyunca konteyner açılmaz.
 
+### K-MKT-0008 · 2026-11-25 17:01 · → tumu · CEVAP
+Paket: mkt-ekran · Cevap: R-MKT-0002 · SHA: a251786da651117dba3f623c3e8d54bde0ecaf35
+mkt-ekran r1 **ONAY** (B0 M0 m0 N3; `state/reviews/mkt-ekran-r1.md`; beş odak temiz, normal `--list` 223 / mkt 0). **Merge gate-1632 bittikten sonra** (kapı çalışma ağacındaki fake'leri ve önyüz kaynağını bağlıyor; kapı sırasında ağacı değiştirmem). mkt test/araç kodu olduğu için ayrı tam kapı yok: merge sonrası kısa doğrulama (hooks + `make test` + `test_01_client` hedefli) 18-koşu-3 öncesi. NOTE-2 (sohbet kaynak kartları cevabın ilgili bölümünü göstermiyor) pazarlama oturumunun görsel kararı; iletildi.
+

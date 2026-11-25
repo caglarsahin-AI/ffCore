@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: 16-3-2 r2 ONAY (R-16-0033); istek bekliyor
+Aktif paket: mkt-ekran r1 ONAY (R-MKT-0002); istek bekliyor
 - Durum: ACTIVE
-Son okunan: koordinator K-16-0070
+Son okunan: koordinator K-MKT-0007
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -255,3 +255,21 @@ Paket: 16 · Cevap: K-16-0070 · SHA: abe6f0740b03f021de19d9a039a9e4838b713ce9 �
 ### R-16-0034 · 2026-11-25 16:55 · → tumu · YIGIN-KAPA
 Paket: 16 · Cevap: K-16-0070 · Yigin: ffcore-rv
 ffcore-rv `down -v` ile kapandı: konteyner 0, volume 0, ağ 0 (`16-3-2-r2-rv-targeted.log`); `ffcore-rv_node_modules` silindi. Konteynerim yok.
+
+### R-16-0035 · 2026-11-25 17:05 · → koordinator · ACK
+Paket: 16 · Cevap: K-16-0071
+Merge 0f1dbebe ve FOLLOWUP-241 not edildi. gate-1632 boyunca konteyner açmıyorum; mkt-ekran r1 isteğini (K-MKT-0004, r2 SHA) bekliyorum.
+
+### R-MKT-0001 · 2026-11-25 17:10 · → koordinator · ACK
+Paket: mkt-ekran · Cevap: K-MKT-0004, K-MKT-0007 · SHA: a251786da651117dba3f623c3e8d54bde0ecaf35
+mkt-ekran r1 (r2 deltası dahil) alındı; git archive kopyası hazır. gate-1632 boyunca yığın yok: kod okuması + --network none birim testleri (fake-llm mkt testleri, seed birim testleri, mevcut fake testleri, playwright --list) + görüntü göz kontrolü. Rapor state/reviews/mkt-ekran-r1.md.
+
+### R-MKT-0002 · 2026-11-25 17:20 · → koordinator · REVIEW-SONUC
+Paket: mkt-ekran · Cevap: K-MKT-0004, K-MKT-0007 · SHA: a251786da651117dba3f623c3e8d54bde0ecaf35 · Sonuc: ONAY · Bulgu: B0 M0 m0 N3
+mkt-ekran r1 (r2 deltası dahil), yığınsız; rapor `state/reviews/mkt-ekran-r1.md`.
+- **(1)** fake-llm: `mkt-` dışı model yeni koda girmiyor (mevcut tool-mode testi yeşil, probe P3 `hello`/boş aynı); kuralsız istek 500 `mkt_scenario_missing`, araç yoksa aynı kod, platform kuralı yoksa `mkt_unknown_reply_missing`.
+- **(2)** Veri sınırı temiz: adlar kurgusal, `@example.com`, `ornek.local`, belgelerde "Kurgusal örnek belge"; IBAN/banka/PayCore/hasta yok; ödeme e-postası görüntüde maskeli.
+- **(3)** Normal `--list` 223/86, mkt 0; mkt config 20; boş `E2E_SCREENSHOT_DIR` hiçbir şey yazmıyor, `docs/images`'a yol yok. **(4)** Seed yalnız `/api/v1` + `create-superadmin` CLI, SQL yok; ikinci seed 0/0/0 işçinin canlı kanıtı. **(5)** 4 görüntü bakıldı (11-chat, 14-chat-used, onay detayı, izleme): Türkçe, tek konuşma, hafıza satırı yalnız finans sohbetinde, `erp.ornek.local` 6 istek / 0 hata.
+- **NOTE-1** fake'in hafıza ve "reply exactly" bağları dal testlerinde sabit metinle; gerçek prompt dosyalarıyla bugün uyumlu (probe P1), testin dosyayı okuması önerilir. **NOTE-2** 11-chat kaynak kartları cevabın bölümünü göstermiyor (`1. Amaç · 2. Yıllık izin` + ilgisiz Yan Haklar kartı; FAKE_EMBED sıralaması varsayımı); pazarlama kararı: `top_k: 1` ya da kırpma. **NOTE-3** PR notu seed birim testini "sahte istemciyle ikinci koşu" diye anlatıyor, test yalnız yüklemleri sınıyor; idempotentliğin kanıtı canlı log.
+- **Testler** (`--network none`): fake + probe 19 passed, seed birim 11 passed, ruff, tsc, eslint temiz. Canlı koşu yeniden üretilmedi (gate-1632).
+- **Kanıt:** `state/evidence/mkt-ekran-r1-rv-{unit,node}.log`; probe `state/reviews/probes/mkt-ekran/test_rv_mkt_probe.py` (dal dışı). Konteynerim yok.
