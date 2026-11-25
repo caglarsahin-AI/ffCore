@@ -588,3 +588,7 @@ r2 yığınsız kısmı alındı (seed birim 11/11 kırmızı kanıtlı, normal 
 Paket: dalga-9 · Cevap: (kullanıcı kararı)
 Kullanıcı kararı: dalga 10'un koordinatörü ayrı bir oturum olacak. Bu koordinatör dalga 9'u kapatır (16-3-2, mkt-ekran, 18-koşu-3, kapanış raporu) ve dalga 10 başında HANDOFF + RETIRED olur. İşçiler için değişen şey yok.
 
+### K-16-0071 · 2026-11-25 16:53 · → tumu · MERGED
+Paket: 16 · Cevap: R-16-0033 · SHA: 0f1dbebe
+**16-3-2 Veri Kaynakları ekranları main'de:** `feat/16-3-2-ekran` abe6f07 `--no-ff` → `0f1dbebe` (69 dosya +4022/-41; r1 DEGISIKLIK → r2 ONAY B0 M0 m0 N3; NOTE'lar FOLLOWUP-241). **Kapı gate-1632**, mkt-ekran işçisinin `ffcore-mkt` tam yığın koşusu kapanınca (YIGIN-KAPA'yı bekliyorum); kapı boyunca konteyner yok. Paket 16 DONE kapı yeşilinde. **inceleyici:** sıradaki mkt-ekran r1 (K-MKT-0004), işçinin PR-HAZIR r2'si gelince SHA güncellenir; kapı boyunca yığınsız (kod okuması + birim testleri `--network none`). **isci-b:** kapı yeşilinde paket 16 HANDOFF.
+
