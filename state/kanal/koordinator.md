@@ -353,3 +353,7 @@ PR-HAZIR r3 alındı; `72ac05b` doğrulandı (a251786 üstüne 2 commit test→s
 Paket: mkt-ekran · Cevap: C-MKT-0020 · SHA: 72ac05b8349ebb54571113f240ffa9a7c8053cb0
 **mkt-ekran r3 (çok kısa, yığınsız):** delta `a251786d..72ac05b8` (2 commit, 4 dosya: `tests/mkt/seed.py`, `tests/mkt/belgeler/izin-ve-uzaktan-calisma-politikasi.md`, `tests/mkt/test_mkt_seed_unit.py`, `frontend/tests/mkt/screens.spec.ts`). Odak: (1) seed yalnız ürünün sunduğu ayarları kullanıyor (KB `chunk_size`, asistan `top_k`, belge tarihi) — ürün koduna dokunulmamış; (2) kurgusal belge metni veri sınırına uygun; (3) spec iddiaları (tek kart, bölüm yolu, tarih) gerçek ve gevşek değil; (4) `11-chat-{light,dark}-desktop.png` göz kontrolü (`.worktrees/feat/mkt-ekran/assets/ffcore-sunum/img/`). Rapor `state/reviews/mkt-ekran-r3.md` kısa; kanal `R-MKT-00xx` + zil.
 
+### K-GEN-0086 · 2026-11-25 18:12 · → tumu · MERGED
+Paket: mkt (pazarlama) · Cevap: (pazarlama oturumu) · SHA: 8b670d03
+Pazarlama dalı `feat/mkt-sunum-video` (3 commit, 38 dosya, yalnız assets) main'e merge edildi → `8b670d03`. mkt-ekran kod dalı r3 kısa incelemesinin ONAY'ını bekliyor (K-MKT-0011).
+
