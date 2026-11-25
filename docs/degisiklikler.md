@@ -18,6 +18,10 @@ if anything.
   ends with `cursor kept`. A network folder with an empty `include_globs` is refused
   (`422 config_invalid`; left out it is every file); a source stored with one fails its run with
   `config_invalid` instead of completing with no file.
+- **Review r2 (R-16-0029):** an invalid schedule is now `422 schedule_invalid` with the field
+  first in the message (it was the generic `validation_error`), shown under that field in the
+  form; a source item links to its source only for http(s) addresses, as the chat card does;
+  `prsim_requires_ner` has a console message (en, tr).
 - **Docs correction (FOLLOWUP-229):** Confluence Cloud attachments are not downloaded in this
   release (each is a coded run error, `egress_too_many_redirects`; the page is indexed; Jira and
   Confluence Server / Data Center attachments are not affected); allowing

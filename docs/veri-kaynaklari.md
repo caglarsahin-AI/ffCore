@@ -47,7 +47,10 @@ cancelled; a running raw run stops between two items (no deletion, no cursor mov
 ## Schedule
 
 A source syncs on one of four fixed choices (no cron strings): `manual`, `hourly` (minute),
-`daily` (`HH:MM`), `weekly` (weekday 0 = Monday, `HH:MM`). Times are **UTC**. The default for a
+`daily` (`HH:MM`), `weekly` (weekday 0 = Monday, `HH:MM`). Times are **UTC**. An invalid schedule
+(`25:00`, `2am`, an unknown kind, a missing or extra field, minute outside 0-59) is
+`422 schedule_invalid`; the message starts with the field (`schedule.at: …`) and the console shows
+it under that field. The default for a
 new source is `daily` at `02:00` UTC (out of office hours; ingest slows chat on CPU). A scheduled
 run is a raw **delta**, except when the source's last completed full run is
 `FULL_SYNC_EVERY_DAYS` old (default 7; `0` = never): then that scheduled run is a **full** run
@@ -324,7 +327,9 @@ sync, items and last error. A running sync refreshes every few seconds.
 In the knowledge base, the document table names each synced document's source (a link to the
 source page) and its delete button is disabled with the reason. In the console test panel and
 the chat, a cited source synced from Confluence, Jira or SharePoint links to the item in its
-source (http(s) addresses only).
+source. On the Items tab and in the chat the same rule applies: only an absolute `http:`/`https:`
+address the source gave becomes a link (opened in a new tab, `noopener noreferrer`); any other
+address (`javascript:`, `data:`, a scheme-relative `//host`) is shown without a link.
 
 | Screen | Light | Dark |
 |---|---|---|
