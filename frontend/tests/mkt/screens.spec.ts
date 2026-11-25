@@ -140,7 +140,11 @@ const SCREENS: Screen[] = [
       await forgetConversations(CHAT_QUESTIONS.sourced);
       await page.goto("/chat/ik-asistani");
       await ask(page, CHAT_QUESTIONS.sourced, 1);
-      await expect(page.getByTestId("chat-source-card").first()).toBeVisible();
+      // K-MKT-0009: one card, the cited section in its path, the document's date on it.
+      const cards = page.getByTestId("chat-source-card");
+      await expect(cards).toHaveCount(1);
+      await expect(cards.first()).toContainText("› 3. Uzaktan çalışma");
+      await expect(cards.first()).toContainText(trText("RunCards.sourceUpdated").replace(" {date}", ""));
       await ask(page, CHAT_QUESTIONS.unknown, 2);
       await expect(page.getByTestId("chat-answer").nth(1)).toContainText("Bu bilgi belgelerde yok.");
       // K-MKT-0005 (3): memory is off for this assistant (seed), so no "remembered" line.

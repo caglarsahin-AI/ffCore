@@ -4,6 +4,7 @@ idempotency is two seeds on one stack (state/evidence/mkt-seed.log)."""
 
 import json
 import re
+import sys
 from pathlib import Path
 
 import yaml
@@ -48,7 +49,7 @@ def test_documents_say_they_are_fictional():
 def test_references_hold_together():
     kb_keys = {kb["key"] for kb in seed.KBS}
     for kb in seed.KBS:
-        for name in kb["files"]:
+        for name, _date in kb["files"]:
             assert (HERE / "belgeler" / name).is_file(), name
     spec = yaml.safe_load((HERE / "odeme-openapi.yaml").read_text(encoding="utf-8"))
     operations = {op["operationId"] for item in spec["paths"].values() for op in item.values()}
@@ -86,6 +87,42 @@ def test_agent_memory_off_is_kept_when_already_off():
     assert seed.agent_memory_off(off)
     assert not seed.agent_memory_off({"enabled": False, "source": "project"})  # inherited
     assert not seed.agent_memory_off({"enabled": True, "source": "agent"})
+
+
+def _chunking():
+    """The product's own chunker (stdlib only), read from backend/ without installing it."""
+    sys.path.insert(0, str(REPO / "backend"))
+    try:
+        from ffcore.knowledge import chunking
+    finally:
+        sys.path.pop(0)
+    return chunking
+
+
+def test_remote_work_is_its_own_chunk():
+    # K-MKT-0009 (1): the HR card's path shows the cited section, `… › 3. Uzaktan çalışma`.
+    # The ingest chunks Markdown with the KB's chunk_size (FAKE_EMBED=1: the estimate counter).
+    chunking = _chunking()
+    kb = next(k for k in seed.KBS if k["key"] == "ik-politikalari")
+    name = "izin-ve-uzaktan-calisma-politikasi.md"
+    text = (HERE / "belgeler" / name).read_text(encoding="utf-8")
+    settings = chunking.ChunkSettings.from_kb(kb["chunk_size"])
+    chunks = chunking.chunk_markdown(text, breadcrumb=f"{kb['name']} › {name}", settings=settings)
+    remote = [c for c in chunks if c.section_path == "3. Uzaktan çalışma"]
+    assert len(remote) == 1, [c.section_path for c in chunks]
+    assert "iki gün" in remote[0].body
+    assert all("iki gün" not in c.body for c in chunks if c is not remote[0])
+    assert all(chunking.approx_tokens(c.body) >= 20 for c in chunks)  # Kapı 2 min_chunk_tokens
+
+
+def test_hr_assistant_cites_one_source_with_a_date():
+    # K-MKT-0009 (2, 3): one card (the cited chunk only) and the card shows the document date.
+    hr = next(a for a in seed.AGENTS if a["key"] == "ik-asistani")
+    assert [k["top_k"] for k in hr["definition"]["knowledge"]] == [1]
+    for kb in seed.KBS:
+        for entry in kb["files"]:
+            assert isinstance(entry, tuple) and len(entry) == 2, entry  # (file name, source date)
+            assert re.fullmatch(r"20\d\d-\d\d-\d\d", entry[1]), entry
 
 
 def test_payment_question_matches_the_fake_rule():
