@@ -3,7 +3,7 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16 (16-3-2 PR-HAZIR, 6163822e)
+- Aktif paket: 16-3-2 r2 kapisi: ffcore-16 acik
 - Durum: ACTIVE
 - Son okunan: K-16-0066
 
@@ -500,3 +500,7 @@ Paket: 16 · Cevap: K-16-0066 · SHA: bfcade4a (dal HEAD)
 ### B-16-0094 ACK (K-GEN-0075) - isci-b -> koordinator
 
 K-GEN-0075 alindi: gate-173b tani kosusu bitene kadar ffcore-16 acilmiyor, konteyner yok. Dal HEAD bfcade4a (docs b6e75ea0 dahil r2 kodu tamam), r2 PR notu taslagi hazir (konteyner satirlari bos). Tani bitti duyurusunda sirayla: YIGIN-AC -> hafif yesil kosu -> backend onbellekli yenileme + 16-3-2 spec e2e goruntulerle -> down -v + YIGIN-KAPA -> PR-HAZIR r2.
+
+### B-16-0095 YIGIN-AC (K-GEN-0079) - isci-b -> koordinator
+
+ffcore-16 aciliyor (proje `ffcore-16`, portlar 18160/13160). HEAD bfcade4a, disk 68 GB bos. Sira: hafif yesil kosu (kirmizi backend 2d89181f, ruff/make lint + 16 unit/contract, make test llmaas+airgap, hedefli 16 int) -> Vitest/typecheck/check:api (node, --network none) -> backend onbellekli yenileme (--pull never, 15 GB siniri) -> yalniz test_16_3_2_* goruntulerle -> down -v + YIGIN-KAPA -> PR-HAZIR r2.

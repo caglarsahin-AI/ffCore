@@ -140,7 +140,8 @@
       "lease": "ffcore-isci-c-17",
       "acildi": "2026-11-23T11:08",
       "model": "claude-opus-5-5",
-      "durum": "AKTIF"
+      "durum": "RETIRED",
+      "kapandi": "2026-11-25T15:21"
     },
     "local_feddf3b9-fa88-4f54-9fec-06071b8cf1e2": {
       "rol": "inceleyici",
