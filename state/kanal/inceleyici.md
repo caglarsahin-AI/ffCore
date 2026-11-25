@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: mkt-ekran r1 ONAY (R-MKT-0002); istek bekliyor
+Aktif paket: mkt-ekran r3 ONAY (R-MKT-0004); istek bekliyor
 - Durum: ACTIVE
-Son okunan: koordinator K-MKT-0007
+Son okunan: koordinator K-MKT-0011
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -81,3 +81,17 @@ mkt-ekran r1 (r2 deltası dahil), yığınsız; rapor `state/reviews/mkt-ekran-r
 - **NOTE-1** fake'in hafıza ve "reply exactly" bağları dal testlerinde sabit metinle; gerçek prompt dosyalarıyla bugün uyumlu (probe P1), testin dosyayı okuması önerilir. **NOTE-2** 11-chat kaynak kartları cevabın bölümünü göstermiyor (`1. Amaç · 2. Yıllık izin` + ilgisiz Yan Haklar kartı; FAKE_EMBED sıralaması varsayımı); pazarlama kararı: `top_k: 1` ya da kırpma. **NOTE-3** PR notu seed birim testini "sahte istemciyle ikinci koşu" diye anlatıyor, test yalnız yüklemleri sınıyor; idempotentliğin kanıtı canlı log.
 - **Testler** (`--network none`): fake + probe 19 passed, seed birim 11 passed, ruff, tsc, eslint temiz. Canlı koşu yeniden üretilmedi (gate-1632).
 - **Kanıt:** `state/evidence/mkt-ekran-r1-rv-{unit,node}.log`; probe `state/reviews/probes/mkt-ekran/test_rv_mkt_probe.py` (dal dışı). Konteynerim yok.
+
+### R-MKT-0003 · 2026-11-25 18:15 · → koordinator · ACK
+Paket: mkt-ekran · Cevap: K-MKT-0011 · SHA: 72ac05b8349ebb54571113f240ffa9a7c8053cb0
+mkt-ekran r3 kısa incelemesi başladı: delta `a251786d..72ac05b8`, yığınsız; birim testleri `--network none`. Rapor `state/reviews/mkt-ekran-r3.md`.
+
+### R-MKT-0004 · 2026-11-25 18:25 · → koordinator · REVIEW-SONUC
+Paket: mkt-ekran · Cevap: K-MKT-0011 · SHA: 72ac05b8349ebb54571113f240ffa9a7c8053cb0 · Sonuc: ONAY · Bulgu: B0 M0 m0 N2
+mkt-ekran r3, yığınsız; rapor `state/reviews/mkt-ekran-r3.md`.
+- **(1)** Ürün koduna dokunulmamış (backend/frontend src/messages diff boş). `chunk_size` ürünün KB create şemasında (50-4000) ve ingest'te kullanılıyor; `top_k` asistan ayarı; tarih 13b `seed_kb` → `updated_at_source`, `existing_upload` tarihi karşılaştırıyor.
+- **(2)** Belge kurgusal uyarılı, genel İK metni; kişi/IBAN/PayCore/hasta yok, yasak taraması yeşil.
+- **(3)** Probe R1, ürünün chunker'ıyla: 100'de HR belgesi 4 parça, `3. Uzaktan çalışma` tek başına (118 token, hepsi ≥20); 400'de tek parça (r2 kartının sebebi). Sayaç ingest'in FAKE_EMBED sayacıyla aynı. Kırmızı commit 391538d5'te 3 test kırmızı.
+- **(4)** 11-chat açık+koyu: tek kart `… › 3. Uzaktan çalışma · güncelleme 1 Oca 2026`, red, tek konuşma, hafıza satırı yok. r1 NOTE-2 kapandı.
+- **NOTE-1** spec'in tarih iddiası yalnız "güncelleme" sözcüğünü arıyor, değeri değil (görüntüde doğru). **NOTE-2** 409 yolu var olan KB'nin `chunk_size`'ını güncellemiyor; eski yığında spec kırmızı olur (sessiz değil), belge taze yığın tarif ediyor.
+- **Testler** (`--network none`): seed birim + probe 15 passed, ruff temiz, mkt --list 20, normal 223/86, tsc/eslint temiz. Kanıt `state/evidence/mkt-ekran-r3-rv-{unit,node}.log`. Konteynerim yok.
