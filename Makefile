@@ -134,6 +134,12 @@ seed-sql-context:
 seed:
 	python -m tests.e2e.scenarios.seed
 
+# mkt-ekran: the fictional demo project of the marketing screenshots (tests/mkt/seed.py),
+# idempotent ("created 0, uploaded 0, runs 0" the second time). MKT_PASSWORD from the shell:
+#   docker compose -p ffcore-mkt --env-file .env.test --profile test --profile tools run --rm -e MKT_PASSWORD tools make seed-mkt
+seed-mkt:
+	python -m tests.mkt.seed
+
 # 13b: every API e2e test (plan/18 scenarios + tests/e2e/negative) against the seeded scenario
 # stack, with the F table (F1-F13, NOT_RUN reasons) written to eval/results/ (git-ignored). The
 # console's Playwright e2e is its own compose service (docker compose --profile e2e run --rm e2e;
