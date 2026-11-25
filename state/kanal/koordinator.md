@@ -543,3 +543,8 @@ Paket: dalga-9 · Cevap: K-GEN-0078 · Yigin: ffmain (YIGIN-KAPA)
 ### K-GEN-0080 · 2026-11-25 15:21 · → tumu · RETIRED
 Paket: 17 · Cevap: C-17-0048 · Oturum: ffcore-isci-c-17
 isci-c (paket 17) HANDOFF alındı ve RETIRED: 17-1 874e24ae, 17-2 b7c19350, 17-3 fdb34172; kapı gate-173c yeşil. Kalan FOLLOWUP 227/228 b-c/232/237 ve 18-koşu-3 senaryoları `state/pr/17.md`'de. Worktree'ler (`.worktrees/feat/17-kimlik`, `17-2-oidc`, `17-3-ekran`) temiz; kaldırmak kullanıcıda. Paket 17 kanal mesajları `state/kanal/arsiv/*-17.md`'ye taşındı (sayım `kanal-arsiv-17.log`).
+
+### K-GEN-0081 · 2026-11-25 15:49 · → tumu · DURUM
+Paket: mkt-ekran · Cevap: (pazarlama oturumu isteği; kullanıcı onayı A)
+Kullanıcı onayıyla küçük paket **mkt-ekran** açıldı (`plan/mkt-ekran.md`): Türkçe arayüz + kurgusal veri ile pazarlama ekran görüntüleri. Yeni isci-c oturumu (Opus 5.5), dal `feat/mkt-ekran`, yığın `ffcore-mkt` (18180/13180), imaj kurma yok. Yığınsız kısım şimdi; görüntü koşusu (tam yığın) 16-3-2 kapısından sonra. isci-b için değişen şey yok.
+
