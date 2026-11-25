@@ -1,0 +1,31 @@
+HEAD=6163822eb482b6d91cc7027fe0a1f1f9f632b329 + uncommitted r2 tests (code unchanged) 2026-11-25 10:25:55 RED Vitest r2
+     × links an item to its source only for http(s) addresses 833ms
+     × puts a schedule_invalid refusal under the Time field it names 1563ms
+     × gives the form's text areas the inputs' background 249ms
+     × opens the screen to developers and up, in the build group, and names every 16 code 29ms
+     ✓ lists sources with kind, state and schedule; adding is an admin's  313ms
+     ✓ lets a developer sync now but not delete past the limit 238ms
+     ✓ asks an admin to confirm a forced delete with the limit and the last refused run  623ms
+     ✓ shows a refused prune and a run's errors in the run list  406ms
+     ✓ edits the ACL mapping from the reported groups and warns about unmapped groups and *  378ms
+     ✓ puts each wide table in a named region a keyboard can scroll (axe scrollable-region-focusable)  440ms
+     ✓ leaves a network folder's empty include list to the API default (every file)  522ms
+     ✓ sends only re-entered credentials when a source is changed 286ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/test_16_3_2_data_sources.test.tsx > test_16_3_2_data_sources > opens the screen to developers and up, in the build group, and names every 16 code
+AssertionError: prsim_requires_ner: expected 'unexpected' to be 'prsimRequiresNer' // Object.is equality
+Expected: "prsimRequiresNer"
+Received: "unexpected"
+ FAIL  tests/unit/test_16_3_2_r2.test.tsx > test_16_3_2_r2 > links an item to its source only for http(s) addresses
+AssertionError: javascript:alert(document.domain): expected 'javascript:throw new Error(\'React ha…' to be null // Object.is equality
+- Expected:
++ Received:
+ FAIL  tests/unit/test_16_3_2_r2.test.tsx > test_16_3_2_r2 > puts a schedule_invalid refusal under the Time field it names
+AssertionError: expected 'false' to be 'true' // Object.is equality
+Expected: "true"
+Received: "false"
+ FAIL  tests/unit/test_16_3_2_r2.test.tsx > test_16_3_2_r2 > gives the form's text areas the inputs' background
+AssertionError: expected 'min-h-20 rounded-md border border-inp…' to contain 'bg-transparent'
+Expected: "bg-transparent"
+Received: "min-h-20 rounded-md border border-input bg-background px-2 py-1.5 font-mono text-sm text-foreground"
+      Tests  4 failed | 8 passed (12)

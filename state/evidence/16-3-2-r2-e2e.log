@@ -1,0 +1,107 @@
+=== 16-3-2 r2 e2e (K-16-0066: backend rebuilt with cache, 16-3-2 spec only, screenshots) HEAD=bfcade4a78a297e655af447157f2f8df8cc08977 2026-11-25 15:50:45 (K-16-0057 A: backend image rebuilt with cache)
+0
+
+=== 15:50:46 VM disk headroom
+overlay         118G   90G   23G  80% /
+
+=== 15:50:48 image ids
+ffcore/backend:0.0.0-16 sha256:f1847a76df78537f8ff59074a03ec330c1b929858b875e8d5ad91ad1ca7668ef 2026-11-24T11:56:53.483951Z
+ffcore/e2e:0.0.0-16 sha256:07a47ca6e38116460c6495296e0a32e62e1bba30aeb09385e1e2d6519aadbf26 2026-11-24T01:40:42.9772615Z
+
+=== 15:50:51 leftover down -v
+Warning: No resource found to remove for project "ffcore-16".
+
+=== 15:50:56 VM disk before build
+overlay         118G   90G   23G  80% /
+
+=== 15:50:59 backend image (cached rebuild: up --build --pull never --no-start --no-deps backend)
+ Volume "ffcore-16_model_cache"  Creating
+ Volume "ffcore-16_model_cache"  Created
+ Container ffcore-16-backend-1  Creating
+ Container ffcore-16-backend-1  Created
+backend-image exit=0
+
+=== 15:51:12 VM disk after build
+avail_gb=23
+
+=== 15:51:15 image ids after build
+ffcore/backend:0.0.0-16 sha256:26d84d65ecc3d95ff86a0a83378777c74db64d560ab15cd18dfd4344ac9455fa 2026-11-25T12:51:11.6709441Z
+
+=== 15:51:18 NER weights (copy from ffcore_model_cache, no network)
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
+
+=== 15:51:27 stack (up --no-build --pull never --wait)
+ Container ffcore-16-agent-worker-bg-1  Healthy
+ Container ffcore-16-mcp-sql-1  Healthy
+ Container ffcore-16-mcp-search-1  Healthy
+up exit=0
+
+=== 15:52:34 seed (prompts + superadmin)
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+superadmin created: 2c98328b-5ae0-4a31-8f5c-9b8daaf5281b
+
+=== 15:53:03 16-3-2 spec with screenshots
+e2e-shots exit=0
+  ✓  1 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:49:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column (5.6s)
+  ✓  2 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: light desktop (16.8s)
+  ✓  3 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: light mobile (9.9s)
+  ✓  4 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: dark desktop (10.5s)
+  ✓  5 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: dark mobile (6.9s)
+  5 passed (2.5m)
+
+=== 15:56:04 sync_runs
+ layer  | mode  |  status   | error | listed | added | skipped 
+--------+-------+-----------+-------+--------+-------+---------
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+ raw    | full  | completed |       |      6 |     5 |       1
+ silver | delta | completed |       |      5 |     5 |       0
+(10 rows)
+
+
+=== 15:56:10 service + Langfuse logs (error lines per service)
+backend lines=220 errors=0
+worker lines=47 errors=5
+sync-worker lines=55 errors=0
+agent-worker lines=3 errors=0
+langfuse-web lines=1198 errors=0
+langfuse-worker lines=263 errors=0
+langfuse-clickhouse lines=11 errors=0
+langfuse-postgres lines=59 errors=0
+
+=== 15:57:00 image ids after
+ffcore/backend:0.0.0-16 sha256:26d84d65ecc3d95ff86a0a83378777c74db64d560ab15cd18dfd4344ac9455fa 2026-11-25T12:51:11.6709441Z
+
+=== 15:57:02 docs/images after
+ M docs/images/16-3-2-detail-dark-desktop.png
+ M docs/images/16-3-2-detail-dark-mobile.png
+ M docs/images/16-3-2-detail-light-desktop.png
+ M docs/images/16-3-2-detail-light-mobile.png
+ M docs/images/16-3-2-form-dark.png
+ M docs/images/16-3-2-form-light.png
+ M docs/images/16-3-2-list-dark-desktop.png
+ M docs/images/16-3-2-list-dark-mobile.png
+ M docs/images/16-3-2-list-light-desktop.png
+ M docs/images/16-3-2-list-light-mobile.png
+ M docs/images/16-3-2-permissions-dark-desktop.png
+ M docs/images/16-3-2-permissions-dark-mobile.png
+ M docs/images/16-3-2-permissions-light-desktop.png
+ M docs/images/16-3-2-permissions-light-mobile.png
+
+=== 15:57:03 down -v
+ Volume ffcore-16_langfuse_postgres_data  Removed
+ Volume ffcore-16_langfuse_clickhouse_logs  Removed
+containers=0 volumes=0
+
+=== 15:57:25 exit summary
+E2E=YESIL
+
+=== 15:57:26 done

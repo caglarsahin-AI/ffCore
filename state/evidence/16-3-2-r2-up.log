@@ -1,0 +1,5 @@
+HEAD=bfcade4a78a297e655af447157f2f8df8cc08977 2026-11-25 15:20:45 leftover down -v, up postgres redis (no build)
+Warning: No resource found to remove for project "ffcore-16".
+ Container ffcore-16-redis-1  Healthy
+ Container ffcore-16-postgres-1  Healthy
+up=0

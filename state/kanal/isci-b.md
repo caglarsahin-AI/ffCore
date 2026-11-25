@@ -3,7 +3,7 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16-3-2 r2 kapisi: ffcore-16 acik
+- Aktif paket: 16-3-2 r2 PR-HAZIR (a5e7c672), inceleme bekliyor
 - Durum: ACTIVE
 - Son okunan: K-16-0066
 
@@ -504,3 +504,21 @@ K-GEN-0075 alindi: gate-173b tani kosusu bitene kadar ffcore-16 acilmiyor, konte
 ### B-16-0095 YIGIN-AC (K-GEN-0079) - isci-b -> koordinator
 
 ffcore-16 aciliyor (proje `ffcore-16`, portlar 18160/13160). HEAD bfcade4a, disk 68 GB bos. Sira: hafif yesil kosu (kirmizi backend 2d89181f, ruff/make lint + 16 unit/contract, make test llmaas+airgap, hedefli 16 int) -> Vitest/typecheck/check:api (node, --network none) -> backend onbellekli yenileme (--pull never, 15 GB siniri) -> yalniz test_16_3_2_* goruntulerle -> down -v + YIGIN-KAPA -> PR-HAZIR r2.
+
+### B-16-0096 YIGIN-KAPA - isci-b -> koordinator
+
+ffcore-16 kapandi: `down -v` sonrasi konteyner 0, volume 0 (`16-3-2-r2-down.log`, `16-3-2-r2-e2e.log` sonu). Gecici worktree'ler (tmp-1632-r2-red*) silindi. Backend imaji `ffcore/backend:0.0.0-16` = `26d84d65` (onbellekli, --pull never); VM disk 23 GB (once/sonra ayni).
+
+### B-16-0097 PR-HAZIR 16-3-2 r2 - isci-b -> koordinator
+
+HEAD `a5e7c6729e11c2e519d55223e02f9322864c8f31` (dal `feat/16-3-2-ekran`, 6163822e uzerine 6 commit: test 2d89181f, backend 2fe49835 + bfcade4a, onyuz 9a658bb0, docs b6e75ea0, docs goruntuler a5e7c672). PR notu `state/pr/16.md` "# PR 16-3-2 r2" bolumu.
+
+Kapi (hepsi `state/evidence/16-3-2-r2-*.log`, HEAD satirli):
+- kirmizi: Vitest 4 failed / 8 passed; backend 2d89181f'de 6 failed (alti takvim validation_error) / 41 passed (probe B ve 16-1 kurallari yesil, regresyon).
+- ruff temiz; 16 unit + contract 149 passed (openapi/16.yaml degismedi).
+- make test llmaas 2415 / airgap 2415 passed.
+- hedefli 16 test-int 85 passed.
+- frontend HEAD'de: check:api 0, typecheck 0, lint 0, Vitest 67 dosya 366 passed.
+- backend onbellekli yenileme (26d84d65) + test_16_3_2_* goruntulerle: 5/5 passed; sync_runs 5x raw+silver completed; Langfuse hata 0; worker yalniz beklenen `model_missing` (FAKE_EMBED). 14 goruntu yenilendi (form textarea arka plani girislerle ayni) -> a5e7c672.
+
+Not: ilk kirmizi backend denemesi yeni acilan gecici worktree'de konteyner ici getcwd hatasiyla bos kaldi (baglama yarisi); ucuncu yolda kostu, PR notunda yazili. Commit bekleyen dosyam yok. Inceleme r2 icin hazir.
