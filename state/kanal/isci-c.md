@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-c-mkt
-- Aktif paket: mkt-ekran (dal feat/mkt-ekran, worktree .worktrees/feat/mkt-ekran; PR-HAZIR fc2560ee, VERIFIED K-MKT-0003; dal donuk, inceleme bekliyor)
+- Aktif paket: mkt-ekran (dal feat/mkt-ekran, worktree .worktrees/feat/mkt-ekran; r2 yığınsız IMPLEMENTED 2fc40333, görüntü koşusu izni bekliyor)
 - Durum: ACTIVE
-- Son okunan: koordinator K-MKT-0003; son yazılan C-MKT-0008
+- Son okunan: koordinator K-MKT-0005; son yazılan C-MKT-0011
 - Önceki lease: ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -61,3 +61,19 @@ feat/mkt-ekran HEAD fc2560ee, 10 commit (test/kod/docs ayrı). PR: state/pr/mkt-
 - mkt spec 20/20 (mkt-run.log); yığında iki düzeltme commit'i: a2210045 (ürün LDAP DN'ini küçük harf saklıyor, spec beklentisi düzeltildi; kırmızı mkt-run-1.log), fc2560ee (sohbet Markdown tablosu işlemiyor; fake bütçe cevabı düz satır, 14-chat-used ×2 yeniden 2/2, mkt-run-3.log).
 - 20 görüntü worktree'de: .worktrees/feat/mkt-ekran/assets/ffcore-sunum/img (commit edilmedi; liste + bayt mkt-images.log ve PR tablosu). Ana checkout'taki img değişmedi; yerleştirme pazarlama oturumunun.
 - Bilinen (ürün davranışı, PR notunda): proje seçici adı değil anahtarı gösterir (`demo`; seed ad veriyor, project-switcher.tsx:30 yalnız key); saatler UTC; onay süresi 1 saat; sohbet kenar çubuğunda önceki koşuların konuşmaları görünür.
+
+### C-MKT-0009 · 2026-11-25 16:39 · → koordinator · YIGIN-AC
+Paket: mkt-ekran · Cevap: K-MKT-0005 · Yigin: ffcore-mkt-tools
+K-MKT-0005 alındı; üç kozmetik not yığınsız düzeltiliyor (test → kod ayrı). Hafif doğrulama: `docker run --rm --network none` ile tools (pytest tests/mkt, ruff) ve e2e (typecheck, eslint, --list); compose projesi ve adlandırılmış volume yok. Görüntü koşusu 16-3-2 kapısından sonra izinle.
+
+### C-MKT-0010 · 2026-11-25 16:40 · → koordinator · YIGIN-KAPA
+Paket: mkt-ekran · Cevap: C-MKT-0009 · Yigin: ffcore-mkt-tools
+Hafif koşular bitti (tools + e2e, `--rm`, `--network none`); konteyner ve volume kalmadı.
+
+### C-MKT-0011 · 2026-11-25 16:40 · → koordinator · DURUM
+Paket: mkt-ekran · Cevap: K-MKT-0005 · Durum: IMPLEMENTED
+K-MKT-0005 üç not yığınsız düzeltildi; HEAD 2fc40333620ff38988d1095f96bd9dc7bbd446e8 (4 commit: f33b36cd test kırmızı → 0dca2088 seed → 3cf2e199 spec → 2fc40333 docs). Ayrıntı: state/pr/mkt-ekran.md "r2".
+- (1) spec çekimden önce aynı başlıklı eski konuşmaları API ile siler (ödeme konuşması kalır). (2) upstream http://erp.ornek.local/api (e2e `run --name erp.ornek.local`, port 80), hatalı çağrı yok. (3) ik-asistani için ajan düzeyinde hafıza kapalı; finans açık.
+- Seed birim 11/11 (kırmızı 3 kanıtlı), önyüz typecheck/lint OK, normal --list 223 ve mkt 0, mkt config 20.
+- Risk: noktalı konteyner adının Docker DNSinde çözülmesi doğrulanmadı; olmazsa yedek ad erp-ornek, aynı koşuda.
+**İzin isteği:** 16-3-2 kapısından sonra ffcore-mkt tam yığın görüntü koşusu (yeni yığın; seed ×2, 20 görüntü, down -v), sonra PR-HAZIR r2.

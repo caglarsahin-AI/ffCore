@@ -192,3 +192,17 @@ Görüntüler **worktree'de**: `C:\ai_paycore\ffcore\.worktrees\feat\mkt-ekran\a
 - **Saatler UTC:** onay ve konuşma saatleri UTC gösteriliyor (13:21 = 16:21 TSİ); pazarlama için kabul (K-MKT koordinatör notu).
 - **Onayın süresi 1 saat:** bekleyen ödeme onayı `expires_at` = istek + 1 saat. Daha sonra yeniden çekim gerekirse süresi dolmuş onay "bekliyor" görünmez ve seed yeni koşu açmaz (`pending` yoksa açar, yani yeni yığında ya da süre dolduktan sonra seed yeniden koşunca yeni onay oluşur). Yeni yığında komut sırası aynen çalışır.
 - **Sohbet kenar çubuğu:** aynı kullanıcının önceki koşulardaki konuşmaları listede görünür (her tema bir konuşma açar); temiz bir görüntü için koşudan önce yeni yığın yeterli.
+
+## r2 · pazarlama geri bildirimi (K-MKT-0005, 25 Kasım 2026)
+
+Üç kozmetik not, yığınsız düzeltildi; görüntü koşusu 16-3-2 kapısından sonra izinle. HEAD `2fc40333620ff38988d1095f96bd9dc7bbd446e8`.
+
+| Not | Düzeltme | Kanıt |
+|---|---|---|
+| (1) sohbet listesinde aynı başlıklı birikmiş konuşmalar | spec, çekimden önce soran kullanıcının **aynı başlıklı** konuşmalarını ürün API'siyle siler (`GET/DELETE /projects/{id}/conversations`); seed'in ödeme konuşması kalır (onay ekranı ondan) | spec (yığında doğrulanacak) |
+| (2) izlemede iç upstream adı + 2× 404 | upstream `http://erp.ornek.local/api` (e2e konteynerinin adı, `run --name erp.ornek.local`, port 80; `ALLOWED_INTERNAL_HOSTS` yalnız mkt koşusunda); hatalı çağrı kaldırıldı, üç `listInvoices` çağrısının hepsi 200; spec ekranda `upstream_http_404` olmadığını doğrular. Ürün değişikliği yok | seed birim 11/11 (kırmızı 3: `mkt-r2-seed-red.log`, yeşil: `mkt-r2-seed-unit.log`) |
+| (3) İK sohbetinde hafıza satırı | seed `ik-asistani` için ajan düzeyinde hafıza ayarını kapatır (`PUT /memories/settings?agent_id=…`, `enabled: false`; idempotent: ajanın kendi satırı zaten kapalıysa dokunmaz); finans asistanı proje ayarından açık kalır (14-chat-used). Spec İK sohbetinde `memory-used` olmadığını doğrular | aynı |
+
+Commit'ler: f33b36cd test (kırmızı) → 0dca2088 seed → 3cf2e199 spec/config → 2fc40333 docs. Önyüz: typecheck + eslint OK, normal `--list` 223/86 ve mkt dosyası 0, mkt config 20 (`mkt-r2-frontend-checks.log`).
+
+**Risk (yığında görülecek):** noktalı konteyner adının (`erp.ornek.local`) Docker'ın gömülü DNS'inde çözülmesi doğrulanmadı. Çözülmezse yedek ad `erp-ornek` (tek satır seed + docs), aynı koşuda düzeltilir ve PR notuna yazılır.
