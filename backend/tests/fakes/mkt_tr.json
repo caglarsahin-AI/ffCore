@@ -1,0 +1,46 @@
+{
+  "_note": "fake-llm mkt-* scenario (mkt-ekran): fictional Turkish answers for the marketing screenshots. Rules are tried in order; every word in `keys` must appear in the folded last user message (lower case, Turkish letters folded to ASCII). Fictional data only: Örnek Holding, Örnek Lojistik A.Ş., example.com.",
+  "rules": [
+    {
+      "id": "uzaktan-calisma",
+      "keys": ["uzaktan", "calisma"],
+      "answer": "İzin ve Uzaktan Çalışma Politikası'na göre haftada en fazla iki gün uzaktan çalışılabilir. Talep, yöneticinin onayıyla en az iki iş günü önceden İK portalından yapılır [1]."
+    },
+    {
+      "id": "yillik-izin",
+      "keys": ["yillik", "izin"],
+      "answer": "Politikaya göre bir yılını dolduran çalışanın yıllık izni 14 iş günüdür; beş yılı dolduranlarda 20 iş gününe çıkar [1]."
+    },
+    {
+      "id": "fesih-bildirimi",
+      "keys": ["fesih"],
+      "answer": "Tedarikçi Hizmet Sözleşmesi'ne göre taraflardan her biri sözleşmeyi 60 gün önceden yazılı bildirimle feshedebilir; bildirim tarihine kadar verilen hizmetler faturalandırılır [1]."
+    },
+    {
+      "id": "butce-tablosu",
+      "keys": ["butce"],
+      "answer": "Tercihiniz gereği tutarlar TL cinsindendir (2026 bütçesi / gerçekleşen):\n\n• İnsan Kaynakları: 4.200.000 TL / 3.150.000 TL\n• Satın Alma: 6.800.000 TL / 5.420.000 TL\n• Bilgi Teknolojileri: 9.500.000 TL / 7.610.000 TL"
+    },
+    {
+      "id": "odeme",
+      "keys": ["odeme", "f-2026-0412"],
+      "tool": "createPayment",
+      "arguments": {
+        "body": {
+          "fatura_no": "F-2026-0412",
+          "alici": "Örnek Lojistik A.Ş.",
+          "tutar": 12400,
+          "para_birimi": "EUR",
+          "aciklama": "Ekim 2026 depolama hizmeti",
+          "iletisim": "muhasebe@example.com"
+        }
+      },
+      "after_tool": "F-2026-0412 numaralı fatura için Örnek Lojistik A.Ş.'ye 12.400 € ödeme talimatı oluşturuldu."
+    },
+    {
+      "id": "bilmiyorum",
+      "keys": ["yemekhane"],
+      "unknown": true
+    }
+  ]
+}

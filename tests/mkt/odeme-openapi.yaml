@@ -1,0 +1,49 @@
+openapi: "3.0.3"
+info:
+  title: "Tedarikçi ödemeleri (kurgusal örnek)"
+  version: "1.0.0-mkt"
+  description: "Pazarlama ekran görüntüleri için kurgusal ödeme API'si (mkt-ekran). Gerçek bir sistemi tanımlamaz; createPayment onay beklerken hiç çağrılmaz."
+paths:
+  /invoices:
+    get:
+      operationId: listInvoices
+      summary: "Açık faturaları listele"
+      description: "Ödenmemiş tedarikçi faturalarını listeler."
+      parameters:
+        - name: supplier
+          in: query
+          required: false
+          description: "Tedarikçi adı."
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Fatura listesi"
+  /payments:
+    post:
+      operationId: createPayment
+      summary: "Ödeme talimatı oluştur"
+      description: "Bir tedarikçi faturası için ödeme talimatı oluşturur."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fatura_no, alici, tutar, para_birimi]
+              properties:
+                fatura_no:
+                  type: string
+                alici:
+                  type: string
+                tutar:
+                  type: number
+                para_birimi:
+                  type: string
+                aciklama:
+                  type: string
+                iletisim:
+                  type: string
+      responses:
+        "201":
+          description: "Ödeme talimatı oluşturuldu"

@@ -10,6 +10,11 @@ upstream model id LiteLLM sends (the part after "openai/"):
             filled with sample values (TOOL_SAMPLES, else by type); once the last message is a
             tool result: "hello " + the result's first 50 characters; without tools: "hello"
             (plan/18 F3/F4/F11, 10b-poc-2; K-SEN-0025)
+- `mkt-*`  fixed Turkish answers for the marketing screenshots (mkt-ekran), chosen by the last
+            user message from `mkt_tr.json` next to this file: a sourced answer, the agent's own
+            "I don't know" reply (read from the platform rule in the system message), one call
+            of the offered `*__createPayment` tool and the answer after its result; a memory
+            extraction prompt learns nothing. No matching rule: 500 `mkt_scenario_missing`
 - anything else answers "hello" (streamed with a final usage chunk when asked)
 
 Every request body is recorded; GET /_requests returns them, POST /_reset clears them. Values
@@ -17,9 +22,11 @@ here are fake; nothing leaves the compose network.
 """
 
 import json
+import re
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 _requests: list[dict] = []
 _lock = threading.Lock()
@@ -68,6 +75,76 @@ def _tool_turn(body: dict) -> tuple[str, dict | None]:
     if body.get("tools"):
         return "", _tool_call(body["tools"])
     return "hello", None
+
+
+MKT_SCENARIO = Path(__file__).with_name("mkt_tr.json")
+_FOLD = str.maketrans("ıçğöşü", "icgosu")
+# platform_rules.md: "If the sources do not contain the answer, reply exactly: {{unknown_reply}}"
+_UNKNOWN_RULE = re.compile(r"reply exactly: (.+)")
+MEMORY_PROMPT = "You keep a short memory"
+
+
+class ScenarioError(Exception):
+    """An `mkt-*` request the scenario does not cover: answered 500 with this code."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+def load_mkt_scenario() -> dict:
+    return json.loads(MKT_SCENARIO.read_text(encoding="utf-8"))
+
+
+def _fold(text: str) -> str:
+    return text.replace("İ", "i").replace("I", "ı").lower().translate(_FOLD)
+
+
+def _text(message: dict) -> str:
+    content = message.get("content") or ""
+    if isinstance(content, list):  # OpenAI content parts
+        return " ".join(str(part.get("text") or "") for part in content if isinstance(part, dict))
+    return str(content)
+
+
+def _mkt_turn(body: dict) -> tuple[str, dict | None]:
+    """`mkt-*` model: (text, tool_call) for this request, or ScenarioError."""
+    messages = body.get("messages") or []
+    if any(MEMORY_PROMPT in _text(m) for m in messages):
+        return json.dumps({"items": []}), None
+    question = next((_text(m) for m in reversed(messages) if m.get("role") == "user"), "")
+    folded = _fold(question)
+    rule = next(
+        (r for r in load_mkt_scenario()["rules"] if all(k in folded for k in r["keys"])), None
+    )
+    if rule is None:
+        raise ScenarioError("mkt_scenario_missing", f"no mkt rule for: {question[:80]}")
+    if rule.get("unknown"):
+        system = " ".join(_text(m) for m in messages if m.get("role") == "system")
+        found = _UNKNOWN_RULE.search(system)
+        if found is None:
+            raise ScenarioError(
+                "mkt_unknown_reply_missing",
+                f"rule {rule['id']}: no 'reply exactly:' platform rule in the system message",
+            )
+        return found.group(1).strip(), None
+    if "tool" not in rule:
+        return rule["answer"], None
+    if messages and messages[-1].get("role") == "tool":
+        return rule["after_tool"], None
+    names = [t["function"]["name"] for t in body.get("tools") or []]
+    name = next((n for n in names if n.endswith("__" + rule["tool"])), None)
+    if name is None:
+        raise ScenarioError(
+            "mkt_scenario_missing",
+            f"rule {rule['id']}: tool *__{rule['tool']} not offered: {names}",
+        )
+    call = {
+        "id": "call_mkt_1",
+        "type": "function",
+        "function": {"name": name, "arguments": json.dumps(rule["arguments"], ensure_ascii=False)},
+    }
+    return "", call
 
 
 def _chunk(model: str, delta: dict, finish: str | None = None, usage: dict | None = None) -> bytes:
@@ -123,6 +200,15 @@ class Handler(BaseHTTPRequestHandler):
         text, call = "" if model.startswith("empty") else "hello", None
         if model.startswith("tool"):
             text, call = _tool_turn(body)
+        if model.startswith("mkt-"):
+            try:
+                text, call = _mkt_turn(body)
+            except ScenarioError as error:
+                self._json(
+                    500,
+                    {"error": {"code": error.code, "message": str(error), "type": "server_error"}},
+                )
+                return
         if body.get("stream"):
             self._stream(model, text, slow=model.startswith("slow"), call=call)
             return
