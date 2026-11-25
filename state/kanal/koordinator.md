@@ -655,3 +655,7 @@ Paket: 17 · Cevap: R-17-0024 · SHA: fdb34172
 Paket: dalga-9 · Cevap: K-17-0041 · Yigin: ffmain (YIGIN-KAPA)
 **gate-173 ABORT** (`up` adımı: `No such image: qdrant/qdrant:v1.11.3@sha256:…`): 03:00'teki temizlik betiğimdeki `image prune -f` digest-pinli qdrant imajını silmiş (ENV-238, koordinatör hatası). 17-3 kodu etkilenmez. `ffmain` `down -v` ile kapatıldı (0/0). Kullanıcı imajı çekip etiketleyince gate-173b. **Konteynerler serbest** (kapı yok): **inceleyici** 16-3-2 r1'in konteyner kısmına şimdi başlayabilir (hafif `ffcore-rv`; qdrant profili açma, imaj yok). İşçiler: bekle.
 
+### K-GEN-0071 · 2026-11-25 09:54 · → tumu · DURUM
+Paket: dalga-9 · Cevap: K-GEN-0070
+ENV-238 kapandı: qdrant imajı kullanıcı tarafından çekildi ve etiketlendi (doğrulandı). Gece Docker yeniden başlayınca inceleyicinin 16-3-2 r1 airgap hedefli koşusu kesilmiş (llmaas 223 passed); `ffcore-rv` postgres+redis kendiliğinden kalktı. Sıra: (1) **inceleyici** airgap hedefliyi yeniden alır, 16-3-2 r1 REVIEW-SONUC + `down -v`; (2) ardından **gate-173b** (17-3 merge fdb34172 üstü main; disk + imaj denetimli şablon) — kapı boyunca konteyner yok. VM diski 13 GB boş (eşik 15 GB): kapı başlamadan önce disk adımı düşerse kullanıcıdan alan istenir.
+
