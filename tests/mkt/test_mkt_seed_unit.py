@@ -89,6 +89,19 @@ def test_known_memory_matches_the_text_only():
     assert not seed.known_memory([], "Tabloları TL cinsinden isterim.")
 
 
+def test_stored_defaults_are_not_a_change():
+    wanted = {"model": "m", "knowledge": [{"kb_key": "k", "top_k": 5}]}
+    stored = {
+        "model": "m",
+        "limits": {},
+        "knowledge": [{"kb_key": "k", "top_k": 5, "min_score": None}],
+    }
+    assert seed.covers(stored, wanted)
+    assert not seed.covers({**stored, "model": "x"}, wanted)
+    assert not seed.covers({**stored, "knowledge": []}, wanted)
+    assert not seed.covers({"model": "m"}, wanted)
+
+
 def test_definition_keeps_the_draft_defaults():
     draft = {"model": "x", "limits": {"max_turns": 10}, "answer_rules": {"cite_sources": True}}
     merged = seed.merge_definition(draft, {"model": "y", "answer_rules": {"unknown_reply": "Yok."}})
