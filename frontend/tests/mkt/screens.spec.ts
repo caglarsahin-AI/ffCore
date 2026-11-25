@@ -92,7 +92,8 @@ const SCREENS: Screen[] = [
     as: ADMIN,
     open: async (page) => {
       await page.goto("/settings");
-      await expect(page.getByTestId("identity-mappings")).toContainText("CN=Finans-Analistleri");
+      // An LDAP group DN is stored lower case (compared case-insensitively, 17).
+      await expect(page.getByTestId("identity-mappings")).toContainText("cn=finans-analistleri");
     },
     // The deck shows the mappings card only (as test_17_6 does).
     target: (page) => page.getByTestId("identity-mappings"),
