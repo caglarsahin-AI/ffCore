@@ -68,20 +68,26 @@ USERS = [
 ASKER = USERS[0]["email"]
 PROVIDER = {"key": "kurum-ici-model", "label": "Kurum içi model sunucusu"}
 MODEL = {"key": "genel-sohbet", "display_name": "Genel sohbet modeli", "model_id": "mkt-tr"}
+# files: (name, source date). The date is the document's own and shows on its chat card.
+# `chunk_size` is the KB's chunking setting (lower token target): 100 makes each numbered
+# section of the short HR documents its own chunk, so a card's path names the cited section
+# (`… › 3. Uzaktan çalışma`, K-MKT-0009; measured with the product's chunker, unit test).
 KBS = [
     {
         "key": "ik-politikalari",
         "name": "İK politikaları",
+        "chunk_size": 100,
         "files": [
-            "izin-ve-uzaktan-calisma-politikasi.md",
-            "yan-haklar-yonergesi.md",
-            "seyahat-ve-harcama-yonergesi.md",
+            ("izin-ve-uzaktan-calisma-politikasi.md", "2026-01-01"),
+            ("yan-haklar-yonergesi.md", "2026-03-01"),
+            ("seyahat-ve-harcama-yonergesi.md", "2026-02-01"),
         ],
     },
     {
         "key": "tedarikci-sozlesmeleri",
         "name": "Tedarikçi sözleşmeleri",
-        "files": ["tedarikci-hizmet-sozlesmesi.md"],
+        "chunk_size": 400,
+        "files": [("tedarikci-hizmet-sozlesmesi.md", "2026-01-15")],
     },
 ]
 # action -> needs approval
@@ -102,7 +108,8 @@ AGENTS = [
             "model": MODEL["key"],
             "system_prompt": "Sen Örnek Holding'in İK asistanısın. Yalnızca İK politikalarına "
             "dayanarak, kaynak göstererek cevap ver.",
-            "knowledge": [{"kb_key": "ik-politikalari", "mode": "always", "top_k": 5}],
+            # One passage: the card list shows the cited source only (K-MKT-0009).
+            "knowledge": [{"kb_key": "ik-politikalari", "mode": "always", "top_k": 1}],
             "answer_rules": {"unknown_reply": UNKNOWN_REPLY},
         },
     },
@@ -302,10 +309,9 @@ def seed_guardrails(admin: Client, pid: str) -> None:
 def seed_knowledge(admin: Client, pid: str) -> None:
     base = f"/projects/{pid}/knowledge-bases"
     for kb in KBS:
-        admin.create(
-            base, {"key": kb["key"], "name": kb["name"]}, lambda k=kb["key"]: admin.find(base, k)
-        )
-        seed_kb(admin, pid, kb["key"], [(DOCS / name, []) for name in kb["files"]])
+        body = {"key": kb["key"], "name": kb["name"], "chunk_size": kb["chunk_size"]}
+        admin.create(base, body, lambda k=kb["key"]: admin.find(base, k))
+        seed_kb(admin, pid, kb["key"], [(DOCS / name, [], date) for name, date in kb["files"]])
 
 
 def seed_payments_tool(admin: Client, pid: str) -> None:
