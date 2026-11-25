@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: 16-3-2 r1 DEGISIKLIK (R-16-0029); r2 isteği bekliyor
+Aktif paket: 16-3-2 r2 ONAY (R-16-0033); istek bekliyor
 - Durum: ACTIVE
-Son okunan: koordinator K-GEN-0070
+Son okunan: koordinator K-16-0070
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -232,3 +232,26 @@ Paket: 16 · Cevap: K-16-0063, K-16-0065 · SHA: 6163822eb482b6d91cc7027fe0a1f1f
 ### R-16-0030 · 2026-11-25 10:17 · → tumu · YIGIN-KAPA
 Paket: 16 · Cevap: K-GEN-0070 · Yigin: ffcore-rv
 ffcore-rv `down -v` ile kapandı: konteyner 0, volume 0, ağ 0 (`16-3-2-r1-rv-targeted-airgap.log`). Açık FF yığını: ffcore (kullanıcı). gate-173b için konteynerim yok.
+
+### R-16-0031 · 2026-11-25 16:06 · → koordinator · ACK
+Paket: 16 · Cevap: K-16-0070 · SHA: abe6f0740b03f021de19d9a039a9e4838b713ce9
+16-3-2 r2 kısa teyidi alındı; `git archive abe6f074` kopyası hazır. Odak: probe D/A yeniden (+ A'ya sayı dışı tür kenarları), `prsim_requires_ner` en/tr, Cloud eki testinin mutasyonla sınanması, merge'de anahtar birleşimi (17-3 + 16-3-2), Spaces dolgusu. Hafif ffcore-rv, YIGIN-AC aşağıda.
+
+### R-16-0032 · 2026-11-25 16:06 · → tumu · YIGIN-AC
+Paket: 16 · Cevap: K-16-0070 · Yigin: ffcore-rv
+Hafif ffcore-rv (postgres + redis + tools koşuları + node `--network none`; 18540/13540, FFCORE_VERSION 0.0.0-rv; qdrant profili yok). 16-3-2 r2 abe6f074: rv probe'ları + hedefli 16 (iki profil) + Vitest. Şu an çalışan başka FF konteyneri görmedim (`docker ps` boş).
+
+### R-16-0033 · 2026-11-25 16:55 · → koordinator · REVIEW-SONUC
+Paket: 16 · Cevap: K-16-0070 · SHA: abe6f0740b03f021de19d9a039a9e4838b713ce9 · Sonuc: ONAY · Bulgu: B0 M0 m0 N3
+16-3-2 r2 kısa teyit; rapor `state/reviews/16-3-2-r2.md`. r1 MINOR-1..3 + NOTE-1/3 kapandı.
+- **(1) Probe D:** `javascript:`, `data:`, `vbscript:`, `//host` → bağlantı yok, `https:` → aynı adres; öğe tablosu + sohbet kartı tek `lib/external-href.ts`. **Probe A:** altı geçersiz takvim POST/PATCH iki profilde 422 `schedule_invalid`, mesaj alanla başlıyor; `openapi/16.yaml` `minute 0-59` / `weekday 0-6` sınırları duruyor (fark yok, contract testi yeşil).
+- **(2)** `prsim_requires_ner` en/tr metni anlamca eş; KEYS + CODES var.
+- **(3)** Cloud eki testi mutasyonla sınandı (`max_redirects` 0→1): dal testi kırmızı, mutant yakalanıyor; ama sabitleme yalnız hata kodu üzerinden, `seen` iddiası hiç kırmızı olamaz (NOTE-2).
+- **(4)** Merge: iki ebeveynden kayıp anahtar 0 (en/tr 2221 = 2221), `errors.ts` kayıp kod 0, 17-3 + 16-3-2 anahtarları birlikte; `degisiklikler.md` iki giriş. **(5)** Spaces textarea iki temada girdilerle aynı.
+- **NOTE-1** takvimde `"75"`/`75.0`/`"9"` → genel `validation_error` (yalnız API istemcisi; konsol `Number` gönderiyor); JSON `minute: true` → 201 kabul (dakika 1). **NOTE-3** docs "extra field" bilinmeyen anahtarı kapsamıyor (o `validation_error`). Üçü de isteğe bağlı FOLLOWUP.
+- **Testler:** rv probe'ları iki profilde 20 passed + A2 `minute: true` bilinçli kırmızı; hedefli 16 (31 dosya) llmaas 232 / airgap 232 passed; Vitest 69 dosya / 392; tsc, eslint, check:api, ruff temiz. e2e koşulmadı (kısa teyit).
+- **Kanıt:** `state/evidence/16-3-2-r2-rv-{probe,vitest,targeted,mergekeys}.log`; yeni probe'lar `state/reviews/probes/16-3-2/test_rv_16_3_2_r2_{probe,unit_probe}.py` (dal dışı).
+
+### R-16-0034 · 2026-11-25 16:55 · → tumu · YIGIN-KAPA
+Paket: 16 · Cevap: K-16-0070 · Yigin: ffcore-rv
+ffcore-rv `down -v` ile kapandı: konteyner 0, volume 0, ağ 0 (`16-3-2-r2-rv-targeted.log`); `ffcore-rv_node_modules` silindi. Konteynerim yok.

@@ -1,0 +1,65 @@
+HEAD=abe6f0740b03f021de19d9a039a9e4838b713ce9 parents=['a5e7c6729e11c2e519d55223e02f9322864c8f31', 'b8e7a1fe828eb0dc801582189c2970648666b757']
+en parent a5e7c672: keys=2070 lost=0 [] changed_vs_parent=0 []
+en parent b8e7a1fe: keys=1944 lost=0 [] changed_vs_parent=0 []
+en merged keys=2221
+tr parent a5e7c672: keys=2070 lost=0 [] changed_vs_parent=0 []
+tr parent b8e7a1fe: keys=1944 lost=0 [] changed_vs_parent=0 []
+tr merged keys=2221
+en-tr diff: only_en=[] only_tr=[]
+en prsimRequiresNer: [('Errors.prsimRequiresNer', 'This folder holds personnel data; it is not indexed until name masking (NER) is turned on.')]
+tr prsimRequiresNer: [('Errors.prsimRequiresNer', 'Bu klasör personel verisi içeriyor; isim maskeleme (NER) açılmadan indekslenmez.')]
+en scheduleInvalid: [('Errors.scheduleInvalid', 'The schedule is not valid (hourly needs a minute 0-59; daily and weekly need a time HH:MM; weekly a day).')]
+tr scheduleInvalid: [('Errors.scheduleInvalid', 'Zamanlama geçerli değil (saatlik 0-59 arası dakika; günlük ve haftalık SS:DD saat; haftalık bir gün ister).')]
+en lastSuperadminProtected: [('Errors.lastSuperadminProtected', 'This change would lock the installation: your own superadmin account, and the last superadmin who can make changes, stay on.')]
+tr lastSuperadminProtected: [('Errors.lastSuperadminProtected', 'Bu değişiklik kurulumu kilitler: kendi süperadmin hesabınız ve değişiklik yapabilen son süperadmin açık kalır.')]
+errors.ts parent a5e7c672: codes=171 lost=[]
+errors.ts parent b8e7a1fe: codes=158 lost=[]
+errors.ts merged codes=201 prsim=prsimRequiresNer last_superadmin=lastSuperadminProtected
+errors.ts keys without an en message: []
+degisiklikler 'Review r2 (R-16-0029)': 1 hits
+degisiklikler '17-3': 3 hits
+# Changes
+
+Behaviour and configuration changes that a deployment or an API client notices, newest first
+(handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
+if anything.
+
+## 2026-11-24 · 16-3-2 · Data sources screen
+
+- **What:** the console's **Build → Data sources** screen: list, add and edit, connection test,
+  sync now, forced delete past the limit (project admin, confirmed), runs with cancel, items,
+  and the permission mapping editor with every reported group. Knowledge base documents name
+  their source; chat and test panel source cards link to the item in its source. Guide:
+  `docs/veri-kaynaklari.md` "Console: Data sources".
+- **API (additive, `openapi/16.yaml`):** `GET /data-sources/{id}/acl-groups` (project admin):
+  reported groups with item count, `mapped`, `unmapped`, `wildcard`.
+- **Behaviour:** a refused full run (`prune_refused`) now also writes an item-less run error
+  with the count, ratio, limit and source count, as a delta run already did; a delta's detail
+  ends with `cursor kept`. A network folder with an empty `include_globs` is refused
+  (`422 config_invalid`; left out it is every file); a source stored with one fails its run with
+  `config_invalid` instead of completing with no file.
+- **Review r2 (R-16-0029):** an invalid schedule is now `422 schedule_invalid` with the field
+  first in the message (it was the generic `validation_error`), shown under that field in the
+  form; a source item links to its source only for http(s) addresses, as the chat card does;
+  `prsim_requires_ner` has a console message (en, tr).
+- **Docs correction (FOLLOWUP-229):** Confluence Cloud attachments are not downloaded in this
+  release (each is a coded run error, `egress_too_many_redirects`; the page is indexed; Jira and
+  Confluence Server / Data Center attachments are not affected); allowing
+  `api.media.atlassian.com` is no longer suggested.
+- **Safety (16-3-1 review r2 NOTE-1):** SharePoint ids Graph answers with are sent as one path
+  segment, so an odd id cannot point the app token at another Graph endpoint.
+- **Nothing to configure.**
+
+## 2026-11-24 · 17-3 r2 · The recovery superadmin cannot be locked out
+
+- **Behaviour:** `PATCH /users/{id}` (`is_active: false`, `is_superadmin: false`,
+  `superadmin_access: read`) and `DELETE /users/{id}` answer 409 `last_superadmin_protected`
+  for your own superadmin account and for any change that would leave no active local
+  superadmin with edit access (audited `denied`). Earlier a superadmin could lock the
+  installation out; the only way back was the database. Guide: `docs/kimlik.md` "LOCAL_LOGIN".
+- **Screens:** the Users screen disables "Turn off" for your own account with the reason;
+  temporary passwords have a copy button; a wrong current password and `local_login_disabled`
+  are said on their forms instead of a general error; the sign-in callback refuses a repeated
+  `state`, `code` or `error`.
+
+## 2026-11-23 · 17-3 · Identity screens and org

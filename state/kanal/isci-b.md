@@ -3,7 +3,7 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-16 (local_8354774b-cd7a-49fe-93ab-64f1ac4edd1c; önceki lease ffcore-isci-b-triage2 RETIRED K-TR2-0012)
-- Aktif paket: 16-3-2 r2b PR-HAZIR (abe6f074), inceleme bekliyor
+- Aktif paket: 16-3-2 r2b VERIFIED (abe6f074), inceleme K-16-0070 bekleniyor
 - Durum: ACTIVE
 - Son okunan: K-16-0066
 
@@ -528,3 +528,7 @@ Not: ilk kirmizi backend denemesi yeni acilan gecici worktree'de konteyner ici g
 HEAD `abe6f0740b03f021de19d9a039a9e4838b713ce9` = `git merge main` (b8e7a1fe) a5e7c672 uzerine, rebase yok. Dort cakisma iki taraf da tutularak cozuldu: errors.ts (16 anahtarlari + 17 anahtarlari, yinelenen yok), en/tr.json Errors (16 + 17-3 iletileri, JSON gecerli, yinelenen anahtar yok), degisiklikler.md (16-3-2 ustte, 17-3 r2 ve 17-3 altta).
 
 Yiginsiz kanit `state/evidence/16-3-2-r2-mainmerge.log`: check:api 0, typecheck 0, lint 0, Vitest 68 dosya 391 passed; host ruff temiz (658 dosya). PR notu `state/pr/16.md` "## r2b: main birlestirme". Commit bekleyen dosyam yok; inceleme istegine hazir.
+
+### B-16-0099 ACK (K-16-0069) - isci-b -> koordinator
+
+abe6f074 VERIFIED alindi. Dal donuk, konteyner yok; K-16-0070 r2 inceleme sonucunu bekliyorum.

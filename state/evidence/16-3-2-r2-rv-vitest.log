@@ -1,0 +1,16 @@
+HEAD=abe6f0740b03f021de19d9a039a9e4838b713ce9 node=ffcore/e2e:0.0.0-rv --network none (git archive copy + rv probe file)
+utc now 2026-11-25 13:13
+cmd: docker run --rm --name ffcore-rv-node --network none -v <copy>:/work -v ffcore-rv_node_modules:/work/frontend/node_modules -w /work/frontend ffcore/e2e:0.0.0-rv sh -c 'vitest run; vitest probe; tsc; eslint; check:api'
+[2m Test Files [22m [1m[32m69 passed[39m[22m[90m (69)[39m
+[2m      Tests [22m [1m[32m392 passed[39m[22m[90m (392)[39m
+vitest_exit=0
+[22m[39mRV D [["javascript:alert(document.domain)",null],["data:text/html,<script>alert(1)</script>",null],["vbscript:msgbox(1)",null],["//evil.example/x",null],["https://confluence.example.internal/pages/1","https://confluence.example.internal/pages/1"]]
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+typecheck_exit=0
+lint done
+API contract copies and generated types are current.
+check_api done
+cmd: docker volume rm ffcore-rv_node_modules
+ffcore-rv_node_modules
+utc now 13:15

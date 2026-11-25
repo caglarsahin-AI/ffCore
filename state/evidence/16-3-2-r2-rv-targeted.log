@@ -1,0 +1,16 @@
+HEAD=abe6f0740b03f021de19d9a039a9e4838b713ce9 stack=ffcore-rv light (git archive copy; targeted 16, 31 files)
+utc now 2026-11-25 13:15
+cmd: tools  pytest <16 unit/contract/integration, 31 files> -q (llmaas)
+232 passed, 1 warning in 1006.92s (0:16:46)
+utc now 13:32
+cmd: tools -e DEPLOY_PROFILE=airgap -e OFFLINE=true pytest <16 unit/contract/integration, 31 files> -q (airgap)
+232 passed, 1 warning in 1049.55s (0:17:29)
+utc now 13:50
+cmd: tools ruff check + format --check (16-3-2 r2 backend files)
+All checks passed!
+3 files already formatted
+cmd: docker compose -p ffcore-rv --env-file .env.test --profile tools down -v
+ Volume ffcore-rv_langfuse_clickhouse_logs  Removed
+ Network ffcore-rv_default  Removed
+left: containers=0 volumes=0 networks=0
+utc now 13:50

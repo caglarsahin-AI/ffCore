@@ -1,0 +1,112 @@
+HEAD=abe6f0740b03f021de19d9a039a9e4838b713ce9 stack=ffcore-rv light (git archive copy + rv probe files r1+r2)
+utc now 2026-11-25 13:07
+cmd: docker compose -p ffcore-rv --env-file .env.test up -d --wait --pull never postgres redis
+ Container ffcore-rv-redis-1  Healthy
+ Container ffcore-rv-postgres-1  Healthy
+cmd: tools  pytest <rv probes r1+r2> -q -s (llmaas)
+RV A POST schedule={'kind': 'daily', 'at': '25:00'} -> 422 schedule_invalid | schedule.at: at must be HH:MM (UTC)
+RV A PATCH schedule={'kind': 'daily', 'at': '25:00'} -> 422 schedule_invalid
+RV A POST schedule={'kind': 'daily', 'at': '2am'} -> 422 schedule_invalid | schedule.at: at must be HH:MM (UTC)
+RV A PATCH schedule={'kind': 'daily', 'at': '2am'} -> 422 schedule_invalid
+.2026-11-25 13:08:24,011 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV A POST schedule={'kind': 'yearly'} -> 422 schedule_invalid | schedule.kind: kind must be one of manual, hourly, daily, weekly
+RV A PATCH schedule={'kind': 'yearly'} -> 422 schedule_invalid
+RV A POST schedule={'kind': 'hourly'} -> 422 schedule_invalid | schedule: hourly takes ['minute'], got none
+RV A PATCH schedule={'kind': 'hourly'} -> 422 schedule_invalid
+RV A POST schedule={'kind': 'hourly', 'minute': 75} -> 422 schedule_invalid | schedule.minute: minute must be 0-59
+RV A PATCH schedule={'kind': 'hourly', 'minute': 75} -> 422 schedule_invalid
+RV A POST schedule={'kind': 'daily', 'at': '02:00', 'weekday': 1} -> 422 schedule_invalid | schedule: daily takes ['at'], got ['at', 'weekday']
+RV A PATCH schedule={'kind': 'daily', 'at': '02:00', 'weekday': 1} -> 422 schedule_invalid
+RV C acl-groups by role: {'super': (200, None), 'admin': (200, None), 'developer': (403, 'insufficient_role'), 'analyst': (403, 'insufficient_role')} keys=['admin', 'admin_id', 'analyst', 'analyst_email', 'analyst_id', 'base', 'database_url', 'developer', 'ingest_queue', 'kb', 'project', 'root', 'settings', 'super', 'sync_queue']
+RV C body keys=['data', 'unmapped', 'wildcard'] first=[]
+RV A2 POST {'kind': 'hourly', 'minute': '75'} -> 422 validation_error | Invalid request: body.schedule.minute
+RV A3 PATCH {'kind': 'hourly', 'minute': '75'} -> 422 validation_error | Invalid request: body.schedule.minute
+RV A2 POST {'kind': 'hourly', 'minute': 75.0} -> 422 validation_error | Invalid request: body.schedule.minute
+RV A3 PATCH {'kind': 'hourly', 'minute': 75.0} -> 422 validation_error | Invalid request: body.schedule.minute
+RV A2 POST {'kind': 'hourly', 'minute': -1} -> 422 schedule_invalid | schedule.minute: minute must be 0-59
+RV A3 PATCH {'kind': 'hourly', 'minute': -1} -> 422 schedule_invalid | schedule.minute: minute must be 0-59
+RV A2 POST {'kind': 'hourly', 'minute': True} -> 201 None | 
+RV A3 PATCH {'kind': 'hourly', 'minute': True} -> 200 None | 
+RV A2 POST {'kind': 'hourly', 'minute': 'x'} -> 422 validation_error | Invalid request: body.schedule.minute
+RV A3 PATCH {'kind': 'hourly', 'minute': 'x'} -> 422 validation_error | Invalid request: body.schedule.minute
+RV A2 POST {'kind': 'weekly', 'weekday': 7, 'at': '02:00'} -> 422 schedule_invalid | schedule.weekday: weekday must be 0-6 (Monday 0)
+RV A3 PATCH {'kind': 'weekly', 'weekday': 7, 'at': '02:00'} -> 422 schedule_invalid | schedule.weekday: weekday must be 0-6 (Monday 0)
+RV A2 POST {'kind': 'weekly', 'weekday': '9', 'at': '02:00'} -> 422 validation_error | Invalid request: body.schedule.weekday
+RV A3 PATCH {'kind': 'weekly', 'weekday': '9', 'at': '02:00'} -> 422 validation_error | Invalid request: body.schedule.weekday
+RV A2 POST {'kind': 'weekly', 'at': '02:00'} -> 422 schedule_invalid | schedule: weekly takes ['at', 'weekday'], got ['at']
+RV A3 PATCH {'kind': 'weekly', 'at': '02:00'} -> 422 schedule_invalid | schedule: weekly takes ['at', 'weekday'], got ['at']
+RV A2 POST {'kind': 'daily', 'at': '02:60'} -> 422 schedule_invalid | schedule.at: at must be HH:MM (UTC)
+RV A3 PATCH {'kind': 'daily', 'at': '02:60'} -> 422 schedule_invalid | schedule.at: at must be HH:MM (UTC)
+RV A2 POST {'kind': 'daily', 'at': '-1:00'} -> 422 schedule_invalid | schedule.at: at must be HH:MM (UTC)
+RV A3 PATCH {'kind': 'daily', 'at': '-1:00'} -> 422 schedule_invalid | schedule.at: at must be HH:MM (UTC)
+RV A2 POST {'kind': 'daily', 'at': 200} -> 422 validation_error | Invalid request: body.schedule.at
+RV A3 PATCH {'kind': 'daily', 'at': 200} -> 422 validation_error | Invalid request: body.schedule.at
+RV A2 POST {'kind': 'hourly', 'minute': 5, 'extra': 1} -> 422 validation_error | Invalid request: body.schedule.extra
+RV A3 PATCH {'kind': 'hourly', 'minute': 5, 'extra': 1} -> 422 validation_error | Invalid request: body.schedule.extra
+RV B code=egress_too_many_redirects detail='the source could not be reached' asked=['/wiki/download/attachments/123/a.pdf']
+RV B2 mutant caught: "assert 'egress_not_allowlisted' == 'egress_too_many_redirects'\n  \n  - egress_too_many_redirects\n  + egress_not_allowlisted" seen=['/wiki/download/attachments/123/a.pdf']
+        print(f"RV A2 POST {schedule} -> {created.status_code} {error.get('code')} | {error.get('message', '')[:160]}")
+        print(f"RV A3 PATCH {schedule} -> {changed.status_code} {error.get('code')} | {error.get('message', '')[:160]}")
+E       assert 201 == 422
+E        +  where 201 = <Response [201 Created]>.status_code
+FAILED tests/integration/test_rv_16_3_2_r2_probe.py::test_rv_a2_schedule_edges[schedule3]
+1 failed, 20 passed, 1 warning in 158.67s (0:02:38)
+cmd: tools -e DEPLOY_PROFILE=airgap -e OFFLINE=true pytest <rv probes r1+r2> -q -s (airgap)
+RV A POST schedule={'kind': 'daily', 'at': '25:00'} -> 422 schedule_invalid | schedule.at: at must be HH:MM (UTC)
+RV A PATCH schedule={'kind': 'daily', 'at': '25:00'} -> 422 schedule_invalid
+.2026-11-25 13:10:53,410 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-25 13:10:56,430 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-25 13:10:56,601 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV A POST schedule={'kind': 'daily', 'at': '2am'} -> 422 schedule_invalid | schedule.at: at must be HH:MM (UTC)
+RV A PATCH schedule={'kind': 'daily', 'at': '2am'} -> 422 schedule_invalid
+RV A POST schedule={'kind': 'yearly'} -> 422 schedule_invalid | schedule.kind: kind must be one of manual, hourly, daily, weekly
+RV A PATCH schedule={'kind': 'yearly'} -> 422 schedule_invalid
+RV A POST schedule={'kind': 'hourly'} -> 422 schedule_invalid | schedule: hourly takes ['minute'], got none
+RV A PATCH schedule={'kind': 'hourly'} -> 422 schedule_invalid
+RV A POST schedule={'kind': 'hourly', 'minute': 75} -> 422 schedule_invalid | schedule.minute: minute must be 0-59
+RV A PATCH schedule={'kind': 'hourly', 'minute': 75} -> 422 schedule_invalid
+RV A POST schedule={'kind': 'daily', 'at': '02:00', 'weekday': 1} -> 422 schedule_invalid | schedule: daily takes ['at'], got ['at', 'weekday']
+RV A PATCH schedule={'kind': 'daily', 'at': '02:00', 'weekday': 1} -> 422 schedule_invalid
+RV C acl-groups by role: {'super': (200, None), 'admin': (200, None), 'developer': (403, 'insufficient_role'), 'analyst': (403, 'insufficient_role')} keys=['admin', 'admin_id', 'analyst', 'analyst_email', 'analyst_id', 'base', 'database_url', 'developer', 'ingest_queue', 'kb', 'project', 'root', 'settings', 'super', 'sync_queue']
+RV C body keys=['data', 'unmapped', 'wildcard'] first=[]
+RV A2 POST {'kind': 'hourly', 'minute': '75'} -> 422 validation_error | Invalid request: body.schedule.minute
+RV A3 PATCH {'kind': 'hourly', 'minute': '75'} -> 422 validation_error | Invalid request: body.schedule.minute
+RV A2 POST {'kind': 'hourly', 'minute': 75.0} -> 422 validation_error | Invalid request: body.schedule.minute
+RV A3 PATCH {'kind': 'hourly', 'minute': 75.0} -> 422 validation_error | Invalid request: body.schedule.minute
+RV A2 POST {'kind': 'hourly', 'minute': -1} -> 422 schedule_invalid | schedule.minute: minute must be 0-59
+RV A3 PATCH {'kind': 'hourly', 'minute': -1} -> 422 schedule_invalid | schedule.minute: minute must be 0-59
+RV A2 POST {'kind': 'hourly', 'minute': True} -> 201 None | 
+RV A3 PATCH {'kind': 'hourly', 'minute': True} -> 200 None | 
+RV A2 POST {'kind': 'hourly', 'minute': 'x'} -> 422 validation_error | Invalid request: body.schedule.minute
+RV A3 PATCH {'kind': 'hourly', 'minute': 'x'} -> 422 validation_error | Invalid request: body.schedule.minute
+.2026-11-25 13:12:16,807 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV A2 POST {'kind': 'weekly', 'weekday': 7, 'at': '02:00'} -> 422 schedule_invalid | schedule.weekday: weekday must be 0-6 (Monday 0)
+RV A3 PATCH {'kind': 'weekly', 'weekday': 7, 'at': '02:00'} -> 422 schedule_invalid | schedule.weekday: weekday must be 0-6 (Monday 0)
+RV A2 POST {'kind': 'weekly', 'weekday': '9', 'at': '02:00'} -> 422 validation_error | Invalid request: body.schedule.weekday
+RV A3 PATCH {'kind': 'weekly', 'weekday': '9', 'at': '02:00'} -> 422 validation_error | Invalid request: body.schedule.weekday
+RV A2 POST {'kind': 'weekly', 'at': '02:00'} -> 422 schedule_invalid | schedule: weekly takes ['at', 'weekday'], got ['at']
+RV A3 PATCH {'kind': 'weekly', 'at': '02:00'} -> 422 schedule_invalid | schedule: weekly takes ['at', 'weekday'], got ['at']
+RV A2 POST {'kind': 'daily', 'at': '02:60'} -> 422 schedule_invalid | schedule.at: at must be HH:MM (UTC)
+RV A3 PATCH {'kind': 'daily', 'at': '02:60'} -> 422 schedule_invalid | schedule.at: at must be HH:MM (UTC)
+.2026-11-25 13:12:51,178 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV A2 POST {'kind': 'daily', 'at': '-1:00'} -> 422 schedule_invalid | schedule.at: at must be HH:MM (UTC)
+RV A3 PATCH {'kind': 'daily', 'at': '-1:00'} -> 422 schedule_invalid | schedule.at: at must be HH:MM (UTC)
+.2026-11-25 13:12:55,031 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-25 13:12:55,033 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+RV A2 POST {'kind': 'daily', 'at': 200} -> 422 validation_error | Invalid request: body.schedule.at
+RV A3 PATCH {'kind': 'daily', 'at': 200} -> 422 validation_error | Invalid request: body.schedule.at
+.2026-11-25 13:12:59,375 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-25 13:12:59,375 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-25 13:13:02,695 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-25 13:13:03,465 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+RV A2 POST {'kind': 'hourly', 'minute': 5, 'extra': 1} -> 422 validation_error | Invalid request: body.schedule.extra
+RV A3 PATCH {'kind': 'hourly', 'minute': 5, 'extra': 1} -> 422 validation_error | Invalid request: body.schedule.extra
+RV B code=egress_too_many_redirects detail='the source could not be reached' asked=['/wiki/download/attachments/123/a.pdf']
+RV B2 mutant caught: "assert 'egress_not_allowlisted' == 'egress_too_many_redirects'\n  \n  - egress_too_many_redirects\n  + egress_not_allowlisted" seen=['/wiki/download/attachments/123/a.pdf']
+        print(f"RV A2 POST {schedule} -> {created.status_code} {error.get('code')} | {error.get('message', '')[:160]}")
+        print(f"RV A3 PATCH {schedule} -> {changed.status_code} {error.get('code')} | {error.get('message', '')[:160]}")
+E       assert 201 == 422
+E        +  where 201 = <Response [201 Created]>.status_code
+FAILED tests/integration/test_rv_16_3_2_r2_probe.py::test_rv_a2_schedule_edges[schedule3]
+1 failed, 20 passed, 1 warning in 152.00s (0:02:32)
+utc now 13:13
