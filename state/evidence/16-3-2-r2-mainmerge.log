@@ -1,0 +1,12 @@
+HEAD=abe6f0740b03f021de19d9a039a9e4838b713ce9 2026-11-25 16:00:37 K-16-0068 after git merge main (conflicts: degisiklikler.md, errors.ts, en.json, tr.json; both sides kept): frontend check:api typecheck lint vitest (node --network none, no stack)
+checkapi=0
+API contract copies and generated types are current.
+typecheck=0
+lint=0
+vitest=0
+[2m Test Files [22m [1m[32m68 passed[39m[22m[90m (68)[39m
+[2m      Tests [22m [1m[32m391 passed[39m[22m[90m (391)[39m
+HEAD=abe6f0740b03f021de19d9a039a9e4838b713ce9 2026-11-25 16:02:39 host ruff check + format --check (backend scripts services tests/deploy)
+All checks passed!
+ruffcheck=0
+658 files already formatted
