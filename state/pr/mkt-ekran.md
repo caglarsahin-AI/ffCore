@@ -2,7 +2,7 @@
 
 **Paket:** mkt-ekran · **Sınıf:** [A] · **Branch:** feat/mkt-ekran (henüz açılmadı) · **Baz commit:** acc1bdaa (main) · **Rol:** isci-c, lease ffcore-isci-c-mkt
 
-Durum: **PLANNED** (25 Kasım 2026). PLAN-ONAY'dan önce kod, worktree ve yığın yok.
+Durum: **IMPLEMENTED, yığınsız** (25 Kasım 2026; PLAN-ONAY K-MKT-0001, S1-S4 A). HEAD `88c43b4a90a038c82f58ba32a43c2a104d9b82d7`. Seed ve spec canlı yığında henüz koşmadı (görüntü koşusu koordinatör izni bekliyor); ayrıntı en altta "Uygulama".
 
 ## Plan
 
@@ -111,3 +111,44 @@ Migration yok. Geri alma: dalı silmek; görüntüler commit edilmez. Durma: ür
 - **S3 · dosya adları.** **A (önerilen):** destenin bugünkü adları (`14-memory-{tema}-desktop`, `17-settings-mappings-{tema}-desktop`, yeniler `11-chat-{tema}-desktop`, `14-chat-used-{tema}-desktop`); pazarlama oturumu yeni iki adı bu biçimde bağlar. B: brief'teki yazım (`…-desktop-{tema}`), destede yeniden adlandırma gerekir.
 - **S4 · tam sayfa mı ekran mı.** **A (önerilen):** `saveScreenshot` (tam sayfa, normal takımla aynı); slayta sığmayan uzun sayfa olursa yalnız o ekranda viewport görüntüsü ve PR notu. B: hepsi 1280×800 viewport (slayt oranı sabit, alt kısım kesilir).
 - Ön koşul (soru değil, bilgi): görüntü koşusu için `ffcore_model_cache` volume'ünde NER ağırlığı olmalı (14 ekranları); yoksa SORU açarım. Yığınsız iş (fake + birim testi + seed birim testi + spec yazımı + typecheck/lint tools/frontend konteynerinde) PLAN-ONAY'dan sonra hemen; tam yığın koşusu ayrı YIGIN-AC izniyle.
+
+## Uygulama (yığınsız kısım, 25 Kasım 2026)
+
+### Commit'ler (feat/mkt-ekran, main c26ccf58 üstüne; test / kod / docs ayrı)
+
+1. db7c2320 test(fakes): fake-llm mkt scenario mode (red) — 9 kırmızı (`state/evidence/mkt-fake-red.log`)
+2. 781bae26 test(fakes): format mkt scenario tests
+3. 5996b740 feat(fakes): fake-llm mkt-* scenario mode — `fake_openai.py` + `mkt_tr.json`
+4. 98332054 test(mkt): fictional seed data and idempotency checks (red) — test + kurgusal belgeler + ödeme OpenAPI'si
+5. bdb2a164 test(mkt): stored definition defaults are not a change
+6. 14ced301 feat(mkt): fictional demo seed (make seed-mkt) — `tests/mkt/seed.py`, Makefile `seed-mkt`
+7. 68e3f350 test(mkt): Playwright marketing screenshot suite — `frontend/playwright.mkt.config.ts`, `frontend/tests/mkt/{data,global-setup,screens.spec}.ts`
+8. 88c43b4a docs(onyuz): marketing screenshots run
+
+### Kanıt (konteynerde, `docker run --rm --network none`, adlandırılmış volume yok)
+
+| Kabul | Sonuç | Log |
+|---|---|---|
+| `mkt-` dışı fake davranışı aynı | `test_fake_openai_mkt.py` + `test_fake_openai_tool_mode.py` 16/16 yeşil; ruff temiz | `state/evidence/mkt-fake-green.log` |
+| üç cevap türü + kodlu hatalar (`mkt_scenario_missing`, `mkt_unknown_reply_missing`) | aynı koşu | aynı |
+| seed veri sınırı, referans bütünlüğü, idempotentlik yardımcıları | `tests/mkt` 8/8 yeşil; ruff temiz | `state/evidence/mkt-seed-unit.log` |
+| normal e2e takımı değişmedi | normal `playwright test --list`: `Total: 223 tests in 86 files` (kapı 1+222 ile aynı), `mkt_spec_files_in_normal_list=0`; mkt config `--list`: 20 test | `state/evidence/mkt-frontend-checks.log` |
+| typecheck + lint | `tsc --noEmit` OK, `eslint tests/mkt playwright.mkt.config.ts` OK | aynı |
+| seed iki koşuda değişmez (`created 0, uploaded 0, runs 0`) | **bekliyor** (yığın) | `state/evidence/mkt-seed.log` olacak |
+| 20 görüntü | **bekliyor** (yığın) | `state/evidence/mkt-run.log` olacak |
+| hedefli test-int `test_01_client.py` (fake-llm kullanan) | **bekliyor** (yığın; aynı koşuda) | — |
+
+### Varsayımlar ve brief'ten sapmalar
+
+- **IBAN yok (K-MKT-0001 (1)):** ürünün `TR_IBAN` tanıyıcısı yalnız mod-97 geçerli IBAN'ı maskeler (`guardrails/recognizers/regex.py` `iban_valid`); geçersiz `TR00…` onay ekranında maskesiz görünürdü. "Argümanlar maskeli" kurgusal iletişim e-postasıyla (`muhasebe@example.com`, `EMAIL_ADDRESS`, varsayılan açık) gösterilir; seed `demo`'nun `default` guardrail politikasını `enforce` yapar (13b `seed_guardrails` deseni), spec ekranda e-postanın görünmediğini doğrular.
+- **"Bilmiyorum" açık kural:** tablodaki `bilmiyorum` kuralı (soru "yemekhane") ajanın `unknown_reply`'ını sistem mesajından okur; eşleşmeyen her `mkt-` isteği 500 `mkt_scenario_missing` + sorunun ilk 80 karakteri.
+- **Dosya adları (S3 A):** `<ekran>-<tema>.png`, 11/14/17 için `<ekran>-<tema>-desktop.png`; `17-settings-mappings` yalnız eşleme kartı (test_17_6 ve destedeki görüntü gibi).
+- **13b seed'inden import:** `Client`, `LoginRefused`, `SeedError`, `cli`, `seed_kb`, `seed_prompts`; `ensure_superadmin` kendi sürümü, çünkü 13b'ninki adı "E2E Admin" sabitliyor (ekranın üst köşesinde görünürdü) ve 13b dosyasına dokunmamak için.
+- **Taslak ajan idempotentliği:** API kayıtlı tanıma varsayılan ekleyebilir (ör. `min_score: null`); seed `covers()` ile yalnız kendi alanlarını karşılaştırır, ikinci koşu PUT etmez (birim testi).
+- **Tek profil:** görüntü koşusu `.env.test` (`llmaas`); ürün davranışı değişmediği için iki profil koşusu yok.
+- **İzleme sayıları:** spec her koşuda `listInvoices` ile 3 çağrı yapar (2 başarılı, 1 404), sayılar koşudan koşuya artar; spec yalnız sıfırdan büyük olduğunu bekler.
+- **Axe yok:** normal takım ekranları axe ile zaten denetliyor; mkt takımı yalnız seed içeriği görünmeden görüntü almaz.
+
+### Kalan (yığınlı, koordinatör izniyle; tek ağır koşu)
+
+`docs/onyuz.md` "Marketing screenshots" sırası: up (test profili, FAKE_EMBED=1, NER kopyası, `ffcore-mkt-e2e-upstream` izinli) → `make seed-mkt` iki kez (`mkt-seed.log`) → hedefli `test_01_client.py` → mkt spec (`mkt-run.log`) → `ls assets/ffcore-sunum/img` → `down -v`. İlk canlı koşuda API alan adı uyuşmazlığı çıkarsa (seed ya da spec), düzeltme test/kod commit'leri olarak eklenir ve SHA değişir.
