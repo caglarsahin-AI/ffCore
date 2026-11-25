@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-c-mkt
-- Aktif paket: mkt-ekran (dal feat/mkt-ekran, worktree .worktrees/feat/mkt-ekran; yığınsız IMPLEMENTED 88c43b4a, görüntü koşusu izni bekliyor)
+- Aktif paket: mkt-ekran (dal feat/mkt-ekran, worktree .worktrees/feat/mkt-ekran; PR-HAZIR fc2560ee)
 - Durum: ACTIVE
-- Son okunan: koordinator K-MKT-0001; son yazılan C-MKT-0005
+- Son okunan: koordinator K-MKT-0002; son yazılan C-MKT-0008
 - Önceki lease: ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -44,3 +44,20 @@ Yığınsız kısım bitti: feat/mkt-ekran HEAD 88c43b4a90a038c82f58ba32a43c2a10
 - Sapma (teknik karar, PR notunda): IBAN yok; maske kurgusal e-postayla, `demo`'da `default` guardrail enforce.
 Doğrulanmayan: seed ve spec canlı yığında hiç koşmadı (API alan adı uyuşmazlığı ilk koşuda çıkabilir); seed çift koşusu, hedefli test_01_client ve 20 görüntü yığın bekliyor.
 **İzin isteği:** 16-3-2 bittiğinde ffcore-mkt tam yığın görüntü koşusu (docs/onyuz.md "Marketing screenshots" sırası, NER kopyası dahil, sonunda down -v). Tam yığın; kullanıcı yığınları kapalı olmalı. İzin gelince YIGIN-AC yazıp başlarım.
+
+### C-MKT-0006 · 2026-11-25 16:19 · → koordinator · YIGIN-AC
+Paket: mkt-ekran · Cevap: K-MKT-0002 · Yigin: ffcore-mkt
+K-MKT-0002 ağır slotu: ffcore-mkt tam yığın (--profile test, imaj kurma yok, 0.0.0-main, BACKEND_PORT 18180 / FRONTEND_PORT 13180, FAKE_EMBED=1). Sıra: NER kopyası (ffcore_model_cache → ffcore-mkt_model_cache, salt okunur) → up --wait → seed-mkt ×2 → hedefli test_01_client → mkt spec (20 görüntü, e2e --name ffcore-mkt-e2e-upstream) → down -v. Disk 23 GB; 12 GB altında dururum.
+
+### C-MKT-0007 · 2026-11-25 16:32 · → koordinator · YIGIN-KAPA
+Paket: mkt-ekran · Cevap: C-MKT-0006 · Yigin: ffcore-mkt
+ffcore-mkt kapandı: `down -v` (test + e2e + tools profilleri) çıkışı 0; ffcore-mkt konteyner 0, volume 0; disk 23 GB boş (mkt-down.log). Açık kalan tek yığın ffcore-rv (inceleyicinin, bana ait değil).
+
+### C-MKT-0008 · 2026-11-25 16:32 · → koordinator · PR-HAZIR
+Paket: mkt-ekran · Cevap: K-MKT-0002 · SHA: fc2560eeadd0252a71a96ea664ecad5dc5cee0fd
+feat/mkt-ekran HEAD fc2560ee, 10 commit (test/kod/docs ayrı). PR: state/pr/mkt-ekran.md ("Canlı koşu" bölümü).
+- Seed çift koşu: 1. `created 29, uploaded 4, runs 1`, 2. `created 0, uploaded 0, runs 0` (mkt-seed.log).
+- Hedefli test-int: test_01_client + fake birim 23/23, yığında (mkt-test01.log).
+- mkt spec 20/20 (mkt-run.log); yığında iki düzeltme commit'i: a2210045 (ürün LDAP DN'ini küçük harf saklıyor, spec beklentisi düzeltildi; kırmızı mkt-run-1.log), fc2560ee (sohbet Markdown tablosu işlemiyor; fake bütçe cevabı düz satır, 14-chat-used ×2 yeniden 2/2, mkt-run-3.log).
+- 20 görüntü worktree'de: .worktrees/feat/mkt-ekran/assets/ffcore-sunum/img (commit edilmedi; liste + bayt mkt-images.log ve PR tablosu). Ana checkout'taki img değişmedi; yerleştirme pazarlama oturumunun.
+- Bilinen (ürün davranışı, PR notunda): proje seçici adı değil anahtarı gösterir (`demo`; seed ad veriyor, project-switcher.tsx:30 yalnız key); saatler UTC; onay süresi 1 saat; sohbet kenar çubuğunda önceki koşuların konuşmaları görünür.

@@ -1,0 +1,191 @@
+FF.FFFFFFF.                                                              [100%]
+=================================== FAILURES ===================================
+___________________ test_scenario_table_is_fictional_turkish ___________________
+
+    def test_scenario_table_is_fictional_turkish():
+>       table = fake_openai.load_mkt_scenario()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'tests.fakes.fake_openai' has no attribute 'load_mkt_scenario'
+
+tests/unit/test_fake_openai_mkt.py:73: AttributeError
+____________________ test_sourced_answer_cites_and_streams _____________________
+
+base = 'http://127.0.0.1:38417/v1'
+
+    def test_sourced_answer_cites_and_streams(base):
+        question = "Uzaktan çalışma haftada kaç gün olabilir?"
+        message = _post(base, model="mkt-tr", messages=user(question))["choices"][0]
+        text = message["message"]["content"]
+>       assert "[1]" in text and "iki gün" in text and message["finish_reason"] == "stop"
+E       AssertionError: assert ('[1]' in 'hello')
+
+tests/unit/test_fake_openai_mkt.py:88: AssertionError
+________________ test_unknown_rule_answers_the_agents_own_reply ________________
+
+base = 'http://127.0.0.1:38417/v1'
+
+    def test_unknown_rule_answers_the_agents_own_reply(base):
+        message = _post(base, model="mkt-tr", messages=user("Yarın yemekhane menüsünde ne var?"))
+>       assert message["choices"][0]["message"]["content"] == UNKNOWN
+E       AssertionError: assert 'hello' == 'Bu bilgi belgelerde yok.'
+E         
+E         - Bu bilgi belgelerde yok.
+E         + hello
+
+tests/unit/test_fake_openai_mkt.py:102: AssertionError
+___________ test_unknown_rule_without_the_platform_rule_fails_loudly ___________
+
+base = 'http://127.0.0.1:38417/v1'
+
+    def test_unknown_rule_without_the_platform_rule_fails_loudly(base):
+        messages = [{"role": "user", "content": "Yarın yemekhane menüsünde ne var?"}]
+>       body = _post(base, status=500, model="mkt-tr", messages=messages)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fake_openai_mkt.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+base = 'http://127.0.0.1:38417/v1', status = 500
+body = {'model': 'mkt-tr', 'messages': [{'role': 'user', 'content': 'Yarın yemekhane menüsünde ne var?'}]}
+
+    def _post(base: str, status: int = 200, **body) -> dict:
+        r = httpx.post(f"{base}/chat/completions", json=body, timeout=10)
+>       assert r.status_code == status, r.text
+E       AssertionError: {"id": "fake", "object": "chat.completion", "created": 0, "model": "mkt-tr", "choices": [{"index": 0, "message": {"role": "assistant", "content": "hello"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 3, "completion_tokens": 2, "total_tokens": 5}}
+E       assert 200 == 500
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/unit/test_fake_openai_mkt.py:55: AssertionError
+__________________ test_unmatched_question_fails_with_a_code ___________________
+
+base = 'http://127.0.0.1:38417/v1'
+
+    def test_unmatched_question_fails_with_a_code(base):
+>       body = _post(base, status=500, model="mkt-tr", messages=user("Bugün hava nasıl?"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fake_openai_mkt.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+base = 'http://127.0.0.1:38417/v1', status = 500
+body = {'model': 'mkt-tr', 'messages': [{'role': 'system', 'content': 'Platform rules:\n- If the sources do not contain the a...reply exactly: Bu bilgi belgelerde yok.\n- Keep the answer short.'}, {'role': 'user', 'content': 'Bugün hava nasıl?'}]}
+
+    def _post(base: str, status: int = 200, **body) -> dict:
+        r = httpx.post(f"{base}/chat/completions", json=body, timeout=10)
+>       assert r.status_code == status, r.text
+E       AssertionError: {"id": "fake", "object": "chat.completion", "created": 0, "model": "mkt-tr", "choices": [{"index": 0, "message": {"role": "assistant", "content": "hello"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 3, "completion_tokens": 2, "total_tokens": 5}}
+E       assert 200 == 500
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/unit/test_fake_openai_mkt.py:55: AssertionError
+_____________________ test_payment_calls_the_payment_tool ______________________
+
+base = 'http://127.0.0.1:38417/v1'
+
+    def test_payment_calls_the_payment_tool(base):
+        tools = [OTHER_TOOL, PAYMENT_TOOL]
+        message = _post(base, model="mkt-tr", messages=user(PAYMENT_QUESTION), tools=tools)["choices"][0]
+>       assert message["finish_reason"] == "tool_calls"
+E       AssertionError: assert 'stop' == 'tool_calls'
+E         
+E         - tool_calls
+E         + stop
+
+tests/unit/test_fake_openai_mkt.py:120: AssertionError
+_______________ test_payment_without_its_tool_fails_with_a_code ________________
+
+base = 'http://127.0.0.1:38417/v1'
+
+    def test_payment_without_its_tool_fails_with_a_code(base):
+>       body = _post(base, status=500, model="mkt-tr", messages=user(PAYMENT_QUESTION), tools=[OTHER_TOOL])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fake_openai_mkt.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+base = 'http://127.0.0.1:38417/v1', status = 500
+body = {'model': 'mkt-tr', 'messages': [{'role': 'system', 'content': 'Platform rules:\n- If the sources do not contain the a...': [{'type': 'function', 'function': {'name': 'tedarikci-odemeleri__listInvoices', 'parameters': {'type': 'object'}}}]}
+
+    def _post(base: str, status: int = 200, **body) -> dict:
+        r = httpx.post(f"{base}/chat/completions", json=body, timeout=10)
+>       assert r.status_code == status, r.text
+E       AssertionError: {"id": "fake", "object": "chat.completion", "created": 0, "model": "mkt-tr", "choices": [{"index": 0, "message": {"role": "assistant", "content": "hello"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 3, "completion_tokens": 2, "total_tokens": 5}}
+E       assert 200 == 500
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/unit/test_fake_openai_mkt.py:55: AssertionError
+__________________ test_payment_answer_after_the_tool_result ___________________
+
+base = 'http://127.0.0.1:38417/v1'
+
+    def test_payment_answer_after_the_tool_result(base):
+        messages = [
+            *user(PAYMENT_QUESTION),
+            {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [
+                    {
+                        "id": "call_1",
+                        "type": "function",
+                        "function": {"name": PAYMENT_TOOL["function"]["name"], "arguments": "{}"},
+                    }
+                ],
+            },
+            {"role": "tool", "tool_call_id": "call_1", "content": '{"status": "created"}'},
+        ]
+        message = _post(base, model="mkt-tr", messages=messages, tools=[PAYMENT_TOOL])["choices"][0]
+        assert message["finish_reason"] == "stop"
+>       assert "F-2026-0412" in message["message"]["content"]
+E       AssertionError: assert 'F-2026-0412' in 'hello'
+
+tests/unit/test_fake_openai_mkt.py:156: AssertionError
+____________________ test_memory_extraction_learns_nothing _____________________
+
+base = 'http://127.0.0.1:38417/v1'
+
+    def test_memory_extraction_learns_nothing(base):
+        prompt = "You keep a short memory about one user.\n<<<TURN\nBütçe tablosu\nTURN>>>"
+        message = _post(base, model="mkt-tr", messages=[{"role": "user", "content": prompt}])
+>       assert json.loads(message["choices"][0]["message"]["content"]) == {"items": []}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fake_openai_mkt.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x7fb887283890>, s = 'hello', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+/usr/local/lib/python3.12/json/decoder.py:356: JSONDecodeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fake_openai_mkt.py::test_scenario_table_is_fictional_turkish
+FAILED tests/unit/test_fake_openai_mkt.py::test_sourced_answer_cites_and_streams
+FAILED tests/unit/test_fake_openai_mkt.py::test_unknown_rule_answers_the_agents_own_reply
+FAILED tests/unit/test_fake_openai_mkt.py::test_unknown_rule_without_the_platform_rule_fails_loudly
+FAILED tests/unit/test_fake_openai_mkt.py::test_unmatched_question_fails_with_a_code
+FAILED tests/unit/test_fake_openai_mkt.py::test_payment_calls_the_payment_tool
+FAILED tests/unit/test_fake_openai_mkt.py::test_payment_without_its_tool_fails_with_a_code
+FAILED tests/unit/test_fake_openai_mkt.py::test_payment_answer_after_the_tool_result
+FAILED tests/unit/test_fake_openai_mkt.py::test_memory_extraction_learns_nothing
+9 failed, 2 passed in 1.89s

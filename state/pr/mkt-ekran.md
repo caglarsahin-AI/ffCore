@@ -2,7 +2,7 @@
 
 **Paket:** mkt-ekran · **Sınıf:** [A] · **Branch:** feat/mkt-ekran (henüz açılmadı) · **Baz commit:** acc1bdaa (main) · **Rol:** isci-c, lease ffcore-isci-c-mkt
 
-Durum: **IMPLEMENTED, yığınsız** (25 Kasım 2026; PLAN-ONAY K-MKT-0001, S1-S4 A). HEAD `88c43b4a90a038c82f58ba32a43c2a104d9b82d7`. Seed ve spec canlı yığında henüz koşmadı (görüntü koşusu koordinatör izni bekliyor); ayrıntı en altta "Uygulama".
+Durum: **PR-HAZIR** (25 Kasım 2026; PLAN-ONAY K-MKT-0001, ağır slot K-MKT-0002). HEAD `fc2560eeadd0252a71a96ea664ecad5dc5cee0fd` (10 commit). Yığınsız kanıt "Uygulama", canlı yığın kanıtı "Canlı koşu" bölümünde (en altta).
 
 ## Plan
 
@@ -152,3 +152,43 @@ Migration yok. Geri alma: dalı silmek; görüntüler commit edilmez. Durma: ür
 ### Kalan (yığınlı, koordinatör izniyle; tek ağır koşu)
 
 `docs/onyuz.md` "Marketing screenshots" sırası: up (test profili, FAKE_EMBED=1, NER kopyası, `ffcore-mkt-e2e-upstream` izinli) → `make seed-mkt` iki kez (`mkt-seed.log`) → hedefli `test_01_client.py` → mkt spec (`mkt-run.log`) → `ls assets/ffcore-sunum/img` → `down -v`. İlk canlı koşuda API alan adı uyuşmazlığı çıkarsa (seed ya da spec), düzeltme test/kod commit'leri olarak eklenir ve SHA değişir.
+
+## Canlı koşu (ffcore-mkt, 25 Kasım 2026 16:19-16:31, K-MKT-0002)
+
+Yığın `docker compose -p ffcore-mkt --env-file .env.test --profile test` (imaj kurma yok, `0.0.0-main`, FAKE_EMBED=1, NER kopyası `ffcore_model_cache` → `ffcore-mkt_model_cache` salt okunur), sonunda `down -v`; konteyner 0, volume 0, disk 23 GB boş (`mkt-up.log`, `mkt-down.log`).
+
+### Ek commit'ler (yığında bulunan iki sorun)
+
+9. a2210045 test(mkt): expect the stored lower-case LDAP group DN — ilk koşu 6/7'de durdu: ürün LDAP DN'ini küçük harfle saklıyor (harf duyarsız karşılaştırma, 17); spec'in beklentisi büyük harfti (kırmızı: `state/evidence/mkt-run-1.log`). Ürün davranışı doğru, test düzeltildi.
+10. fc2560ee fix(fakes): mkt budget answer as plain lines — sohbet ekranı Markdown tablosu işlemiyor, bütçe cevabı ham `|` çizgileriyle görünüyordu (görüntüye bakarak); cevap düz satırlara çevrildi, `14-chat-used` iki test yeniden koşuldu (`mkt-run-3.log`).
+
+### Kanıt
+
+| Kabul | Sonuç | Log |
+|---|---|---|
+| seed idempotent | 1. koşu `created 29, uploaded 4, runs 1`; 2. koşu `created 0, uploaded 0, runs 0` | `state/evidence/mkt-seed.log` |
+| önek dışı fake davranışı aynı (hedefli test-int) | `test_01_client.py` + iki fake birim dosyası 23/23, yığında | `state/evidence/mkt-test01.log` |
+| 20 görüntü | mkt spec 20/20 (`run_exit=0`, 2,1 dk); `14-chat-used` ×2 fake düzeltmesinden sonra 2/2 | `state/evidence/mkt-run.log`, `mkt-run-3.log` |
+| dosya listesi ve boyut | aşağıda | `state/evidence/mkt-images.log` |
+
+Görüntüler **worktree'de**: `C:\ai_paycore\ffcore\.worktrees\feat\mkt-ekran\assets\ffcore-sunum\img\` (commit edilmedi; `git status`'ta `M`). Ana checkout'taki `assets/ffcore-sunum/img` değişmedi; yerleştirme pazarlama oturumunun.
+
+| Dosya | Bayt |
+|---|---|
+| 10a-members-{light,dark}.png | 92016 / 93339 |
+| 10bp1-kb-documents-{light,dark}.png | 176141 / 179074 |
+| 10bp2-agent-wizard-tools-{light,dark}.png | 107149 / 109236 |
+| 10bp2-approval-detail-{light,dark}.png | 88373 / 89569 |
+| 10c1-gate-{light,dark}.png | 92756 / 94163 |
+| 10c3-mcp-monitoring-{light,dark}.png | 197975 / 201297 |
+| 11-chat-{light,dark}-desktop.png | 86489 / 91343 |
+| 14-chat-used-{light,dark}-desktop.png | 71030 / 77394 (mkt-run-3) |
+| 14-memory-{light,dark}-desktop.png | 55965 / 56887 |
+| 17-settings-mappings-{light,dark}-desktop.png | 45113 / 45575 |
+
+### Görüntülerde bilinen durumlar (ürün davranışı; ürün koduna dokunulmadı)
+
+- **Proje seçici anahtarı gösterir:** seed projeye ad veriyor ("Örnek Holding"), ama seçici yalnız `key` kullanıyor (`frontend/components/project-switcher.tsx:30`), görünen `demo`. Ad göstermek ürün değişikliği; istenirse ayrı iş. Seed'de anahtar değiştirmek (ör. `ornek-holding`) API ile mümkün, ama brief `demo` diyor; tercih koordinatörde.
+- **Saatler UTC:** onay ve konuşma saatleri UTC gösteriliyor (13:21 = 16:21 TSİ); pazarlama için kabul (K-MKT koordinatör notu).
+- **Onayın süresi 1 saat:** bekleyen ödeme onayı `expires_at` = istek + 1 saat. Daha sonra yeniden çekim gerekirse süresi dolmuş onay "bekliyor" görünmez ve seed yeni koşu açmaz (`pending` yoksa açar, yani yeni yığında ya da süre dolduktan sonra seed yeniden koşunca yeni onay oluşur). Yeni yığında komut sırası aynen çalışır.
+- **Sohbet kenar çubuğu:** aynı kullanıcının önceki koşulardaki konuşmaları listede görünür (her tema bir konuşma açar); temiz bir görüntü için koşudan önce yeni yığın yeterli.

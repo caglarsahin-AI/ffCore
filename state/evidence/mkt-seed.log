@@ -1,0 +1,8 @@
+== seed 1 16:20:44
+python -m tests.mkt.seed
+seeded mkt: project demo; created 29, uploaded 4, runs 1
+seed1_exit=0
+== seed 2 16:21:37
+python -m tests.mkt.seed
+seeded mkt: project demo; created 0, uploaded 0, runs 0
+seed2_exit=0

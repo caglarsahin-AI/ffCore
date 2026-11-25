@@ -1,0 +1,29 @@
+== mkt run 3 (14-chat-used only, fake answer without a table) 16:27:49
+ Container ffcore-mkt-postgres-1  Running
+ Container ffcore-mkt-redis-1  Running
+ Container ffcore-mkt-fake-oidc-1  Running
+ Container ffcore-mkt-litellm-1  Running
+ Container ffcore-mkt-migrate-1  Created
+ Container ffcore-mkt-backend-1  Running
+ Container ffcore-mkt-postgres-1  Waiting
+ Container ffcore-mkt-postgres-1  Waiting
+ Container ffcore-mkt-postgres-1  Healthy
+ Container ffcore-mkt-postgres-1  Healthy
+ Container ffcore-mkt-migrate-1  Starting
+ Container ffcore-mkt-migrate-1  Started
+ Container ffcore-mkt-migrate-1  Waiting
+ Container ffcore-mkt-postgres-1  Waiting
+ Container ffcore-mkt-redis-1  Waiting
+ Container ffcore-mkt-litellm-1  Waiting
+ Container ffcore-mkt-postgres-1  Healthy
+ Container ffcore-mkt-litellm-1  Healthy
+ Container ffcore-mkt-redis-1  Healthy
+ Container ffcore-mkt-migrate-1  Exited
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium] › tests/mkt/screens.spec.ts:164:9 › mkt: 14-chat-used light (2.3s)
+  ✓  2 [chromium] › tests/mkt/screens.spec.ts:164:9 › mkt: 14-chat-used dark (2.0s)
+
+  2 passed (1.5m)
+run_exit=0 16:29:37

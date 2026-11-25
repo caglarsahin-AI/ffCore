@@ -1,0 +1,67 @@
+................                                                         [100%]
+16 passed in 2.45s
+E501 Line too long (101 > 100)
+   --> backend/tests/fakes/fake_openai.py:139:101
+    |
+137 |     if name is None:
+138 |         raise ScenarioError(
+139 |             "mkt_scenario_missing", f"rule {rule['id']}: tool *__{rule['tool']} not offered: {names}"
+    |                                                                                                     ^
+140 |         )
+141 |     call = {
+    |
+
+E501 Line too long (103 > 100)
+   --> backend/tests/fakes/fake_openai.py:207:101
+    |
+205 |             except ScenarioError as error:
+206 |                 self._json(
+207 |                     500, {"error": {"code": error.code, "message": str(error), "type": "server_error"}}
+    |                                                                                                     ^^^
+208 |                 )
+209 |                 return
+    |
+
+E501 Line too long (101 > 100)
+  --> backend/tests/unit/test_fake_openai_mkt.py:68:101
+   |
+66 |             if line.startswith("data: ") and line != "data: [DONE]":
+67 |                 chunks.append(json.loads(line[6:]))
+68 |     text = "".join(c["choices"][0]["delta"].get("content") or "" for c in chunks if c.get("choices"))
+   |                                                                                                     ^
+69 |     return text, chunks
+   |
+
+E501 Line too long (101 > 100)
+  --> backend/tests/unit/test_fake_openai_mkt.py:76:101
+   |
+74 |     ids = [rule["id"] for rule in table["rules"]]
+75 |     assert len(ids) == len(set(ids))
+76 |     assert {"uzaktan-calisma", "fesih-bildirimi", "butce-tablosu", "odeme", "bilmiyorum"} <= set(ids)
+   |                                                                                                     ^
+77 |     raw = json.dumps(table, ensure_ascii=False).lower()
+78 |     for word in ("paycore", "hastane", "hasta "):
+   |
+
+E501 Line too long (101 > 100)
+   --> backend/tests/unit/test_fake_openai_mkt.py:119:101
+    |
+117 | def test_payment_calls_the_payment_tool(base):
+118 |     tools = [OTHER_TOOL, PAYMENT_TOOL]
+119 |     message = _post(base, model="mkt-tr", messages=user(PAYMENT_QUESTION), tools=tools)["choices"][0]
+    |                                                                                                     ^
+120 |     assert message["finish_reason"] == "tool_calls"
+121 |     (call,) = message["message"]["tool_calls"]
+    |
+
+E501 Line too long (103 > 100)
+   --> backend/tests/unit/test_fake_openai_mkt.py:133:101
+    |
+132 | def test_payment_without_its_tool_fails_with_a_code(base):
+133 |     body = _post(base, status=500, model="mkt-tr", messages=user(PAYMENT_QUESTION), tools=[OTHER_TOOL])
+    |                                                                                                     ^^^
+134 |     assert body["error"]["code"] == "mkt_scenario_missing"
+135 |     assert "createPayment" in body["error"]["message"]
+    |
+
+Found 6 errors.
