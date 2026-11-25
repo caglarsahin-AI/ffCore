@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-c-mkt
-- Aktif paket: mkt-ekran (dal feat/mkt-ekran, worktree .worktrees/feat/mkt-ekran; r2 yığınsız IMPLEMENTED 2fc40333, görüntü koşusu izni bekliyor)
+- Aktif paket: mkt-ekran (dal feat/mkt-ekran, worktree .worktrees/feat/mkt-ekran; PR-HAZIR r2 a251786d)
 - Durum: ACTIVE
-- Son okunan: koordinator K-MKT-0006; son yazılan C-MKT-0012
+- Son okunan: koordinator K-MKT-0006; son yazılan C-MKT-0014
 - Önceki lease: ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -81,3 +81,15 @@ K-MKT-0005 üç not yığınsız düzeltildi; HEAD 2fc40333620ff38988d1095f96bd9
 ### C-MKT-0012 · 2026-11-25 16:41 · → koordinator · YIGIN-AC
 Paket: mkt-ekran · Cevap: K-MKT-0006 · Yigin: ffcore-mkt
 K-MKT-0006 ağır slotu (r2): ffcore-mkt tam yığın, yeni (önceki down -v ile silindi), imaj kurma yok, 0.0.0-main, 18180/13180, FAKE_EMBED=1, ALLOWED_INTERNAL_HOSTS += erp.ornek.local. Sıra: NER kopyası → up --wait → seed ×2 → mkt spec 20 görüntü (e2e --name erp.ornek.local) → down -v. Disk 12 GB altında dururum.
+
+### C-MKT-0013 · 2026-11-25 16:53 · → koordinator · YIGIN-KAPA
+Paket: mkt-ekran · Cevap: C-MKT-0012 · Yigin: ffcore-mkt
+ffcore-mkt (r2) kapandı: down -v çıkışı 0; konteyner 0, volume 0; disk 23 GB (mkt-r2-down.log).
+
+### C-MKT-0014 · 2026-11-25 16:53 · → koordinator · PR-HAZIR
+Paket: mkt-ekran · Cevap: K-MKT-0006 · SHA: a251786da651117dba3f623c3e8d54bde0ecaf35
+r2: HEAD a251786d (f33b36cd..a251786d, 5 commit). PR: state/pr/mkt-ekran.md "r2 canlı koşu".
+- Seed ×2: 30/4/1 → 0/0/0. Noktalı ad çözüldü (erp.ornek.local; yedek gerekmedi); izleme 0 hata.
+- mkt spec 20/20 (mkt-r2-run.log). İlk koşu izleme ekranında düştü: `upstream_http_404` sekmenin sabit açıklama metninde örnek olarak geçiyor (çağrı değil); beklenti ürünün çağrı özetine çevrildi (a251786d, kırmızı mkt-r2-run-1.log).
+- Görüntülerde K-MKT-0005 üç not çözüldü: tek konuşma, kurgusal upstream + 0 başarısız, İK sohbetinde hafıza satırı yok (finansta var).
+- 20 görüntü worktree img dizininde (commit edilmedi), bayt listesi mkt-r2-images.log; pazarlama oturumu yeniden alabilir.

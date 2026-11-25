@@ -1,0 +1,91 @@
+== r2 mkt run 16:44:13
+ Volume "ffcore-mkt_e2e_node_modules"  Creating
+ Volume "ffcore-mkt_e2e_node_modules"  Created
+ Container ffcore-mkt-redis-1  Running
+ Container ffcore-mkt-fake-oidc-1  Running
+ Container ffcore-mkt-postgres-1  Running
+ Container ffcore-mkt-litellm-1  Running
+ Container ffcore-mkt-migrate-1  Created
+ Container ffcore-mkt-backend-1  Running
+ Container ffcore-mkt-postgres-1  Waiting
+ Container ffcore-mkt-postgres-1  Waiting
+ Container ffcore-mkt-postgres-1  Healthy
+ Container ffcore-mkt-migrate-1  Starting
+ Container ffcore-mkt-postgres-1  Healthy
+ Container ffcore-mkt-migrate-1  Started
+ Container ffcore-mkt-postgres-1  Waiting
+ Container ffcore-mkt-redis-1  Waiting
+ Container ffcore-mkt-litellm-1  Waiting
+ Container ffcore-mkt-migrate-1  Waiting
+ Container ffcore-mkt-postgres-1  Healthy
+ Container ffcore-mkt-redis-1  Healthy
+ Container ffcore-mkt-litellm-1  Healthy
+ Container ffcore-mkt-migrate-1  Exited
+
+Running 20 tests using 1 worker
+
+  ✓   1 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10a-members light (2.4s)
+  ✓   2 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10bp2-agent-wizard-tools light (2.0s)
+  ✓   3 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10bp2-approval-detail light (2.0s)
+  ✓   4 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10bp1-kb-documents light (2.0s)
+  ✘   5 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10c3-mcp-monitoring light (8.5s)
+  -   6 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10c1-gate light
+  -   7 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 17-settings-mappings light
+  -   8 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 14-memory light
+  -   9 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 11-chat light
+  -  10 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 14-chat-used light
+  -  11 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10a-members dark
+  -  12 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10bp2-agent-wizard-tools dark
+  -  13 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10bp2-approval-detail dark
+  -  14 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10bp1-kb-documents dark
+  -  15 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10c3-mcp-monitoring dark
+  -  16 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10c1-gate dark
+  -  17 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 17-settings-mappings dark
+  -  18 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 14-memory dark
+  -  19 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 11-chat dark
+  -  20 [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 14-chat-used dark
+
+
+  1) [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10c3-mcp-monitoring light ─────────────────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByText('upstream_http_404')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByText('upstream_http_404') with timeout 5000ms
+      - waiting for getByText('upstream_http_404')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      94 |       await expect(page.getByTestId("mcp-calls-requests")).toHaveText(/[1-9]/);
+      95 |       // K-MKT-0005 (2): successful calls only on a fresh stack; no error code in the list.
+    > 96 |       await expect(page.getByText("upstream_http_404")).toHaveCount(0);
+         |                                                         ^
+      97 |     },
+      98 |   },
+      99 |   {
+        at Object.open (/work/frontend/tests/mkt/screens.spec.ts:96:57)
+        at /work/frontend/tests/mkt/screens.spec.ts:187:7
+
+    Error Context: test-results/screens-mkt-10c3-mcp-monitoring-light-chromium/error-context.md
+
+    Error Context: test-results/screens-mkt-10c3-mcp-monitoring-light-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/screens-mkt-10c3-mcp-monitoring-light-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/screens-mkt-10c3-mcp-monitoring-light-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/mkt/screens.spec.ts:183:9 › mkt: 10c3-mcp-monitoring light ──────────────────
+  15 did not run
+  4 passed (2.3m)
+run_exit=1 16:46:57

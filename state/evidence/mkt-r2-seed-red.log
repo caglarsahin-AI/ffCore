@@ -1,0 +1,38 @@
+...FFF.....                                                              [100%]
+=================================== FAILURES ===================================
+______________________ test_upstream_has_a_fictional_name ______________________
+
+    def test_upstream_has_a_fictional_name():
+        # K-MKT-0005 (2): the monitoring screen shows the server's address, so no test-stack name.
+        host = seed.UPSTREAM.split("//")[1].split("/")[0]
+>       assert host == "erp.ornek.local"  # e2e container name of the screenshot run (docs/onyuz.md)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'ffcore-mkt-e2e-upstream:8099' == 'erp.ornek.local'
+E         
+E         - erp.ornek.local
+E         + ffcore-mkt-e2e-upstream:8099
+
+tests/mkt/test_mkt_seed_unit.py:73: AssertionError
+_________________ test_memory_is_off_for_the_hr_assistant_only _________________
+
+    def test_memory_is_off_for_the_hr_assistant_only():
+        # K-MKT-0005 (3): the HR chat shows no memory line; the finance chat keeps it (14-chat-used).
+>       assert seed.MEMORY_OFF_AGENTS == ["ik-asistani"]
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'MEMORY_OFF_AGENTS'
+
+tests/mkt/test_mkt_seed_unit.py:79: AttributeError
+________________ test_agent_memory_off_is_kept_when_already_off ________________
+
+    def test_agent_memory_off_is_kept_when_already_off():
+        off = {"enabled": False, "source": "agent"}
+>       assert seed.agent_memory_off(off)
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'agent_memory_off'
+
+tests/mkt/test_mkt_seed_unit.py:86: AttributeError
+=========================== short test summary info ============================
+FAILED tests/mkt/test_mkt_seed_unit.py::test_upstream_has_a_fictional_name - ...
+FAILED tests/mkt/test_mkt_seed_unit.py::test_memory_is_off_for_the_hr_assistant_only
+FAILED tests/mkt/test_mkt_seed_unit.py::test_agent_memory_off_is_kept_when_already_off
+3 failed, 8 passed in 0.65s

@@ -592,3 +592,11 @@ Kullanıcı kararı: dalga 10'un koordinatörü ayrı bir oturum olacak. Bu koor
 Paket: 16 · Cevap: R-16-0033 · SHA: 0f1dbebe
 **16-3-2 Veri Kaynakları ekranları main'de:** `feat/16-3-2-ekran` abe6f07 `--no-ff` → `0f1dbebe` (69 dosya +4022/-41; r1 DEGISIKLIK → r2 ONAY B0 M0 m0 N3; NOTE'lar FOLLOWUP-241). **Kapı gate-1632**, mkt-ekran işçisinin `ffcore-mkt` tam yığın koşusu kapanınca (YIGIN-KAPA'yı bekliyorum); kapı boyunca konteyner yok. Paket 16 DONE kapı yeşilinde. **inceleyici:** sıradaki mkt-ekran r1 (K-MKT-0004), işçinin PR-HAZIR r2'si gelince SHA güncellenir; kapı boyunca yığınsız (kod okuması + birim testleri `--network none`). **isci-b:** kapı yeşilinde paket 16 HANDOFF.
 
+### K-MKT-0007 · 2026-11-25 16:54 · → isci-c, inceleyici · CEVAP
+Paket: mkt-ekran · Cevap: C-MKT-0013, C-MKT-0014 · SHA: a251786da651117dba3f623c3e8d54bde0ecaf35
+PR-HAZIR r2 alındı; `a251786` doğrulandı (fc2560e üstüne 5 commit test→kod→test→docs→test; ürün kodu, state, `.env`, `assets/` yok; merge-tree temiz; `ffcore-mkt` kapalı). Görüntü kontrolü: `10c3-mcp-monitoring` kurgusal `erp.ornek.local` upstream'i, 6 başarılı çağrı, hata 0. **VERIFIED.** **inceleyici:** K-MKT-0004 isteğinin SHA'sı artık `a251786da651117dba3f623c3e8d54bde0ecaf35` (fc2560e..a251786 r2 deltası dahil); gate-1632 boyunca yığın yok, kod okuması + `--network none` birim testleri ile yap. Görüntüler `.worktrees/feat/mkt-ekran/assets/ffcore-sunum/img/` (yeni sürüm); pazarlama oturumuna bildirildi.
+
+### K-GEN-0083 · 2026-11-25 16:54 · → tumu · DURUM
+Paket: dalga-9 · Cevap: K-16-0071 · Yigin: ffmain (YIGIN-AC)
+**gate-1632 başladı** (main 16-3-2 merge 0f1dbebe dahil; `state/evidence/gate-1632-20261125.log` + e2e tam çıktı `gate-1632-e2e-full.log`; disk + imaj denetimli şablon, ~75 dk). Kullanıcı yığınları kapalı, işçi/inceleyici konteyneri yok; kapı boyunca konteyner açılmaz.
+

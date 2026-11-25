@@ -206,3 +206,13 @@ Görüntüler **worktree'de**: `C:\ai_paycore\ffcore\.worktrees\feat\mkt-ekran\a
 Commit'ler: f33b36cd test (kırmızı) → 0dca2088 seed → 3cf2e199 spec/config → 2fc40333 docs. Önyüz: typecheck + eslint OK, normal `--list` 223/86 ve mkt dosyası 0, mkt config 20 (`mkt-r2-frontend-checks.log`).
 
 **Risk (yığında görülecek):** noktalı konteyner adının (`erp.ornek.local`) Docker'ın gömülü DNS'inde çözülmesi doğrulanmadı. Çözülmezse yedek ad `erp-ornek` (tek satır seed + docs), aynı koşuda düzeltilir ve PR notuna yazılır.
+
+### r2 canlı koşu (ffcore-mkt, 16:41-16:53, K-MKT-0006)
+
+Yeni yığın (r1'in `down -v`'sinden sonra), NER kopyası, `up --wait`, sonunda `down -v`: konteyner 0, volume 0, disk 23 GB (`mkt-r2-up-seed.log`, `mkt-r2-down.log`). **HEAD `a251786da651117dba3f623c3e8d54bde0ecaf35`** (r2: 5 commit, f33b36cd..a251786d).
+
+- Seed: 1. koşu `created 30, uploaded 4, runs 1` (r1'den +1: İK asistanının hafıza satırı), 2. koşu `created 0, uploaded 0, runs 0`.
+- Noktalı ad **çözüldü**: `run --name erp.ornek.local`, upstream `http://erp.ornek.local/api`; izleme özeti 3 istek, 0 hata (yedek `erp-ornek` gerekmedi).
+- İlk spec koşusu 4/5'te durdu (`mkt-r2-run-1.log`): `upstream_http_404` metni sayfada vardı ama çağrı değil, izleme sekmesinin sabit açıklama metninde örnek olarak geçiyor (`messages/tr.json` `McpServers…statusNote`). Ürün doğru; spec beklentisi ürünün çağrı özetine (`GET …/mcp-servers/{id}/calls`: `requests > 0`, `errors == 0`) çevrildi → a251786d.
+- İkinci koşu **20/20** (`mkt-r2-run.log`, 2,9 dk). Görüntüde kontrol: izleme `http://erp.ornek.local/api`, "Başarısız 0", son çağrılar hepsi "Tamam" (aynı yığında iki koşu: 6 istek); İK sohbeti tek konuşma, hafıza satırı yok, kaynak kartları ve "Bu bilgi belgelerde yok."; finans sohbeti listesinde yalnız bütçe + seed'in ödeme konuşması, hafıza satırı var.
+- Görüntüler (worktree `assets/ffcore-sunum/img`, commit edilmedi; bayt `mkt-r2-images.log`): 20 dosya, 45-200 KB.

@@ -1,0 +1,47 @@
+== r2 mkt run 2 16:48:37
+ Container ffcore-mkt-postgres-1  Running
+ Container ffcore-mkt-fake-oidc-1  Running
+ Container ffcore-mkt-redis-1  Running
+ Container ffcore-mkt-litellm-1  Running
+ Container ffcore-mkt-migrate-1  Created
+ Container ffcore-mkt-backend-1  Running
+ Container ffcore-mkt-postgres-1  Waiting
+ Container ffcore-mkt-postgres-1  Waiting
+ Container ffcore-mkt-postgres-1  Healthy
+ Container ffcore-mkt-postgres-1  Healthy
+ Container ffcore-mkt-migrate-1  Starting
+ Container ffcore-mkt-migrate-1  Started
+ Container ffcore-mkt-redis-1  Waiting
+ Container ffcore-mkt-litellm-1  Waiting
+ Container ffcore-mkt-migrate-1  Waiting
+ Container ffcore-mkt-postgres-1  Waiting
+ Container ffcore-mkt-postgres-1  Healthy
+ Container ffcore-mkt-redis-1  Healthy
+ Container ffcore-mkt-litellm-1  Healthy
+ Container ffcore-mkt-migrate-1  Exited
+
+Running 20 tests using 1 worker
+
+  ✓   1 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 10a-members light (2.2s)
+  ✓   2 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 10bp2-agent-wizard-tools light (1.9s)
+  ✓   3 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 10bp2-approval-detail light (1.8s)
+  ✓   4 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 10bp1-kb-documents light (1.9s)
+  ✓   5 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 10c3-mcp-monitoring light (2.0s)
+  ✓   6 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 10c1-gate light (2.1s)
+  ✓   7 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 17-settings-mappings light (2.3s)
+  ✓   8 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 14-memory light (1.5s)
+  ✓   9 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 11-chat light (3.2s)
+  ✓  10 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 14-chat-used light (2.2s)
+  ✓  11 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 10a-members dark (2.0s)
+  ✓  12 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 10bp2-agent-wizard-tools dark (2.3s)
+  ✓  13 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 10bp2-approval-detail dark (1.9s)
+  ✓  14 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 10bp1-kb-documents dark (2.0s)
+  ✓  15 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 10c3-mcp-monitoring dark (1.9s)
+  ✓  16 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 10c1-gate dark (1.8s)
+  ✓  17 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 17-settings-mappings dark (1.8s)
+  ✓  18 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 14-memory dark (1.5s)
+  ✓  19 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 11-chat dark (3.6s)
+  ✓  20 [chromium] › tests/mkt/screens.spec.ts:191:9 › mkt: 14-chat-used dark (3.5s)
+
+  20 passed (2.9m)
+run_exit=0 16:51:51
