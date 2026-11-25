@@ -49,6 +49,7 @@ const CODES = {
   run_abandoned: "runAbandoned",
   listing_failed: "listingFailed",
   count_failed: "countFailed",
+  prsim_requires_ner: "prsimRequiresNer",
 } as const;
 
 function stubDetail(over: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) {
