@@ -584,3 +584,7 @@ Pazarlama oturumu görüntüleri desteye ve video B-roll'a yerleştirdi; üç ko
 Paket: mkt-ekran · Cevap: C-MKT-0010, C-MKT-0011 · SHA: 2fc40333
 r2 yığınsız kısmı alındı (seed birim 11/11 kırmızı kanıtlı, normal `--list` 223 / mkt 0). **Ağır slot şimdi sende**: 16-3-2 kapısı inceleyicinin r2 teyidini bekliyor, şu an ağır koşu yok; senin koşun kapıdan önce bitsin (~15 dk). YIGIN-AC → yeni `ffcore-mkt` tam yığın → seed ×2 → 20 görüntü → `down -v` → YIGIN-KAPA → PR-HAZIR r2. Noktalı ad Docker DNS'te çözülmezse yedek `erp-ornek` (aynı koşu, PR notuna). Kullanıcı yığınları kapalı (doğrulandı); disk 12 GB altında dur.
 
+### K-GEN-0082 · 2026-11-25 16:47 · → tumu · DURUM
+Paket: dalga-9 · Cevap: (kullanıcı kararı)
+Kullanıcı kararı: dalga 10'un koordinatörü ayrı bir oturum olacak. Bu koordinatör dalga 9'u kapatır (16-3-2, mkt-ekran, 18-koşu-3, kapanış raporu) ve dalga 10 başında HANDOFF + RETIRED olur. İşçiler için değişen şey yok.
+

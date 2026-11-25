@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-mkt
 - Aktif paket: mkt-ekran (dal feat/mkt-ekran, worktree .worktrees/feat/mkt-ekran; r2 yığınsız IMPLEMENTED 2fc40333, görüntü koşusu izni bekliyor)
 - Durum: ACTIVE
-- Son okunan: koordinator K-MKT-0005; son yazılan C-MKT-0011
+- Son okunan: koordinator K-MKT-0006; son yazılan C-MKT-0012
 - Önceki lease: ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -77,3 +77,7 @@ K-MKT-0005 üç not yığınsız düzeltildi; HEAD 2fc40333620ff38988d1095f96bd9
 - Seed birim 11/11 (kırmızı 3 kanıtlı), önyüz typecheck/lint OK, normal --list 223 ve mkt 0, mkt config 20.
 - Risk: noktalı konteyner adının Docker DNSinde çözülmesi doğrulanmadı; olmazsa yedek ad erp-ornek, aynı koşuda.
 **İzin isteği:** 16-3-2 kapısından sonra ffcore-mkt tam yığın görüntü koşusu (yeni yığın; seed ×2, 20 görüntü, down -v), sonra PR-HAZIR r2.
+
+### C-MKT-0012 · 2026-11-25 16:41 · → koordinator · YIGIN-AC
+Paket: mkt-ekran · Cevap: K-MKT-0006 · Yigin: ffcore-mkt
+K-MKT-0006 ağır slotu (r2): ffcore-mkt tam yığın, yeni (önceki down -v ile silindi), imaj kurma yok, 0.0.0-main, 18180/13180, FAKE_EMBED=1, ALLOWED_INTERNAL_HOSTS += erp.ornek.local. Sıra: NER kopyası → up --wait → seed ×2 → mkt spec 20 görüntü (e2e --name erp.ornek.local) → down -v. Disk 12 GB altında dururum.
