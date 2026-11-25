@@ -67,6 +67,27 @@ def test_references_hold_together():
     assert seed.MODEL["model_id"].startswith("mkt-")  # fake-llm scenario mode
 
 
+def test_upstream_has_a_fictional_name():
+    # K-MKT-0005 (2): the monitoring screen shows the server's address, so no test-stack name.
+    host = seed.UPSTREAM.split("//")[1].split("/")[0]
+    assert host == "erp.ornek.local"  # e2e container name of the screenshot run (docs/onyuz.md)
+    assert "ffcore" not in seed.UPSTREAM and "e2e" not in seed.UPSTREAM
+
+
+def test_memory_is_off_for_the_hr_assistant_only():
+    # K-MKT-0005 (3): the HR chat shows no memory line; the finance chat keeps it (14-chat-used).
+    assert seed.MEMORY_OFF_AGENTS == ["ik-asistani"]
+    assert set(seed.MEMORY_OFF_AGENTS) <= {a["key"] for a in seed.AGENTS}
+    assert "finans-asistani" not in seed.MEMORY_OFF_AGENTS
+
+
+def test_agent_memory_off_is_kept_when_already_off():
+    off = {"enabled": False, "source": "agent"}
+    assert seed.agent_memory_off(off)
+    assert not seed.agent_memory_off({"enabled": False, "source": "project"})  # inherited
+    assert not seed.agent_memory_off({"enabled": True, "source": "agent"})
+
+
 def test_payment_question_matches_the_fake_rule():
     rules = json.loads((REPO / "backend/tests/fakes/mkt_tr.json").read_text(encoding="utf-8"))
     rule = next(r for r in rules["rules"] if r["id"] == "odeme")
