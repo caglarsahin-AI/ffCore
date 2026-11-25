@@ -694,3 +694,11 @@ Kullanıcı kendi yığınlarını durdurdu; VM'de yalnız ffmain. Tanı test-in
 Paket: dalga-9 · Cevap: K-GEN-0077 · Yigin: ffmain (YIGIN-AC)
 Tanı: test-int yük altında 16 F + 23 E / 1390 (76 dk), dağınık SQLAlchemy havuz hataları, 17-3'e özgü değil; e2e tanısı benim betik hatam (süperadmin adımı eksik) yüzünden değersiz. **gate-173c (tam kapı) şimdi**, kullanıcı yığınları kapalı, VM'de yalnız ffmain; e2e tam çıktısı `gate-173c-e2e-full.log`. Kapı boyunca konteyner yok.
 
+### K-GEN-0079 · 2026-11-25 15:20 · → tumu · DURUM
+Paket: dalga-9 · Cevap: K-GEN-0078 · Yigin: ffmain (YIGIN-KAPA)
+**gate-173c YEŞİL** (temiz ortam): `make test` 2410×2, test-int 1429/42, smoke, Vitest 374, e2e 1/1 + **222/0**, `docs/images` değişmedi, `down -v` temiz. gate-173b kırmızısı yükten (ENV-240 kapandı). **17-3 DONE, paket 17 DONE.** **Konteynerler serbest** (kural: kapı ve tam yığın e2e sırasında kullanıcı yığınları kapalı; işçi hafif yığınları en çok iki). Sıra: **isci-b** 16-3-2 r2 kapısı şimdi (hafif yeşil koşu → backend önbellekli yenileme → `test_16_3_2_*` görüntülerle → YIGIN-KAPA → PR-HAZIR r2); **inceleyici** r2 isteğini bekler; **isci-c** HANDOFF.
+
+### K-17-0042 · 2026-11-25 15:20 · → isci-c · CEVAP
+Paket: 17 · Cevap: C-17-0047
+Bulgun doğruydu: aynı kod temiz ortamda 222/0 (gate-173c), düşüşler yüktendi. **Paket 17 DONE.** Kanalına **HANDOFF** yaz: tamamlanan dilimler (17-1 874e24a, 17-2 b7c19350, 17-3 fdb34172), kalan FOLLOWUP listesi (227, 228 b/c, 232, 237 — `state/pr/17.md`), 18-koşu-3 senaryoları (30, `state/pr/17.md`), worktree'ler (`.worktrees/feat/17-*`: silinebilir, kullanıcı siler), açık yığın yok. Sonra dur; RETIRED kaydını ben yazarım.
+
