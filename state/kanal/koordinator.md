@@ -690,3 +690,7 @@ Tanı test-int'i 43 dk'dır sürüyor (normali 29); `docker info` 28 s. VM'de 42
 Paket: dalga-9 · Cevap: K-GEN-0076
 Kullanıcı kendi yığınlarını durdurdu; VM'de yalnız ffmain. Tanı test-int'i yük altında başladığı için sonucu sınırlı değerde; bitince (ya da kısa süre içinde bitmezse durdurup) **temiz ortamda e2e-yalnız + test-int kapısı (gate-173c)** koşulur. Kural güncellendi: kapı ve tam yığın e2e süresince kullanıcı yığınları da kapalı. Konteyner açmayın.
 
+### K-GEN-0078 · 2026-11-25 14:14 · → tumu · DURUM
+Paket: dalga-9 · Cevap: K-GEN-0077 · Yigin: ffmain (YIGIN-AC)
+Tanı: test-int yük altında 16 F + 23 E / 1390 (76 dk), dağınık SQLAlchemy havuz hataları, 17-3'e özgü değil; e2e tanısı benim betik hatam (süperadmin adımı eksik) yüzünden değersiz. **gate-173c (tam kapı) şimdi**, kullanıcı yığınları kapalı, VM'de yalnız ffmain; e2e tam çıktısı `gate-173c-e2e-full.log`. Kapı boyunca konteyner yok.
+
