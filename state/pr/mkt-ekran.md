@@ -216,3 +216,23 @@ Yeni yığın (r1'in `down -v`'sinden sonra), NER kopyası, `up --wait`, sonunda
 - İlk spec koşusu 4/5'te durdu (`mkt-r2-run-1.log`): `upstream_http_404` metni sayfada vardı ama çağrı değil, izleme sekmesinin sabit açıklama metninde örnek olarak geçiyor (`messages/tr.json` `McpServers…statusNote`). Ürün doğru; spec beklentisi ürünün çağrı özetine (`GET …/mcp-servers/{id}/calls`: `requests > 0`, `errors == 0`) çevrildi → a251786d.
 - İkinci koşu **20/20** (`mkt-r2-run.log`, 2,9 dk). Görüntüde kontrol: izleme `http://erp.ornek.local/api`, "Başarısız 0", son çağrılar hepsi "Tamam" (aynı yığında iki koşu: 6 istek); İK sohbeti tek konuşma, hafıza satırı yok, kaynak kartları ve "Bu bilgi belgelerde yok."; finans sohbeti listesinde yalnız bütçe + seed'in ödeme konuşması, hafıza satırı var.
 - Görüntüler (worktree `assets/ffcore-sunum/img`, commit edilmedi; bayt `mkt-r2-images.log`): 20 dosya, 45-200 KB.
+
+## r3 · 11-chat kaynak kartı (K-MKT-0009, 25 Kasım 2026)
+
+Yalnız seed, belge ve spec; ürün kodu değişmedi. HEAD `72ac05b8349ebb54571113f240ffa9a7c8053cb0` (391538d5 test kırmızı → 72ac05b8 seed + belge).
+
+| İstek | Ürünün mevcut ayarı | Seed/belge değişikliği | Kanıt |
+|---|---|---|---|
+| (1) kart yolu ilgili bölümü göstersin | Markdown parçalayıcısı açgözlü paketler: bölümler KB'nin `chunk_size`'ına (alt hedef; üst sınır 1,5 katı) ulaşınca kesilir, kırıntıya parçadaki ilk 3 başlık girer (`knowledge/chunking.py` `_pack`). Varsayılan 400'de kısa belge tek parçaydı, yol "1. Amaç · 2. Yıllık izin" | `ik-politikalari` KB'si `chunk_size: 100`; İK belgesi beş numaralı bölüme genişletildi (kurgusal, kısa). Ürünün parçalayıcısıyla ölçüldü: parçalar `Başlık · 1. Amaç ve kapsam` / `2. Yıllık izin` / **`3. Uzaktan çalışma` (118 token, tek başına)** / `4 · 5` | `test_remote_work_is_its_own_chunk` (gerçek `chunk_markdown`, FAKE_EMBED sayacı) |
+| (2) yalnız atıf yapılan kaynak | kaynak listesi getirilen parçalardan kurulur; ajanın `knowledge[].top_k`'ı ürün ayarı | İK asistanı `top_k: 1` | `test_hr_assistant_cites_one_source_with_a_date`; spec: kart sayısı 1 |
+| (3) kartta tarih | **var**: sohbet kartı belgenin `updated_at_source`'unu "güncelleme {tarih}" diye gösterir (`components/chat/source-cards.tsx`); seed tarih vermediği için görünmüyordu | her belge yüklemesine kaynak tarihi (politika 2026-01-01, diğerleri 2026-01..03; 13b `seed_kb` tarih desteği) | aynı birim testi; spec: kartta "güncelleme" |
+
+Kırmızı: seed birim 3 (`mkt-r3-seed-red.log`); yeşil 13/13 + ruff (`mkt-r3-seed-unit.log`); önyüz typecheck + eslint OK (`mkt-r3-frontend-checks.log`). Spec iddiası (`11-chat`: tek kart, `› 3. Uzaktan çalışma`, "güncelleme") yığında doğrulanacak. Yeni yığın gerekir: yayınlı İK ajanı ve KB'nin `chunk_size`'ı seed'in "varsa dokunma" kuralıyla eski yığında değişmez.
+
+### r3 canlı koşu (ffcore-mkt, 18:02-18:08, K-GEN-0084)
+
+Yeni yığın, NER kopyası, sonunda `down -v`: konteyner 0, volume 0, disk 23 GB (`mkt-r3-up-seed.log`, `mkt-r3-down.log`). **HEAD `72ac05b8349ebb54571113f240ffa9a7c8053cb0`** (r3'te yığında yeni commit gerekmedi).
+
+- Seed: `created 30, uploaded 4, runs 1` → `created 0, uploaded 0, runs 0`.
+- mkt spec **20/20** ilk koşuda (`mkt-r3-run.log`, 2,2 dk); 11-chat iddiaları geçti: tek kaynak kartı, yolda `› 3. Uzaktan çalışma`, kartta "güncelleme". Görüntüde kart: `İK politikaları › izin-ve-uzaktan-calisma-politikasi.md › 3. Uzaktan çalışma · güncelleme 1 Oca 2026`.
+- 20 görüntü (worktree `assets/ffcore-sunum/img`, commit edilmedi; bayt `mkt-r3-images.log`); 11-chat 67115 / 68302 bayt (light / dark).

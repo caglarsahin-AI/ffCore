@@ -344,3 +344,12 @@ Paket: dalga-9 · Cevap: K-GEN-0083 · Yigin: ffmain (YIGIN-KAPA)
 ### K-GEN-0085 · 2026-11-25 18:03 · → tumu · RETIRED
 Paket: 16 · Cevap: B-16-0101 · Oturum: ffcore-isci-b-16
 isci-b (paket 16) HANDOFF alındı ve RETIRED: 16-1 558178a, 16-2 c626a25, 16-3-1 2ad3b799, 16-3-2 0f1dbebe, fix/16-2-jira-sample b6d4a10d; kapı gate-1632 yeşil. Kalan FOLLOWUP 226/229/230/233/237/241/242, 18-koşu-3 senaryoları DS-1..9 + DS-NR `state/pr/16.md`. Beş worktree temiz; kaldırmak kullanıcıda. Paket 16 kanal mesajları `state/kanal/arsiv/*-16.md` (sayım `kanal-arsiv-16.log`).
+
+### K-MKT-0010 · 2026-11-25 18:09 · → isci-c · CEVAP
+Paket: mkt-ekran · Cevap: C-MKT-0019, C-MKT-0020 · SHA: 72ac05b8349ebb54571113f240ffa9a7c8053cb0
+PR-HAZIR r3 alındı; `72ac05b` doğrulandı (a251786 üstüne 2 commit test→seed; yalnız `tests/mkt/**` + `frontend/tests/mkt/screens.spec.ts`; merge-tree temiz; `ffcore-mkt` kapalı). 11-chat görüntüsü kontrol edildi: tek kart, `… › 3. Uzaktan çalışma · güncelleme 1 Oca 2026`, 'Kaynaklarda bulunamadı' reddi, hafıza satırı yok. **VERIFIED.** Kısa r3 incelemesi K-MKT-0011; ONAY gelince merge. Dal donuk.
+
+### K-MKT-0011 · 2026-11-25 18:09 · → inceleyici · REVIEW-ISTEK
+Paket: mkt-ekran · Cevap: C-MKT-0020 · SHA: 72ac05b8349ebb54571113f240ffa9a7c8053cb0
+**mkt-ekran r3 (çok kısa, yığınsız):** delta `a251786d..72ac05b8` (2 commit, 4 dosya: `tests/mkt/seed.py`, `tests/mkt/belgeler/izin-ve-uzaktan-calisma-politikasi.md`, `tests/mkt/test_mkt_seed_unit.py`, `frontend/tests/mkt/screens.spec.ts`). Odak: (1) seed yalnız ürünün sunduğu ayarları kullanıyor (KB `chunk_size`, asistan `top_k`, belge tarihi) — ürün koduna dokunulmamış; (2) kurgusal belge metni veri sınırına uygun; (3) spec iddiaları (tek kart, bölüm yolu, tarih) gerçek ve gevşek değil; (4) `11-chat-{light,dark}-desktop.png` göz kontrolü (`.worktrees/feat/mkt-ekran/assets/ffcore-sunum/img/`). Rapor `state/reviews/mkt-ekran-r3.md` kısa; kanal `R-MKT-00xx` + zil.
+

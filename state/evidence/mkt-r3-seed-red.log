@@ -1,0 +1,43 @@
+..F...FF.....                                                            [100%]
+=================================== FAILURES ===================================
+________________________ test_references_hold_together _________________________
+
+    def test_references_hold_together():
+        kb_keys = {kb["key"] for kb in seed.KBS}
+        for kb in seed.KBS:
+>           for name, _date in kb["files"]:
+                ^^^^^^^^^^^
+E           ValueError: too many values to unpack (expected 2)
+
+tests/mkt/test_mkt_seed_unit.py:52: ValueError
+______________________ test_remote_work_is_its_own_chunk _______________________
+
+    def test_remote_work_is_its_own_chunk():
+        # K-MKT-0009 (1): the HR card's path shows the cited section, `… › 3. Uzaktan çalışma`.
+        # The ingest chunks Markdown with the KB's chunk_size (FAKE_EMBED=1: the estimate counter).
+        chunking = _chunking()
+        kb = next(k for k in seed.KBS if k["key"] == "ik-politikalari")
+        name = "izin-ve-uzaktan-calisma-politikasi.md"
+        text = (HERE / "belgeler" / name).read_text(encoding="utf-8")
+>       settings = chunking.ChunkSettings.from_kb(kb["chunk_size"])
+                                                  ^^^^^^^^^^^^^^^^
+E       KeyError: 'chunk_size'
+
+tests/mkt/test_mkt_seed_unit.py:109: KeyError
+________________ test_hr_assistant_cites_one_source_with_a_date ________________
+
+    def test_hr_assistant_cites_one_source_with_a_date():
+        # K-MKT-0009 (2, 3): one card (the cited chunk only) and the card shows the document date.
+        hr = next(a for a in seed.AGENTS if a["key"] == "ik-asistani")
+>       assert [k["top_k"] for k in hr["definition"]["knowledge"]] == [1]
+E       assert [5] == [1]
+E         
+E         At index 0 diff: 5 != 1
+E         Use -v to get more diff
+
+tests/mkt/test_mkt_seed_unit.py:121: AssertionError
+=========================== short test summary info ============================
+FAILED tests/mkt/test_mkt_seed_unit.py::test_references_hold_together - Value...
+FAILED tests/mkt/test_mkt_seed_unit.py::test_remote_work_is_its_own_chunk - K...
+FAILED tests/mkt/test_mkt_seed_unit.py::test_hr_assistant_cites_one_source_with_a_date
+3 failed, 10 passed in 0.95s

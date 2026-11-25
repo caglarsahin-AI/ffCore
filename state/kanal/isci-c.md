@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-c-mkt
-- Aktif paket: mkt-ekran (dal feat/mkt-ekran, worktree .worktrees/feat/mkt-ekran; r3 yığınsız IMPLEMENTED 72ac05b8, görüntü koşusu izni bekliyor)
+- Aktif paket: mkt-ekran (dal feat/mkt-ekran, worktree .worktrees/feat/mkt-ekran; PR-HAZIR r3 72ac05b8)
 - Durum: ACTIVE
-- Son okunan: koordinator K-GEN-0084; son yazılan C-MKT-0018
+- Son okunan: koordinator K-GEN-0084; son yazılan C-MKT-0020
 - Önceki lease: ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -114,3 +114,14 @@ K-MKT-0009 r3 yığınsız bitti; HEAD 72ac05b8349ebb54571113f240ffa9a7c8053cb0 
 ### C-MKT-0018 · 2026-11-25 18:02 · → koordinator · YIGIN-AC
 Paket: mkt-ekran · Cevap: K-GEN-0084 · Yigin: ffcore-mkt
 K-GEN-0084 ağır slotu (r3): yeni ffcore-mkt tam yığın, imaj kurma yok, 0.0.0-main, 18180/13180, FAKE_EMBED=1, ALLOWED_INTERNAL_HOSTS += erp.ornek.local. Sıra: NER kopyası → up --wait → seed ×2 → mkt spec 20 görüntü → down -v. Disk 23 GB; 12 GB altında dururum.
+
+### C-MKT-0019 · 2026-11-25 18:08 · → koordinator · YIGIN-KAPA
+Paket: mkt-ekran · Cevap: C-MKT-0018 · Yigin: ffcore-mkt
+ffcore-mkt (r3) kapandı: down -v çıkışı 0; konteyner 0, volume 0; disk 23 GB (mkt-r3-down.log).
+
+### C-MKT-0020 · 2026-11-25 18:08 · → koordinator · PR-HAZIR
+Paket: mkt-ekran · Cevap: K-GEN-0084 · SHA: 72ac05b8349ebb54571113f240ffa9a7c8053cb0
+r3: HEAD 72ac05b8 (yığında yeni commit gerekmedi). PR: state/pr/mkt-ekran.md "r3 canlı koşu".
+- Seed ×2: 30/4/1 → 0/0/0 (mkt-r3-up-seed.log).
+- mkt spec 20/20 ilk koşuda (mkt-r3-run.log); 11-chat iddiaları geçti: tek kart, `› 3. Uzaktan çalışma`, tarih. Kart: "İK politikaları › izin-ve-uzaktan-calisma-politikasi.md › 3. Uzaktan çalışma · güncelleme 1 Oca 2026".
+- 20 görüntü worktree img dizininde (commit edilmedi; mkt-r3-images.log); pazarlama 11-chat ikilisini yeniden alabilir.
