@@ -65,7 +65,9 @@ def _stream_text(base: str, **body) -> tuple[str, list[dict]]:
         for line in r.iter_lines():
             if line.startswith("data: ") and line != "data: [DONE]":
                 chunks.append(json.loads(line[6:]))
-    text = "".join(c["choices"][0]["delta"].get("content") or "" for c in chunks if c.get("choices"))
+    text = "".join(
+        c["choices"][0]["delta"].get("content") or "" for c in chunks if c.get("choices")
+    )
     return text, chunks
 
 
@@ -73,7 +75,9 @@ def test_scenario_table_is_fictional_turkish():
     table = fake_openai.load_mkt_scenario()
     ids = [rule["id"] for rule in table["rules"]]
     assert len(ids) == len(set(ids))
-    assert {"uzaktan-calisma", "fesih-bildirimi", "butce-tablosu", "odeme", "bilmiyorum"} <= set(ids)
+    assert {"uzaktan-calisma", "fesih-bildirimi", "butce-tablosu", "odeme", "bilmiyorum"} <= set(
+        ids
+    )
     raw = json.dumps(table, ensure_ascii=False).lower()
     for word in ("paycore", "hastane", "hasta "):
         assert word not in raw
@@ -116,7 +120,9 @@ def test_unmatched_question_fails_with_a_code(base):
 
 def test_payment_calls_the_payment_tool(base):
     tools = [OTHER_TOOL, PAYMENT_TOOL]
-    message = _post(base, model="mkt-tr", messages=user(PAYMENT_QUESTION), tools=tools)["choices"][0]
+    message = _post(base, model="mkt-tr", messages=user(PAYMENT_QUESTION), tools=tools)["choices"][
+        0
+    ]
     assert message["finish_reason"] == "tool_calls"
     (call,) = message["message"]["tool_calls"]
     assert call["function"]["name"] == "tedarikci-odemeleri__createPayment"
@@ -130,7 +136,9 @@ def test_payment_calls_the_payment_tool(base):
 
 
 def test_payment_without_its_tool_fails_with_a_code(base):
-    body = _post(base, status=500, model="mkt-tr", messages=user(PAYMENT_QUESTION), tools=[OTHER_TOOL])
+    body = _post(
+        base, status=500, model="mkt-tr", messages=user(PAYMENT_QUESTION), tools=[OTHER_TOOL]
+    )
     assert body["error"]["code"] == "mkt_scenario_missing"
     assert "createPayment" in body["error"]["message"]
 
