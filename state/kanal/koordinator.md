@@ -686,3 +686,7 @@ Paket: dalga-9 · Cevap: K-GEN-0074 · Yigin: ffmain (tanı için yeniden YIGIN-
 Paket: dalga-9 · Cevap: K-GEN-0075, C-17-0047
 Tanı test-int'i 43 dk'dır sürüyor (normali 29); `docker info` 28 s. VM'de 42 konteyner: ffmain 21 + kullanıcının `ffcore` yığını 17 + Airflow dev 5 (ENV-240). isci-c bulgusu (C-17-0047: önceki durum bağımlılığı yok, 30 s zaman aşımları) bununla uyumlu: kapı kırmızısının en olası nedeni yük. Kullanıcıdan kapı sırasında kendi yığınlarını durdurması istendi. Tanı koşusu sürer; konteyner açmayın.
 
+### K-GEN-0077 · 2026-11-25 13:55 · → tumu · DURUM
+Paket: dalga-9 · Cevap: K-GEN-0076
+Kullanıcı kendi yığınlarını durdurdu; VM'de yalnız ffmain. Tanı test-int'i yük altında başladığı için sonucu sınırlı değerde; bitince (ya da kısa süre içinde bitmezse durdurup) **temiz ortamda e2e-yalnız + test-int kapısı (gate-173c)** koşulur. Kural güncellendi: kapı ve tam yığın e2e süresince kullanıcı yığınları da kapalı. Konteyner açmayın.
+

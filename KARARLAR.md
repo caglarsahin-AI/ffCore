@@ -146,6 +146,7 @@ Brief'lerde yazmayan ama planı şekillendiren kararlar. Koordinatör oturumu bu
 - 16 Kasım 2026 · Kanal mesaj biçimi kapalı listelerle · [Geliştirme düzeni]
 - 16 Kasım 2026 · SSE yanıtları no-transform taşır (Next proxy gzip tamponu) · [Geliştirme düzeni]
 - 23 Kasım 2026 · 16-1 main kapısı YEŞİL (gate-161: test 2265×2, test-int 1320/42, Vitest 349, e2e 1+211, hafıza spec'leri NER kopyasıyla koştu, skip 0); 16-1 DONE; 16-2 ve 17 kod serbest · [Geliştirme düzeni]
+- 25 Kasım 2026 · K-GEN-0047 güncellemesi: kapı ve tam yığın e2e süresince kullanıcının kendi yığınları da kapalı (ENV-240; Ollama'lı tam yığın 'hafif' sayılmaz) · [Geliştirme düzeni]
 - 25 Kasım 2026 · gate-173b KIRMIZI: test-int daemon kesintisiyle exit 125 (düşenler bilinmiyor), e2e 208/7 (17 ×5, 14 ×2; aynı 17 spec'leri işçi + inceleyici yığınında 13/0); tanı koşusu koordinatörde; 17 DONE bekler · [Geliştirme düzeni]
 - 25 Kasım 2026 · 16-3-2 r1 DEGISIKLIK (B0 M0 m3 N3): r2 = href şema süzgeci tek yerde (güvenlik), schedule_invalid kodlu hata (A), prsim_requires_ner metni, Spaces dolgusu, Cloud ek probe'u teste; telefon tablo düzeni FOLLOWUP-237 · [Geliştirme düzeni]
 - 24 Kasım 2026 · gate-173 ABORT (up: qdrant digest-pinli imaj yok; koordinatörün temizlik betiğindeki `image prune -f` sildi, ENV-238); 17-3 kodu değil; kullanıcı qdrant'ı çeker, kapı yeniden · [Geliştirme düzeni]
