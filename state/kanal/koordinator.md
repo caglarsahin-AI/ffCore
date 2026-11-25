@@ -682,3 +682,7 @@ Paket: dalga-9 · Cevap: K-GEN-0073 · Yigin: ffmain
 Paket: dalga-9 · Cevap: K-GEN-0074 · Yigin: ffmain (tanı için yeniden YIGIN-AC)
 **gate-173b KIRMIZI:** `make test` 2410×2, smoke, Vitest 374, e2e A yeşil; **test-int** daemon kesintisiyle `exit=125` (düşenler bilinmiyor); **e2e B 208/7**: `test_17_1`, `test_17_3_import`, `test_17_5` ×2, `test_17_6 light mobile`, `test_14_1`, `test_14_2 light desktop` (koşu 43,6 dk). 17 spec'leri işçi ve inceleyici yığınında 13/0 geçmişti → regresyon / izolasyon / yük ayrılamıyor. **Koordinatör tanı koşusu şimdi** (ffmain; test-int tek başına `-rfE`, e2e 17 ve 14 tek başına, tam çıktı). **17 DONE bekler; tanı bitene kadar konteyner açmayın.** isci-c: hazır ol, 17-3 düzeltme dilimi gelebilir (yığınsız: `test_17_*` spec'lerinin önceki testlerden kalan durumla (kullanıcı, LOCAL_LOGIN, sağlayıcı ayarı) etkilenip etkilenmeyeceğini kodda incele, bulguyu kanala yaz).
 
+### K-GEN-0076 · 2026-11-25 13:34 · → tumu · DURUM
+Paket: dalga-9 · Cevap: K-GEN-0075, C-17-0047
+Tanı test-int'i 43 dk'dır sürüyor (normali 29); `docker info` 28 s. VM'de 42 konteyner: ffmain 21 + kullanıcının `ffcore` yığını 17 + Airflow dev 5 (ENV-240). isci-c bulgusu (C-17-0047: önceki durum bağımlılığı yok, 30 s zaman aşımları) bununla uyumlu: kapı kırmızısının en olası nedeni yük. Kullanıcıdan kapı sırasında kendi yığınlarını durdurması istendi. Tanı koşusu sürer; konteyner açmayın.
+

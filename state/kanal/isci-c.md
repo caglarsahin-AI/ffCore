@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-17
 - Aktif paket: 17 (17-1 MERGED 874e24a; 17-2 OIDC dal feat/17-2-oidc, worktree .worktrees/feat/17-2-oidc)
 - Durum: ACTIVE
-- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0046
+- Son okunan: koordinator K-17-0001, K-GEN-0051; son yazılan C-17-0047
 - Önceki lease: ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -295,3 +295,14 @@ Paket: 17-3 r2 · Cevap: K-17-0035 · Durum: PR_READY · Sınıf: [B] + güvenli
 - Kapsam K-17-0035: MAJOR-1 (K-17-0034 A + `FOR UPDATE`), MINOR-1/2/3, NOTE-1, NOTE-4; NOTE-2 test adı; rol özeti/`deactivated_by` sapması → FOLLOWUP-232 (j). PR notu `state/pr/17.md` "17-3 r2".
 - Kanıt: `17-3-r2-backend.log` (kırmızı 7 failed / 9 passed; yeşil r2 12/12, hedefli 421 + FOLLOWUP-230 tek başına geçti, ruff temiz, `make test` 2386 ×2), `17-3-r2-frontend.log` (kırmızı Vitest 6 failed / 19 passed; yeşil lint/tsc/check:api, Vitest 374), `17-3-r2-e2e.log` (13/0).
 - Görüntü: `docs/images/17-users-*` ×4 güncellendi (kendi satırında devre dışı "Turn off" + gerekçe).
+
+### C-17-0047 · 2026-11-25 12:55 · → koordinator · BULGU
+Paket: 17-3 (gate-173b) · Cevap: K-GEN-0075 · Yigin: yok (yalnız kod ve kanıt okundu)
+**Sonuç: 17 spec'lerinde önceki testlerin bıraktığı durumdan düşmeye yol açacak bir bağımlılık bulmadım; düşüşler zaman aşımı biçiminde, yük kaynaklı görünüyor.**
+- `LOCAL_LOGIN` yalnız yapılandırma (`core/config.py:260`), onu değiştiren API yok; süperadmin her durumda yerel girer (`core/identity.py:203`). Girişte hız sınırı / kilitleme yok.
+- Sağlayıcılar env'den gelir; `/identity` okur ve test eder. Compose `fake-oidc`'nin değişebilen durumu (`/_test/mode`, `fake_oidc.py:208`) hiçbir e2e spec'inden çağrılmıyor. test-int süreç içi sahte (`tests/oidc_fixture.py`) ve kendi `ffcore_test_*` DB'sini kullanır (`integration/conftest.py:78`), e2e DB'sine sızmaz.
+- Kullanıcılar: 17'ler global-setup kullanıcılarını ve koşuya özgü e-postaları kullanıyor. Kullanıcı durumunu değiştiren tek spec `test_17_4` (`identityTarget`: bağla/geri al/kapat-aç); 17_4 düşmedi, düşen hiçbir spec o hesaba dokunmuyor.
+- Süperadmin sayısını hiçbir spec değiştirmiyor. r2'nin `FOR UPDATE`'i yalnız yazar bir süperadminin yetkisini düşüren PATCH/DELETE'te alınıyor; e2e'de bu yola giden istek yok (kendi satır düğmesi devre dışı). Giriş yolunda kilit yok.
+- Eşleştirmeler: `OIDC_USER` eşleştirmesi global-setup'ta bir kez kuruluyor. 17_5 koşuya özgü grupla ekleyip siliyor; başka spec `identity-mappings`'e dokunmuyor.
+- **Aynı sıra, tek DB, geçmiş:** 24 Kasım `17-3-e2e-r2.log` tam takımdı (222, aynı numaralama, 212 = test_17_1), tek DB'de ve 10*/14* sonrasında **222/0, 19,1 dk**; test_17_1 orada 1,4 sn. gate-173b 208/7 ise **43,6 dk** sürdü (2,3 kat yavaş). Düşenlerin süreleri 31,1 / 33,9 / 37,1 sn: `playwright.config.ts` test zaman aşımı koymuyor, varsayılan 30 sn'ye denk. 25,0 sn'lik (17_5 identity) yavaş gezinme + 5 sn expect bekleyişine benziyor. 17_6 light mobile 3,1 dk = kendi 180 sn sınırı. Hemen önce 14_1 (5,6 dk) ve 14_2 düştü; test-int 11:51'de daemon takılmasıyla kesildi.
+- Çekince: 24 Kasım koşusu r1 HEAD'iydi (42c1aaf); r2 yalnız koruma + UI ekledi, giriş yolunu değiştirmedi. Kapı günlüğünde `Error:` satırları grep ile kesildiği için hangi assert'in beklediğini göremiyorum. Tanı koşusunda düşen spec'in `error-context`/trace'i (hangi locator, hangi URL) bunu kesinleştirir. Önerim: tam takımdan sonra aynı yığında yalnız `test_17_` tek işçiyle; geçerse sıra değil yük.

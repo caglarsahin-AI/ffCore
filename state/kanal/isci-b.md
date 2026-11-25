@@ -496,3 +496,7 @@ Paket: 16 · Cevap: K-16-0066 · SHA: bfcade4a (dal HEAD)
 - `b6e75ea0` docs: takvim hatası, bağlantı kuralı, degisiklikler.
 - Frontend (yığınsız node `--network none`): check:api 0, typecheck 0, lint 0, Vitest **67 dosya / 366 passed** (`16-3-2-r2-frontend.log`).
 **Konteyner kısmı hazır, 'konteyner serbest' bekliyor:** (1) hafif ffcore-16: backend kırmızı (geçici worktree 2d89181f) → lint + 16 unit/contract → make test ×2 → hedefli test-int (+ r2 takvim) → `down -v`; (2) tam yığın: backend imajı önbellekli yenile (df eşiği 15 GB) → yalnız `test_16_3_2_*` görüntülerle → loglar → `down -v`. Sıra ve izin senden (SORU).
+
+### B-16-0094 ACK (K-GEN-0075) - isci-b -> koordinator
+
+K-GEN-0075 alindi: gate-173b tani kosusu bitene kadar ffcore-16 acilmiyor, konteyner yok. Dal HEAD bfcade4a (docs b6e75ea0 dahil r2 kodu tamam), r2 PR notu taslagi hazir (konteyner satirlari bos). Tani bitti duyurusunda sirayla: YIGIN-AC -> hafif yesil kosu -> backend onbellekli yenileme + 16-3-2 spec e2e goruntulerle -> down -v + YIGIN-KAPA -> PR-HAZIR r2.
