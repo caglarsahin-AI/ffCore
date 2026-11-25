@@ -7,25 +7,17 @@ import { useState } from "react";
 import { useSourceChunk } from "@/lib/api/chat-queries";
 import { readErrorCode } from "@/lib/api/runs-queries";
 import { errorMessageKey } from "@/lib/api/errors";
+import { externalHref } from "@/lib/external-href";
 import type { SourceCard } from "@/lib/run-view";
 
 export type CitedSource = SourceCard & { document_id?: string; updated_at_source?: string | null };
 
 // The item in its source (Confluence page, Jira issue, SharePoint file; 16-2/16-3), opened in a new
-// tab. Only an http(s) address becomes a link: anything else (javascript:, data:) is not shown.
-function sourceHref(url: string | null | undefined): string | null {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : null;
-  } catch {
-    return null;
-  }
-}
+// tab. Only an http(s) address becomes a link (`externalHref`); anything else is not shown.
 
 function SourceLink({ url }: { url: string | null | undefined }) {
   const t = useTranslations("RunCards");
-  const href = sourceHref(url);
+  const href = externalHref(url);
   if (!href) return null;
   return (
     <a href={href} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline" data-testid="source-link">
@@ -94,7 +86,7 @@ function ChatSourceCard({ source, index, projectId, runId }: { source: CitedSour
           {[source.page != null ? t("sourcePage", { page: source.page }) : null, source.breadcrumb, updated ? t("sourceUpdated", { date: updated }) : null].filter(Boolean).join(" · ")}
         </span>
       </button>
-      {sourceHref(source.source_url) && (
+      {externalHref(source.source_url) && (
         <div className="px-2 pb-2">
           <SourceLink url={source.source_url} />
         </div>

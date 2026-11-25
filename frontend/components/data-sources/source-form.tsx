@@ -25,12 +25,13 @@ import { useKnowledgeBases } from "@/lib/api/knowledge-queries";
 // Same rule as the 16 contract (DataSourceCreate.key).
 const KEY = /^[a-z0-9][a-z0-9-]{1,62}$/;
 const SCHEDULE_KINDS = ["manual", "hourly", "daily", "weekly"] as const;
-const TEXTAREA = "min-h-20 rounded-md border border-input bg-background px-2 py-1.5 font-mono text-sm text-foreground";
+// Same background as the inputs (ui/input: transparent on the card, input tint in dark), r2 NOTE-3.
+const TEXTAREA = "min-h-20 rounded-lg border border-input bg-transparent px-2.5 py-1.5 font-mono text-sm text-foreground dark:bg-input/30";
 type ScheduleKind = (typeof SCHEDULE_KINDS)[number];
 // Settings entered one value per line.
 type ListKey = "include_globs" | "exclude_globs" | "space_keys" | "site_ids" | "drive_names" | "folder_paths";
 type Deployment = "server" | "cloud";
-type Field = "key" | "name" | "kb_id" | "config" | "secret" | "schedule" | "prune_max_ratio";
+type Field = "key" | "name" | "kb_id" | "config" | "secret" | "schedule" | "minute" | "at" | "prune_max_ratio";
 type Errors = Partial<Record<Field, string>>;
 type Secrets = { token: string; email: string; api_token: string; tenant_id: string; client_id: string; client_secret: string };
 const EMPTY_SECRETS: Secrets = { token: "", email: "", api_token: "", tenant_id: "", client_id: "", client_secret: "" };
@@ -44,6 +45,16 @@ const FIELD_OF: Record<string, Field> = {
   secret_unexpected: "secret",
   schedule_invalid: "schedule",
 };
+
+// `schedule_invalid` names its field first ("schedule.at: …", r2 MINOR-2): the error goes under
+// that control; a refusal about the schedule as a whole stays under "Schedule".
+function fieldOf(error: ApiError): Field | undefined {
+  const field = FIELD_OF[error.code];
+  if (field !== "schedule") return field;
+  if (error.message.startsWith("schedule.at:")) return "at";
+  if (error.message.startsWith("schedule.minute:")) return "minute";
+  return field;
+}
 
 // One value per line (folder paths, globs, space keys, site ids); empty lines are dropped,
 // nothing else is changed: the API validates and names the bad value (config_invalid).
@@ -240,7 +251,7 @@ export function SourceForm({
       toast.success(tState("saved"));
       onDone(saved);
     } catch (error) {
-      const field = error instanceof ApiError ? FIELD_OF[error.code] : undefined;
+      const field = error instanceof ApiError ? fieldOf(error) : undefined;
       if (error instanceof ApiError && field) setErrors({ [field]: `${tErrors(errorMessageKey(error.code))} ${error.message}` });
       else report(error);
     }
@@ -385,7 +396,7 @@ export function SourceForm({
           )}
         </FieldShell>
         {values.scheduleKind === "hourly" && (
-          <TextField id="ds-minute" type="number" label={t("minute")} value={values.minute} onChange={(minute) => set({ minute })} />
+          <TextField id="ds-minute" type="number" label={t("minute")} error={errors.minute} value={values.minute} onChange={(minute) => set({ minute })} />
         )}
         {values.scheduleKind === "weekly" && (
           <FieldShell id="ds-weekday" label={t("weekday")}>
@@ -401,7 +412,7 @@ export function SourceForm({
           </FieldShell>
         )}
         {(values.scheduleKind === "daily" || values.scheduleKind === "weekly") && (
-          <TextField id="ds-at" label={t("at")} hint={t("atHint")} placeholder="02:00" value={values.at} onChange={(at) => set({ at })} />
+          <TextField id="ds-at" label={t("at")} hint={t("atHint")} error={errors.at} placeholder="02:00" value={values.at} onChange={(at) => set({ at })} />
         )}
       </div>
       <div className="grid gap-4 md:grid-cols-2">

@@ -580,6 +580,7 @@
     "countMismatch": "The source's count did not match the listing; nothing was deleted.",
     "kbDeleted": "The source's knowledge base was deleted.",
     "scheduleInvalid": "The schedule is not valid (hourly needs a minute 0-59; daily and weekly need a time HH:MM; weekly a day).",
+    "prsimRequiresNer": "This folder holds personnel data; it is not indexed until name masking (NER) is turned on.",
     "fsSourceSuperadminOnly": "Only the installation superadmin can register a network folder or change what it reads.",
     "knowledgeBaseHasSources": "An active data source feeds this knowledge base; pause or delete the source first.",
     "queueUnavailable": "The sync queue is not reachable; try again in a moment.",

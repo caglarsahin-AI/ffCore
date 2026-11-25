@@ -175,6 +175,7 @@ const KEYS = {
   count_mismatch: "countMismatch",
   kb_deleted: "kbDeleted",
   schedule_invalid: "scheduleInvalid",
+  prsim_requires_ner: "prsimRequiresNer",
   fs_source_superadmin_only: "fsSourceSuperadminOnly",
   knowledge_base_has_sources: "knowledgeBaseHasSources",
   queue_unavailable: "queueUnavailable",

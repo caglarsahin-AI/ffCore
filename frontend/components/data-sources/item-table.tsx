@@ -13,6 +13,7 @@ import { ScrollTable } from "@/components/data-sources/scroll-table";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ITEMS_PAGE, useSourceItems } from "@/lib/api/data-sources-queries";
 import type { ItemFilter } from "@/lib/api/data-sources-queries";
+import { externalHref } from "@/lib/external-href";
 
 const VIEWS = ["active", "errors", "skipped", "deleted"] as const;
 type View = (typeof VIEWS)[number];
@@ -26,6 +27,17 @@ function filterOf(view: View, offset: number): ItemFilter {
 // The source's items, a page at a time: state, Kapı 0 (skipped with its reason), the last error,
 // the source's own link and "go to document" (the knowledge base page lists it). An item without
 // an ACL mapping is admin-only (default_admin) and says so.
+// The item in its source system, opened in a new tab; only an http(s) address is a link.
+function ItemSourceLink({ url, label }: { url: string | null | undefined; label: string }) {
+  const href = externalHref(url);
+  if (!href) return null;
+  return (
+    <a href={href} target="_blank" rel="noreferrer noopener" className="text-primary" aria-label={label}>
+      <ExternalLinkIcon className="size-4" />
+    </a>
+  );
+}
+
 export function ItemTable({ projectId, sourceId, kbId }: { projectId: string; sourceId: string; kbId: string }) {
   const t = useTranslations("DataSources.itemList");
   const tTabs = useTranslations("DataSources.tabs");
@@ -78,11 +90,7 @@ export function ItemTable({ projectId, sourceId, kbId }: { projectId: string; so
                   <TableCell className="max-w-md">
                     <div className="flex items-center gap-1">
                       <span className="truncate">{item.title ?? item.external_id}</span>
-                      {item.external_url && (
-                        <a href={item.external_url} target="_blank" rel="noreferrer noopener" className="text-primary" aria-label={t("openInSource")}>
-                          <ExternalLinkIcon className="size-4" />
-                        </a>
-                      )}
+                      <ItemSourceLink url={item.external_url} label={t("openInSource")} />
                     </div>
                     {item.default_admin && (
                       <Badge variant="outline" className="mt-1" title={t("adminOnlyHint")}>
