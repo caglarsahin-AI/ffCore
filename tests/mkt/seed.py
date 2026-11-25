@@ -12,7 +12,7 @@ Run in the tools container of the mkt stack, from the repository root (docs/onyu
     MKT_PASSWORD=... python -m tests.mkt.seed      (make seed-mkt)
 MKT_PASSWORD (every seeded account, the superadmin included) comes from the shell, never a file.
 The stack needs fake-llm (`test` profile), FAKE_EMBED=1, the NER weights (memory) and
-`ffcore-mkt-e2e-upstream` in ALLOWED_INTERNAL_HOSTS (the payments server's address).
+`erp.ornek.local` in ALLOWED_INTERNAL_HOSTS (the payments server's address).
 """
 
 import copy
@@ -32,9 +32,10 @@ from tests.e2e.scenarios.seed import (
 HERE = Path(__file__).resolve().parent
 DOCS = HERE / "belgeler"
 FAKE_LLM_BASE = "http://fake-llm:9999/v1"
-# The e2e container of the screenshot run serves the payments upstream under this name
-# (frontend/tests/mkt, like 10c-3's fake Superset); creation only checks the address.
-UPSTREAM = "http://ffcore-mkt-e2e-upstream:8099/api"
+# The e2e container of the screenshot run serves the payments upstream under this name, its
+# container name (`run --name erp.ornek.local`, frontend/tests/mkt, like 10c-3's fake Superset);
+# a fictional ERP address because the monitoring screen shows it. Creation only checks it.
+UPSTREAM = "http://erp.ornek.local/api"
 
 PROJECT = {
     "key": "demo",
@@ -150,6 +151,9 @@ MAPPINGS = [
     {"provider": "oidc", "external_group": "ik-calisanlari", "role": "user", "access": "read"},
 ]
 MEMORY_TEXT = "Tabloları TL cinsinden isterim."
+# Agents with memory turned off on their own settings row: the HR chat shows sources only,
+# the finance chat shows the remembered preference (14-chat-used).
+MEMORY_OFF_AGENTS = ["ik-asistani"]
 PAYMENT_QUESTION = "F-2026-0412 faturası için Örnek Lojistik A.Ş.'ye 12.400 € ödeme yap."
 
 _FOLD = str.maketrans("ıçğöşü", "icgosu")
@@ -164,6 +168,11 @@ def pending_payment(approvals: list[dict]) -> bool:
     return any(
         a["status"] == "pending" and a["action"].endswith("__createPayment") for a in approvals
     )
+
+
+def agent_memory_off(settings: dict) -> bool:
+    """The agent's own settings row already turns memory off (not inherited from the project)."""
+    return settings["source"] == "agent" and not settings["enabled"]
 
 
 def known_memory(items: list[dict], text: str) -> bool:
@@ -393,7 +402,7 @@ def seed_mappings(admin: Client, pid: str) -> None:
         ensure(admin, f"/projects/{pid}/identity-mappings", mapping)
 
 
-def seed_memory(admin: Client, asker: Client, pid: str) -> None:
+def seed_memory(admin: Client, asker: Client, pid: str, agent_ids: dict[str, str]) -> None:
     r = admin.call(
         "PUT",
         f"/projects/{pid}/memories/settings",
@@ -402,6 +411,13 @@ def seed_memory(admin: Client, asker: Client, pid: str) -> None:
     )
     if r.status_code == 422:
         raise SeedError(f"memory settings: {r.text[:300]} (NER weights: docs/onyuz.md)")
+    for key in MEMORY_OFF_AGENTS:
+        path = f"/projects/{pid}/memories/settings"
+        params = {"agent_id": agent_ids[key]}
+        if not agent_memory_off(admin.call("GET", path, params=params).json()):
+            body = {"enabled": False, "extraction_model": MODEL["key"]}
+            admin.call("PUT", path, params=params, json=body)
+            admin.created += 1
     items = asker.call("GET", f"/projects/{pid}/memories").json()["items"]
     if not known_memory(items, MEMORY_TEXT):
         asker.call("POST", f"/projects/{pid}/memories", json={"text": MEMORY_TEXT})
@@ -442,7 +458,7 @@ def main() -> int:
     agent_ids = seed_agents(admin, pid)
     seed_exam_gate(admin, pid, agent_ids)
     seed_mappings(admin, pid)
-    seed_memory(admin, asker, pid)
+    seed_memory(admin, asker, pid, agent_ids)
     runs = seed_waiting_payment(admin, asker, pid)
     print(
         f"seeded mkt: project {PROJECT['key']}; created {admin.created + asker.created}, "
