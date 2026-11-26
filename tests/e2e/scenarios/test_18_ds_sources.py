@@ -29,6 +29,14 @@ WAIT_S = 600
 OLD = time.mktime((2020, 1, 1, 0, 0, 0, 0, 0, 0))
 SEYAHAT = "Konaklama gideri gecelik üst sınırı aşmamalıdır"
 SSS = "Şifre sıfırlama talepleri destek portalından açılır"
+# The fixture's destek/sss.md is 27 tokens: Kapı 2 skips it as too_short (min 30 per document,
+# backend/ffcore/knowledge/gates.py), so the copy gets a paragraph and the folder has a document
+# to hide (DS-2) and to change (DS-6).
+SSS_PROSE = (
+    "\nBu sayfa destek ekibinin en sık aldığı soruları ve bu soruların kısa cevaplarını bir "
+    "arada tutar; yeni bir soru geldiğinde ekip önce bu sayfaya bakar ve gerekirse sayfayı "
+    "günceller.\n"
+)
 
 
 def _sources_dir() -> Path:
@@ -102,6 +110,8 @@ def src(login, superadmin):
     rel_root = f"18k3-{t}/ornek"
     root = _sources_dir() / rel_root
     shutil.copytree(FIXTURE, root)
+    sss = root / "destek" / "sss.md"
+    sss.write_text(sss.read_text(encoding="utf-8") + SSS_PROSE, "utf-8")
     for path in root.rglob("*"):  # older than any cursor: the first full run takes all
         os.utime(path, (OLD, OLD))
     kb = create_kb(admin, pid, f"e2e-kaynak-{t}")
