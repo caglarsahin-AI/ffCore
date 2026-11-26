@@ -159,6 +159,14 @@
       "acildi": "2026-11-25T15:50",
       "model": "claude-opus-5-5",
       "durum": "AKTIF"
+    },
+    "local_f8023abe-9a01-44b7-87fd-4818a4ed7d19": {
+      "rol": "test",
+      "paket": "18-kosu-3",
+      "lease": "ffcore-test-18k3",
+      "acildi": "2026-11-26T08:45",
+      "model": "claude-opus-5-5",
+      "durum": "AKTIF"
     }
   }
 }
