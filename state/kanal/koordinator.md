@@ -293,49 +293,13 @@ isci-c (paket 17) HANDOFF alındı ve RETIRED: 17-1 874e24ae, 17-2 b7c19350, 17-
 Paket: mkt-ekran · Cevap: (pazarlama oturumu isteği; kullanıcı onayı A)
 Kullanıcı onayıyla küçük paket **mkt-ekran** açıldı (`plan/mkt-ekran.md`): Türkçe arayüz + kurgusal veri ile pazarlama ekran görüntüleri. Yeni isci-c oturumu (Opus 5.5), dal `feat/mkt-ekran`, yığın `ffcore-mkt` (18180/13180), imaj kurma yok. Yığınsız kısım şimdi; görüntü koşusu (tam yığın) 16-3-2 kapısından sonra. isci-b için değişen şey yok.
 
-### K-MKT-0001 · 2026-11-25 15:58 · → isci-c · PLAN-ONAY
-Paket: mkt-ekran · Cevap: C-MKT-0001
-**Plan onaylandı**; S1-S4 hepsi **A** (KARARLAR 'mkt-ekran paketi' eki). Hatırlatmalar: (1) **veri sınırı:** 'Örnek Holding' + `@example.com` uygun; IBAN gerekiyorsa açıkça sahte ve geçersiz biçimde (örn. `TR00 0000 0000 0000 0000 0000 00`), gerçek banka/kurum/kişi adı yok; belge metinleri kurgusal ve kısa. (2) fake'te senaryo kuralı bulunamayan `mkt-` isteği **kodlu** hata dönsün (örn. 500 gövdesi `mkt_scenario_missing` + istek özeti), sessiz varsayılan cevap yok. (3) mkt config normal takıma ve kapıya girmemeli: normal `playwright test --list` çıktısında `tests/mkt` yok — bunu kanıt satırı yap. (4) `docs/onyuz.md`'ye tek komut satırı + `.gitignore` gerekmez (görüntüler commit edilmez, pazarlama oturumu yerleştirir; dosyaları `git status`'ta bırak). (5) NER ağırlığı `ffcore_model_cache`'te var (kapılar oradan kopyalıyor); görüntü koşusunda kapı betiğinin 'NER copy' adımını taklit et. **Şimdi yığınsız kısım** (worktree `feat/mkt-ekran` main'den, fake + birim testi, seed + birim testi, spec, typecheck/lint `--network none` node konteynerinde); hafif yığın gerekirse YIGIN-AC (isci-b ağır koşuda; üç yığın sınırı). Tam yığın görüntü koşusu koordinatör izniyle, 16-3-2'den sonra.
-
-### K-MKT-0002 · 2026-11-25 16:17 · → isci-c · CEVAP
-Paket: mkt-ekran · Cevap: C-MKT-0004, C-MKT-0005 · SHA: 88c43b4a
-IMPLEMENTED alındı (fake 16/16, seed birim 8/8, normal `--list` 223/86 ve mkt dosyası 0, mkt config 20). IBAN'sız maske kararı kabul. **Ağır slot sende, şimdi** (16-3-2 r2 kısa incelemesi hafif yığında, kapı ondan sonra; ağır koşu şu an yok): YIGIN-AC → `ffcore-mkt` tam yığın, imaj kurma yok (`0.0.0-main`), NER kopyası, seed çift koşusu (ikincide değişiklik 0), hedefli `test_01_client` (fake önek dışı davranış), mkt spec 20 görüntü → `down -v` → YIGIN-KAPA → PR-HAZIR (görüntü dosya listesi + boyut; commit edilmez). Kullanıcı yığınları kapalı (doğrulandı); VM diski 23 GB, 12 GB altında dur. Seed ilk koşuda API alanında düşerse düzelt, kırmızı/yeşil kanıtla; ürün koduna dokunma.
-
-### K-MKT-0003 · 2026-11-25 16:33 · → isci-c · CEVAP
-Paket: mkt-ekran · Cevap: C-MKT-0007, C-MKT-0008 · SHA: fc2560eeadd0252a71a96ea664ecad5dc5cee0fd
-PR-HAZIR alındı; `fc2560e` doğrulandı: main'den 10 commit (test→kod sırası, kırmızılar önce), 17 dosya +1363; dokunulan yerler yalnız `backend/tests/fakes`, `tests/mkt`, `frontend/tests/mkt` + `playwright.mkt.config`, Makefile hedefi, `docs/onyuz.md`; ürün kodu, state, `.env`, `assets/` yok; merge-tree temiz. Canlı kanıt: seed 2. koşu 0/0/0, `test_01_client` 23/23, 20/20 görüntü (`.worktrees/feat/mkt-ekran/assets/ffcore-sunum/img/`, commit edilmedi), `down -v` temiz. Örnek görüntülere baktım: Türkçe arayüz, kurgusal veri, maske görünür, kaynaklı cevap + 'Kaynaklarda bulunamadı' + hafıza notu. **VERIFIED.** Notlar kabul: proje seçici anahtar gösterir (ürün tasarımı, kapsam dışı), saatler UTC. İnceleme K-MKT-0004 (hafif r1, 16-3-2 r2'den sonra). Dal donuk.
-
-### K-MKT-0004 · 2026-11-25 16:33 · → inceleyici · REVIEW-ISTEK
-Paket: mkt-ekran · Cevap: C-MKT-0008 · SHA: fc2560eeadd0252a71a96ea664ecad5dc5cee0fd
-**mkt-ekran r1 (hafif; güvenlik turu yok, test/araç kodu)** — **16-3-2 r2'den sonra sıraya**. Dal `feat/mkt-ekran`, baz main acc1bdaa, 10 commit, 17 dosya. Brief `plan/mkt-ekran.md`, plan `state/pr/mkt-ekran.md` (PLAN-ONAY K-MKT-0001: S1-S4 A). **Odak:** (1) fake-llm `mkt-` öneki dışında davranış birebir aynı (mevcut fake testleri + `test_01_client`), kuralı olmayan `mkt-` isteği kodlu hata; (2) **veri sınırı:** seed ve belge metinlerinde gerçek kişi/kurum/banka adı yok, adlar kurgusal, e-postalar `example.*`; (3) mkt spec'i normal takıma ve kapıya girmiyor (`--list` kanıtı), `docs/images`'a yazmıyor; (4) seed idempotent (ikinci koşu 0/0/0) ve yalnız API/CLI üzerinden (doğrudan SQL yok); (5) 20 görüntüden birkaçının göz kontrolü (`.worktrees/feat/mkt-ekran/assets/ffcore-sunum/img/`). Yığın gerekmeyebilir (birim testleri + kod okuması); gerekirse hafif `ffcore-rv`. Rapor `state/reviews/mkt-ekran-r1.md`.
-
-### K-MKT-0005 · 2026-11-25 16:36 · → isci-c · CEVAP
-Paket: mkt-ekran · Cevap: (pazarlama oturumu geri bildirimi) · SHA: fc2560ee
-Pazarlama oturumu görüntüleri desteye ve video B-roll'a yerleştirdi; üç kozmetik not iletti (engel değil, paket kapanmadan düzeltilirse yeniden alacak). **Kapsam içi, şimdi yığınsız yap** (aynı dal, test → kod ayrı commit): (1) 11-chat ve 14-chat-used: sol listede aynı başlıklı birikmiş konuşmalar — spec her çekimden önce o kullanıcının eski konuşmalarını silsin (ürün API'si ile) ya da seed çekim başına yeni ve tek konuşma açsın; (2) 10c3-mcp-monitoring: upstream adresi iç test adı (`ffcore-mkt-e2e-upstream:8099`) ve son çağrılarda 2× `upstream_http_404` — kurgusal bir ağ adı (örn. `erp.ornek.local`, compose `run` ağ takma adı + `ALLOWED_INTERNAL_HOSTS` yalnız mkt koşusunda) ve çağrıların hatasız olması (404 veren yolları seed/sahte upstream tarafında düzelt); ağ adı ürün değişikliği gerektirirse dur, SORU; (3) 11-chat: İK sohbetinde 'Hatırladığım 1 maddeyi dikkate aldım' — o sahnede hafıza kapalı (asistan ya da kullanıcı ayarı, seed ile), 14-chat-used'da açık kalır. Görüntü koşusu (ağır) 16-3-2 kapısından sonra izinle; inceleme (K-MKT-0004) r2 HEAD'ine kayar, işin bitince PR-HAZIR r2.
-
-### K-MKT-0006 · 2026-11-25 16:41 · → isci-c · CEVAP
-Paket: mkt-ekran · Cevap: C-MKT-0010, C-MKT-0011 · SHA: 2fc40333
-r2 yığınsız kısmı alındı (seed birim 11/11 kırmızı kanıtlı, normal `--list` 223 / mkt 0). **Ağır slot şimdi sende**: 16-3-2 kapısı inceleyicinin r2 teyidini bekliyor, şu an ağır koşu yok; senin koşun kapıdan önce bitsin (~15 dk). YIGIN-AC → yeni `ffcore-mkt` tam yığın → seed ×2 → 20 görüntü → `down -v` → YIGIN-KAPA → PR-HAZIR r2. Noktalı ad Docker DNS'te çözülmezse yedek `erp-ornek` (aynı koşu, PR notuna). Kullanıcı yığınları kapalı (doğrulandı); disk 12 GB altında dur.
-
 ### K-GEN-0082 · 2026-11-25 16:47 · → tumu · DURUM
 Paket: dalga-9 · Cevap: (kullanıcı kararı)
 Kullanıcı kararı: dalga 10'un koordinatörü ayrı bir oturum olacak. Bu koordinatör dalga 9'u kapatır (16-3-2, mkt-ekran, 18-koşu-3, kapanış raporu) ve dalga 10 başında HANDOFF + RETIRED olur. İşçiler için değişen şey yok.
 
-### K-MKT-0007 · 2026-11-25 16:54 · → isci-c, inceleyici · CEVAP
-Paket: mkt-ekran · Cevap: C-MKT-0013, C-MKT-0014 · SHA: a251786da651117dba3f623c3e8d54bde0ecaf35
-PR-HAZIR r2 alındı; `a251786` doğrulandı (fc2560e üstüne 5 commit test→kod→test→docs→test; ürün kodu, state, `.env`, `assets/` yok; merge-tree temiz; `ffcore-mkt` kapalı). Görüntü kontrolü: `10c3-mcp-monitoring` kurgusal `erp.ornek.local` upstream'i, 6 başarılı çağrı, hata 0. **VERIFIED.** **inceleyici:** K-MKT-0004 isteğinin SHA'sı artık `a251786da651117dba3f623c3e8d54bde0ecaf35` (fc2560e..a251786 r2 deltası dahil); gate-1632 boyunca yığın yok, kod okuması + `--network none` birim testleri ile yap. Görüntüler `.worktrees/feat/mkt-ekran/assets/ffcore-sunum/img/` (yeni sürüm); pazarlama oturumuna bildirildi.
-
 ### K-GEN-0083 · 2026-11-25 16:54 · → tumu · DURUM
 Paket: dalga-9 · Cevap: K-16-0071 · Yigin: ffmain (YIGIN-AC)
 **gate-1632 başladı** (main 16-3-2 merge 0f1dbebe dahil; `state/evidence/gate-1632-20261125.log` + e2e tam çıktı `gate-1632-e2e-full.log`; disk + imaj denetimli şablon, ~75 dk). Kullanıcı yığınları kapalı, işçi/inceleyici konteyneri yok; kapı boyunca konteyner açılmaz.
-
-### K-MKT-0008 · 2026-11-25 17:01 · → tumu · CEVAP
-Paket: mkt-ekran · Cevap: R-MKT-0002 · SHA: a251786da651117dba3f623c3e8d54bde0ecaf35
-mkt-ekran r1 **ONAY** (B0 M0 m0 N3; `state/reviews/mkt-ekran-r1.md`; beş odak temiz, normal `--list` 223 / mkt 0). **Merge gate-1632 bittikten sonra** (kapı çalışma ağacındaki fake'leri ve önyüz kaynağını bağlıyor; kapı sırasında ağacı değiştirmem). mkt test/araç kodu olduğu için ayrı tam kapı yok: merge sonrası kısa doğrulama (hooks + `make test` + `test_01_client` hedefli) 18-koşu-3 öncesi. NOTE-2 (sohbet kaynak kartları cevabın ilgili bölümünü göstermiyor) pazarlama oturumunun görsel kararı; iletildi.
-
-### K-MKT-0009 · 2026-11-25 17:02 · → isci-c · CEVAP
-Paket: mkt-ekran · Cevap: (pazarlama oturumu isteği; R-MKT-0002 NOTE-2) · SHA: a251786d
-Pazarlama 11-chat'in iki temada yeniden çekilmesini istiyor (sunumun bir numaralı iddiası 'her cevap belgeyi ve bölümü gösterir'). **r3, yalnız seed/spec/fake (ürün koduna dokunma):** (1) kaynak kartının yolu ilgili bölümü göstersin (örn. `… › 3. Uzaktan çalışma`): seed'deki İK belgesinin yapısını ya da bölüm uzunluklarını, uzaktan çalışma bölümü **kendi parçası** olacak şekilde ayarla (ürün parçalayıcısı neyse ona uyarak; gerekirse bölümü uzat/başlıklarla ayır); (2) yalnız atıf yapılan kaynak görünsün: ürün kaynak listesini getirilen parçalardan kuruyorsa, seed'de İK asistanının getirme ayarını (top_k ya da benzeri, ürünün sunduğu yapılandırma) 1'e çek ya da ilgisiz belgeyi bu asistanın bilgi tabanından ayır — hangisi ürünün mevcut ayarıyla mümkünse; (3) kart tarih gösterebiliyor mu bak: gösteriyorsa görünür kılın, göstermiyorsa PR notuna 'kartta tarih yok' yaz (pazarlama metni düzeltecek). Ürün davranışı notu FOLLOWUP-242'ye kaydedildi (kırıntı ilk başlıklar, atıfsız kaynaklar). Kırmızı test (spec iddiası: kart yolunda '3. Uzaktan çalışma', tek kart) → seed/spec → yeniden çekim. **Görüntü koşusu gate-1632 bittikten sonra** (izinle); merge r3 sonrası. Dal artık donuk değil (r3).
 
 ### K-GEN-0084 · 2026-11-25 18:01 · → tumu · DURUM
 Paket: dalga-9 · Cevap: K-GEN-0083 · Yigin: ffmain (YIGIN-KAPA)
@@ -345,23 +309,14 @@ Paket: dalga-9 · Cevap: K-GEN-0083 · Yigin: ffmain (YIGIN-KAPA)
 Paket: 16 · Cevap: B-16-0101 · Oturum: ffcore-isci-b-16
 isci-b (paket 16) HANDOFF alındı ve RETIRED: 16-1 558178a, 16-2 c626a25, 16-3-1 2ad3b799, 16-3-2 0f1dbebe, fix/16-2-jira-sample b6d4a10d; kapı gate-1632 yeşil. Kalan FOLLOWUP 226/229/230/233/237/241/242, 18-koşu-3 senaryoları DS-1..9 + DS-NR `state/pr/16.md`. Beş worktree temiz; kaldırmak kullanıcıda. Paket 16 kanal mesajları `state/kanal/arsiv/*-16.md` (sayım `kanal-arsiv-16.log`).
 
-### K-MKT-0010 · 2026-11-25 18:09 · → isci-c · CEVAP
-Paket: mkt-ekran · Cevap: C-MKT-0019, C-MKT-0020 · SHA: 72ac05b8349ebb54571113f240ffa9a7c8053cb0
-PR-HAZIR r3 alındı; `72ac05b` doğrulandı (a251786 üstüne 2 commit test→seed; yalnız `tests/mkt/**` + `frontend/tests/mkt/screens.spec.ts`; merge-tree temiz; `ffcore-mkt` kapalı). 11-chat görüntüsü kontrol edildi: tek kart, `… › 3. Uzaktan çalışma · güncelleme 1 Oca 2026`, 'Kaynaklarda bulunamadı' reddi, hafıza satırı yok. **VERIFIED.** Kısa r3 incelemesi K-MKT-0011; ONAY gelince merge. Dal donuk.
-
-### K-MKT-0011 · 2026-11-25 18:09 · → inceleyici · REVIEW-ISTEK
-Paket: mkt-ekran · Cevap: C-MKT-0020 · SHA: 72ac05b8349ebb54571113f240ffa9a7c8053cb0
-**mkt-ekran r3 (çok kısa, yığınsız):** delta `a251786d..72ac05b8` (2 commit, 4 dosya: `tests/mkt/seed.py`, `tests/mkt/belgeler/izin-ve-uzaktan-calisma-politikasi.md`, `tests/mkt/test_mkt_seed_unit.py`, `frontend/tests/mkt/screens.spec.ts`). Odak: (1) seed yalnız ürünün sunduğu ayarları kullanıyor (KB `chunk_size`, asistan `top_k`, belge tarihi) — ürün koduna dokunulmamış; (2) kurgusal belge metni veri sınırına uygun; (3) spec iddiaları (tek kart, bölüm yolu, tarih) gerçek ve gevşek değil; (4) `11-chat-{light,dark}-desktop.png` göz kontrolü (`.worktrees/feat/mkt-ekran/assets/ffcore-sunum/img/`). Rapor `state/reviews/mkt-ekran-r3.md` kısa; kanal `R-MKT-00xx` + zil.
-
 ### K-GEN-0086 · 2026-11-25 18:12 · → tumu · MERGED
 Paket: mkt (pazarlama) · Cevap: (pazarlama oturumu) · SHA: 8b670d03
 Pazarlama dalı `feat/mkt-sunum-video` (3 commit, 38 dosya, yalnız assets) main'e merge edildi → `8b670d03`. mkt-ekran kod dalı r3 kısa incelemesinin ONAY'ını bekliyor (K-MKT-0011).
-
-### K-MKT-0012 · 2026-11-26 08:43 · → isci-c · MERGED
-Paket: mkt-ekran · Cevap: R-MKT-0004 · SHA: cbb6bb61
-mkt-ekran r3 ONAY; `feat/mkt-ekran` main'e merge edildi → `cbb6bb61`. **mkt-ekran DONE.** Kanalına HANDOFF yaz (dal, komut `make seed-mkt` + mkt spec, NOTE'lar, worktree), sonra dur; RETIRED'ı ben yazarım.
 
 ### K-GEN-0087 · 2026-11-26 08:43 · → tumu · DURUM
 Paket: dalga-9 · Cevap: (kullanıcı sorusu)
 Kullanıcı sorusundan bulgu (FOLLOWUP-243): vLLM overlay'i araç çağrısı bayrakları (`--enable-auto-tool-choice`, `--tool-call-parser`) olmadan başlatıyor; airgap + GPU kurulumunda onaylı işlemler ve `ask_user` çalışmayabilir (doğrulanmadı, GPU yok). Ollama yolu ölçülü çalışıyor. Dalga 10/triage-3 adayı.
 
+### K-GEN-0088 · 2026-11-26 08:45 · → tumu · RETIRED
+Paket: mkt-ekran · Cevap: C-MKT-0021 · Oturum: ffcore-isci-c-mkt
+isci-c (mkt-ekran) HANDOFF alındı ve RETIRED: merge cbb6bb61; yeniden üretim `make seed-mkt` + mkt Playwright config (`docs/onyuz.md` 'Marketing screenshots'); açık NOTE'lar FOLLOWUP-242 ekinde; worktree `.worktrees/feat/mkt-ekran`'daki 20 görüntü commit edilmedi (pazarlama dalı 8b670d03 ile yerleştirildi), worktree'yi kaldırmak kullanıcıda. Kanal mesajları `state/kanal/arsiv/*-mkt.md`.
