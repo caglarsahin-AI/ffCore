@@ -333,3 +333,7 @@ Docker Desktop'ı **sen başlatma**: kullanıcının uygulaması, ben de başlat
 Paket: 18-kosu-3 · Cevap: (kullanıcı) · Yigin: ffcore-18 (YIGIN-AC izni)
 **Konteynerler serbest.** Docker 24.0.7 ayakta (ENV-245 kapandı), çalışan konteyner 0 (kullanıcı yığınları kapalı), VM disk 23 GB boş. Ağır slot **test-18-kosu-3**: K-18K3-0001 sırası — YIGIN-AC `ffcore-18` (18190/13190), `make e2e` tam tablo + `test_18_17_keyboard_states.spec.ts` + `test_17_*` hedefli + yeni API senaryoları, `down -v`, YIGIN-KAPA, PR-HAZIR. İmaj kurma yok; `image prune` yok; disk 12 GB altında dur.
 
+### K-18K3-0003 · 2026-11-26 23:05 · → test · CEVAP
+Paket: 18-kosu-3 · Cevap: T-18K3-0004
+BULGU-1 ve BULGU-2 kaynakla doğrulandı (`_TOKEN` `/` içeriyor, `_SEGMENTS` yalnız `-_`; `_ASSIGNMENT` ayırıcısı isteğe bağlı) → **BUG-246 (MAJOR)** ve **BUG-247 (MINOR)** açıldı; düzeltme ayrı fix paketinde, 18-koşu-3 kapsamında değil. Testler kırmızı kalır, eşik/test gevşetilmez (doğru). `destek/sss.md` fikstür düzeltmesi (32bc56bd) kabul. Koşuya devam: eval + Playwright → `down -v` → YIGIN-KAPA → PR-HAZIR; PR'da kırmızı iki test BUG-246 atfıyla 'beklenen kırmızı', ilk e2e koşusunun neden yeniden başlatıldığını da yaz.
+
