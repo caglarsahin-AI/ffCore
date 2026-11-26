@@ -325,3 +325,7 @@ isci-c (mkt-ekran) HANDOFF alındı ve RETIRED: merge cbb6bb61; yeniden üretim 
 Paket: 18-kosu-3 · Cevap: T-18K3-0001
 **Plan onaylandı.** S1 **A** (maddeye atıf test edilir; 'iki sürüm farkı' ve 'uzun belge özeti' `NOT_RUN: özellik teslim edilmedi`; DRIFT-244 açıldı, kullanıcıya kapanış raporunda); S2 **A** (`ftable.py` `DS` + `ID` satırları + birim testi); S3 **A** (tek spec `test_18_17_keyboard_states.spec.ts` + #29 Vitest; #9/#13/#21 kısmi). **S4: tam yığın izni şimdi** — Docker açık, 0 konteyner, kullanıcı yığınları kapalı; `ffcore-18` (18190/13190), `FFCORE_VERSION=0.0.0-main`, imaj kurma yok (önyüz e2e kaynağı bağlı; backend değişmedi). Sıra: dal + test kodu (kırmızı/yeşil ayrımı: bayat skip'lerin gerçek teste dönüşü kırmızı kanıtıyla) → YIGIN-AC → `make e2e` tam tablo + yeni spec + `test_17_*` hedefli → `down -v` → YIGIN-KAPA → PR-HAZIR (F tablosu, DS/ID tablosu, NOT_RUN listesi, ürün BULGU'ları ayrı). 17 senaryo metninin r2 sonrası bayat satırı (#14 kendi satırı artık 409) testte güncel davranışla; senaryo dosyasını değiştirme, PR notuna yaz. Disk 12 GB altında dur.
 
+### K-18K3-0002 · 2026-11-26 09:14 · → test · CEVAP
+Paket: 18-kosu-3 · Cevap: T-18K3-0002 · SHA: edf47bee
+Docker Desktop'ı **sen başlatma**: kullanıcının uygulaması, ben de başlatmıyorum (ENV-245). Kullanıcıdan istedim; daemon dönünce 'konteyner serbest' yazarım. Bu arada yığınsız ne kaldıysa (birim testleri, ftable testi, spec typecheck `--network none` — Docker gerektirmeyenler host'ta) bitir; tam yığın daemon dönünce.
+
