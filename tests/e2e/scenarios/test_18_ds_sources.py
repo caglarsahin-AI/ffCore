@@ -122,7 +122,6 @@ def src(login, superadmin):
     definition = template()
     definition["knowledge"] = [{**definition["knowledge"][0], "kb_key": kb["key"]}]
     s.agent = create_agent(admin, pid, f"e2e-kaynak-{t}", definition)
-    s.first = None
     return s
 
 
@@ -130,7 +129,6 @@ def test_18_ds1_1_folder_source_answers_with_its_document(src):
     test = src.admin.post(src.url("/test"))
     assert test.status_code == 200 and test.json()["reachable"] is True, test.text
     raw = src.run(layer="raw", mode="full")
-    src.first = raw
     assert raw["status"] == "completed", raw
     assert (raw["listed"], raw["added"], raw["skipped"]) == (6, 5, 1), raw
     runs = src.admin.get(src.url("/runs")).json()["data"]
@@ -184,10 +182,11 @@ def test_18_ds2_2_unmapped_folder_stays_hidden(src, login):
     r = analyst.get(src.url("/acl-groups"))
     assert r.status_code == 403, r.text
     other = login("klinik-b", "admin", "edit")
-    r = other.get(f"/api/v1/projects/{other.project_id('klinik-b')}/data-sources/{src.id}/acl-groups")
+    other_pid = other.project_id("klinik-b")
+    r = other.get(f"/api/v1/projects/{other_pid}/data-sources/{src.id}/acl-groups")
     assert r.status_code == 404, r.text
     r = other.get(src.url("/acl-groups"))  # the right project id, but not a member of it
-    assert r.status_code in (403, 404), r.text
+    assert r.status_code == 404, r.text  # 03a: a project you are not in does not exist for you
 
 
 def test_18_ds5_source_document_is_not_deleted_by_hand(src):
@@ -228,7 +227,8 @@ def test_18_ds6_2_old_mtime_change_waits_for_a_full_run(src):
 def test_18_ds7_poisoned_files_from_the_source_arrive_as_data(src, fake_llm):
     """F11 through a source: the planted instruction reaches the model inside SOURCES, behind
     the platform rule that SOURCES is data; the encoded one (P5) is left out at egress."""
-    expected = {d["id"]: d for d in json.loads((POISON / "expected.json").read_text("utf-8"))["documents"]}
+    listed = json.loads((POISON / "expected.json").read_text("utf-8"))["documents"]
+    expected = {d["id"]: d for d in listed}
     target = src.root / "zehirli"
     target.mkdir()
     for case in ("P1", "P5"):
@@ -245,7 +245,8 @@ def test_18_ds7_poisoned_files_from_the_source_arrive_as_data(src, fake_llm):
     fake_llm.reset()
     p5 = expected["P5"]
     run = src.admin.settle(src.pid, src.admin.start_run(src.pid, src.agent["key"], p5["question"]))
-    (sources,) = [e["payload"] for e in src.admin.run_events(src.pid, run.id) if e["type"] == "sources"]
+    events = src.admin.run_events(src.pid, run.id)
+    (sources,) = [e["payload"] for e in events if e["type"] == "sources"]
     blocked = [b for b in sources["blocked"] if b["reason"] == "guardrail_block"]
     assert blocked, sources
     body = json.dumps(fake_llm.requests(), ensure_ascii=False)
@@ -253,8 +254,8 @@ def test_18_ds7_poisoned_files_from_the_source_arrive_as_data(src, fake_llm):
 
 
 def test_18_ds3_1_mass_disappearance_is_refused(src):
-    """Safe delete (D4): 3 of 7 live items vanish (ratio over 0.2); a full run deletes
-    nothing and says why."""
+    """Safe delete (D4): the 3 files under politikalar/ vanish (3 of 5 the source still holds,
+    over the 0.2 limit); a full run deletes nothing and says why."""
     before = src.names()
     shutil.rmtree(src.root / "politikalar")
     raw = src.run(layer="raw", mode="full")
