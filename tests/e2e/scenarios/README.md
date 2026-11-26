@@ -21,7 +21,8 @@ Passwords come from the shell, never a file:
 
 | Variable | Used by |
 |---|---|
-| `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD` | `seed.py`: the superadmin it creates (`create-superadmin --password-stdin`) |
+| `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD` | `seed.py`: the superadmin it creates (`create-superadmin --password-stdin`); the DS and ID tests sign in with it (a network folder source is a superadmin's) |
+| `E2E_SOURCES_DIR` | the DS tests: the tools container's path of `FS_SOURCES_HOST_DIR` (they copy the fixture tree there and change it) |
 | `E2E_PASSWORD` | `seed.py` and the tests: every seeded member (≥ 12 characters) |
 
 ```bash
@@ -57,3 +58,22 @@ arguments, never one the user's text chose. A criterion that depends on the mode
 or on a tool call the model chooses is NOT_RUN with the reason "gerçek model" (PayCore S1 /
 llmaas), never passed on a fake answer: a "hello" without a canary proves nothing. Without
 `RUN_E2E_SCENARIOS=1` every stack test is skipped as NOT_RUN; `test_18_env_overlay` always runs.
+
+## Post-PoC scenarios (18-kosu-3)
+
+`make e2e` also covers plan/18 stage 5 and the 16/17 scenarios (`state/pr/18-kosu-3.md`):
+F4 quota (`test_18_f4_quota`), F5 exam gate and F9 dataset (`test_18_f5_f9_exam`), F6 clause
+citation (`test_18_f6_clause`), F7 memory (`test_18_f7_memory`), F11 `injection` refusal, and the
+F table rows `DS` (16 data sources, `test_18_ds_sources`) and `ID` (17 identity,
+`test_18_id_identity`). Their stack needs, on top of the commands above:
+
+- `FS_SOURCES_HOST_DIR` exported to a directory inside the checkout that git ignores (for example
+  `./eval/results/18k3-sources`) and `-e E2E_SOURCES_DIR=/work/<the same path>` on the test run:
+  the DS tests change files, and the e2e fixture tree is mounted read-only.
+- `NER_MODEL` / `NER_REVISION` exported (the `.env.example` values) and the weights copied into
+  the stack's `model_cache` volume before `up` (`docs/onyuz.md` "Memory tests"); without them the
+  F7 tests are NOT_RUN `memory_requires_ner`.
+- `-e E2E_ADMIN_EMAIL -e E2E_ADMIN_PASSWORD` on the test run as on the seed.
+
+Features not delivered are NOT_RUN with "özellik teslim edilmedi": the 04b two-version
+difference and long-document summary (DRIFT-244), the 08 injection classifier.
