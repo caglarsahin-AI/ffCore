@@ -137,9 +137,7 @@ def test_18_ds1_1_folder_source_answers_with_its_document(src):
     docs = src.documents()
     assert len(docs) == 5 and all(d["status"] == "indexed" for d in docs), docs
     assert {d["data_source_id"] for d in docs} == {src.id}
-    run = src.admin.settle(
-        src.pid, src.admin.start_run(src.pid, src.agent["key"], f"{SEYAHAT}?")
-    )
+    run = src.admin.settle(src.pid, src.admin.start_run(src.pid, src.agent["key"], f"{SEYAHAT}?"))
     assert run.detail["status"] == "completed", run.detail
     names = [s["document_name"] for s in sources_of(run)]
     assert any(n.endswith("politikalar/seyahat.md") for n in names), names
