@@ -92,8 +92,8 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | 10c | DONE (10c-1 dalga 6; 10c-2/10c-3 dalga 6b, 19 Kasım 2026) | 03c, 05b, 09 |
 | 12 | DONE (dalga 7, 20 Kasım 2026; 12-1 + 12-2; PENDING_ENV kalemleri kullanıcı donanımı) | hepsi |
 | 14 | DONE 2026-11-22 (dalga 9; 14-1 + 14-2) | 03, 04a, 06a, 08, 11, 13a; isci-c |
-| 17 | GOREV 2026-11-23 (dalga 9 üçüncü şerit, kullanıcı A) | 03a, 03b, 03c, 10a, 11, 12, 14; 15 Slack/Teams bunu bekler; isci-c |
-| 16 | GOREV 2026-11-22 (dalga 9 ikinci şerit, kullanıcı A) | 03, 04a, 05a, 03b egress; isci-b |
+| 17 | DONE 2026-11-25 (dalga 9; 17-1 + 17-2 + 17-3; gate-173c) | 03a, 03b, 03c, 10a, 11, 12, 14; 15 Slack/Teams bunu bekler; isci-c |
+| 16 | DONE 2026-11-25 (dalga 9; 16-1 + 16-2 + 16-3-1 + 16-3-2; gate-1632) | 03, 04a, 05a, 03b egress; isci-b |
 | 15 | — | 06a, 07, 11; Slack/Teams: 17 |
 
 ## Kapılar
@@ -111,6 +111,7 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | Dalga 6b (05b, 10c-2, 10c-3, 04b-1, 04b-2) | main d096bb3; kapı logları raporda | Rapor `state/dalga/dalga-6b-kapanis.md` (19 Kasım 2026, koordinatör); **kullanıcı onayladı 2026-11-20** (koordinatör oturumunda "Onay, A: 12 + triage"); geri çevrilen madde yok; dalga 7 = 12 + triage |
 | Dalga 7 (triage-1, 12-1, 12-2) | main 9c65d1f; kapı logları raporda | Rapor `state/dalga/dalga-7-kapanis.md` (20 Kasım 2026, koordinatör); **kullanıcı onayladı 2026-11-20** (koordinatör oturumunda "Onay, A: 11"); geri çevrilen madde yok; dalga 8 = 11 + hook/egress dilimi |
 | Dalga 8 (hook-egress-1 + fix, 11-1 + parity, 11-2) | main 6590719; kapı logları raporda | Rapor `state/dalga/dalga-8-kapanis.md` (21 Kasım 2026, koordinatör); **kullanıcı onayladı 2026-11-22** (koordinatör oturumunda "projede kalan kısımları tamamlamaya devam et"; koordinatör bunu önerilen A seçeneği saydı, KARARLAR 'Dalga 9'); geri çevrilen madde yok; dalga 9 = 14 + triage-2 |
+| Dalga 9 (triage-2, 14, 16, 17, mkt-ekran, 18-koşu-3) | main 828d574e; kapı logları raporda | Rapor `state/dalga/dalga-9-kapanis.md` (26 Kasım 2026, koordinatör); **kullanıcı onayı bekliyor** (7a DRIFT-244, 7b BUG-246/247 zamanlaması, 8 dalga 10 seçeneği) |
 | PoC sonrası sonraki dalgalar | |
 
 ## Kullanım senaryoları (plan/18-kullanim-senaryolari.md; koordinatör takip)
