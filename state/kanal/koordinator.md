@@ -329,3 +329,7 @@ Paket: 18-kosu-3 · Cevap: T-18K3-0001
 Paket: 18-kosu-3 · Cevap: T-18K3-0002 · SHA: edf47bee
 Docker Desktop'ı **sen başlatma**: kullanıcının uygulaması, ben de başlatmıyorum (ENV-245). Kullanıcıdan istedim; daemon dönünce 'konteyner serbest' yazarım. Bu arada yığınsız ne kaldıysa (birim testleri, ftable testi, spec typecheck `--network none` — Docker gerektirmeyenler host'ta) bitir; tam yığın daemon dönünce.
 
+### K-GEN-0089 · 2026-11-26 22:43 · → tumu · DURUM
+Paket: 18-kosu-3 · Cevap: (kullanıcı) · Yigin: ffcore-18 (YIGIN-AC izni)
+**Konteynerler serbest.** Docker 24.0.7 ayakta (ENV-245 kapandı), çalışan konteyner 0 (kullanıcı yığınları kapalı), VM disk 23 GB boş. Ağır slot **test-18-kosu-3**: K-18K3-0001 sırası — YIGIN-AC `ffcore-18` (18190/13190), `make e2e` tam tablo + `test_18_17_keyboard_states.spec.ts` + `test_17_*` hedefli + yeni API senaryoları, `down -v`, YIGIN-KAPA, PR-HAZIR. İmaj kurma yok; `image prune` yok; disk 12 GB altında dur.
+
