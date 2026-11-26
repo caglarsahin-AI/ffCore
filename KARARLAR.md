@@ -146,7 +146,7 @@ Brief'lerde yazmayan ama planı şekillendiren kararlar. Koordinatör oturumu bu
 - 16 Kasım 2026 · Kanal mesaj biçimi kapalı listelerle · [Geliştirme düzeni]
 - 16 Kasım 2026 · SSE yanıtları no-transform taşır (Next proxy gzip tamponu) · [Geliştirme düzeni]
 - 23 Kasım 2026 · 16-1 main kapısı YEŞİL (gate-161: test 2265×2, test-int 1320/42, Vitest 349, e2e 1+211, hafıza spec'leri NER kopyasıyla koştu, skip 0); 16-1 DONE; 16-2 ve 17 kod serbest · [Geliştirme düzeni]
-- 26 Kasım 2026 · feat/mkt-mesaj MERGED 456752a1 (mesaj çerçevesi, sunum kapağı, video v3.1; yalnız assets/) · [Geliştirme düzeni]
+- 26 Kasım 2026 · feat/mkt-mesaj MERGED 456752a1 (mesaj çerçevesi, sunum kapağı, video v3.1; yalnız assets/); feat/mkt-kapanis MERGED c17b3d9e (cc550baa: 4 rozet kapak, iletişim kapanış kartları broll-09/10, terim düzeltmeleri; 12 dosya yalnız assets/, deck.css'e yalnız .b-violet eklendi, ana kopya birebir aynıydı) · [Geliştirme düzeni]
 - 26 Kasım 2026 · 18-koşu-3 PLAN-ONAY (S1 A + DRIFT-244 '04b iki sürüm farkı teslim edilmedi', S2 A ftable DS/ID satırları, S3 A tek klavye/durum spec'i, S4 tam yığın şimdi) · [Geliştirme düzeni]
 - 25 Kasım 2026 · mkt-ekran r3 ONAY (R-MKT-0004 B0 M0 m0 N2) → MERGED cbb6bb61; test/araç kodu, ayrı kapı yok (main kapısı sonraki koşuda kapsar); mkt-ekran DONE · [Geliştirme düzeni]
 - 25 Kasım 2026 · feat/mkt-sunum-video MERGED 8b670d03 (pazarlama oturumunun deste + video yenilemesi, yalnız assets/ffcore-sunum ve assets/video; ana kopyadaki aynı baytlı kopyalar atıldı) · [Geliştirme düzeni]
