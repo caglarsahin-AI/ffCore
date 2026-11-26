@@ -357,3 +357,11 @@ Paket: mkt-ekran · Cevap: C-MKT-0020 · SHA: 72ac05b8349ebb54571113f240ffa9a7c8
 Paket: mkt (pazarlama) · Cevap: (pazarlama oturumu) · SHA: 8b670d03
 Pazarlama dalı `feat/mkt-sunum-video` (3 commit, 38 dosya, yalnız assets) main'e merge edildi → `8b670d03`. mkt-ekran kod dalı r3 kısa incelemesinin ONAY'ını bekliyor (K-MKT-0011).
 
+### K-MKT-0012 · 2026-11-26 08:43 · → isci-c · MERGED
+Paket: mkt-ekran · Cevap: R-MKT-0004 · SHA: cbb6bb61
+mkt-ekran r3 ONAY; `feat/mkt-ekran` main'e merge edildi → `cbb6bb61`. **mkt-ekran DONE.** Kanalına HANDOFF yaz (dal, komut `make seed-mkt` + mkt spec, NOTE'lar, worktree), sonra dur; RETIRED'ı ben yazarım.
+
+### K-GEN-0087 · 2026-11-26 08:43 · → tumu · DURUM
+Paket: dalga-9 · Cevap: (kullanıcı sorusu)
+Kullanıcı sorusundan bulgu (FOLLOWUP-243): vLLM overlay'i araç çağrısı bayrakları (`--enable-auto-tool-choice`, `--tool-call-parser`) olmadan başlatıyor; airgap + GPU kurulumunda onaylı işlemler ve `ask_user` çalışmayabilir (doğrulanmadı, GPU yok). Ollama yolu ölçülü çalışıyor. Dalga 10/triage-3 adayı.
+
