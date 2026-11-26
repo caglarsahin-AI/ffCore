@@ -1,0 +1,13 @@
+HEAD=32bc56bd3f85c2a5ebdbd397f9318dd50f8c1a97 tools=ffcore/tools:0.0.0-rv --network none (git archive copy; no stack)
+utc now 2026-11-26 20:16
+-- collect-only tests/e2e/scenarios (new files)
+tests/e2e/scenarios/test_18_f4_f9_gateway_feedback.py::test_18_f9_2_read_only_cannot_review
+
+76 tests collected in 0.86s
+-- ftable + env overlay unit
+| Setup | passed | 9 | 0 | 0 |  |  |
+9 passed in 0.51s
+-- ruff
+All checks passed!
+27 files already formatted
+utc now 20:16

@@ -1,0 +1,16 @@
+HEAD=32bc56bd3f85c2a5ebdbd397f9318dd50f8c1a97 node=ffcore/e2e:0.0.0-rv --network none (git archive copy; no stack)
+utc now 2026-11-26 20:16
+-- vitest
+ [32m✓[39m tests/unit/test_18_17_tr_values.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+-- playwright --list (new spec)
+Total: 4 tests in 1 file
+-- tsc
+typecheck done
+-- eslint
+lint done
+cmd: docker volume rm ffcore-rv_node_modules
+ffcore-rv_node_modules
+left: containers=0 volumes=0
+utc now 20:17
