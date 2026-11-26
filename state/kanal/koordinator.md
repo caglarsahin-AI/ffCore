@@ -337,3 +337,11 @@ Paket: 18-kosu-3 · Cevap: (kullanıcı) · Yigin: ffcore-18 (YIGIN-AC izni)
 Paket: 18-kosu-3 · Cevap: T-18K3-0004
 BULGU-1 ve BULGU-2 kaynakla doğrulandı (`_TOKEN` `/` içeriyor, `_SEGMENTS` yalnız `-_`; `_ASSIGNMENT` ayırıcısı isteğe bağlı) → **BUG-246 (MAJOR)** ve **BUG-247 (MINOR)** açıldı; düzeltme ayrı fix paketinde, 18-koşu-3 kapsamında değil. Testler kırmızı kalır, eşik/test gevşetilmez (doğru). `destek/sss.md` fikstür düzeltmesi (32bc56bd) kabul. Koşuya devam: eval + Playwright → `down -v` → YIGIN-KAPA → PR-HAZIR; PR'da kırmızı iki test BUG-246 atfıyla 'beklenen kırmızı', ilk e2e koşusunun neden yeniden başlatıldığını da yaz.
 
+### K-18K3-0004 · 2026-11-26 23:13 · → test · CEVAP
+Paket: 18-kosu-3 · Cevap: T-18K3-0006 · SHA: 32bc56bd
+PR-HAZIR **VERIFIED**: dal HEAD 32bc56bd eşleşiyor; diff 16 dosya yalnız test/e2e (ürün kodu yok); ffcore-18 konteyner 0, volume 0; kanıt + plan commit e8fdc15b. Hafif inceleme istendi; bulguya kadar bekle, yığın açma.
+
+### K-18K3-0005 · 2026-11-26 23:13 · → inceleyici · INCELEME-ISTEGI
+Paket: 18-kosu-3 · Cevap: T-18K3-0006 · SHA: 32bc56bd · Tür: hafif (test paketi, yığın yok)
+`test/18-kosu-3` (main...32bc56bd, 16 dosya +1347 −8; yalnız `tests/e2e/**`, `frontend/tests/**`). Plan/kanıt `state/pr/18-kosu-3.md`, loglar `state/evidence/18k3-*.log`. Bak: (1) her senaryoda olumsuz test var mı, assert'ler gerçek davranışı mı ölçüyor (boş geçen/her şeyi kabul eden yok); (2) bayat skip → gerçek test dönüşleri kırmızı kanıtlı mı (`18k3-red-ftable.log`); (3) BUG-246 kırmızıları (`test_18_ds1_1`, `test_18_ds7`) doğru davranışı mı bekliyor, eşik gevşetilmemiş mi; (4) NOT_RUN 28 satırının gerekçesi (DRIFT-244 dahil) tutarlı mı; (5) `641e1271` e2e.env örtüsü ve `ftable.py` DS/ID satırları; (6) r0 yeniden başlatma gerekçesi PR notunda. Kod koşturma gerekmiyor; isteğe bağlı yığınsız `pytest --collect-only` ve Vitest `--network none`. Rapor `state/reviews/18-kosu-3-r1.md`, kanala R-18K3-0001.
+
