@@ -146,6 +146,7 @@ Brief'lerde yazmayan ama planı şekillendiren kararlar. Koordinatör oturumu bu
 - 16 Kasım 2026 · Kanal mesaj biçimi kapalı listelerle · [Geliştirme düzeni]
 - 16 Kasım 2026 · SSE yanıtları no-transform taşır (Next proxy gzip tamponu) · [Geliştirme düzeni]
 - 23 Kasım 2026 · 16-1 main kapısı YEŞİL (gate-161: test 2265×2, test-int 1320/42, Vitest 349, e2e 1+211, hafıza spec'leri NER kopyasıyla koştu, skip 0); 16-1 DONE; 16-2 ve 17 kod serbest · [Geliştirme düzeni]
+- 26 Kasım 2026 · Koordinatör (dalga 9) HANDOFF + RETIRED; devir `state/HANDOFF-koordinator-dalga9.md`; dalga 10 koordinatörü yeni oturum (kullanıcı açar) · [Geliştirme düzeni]
 - 26 Kasım 2026 · Dalga 9 kapanış raporu TASLAK (`state/dalga/dalga-9-kapanis.md`): 14, 16, 17, 18-koşu-3 DONE; kullanıcı kararları 7a DRIFT-244, 7b BUG-246/247, 8 dalga 10 (önerim A: fix + 15 Kanallar + triage-3) · [Geliştirme düzeni]
 - 26 Kasım 2026 · 18-koşu-3 r1 ONAY (R-18K3-0002 B0 M0 m2 N4) → MERGED 828d574e; 108 passed / 2 beklenen kırmızı (BUG-246/247) / 28 NOT_RUN; BUG-246/247 açıldı; 18-koşu-3 DONE · [Geliştirme düzeni]
 - 26 Kasım 2026 · feat/mkt-mesaj MERGED 456752a1 (mesaj çerçevesi, sunum kapağı, video v3.1; yalnız assets/); feat/mkt-kapanis MERGED c17b3d9e (cc550baa: 4 rozet kapak, iletişim kapanış kartları broll-09/10, terim düzeltmeleri; 12 dosya yalnız assets/, deck.css'e yalnız .b-violet eklendi, ana kopya birebir aynıydı) · [Geliştirme düzeni]

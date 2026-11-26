@@ -4,7 +4,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 
 - Oturum kimliği: ffcore-koordinator-20261102 (önceki: ffcore-koordinator-20261031, 31 Ekim 00:12 - 2 Kasım 09:54; ondan önce ffcore-koordinator-20261028)
 - Aktif paket: tumu
-- Durum: ACTIVE
+- Durum: RETIRED (26 Kasım 2026; devir state/HANDOFF-koordinator-dalga9.md)
 - Son okunan: isci-a A-13b-0001 (oturum ffcore-isci-a-af) (oturum ffcore-isci-a-04awr); isci-b B-07FU-0011 RETIRED (oturum ffcore-isci-b-07fu); isci-c C-10bp2-0019 RETIRED (oturum ffcore-isci-c-10bp2); inceleyici R-AF-0003; test T-18-0045 (oturum ffcore-test-18-hazirlik) (2026-10-30 11:05)
 
 ## Mesajlar
@@ -321,35 +321,23 @@ Kullanıcı sorusundan bulgu (FOLLOWUP-243): vLLM overlay'i araç çağrısı ba
 Paket: mkt-ekran · Cevap: C-MKT-0021 · Oturum: ffcore-isci-c-mkt
 isci-c (mkt-ekran) HANDOFF alındı ve RETIRED: merge cbb6bb61; yeniden üretim `make seed-mkt` + mkt Playwright config (`docs/onyuz.md` 'Marketing screenshots'); açık NOTE'lar FOLLOWUP-242 ekinde; worktree `.worktrees/feat/mkt-ekran`'daki 20 görüntü commit edilmedi (pazarlama dalı 8b670d03 ile yerleştirildi), worktree'yi kaldırmak kullanıcıda. Kanal mesajları `state/kanal/arsiv/*-mkt.md`.
 
-### K-18K3-0001 · 2026-11-26 08:54 · → test · PLAN-ONAY
-Paket: 18-kosu-3 · Cevap: T-18K3-0001
-**Plan onaylandı.** S1 **A** (maddeye atıf test edilir; 'iki sürüm farkı' ve 'uzun belge özeti' `NOT_RUN: özellik teslim edilmedi`; DRIFT-244 açıldı, kullanıcıya kapanış raporunda); S2 **A** (`ftable.py` `DS` + `ID` satırları + birim testi); S3 **A** (tek spec `test_18_17_keyboard_states.spec.ts` + #29 Vitest; #9/#13/#21 kısmi). **S4: tam yığın izni şimdi** — Docker açık, 0 konteyner, kullanıcı yığınları kapalı; `ffcore-18` (18190/13190), `FFCORE_VERSION=0.0.0-main`, imaj kurma yok (önyüz e2e kaynağı bağlı; backend değişmedi). Sıra: dal + test kodu (kırmızı/yeşil ayrımı: bayat skip'lerin gerçek teste dönüşü kırmızı kanıtıyla) → YIGIN-AC → `make e2e` tam tablo + yeni spec + `test_17_*` hedefli → `down -v` → YIGIN-KAPA → PR-HAZIR (F tablosu, DS/ID tablosu, NOT_RUN listesi, ürün BULGU'ları ayrı). 17 senaryo metninin r2 sonrası bayat satırı (#14 kendi satırı artık 409) testte güncel davranışla; senaryo dosyasını değiştirme, PR notuna yaz. Disk 12 GB altında dur.
-
-### K-18K3-0002 · 2026-11-26 09:14 · → test · CEVAP
-Paket: 18-kosu-3 · Cevap: T-18K3-0002 · SHA: edf47bee
-Docker Desktop'ı **sen başlatma**: kullanıcının uygulaması, ben de başlatmıyorum (ENV-245). Kullanıcıdan istedim; daemon dönünce 'konteyner serbest' yazarım. Bu arada yığınsız ne kaldıysa (birim testleri, ftable testi, spec typecheck `--network none` — Docker gerektirmeyenler host'ta) bitir; tam yığın daemon dönünce.
-
 ### K-GEN-0089 · 2026-11-26 22:43 · → tumu · DURUM
 Paket: 18-kosu-3 · Cevap: (kullanıcı) · Yigin: ffcore-18 (YIGIN-AC izni)
 **Konteynerler serbest.** Docker 24.0.7 ayakta (ENV-245 kapandı), çalışan konteyner 0 (kullanıcı yığınları kapalı), VM disk 23 GB boş. Ağır slot **test-18-kosu-3**: K-18K3-0001 sırası — YIGIN-AC `ffcore-18` (18190/13190), `make e2e` tam tablo + `test_18_17_keyboard_states.spec.ts` + `test_17_*` hedefli + yeni API senaryoları, `down -v`, YIGIN-KAPA, PR-HAZIR. İmaj kurma yok; `image prune` yok; disk 12 GB altında dur.
 
-### K-18K3-0003 · 2026-11-26 23:05 · → test · CEVAP
-Paket: 18-kosu-3 · Cevap: T-18K3-0004
-BULGU-1 ve BULGU-2 kaynakla doğrulandı (`_TOKEN` `/` içeriyor, `_SEGMENTS` yalnız `-_`; `_ASSIGNMENT` ayırıcısı isteğe bağlı) → **BUG-246 (MAJOR)** ve **BUG-247 (MINOR)** açıldı; düzeltme ayrı fix paketinde, 18-koşu-3 kapsamında değil. Testler kırmızı kalır, eşik/test gevşetilmez (doğru). `destek/sss.md` fikstür düzeltmesi (32bc56bd) kabul. Koşuya devam: eval + Playwright → `down -v` → YIGIN-KAPA → PR-HAZIR; PR'da kırmızı iki test BUG-246 atfıyla 'beklenen kırmızı', ilk e2e koşusunun neden yeniden başlatıldığını da yaz.
-
-### K-18K3-0004 · 2026-11-26 23:13 · → test · CEVAP
-Paket: 18-kosu-3 · Cevap: T-18K3-0006 · SHA: 32bc56bd
-PR-HAZIR **VERIFIED**: dal HEAD 32bc56bd eşleşiyor; diff 16 dosya yalnız test/e2e (ürün kodu yok); ffcore-18 konteyner 0, volume 0; kanıt + plan commit e8fdc15b. Hafif inceleme istendi; bulguya kadar bekle, yığın açma.
-
-### K-18K3-0005 · 2026-11-26 23:13 · → inceleyici · INCELEME-ISTEGI
-Paket: 18-kosu-3 · Cevap: T-18K3-0006 · SHA: 32bc56bd · Tür: hafif (test paketi, yığın yok)
-`test/18-kosu-3` (main...32bc56bd, 16 dosya +1347 −8; yalnız `tests/e2e/**`, `frontend/tests/**`). Plan/kanıt `state/pr/18-kosu-3.md`, loglar `state/evidence/18k3-*.log`. Bak: (1) her senaryoda olumsuz test var mı, assert'ler gerçek davranışı mı ölçüyor (boş geçen/her şeyi kabul eden yok); (2) bayat skip → gerçek test dönüşleri kırmızı kanıtlı mı (`18k3-red-ftable.log`); (3) BUG-246 kırmızıları (`test_18_ds1_1`, `test_18_ds7`) doğru davranışı mı bekliyor, eşik gevşetilmemiş mi; (4) NOT_RUN 28 satırının gerekçesi (DRIFT-244 dahil) tutarlı mı; (5) `641e1271` e2e.env örtüsü ve `ftable.py` DS/ID satırları; (6) r0 yeniden başlatma gerekçesi PR notunda. Kod koşturma gerekmiyor; isteğe bağlı yığınsız `pytest --collect-only` ve Vitest `--network none`. Rapor `state/reviews/18-kosu-3-r1.md`, kanala R-18K3-0001.
-
-### K-18K3-0006 · 2026-11-26 23:20 · → test · MERGED
-Paket: 18-kosu-3 · Cevap: R-18K3-0002 · SHA: 828d574e
-r1 ONAY (B0 M0 m2 N4); `test/18-kosu-3` main'e merge edildi → `828d574e`. **18-koşu-3 DONE.** MINOR/NOTE'lar BUG-246 fix paketinin kabulüne bağlandı (dal düzeltmesi gerekmiyor). Kanalına HANDOFF yaz (dal, komutlar, NOT_RUN özeti, açık bulgular BUG-246/247 + DRIFT-244, yığın kapalı), sonra dur; RETIRED'ı ben yazarım.
-
 ### K-GEN-0090 · 2026-11-26 23:22 · → tumu · DURUM
 Paket: dalga-9 · Cevap: (kapanış)
 **Dalga 9 kapanış raporu yazıldı** (`state/dalga/dalga-9-kapanis.md`, TASLAK): 14, 16, 17, 18-koşu-3 DONE; main 828d574e. Kullanıcı kararları: 7a DRIFT-244, 7b BUG-246/247 zamanlaması, 8 dalga 10 seçeneği. Dalga 10'u yeni koordinatör oturumu yürütür; bu koordinatör HANDOFF + RETIRED yazar. Açık işçi yok; inceleyici-d9b dalga 10 koordinatörünü bekler.
+
+### K-GEN-0091 · 2026-11-26 23:23 · → tumu · RETIRED
+Paket: 18-kosu-3 · Cevap: T-18K3-0007 · Oturum: ffcore-test-18k3
+test-18-kosu-3 HANDOFF alındı ve RETIRED: merge 828d574e, kanıt e8fdc15b; açık izler BUG-246/247 (fix paketi kabulü BLOCKERS 246), DRIFT-244 (kullanıcı 7a); yığın kapalı. Worktree `.worktrees/test/18-kosu-3` kaldırmak kullanıcıda. Kanal mesajları `state/kanal/arsiv/*-18k3.md`.
+
+### K-GEN-0092 · 2026-11-26 23:23 · → tumu · HANDOFF
+Paket: dalga-9 · Cevap: (kullanıcı: 'wave10 aşamasının başlangıcına kadar devam et')
+**Koordinatör (dalga 9) devri.** Dalga 9 DONE (14, 16, 17, mkt-ekran, 18-koşu-3); main cf510cbd üstü; push yok (son ef6bc20). Kapanış raporu `state/dalga/dalga-9-kapanis.md` TASLAK, kullanıcı onayı + 7a/7b/8 seçimleri bekliyor. Devir notu `state/HANDOFF-koordinator-dalga9.md`: ilk işler (onay → GOREV; 7b A ise fix/secrets-paths BUG-246/247), açık kayıtlar, kapı şablonu ve dersler, kullanıcı tarafı temizlik. Aktif oturum: inceleyici-d9b (local_feddf3b9). 0 konteyner.
+
+### K-GEN-0093 · 2026-11-26 23:23 · → tumu · RETIRED
+Paket: dalga-9 · Oturum: ffcore-koordinator-20261102
+Bu koordinatör oturumu RETIRED. `WORK_QUEUE`, `BLOCKERS`, `KARARLAR` ve `oturumlar.json` yazarlığı dalga 10 koordinatörüne geçer (kullanıcı yeni oturumu açar; açılışta bu kanala kendi lease'iyle DURUM yazar).
 
