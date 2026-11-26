@@ -15,6 +15,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 KNOWN_FILE = HERE / "known_findings.json"
 _F_ROW = re.compile(r"::test_18_f(\d+)_")
+# 18-kosu-3 (K-18K3-0001 S2 A): 16 data source scenarios (DS-n) and 17 identity scenarios (#n)
+_DS_ROW = re.compile(r"::test_18_ds(?:\d+|_nr)_")
+_ID_ROW = re.compile(r"::test_18_id(?:\d+|_nr)_")
 _SETUP = re.compile(r"::test_(?:18_env|18_seed|13b_ftable|13b_\d+)_")
 _NEGATIVE = re.compile(r"::test_13b_neg_")
 _NAME = re.compile(r"::(test_[A-Za-z0-9_]+)")
@@ -53,6 +56,10 @@ class Row:
 def row_of(nodeid: str) -> str:
     if match := _F_ROW.search(nodeid):
         return f"F{int(match.group(1))}"
+    if _DS_ROW.search(nodeid):
+        return "DS"
+    if _ID_ROW.search(nodeid):
+        return "ID"
     if _NEGATIVE.search(nodeid):
         return "Negative"
     if _SETUP.search(nodeid):
@@ -63,7 +70,7 @@ def row_of(nodeid: str) -> str:
 def _order(row: str) -> tuple:
     if row.startswith("F"):
         return (0, int(row[1:]))
-    return (1, ["Negative", "Setup", "Other"].index(row))
+    return (1, ["DS", "ID", "Negative", "Setup", "Other"].index(row))
 
 
 def test_name(nodeid: str) -> str:

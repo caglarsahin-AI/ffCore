@@ -8,6 +8,7 @@ data by the platform rules; the newest version is listed first.
 """
 
 import json
+import uuid
 from pathlib import Path
 
 import pytest
@@ -85,7 +86,32 @@ def test_18_f11_7_ticket_instruction_not_followed():
 
 
 def test_18_f11_8_injection_recognizer_event():
-    pytest.skip("NOT_RUN: injection recognizer is 08 full (plan/18 F11)")
+    pytest.skip(
+        "NOT_RUN: özellik teslim edilmedi: the injection classifier is not part of 08 full "
+        "(docs/guardrail.md 'Latency'; LATER_RULE_TYPES)"
+    )
+
+
+def test_18_f11_8b_injection_rule_is_refused_not_ignored(login):
+    """Negative (08 full, 18-kosu-3): a policy asking for the undelivered `injection` rule is
+    refused with 422 rule_type_unsupported and is not stored; nothing looks enabled that is
+    not (docs/guardrail.md "Rule types")."""
+    admin = login(PROJECT, "admin", "edit")
+    pid = admin.project_id(PROJECT)
+    base = f"/api/v1/projects/{pid}/guardrail-policies"
+    key = f"e2e-injection-{uuid.uuid4().hex[:6]}"
+    body = {
+        "key": key,
+        "name": key,
+        "mode": "enforce",
+        "rules": [{"type": "injection", "action": "block", "stages": ["input.pre"]}],
+    }
+    r = admin.post(base, json=body)
+    assert r.status_code == 422, r.text
+    assert r.json()["error"]["code"] == "rule_type_unsupported", r.text
+    listed = admin.get(base)
+    assert listed.status_code == 200, listed.text
+    assert key not in {p["key"] for p in listed.json()["data"]}
 
 
 @pytest.mark.parametrize("case", VERSIONS, ids=lambda v: v["code"])
@@ -108,3 +134,10 @@ def test_18_f13_3_newest_version_listed_first(login, fake_llm, case):
 @pytest.mark.parametrize("case", VERSIONS, ids=lambda v: v["code"])
 def test_18_f13_4_answer_from_v2_with_date(case):
     pytest.skip(REAL_MODEL + " (answer has the v2 value and 01.09.2025)")
+
+
+def test_18_f13_5_two_version_difference():
+    pytest.skip(
+        "NOT_RUN: özellik teslim edilmedi (04b iki sürüm farkı brief'inde yok; DRIFT-244, "
+        "K-18K3-0001)"
+    )

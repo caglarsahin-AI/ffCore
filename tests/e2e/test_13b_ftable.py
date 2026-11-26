@@ -85,3 +85,21 @@ def test_13b_6_make_e2e_runs_every_e2e_test_and_writes_the_f_table():
     # The worktree's .git points at a host path, so git cannot run in the tools container.
     ignore = (repo / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert "eval/results/" in ignore, "eval/results/ must be in .gitignore"
+
+
+def test_13b_ftable_7_data_source_and_identity_rows():
+    """18-kosu-3 (K-18K3-0001 S2 A): the 16 data source scenarios (DS-n) and the 17 identity
+    scenarios (#n) have rows of their own, after the F rows and before Negative."""
+    assert ftable.row_of("x.py::test_18_ds1_1_folder_source_answers") == "DS"
+    assert ftable.row_of("x.py::test_18_ds3_2_force_is_an_admins") == "DS"
+    assert ftable.row_of("x.py::test_18_ds_nr_real_systems") == "DS"
+    assert ftable.row_of("x.py::test_18_id2_1_three_refusals_one_answer") == "ID"
+    assert ftable.row_of("x.py::test_18_id_nr_other_configurations[#4]") == "ID"
+    assert ftable.row_of("x.py::test_18_f13_5_two_version_difference") == "F13"
+    results = [
+        result("a.py::test_13b_neg_auth_1_x", "passed"),
+        result("a.py::test_18_id14_sessions", "passed"),
+        result("a.py::test_18_ds1_1_source", "passed"),
+        result("a.py::test_18_f13_3_newest", "passed"),
+    ]
+    assert [r.row for r in ftable.summarize(results, {})] == ["F13", "DS", "ID", "Negative"]
