@@ -81,8 +81,7 @@ def test_18_f4_2b_litellm_call_id_in_run_events(login):
     assert all(c["payload"]["litellm_call_id"] for c in calls), [c["payload"] for c in calls]
 
 
-def test_18_f4_3_quota_429():
-    pytest.skip("NOT_RUN: quotas are package 03c (PoC sonrası)")
+# F4 quota (03c): test_18_f4_quota.py (18-kosu-3; the PoC skip is gone).
 
 
 def test_18_f4_4_tool_arguments_masked():
@@ -114,5 +113,4 @@ def test_18_f9_2_read_only_cannot_review(login):
     assert r.json()["error"]["code"] == "read_only_access"
 
 
-def test_18_f9_3_dataset_automation():
-    pytest.skip("NOT_RUN: corrected answers into a dataset is package 09 (PoC sonrası)")
+# F9 dataset (09): test_18_f5_f9_exam.py (18-kosu-3; the PoC skip is gone).

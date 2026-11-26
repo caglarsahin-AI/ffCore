@@ -203,6 +203,16 @@ def password() -> str:
 
 
 @pytest.fixture(scope="session")
+def superadmin() -> Api:
+    """The seed's superadmin (18-kosu-3: registering a network folder source is a superadmin's,
+    docs/veri-kaynaklari.md). E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD come from the shell."""
+    email, value = os.environ.get("E2E_ADMIN_EMAIL"), os.environ.get("E2E_ADMIN_PASSWORD")
+    if not email or not value:
+        pytest.fail("E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD are not set (README.md)")
+    return Api(email, value)
+
+
+@pytest.fixture(scope="session")
 def login(password):
     cache: dict[str, Api] = {}
 
