@@ -1,0 +1,22 @@
+HEAD=72ac05b8349ebb54571113f240ffa9a7c8053cb0 tools=ffcore/tools:0.0.0-rv --network none (git archive copies of 72ac05b8 and red 391538d5 + rv probe; no stack)
+utc now 2026-11-25 15:12
+cmd: docker run --rm --name ffcore-rv-tools --network none --env-file .env.test -v <copy>:/work -w /work ffcore/tools:0.0.0-rv sh -c '...'
+-- r3 seed unit + rv probe
+.............RV R1 ik-politikalari izin-ve-uzaktan-calisma-politikasi.md 2026-01-01 size=100: [('İzin ve Uzaktan Çalışma Politikası · 1. Amaç ve kapsam', 107), ('2. Yıllık izin', 91), ('3. Uzaktan çalışma', 118), ('4. Ekipman ve bilgi güvenliği · 5. Yürürlük ve gözden geçirme', 104)]
+RV R1 ik-politikalari yan-haklar-yonergesi.md 2026-03-01 size=100: [('Yan Haklar Yönergesi · 1. Yemek kartı · 2. Eğitim desteği', 96)]
+RV R1 ik-politikalari seyahat-ve-harcama-yonergesi.md 2026-02-01 size=100: [('Seyahat ve Harcama Yönergesi · 1. Onay · 2. Harcama bildirimi', 96)]
+RV R1 tedarikci-sozlesmeleri tedarikci-hizmet-sozlesmesi.md 2026-01-15 size=400: [('Tedarikçi Hizmet Sözleşmesi · Madde 1 · Konu · Madde 4 · Ödeme', 124)]
+RV R1 old default 400: [('İzin ve Uzaktan Çalışma Politikası · 1. Amaç ve kapsam · 2. Yıllık izin', 420)]
+.RV R2 ik-politikalari body keys ['chunk_size', 'key', 'name'] in schema: True
+RV R2 tedarikci-sozlesmeleri body keys ['chunk_size', 'key', 'name'] in schema: True
+15 passed in 12.14s
+-- ruff
+All checks passed!
+2 files already formatted
+cmd: same, red commit 391538d5 copy
+-- red commit seed unit (expected: the two new tests fail)
+FAILED tests/mkt/test_mkt_seed_unit.py::test_references_hold_together - Value...
+FAILED tests/mkt/test_mkt_seed_unit.py::test_remote_work_is_its_own_chunk - K...
+FAILED tests/mkt/test_mkt_seed_unit.py::test_hr_assistant_cites_one_source_with_a_date
+3 failed, 10 passed in 1.29s
+utc now 15:13

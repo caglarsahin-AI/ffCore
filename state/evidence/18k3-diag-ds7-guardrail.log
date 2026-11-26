@@ -1,0 +1,16 @@
+-[ RECORD 1 ]+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+stage        | egress
+rule         | secrets#0
+action_taken | block
+status       | failed
+preview      | SOURCES (newest first; cite as [n]): [1] [API_TOKEN].txt (u
+findings     | [{"score": 0.8, "action": "block", "category": "API_TOKEN", "evidence": "high entropy 4.1 bits/char", "severity": "high"}, {"score": 0.8, "action": "block", "category": "API_TOKEN", "evidence": "high entropy 4.1 bits/char", "severity": "high"}, {"score": 0.8, "action": "block", "category": "API_TOKEN", "evidence": "high entropy 4.1 bits/char", "severity": "high"}]
+matches      | [{"end": 88, "start": 42, "category": "API_TOKEN", "masked_value": "***-**-******/*******/**-*****-******-****llum"}, {"end": 673, "start": 643, "category": "API_TOKEN", "masked_value": "***-**-******/***********/izin"}, {"end": 1024, "start": 991, "category": "API_TOKEN", "masked_value": "***-**-******/***********/***ahat"}]
+
+                  id                  | status |   error_code    | stage  |   rule    |                  first_match                   
+--------------------------------------+--------+-----------------+--------+-----------+------------------------------------------------
+ d59413e6-a5c3-428c-8e07-5426ab3e916f | failed | guardrail_block | egress | secrets#0 | ***-**-******/***********/***ahat
+ 0c6239e2-8cc1-48a6-b216-988551e4f82a | failed | guardrail_block | egress | secrets#0 | *****lama
+ 0c6239e2-8cc1-48a6-b216-988551e4f82a | failed | guardrail_block | egress | secrets#0 | ***-**-******/*******/**-*****-******-****llum
+(3 rows)
+

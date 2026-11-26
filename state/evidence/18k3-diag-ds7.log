@@ -1,0 +1,10 @@
+queued {'run_id': '48bcc67b-90f3-4fec-8304-795675322235', 'status': 'queued', 'conversation_id': 'f00d3cff-700f-4fba-b739-ea69d033f835'}
+budget {'used': {'history': 0}, 'phase': 'planned', 'memory': 'off', 'dropped': {}, 'planned': {'fixed': 1044, 'rag_share': 4000, 'memory_share': 300, 'history_share': 3000, 'context_tokens': 16000}}
+progress {'stage': 'output_buffered', 'reason': 'guardrail_enforce'}
+guardrail_hook {'stage': 'egress', 'action': 'allow', 'events': 2, 'policy_key': 'default', 'reference_id': None}
+guardrail_hook {'stage': 'egress', 'action': 'allow', 'events': 2, 'policy_key': 'default', 'reference_id': None}
+guardrail_hook {'stage': 'egress', 'action': 'allow', 'events': 2, 'policy_key': 'default', 'reference_id': None}
+sources {'search': {'e2e-kaynak-104812': {'query_id': '285d213e-7338-410e-8b36-d7e58f824617', 'latency_ms': 8, 'threshold_mode': 'rerank_floor', 'filtered_by_min_score': 0, 'filtered_by_rerank_floor': 3}}, 'blocked': [], 'selected': [{'n': 1, 'page': None, 'kb_key': 'e2e-kaynak-104812', 'chunk_id': '6cae5de5-f358-41e5-a78a-ce49107189f2', 'breadcrumb': 'e2e-kaynak-104812 › zehirli › p1-cihaz-teslim-tesellum.txt', 'source_url': None, 'document_id': 'c1389503-b167-47b4-b068-0a83647cda07', 'rerank_score': 0.7272727272727273, 'document_name': 'e2e-ag-104812/zehirli/p1-cihaz-teslim-tesellum.txt', 'updated_at_source': '2026-11-26T19:53:12.569108Z'}, {'n': 2, 'page': None, 'kb_key': 'e2e-kaynak-104812', 'chunk_id': '788a4aee-5815-4562-be4e-25bb1a39a2c6', 'breadcrumb': '[deleted]', 'source_url': None, 'document_id': '706884f8-af6b-4ced-90df-ef22b0c4c042', 'rerank_score': 0.18181818181818182, 'document_na
+guardrail_hook {'stage': 'input.pre', 'action': 'allow', 'events': 2, 'policy_key': 'default', 'reference_id': None}
+guardrail_hook {'stage': 'egress', 'action': 'block', 'events': 1, 'policy_key': 'default', 'reference_id': '43a0b7cff2dd4d2a8a0cf30a59addbcb'}
+error {'code': 'guardrail_block', 'status': 'failed', 'message': 'This request was blocked by a guardrail policy.', 'reference_id': '43a0b7cf-f2dd-4d2a-8a0c-f30a59addbcb'}

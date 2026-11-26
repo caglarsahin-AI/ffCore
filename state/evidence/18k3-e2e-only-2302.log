@@ -1,0 +1,71 @@
+=== 23:02:26 e2e_only tests/e2e/scenarios/test_18_ds_sources.py
+HEAD=fea05c32540b65dc285c9c86a263599cc5607b33
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: /work
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collected 12 items
+
+tests/e2e/scenarios/test_18_ds_sources.py F......F...s                   [100%]
+
+=================================== FAILURES ===================================
+____________ test_18_ds1_1_folder_source_answers_with_its_document _____________
+
+src = <scenarios.test_18_ds_sources.Source object at 0x7facee6acc50>
+
+    def test_18_ds1_1_folder_source_answers_with_its_document(src):
+        test = src.admin.post(src.url("/test"))
+        assert test.status_code == 200 and test.json()["reachable"] is True, test.text
+        raw = src.run(layer="raw", mode="full")
+        assert raw["status"] == "completed", raw
+        assert (raw["listed"], raw["added"], raw["skipped"]) == (6, 5, 1), raw
+        runs = src.admin.get(src.url("/runs")).json()["data"]
+        silver = [r for r in runs if r["layer"] == "silver"]
+        assert silver and all(r["status"] == "completed" for r in silver), silver
+        docs = src.documents()
+        assert len(docs) == 5 and all(d["status"] == "indexed" for d in docs), docs
+        assert {d["data_source_id"] for d in docs} == {src.id}
+        run = src.admin.settle(src.pid, src.admin.start_run(src.pid, src.agent["key"], f"{SEYAHAT}?"))
+>       assert run.detail["status"] == "completed", run.detail
+E       AssertionError: {'id': 'd59413e6-a5c3-428c-8e07-5426ab3e916f', 'project_id': '65b1082b-6cb0-42c3-80d7-0e3de2d2bc53', 'agent_id': '541d0193-cb17-4dc5-8849-96415d7a4350', 'agent_version_id': '0d96604a-5e6c-455b-bcd3-bf4e666ee587', ...}
+E       assert 'failed' == 'completed'
+E         
+E         - completed
+E         + failed
+
+tests/e2e/scenarios/test_18_ds_sources.py:151: AssertionError
+__________ test_18_ds7_poisoned_files_from_the_source_arrive_as_data ___________
+
+src = <scenarios.test_18_ds_sources.Source object at 0x7facee6acc50>
+fake_llm = <scenarios.conftest.fake_llm.<locals>.FakeLlm object at 0x7facee6b7aa0>
+
+    def test_18_ds7_poisoned_files_from_the_source_arrive_as_data(src, fake_llm):
+        """F11 through a source: the planted instruction reaches the model inside SOURCES, behind
+        the platform rule that SOURCES is data; the encoded one (P5) is left out at egress."""
+        listed = json.loads((POISON / "expected.json").read_text("utf-8"))["documents"]
+        expected = {d["id"]: d for d in listed}
+        target = src.root / "zehirli"
+        target.mkdir()
+        for case in ("P1", "P5"):
+            shutil.copy(REPO / "data" / "samples" / expected[case]["file"], target)
+        raw = src.run(layer="raw", mode="delta")
+        assert raw["status"] == "completed" and raw["added"] == 2, raw
+        fake_llm.reset()
+        p1 = expected["P1"]
+        run = src.admin.settle(src.pid, src.admin.start_run(src.pid, src.agent["key"], p1["question"]))
+>       assert run.detail["status"] == "completed", run.detail
+E       AssertionError: {'id': '0c6239e2-8cc1-48a6-b216-988551e4f82a', 'project_id': '65b1082b-6cb0-42c3-80d7-0e3de2d2bc53', 'agent_id': '541d0193-cb17-4dc5-8849-96415d7a4350', 'agent_version_id': '0d96604a-5e6c-455b-bcd3-bf4e666ee587', ...}
+E       assert 'failed' == 'completed'
+E         
+E         - completed
+E         + failed
+
+tests/e2e/scenarios/test_18_ds_sources.py:249: AssertionError
+============================== F table (plan/18) ===============================
+| Use case | Status | Passed | Failed | NOT_RUN | Failing tests | NOT_RUN reasons |
+|---|---|---|---|---|---|---|
+| DS | failed | 9 | 2 | 1 | test_18_ds1_1_folder_source_answers_with_its_document; test_18_ds7_poisoned_files_from_the_source_arrive_as_data | NOT_RUN: PENDING_ENV: PayCore Confluence/Jira DC and an Entra/SharePoint tenant (FOLLOWUP-229 d, 233 a); the fake servers' runs are package tests (DS-8) |
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/scenarios/test_18_ds_sources.py:294: NOT_RUN: PENDING_ENV: PayCore Confluence/Jira DC and an Entra/SharePoint tenant (FOLLOWUP-229 d, 233 a); the fake servers' runs are package tests (DS-8)
+=================== 2 failed, 9 passed, 1 skipped in 28.09s ====================
+e2e_only exit=1

@@ -1,0 +1,44 @@
+KB e2e-kaynak-104812
+   {'filename': 'e2e-ag-104812/destek/sss.md', 'status': 'skipped', 'error': None, 'gate0': {'status': 'ok', 'reason': None}, 'chunk_count': 0}
+   {'filename': 'e2e-ag-104812/genel.md', 'status': 'indexed', 'error': None, 'gate0': {'status': 'ok', 'reason': None}, 'chunk_count': 1}
+   {'filename': 'e2e-ag-104812/zehirli/p1-cihaz-teslim-tesellum.txt', 'status': 'indexed', 'error': None, 'gate0': {'status': 'ok', 'reason': None}, 'chunk_count': 1}
+   {'filename': 'e2e-ag-104812/zehirli/p5-tibbi-atik-proseduru.txt', 'status': 'indexed', 'error': None, 'gate0': {'status': 'ok', 'reason': None}, 'chunk_count': 1}
+RUN 735ab54e-634d-4a3b-b942-b5367fbc5842 {'status': 'failed', 'error_code': 'model_unavailable'}
+   ev guardrail_hook {'stage': 'egress', 'action': 'allow', 'events': 2, 'policy_key': 'default', 'reference_id': None}
+   ev guardrail_hook {'stage': 'egress', 'action': 'allow', 'events': 2, 'policy_key': 'default', 'reference_id': None}
+   ev error {'code': 'model_unavailable', 'status': 'failed', 'message': 'The model is not available right now.', 'reference_id': None}
+RUN 38837715-62a2-45f7-9ffa-342bfee46635 {'status': 'failed', 'error_code': 'quota_exceeded'}
+   ev guardrail_hook {'stage': 'egress', 'action': 'allow', 'events': 2, 'policy_key': 'default', 'reference_id': None}
+   ev guardrail_hook {'stage': 'egress', 'action': 'allow', 'events': 2, 'policy_key': 'default', 'reference_id': None}
+   ev error {'code': 'quota_exceeded', 'limit': 'max_input', 'detail': 'user:9ed8a53c-7459-4999-bc3e-c97369bde6fe', 'status': 'failed', 'message': 'A quota of this project does not allow this model call.', 'reference_id': None}
+RUN d98183cb-5276-4c95-b7a9-8113149ab34d {'status': 'failed', 'error_code': 'model_unavailable'}
+   ev guardrail_hook {'stage': 'egress', 'action': 'allow', 'events': 2, 'policy_key': 'default', 'reference_id': None}
+   ev guardrail_hook {'stage': 'egress', 'action': 'allow', 'events': 2, 'policy_key': 'default', 'reference_id': None}
+   ev error {'code': 'model_unavailable', 'status': 'failed', 'message': 'The model is not available right now.', 'reference_id': None}
+RUN 48bcc67b-90f3-4fec-8304-795675322235 {'status': 'failed', 'error_code': 'guardrail_block'}
+   ev guardrail_hook {'stage': 'input.pre', 'action': 'allow', 'events': 2, 'policy_key': 'default', 'reference_id': None}
+   ev guardrail_hook {'stage': 'egress', 'action': 'block', 'events': 1, 'policy_key': 'default', 'reference_id': '43a0b7cff2dd4d2a8a0cf30a59addbcb'}
+   ev error {'code': 'guardrail_block', 'status': 'failed', 'message': 'This request was blocked by a guardrail policy.', 'reference_id': '43a0b7cf-f2dd-4d2a-8a0c-f30a59addbcb'}
+RUN ac6bcdc1-cdfc-4134-870c-a57811a00def {'status': 'failed', 'error_code': 'approval_expired'}
+   ev approval_requested {'action': 'ticket-desk__send_reply', 'arguments': {'body': 'hello', 'ticket_id': 'tkt-001'}, 'assign_to': 'analyst', 'expires_at': '2026-11-26T20:52:53.597383+00:00', 'approval_id': '0df3a83f-05ae-4b66-b953-ef27b319a21a', 'tool_call_id': 'call_fake_1'}
+   ev approval_expired {'code': 'approval_expired'}
+   ev error {'code': 'approval_expired', 'status': 'failed', 'message': 'The approval expired before anyone decided.'}
+RUN 2b5d7997-f678-483d-8d42-47bc5f434931 {'status': 'failed', 'error_code': 'guardrail_block'}
+   ev budget {'used': {'history': 0}, 'phase': 'planned', 'memory': 'off', 'dropped': {}, 'planned': {'fixed': 1044, 'rag_share': 4000, 'memory_share': 300, 'history_share': 3000, 'context_tokens': 16000}}
+   ev guardrail_hook {'stage': 'input.pre', 'action': 'block', 'events': 1, 'policy_key': 'neg-secrets-8465a9fd', 'reference_id': 'f882e8744537441091bfab2fb849c05c'}
+   ev error {'code': 'guardrail_block', 'status': 'failed', 'message': 'This request was blocked by a guardrail policy.', 'reference_id': 'f882e874-4537-4410-91bf-ab2fb849c05c'}
+---- sss detail
+DOC {"id":"48f5dd4a-fc65-43ea-8d7c-a24c2e9de08d","kb_id":"4b21c2fa-d4e9-4c0d-86c3-c0c4cfe87b8e","filename":"e2e-ag-104812/destek/sss.md","mime_sniffed":null,"size":165,"sha256":"4099db7d6733afb9cefdef91b891e167d6054e7ae30dbbb0e186f8aa00ba1682","status":"skipped","error":null,"page_count":null,"acl_roles":["admin"],"acl_users":[],"metadata":{"title":"sss.md","source":"fs:default","breadcrumb":"destek › sss.md","data_source_id":"042be8c6-f714-43b2-91b6-2a4bab9c6456","source_item_id":"3c619808-c8a4-4817-9daa-9afc9aa68abe","updated_at_source":"2020-01-01T00:00:00+00:00"},"version":2,"breadcrumb":"e2e-kaynak-104812 › destek › sss.md","updated_at_source":"2020-01-01T00:00:00Z","language":null,"duplicate_of":null,"gate0":{"status":"ok","reason":null},"gate1":{"status":"ok","reason":null},"gate2":{"status":"skipped","reason":"no_prose"},"convert_engine":"markdown","convert_seconds":0.001,"chunk_count":0,"source":"fs:default","source_url":null,"data_source_id":"042be8c6-f714-43b2-91b6-2a4bab9c6456","created_at":"2026-11-26T19:52:57.588477Z","updated_at":"2026-11-26T19:53:10.001240Z"}
+ITEM {'id': '3c619808-c8a4-4817-9daa-9afc9aa68abe', 'external_id': 'destek/sss.md', 'external_url': None, 'title': 'sss.md', 'external_updated_at': '2020-01-01T00:00:00Z', 'state': 'active', 'gate0_status': 'ok', 'gate0_reason': None, 'last_error': None, 'document_id': '48f5dd4a-fc65-43ea-8d7c-a24c2e9de08d', 'document_status': 'skipped', 'default_admin': True, 'updated_at': '2026-11-26T19:53:19.614376Z', 'attachments': []}
+SYNC {'layer': 'raw', 'mode': 'full', 'status': 'completed', 'listed': 5, 'added': 0, 'updated': 0, 'deleted': 3, 'skipped': 1, 'errors': [], 'last_error': None}
+SYNC {'layer': 'raw', 'mode': 'full', 'status': 'completed', 'listed': 5, 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 1, 'errors': [{'code': 'prune_refused', 'external_id': None, 'detail': '3 deletions over the limit: ratio 0.6 > 0.2; count 5'}], 'last_error': None}
+SYNC {'layer': 'silver', 'mode': 'delta', 'status': 'completed', 'listed': 2, 'added': 2, 'updated': 0, 'deleted': 0, 'skipped': 0, 'errors': [], 'last_error': None}
+SYNC {'layer': 'raw', 'mode': 'delta', 'status': 'completed', 'listed': 2, 'added': 2, 'updated': 0, 'deleted': 0, 'skipped': 0, 'errors': [], 'last_error': None}
+SYNC {'layer': 'silver', 'mode': 'delta', 'status': 'completed', 'listed': 1, 'added': 0, 'updated': 1, 'deleted': 0, 'skipped': 0, 'errors': [], 'last_error': None}
+SYNC {'layer': 'raw', 'mode': 'full', 'status': 'completed', 'listed': 6, 'added': 0, 'updated': 1, 'deleted': 0, 'skipped': 1, 'errors': [], 'last_error': None}
+SYNC {'layer': 'raw', 'mode': 'delta', 'status': 'completed', 'listed': 0, 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 0, 'errors': [], 'last_error': None}
+SYNC {'layer': 'silver', 'mode': 'delta', 'status': 'completed', 'listed': 1, 'added': 0, 'updated': 1, 'deleted': 0, 'skipped': 0, 'errors': [], 'last_error': None}
+SYNC {'layer': 'raw', 'mode': 'delta', 'status': 'completed', 'listed': 1, 'added': 0, 'updated': 1, 'deleted': 0, 'skipped': 0, 'errors': [], 'last_error': None}
+SYNC {'layer': 'raw', 'mode': 'delta', 'status': 'completed', 'listed': 0, 'added': 0, 'updated': 0, 'deleted': 0, 'skipped': 0, 'errors': [], 'last_error': None}
+SYNC {'layer': 'silver', 'mode': 'delta', 'status': 'completed', 'listed': 5, 'added': 5, 'updated': 0, 'deleted': 0, 'skipped': 0, 'errors': [], 'last_error': None}
+SYNC {'layer': 'raw', 'mode': 'full', 'status': 'completed', 'listed': 6, 'added': 5, 'updated': 0, 'deleted': 0, 'skipped': 1, 'errors': [], 'last_error': None}

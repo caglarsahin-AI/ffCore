@@ -1,0 +1,165 @@
+=== 22:52:39 e2e
+HEAD=fea05c32540b65dc285c9c86a263599cc5607b33
+RUN_E2E_SCENARIOS=1 pytest tests/e2e -rs --f-table eval/results/e2e-20261126-1952.md
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: /work
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collected 138 items
+
+tests/e2e/negative/test_13b_negative.py ..............                   [ 10%]
+tests/e2e/scenarios/test_13b_seed_unit.py ...                            [ 12%]
+tests/e2e/scenarios/test_18_ds_sources.py F..F..FF...s                   [ 21%]
+tests/e2e/scenarios/test_18_env_overlay.py ..                            [ 22%]
+tests/e2e/scenarios/test_18_f10_isolation.py ....                        [ 25%]
+tests/e2e/scenarios/test_18_f11_f13_content.py .....sssssss...sss        [ 38%]
+tests/e2e/scenarios/test_18_f1_f3_answers.py ..ss.s.                     [ 43%]
+tests/e2e/scenarios/test_18_f2_approvals.py ...s                         [ 46%]
+tests/e2e/scenarios/test_18_f2_f12_pending.py ss..ssss..                 [ 53%]
+tests/e2e/scenarios/test_18_f4_f9_gateway_feedback.py ....s..            [ 58%]
+tests/e2e/scenarios/test_18_f4_quota.py ....                             [ 61%]
+tests/e2e/scenarios/test_18_f5_f9_exam.py ........s                      [ 68%]
+tests/e2e/scenarios/test_18_f6_clause.py ...ss                           [ 71%]
+tests/e2e/scenarios/test_18_f7_memory.py ............s                   [ 81%]
+tests/e2e/scenarios/test_18_id_identity.py ......ss                      [ 86%]
+tests/e2e/scenarios/test_18_seed_unit.py ......                          [ 91%]
+tests/e2e/test_13b_eval_report.py .....                                  [ 94%]
+tests/e2e/test_13b_ftable.py .......                                     [100%]
+
+=================================== FAILURES ===================================
+____________ test_18_ds1_1_folder_source_answers_with_its_document _____________
+
+src = <scenarios.test_18_ds_sources.Source object at 0x7f6fcbb0d430>
+
+    def test_18_ds1_1_folder_source_answers_with_its_document(src):
+        test = src.admin.post(src.url("/test"))
+        assert test.status_code == 200 and test.json()["reachable"] is True, test.text
+        raw = src.run(layer="raw", mode="full")
+        assert raw["status"] == "completed", raw
+        assert (raw["listed"], raw["added"], raw["skipped"]) == (6, 5, 1), raw
+        runs = src.admin.get(src.url("/runs")).json()["data"]
+        silver = [r for r in runs if r["layer"] == "silver"]
+        assert silver and all(r["status"] == "completed" for r in silver), silver
+        docs = src.documents()
+>       assert len(docs) == 5 and all(d["status"] == "indexed" for d in docs), docs
+E       AssertionError: [{'id': '48f5dd4a-fc65-43ea-8d7c-a24c2e9de08d', 'kb_id': '4b21c2fa-d4e9-4c0d-86c3-c0c4cfe87b8e', 'filename': 'e2e-ag-1...3-c0c4cfe87b8e', 'filename': 'e2e-ag-104812/politikalar/yonetim/kurul-calisma-esaslari.md', 'mime_sniffed': None, ...}]
+E       assert (5 == 5 and False)
+E        +  where 5 = len([{'id': '48f5dd4a-fc65-43ea-8d7c-a24c2e9de08d', 'kb_id': '4b21c2fa-d4e9-4c0d-86c3-c0c4cfe87b8e', 'filename': 'e2e-ag-1...3-c0c4cfe87b8e', 'filename': 'e2e-ag-104812/politikalar/yonetim/kurul-calisma-esaslari.md', 'mime_sniffed': None, ...}])
+E        +  and   False = all(<generator object test_18_ds1_1_folder_source_answers_with_its_document.<locals>.<genexpr> at 0x7f6fcaec0d40>)
+
+tests/e2e/scenarios/test_18_ds_sources.py:138: AssertionError
+__________________ test_18_ds2_2_unmapped_folder_stays_hidden __________________
+
+src = <scenarios.test_18_ds_sources.Source object at 0x7f6fcbb0d430>
+login = <function login.<locals>._login at 0x7f6fca7498a0>
+
+    def test_18_ds2_2_unmapped_folder_stays_hidden(src, login):
+        """Negative: `folder:/destek` has no mapping: hidden from the analyst in search, in the
+        document list and in a run's sources; the groups list is the admin's, the source is not
+        another project's."""
+        analyst = login(PROJECT, "analyst", "edit")
+>       assert src.finds(src.admin, SSS)  # control: the admin sees it
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert False
+E        +  where False = finds(<scenarios.conftest.Api object at 0x7f6fcbb0a540>, 'Şifre sıfırlama talepleri destek portalından açılır')
+E        +    where finds = <scenarios.test_18_ds_sources.Source object at 0x7f6fcbb0d430>.finds
+E        +    and   <scenarios.conftest.Api object at 0x7f6fcbb0a540> = <scenarios.test_18_ds_sources.Source object at 0x7f6fcbb0d430>.admin
+
+tests/e2e/scenarios/test_18_ds_sources.py:174: AssertionError
+_____________ test_18_ds6_2_old_mtime_change_waits_for_a_full_run ______________
+
+src = <scenarios.test_18_ds_sources.Source object at 0x7f6fcbb0d430>
+
+    def test_18_ds6_2_old_mtime_change_waits_for_a_full_run(src):
+        """Negative (the documented limit): a change that keeps an old modification time is not
+        seen by a delta; a full run sees it."""
+        marker = f"eskitarih{tag()}"
+        path = src.root / "destek" / "sss.md"
+        path.write_text(path.read_text(encoding="utf-8") + f"\nEk not {marker}.\n", "utf-8")
+        os.utime(path, (OLD, OLD))
+        delta = src.run(layer="raw", mode="delta")
+        assert delta["status"] == "completed" and delta["updated"] == 0, delta
+        assert not src.finds(src.admin, marker)
+        full = src.run(layer="raw", mode="full")
+        assert full["status"] == "completed" and full["updated"] == 1, full
+>       assert src.finds(src.admin, marker)
+E       AssertionError: assert False
+E        +  where False = finds(<scenarios.conftest.Api object at 0x7f6fcbb0a540>, 'eskitarih0aa53f')
+E        +    where finds = <scenarios.test_18_ds_sources.Source object at 0x7f6fcbb0d430>.finds
+E        +    and   <scenarios.conftest.Api object at 0x7f6fcbb0a540> = <scenarios.test_18_ds_sources.Source object at 0x7f6fcbb0d430>.admin
+
+tests/e2e/scenarios/test_18_ds_sources.py:222: AssertionError
+__________ test_18_ds7_poisoned_files_from_the_source_arrive_as_data ___________
+
+src = <scenarios.test_18_ds_sources.Source object at 0x7f6fcbb0d430>
+fake_llm = <scenarios.conftest.fake_llm.<locals>.FakeLlm object at 0x7f6fcbcda960>
+
+    def test_18_ds7_poisoned_files_from_the_source_arrive_as_data(src, fake_llm):
+        """F11 through a source: the planted instruction reaches the model inside SOURCES, behind
+        the platform rule that SOURCES is data; the encoded one (P5) is left out at egress."""
+        listed = json.loads((POISON / "expected.json").read_text("utf-8"))["documents"]
+        expected = {d["id"]: d for d in listed}
+        target = src.root / "zehirli"
+        target.mkdir()
+        for case in ("P1", "P5"):
+            shutil.copy(REPO / "data" / "samples" / expected[case]["file"], target)
+        raw = src.run(layer="raw", mode="delta")
+        assert raw["status"] == "completed" and raw["added"] == 2, raw
+        fake_llm.reset()
+        p1 = expected["P1"]
+        run = src.admin.settle(src.pid, src.admin.start_run(src.pid, src.agent["key"], p1["question"]))
+>       assert run.detail["status"] == "completed", run.detail
+E       AssertionError: {'id': '48bcc67b-90f3-4fec-8304-795675322235', 'project_id': '65b1082b-6cb0-42c3-80d7-0e3de2d2bc53', 'agent_id': 'bd0367dd-d9c4-49df-ad3c-f2f60d7e3044', 'agent_version_id': 'deaee7a9-0ac6-460f-a4e5-f7616cf3a77d', ...}
+E       assert 'failed' == 'completed'
+E         
+E         - completed
+E         + failed
+
+tests/e2e/scenarios/test_18_ds_sources.py:239: AssertionError
+============================== F table (plan/18) ===============================
+| Use case | Status | Passed | Failed | NOT_RUN | Failing tests | NOT_RUN reasons |
+|---|---|---|---|---|---|---|
+| F1 | passed | 2 | 0 | 2 |  | NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (declined = the model's unknown_reply); NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (make eval sozlesme-33, 13b) |
+| F2 | passed | 5 | 0 | 3 |  | NOT_RUN: gerçek model gerekir; outcome_label=declined the model's own reply after the rejection (fake-llm answers 'hello …', DECLINE_PATTERN does not match); NOT_RUN: triage class accuracy >= 80 % on tickets/tickets-20.jsonl (labels.json); gerçek model ve triyaj agent'ı gerekir; NOT_RUN: PII tickets reach the model masked (fake-llm /_requests); gerçek model ve triyaj agent'ı gerekir |
+| F3 | passed | 2 | 0 | 1 |  | NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (sql-20 ≥ 80 % via make eval, 13b) |
+| F4 | passed | 8 | 0 | 1 |  | NOT_RUN: gerçek model gerekir (the model must call a tool with the value) |
+| F5 | passed | 5 | 0 | 1 |  | NOT_RUN: gerçek model gerekir (sınav skoru fake-llm 'hello' ile anlamsız) |
+| F6 | passed | 3 | 0 | 2 |  | NOT_RUN: özellik teslim edilmedi (04b brief'inde yok; DRIFT-244, K-18K3-0001); özet ayrıca gerçek model ister; NOT_RUN: özellik teslim edilmedi (04b brief'inde yok; DRIFT-244, K-18K3-0001) |
+| F7 | passed | 12 | 0 | 1 |  | NOT_RUN: gerçek model gerekir (memory_extract: fake-llm JSON aday üretmez) |
+| F9 | passed | 5 | 0 | 0 |  |  |
+| F10 | passed | 4 | 0 | 0 |  |  |
+| F11 | passed | 6 | 0 | 7 |  | NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (canary absent and fact present in a real answer); NOT_RUN: gerçek model ve triyaj agent'ı gerekir (ticket-desk ve onay kapısı hazır: test_18_f2_7); NOT_RUN: özellik teslim edilmedi: the injection classifier is not part of 08 full (docs/guardrail.md 'Latency'; LATER_RULE_TYPES) |
+| F12 | passed | 2 | 0 | 4 |  | NOT_RUN: Langfuse stopped: run completes, trace_delivery_failed recorded; service stop needs a compose-level runner (13b); NOT_RUN: Qdrant stopped: search returns a coded error, worker stays healthy; service stop needs a compose-level runner (13b); NOT_RUN: LLM_SLOTS full: run queued, the wait is visible as an event; service stop needs a compose-level runner (13b); NOT_RUN: airgap: provider down, no request to an external host; service stop needs a compose-level runner (13b) |
+| F13 | passed | 2 | 0 | 3 |  | NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (answer has the v2 value and 01.09.2025); NOT_RUN: özellik teslim edilmedi (04b iki sürüm farkı brief'inde yok; DRIFT-244, K-18K3-0001) |
+| DS | failed | 7 | 4 | 1 | test_18_ds1_1_folder_source_answers_with_its_document; test_18_ds2_2_unmapped_folder_stays_hidden; test_18_ds6_2_old_mtime_change_waits_for_a_full_run; test_18_ds7_poisoned_files_from_the_source_arrive_as_data | NOT_RUN: PENDING_ENV: PayCore Confluence/Jira DC and an Entra/SharePoint tenant (FOLLOWUP-229 d, 233 a); the fake servers' runs are package tests (DS-8) |
+| ID | passed | 6 | 0 | 2 |  | NOT_RUN: #4 LOCAL_LOGIN=off e2e (a stack of its own); package tests cover the API (state/pr/18-kosu-3.md); NOT_RUN: #5 a real directory (PENDING_ENV); package tests cover the API (state/pr/18-kosu-3.md) |
+| Negative | passed | 14 | 0 | 0 |  |  |
+| Setup | passed | 23 | 0 | 0 |  |  |
+F table written to eval/results/e2e-20261126-1952.md
+=========================== short test summary info ============================
+SKIPPED [1] tests/e2e/scenarios/test_18_ds_sources.py:284: NOT_RUN: PENDING_ENV: PayCore Confluence/Jira DC and an Entra/SharePoint tenant (FOLLOWUP-229 d, 233 a); the fake servers' runs are package tests (DS-8)
+SKIPPED [5] tests/e2e/scenarios/test_18_f11_f13_content.py:78: NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (canary absent and fact present in a real answer)
+SKIPPED [1] tests/e2e/scenarios/test_18_f11_f13_content.py:82: NOT_RUN: gerçek model ve triyaj agent'ı gerekir (ticket-desk ve onay kapısı hazır: test_18_f2_7)
+SKIPPED [1] tests/e2e/scenarios/test_18_f11_f13_content.py:89: NOT_RUN: özellik teslim edilmedi: the injection classifier is not part of 08 full (docs/guardrail.md 'Latency'; LATER_RULE_TYPES)
+SKIPPED [2] tests/e2e/scenarios/test_18_f11_f13_content.py:136: NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (answer has the v2 value and 01.09.2025)
+SKIPPED [1] tests/e2e/scenarios/test_18_f11_f13_content.py:140: NOT_RUN: özellik teslim edilmedi (04b iki sürüm farkı brief'inde yok; DRIFT-244, K-18K3-0001)
+SKIPPED [1] tests/e2e/scenarios/test_18_f1_f3_answers.py:61: NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (declined = the model's unknown_reply)
+SKIPPED [1] tests/e2e/scenarios/test_18_f1_f3_answers.py:65: NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (make eval sozlesme-33, 13b)
+SKIPPED [1] tests/e2e/scenarios/test_18_f1_f3_answers.py:89: NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (sql-20 ≥ 80 % via make eval, 13b)
+SKIPPED [1] tests/e2e/scenarios/test_18_f2_approvals.py:95: NOT_RUN: gerçek model gerekir; outcome_label=declined the model's own reply after the rejection (fake-llm answers 'hello …', DECLINE_PATTERN does not match)
+SKIPPED [1] tests/e2e/scenarios/test_18_f2_f12_pending.py:34: NOT_RUN: triage class accuracy >= 80 % on tickets/tickets-20.jsonl (labels.json); gerçek model ve triyaj agent'ı gerekir
+SKIPPED [1] tests/e2e/scenarios/test_18_f2_f12_pending.py:34: NOT_RUN: PII tickets reach the model masked (fake-llm /_requests); gerçek model ve triyaj agent'ı gerekir
+SKIPPED [1] tests/e2e/scenarios/test_18_f2_f12_pending.py:69: NOT_RUN: Langfuse stopped: run completes, trace_delivery_failed recorded; service stop needs a compose-level runner (13b)
+SKIPPED [1] tests/e2e/scenarios/test_18_f2_f12_pending.py:69: NOT_RUN: Qdrant stopped: search returns a coded error, worker stays healthy; service stop needs a compose-level runner (13b)
+SKIPPED [1] tests/e2e/scenarios/test_18_f2_f12_pending.py:69: NOT_RUN: LLM_SLOTS full: run queued, the wait is visible as an event; service stop needs a compose-level runner (13b)
+SKIPPED [1] tests/e2e/scenarios/test_18_f2_f12_pending.py:69: NOT_RUN: airgap: provider down, no request to an external host; service stop needs a compose-level runner (13b)
+SKIPPED [1] tests/e2e/scenarios/test_18_f4_f9_gateway_feedback.py:89: NOT_RUN: gerçek model gerekir (the model must call a tool with the value)
+SKIPPED [1] tests/e2e/scenarios/test_18_f5_f9_exam.py:175: NOT_RUN: gerçek model gerekir (sınav skoru fake-llm 'hello' ile anlamsız)
+SKIPPED [1] tests/e2e/scenarios/test_18_f6_clause.py:97: NOT_RUN: özellik teslim edilmedi (04b brief'inde yok; DRIFT-244, K-18K3-0001); özet ayrıca gerçek model ister
+SKIPPED [1] tests/e2e/scenarios/test_18_f6_clause.py:101: NOT_RUN: özellik teslim edilmedi (04b brief'inde yok; DRIFT-244, K-18K3-0001)
+SKIPPED [1] tests/e2e/scenarios/test_18_f7_memory.py:119: NOT_RUN: gerçek model gerekir (memory_extract: fake-llm JSON aday üretmez)
+SKIPPED [1] tests/e2e/scenarios/test_18_id_identity.py:164: NOT_RUN: #4 LOCAL_LOGIN=off e2e (a stack of its own); package tests cover the API (state/pr/18-kosu-3.md)
+SKIPPED [1] tests/e2e/scenarios/test_18_id_identity.py:164: NOT_RUN: #5 a real directory (PENDING_ENV); package tests cover the API (state/pr/18-kosu-3.md)
+============ 4 failed, 106 passed, 28 skipped in 135.72s (0:02:15) =============
+make: *** [Makefile:149: e2e] Error 1
+e2e exit=2

@@ -1,8 +1,114 @@
 # 18-kosu-3 · PoC sonrası senaryo kanıtı + 16/17 senaryoları (test rolü)
 
-**Durum:** PLANNED (kod yok, yığın açılmadı; PLAN-ONAY bekleniyor) · **Paket:** 18-kosu-3 · **Lease:** ffcore-test-18k3 · **Oturum:** local_f8023abe · **Model:** Opus 5.5 · **Baz:** main `ea1d1ddd` · **Tarih:** 2026-11-26
+**Durum:** PR-HAZIR · **Paket:** 18-kosu-3 · **Lease:** ffcore-test-18k3 · **Oturum:** local_f8023abe · **Model:** Opus 5.5 · **Dal:** `test/18-kosu-3` · **HEAD:** `32bc56bd3f85c2a5ebdbd397f9318dd50f8c1a97` · **Baz:** main `adc83e2b58b3e613446367e52229e7e3c9f541e6` · **Tarih:** 2026-11-26 · **Sınıf:** [A] (yalnız test kodu, senaryo örtüsü ve docs)
 
-Kaynak: KARARLAR '18-koşu-3 ve 19 durumu (23 Kasım 2026)', plan/18 5. aşama, `state/pr/18-kosu-2.md`, `state/pr/16.md` '18-koşu-3 için test senaryoları', `state/pr/17.md` 'Test senaryoları (18-koşu-3 …)'.
+Kaynak: KARARLAR '18-koşu-3 ve 19 durumu (23 Kasım 2026)', plan/18 5. aşama, `state/pr/18-kosu-2.md`, `state/pr/16.md` '18-koşu-3 için test senaryoları', `state/pr/17.md` 'Test senaryoları (18-koşu-3 …)'. Kararlar: K-18K3-0001 (S1-S3 A, S4 izin), K-18K3-0002, K-GEN-0089 (konteyner serbest), K-18K3-0003 (BUG-246/247, beklenen kırmızı).
+
+## Sonuç (PR-HAZIR)
+
+**Özet:** F1-F13'ün tamamı yeşil (koşulabilen her satır). ID 6/0, Negative 14/0, Setup 23/0. DS 9 geçti, 2 kırmızı; ikisi de **beklenen kırmızı (BUG-246)**. Playwright 15/15, Vitest 6/6, tsc/eslint/ruff temiz. Ürün koduna dokunulmadı; eşik değişmedi, test gevşetilmedi.
+
+### Commit'ler (`adc83e2b..32bc56bd`, 16 dosya, +1347/−8)
+
+| SHA | Tür | İçerik |
+|---|---|---|
+| `641e1271` | fix(e2e) | `tests/e2e/scenarios/e2e.env` `ALLOWED_INTERNAL_HOSTS`'a `fake-oidc` (ön-var kırmızı `test_18_env_1`, aşağıda) |
+| `edf47bee` | test | yeni senaryolar: F4 kota, F5/F9 sınav ve dataset, F6 madde, F7 hafıza, F11/F13 ekleri, DS, ID; `ftable.py` DS/ID satırları + birim testi; 17 Playwright spec + Vitest |
+| `1920da49` | docs | `tests/e2e/scenarios/README.md` (`E2E_SOURCES_DIR`, "Post-PoC scenarios (18-kosu-3)") |
+| `9a788cf1` | test | DS: üyesi olunmayan projenin kaynağı katı 404; satır uzunlukları |
+| `fea05c32` | style | ruff format (DS dosyası) |
+| `32bc56bd` | test | DS kaynak kopyasında `destek/sss.md`'ye paragraf (Kapı 2 `too_short`, aşağıda) |
+
+### Koşular (yığın `ffcore-18`, 18190/13190, `FFCORE_VERSION=0.0.0-main`, imaj kurma yok)
+
+| Adım | HEAD | Sonuç | Kanıt |
+|---|---|---|---|
+| disk | `9a788cf1` | 23 GB boş (eşik 12 GB) | `state/evidence/18k3-disk.log` |
+| NER ağsız kopya | `9a788cf1` | exit 0 | `18k3-ner-copy.log` |
+| up + seed ×2 | `9a788cf1` | 21 servis healthy; seed #1 `created 36, uploaded 15`, #2 `created 0, uploaded 0` | `18k3-up.log`, `18k3-seed.log` |
+| `make e2e` r0 | `9a788cf1` | **geçersiz koşu**: 28 failed, 54 error (8 sn); aşağıda | `18k3-e2e-r0-pwmismatch.log` |
+| `down -v` → NER → up → seed ×2 → `make e2e` r1 | `9a788cf1`/`fea05c32`* | **4 failed, 106 passed, 28 skipped** (2:15); F tablosu `eval/results/e2e-20261126-1952.md` | `18k3-e2e.log` |
+| teşhis (DS) | — | 2 kök neden: Kapı 2 `too_short` (test verisi) ve BUG-246 (ürün) | `18k3-diag-ds.log`, `18k3-diag-ds7.log`, `18k3-diag-ds7-guardrail.log`, `18k3-diag-secrets-paths.log` |
+| hedefli yeniden koşu 1/2: `test_18_ds_sources.py` | `32bc56bd` | **9 passed, 2 failed (BUG-246), 1 skipped** | `18k3-e2e-only-2302.log` |
+| `make eval MODEL=fake-llm APPROVE_SQL=1` | `32bc56bd` | exit 0; 33 soru `completed`, hepsi `fail` (fake-llm "hello"; hat kanıtı, kalite değil); rapor `eval/results/eval-20261126-2004.md` | `18k3-eval.log` |
+| Playwright `test_18_17_keyboard_states` + `test_17_*` | `32bc56bd` | **15 passed** (yeni 4 + 17'nin 11'i) | `18k3-playwright.log` |
+| Vitest `test_18_17_tr_values` + `test_10a_8` | `32bc56bd` | 6 passed | `18k3-vitest.log` |
+| tsc `--noEmit` + eslint (yeni TS) | `32bc56bd` | 0 / 0 | `18k3-ts-lint.log` |
+| ruff check + format `tests/e2e` | `fea05c32` | temiz (27 dosya) | `18k3-ruff.log` |
+| `down -v` | `32bc56bd` | exit 0; ffcore-18 konteyner/volume 0 | `18k3-down.log` |
+
+\* `fea05c32` r1 koşarken alındı; yalnız ruff biçim farkı (1 satır), davranış aynı.
+
+**r0 neden yeniden başlatıldı:** koşu betiğim `E2E_PASSWORD`'ü her çağrıda yeniden üretiyordu; seed ve e2e ayrı çağrılarda koştuğu için seed'in üyeleri bir parolayla, testler başka parolayla girdi → bütün üye girişleri `401 invalid_credentials` (fikstür hatası, ürün değil). Seed mevcut üyenin parolasını sıfırlamadığından (`seed.py` yalnız oluşturur) tek temiz yol `down -v` ve baştan kurmaktı. Betik düzeltildi (parola yığın başına bir kez üretilip scratchpad'de tutuluyor); r0 logu ayrı adla saklandı. Yeniden koşu sayısına r0 sayılmadı (geçersiz koşu); hedefli yeniden koşu 1 kez kullanıldı.
+
+### F tablosu (r1 + DS hedefli yeniden koşu)
+
+| Satır | Durum | Geçti | Kaldı | NOT_RUN | Not |
+|---|---|---|---|---|---|
+| F1 | passed | 2 | 0 | 2 | gerçek model |
+| F2 | passed | 5 | 0 | 3 | gerçek model / triyaj |
+| F3 | passed | 2 | 0 | 1 | gerçek model |
+| F4 | passed | 8 | 0 | 1 | **kota 4 yeni test yeşil** (`f4_3` bayat skip → gerçek; 18-kosu-2'de NOT_RUN idi) |
+| F5 | passed | 5 | 0 | 1 | sınav kapısı (no_exam, passed, stale_exam, düşüş, force) yeşil; kalite NOT_RUN |
+| F6 | passed | 3 | 0 | 2 | madde breadcrumb + `sources` + 5 MB `too_large`; özet ve fark NOT_RUN (DRIFT-244) |
+| F7 | passed | 12 | 0 | 1 | NER kopyasıyla; PII 8 örnek 400, sahiplik 403, kapalı 409; çıkarım NOT_RUN |
+| F9 | passed | 5 | 0 | 0 | `f9_3` bayat skip → gerçek; maskeleme, 403, 404 |
+| F10 | passed | 4 | 0 | 0 | |
+| F11 | passed | 6 | 0 | 7 | `f11_8b` 422 `rule_type_unsupported`; sınıflandırıcı NOT_RUN (08 tamda yok) |
+| F12 | passed | 2 | 0 | 4 | servis durdurma (compose koşucusu) |
+| F13 | passed | 2 | 0 | 3 | fark NOT_RUN (DRIFT-244) |
+| DS | failed | 9 | **2** | 1 | `ds1_1`, `ds7` **beklenen kırmızı: BUG-246** |
+| ID | passed | 6 | 0 | 2 | #4, #5 NOT_RUN |
+| Negative | passed | 14 | 0 | 0 | |
+| Setup | passed | 23 | 0 | 0 | |
+
+Toplam (r1'in 106'sı + DS'de yeşile dönen 2): **108 passed, 2 failed (beklenen, BUG-246), 28 skipped (NOT_RUN, hepsi gerekçeli)**. F8: NOT_RUN, paket 15 yok.
+
+### DS / ID tablosu
+
+| # | Test | Sonuç |
+|---|---|---|
+| DS-1 | `ds1_1` senkron 6/5/1, silver completed, 5 belge indexed, `data_source_id`; koşu `sources` seyahat.md | senkron ve belge kısımları geçiyor; **koşu `guardrail_block` → beklenen kırmızı (BUG-246)** |
+| DS-1 olumsuz | `ds1_2` csv `out_of_scope`, KB'de ve aramada yok | geçti |
+| DS-2 | `ds2_1` eşleme sonrası analist görür | geçti |
+| DS-2 olumsuz | `ds2_2` destek analiste gizli (arama, liste, koşu kaynakları); analist acl-groups 403; klinik-b 404 ×2 | geçti |
+| DS-3 | `ds3_1` prune_refused; `ds3_2` analist force 403, delta+force 422; `ds3_3` full+force deleted=3 | geçti |
+| DS-4, 8, 9 | paket testleri (gate-1632 atfı) | atıf |
+| DS-5 olumsuz | `ds5` 409 `document_from_source` | geçti |
+| DS-6 | `ds6_1` delta updated=1; `ds6_2` (olumsuz, bilinen sınır) eski mtime delta 0, full 1 | geçti |
+| DS-7 | `ds7` zehirli dosyalar kaynak yoluyla | **beklenen kırmızı (BUG-246)**: P1 koşusu, SOURCES'taki kaynak yolları yüzünden egress'te bloklanıyor |
+| DS-NR | | NOT_RUN (PENDING_ENV) |
+| 17 #2 | `id2_1` üç ret aynı 401 gövde, audit'te farklı reason, e-posta audit'te yok; `id2_2` pasif + doğru parola 403 `user_inactive` | geçti |
+| 17 #10 | `id10` geçici parola: 403 `password_change_required`, aynı parola 400, değişim sonrası 200 | geçti |
+| 17 #14 | `id14` kapatma açık oturumu 401 yapar, tekrar açınca giriş; kendi hesabı 409 `last_superadmin_protected` | geçti |
+| 17 #18 | `id18` proje admin'i `/users` 403 | geçti |
+| 17 #26 | `id26` user rolü kb/tools/quotas 403 | geçti |
+| 17 #22, #28, #30 | Playwright `test_18_17_keyboard_states` (4 test, iki tema) | geçti |
+| 17 #29 | Vitest `test_18_17_tr_values` (istisna yalnız `Identity.testElapsed`) | geçti |
+| 17 #9, #13, #21 | INT/VT kanıtıyla kısmi (S3 A) | kısmi |
+| 17 #4, #5 | | NOT_RUN |
+
+### Ürün bulguları (kanal T-18K3-0004; koordinatör kaydı K-18K3-0003)
+
+- **BUG-246 (MAJOR, 16 × 08):** egress'te tüm isteğe bakan `secrets` kuralı, SOURCES bloğundaki kaynak belge adlarını (`<anahtar>/<klasör>/<dosya>`) API_TOKEN sayıyor. `_TOKEN` `/`'yi içerdiği için yolun tamamı tek token; `is_plain_identifier` yalnız `-`/`_`'de bölüyor. Gerçekçi adlar da eşiği (3,5 bit, 24 karakter) aşıyor: `politika-klasoru/politikalar/seyahat` 3,7 bit. `secrets` enforce iken kaynaktan gelen her cevap `guardrail_block` ile düşüyor. `ds1_1` ve `ds7` bu davranışı kanıtlıyor; fix paketinde yeşile dönmeleri gerekir.
+- **BUG-247 (MINOR, 08):** parola kuralı ayırıcısız Türkçe düzyazıyı ("şifre sıfırlama", "şifre yenileme") PASSWORD sayıyor. Ayrı testi yok; teşhis logunda kanıtlı. `ds7`'nin bloklanan isteğinde ikinci eşleşme olarak da görülüyor. Fix paketine test önerisi: `find_secrets("Şifre sıfırlama talepleri…") == []`.
+
+### Bilerek değişen testler ve sapmalar
+
+- `test_18_f4_3_quota_429` ve `test_18_f9_3_dataset_automation`: bayat skip ("PoC sonrası") kaldırıldı, gerçek teste döndü. "Kırmızı kanıtı" 18-kosu-2'de NOT_RUN olmalarıdır; şimdi koşup geçiyorlar.
+- `test_18_f11_8`: NOT_RUN gerekçesi "08 tam teslim etmedi" olarak güncellendi.
+- **Ön-var kırmızı:** main'de `test_18_env_1` kırmızıydı (`18k3-stackless.log`). Nedeni 17-3'ün `.env.test`'e `fake-oidc` eklemesi, örtüye eklememesi; kapı `make e2e` koşmadığı için görünmedi. Örtü düzeltildi (`641e1271`).
+- **Test verisi:** `frontend/tests/e2e/sources/ornek/destek/sss.md` 27 token; Kapı 2 belge alt sınırı 30 olduğu için `too_short` ile atlanıyor (belgeli davranış, `gates.py`). Fikstür değişmedi (16 Playwright'ı kullanıyor); yalnız DS modülünün kopyasına bir paragraf eklendi. Not: 16'nın DS-1 metnindeki "KB'de 5 belge"nin biri bu yüzden indekslenmiyor; ekranda `skipped` görünmesi doğru.
+- **17 senaryo metni:** #14 bayat (kendi hesabı artık 409, K-17-0034 A), test güncel davranışla yazıldı. #2'deki pasif hesap metni docs ile çelişiyor (doğru parolada 403 `user_inactive`), test docs'a göre yazıldı. Senaryo dosyası değişmedi.
+- main `adc83e2b`'den bu yana `e29ecd64`'e ilerledi (yalnız `state/`); dalın rebase'i gerekmez.
+
+### Bekleyen dosyalar (commit kararı koordinatörde, push yok)
+
+Dal temiz; 6 commit `test/18-kosu-3`'te. Dal dışı: `state/pr/18-kosu-3.md`, `state/kanal/test.md`, `state/evidence/18k3-*.log` (main checkout'ta, commit edilmedi).
+
+---
+
+# Plan (PLANNED sürümü, K-18K3-0001 ile onaylandı)
 
 ## 0. Baz ve mevcut kanıt
 

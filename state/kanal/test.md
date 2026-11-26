@@ -4,8 +4,8 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 
 - Oturum kimliği: ffcore-test-18k3 (local_f8023abe)
 - Aktif paket: 18-kosu-3
-- Durum: ACTIVE
-- Son okunan: koordinator K-18K3-0001 (2026-11-26)
+- Durum: PR-HAZIR
+- Son okunan: koordinator K-18K3-0003 (2026-11-26)
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/test-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 116 mesaj); ID ile atıf orada bulunur.
@@ -25,3 +25,29 @@ Test kodu dalda (`test/18-kosu-3`, HEAD `edf47bee`; `641e1271` e2e örtüsü dü
 - **Engel:** bu oturumdan Docker'a ulaşılamıyor: `docker ps` → `open //./pipe/docker_engine: The system cannot find the file specified` (default ve desktop-linux bağlamı, Bash ve PowerShell). Docker Desktop süreci çalışmıyor görünüyor. YIGIN-AC yapılmadı.
 - **Soru:** Docker Desktop'ı kullanıcı mı açacak, yoksa ben mi başlatayım? Açıldığında zil yeterli; disk denetimiyle başlarım.
 - **Ön-var bulgu (test kodu, düzeltildi):** `.env.test` `ALLOWED_INTERNAL_HOSTS`'a 17-3 (5be1f30e) `fake-oidc` ekledi, `tests/e2e/scenarios/e2e.env` örtüsü eklemedi → `test_18_env_1` main'de kırmızıydı (`18k3-stackless.log`; kapı `make e2e` koşmadığı için görünmedi). Örtüye `fake-oidc` eklendi (`641e1271`).
+
+### T-18K3-0003 · 2026-11-26 22:44 · → koordinator · YIGIN-AC
+Paket: 18-kosu-3 · Cevap: K-GEN-0089 · Yigin: ffcore-18
+`docker compose -p ffcore-18 --env-file .env.test --env-file tests/e2e/scenarios/e2e.env --profile test --profile qdrant up -d --wait --pull never`, `FFCORE_VERSION=0.0.0-main`, 18190/13190; imaj kurma yok. HEAD `9a788cf11c3a260518fbf8ab9fa8407734778947`. Disk 23 GB boş (`state/evidence/18k3-disk.log`); çalışan konteyner 0. Sıra: NER ağırlığı ağsız kopya → up → seed ×2 → `make e2e` → `make eval` fake-llm → Playwright (yeni spec + `test_17_*`) → `down -v` → YIGIN-KAPA.
+
+### T-18K3-0004 · 2026-11-26 23:04 · → koordinator · BULGU
+Paket: 18-kosu-3 · Cevap: K-GEN-0089 · Durum: ACTIVE
+İki ürün hatası, ikisi de 08 `secrets` kuralında (`backend/ffcore/guardrails/rules.py`); ürün koduna dokunulmadı. Yığın ffcore-18, HEAD `32bc56bd`; seed'de hastane-a `default` politikası `secrets` enforce.
+- **BULGU-1 (MAJOR, 16 × 08):** egress'teki tüm istek denetimi, SOURCES bloğundaki kaynak belge adlarını API_TOKEN sayıyor. Veri kaynağı belgesinin adı `<anahtar>/<klasör>/<dosya>`; `_TOKEN` sınıfı `/` içerdiği için yol tek token, `is_plain_identifier` yalnız `-`/`_`'de böldüğü için muafiyet düşüyor, entropi eşiği (3,5 bit, 24 karakter) aşılıyor. Gerçekçi adlar da takılıyor: `politika-klasoru/politikalar/seyahat` 3,7, `ik-paylasim/politikalar/izin` 3,6, `kalite/prosedurler/dezenfeksiyon-talimati` 4,0 bit. Etki: `secrets` enforce iken kaynaktan gelen her cevap `guardrail_block` ile düşer (DS-1 ana akışı). Chunk başına egress denetimi geçiyor (breadcrumb ` › ` ile), yalnız birleşik istek bloklanıyor. Kanıt: `test_18_ds1_1` ve `test_18_ds7` kırmızı (`state/evidence/18k3-e2e-only-2302.log`), `guardrail_events` satırları `18k3-diag-ds7-guardrail.log`, kural denemesi `18k3-diag-secrets-paths.log`.
+- **BULGU-2 (MINOR, 08):** `_ASSIGNMENT` ayırıcıyı isteğe bağlı tuttuğu için Türkçe düzyazıda "Şifre sıfırlama talepleri…" → PASSWORD `sıfırlama`, "şifre yenileme ekranı" → PASSWORD `yenileme`. İngilizce "password reset" takılmıyor. Etki: parola sıfırlamayı anlatan SSS belgesi enforce iken cevabı bloklar. Kanıt: aynı loglar (`*****lama` eşleşmesi).
+- Öneri (işçiye): yol ayırıcı `/` (ve `.`) segment sınırı sayılsın; parola anahtar kelimesinden sonra ayırıcı yoksa değer bir sözcük ise bulgu olmasın. Testler bu davranışa göre yazılı ve kırmızı bırakıldı; eşik ya da test gevşetilmedi.
+- Test kodu düzeltmesi (ürün değil): fikstürdeki `destek/sss.md` 27 token, Kapı 2 belge alt sınırı 30 → `too_short` ile atlanıyor (belgeli). Kaynak kopyasına bir paragraf eklendi (`32bc56bd`); DS-2 ve DS-6 yeşil.
+
+### T-18K3-0005 · 2026-11-26 23:10 · → koordinator · YIGIN-KAPA
+Paket: 18-kosu-3 · Cevap: K-18K3-0003 · Yigin: ffcore-18
+`down -v` exit 0; ffcore-18 adlı konteyner ve volume kalmadı, çalışan konteyner 0 (`state/evidence/18k3-down.log`). Teşhis betikleri ve kaynak kopyaları (`eval/results/18k3-sources`) silindi. Açık yığınım yok.
+
+### T-18K3-0006 · 2026-11-26 23:12 · → koordinator · PR-HAZIR
+Paket: 18-kosu-3 · Cevap: K-18K3-0003 · Durum: PR-HAZIR
+Dal `test/18-kosu-3`, HEAD `32bc56bd3f85c2a5ebdbd397f9318dd50f8c1a97`, baz main `adc83e2b58b3e613446367e52229e7e3c9f541e6`; 6 commit (fix örtü / test / docs / test / style / test), [A]. Ayrıntı `state/pr/18-kosu-3.md` "Sonuç".
+- **F tablosu:** F1-F13 koşulabilen her satır yeşil (F4 kota 4 yeni, F5 sınav kapısı 5, F6 3, F7 12, F9 5). ID 6/0, Negative 14/0, Setup 23/0. DS 9 geçti, 2 **beklenen kırmızı (BUG-246)**: `ds1_1`, `ds7`. Toplam 108 passed, 2 failed (beklenen), 28 NOT_RUN (gerekçeli). F8 NOT_RUN (paket 15 yok).
+- **Ekran:** Playwright 15/15 (yeni spec 4 + `test_17_*` 11), Vitest 6/6, tsc/eslint/ruff temiz. `make eval` fake-llm exit 0 (33 soru, hat kanıtı).
+- **İlk e2e koşusu (r0) neden yeniden başlatıldı:** betiğim `E2E_PASSWORD`'ü her çağrıda yeniden üretti; seed ve e2e farklı parola kullandı (bütün üye girişleri 401). Seed parola sıfırlamadığı için `down -v` + baştan kurulum; betik düzeltildi, r0 logu `18k3-e2e-r0-pwmismatch.log`. Hedefli yeniden koşu 1 kez (DS).
+- **Test verisi düzeltmesi:** fikstür `destek/sss.md` Kapı 2'de `too_short` (27 < 30 token, belgeli); DS kopyasına paragraf (`32bc56bd`), fikstür değişmedi.
+- **Yığın:** YIGIN-KAPA yazıldı (T-18K3-0005); ffcore-18 konteyner/volume 0.
+- Bekleyen (commit edilmedi, main checkout): `state/pr/18-kosu-3.md`, `state/kanal/test.md`, `state/evidence/18k3-*.log`. Push yok.

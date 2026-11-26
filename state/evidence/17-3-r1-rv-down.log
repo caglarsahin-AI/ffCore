@@ -1,0 +1,10 @@
+HEAD=aee8672ac5d6021f96f1b1434836fdc17c76b2fd stack=ffcore-rv (leftover after Docker daemon outage)
+utc now 2026-11-24 11:23
+before: ffcore-rv-postgres-1 ffcore-rv-redis-1 
+cmd: docker compose -p ffcore-rv --env-file .env.test --profile test --profile e2e --profile tools down -v
+ Volume ffcore-rv_langfuse_clickhouse_data  Removed
+ Volume ffcore-rv_langfuse_clickhouse_logs  Removed
+ Network ffcore-rv_default  Removed
+containers=0 volumes=0 networks=0
+NAME                STATUS              CONFIG FILES
+ffcore              running(17)         C:\ai_paycore\ffcore\compose.yaml,C:\ai_paycore\ffcore\deploy\docker-compose.ollama.yml

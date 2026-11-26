@@ -1,0 +1,45 @@
+=== 23:04:51 playwright
+HEAD=32bc56bd3f85c2a5ebdbd397f9318dd50f8c1a97
+ Volume "ffcore-18_e2e_node_modules"  Creating
+ Volume "ffcore-18_e2e_node_modules"  Created
+ Container ffcore-18-redis-1  Running
+ Container ffcore-18-postgres-1  Running
+ Container ffcore-18-fake-oidc-1  Running
+ Container ffcore-18-litellm-1  Running
+ Container ffcore-18-migrate-1  Created
+ Container ffcore-18-backend-1  Running
+ Container ffcore-18-postgres-1  Waiting
+ Container ffcore-18-postgres-1  Waiting
+ Container ffcore-18-postgres-1  Healthy
+ Container ffcore-18-postgres-1  Healthy
+ Container ffcore-18-migrate-1  Starting
+ Container ffcore-18-migrate-1  Started
+ Container ffcore-18-migrate-1  Waiting
+ Container ffcore-18-postgres-1  Waiting
+ Container ffcore-18-redis-1  Waiting
+ Container ffcore-18-litellm-1  Waiting
+ Container ffcore-18-redis-1  Healthy
+ Container ffcore-18-litellm-1  Healthy
+ Container ffcore-18-postgres-1  Healthy
+ Container ffcore-18-migrate-1  Exited
+
+Running 15 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/test_17_1_oidc_sign_in.spec.ts:10:5 › test_17_1_oidc_sign_in_chat_only: the organisation button signs in, the console redirects to the chat (1.5s)
+  ✓   2 [chromium] › tests/e2e/test_17_1_oidc_sign_in.spec.ts:26:5 › test_17_2_callback_errors: the provider's refusal and a broken address sign nobody in (775ms)
+  ✓   3 [chromium] › tests/e2e/test_17_3_users_import.spec.ts:9:5 › test_17_3_import_then_forced_password (6.2s)
+  ✓   4 [chromium] › tests/e2e/test_17_4_users_link.spec.ts:9:5 › test_17_4_users_link_unlink_toggle (2.2s)
+  ✓   5 [chromium] › tests/e2e/test_17_4_users_link.spec.ts:40:5 › test_17_4_users_read_only_superadmin (1.1s)
+  ✓   6 [chromium] › tests/e2e/test_17_5_mappings_providers.spec.ts:9:5 › test_17_5_project_admin_mappings (2.2s)
+  ✓   7 [chromium] › tests/e2e/test_17_5_mappings_providers.spec.ts:32:5 › test_17_5_identity_screen (1.5s)
+  ✓   8 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: light desktop (8.1s)
+  ✓   9 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: light mobile (8.6s)
+  ✓  10 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: dark desktop (7.4s)
+  ✓  11 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: dark mobile (7.2s)
+  ✓  12 [chromium] › tests/e2e/test_18_17_keyboard_states.spec.ts:46:5 › test_18_17_22_phone_mapping_table_scrolls_by_keyboard (1.3s)
+  ✓  13 [chromium] › tests/e2e/test_18_17_keyboard_states.spec.ts:62:5 › test_18_17_28_failed_reads_are_errors_with_their_code (1.5s)
+  ✓  14 [chromium] › tests/e2e/test_18_17_keyboard_states.spec.ts:85:7 › test_18_17_30_keyboard_sign_in_and_focus_ring: light (820ms)
+  ✓  15 [chromium] › tests/e2e/test_18_17_keyboard_states.spec.ts:85:7 › test_18_17_30_keyboard_sign_in_and_focus_ring: dark (730ms)
+
+  15 passed (2.8m)
+pw exit=0

@@ -1,0 +1,14 @@
+HEAD=72ac05b8349ebb54571113f240ffa9a7c8053cb0 node=ffcore/e2e:0.0.0-rv --network none (git archive copy; no stack)
+utc now 2026-11-25 15:13
+-- mkt config --list
+Total: 20 tests in 1 file
+-- normal --list
+Total: 223 tests in 86 files
+-- tsc
+typecheck done
+-- eslint
+lint done
+cmd: docker volume rm ffcore-rv_node_modules
+ffcore-rv_node_modules
+left: containers=0 volumes=0
+utc now 15:13

@@ -1,0 +1,15 @@
+HEAD=adc83e2b58b3e613446367e52229e7e3c9f541e6 + uncommitted
+tests/e2e/test_13b_ftable.py::test_13b_ftable_5_known_findings_file_names_real_tests
+tests/e2e/test_13b_ftable.py::test_13b_6_make_e2e_runs_every_e2e_test_and_writes_the_f_table
+tests/e2e/test_13b_ftable.py::test_13b_ftable_7_data_source_and_identity_rows
+
+138 tests collected in 0.66s
+SKIPPED [2] tests\e2e\scenarios\test_18_f7_memory.py:60: NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py)
+SKIPPED [8] tests\e2e\scenarios\test_18_f7_memory.py:75: NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py)
+SKIPPED [3] tests\e2e\scenarios\test_18_f7_memory.py: NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py)
+SKIPPED [6] tests\e2e\scenarios\test_18_id_identity.py: NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py)
+SKIPPED [2] tests\e2e\scenarios\test_18_id_identity.py:159: NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py)
+2 failed, 21 passed, 115 skipped in 0.87s
+C:\Users\caglar.sahin\AppData\Local\Programs\Python\Python312\python.exe: No module named ruff
+C:\Users\caglar.sahin\AppData\Local\Programs\Python\Python312\python.exe: No module named ruff
+C:\Users\caglar.sahin\AppData\Local\Programs\Python\Python312\python.exe: No module named ruff

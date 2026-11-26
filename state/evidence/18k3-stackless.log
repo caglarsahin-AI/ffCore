@@ -1,0 +1,182 @@
+HEAD=adc83e2b58b3e613446367e52229e7e3c9f541e6 + uncommitted
+ssssssssssssss...ssssssssssssF.sssssssssssssssssssssssssssssssssssssssss [ 52%]
+ssssssssssssssssssssssssssssssssssssssssssssssss................F.       [100%]
+================================== FAILURES ===================================
+___________ test_18_env_1_overlay_hosts_are_env_test_plus_fake_llm ____________
+
+    def test_18_env_1_overlay_hosts_are_env_test_plus_fake_llm():
+        base = _values(REPO / ".env.test")["ALLOWED_INTERNAL_HOSTS"].split(",")
+        overlay = _values(HERE / "e2e.env")["ALLOWED_INTERNAL_HOSTS"].split(",")
+>       assert overlay == [*base, "fake-llm"]
+E       AssertionError: assert ['litellm', '...', 'fake-llm'] == ['litellm', '...ke-oidc', ...]
+E         
+E         At index 5 diff: 'fake-llm' != 'fake-oidc'
+E         Right contains one more item: 'fake-llm'
+E         Use -v to get more diff
+
+tests\e2e\scenarios\test_18_env_overlay.py:22: AssertionError
+_______ test_13b_6_make_e2e_runs_every_e2e_test_and_writes_the_f_table ________
+
+    def test_13b_6_make_e2e_runs_every_e2e_test_and_writes_the_f_table():
+        """13b acceptance 6: `make e2e` runs tests/e2e (scenarios + negative) with the stack flag and
+        writes the F table under eval/results/, which git ignores (a run result, not a source)."""
+        repo = Path(__file__).resolve().parents[2]
+>       dry = subprocess.run(
+            ["make", "-n", "e2e"], cwd=repo, capture_output=True, text=True, check=True
+        ).stdout
+
+tests\e2e\test_13b_ftable.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\caglar.sahin\AppData\Local\Programs\Python\Python312\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\caglar.sahin\AppData\Local\Programs\Python\Python312\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['make', '-n', 'e2e']>
+args = 'make -n e2e', executable = None, preexec_fn = None, close_fds = False
+pass_fds = (), cwd = 'C:\\ai_paycore\\ffcore\\.worktrees\\test\\18-kosu-3'
+env = None, startupinfo = <subprocess.STARTUPINFO object at 0x00000215BDF62B40>
+creationflags = 0, shell = False, p2cread = Handle(1152), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(1212), errread = 12, errwrite = Handle(1184)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] The system cannot find the file specified
+
+C:\Users\caglar.sahin\AppData\Local\Programs\Python\Python312\Lib\subprocess.py:1538: FileNotFoundError
+============================== F table (plan/18) ==============================
+| Use case | Status | Passed | Failed | NOT_RUN | Failing tests | NOT_RUN reasons |
+|---|---|---|---|---|---|---|
+| F1 | NOT_RUN | 0 | 0 | 4 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| F2 | NOT_RUN | 0 | 0 | 8 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| F3 | NOT_RUN | 0 | 0 | 3 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| F4 | NOT_RUN | 0 | 0 | 9 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| F5 | NOT_RUN | 0 | 0 | 6 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| F6 | NOT_RUN | 0 | 0 | 5 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| F7 | NOT_RUN | 0 | 0 | 13 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| F9 | NOT_RUN | 0 | 0 | 5 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| F10 | NOT_RUN | 0 | 0 | 4 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| F11 | NOT_RUN | 0 | 0 | 13 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| F12 | NOT_RUN | 0 | 0 | 6 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| F13 | NOT_RUN | 0 | 0 | 5 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| DS | NOT_RUN | 0 | 0 | 12 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| ID | NOT_RUN | 0 | 0 | 8 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| Negative | NOT_RUN | 0 | 0 | 14 |  | NOT_RUN: set RUN_E2E_SCENARIOS=1 (stack + seed.py) |
+| Setup | failed | 21 | 2 | 0 | test_18_env_1_overlay_hosts_are_env_test_plus_fake_llm; test_13b_6_make_e2e_runs_every_e2e_test_and_writes_the_f_table |  |
+=========================== short test summary info ===========================
+FAILED tests/e2e/scenarios/test_18_env_overlay.py::test_18_env_1_overlay_hosts_are_env_test_plus_fake_llm
+FAILED tests/e2e/test_13b_ftable.py::test_13b_6_make_e2e_runs_every_e2e_test_and_writes_the_f_table
+2 failed, 21 passed, 115 skipped in 0.73s

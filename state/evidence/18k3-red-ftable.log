@@ -1,0 +1,22 @@
+HEAD=adc83e2b58b3e613446367e52229e7e3c9f541e6 + uncommitted tests (ftable unchanged)
+..F                                                                      [100%]
+================================== FAILURES ===================================
+_______________ test_13b_ftable_7_data_source_and_identity_rows _______________
+
+    def test_13b_ftable_7_data_source_and_identity_rows():
+        """18-kosu-3 (K-18K3-0001 S2 A): the 16 data source scenarios (DS-n) and the 17 identity
+        scenarios (#n) have rows of their own, after the F rows and before Negative."""
+>       assert ftable.row_of("x.py::test_18_ds1_1_folder_source_answers") == "DS"
+E       AssertionError: assert 'Other' == 'DS'
+E         
+E         - DS
+E         + Other
+
+test_13b_ftable.py:93: AssertionError
+============================== F table (plan/18) ==============================
+| Use case | Status | Passed | Failed | NOT_RUN | Failing tests | NOT_RUN reasons |
+|---|---|---|---|---|---|---|
+| Setup | failed | 2 | 1 | 0 | test_13b_ftable_7_data_source_and_identity_rows |  |
+=========================== short test summary info ===========================
+FAILED test_13b_ftable.py::test_13b_ftable_7_data_source_and_identity_rows - ...
+1 failed, 2 passed, 4 deselected in 0.10s

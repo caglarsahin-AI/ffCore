@@ -1,0 +1,10 @@
+=== 22:51:21 seed
+HEAD=fea05c32540b65dc285c9c86a263599cc5607b33
+--- seed #1
+python -m tests.e2e.scenarios.seed
+seeded: projects ['hastane-a', 'klinik-b'], models ['chat-default', 'chat-fail', 'chat-slow', 'chat-tools'], agents in hastane-a; created 36, uploaded 15
+seed#1 exit=0
+--- seed #2
+python -m tests.e2e.scenarios.seed
+seeded: projects ['hastane-a', 'klinik-b'], models ['chat-default', 'chat-fail', 'chat-slow', 'chat-tools'], agents in hastane-a; created 0, uploaded 0
+seed#2 exit=0

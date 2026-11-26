@@ -1,0 +1,16 @@
+All checks passed!
+unformatted: File would be reformatted
+   --> tests/e2e/scenarios/test_18_ds_sources.py:140:28
+    |
+139 |     assert {d["data_source_id"] for d in docs} == {src.id}
+    -     run = src.admin.settle(
+    -         src.pid, src.admin.start_run(src.pid, src.agent["key"], f"{SEYAHAT}?")
+    -     )
+140 +     run = src.admin.settle(src.pid, src.admin.start_run(src.pid, src.agent["key"], f"{SEYAHAT}?"))
+141 |     assert run.detail["status"] == "completed", run.detail
+    |
+
+1 file would be reformatted, 11 files already formatted
+1 file reformatted
+All checks passed!
+27 files already formatted

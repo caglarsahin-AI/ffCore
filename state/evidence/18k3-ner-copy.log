@@ -1,0 +1,25 @@
+=== 22:50:01 ner-copy
+HEAD=fea05c32540b65dc285c9c86a263599cc5607b33
+ Network ffcore-18_default  Creating
+ Network ffcore-18_default  Created
+ Volume "ffcore-18_langfuse_clickhouse_logs"  Creating
+ Volume "ffcore-18_langfuse_clickhouse_logs"  Created
+ Volume "ffcore-18_langfuse_minio_data"  Creating
+ Volume "ffcore-18_langfuse_minio_data"  Created
+ Volume "ffcore-18_postgres_data"  Creating
+ Volume "ffcore-18_postgres_data"  Created
+ Volume "ffcore-18_redis_data"  Creating
+ Volume "ffcore-18_redis_data"  Created
+ Volume "ffcore-18_model_cache"  Creating
+ Volume "ffcore-18_model_cache"  Created
+ Volume "ffcore-18_langfuse_postgres_data"  Creating
+ Volume "ffcore-18_langfuse_postgres_data"  Created
+ Volume "ffcore-18_qdrant_data"  Creating
+ Volume "ffcore-18_qdrant_data"  Created
+ Volume "ffcore-18_langfuse_clickhouse_data"  Creating
+ Volume "ffcore-18_langfuse_clickhouse_data"  Created
+ Volume "ffcore-18_knowledge_storage"  Creating
+ Volume "ffcore-18_knowledge_storage"  Created
+models--akdeniz27--bert-base-turkish-cased-ner
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
