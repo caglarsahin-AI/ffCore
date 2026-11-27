@@ -6,8 +6,9 @@ Raw ingest registers a document under its path relative to the staging tree
 single word with a run of three consonants (`confluence`, `architecture`) fails the plain-name
 check, so the path fell to the entropy check and every Confluence document was refused as
 `name_secret`. The source engine and attachments already pass the base name; raw ingest now gets
-the same rule. A secret that sits only in a folder name passes Kapı 0 (known limit); egress still
-finds it in the SOURCES header, where the whole path is shown.
+the same rule. A secret that sits only in a folder name passes Kapı 0 (known limit). Since r4 it
+passes egress too where the name heads its source (user decision A, K-SEC-0015,
+test_fsp_4_folder_secret_in_name_is_a_known_limit); `find_secrets` itself still finds it.
 """
 
 from datetime import datetime
@@ -31,7 +32,7 @@ CONNECTOR_PATHS = [
     "fs/default/2001/2001.md",
 ]
 
-# Secrets in folder names only: not Kapı 0's (the file name is clean), egress's.
+# Secrets in folder names only: Kapı 0 passes them (the file name is clean).
 FOLDER_SECRETS = [
     "export/wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY.md",  # a key split by `/` (was r1's)
     "AKIAIOSFODNN7EXAMPLE/notes.md",
@@ -64,8 +65,8 @@ def test_fsp_3_secret_in_file_name_still_refused(path):
 
 @pytest.mark.parametrize("path", FOLDER_SECRETS)
 def test_fsp_3_folder_secret_is_egress_limit(path):
-    # Known limit (K-SEC-0010): Kapı 0 lets it in; the SOURCES header carries the whole path
-    # and egress finds the key there.
+    # Known limit (K-SEC-0010): Kapı 0 lets it in. `find_secrets` still finds the key in the
+    # header; egress skips it there since r4 (K-SEC-0015, test_fsp_4).
     assert scope.gate0_upload(path, 100) == ("ok", None), path
     block = f"SOURCES\n[1] {path} (score 0.82)\n"
     assert [f.category for f in find_secrets(block)] == ["API_TOKEN"], path

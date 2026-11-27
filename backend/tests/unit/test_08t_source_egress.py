@@ -53,6 +53,7 @@ def _ctx(guard, texts, knowledge_mode="always"):
         events=rec,
         guard=guard,
         egress_cache={},
+        document_names=set(),
         retriever=Retriever(texts),
         budget=None,
         tools=SimpleNamespace(schemas=lambda: []),

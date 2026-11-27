@@ -476,7 +476,7 @@ SECRET = "sk-live-dummy-not-secret-0123456789"
 class MaskingGuard(ScriptedGuard):
     """tool.pre masks the secret on allow, or blocks when the call names a blocked word."""
 
-    async def check(self, stage, text, *, tool=None):
+    async def check(self, stage, text, *, tool=None, document_names=()):
         if stage == "tool.pre" and "drop" in text:
             return await super().check(stage, text, tool=tool)
         if stage == "tool.pre":

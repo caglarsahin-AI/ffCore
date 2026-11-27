@@ -43,9 +43,10 @@ def _run(database_url, run_id, project_id, egress):
                     egress_enabled=egress,
                     token_ttl_s=60,
                 )
-                ctx = SimpleNamespace(guard=guard, egress_cache={})
+                ctx = SimpleNamespace(guard=guard, egress_cache={}, document_names=set())
                 first = await _egress_messages(ctx, MESSAGES)
-                again = await _egress_messages(SimpleNamespace(guard=guard, egress_cache={}), first)
+                fresh = SimpleNamespace(guard=guard, egress_cache={}, document_names=set())
+                again = await _egress_messages(fresh, first)
                 text = "\n".join(m["content"] for m in first)
                 back, unresolved = await detokenize(text, store=guard._tokens, scope=str(run_id))
                 await session.commit()

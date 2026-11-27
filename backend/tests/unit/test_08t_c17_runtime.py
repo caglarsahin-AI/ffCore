@@ -51,6 +51,7 @@ def _ctx(stream_live):
         events=rec,
         guard=MaskingGuard(),
         egress_cache={},
+        document_names=set(),
         tools=SimpleNamespace(schemas=lambda: []),
         stream_live=stream_live,
     )
