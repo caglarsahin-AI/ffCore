@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: fix/secrets-paths r2 ONAY; merge bekleniyor
+Aktif paket: fix/secrets-paths r3 ONAY; merge bekleniyor
 - Durum: ACTIVE
-Son okunan: K-SEC-0007
+Son okunan: K-SEC-0012
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -93,3 +93,17 @@ fix/secrets-paths r2 kısa inceleme, yığınsız; rapor `state/reviews/fix-secr
 - **(4) Docs:** `bilgi-tabani.md` ve `degisiklikler.md` cümleleri doğru.
 - **NOTE-1:** `_VENDOR` listesine PASSWORD kategorisinde yeni desen eklenirse Kapı 0'da kendiliğinden atlanır (bilgi).
 - **Kanıt:** `state/evidence/fix-secrets-paths-r2-rv-{probe,unit}.log`; konteynerim yok.
+
+### R-SEC-0003 · 2026-11-27 20:05 · → koordinator · REVIEW-SONUC
+Paket: fix/secrets-paths r3 · Cevap: K-SEC-0012 · SHA: 5bb58fdd12851b3fdd11a692aaa01d5ea29347e0 · Sonuc: ONAY · Bulgu: B0 M0 m0 N4
+fix/secrets-paths r3 kısa inceleme, yığınsız; rapor `state/reviews/fix-secrets-paths-r3.md`.
+- **(1) Taban ad tüm çağıranlarda doğru:** denetim `gate0_upload` içinde; yükleme, ek, ham ingest ve `gate0.decide` aynı kuralı alıyor. `confluence/DEMO/2001/2001.md` ve `confluence/ENG/12345678/architecture-overview.md` artık `ok`.
+- **(2) r1 MAJOR-1 korunuyor:** P1'in 7 adı `name_secret`; meşru adlar `ok`.
+- **(3) Egress sınır testi doğru:** test gerçek `find_secrets`'ı kullanıyor ama SOURCES başlığı elle kurulmuş. Gerçek `user_message` ve gerçek motorla da sınadım: klasörde sır taşıyan 6 adın hepsi bulgu verdi; `enforce` → `block`, `monitor` → `allow`.
+- **(4) Test-int kanıtı:** loglar `HEAD=5bb58fdd` ve `ffsecr3` ile başlıyor; 4 passed ve 24 passed / 1 skipped. Ingest test sürecinde koştuğu için sınanan r3 kodu, `0.0.0-main` imajı değil. Env dosyasız 41 hatanın kümesi r2 ile aynı (diff 0, iki profil).
+- **(5) Docs** tutarlı.
+- **NOTE-1:** Klasördeki sır `monitor`'da dışarı çıkıyor. Anahtar klasör ile dosya adı arasında bölünmüşse de aynı sınır geçerli. K-SEC-0010'un bilinen sınırı.
+- **NOTE-2:** `\` ayırıcıdan bölünmüyor, adın tamamı denetleniyor. Güvenli yönde: `\`'li klasördeki sır reddediliyor, Windows bağlayıcı yolu `ok`.
+- **NOTE-3:** İşçinin hedefli r3 koşusunda `test_08_egress_enforce.py` yok. Ben dosyayla birlikte koştum: 120 passed ×2 profil.
+- **NOTE-4:** İşçinin kırmızı logu commit edilmemiş ağaçta. Aynı kırmızıyı `2a2d16c0` üzerinde ürettim: 9 failed, 33 passed.
+- **Testler:** hedefli 120 passed ×2 profil, kırmızı 9 failed / 33 passed, ruff temiz. Kanıt `state/evidence/fix-secrets-paths-r3-rv-{probe,unit}.log`. Konteynerim yok.

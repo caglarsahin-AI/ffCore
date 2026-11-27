@@ -184,3 +184,36 @@ Not: tam koşu sırasında docs dosyaları düzenleniyordu; docs commit'i koşu 
 | aynı dosyalar `--env-file .env.test` | `9d3b323e` | 248 / 248 | `r2-rerun-envtest-*` |
 
 Not: `r2-full-envtest-wrongmethod-*` loglarım tüm paketi `.env.test` ile koşan hatalı yöntem (OIDC http kuralı 441 error); kanıt değil, şeffaflık için bırakıldı. `7f429241` → `9d3b323e` farkı yalnız docs.
+
+## r3 (kapı KIRMIZI K-SEC-0009; plan B-SEC-0005, onay K-SEC-0010 seçenek A)
+
+**Dal:** `claude/secrets-paths-r3` (main `4f502b57`'den) · **HEAD:** `5bb58fdd12851b3fdd11a692aaa01d5ea29347e0`
+
+| Commit | İçerik |
+|---|---|
+| `2a2d16c0` | test: `test_fsp_3_connector_paths.py` (bağlayıcı yolları `gate0_upload` ve `gate0.decide`'da `ok`, taban adda sır yine `name_secret`, klasörde sır → Kapı 0 `ok` + egress SOURCES başlığında API_TOKEN: bilinen sınır); `test_fsp_2` `SECRET_NAMES[1]` (`/` ile bölünmüş anahtar) `test_fsp_3`'e taşındı, indeksler kaydı |
+| `a0facf0a` | fix: `scope.gate0_upload` → `find_api_tokens(PurePosixPath(filename).name)`; modül docstring'i |
+| `5bb58fdd` | docs: `bilgi-tabani.md`, `guardrail.md` "Paths", `degisiklikler.md` (yalnız dosya adı; klasördeki anahtar egress'in) |
+
+**Kök neden:** `_TOKEN` sınıfı `/` içerir, ham ingest yolu tek bir token olur. Tek bir sözcükte 3 ünsüz dizisi varsa (`confluence`, `architecture`) `is_plain_identifier` düşer ve yol entropi kuralına kalır. `rules.py` değişmedi, yani eşik, sözcük kuralı ve egress çıktısı aynı.
+
+| # | Kriter | Test | Durum |
+|---|---|---|---|
+| R1 | `confluence/DEMO/2001/2001.md`, `confluence/DEMO/DOC-1/DOC-1.md`, `confluence/ENG/12345678/architecture-overview.md`, ayrıca `jira`/`sharepoint`/`fs` `<kind>/<SPACE>/<id>/<id>.md` → `ok` | `test_fsp_3_connector_paths_pass_gate0` ×8, `_pass_decide` ×8 | kırmızı (3+3) → geçti |
+| R2 | Taban adda sır, r1 MAJOR-1 dahil → `name_secret` | `test_fsp_3_secret_in_file_name_still_refused` ×3, `test_fsp_2` tümü | geçti |
+| R3 | Klasördeki sır Kapı 0'dan geçer, egress yakalar (bilinen sınır, K-SEC-0010) | `test_fsp_3_folder_secret_is_egress_limit` ×3 | kırmızı → geçti |
+| R4 | Üç entegrasyon testi yeşil | `test_08t_22b`, `test_08t_22c`, `test_19_r1_metadata_strings_masked_everywhere` (yığın `ffsecr3`) | geçti |
+
+| Komut | HEAD | Sonuç | Log |
+|---|---|---|---|
+| prob: tam yol, taban ad, parça, egress | `9d3b323e` | kök neden ve seçenekler | `r3-probe-20261127.log` |
+| pytest `test_fsp_3` + `test_fsp_2` | test commit'i öncesi, yeni testler commit edilmemişken | 9 failed, 33 passed (beklenen kırmızı) | `r3-red-20261127.log` |
+| ruff check + format --check | `a0facf0a` | temiz | `r3-ruff-20261127.log` |
+| pytest fsp 1-3 + 08 secrets (`DEPLOY_PROFILE`, `FAKE_LLM=1`) | `5bb58fdd` | 89 / 89 (llmaas / airgap) | `r3-green-targeted-*` |
+| pytest `tests/unit tests/contract`, env dosyasız | `5bb58fdd` | 2440 passed, 41 failed iki profilde; başarısız küme r2 ile birebir aynı (diff boş) | `r3-full-*` |
+| aynı dosyalar `--env-file .env.test` | `5bb58fdd` | 248 / 248 | `r3-rerun-envtest-*` |
+| test-int: üç test, yığın `ffsecr3` | `5bb58fdd` | 4 passed (`test_08t_22` dosyasının tamamı + `test_19_r1`) | `r3-test-int-20261127.log` |
+| test-int: `test_19_ingest_raw.py` + `test_08t_22` tam | `5bb58fdd` | 24 passed, 1 skipped | `r3-test-int-19-file-20261127.log` |
+
+Not: `r3-ruff` HEAD'i fix commit'i, docs commit'i Python dosyasına dokunmaz. Hedefli loglar dosya listesini `FILES=` satırında basar.
+**Kapsam dışı (K-SEC-0010):** egress'te `confluence/…` yolu SOURCES başlığında hâlâ API_TOKEN. BUG-246 kaydına eklendi, kullanıcı kararını bekliyor. r3 egress'e dokunmaz.

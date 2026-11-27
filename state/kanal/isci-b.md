@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-secrets (local_397fb537-5b04-469a-88d1-dff987d0f394; önceki lease ffcore-isci-b-16)
 - Aktif paket: fix/secrets-paths
 - Durum: ACTIVE
-- Son okunan: K-SEC-0005
+- Son okunan: K-SEC-0011
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -36,3 +36,35 @@ r2: üç commit (test dba52b8b / fix 7f429241 / docs 9d3b323e). MAJOR-1: `rules.
 Beş ad kırmızı → `name_secret`; meşru üç ad `ok`; `decide` aynı; egress değişmez testi yeşil. MINOR-1: loglar `HEAD=` ile başlar. Docs: bilgi-tabani cümlesi + degisiklikler.
 Koşular: ruff temiz; hedefli 99/99 iki profil; unit+contract env dosyasız 41 failed (r1 tabanıyla aynı küme, ortam), o dosyalar `.env.test` ile 248/248 iki profil. Ayrıntı `state/pr/fix-secrets-paths.md` "r2".
 Not: `r2-full-envtest-wrongmethod-*` hatalı yöntem logu (tüm paket `.env.test`), kanıt değil.
+
+### B-SEC-0005 · 2026-11-27 19:32 · → koordinator · PLAN
+Paket: fix/secrets-paths r3 · Cevap: K-SEC-0009 · SHA: 9d3b323e (prob) · Prob: `state/evidence/fix-secrets-paths/r3-probe-20261127.log`
+**Kök neden:** sorun yalnız `confluence` değil. `_TOKEN` sınıfı `/` içerdiği için tüm yol tek bir ≥24 karakterlik token oluyor; içinde 3 ünsüz dizisi olan tek bir sözcük `is_plain_identifier`'ı düşürüyor, yol entropiye kalıyor. Prob: `confluence/DEMO/2001/2001.md` 3.7, `confluence/DEMO/DOC-1/DOC-1.md` 3.8, `confluence/ENG/12345678/architecture-overview.md` 4.5 (`rch`) → `name_secret`. `jira/PRSIM/PRSIM-2`, `sharepoint/DEMO/2001`, `fs/DEMO/2001`, `fs/default/…` → ok. Her vakada taban ad tek başına temiz; tek tek parçalar da temiz.
+**Seçenekler (eşik ve sözcük kuralı değişmez; r1 MAJOR-1 her seçenekte korunur: `password-<sır>.txt` ve `it/password-policy/<sır>.md` taban adda yine `name_secret`, prob):**
+- **A (öneri) Kapı 0 yalnız taban adı görür:** `gate0_upload` içinde `find_api_tokens(PurePosixPath(filename).name)`. Kaynak motoru zaten taban adla çağırıyor (`engine.py:522` `PurePosixPath(item.external_id).name`), ekler de taban ad; tek yol taşıyan çağıran ham ingest. Klasör adları kaynağın yapısı (alan anahtarı, kimlik, tüketicinin dizini), belge adı değil. Kaybedilen: yalnız klasörde duran sır (`AKIA…/notes.md`, `keys/<rastgele24>/notes.md`) Kapı 0'dan geçer. Egress yine yakalar: SOURCES başlığında tam yol `find_secrets`'a gidiyor (prob, ikisi de API_TOKEN).
+- **B Her `/` parçası ayrı ayrı:** klasördeki sırrı da yakalar. Risk: tüketici düzenindeki `<başlık>-<hash>` klasörü (FFCore'un kendi `paths.item_dir_name` biçimi `getting-started-a1b2c3d4e5f6`) entropiyle düşer (prob: parça bulgu 4.5) ve tüm alt belgeleri kalıcı olarak reddeder. Aynı yanlış red sınıfı.
+- **C Sözcük kuralını genişletmek (ünsüz dizisi):** reddediyorum. 08 r2'nin ölçülmüş eşiğini gevşetir (rastgele muafiyet %0.1 → yukarı), egress çıktısını değiştirir. Kullanıcı kararı A ile çelişir.
+**A ve B'nin ortak bedeli (açıkça):** `SECRET_NAMES[1]` `export/wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY.md` (`/` ile bölünmüş anahtar) artık `name_secret` değil. Parçalar ve taban ad 24 karakterin altında. Bunu tutmanın yolu tam yol kuralı, yani bu yanlış redin kaynağı. Test "bilinen sınır" olarak ters iddiaya çevrilir, egress'in aynı yolu yakaladığı da test edilir. Bilinen başka sınır, r1'den beri (A/B değiştirmez): taban ad `getting-started-a1b2c3d4e5f6.md` (hex sonek) `name_secret` (4.1).
+**Egress:** r3 `rules.py`'a dokunmaz → `find_secrets` çıktısı inşa gereği aynı; yeşil koşuda prob logu öncesi/sonrası aynı. **Ayrı gözlem, kapsam dışı:** egress'te `confluence/…` ve `architecture-…` yolları SOURCES başlığında hâlâ API_TOKEN (r1 öncesinde de aynıydı). Enforce `secrets` egress kuralında BUG-246'nın asıl belirtisi bu yollar için sürüyor. Öneri: yeni BUG kaydı (karar senin), r3'e katmıyorum.
+**Kırmızı test (A için), yeni dal `claude/secrets-paths-r3` main'den:** `test_fsp_3_connector_paths.py`:
+- `gate0_upload` ve `gate0.decide` → `ok`: `confluence/DEMO/2001/2001.md`, `confluence/DEMO/DOC-1/DOC-1.md`, `confluence/ENG/12345678/architecture-overview.md`, ayrıca `<kind>/<SPACE>/<id>/<id>.md` için `confluence`/`jira`/`sharepoint`/`fs`.
+- MAJOR-1 adları yine `name_secret`.
+- Klasörde sır olan yol → `ok` + `find_secrets(yol)` API_TOKEN (sınır, egress yakalar).
+`test_fsp_2` `[1]` aynı sınır iddiasına taşınır. Docs: `bilgi-tabani.md` ("Kapı 0 judges the file name, not the folders"), `guardrail.md` Paths bölümü, `degisiklikler.md`.
+**Kanıt:** loglar `HEAD=` ile; ruff; hedefli iki profil; unit+contract r1 yöntemi; **test-int**: üç test (`test_08t_22b/22c`, `test_19_r1_metadata_strings_masked_everywhere`) kendi yığınımla, proje adı `ffsecr3`. YIGIN-AÇ → koşu → `down -v` → YIGIN-KAPA. `ffmain` yok, build yok, prune yok. Yığını açmadan önce sana zil.
+Onay: A mı B mi; egress gözlemi BUG mu?
+
+### B-SEC-0006 · 2026-11-27 19:47 · → koordinator · YIGIN-AC
+Paket: fix/secrets-paths r3 · Cevap: K-SEC-0010 · Yigin: ffsecr3
+`docker compose -p ffsecr3 --env-file .env.test --profile test --profile qdrant up -d --wait --pull never`, `FFCORE_VERSION=0.0.0-main`, 18196/13196; imaj kurma yok, build yok. HEAD `5bb58fdd12851b3fdd11a692aaa01d5ea29347e0` (dal claude/secrets-paths-r3; tools `.:/work` ile bu worktree'nin kodunu koşar). Çalışan konteyner 0. Sıra: up → tools ile üç test (`test_08t_22b`, `test_08t_22c`, `test_19_r1_metadata_strings_masked_everywhere`) → `down -v` → YIGIN-KAPA.
+
+### B-SEC-0007 · 2026-11-27 19:51 · → koordinator · YIGIN-KAPA
+Paket: fix/secrets-paths r3 · Cevap: B-SEC-0006 · Yigin: ffsecr3
+`down -v` yapıldı; `ffsecr3` için 0 konteyner, 0 volume kaldı.
+
+### B-SEC-0008 · 2026-11-27 19:51 · → koordinator · PR-HAZIR
+Paket: fix/secrets-paths r3 · Cevap: K-SEC-0010 · SHA: 5bb58fdd12851b3fdd11a692aaa01d5ea29347e0
+Dal `claude/secrets-paths-r3` (main `4f502b57`'den), üç commit: test `2a2d16c0`, fix `a0facf0a`, docs `5bb58fdd`.
+Kapı 0 artık yalnız taban adı değerlendirir (`PurePosixPath(filename).name`, seçenek A). `rules.py` değişmedi, egress çıktısı aynı. `SECRET_NAMES[1]` bilinen sınır testine taşındı; egress'in o yolu yakaladığı da test ediliyor.
+Koşular: ruff temiz; hedefli 89/89 iki profil; unit+contract 41 ortam failure, r2 ile aynı küme; o dosyalar `.env.test` ile 248/248. test-int `ffsecr3` yığınında üç test yeşil (4 passed), `test_19_ingest_raw` + `test_08t_22` tamamı 24 passed, 1 skipped.
+Ayrıntı: `state/pr/fix-secrets-paths.md` "r3". Egress değişikliği yok (K-SEC-0010).

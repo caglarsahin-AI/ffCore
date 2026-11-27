@@ -1,0 +1,149 @@
+HEAD=4f502b575aec41cfef6eaad5b001eccafdf853fe (+ uncommitted r3 tests)
+FFF.....FFF........FFF....................                               [100%]
+=================================== FAILURES ===================================
+_____ test_fsp_3_connector_paths_pass_gate0[confluence/DEMO/2001/2001.md] ______
+
+path = 'confluence/DEMO/2001/2001.md'
+
+    @pytest.mark.parametrize("path", CONNECTOR_PATHS)
+    def test_fsp_3_connector_paths_pass_gate0(path):
+>       assert scope.gate0_upload(path, 100) == ("ok", None), path
+E       AssertionError: confluence/DEMO/2001/2001.md
+E       assert ('skipped', 'name_secret') == ('ok', None)
+E         
+E         At index 0 diff: 'skipped' != 'ok'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_3_connector_paths.py:44: AssertionError
+____ test_fsp_3_connector_paths_pass_gate0[confluence/DEMO/DOC-1/DOC-1.md] _____
+
+path = 'confluence/DEMO/DOC-1/DOC-1.md'
+
+    @pytest.mark.parametrize("path", CONNECTOR_PATHS)
+    def test_fsp_3_connector_paths_pass_gate0(path):
+>       assert scope.gate0_upload(path, 100) == ("ok", None), path
+E       AssertionError: confluence/DEMO/DOC-1/DOC-1.md
+E       assert ('skipped', 'name_secret') == ('ok', None)
+E         
+E         At index 0 diff: 'skipped' != 'ok'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_3_connector_paths.py:44: AssertionError
+_ test_fsp_3_connector_paths_pass_gate0[confluence/ENG/12345678/architecture-overview.md] _
+
+path = 'confluence/ENG/12345678/architecture-overview.md'
+
+    @pytest.mark.parametrize("path", CONNECTOR_PATHS)
+    def test_fsp_3_connector_paths_pass_gate0(path):
+>       assert scope.gate0_upload(path, 100) == ("ok", None), path
+E       AssertionError: confluence/ENG/12345678/architecture-overview.md
+E       assert ('skipped', 'name_secret') == ('ok', None)
+E         
+E         At index 0 diff: 'skipped' != 'ok'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_3_connector_paths.py:44: AssertionError
+_____ test_fsp_3_connector_paths_pass_decide[confluence/DEMO/2001/2001.md] _____
+
+path = 'confluence/DEMO/2001/2001.md'
+
+    @pytest.mark.parametrize("path", CONNECTOR_PATHS)
+    def test_fsp_3_connector_paths_pass_decide(path):
+        when = datetime(2026, 11, 20)
+>       assert gate0.decide(path, 100, when, min_date=None) == ("ok", None), path
+E       AssertionError: confluence/DEMO/2001/2001.md
+E       assert ('skipped', 'name_secret') == ('ok', None)
+E         
+E         At index 0 diff: 'skipped' != 'ok'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_3_connector_paths.py:50: AssertionError
+____ test_fsp_3_connector_paths_pass_decide[confluence/DEMO/DOC-1/DOC-1.md] ____
+
+path = 'confluence/DEMO/DOC-1/DOC-1.md'
+
+    @pytest.mark.parametrize("path", CONNECTOR_PATHS)
+    def test_fsp_3_connector_paths_pass_decide(path):
+        when = datetime(2026, 11, 20)
+>       assert gate0.decide(path, 100, when, min_date=None) == ("ok", None), path
+E       AssertionError: confluence/DEMO/DOC-1/DOC-1.md
+E       assert ('skipped', 'name_secret') == ('ok', None)
+E         
+E         At index 0 diff: 'skipped' != 'ok'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_3_connector_paths.py:50: AssertionError
+_ test_fsp_3_connector_paths_pass_decide[confluence/ENG/12345678/architecture-overview.md] _
+
+path = 'confluence/ENG/12345678/architecture-overview.md'
+
+    @pytest.mark.parametrize("path", CONNECTOR_PATHS)
+    def test_fsp_3_connector_paths_pass_decide(path):
+        when = datetime(2026, 11, 20)
+>       assert gate0.decide(path, 100, when, min_date=None) == ("ok", None), path
+E       AssertionError: confluence/ENG/12345678/architecture-overview.md
+E       assert ('skipped', 'name_secret') == ('ok', None)
+E         
+E         At index 0 diff: 'skipped' != 'ok'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_3_connector_paths.py:50: AssertionError
+_ test_fsp_3_folder_secret_is_egress_limit[export/wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY.md] _
+
+path = 'export/wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY.md'
+
+    @pytest.mark.parametrize("path", FOLDER_SECRETS)
+    def test_fsp_3_folder_secret_is_egress_limit(path):
+        # Known limit (K-SEC-0010): Kapı 0 lets it in; the SOURCES header carries the whole path
+        # and egress finds the key there.
+>       assert scope.gate0_upload(path, 100) == ("ok", None), path
+E       AssertionError: export/wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY.md
+E       assert ('skipped', 'name_secret') == ('ok', None)
+E         
+E         At index 0 diff: 'skipped' != 'ok'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_3_connector_paths.py:69: AssertionError
+___ test_fsp_3_folder_secret_is_egress_limit[AKIAIOSFODNN7EXAMPLE/notes.md] ____
+
+path = 'AKIAIOSFODNN7EXAMPLE/notes.md'
+
+    @pytest.mark.parametrize("path", FOLDER_SECRETS)
+    def test_fsp_3_folder_secret_is_egress_limit(path):
+        # Known limit (K-SEC-0010): Kapı 0 lets it in; the SOURCES header carries the whole path
+        # and egress finds the key there.
+>       assert scope.gate0_upload(path, 100) == ("ok", None), path
+E       AssertionError: AKIAIOSFODNN7EXAMPLE/notes.md
+E       assert ('skipped', 'name_secret') == ('ok', None)
+E         
+E         At index 0 diff: 'skipped' != 'ok'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_3_connector_paths.py:69: AssertionError
+_ test_fsp_3_folder_secret_is_egress_limit[keys/Zx9qT4mN8vB2kL7pR3wY6hJ1/notes.md] _
+
+path = 'keys/Zx9qT4mN8vB2kL7pR3wY6hJ1/notes.md'
+
+    @pytest.mark.parametrize("path", FOLDER_SECRETS)
+    def test_fsp_3_folder_secret_is_egress_limit(path):
+        # Known limit (K-SEC-0010): Kapı 0 lets it in; the SOURCES header carries the whole path
+        # and egress finds the key there.
+>       assert scope.gate0_upload(path, 100) == ("ok", None), path
+E       AssertionError: keys/Zx9qT4mN8vB2kL7pR3wY6hJ1/notes.md
+E       assert ('skipped', 'name_secret') == ('ok', None)
+E         
+E         At index 0 diff: 'skipped' != 'ok'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_3_connector_paths.py:69: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fsp_3_connector_paths.py::test_fsp_3_connector_paths_pass_gate0[confluence/DEMO/2001/2001.md]
+FAILED tests/unit/test_fsp_3_connector_paths.py::test_fsp_3_connector_paths_pass_gate0[confluence/DEMO/DOC-1/DOC-1.md]
+FAILED tests/unit/test_fsp_3_connector_paths.py::test_fsp_3_connector_paths_pass_gate0[confluence/ENG/12345678/architecture-overview.md]
+FAILED tests/unit/test_fsp_3_connector_paths.py::test_fsp_3_connector_paths_pass_decide[confluence/DEMO/2001/2001.md]
+FAILED tests/unit/test_fsp_3_connector_paths.py::test_fsp_3_connector_paths_pass_decide[confluence/DEMO/DOC-1/DOC-1.md]
+FAILED tests/unit/test_fsp_3_connector_paths.py::test_fsp_3_connector_paths_pass_decide[confluence/ENG/12345678/architecture-overview.md]
+FAILED tests/unit/test_fsp_3_connector_paths.py::test_fsp_3_folder_secret_is_egress_limit[export/wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY.md]
+FAILED tests/unit/test_fsp_3_connector_paths.py::test_fsp_3_folder_secret_is_egress_limit[AKIAIOSFODNN7EXAMPLE/notes.md]
+FAILED tests/unit/test_fsp_3_connector_paths.py::test_fsp_3_folder_secret_is_egress_limit[keys/Zx9qT4mN8vB2kL7pR3wY6hJ1/notes.md]
+9 failed, 33 passed in 1.06s
