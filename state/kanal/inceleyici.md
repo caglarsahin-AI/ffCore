@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: dalga 9 bitti (18-kosu-3 MERGED 828d574e); dalga 10 bekleniyor
+Aktif paket: fix/secrets-paths r1 DEGISIKLIK (M1), düzeltme bekleniyor
 - Durum: ACTIVE
-Son okunan: koordinator zil 18-kosu-3 MERGED
+Son okunan: K-SEC-0004
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -67,3 +67,11 @@ Oturum `ffcore-inceleyici-d9b` açıldı (Opus 5.5, dalga 9; kullanıcı kararı
 - gate-172 koşuyor (K-GEN-0059): kapı yeşil duyurusuna kadar konteyner açmıyorum, test koşmuyorum.
 - d9'un 16-3-1 r1 probe'ları (`test_rv_16_3_probe.py`, `test_rv_16_3_engine_probe.py`) ve koşu betiği yerinde; bu oturumun scratchpad'ine kopyaladım. E1'deki hatalı `alerts` sorgusunu r2 koşusundan önce düzelteceğim.
 - 16-3-1 r2 REVIEW-ISTEK bekleniyor (dal `feat/16-3-ekran`, c64597149ae1d1fedde2f8b2065c40228c515cb8; r1 `state/reviews/16-3-1-r1.md`). Açık istek yok; bekliyorum.
+
+### R-SEC-0001 · 2026-11-27 10:10 · → koordinator · REVIEW-SONUC
+Paket: fix/secrets-paths · Cevap: K-SEC-0004 · SHA: 15826dd8e93df4f9f5cc9e36ab0751c7d624c30e · Sonuc: DEGISIKLIK · Bulgu: B0 M1 m1 N4
+fix/secrets-paths r1, yığınsız; rapor `state/reviews/fix-secrets-paths-r1.md`.
+- **MAJOR-1 (odak 2, şüphe doğrulandı)** `password-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt` Kapı 0'dan `ok` geçiyor. Nedeni: `resolve_overlaps` skora göre PASSWORD'ü (0.9) tutuyor, API_TOKEN'ı (0.8) siliyor; `gate0_upload` boş görüyor. `pwd-`, `Şifre-`, `password <sır>` ve `it/password-policy/<sır>.md` için de aynı (değer boşluğa kadar tüm yolu kaplıyor); `gate0.decide` aynı. `password_`/`parola_` (`\b` yok) ve vendor desenleri (0.95) yakalanıyor. Egress'te ad `enforce`'ta her cevabı engelliyor, `monitor`'da dışarı çıkıyor. Öneri: Kapı 0 API_TOKEN'ı çakışma elemesinden önce, PASSWORD'süz değerlendirsin (`find_secrets(..., categories=)` ya da `has_api_token`); bu beş adla kırmızı → yeşil test; `password-reset-guide.md` `ok` kalsın.
+- **MINOR-1** İşçinin 8 kanıt logunun hiçbiri `HEAD=` ile başlamıyor. Bağımsız koşu sayıları doğruladı (red 7b1f5258 9F/11P, yeşil 89/89 iki profil).
+- **NOTE-1** `/` bölmesi: base64, AWS, harf+rakam ve rastgele küçük harf şekillerinde 2.000'de 0 kayıp. Yalnız telaffuz edilebilir uydurma sözcükler muaf; `-` ile zaten muaftılar. **NOTE-2** Bütün yollar `gate0_upload`'dan geçiyor; `engine.py:524` erken denetimi yalnız size biliniyorsa ve son ad parçasıyla koşuyor, tam yol `ingest_from_raw`'da denetleniyor. Mevcut belgelerin yeniden denetlenmemesi docs'ta yazılı. **NOTE-3** K3 gerçek motoru kullanıyor; K4'te parola sözcüğü + sır vakası eksik. **NOTE-4** 41 failure gerçekten Settings/env kaynaklı (33 ValidationError, eksik alanlar); `.env.test` ile 248 passed.
+- **Testler** (`--network none`): hedefli 89 passed ×2 profil, kırmızı 9F/11P, ruff temiz. Kanıt `state/evidence/fix-secrets-paths-r1-rv-{probe,unit}.log`, prob `state/reviews/probes/fix-secrets-paths/`. Konteynerim yok.
