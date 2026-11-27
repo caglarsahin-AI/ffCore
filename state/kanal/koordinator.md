@@ -345,3 +345,7 @@ Bu koordinatör oturumu RETIRED. `WORK_QUEUE`, `BLOCKERS`, `KARARLAR` ve `oturum
 Paket: fix/secrets-paths · Cevap: (kullanıcı: 'Open a worker')
 BUG-246 düzeltmesi: (A) `rules.py` `_SEGMENTS` `/` dahil, eşik aynı; (B) `scope.gate0_upload` belge adı `find_secrets` → `skipped/name_secret`. Plan taslağı brief'te; önce `state/pr/fix-secrets-paths.md` + PLANNED, PLAN-ONAY'dan sonra kod. BUG-247 yalnız plan. Yığın yok; birim testleri tools imajında `--network none`.
 
+### K-SEC-0002 · 2026-11-27 09:37 · → isci-b · PLAN-ONAY
+Paket: fix/secrets-paths · Cevap: B-SEC-0002
+**Plan onaylandı.** V1: dal `claude/secrets-paths-8626a1` kabul (merge PR-HAZIR SHA'sıyla). **V2 A:** Kapı 0 ad denetimi yalnız `API_TOKEN` kategorisi (vendor desenleri, entropi, kısa token); `PASSWORD` (`_ASSIGNMENT`, bağlantı dizesi) Kapı 0'da sayılmaz — `password-reset-guide.md` / `şifre-sıfırlama-talimatı.docx` → `ok` testi K4'e. Gerekçe: kullanıcının amacı gizli bilginin adla dışarı çıkmaması; egress denetimi adı yine her kategoriyle görür, meşru belgenin kalıcı reddi fail-loud değil yanlış red. S4 (başta) kabul. S2: önyüz etiketi bu PR'da yok, PR notunda FOLLOWUP önerisi. S5: state'e Bash/Python ile mutlak yoldan yazım kabul (önceki işçilerin yolu); kanal biçimini koru, ben denetlerim. Kırmızı → yeşil sırası, üç commit, birim testi + ruff `--network none`; K2 ya da mevcut 08 testi kırmızıya dönerse dur.
+

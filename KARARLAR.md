@@ -146,6 +146,7 @@ Brief'lerde yazmayan ama planı şekillendiren kararlar. Koordinatör oturumu bu
 - 16 Kasım 2026 · Kanal mesaj biçimi kapalı listelerle · [Geliştirme düzeni]
 - 16 Kasım 2026 · SSE yanıtları no-transform taşır (Next proxy gzip tamponu) · [Geliştirme düzeni]
 - 23 Kasım 2026 · 16-1 main kapısı YEŞİL (gate-161: test 2265×2, test-int 1320/42, Vitest 349, e2e 1+211, hafıza spec'leri NER kopyasıyla koştu, skip 0); 16-1 DONE; 16-2 ve 17 kod serbest · [Geliştirme düzeni]
+- 27 Kasım 2026 · fix/secrets-paths PLAN-ONAY: V1 dal claude/secrets-paths-8626a1; V2 A Kapı 0 ad denetimi yalnız API_TOKEN (PASSWORD deseni `password-reset-guide.md` gibi meşru adları reddederdi); S4 ad denetimi Kapı 0 başında; S2 önyüz etiketi FOLLOWUP · [Geliştirme düzeni]
 - 27 Kasım 2026 · BUG-246 düzeltmesi dalga 10 öncesi (kullanıcı): kural `/` parça sınırı (eşik aynı) + ingest Kapı 0 `name_secret`; egress'te ad muafiyeti yok; BUG-247 yalnız plan; işçi isci-b-secrets; dalga 9 koordinatörü bu paket için yeniden etkin · [Geliştirme düzeni]
 - 26 Kasım 2026 · Koordinatör (dalga 9) HANDOFF + RETIRED; devir `state/HANDOFF-koordinator-dalga9.md`; dalga 10 koordinatörü yeni oturum (kullanıcı açar) · [Geliştirme düzeni]
 - 26 Kasım 2026 · Dalga 9 kapanış raporu TASLAK (`state/dalga/dalga-9-kapanis.md`): 14, 16, 17, 18-koşu-3 DONE; kullanıcı kararları 7a DRIFT-244, 7b BUG-246/247, 8 dalga 10 (önerim A: fix + 15 Kanallar + triage-3) · [Geliştirme düzeni]
