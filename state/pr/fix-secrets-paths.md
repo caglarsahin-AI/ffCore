@@ -105,9 +105,52 @@ K2'den biri `/` bölmesiyle bulgu dışına düşerse ya da mevcut 08 testlerind
 
 ## Varsayımlar ve brief'teki çelişkiler
 - V1: dal `claude/secrets-paths-8626a1` (S3).
-- V2: Kapı 0 ad denetiminin kategori kapsamı (S1); önerim A. Cevap gelene kadar açık.
+- V2: Kapı 0 ad denetiminin kategori kapsamı (S1): **A onaylandı** (K-SEC-0002), yalnız `API_TOKEN`.
 
 ## Kalan riskler
 - Bilinçli sınır: kod yolları ve URL'lerdeki üç ünsüzlü parçalar takılmaya devam eder.
 - `name_secret` önyüzde ham kodla görünür (S2).
 - Dilim 2 olmadan `password-*` adlı belgeler egress'te PASSWORD bulgusu üretmeye devam eder (enforce'ta blok).
+
+## Uygulama (PLAN-ONAY K-SEC-0002 sonrası)
+
+**HEAD:** `15826dd8e93df4f9f5cc9e36ab0751c7d624c30e` · dal `claude/secrets-paths-8626a1` · baz `941cbf97`
+
+| Commit | İçerik |
+|---|---|
+| `7b1f5258` | test: `test_fsp_1_secrets_paths.py`, `test_fsp_2_gate0_name.py` (kırmızı) |
+| `b9830b6d` | fix: `rules.py` `_SEGMENTS = [-_/]` + docstring; `scope.gate0_upload` başta `API_TOKEN` bulgusu → `skipped/name_secret`; `sources/gate0.py` docstring |
+| `15826dd8` | docs: `guardrail.md` (tablo + "Paths (BUG-246)" bölümü, bilinçli sınır), `bilgi-tabani.md` (format tablosu + Kapı 0 maddesi), `veri-kaynaklari.md` (ek Kapı 0 tablosu), `degisiklikler.md` |
+
+## Değişen dosyalar
+- backend/ffcore/guardrails/rules.py, backend/ffcore/knowledge/scope.py, backend/ffcore/sources/gate0.py
+- backend/tests/unit/test_fsp_1_secrets_paths.py, backend/tests/unit/test_fsp_2_gate0_name.py
+- docs/guardrail.md, docs/bilgi-tabani.md, docs/veri-kaynaklari.md, docs/degisiklikler.md
+
+## Kabul kriterleri → testler
+| # | Kriter | Test | Durum |
+|---|---|---|---|
+| K1 | Örnek yollar ve `[n] … (updated …)` başlığında bulgu yok | `test_fsp_1_document_paths_are_plain` ×3 | kırmızı → geçti |
+| K2 | `/` içeren AWS, base64, rastgele parçalar hâlâ `API_TOKEN`; `test_08e_6` değişmedi | `test_fsp_1_slash_secrets_still_found` ×5, `test_08e_6_*` | geçti (kodsuz da geçiyordu; muafiyetin genişlemediğini kanıtlar) |
+| K3 | `user_message` + iki veri kaynağı adlı kaynak, `secrets` egress enforce → `allow` | `test_fsp_1_sources_message_allowed_at_enforce_egress` | kırmızı (`block`, `secrets#0 failed`) → geçti |
+| K4 | Gizli ad → `skipped/name_secret` (biçimden önce, `.exe` dahil); düz adlar ve `password-reset-guide.md`, `şifre-sıfırlama-talimatı.docx`, `parola_politikasi.pdf` → `ok`; `binary`/`too_large` değişmez; `gate0.decide` aynı | `test_fsp_2_gate0_name_secret` ×4, `test_fsp_2_gate0_plain_names_pass` ×5, `test_fsp_2_gate0_other_reasons_unchanged`, `test_fsp_2_decide_name_secret` | kırmızı → geçti |
+| K5 | `test_08_egress_enforce`, `test_08t_secrets_short`, `test_08t_secrets_linear` | mevcut dosyalar | geçti |
+| K6 | `test_18_ds1_1` (e2e) | koordinatör kapısı | NOT_RUN (yığın yok, kapı koordinatörde) |
+
+## Çalıştırılan komutlar (tools imajı `ffcore/tools:0.0.0-main`, `--network none`, worktree salt okunur)
+| Komut | Ortam | Sonuç | Kanıt (`state/evidence/fix-secrets-paths/`) |
+|---|---|---|---|
+| pytest `test_fsp_1`, `test_fsp_2` (test commit'inde) | llmaas | 9 failed, 11 passed (beklenen kırmızı) | `red-20261127.log` |
+| ruff check + format --check (`make lint` kapsamı) | - | All checks passed, 661 files formatted | `ruff-20261127.log` |
+| pytest fsp + 08 secrets dosyaları | llmaas / airgap | 89 passed / 89 passed | `green-targeted-{llmaas,airgap}-20261127.log` |
+| pytest `tests/unit tests/contract` (`make test`), env dosyasız | llmaas / airgap | 2409 passed, 41 failed (hepsi `Settings` alanı eksik: `secret_key`, `fernet_key`, `offline`… ortam, değişiklikle ilgisiz) | `green-full-{llmaas,airgap}-20261127.log` |
+| aynı 21 dosya `--env-file .env.test` ile | llmaas / airgap | 248 passed / 248 passed | `green-rerun-envtest-{llmaas,airgap}-20261127.log` |
+| tam test-int slotu (ENV-209) | - | istenmedi: paylaşılan modül listesine (egress, readiness, config, runtime graph, audit), OpenAPI'ye ya da test sözleşmesine dokunulmadı; `knowledge/scope.py` artık `guardrails.rules`'u içe aktarıyor (yeni bağımlılık kenarı, döngü yok: tüm birim testleri içe aktarıyor) | - |
+
+Not: tam koşu sırasında docs dosyaları düzenleniyordu; docs commit'i koşu bitmeden atıldı, kod commit'i koşu başlamadan sonraki hâliyle aynı.
+
+## Bilinçli sınırlar ve FOLLOWUP önerileri
+- `src/`, `docs/`, `display`, `example` gibi parçalar sözcük sayılmaz; 24+ karakterlik kod yolları ve bazı URL'ler bulgu olmaya devam eder (docs "Paths" bölümünde yazılı).
+- **FOLLOWUP önerisi (isci-c):** `frontend/lib/knowledge.ts` `GATE_REASONS` + `frontend/messages/{en,tr}.json` için `name_secret` etiketi; şimdilik ekran kodu ham gösterir.
+- BUG-247 (Dilim 2) uygulanmadı: `password-*` / `şifre-*` adlı belgeler egress'te PASSWORD bulgusu vermeye devam eder (enforce'ta blok); Dilim 2 planına S1 eki yazılı.
+- Mevcut belgeler yeniden ingest edilmedikçe Kapı 0'dan yeniden geçmez.

@@ -1,0 +1,137 @@
+FFF.....FFFFF......F                                                     [100%]
+=================================== FAILURES ===================================
+_ test_fsp_1_document_paths_are_plain[politika-klasoru/politikalar/seyahat.md] _
+
+path = 'politika-klasoru/politikalar/seyahat.md'
+
+    @pytest.mark.parametrize("path", PATHS)
+    def test_fsp_1_document_paths_are_plain(path):
+>       assert not find_secrets(path), path
+E       AssertionError: politika-klasoru/politikalar/seyahat.md
+E       assert not [Finding(category='API_TOKEN', start=0, end=36, score=0.8, evidence='high entropy 3.7 bits/char', value='politika-klasoru/politikalar/seyahat')]
+E        +  where [Finding(category='API_TOKEN', start=0, end=36, score=0.8, evidence='high entropy 3.7 bits/char', value='politika-klasoru/politikalar/seyahat')] = find_secrets('politika-klasoru/politikalar/seyahat.md')
+
+tests/unit/test_fsp_1_secrets_paths.py:28: AssertionError
+_____ test_fsp_1_document_paths_are_plain[ik-paylasim/politikalar/izin.md] _____
+
+path = 'ik-paylasim/politikalar/izin.md'
+
+    @pytest.mark.parametrize("path", PATHS)
+    def test_fsp_1_document_paths_are_plain(path):
+>       assert not find_secrets(path), path
+E       AssertionError: ik-paylasim/politikalar/izin.md
+E       assert not [Finding(category='API_TOKEN', start=0, end=28, score=0.8, evidence='high entropy 3.6 bits/char', value='ik-paylasim/politikalar/izin')]
+E        +  where [Finding(category='API_TOKEN', start=0, end=28, score=0.8, evidence='high entropy 3.6 bits/char', value='ik-paylasim/politikalar/izin')] = find_secrets('ik-paylasim/politikalar/izin.md')
+
+tests/unit/test_fsp_1_secrets_paths.py:28: AssertionError
+_ test_fsp_1_document_paths_are_plain[kalite/prosedurler/dezenfeksiyon-talimati.md] _
+
+path = 'kalite/prosedurler/dezenfeksiyon-talimati.md'
+
+    @pytest.mark.parametrize("path", PATHS)
+    def test_fsp_1_document_paths_are_plain(path):
+>       assert not find_secrets(path), path
+E       AssertionError: kalite/prosedurler/dezenfeksiyon-talimati.md
+E       assert not [Finding(category='API_TOKEN', start=0, end=41, score=0.8, evidence='high entropy 4.0 bits/char', value='kalite/prosedurler/dezenfeksiyon-talimati')]
+E        +  where [Finding(category='API_TOKEN', start=0, end=41, score=0.8, evidence='high entropy 4.0 bits/char', value='kalite/prosedurler/dezenfeksiyon-talimati')] = find_secrets('kalite/prosedurler/dezenfeksiyon-talimati.md')
+
+tests/unit/test_fsp_1_secrets_paths.py:28: AssertionError
+_____________ test_fsp_1_sources_message_allowed_at_enforce_egress _____________
+
+    def test_fsp_1_sources_message_allowed_at_enforce_egress():
+        message = user_message(
+            "Yıllık izin için ne zaman başvurmalıyım?",
+            [_source(1, PATHS[1]), _source(2, PATHS[0])],
+        )
+        rule = Rule(type="secrets", action="block", stages=["egress"])
+        policy = ResolvedPolicy(key="p", spec=PolicySpec(rules=[rule], mode="enforce"))
+        ctx = EvalContext(
+            egress_enabled=True, run_id="r1", project_id="p1", token_store=MemoryTokenStore()
+        )
+        decision = asyncio.run(evaluate(message, "egress", policy, ctx=ctx))
+>       assert decision.action == "allow", [(e.rule, e.status) for e in decision.events]
+E       AssertionError: [('secrets#0', 'failed')]
+E       assert 'block' == 'allow'
+E         
+E         - allow
+E         + block
+
+tests/unit/test_fsp_1_secrets_paths.py:72: AssertionError
+_____ test_fsp_2_gate0_name_secret[anahtar-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt] ______
+
+name = 'anahtar-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt'
+
+    @pytest.mark.parametrize("name", SECRET_NAMES)
+    def test_fsp_2_gate0_name_secret(name):
+>       assert scope.gate0_upload(name, 100) == ("skipped", "name_secret"), name
+E       AssertionError: anahtar-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt
+E       assert ('ok', None) == ('skipped', 'name_secret')
+E         
+E         At index 0 diff: 'ok' != 'skipped'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_2_gate0_name.py:28: AssertionError
+_ test_fsp_2_gate0_name_secret[export/wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY.md] _
+
+name = 'export/wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY.md'
+
+    @pytest.mark.parametrize("name", SECRET_NAMES)
+    def test_fsp_2_gate0_name_secret(name):
+>       assert scope.gate0_upload(name, 100) == ("skipped", "name_secret"), name
+E       AssertionError: export/wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY.md
+E       assert ('ok', None) == ('skipped', 'name_secret')
+E         
+E         At index 0 diff: 'ok' != 'skipped'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_2_gate0_name.py:28: AssertionError
+__ test_fsp_2_gate0_name_secret[ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8.pdf] __
+
+name = 'ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8.pdf'
+
+    @pytest.mark.parametrize("name", SECRET_NAMES)
+    def test_fsp_2_gate0_name_secret(name):
+>       assert scope.gate0_upload(name, 100) == ("skipped", "name_secret"), name
+E       AssertionError: ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8.pdf
+E       assert ('ok', None) == ('skipped', 'name_secret')
+E         
+E         At index 0 diff: 'ok' != 'skipped'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_2_gate0_name.py:28: AssertionError
+_____ test_fsp_2_gate0_name_secret[anahtar-Zx9qT2mK7vB4nR8wL1pY6sD3h.exe] ______
+
+name = 'anahtar-Zx9qT2mK7vB4nR8wL1pY6sD3h.exe'
+
+    @pytest.mark.parametrize("name", SECRET_NAMES)
+    def test_fsp_2_gate0_name_secret(name):
+>       assert scope.gate0_upload(name, 100) == ("skipped", "name_secret"), name
+E       AssertionError: anahtar-Zx9qT2mK7vB4nR8wL1pY6sD3h.exe
+E       assert ('skipped', 'binary') == ('skipped', 'name_secret')
+E         
+E         At index 1 diff: 'binary' != 'name_secret'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_2_gate0_name.py:28: AssertionError
+________________________ test_fsp_2_decide_name_secret _________________________
+
+    def test_fsp_2_decide_name_secret():
+        when = datetime(2026, 11, 20)
+>       assert gate0.decide(SECRET_NAMES[0], 100, when, min_date=None) == ("skipped", "name_secret")
+E       AssertionError: assert ('ok', None) == ('skipped', 'name_secret')
+E         
+E         At index 0 diff: 'ok' != 'skipped'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_2_gate0_name.py:52: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fsp_1_secrets_paths.py::test_fsp_1_document_paths_are_plain[politika-klasoru/politikalar/seyahat.md]
+FAILED tests/unit/test_fsp_1_secrets_paths.py::test_fsp_1_document_paths_are_plain[ik-paylasim/politikalar/izin.md]
+FAILED tests/unit/test_fsp_1_secrets_paths.py::test_fsp_1_document_paths_are_plain[kalite/prosedurler/dezenfeksiyon-talimati.md]
+FAILED tests/unit/test_fsp_1_secrets_paths.py::test_fsp_1_sources_message_allowed_at_enforce_egress
+FAILED tests/unit/test_fsp_2_gate0_name.py::test_fsp_2_gate0_name_secret[anahtar-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt]
+FAILED tests/unit/test_fsp_2_gate0_name.py::test_fsp_2_gate0_name_secret[export/wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY.md]
+FAILED tests/unit/test_fsp_2_gate0_name.py::test_fsp_2_gate0_name_secret[ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8.pdf]
+FAILED tests/unit/test_fsp_2_gate0_name.py::test_fsp_2_gate0_name_secret[anahtar-Zx9qT2mK7vB4nR8wL1pY6sD3h.exe]
+FAILED tests/unit/test_fsp_2_gate0_name.py::test_fsp_2_decide_name_secret - A...
+9 failed, 11 passed in 2.46s
