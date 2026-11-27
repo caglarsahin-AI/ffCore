@@ -136,13 +136,27 @@ def shannon_bits(value: str) -> float:
 
 
 def find_secrets(text: str) -> list[Finding]:
+    return resolve_overlaps(_secret_hits(text, passwords=True))
+
+
+def find_api_tokens(text: str) -> list[Finding]:
+    """API_TOKEN findings alone, with overlaps resolved among them (Kapı 0 document names,
+    BUG-246). Without the password rules, so a password keyword before a key (its PASSWORD
+    finding outscores the token's) does not hide the key (r1 MAJOR-1)."""
+    return resolve_overlaps(_secret_hits(text, passwords=False))
+
+
+def _secret_hits(text: str, *, passwords: bool) -> list[Finding]:
     hits = []
     for category, pattern, evidence in _VENDOR_RE:
+        if category == "PASSWORD" and not passwords:
+            continue
         for m in pattern.finditer(text):
             hits.append(Finding(category, m.start(), m.end(), 0.95, evidence, m.group(0)))
-    for m in _ASSIGNMENT.finditer(text):
-        start, end = m.span("value")
-        hits.append(Finding("PASSWORD", start, end, 0.9, "password keyword", m.group("value")))
+    if passwords:
+        for m in _ASSIGNMENT.finditer(text):
+            start, end = m.span("value")
+            hits.append(Finding("PASSWORD", start, end, 0.9, "password keyword", m.group("value")))
     for m in _TOKEN.finditer(text):
         value = m.group(0)
         if (
@@ -181,7 +195,7 @@ def find_secrets(text: str) -> list[Finding]:
                 "API_TOKEN", start, end, 0.85, f"credential word '{word}' before the value", value
             )
         )
-    return resolve_overlaps(hits)
+    return hits
 
 
 class ToolArgumentsNotObject(ValueError):
