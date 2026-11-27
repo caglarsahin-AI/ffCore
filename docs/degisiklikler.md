@@ -4,6 +4,19 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-11-28 · fix/secrets-paths · Document names at egress (BUG-246)
+
+- **What:** with `secrets` enforced at egress, an answer built on a Confluence source
+  (`confluence/DEMO/2001/2001.md`, `…/architecture-overview.md`) was blocked: the name in the
+  SOURCES header read as a token. Egress `secrets` now skips a document name where it heads its
+  source (`[n] <name>`) for the sources that passed egress in the run; nothing is cut, other rules
+  still see the name, and chunk text, question and model text are checked in full. Known limits:
+  a key in a folder name passes; a name the model writes in its own text is still checked
+  (`docs/guardrail.md` "Document names at egress").
+- **Kapı 0:** only the file name is checked for a secret, not the folders of a path
+  (`confluence/DEMO/2001/2001.md` passes); folder-name keys pass Kapı 0 and egress.
+- **To do:** nothing.
+
 ## 2026-11-27 · fix/secrets-paths · Document paths are not secrets (BUG-246)
 
 - **What:** the `secrets` rule no longer takes data-source document names
@@ -15,8 +28,7 @@ if anything.
   skipped with `name_secret` (manual upload, attachments, raw ingest, source connectors); the
   value is not stored. Password-keyword findings do not count in names (a token after
   the keyword does: `password-<key>.txt` is refused). Only the file name is checked, not the
-  folders of a path (`confluence/DEMO/2001/2001.md` passes); a key in a folder name is left
-  to egress. The console shows the
+  folders of a path (`confluence/DEMO/2001/2001.md` passes). The console shows the
   code as it is until it gets a label.
 - **To do:** nothing. Documents already indexed keep their state; Kapı 0 checks a name when the
   document is next uploaded or changed at its source (`name_secret` in the ingest report).
