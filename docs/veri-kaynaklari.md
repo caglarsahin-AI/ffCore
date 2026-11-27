@@ -93,6 +93,7 @@ Decided from the listing (name, size, date, type), recorded per attachment in
 
 | Reason | When |
 |---|---|
+| `name_secret` | the name carries a secret (an API token finding of the `secrets` rule; checked first, value not stored) |
 | `binary`, `out_of_scope` | executables; archives, spreadsheets, csv/tsv, sql, images, wsdl |
 | `too_large` | over 500 MB (5 MB for plain text/log/json/xml/yaml); also checked while streaming |
 | `stale` | older than `ATTACHMENT_MIN_DATE` (unset = no date rule) |

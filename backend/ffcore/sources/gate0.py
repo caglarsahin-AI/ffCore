@@ -2,8 +2,9 @@
 
 Order (first match wins; each skip is recorded with its reason, nothing is dropped silently):
 1. empty name → `name_invalid`;
-2. 04's format and size rule (`scope.gate0_upload`: binary, out_of_scope, video_disabled,
-   libreoffice_unavailable, too_large; the limit is 5 MB for plain text, 500 MB otherwise);
+2. 04's name, format and size rule (`scope.gate0_upload`: name_secret, binary, out_of_scope,
+   video_disabled, libreoffice_unavailable, too_large; the limit is 5 MB for plain text,
+   500 MB otherwise);
 3. the source date rule `ATTACHMENT_MIN_DATE` (only connectors have a source date): older →
    `stale`; an attachment without a date passes (the source did not say);
 4. the duplicate rule is the engine's (`shared_from`, it needs the database).

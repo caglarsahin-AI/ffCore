@@ -128,6 +128,7 @@ fails with `encoding_undecodable` instead of entering the index with broken lett
 | txt, log, json, xml, yaml | as text, fenced |
 | old Office (`.ppt`, `.vsd`, binary `.doc`), video | skipped with `libreoffice_unavailable` / `video_disabled` (see "Video") |
 | archives, spreadsheets, csv, sql, images, binaries | skipped with `out_of_scope` / `binary` |
+| any format whose name carries a secret | skipped with `name_secret` (see the gates below) |
 
 Every file converts in a worker process with `CONVERT_TIMEOUT_SECONDS` (600); past it the process
 is killed, the document is `timeout` and the next file goes on. A `timeout` is not retried by a
@@ -156,8 +157,13 @@ Each gate keeps its own status (`ok`, `flagged`, `skipped`) and reason; nothing 
 the `ingest_gate_stats` view counts source × gate × reason (per gate the totals equal the
 documents).
 
-- Kapı 0 (scope, before conversion): binaries, out-of-scope formats, size (plain text 5 MB,
-  others 500 MB).
+- Kapı 0 (scope, before conversion): a name that carries a secret (`name_secret`, checked first:
+  the `secrets` rule's API token findings, i.e. vendor keys, 32+ hex, high-entropy and named
+  short tokens; the password-keyword rule does not count here, so `password-reset-guide.md`
+  passes, and an API token after a password keyword still counts, so `password-<key>.txt` is
+  refused; the value is not stored), binaries, out-of-scope formats, size (plain text 5 MB,
+  others 500 MB). The name is shown in every SOURCES block that cites the document, so a key in
+  it would leave with the answer; egress still checks names with every category.
 - Kapı 1 (document): empty, too short (30 tokens; a short body passes when its attachments have
   text), template, duplicate of another document's text (`duplicate_of:<id>`; the first owner
   keeps it), language not in `ALLOWED_LANGUAGES` (`tr,en`; a text with neither Turkish nor
