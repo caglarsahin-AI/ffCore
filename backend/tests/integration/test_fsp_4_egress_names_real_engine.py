@@ -81,7 +81,8 @@ def test_fsp_4_real_engine_connector_names_allowed(database_url, pg, make_projec
 def test_fsp_4_real_engine_key_in_chunk_blocks(database_url, pg, make_project):
     project_id = make_project()
     run_id = seed_run(pg, project_id, definition())
-    sources = [_source(1, CONFLUENCE, "Erişim AKIAIOSFODNN7EXAMPLE burada."), _source(2, ARCHITECTURE)]
+    keyed = _source(1, CONFLUENCE, "Erişim AKIAIOSFODNN7EXAMPLE burada.")
+    sources = [keyed, _source(2, ARCHITECTURE)]
     message = user_message("İzin?", sources)
     with pytest.raises(StopRun) as raised:
         _check(database_url, run_id, project_id, message, [CONFLUENCE, ARCHITECTURE])
