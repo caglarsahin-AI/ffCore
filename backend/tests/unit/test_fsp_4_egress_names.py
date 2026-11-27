@@ -18,8 +18,9 @@ from ffcore.guardrails.engine import EvalContext, evaluate
 from ffcore.guardrails.masking import MemoryTokenStore
 from ffcore.guardrails.rules import find_secrets
 from ffcore.guardrails.schemas import PiiPolicySpec, PolicySpec, ResolvedPolicy, Rule
-from ffcore.runtime.graph import guard_in, retrieve, tools
+from ffcore.runtime.graph import guard_in, model, retrieve, tools
 from ffcore.runtime.prompting import Source, user_message
+from ffcore.runtime.state import GuardResult, StopRun
 from tests.unit.test_08t_source_egress import BLOB, _ctx, _state, _tool_state
 from tests.unit.test_134_egress_all_messages import MaskingGuard
 
@@ -166,3 +167,88 @@ def test_fsp_4_search_tool_fills_names_from_passed_hits_only():
     ctx, _ = _ctx(guard, [BLOB, "Fesih süresi otuz gündür."], knowledge_mode="tool")
     run(tools(_tool_state(), SimpleNamespace(context=ctx)))
     assert ctx.document_names == {"doc-2"}
+
+
+# r5 (r4 review MAJOR-1): a run that resumes (after an approval, ask_user or a crash) gets a
+# fresh RunContext; the names come back from the checkpointed `state["sources"]`, which holds
+# only the sources that passed egress (retrieve keeps `kept`, the search tool appends its kept
+# hits; a blocked chunk is named only in the `sources` event's `blocked`).
+
+
+class EngineSecretsGuard:
+    """The real engine with an enforce egress `secrets` rule, as EngineGuard calls it."""
+
+    def __init__(self):
+        self.names = []
+
+    async def check(self, stage, text, *, tool=None, document_names=()):
+        if stage != "egress":
+            return GuardResult("allow", text, None, None, 0)
+        self.names.append(tuple(document_names))
+        ctx = EvalContext(
+            egress_enabled=True,
+            run_id="r1",
+            project_id="p1",
+            token_store=MemoryTokenStore(),
+            document_names=tuple(document_names),
+        )
+        decision = await evaluate(text, "egress", _secrets_policy(), ctx=ctx)
+        return GuardResult(decision.action, decision.text_out, decision.message, "ref", 1)
+
+
+def _fresh(guard):
+    ctx, rec = _ctx(guard, [])
+    assert ctx.document_names == set()
+    return ctx, rec
+
+
+def _resumed_state(messages, sources):
+    return _state() | {"messages": messages, "sources": [s.public() for s in sources]}
+
+
+SOURCES = [_source(1, CONFLUENCE), _source(2, ARCHITECTURE)]
+USER = {"role": "user", "content": user_message(QUESTION, SOURCES)}
+SYSTEM = {"role": "system", "content": "You answer from the sources."}
+
+
+def test_fsp_4_resumed_model_call_allows_sources_message():
+    # After an approval or ask_user the model node runs first on a fresh context.
+    ctx, rec = _fresh(EngineSecretsGuard())
+    run(model(_resumed_state([SYSTEM, USER], SOURCES), SimpleNamespace(context=ctx)))
+    assert rec.sent and ctx.document_names == {CONFLUENCE, ARCHITECTURE}
+
+
+def test_fsp_4_resumed_model_call_allows_search_result():
+    hits = [_source(3, CONFLUENCE)]
+    function = {"name": "search_documents", "arguments": "{}"}
+    calls = [{"id": "t1", "type": "function", "function": function}]
+    result = f"[3] {CONFLUENCE} (Politikalar > İzin)\n{PLAIN}"
+    messages = [
+        SYSTEM,
+        {"role": "user", "content": QUESTION},
+        {"role": "assistant", "content": "", "tool_calls": calls},
+        {"role": "tool", "tool_call_id": "t1", "content": result},
+    ]
+    ctx, rec = _fresh(EngineSecretsGuard())
+    run(model(_resumed_state(messages, hits), SimpleNamespace(context=ctx)))
+    assert rec.sent
+
+
+def test_fsp_4_guard_in_after_crash_allows():
+    # A crash between retrieve and guard_in: guard_in resumes on a fresh context.
+    ctx, _ = _fresh(EngineSecretsGuard())
+    state = _state() | {
+        "question": QUESTION,
+        "sources": [s.public() | {"text": s.text} for s in SOURCES],
+    }
+    update = run(guard_in(state, SimpleNamespace(context=ctx)))
+    assert update["messages"][-1]["content"].startswith("SOURCES")
+
+
+def test_fsp_4_resumed_name_not_in_state_is_not_exempt():
+    # A header whose name is not among the state's sources (a blocked chunk never is) stays a
+    # finding on resume.
+    ctx, rec = _fresh(EngineSecretsGuard())
+    with pytest.raises(StopRun) as raised:
+        run(model(_resumed_state([SYSTEM, USER], SOURCES[1:]), SimpleNamespace(context=ctx)))
+    assert raised.value.code == "guardrail_block" and rec.sent == []
