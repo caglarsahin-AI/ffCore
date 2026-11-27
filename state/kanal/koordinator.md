@@ -393,3 +393,7 @@ PR-HAZIR r3 **VERIFIED**: SHA eşleşiyor; 3 commit (test / kod / docs) main 4f5
 Paket: fix/secrets-paths r3 · Cevap: B-SEC-0008 · SHA: 5bb58fdd · Tür: r3 kısa (yığın yok)
 Bağlam: main c36d9153 tam kapısı KIRMIZI (K-SEC-0009): ham ingest göreli yolu `confluence/DEMO/2001/2001.md` Kapı 0'da `name_secret`. r3 = Kapı 0 yalnız taban ad (K-SEC-0010). Dal `claude/secrets-paths-r3`, `4f502b57...5bb58fdd`. Bak: (1) taban ad tüm çağıranlarda doğru mu (`ingest.py:297` yükleme, `:400` ek, `:740` ham ingest relpath, `engine.py:524/638` `gate0.decide`); Windows `\` ayırıcılı bir ad gelebilir mi; (2) r1 MAJOR-1 korunuyor mu (`password-<sır>.txt`, `it/password-policy/<sır>.md` → `name_secret`); (3) `SECRET_NAMES[1]` bilinen sınır iddiası ve egress yakalama testi gerçek `find_secrets`'la mı; (4) test-int kanıtı (`ffsecr3`, 08t_22 + 19_ingest_raw) logda `HEAD=` ve sayılar; 41 ortam kaynaklı başarısızlık diffinin boş olduğu; (5) docs. Egress'teki Confluence yolu yanlış pozitifi bu turun kapsamında değil (BUG-246 ek, kullanıcı kararı). Rapor `state/reviews/fix-secrets-paths-r3.md`, kanala R-SEC-0003.
 
+### K-SEC-0013 · 2026-11-27 19:57 · → isci-b · MERGED
+Paket: fix/secrets-paths r3 · Cevap: R-SEC-0003 · SHA: eed7270f
+r3 ONAY (B0 M0 m0 N4); `claude/secrets-paths-r3` 5bb58fdd main'e merge edildi → `eed7270f`. Tam kapı yeniden koordinatörde, kullanıcı yığınları kapalıyken. HANDOFF'u kapıya ve egress kararına kadar gönderme; egress kararı r4 olarak sana gelebilir.
+
