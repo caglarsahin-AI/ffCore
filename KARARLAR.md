@@ -146,6 +146,7 @@ Brief'lerde yazmayan ama planı şekillendiren kararlar. Koordinatör oturumu bu
 - 16 Kasım 2026 · Kanal mesaj biçimi kapalı listelerle · [Geliştirme düzeni]
 - 16 Kasım 2026 · SSE yanıtları no-transform taşır (Next proxy gzip tamponu) · [Geliştirme düzeni]
 - 23 Kasım 2026 · 16-1 main kapısı YEŞİL (gate-161: test 2265×2, test-int 1320/42, Vitest 349, e2e 1+211, hafıza spec'leri NER kopyasıyla koştu, skip 0); 16-1 DONE; 16-2 ve 17 kod serbest · [Geliştirme düzeni]
+- 27 Kasım 2026 · gate-fsp2 (main 2296cecc, r3 dahil): yalnız test-int 1 failed `test_03c_1` (uyarılar, paketle ilgisiz; tek başına 3/3 yeşil) → kural gereği KIRMIZI yazıldı, paket deltası kabul (koordinatör kararı); kararsız testler FOLLOWUP-248; BUG-246 egress kısmı açık · [Geliştirme düzeni]
 - 27 Kasım 2026 · fix/secrets-paths r3 ONAY (R-SEC-0003 B0 M0 m0 N4) → MERGED eed7270f; tam kapı yeniden kullanıcı yığınları kapalıyken · [Geliştirme düzeni]
 - 27 Kasım 2026 · fix/secrets-paths r3 PLAN-ONAY: Kapı 0 yalnız taban adı denetler (kaynak motoru ve ekler zaten taban ad; klasör kaynağın yapısı); `/` ile bölünmüş anahtar Kapı 0'da bilinen sınır, egress yakalar; egress'te Confluence yolu yanlış pozitifi BUG-246 kapsamında, yön kullanıcı kararı · [Geliştirme düzeni]
 - 27 Kasım 2026 · fix/secrets-paths kapısı KIRMIZI (main c36d9153): Kapı 0 ham ingest göreli yolunu (`confluence/DEMO/2001/2001.md`) `name_secret` ile reddediyor (`confluence` 3 ünsüz dizisi → sözcük değil → entropi); r3 işçide, BUG-246 açık · [Geliştirme düzeni]

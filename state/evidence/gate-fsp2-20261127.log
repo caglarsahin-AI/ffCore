@@ -1,0 +1,503 @@
+=== gate-fsp2 main 2296cecc HEAD=2296cecc5a3d7c867a9a1ca16a49bf7fd1b150ed 2026-11-27 19:58:19
+
+=== 19:58:19 VM disk headroom (ENV-235, floor 15 GB)
+vm_free_gb=22
+disk exit=0
+
+=== 19:58:22 third-party images present (ENV-238)
+images exit=0
+
+=== 19:59:18 hook tests (host py -3.12, FOLLOWUP-212)
+.................................                                        [100%]
+465 passed in 77.42s (0:01:17)
+hooks exit=0
+
+=== 20:00:38 compose config
+config exit=0
+
+=== 20:00:45 compose config egress+tls
+config-egress-tls exit=0
+
+=== 20:00:52 compose config vllm
+config-vllm exit=0
+
+=== 20:00:57 compose config e2e
+config-e2e exit=0
+
+=== 20:01:03 up -d --build --pull never --wait (+ tools image: FOLLOWUP tools profile was never rebuilt by the gate)
+ Volume "ffmain_langfuse_minio_data"  Creating
+ Volume "ffmain_langfuse_minio_data"  Created
+ Container ffmain-tools-1  Creating
+ Container ffmain-tools-1  Created
+tools-build exit=0
+ Container ffmain-fake-llm-1  Healthy
+ Container ffmain-qdrant-1  Healthy
+ Container ffmain-langfuse-redis-1  Healthy
+ Container ffmain-langfuse-worker-1  Healthy
+ Container ffmain-litellm-1  Healthy
+ Container ffmain-langfuse-web-1  Healthy
+ Container ffmain-frontend-1  Healthy
+ Container ffmain-agent-worker-1  Healthy
+ Container ffmain-mcp-search-1  Healthy
+ Container ffmain-mcp-sql-1  Healthy
+up exit=0
+ffcore/frontend:0.0.0-main 2026-11-27 20:02:16 +0300 +03
+ffcore/backend:0.0.0-main 2026-11-27 20:01:19 +0300 +03
+ffcore/tools:0.0.0-main 2026-11-24 17:41:03 +0300 +03
+ffcore/e2e:0.0.0-main 2026-11-24 05:07:11 +0300 +03
+
+=== 20:03:25 lint
+ruff check backend scripts data/samples/scripts services tests/deploy
+All checks passed!
+ruff format --check backend scripts data/samples/scripts services tests/deploy
+662 files already formatted
+lint exit=0
+
+=== 20:03:40 alembic heads
+17_0001 (07, 04a, 03b, 03a, 14, 17, 12, 05a, 16, 04b, 08, 05b, 03c, 11, 06b, 09, 06a) (head)
+heads exit=0
+
+=== 20:03:53 make test llmaas
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+..................................Message: 'Got event: http.disconnect. Stop streaming.'
+Arguments: ()
+...................................... [ 17%]
+...................................................Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/logging/__init__.py", line 1163, in emit
+    stream.write(msg + self.terminator)
+.ValueError: I/O operation on closed file.
+Call stack:
+.  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/lifespan/on.py", line 86, in main
+    await app(scope, self.receive, self.send)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 30, in __call__
+    return await self.app(scope, receive, send)
+  File "/work/backend/tests/mcp_fixture.py", line 68, in app
+    await inner(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+.  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 692, in app
+    await self.lifespan(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+.................. [ 20%]
+...............................................--- Logging error ---
+.Traceback (most recent call last):
+........................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.................................                                        [100%]
+=============================== warnings summary ===============================
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2481 passed, 2 warnings in 225.54s (0:03:45)
+test exit=0
+
+=== 20:08:03 make test airgap
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................----------------------------------------................................ [ 11%]
+........................................................................ [ 14%]
+...................................Message: 'Got event: http.disconnect. Stop streaming.'
+Arguments: ()
+..................................... [ 17%]
+...........................................Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/logging/__init__.py", line 1163, in emit
+    stream.write(msg + self.terminator)
+.ValueError: I/O operation on closed file.
+Call stack:
+.  File "/usr/local/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+.  File "/opt/venv/lib/python3.12/site-packages/uvicorn/lifespan/on.py", line 86, in main
+    await app(scope, self.receive, self.send)
+.  File "/opt/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 30, in __call__
+    return await self.app(scope, receive, send)
+  File "/work/backend/tests/mcp_fixture.py", line 68, in app
+    await inner(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+.  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 692, in app
+    await self.lifespan(scope, receive, send)
+.  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/usr/local/lib/python3.12/contextlib.py", line 217, in __aexit__
+    await anext(self.gen)
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/streamable_http_manager.py", line 166, in run
+    logger.info("StreamableHTTP session manager shutting down")
+....................... [ 20%]
+..................................................Message: '%s gave up: transport write blocked'
+Arguments: ('shutdown error response for request 2',)
+--- Logging error ---
+...................... [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.................................                                        [100%]
+=============================== warnings summary ===============================
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2481 passed, 2 warnings in 217.90s (0:03:37)
+test-airgap exit=0
+
+=== 20:11:58 test-samples
+
+----------------------------------------------------------------------
+Ran 55 tests in 2.873s
+
+OK (skipped=5)
+samples exit=0
+
+=== 20:12:10 test-int
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+.......................................................................s [ 19%]
+.F...................................................................... [ 24%]
+..............................................................s......... [ 29%]
+........................................................................ [ 34%]
+.............................................................s.......... [ 38%]
+........................................................................ [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 53%]
+........................................................................ [ 58%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+...........ssssssss..................................................... [ 72%]
+...................................................................sssss [ 77%]
+sssssssssssssssssssssssss............................................... [ 82%]
+........................................................................ [ 87%]
+........................................................................ [ 92%]
+.........................................s.............................. [ 97%]
+..........................................                               [100%]
+=================================== FAILURES ===================================
+______________________ test_03c_1_service_down_after_5min ______________________
+
+database_url = 'postgresql+psycopg://ffcore:dummy-not-secret-postgres@postgres:5432/ffcore_test_2df874c46ff0'
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+global_rules = <function global_rules.<locals>.make at 0x7f170e9009a0>
+superadmin = <starlette.testclient.TestClient object at 0x7f170ebca060>
+
+    def test_03c_1_service_down_after_5min(database_url, settings, global_rules, superadmin):
+        global_rules(kind="service_down", channel="ui")
+        now = datetime(2026, 10, 31, 12, 0, tzinfo=UTC)
+        state = {"ok": False}
+    
+        async def readiness():
+            return state["ok"], ["vector_store"]
+    
+        async def at(seconds):
+            client = aioredis.from_url(os.environ["REDIS_URL"])
+            try:
+                return await alerts.evaluate(
+                    settings, now=now + timedelta(seconds=seconds), readiness=readiness, redis=client
+                )
+            finally:
+                await client.aclose()
+    
+        async def flow():
+            client = aioredis.from_url(os.environ["REDIS_URL"])
+            await client.delete(alerts.SERVICE_DOWN_KEY)
+            await client.aclose()
+            results = [await at(0), await at(200), await at(301), await at(400)]
+            state["ok"] = True
+            results.append(await at(500))
+            return results
+    
+        first, early, fired, repeat, recovered = _run(database_url, flow)
+        assert [s for r in (first, early) for s in r if s in fired] == []
+        service = [a for a in fired]
+>       assert len(service) >= 1 and repeat == [] and recovered == []
+E       assert (0 >= 1)
+E        +  where 0 = len([])
+
+tests/integration/test_03c_alerts.py:201: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-27 17:15:15,288 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-27 17:15:15,396 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-16d7c8e6c4.chat code=egress_not_allowlisted
+2026-11-27 17:15:15,396 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-19b9ff8a7e.chat-default code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-22d8939ead.chat code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-4a36638034.chat-default code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-4dded92b60.chat-default code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-64a37bf59b.chat code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-71d0361a1e.chat code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-7a449a711f.chat-default code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p82dae449.chat-default code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-c458206c84.chat-default code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-d6caea7de7.chat-default code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-d716e4da2e.chat-default code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-dda95f0056.chat-default code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-e5687b0967.chat-default code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-4c1ce9.chat-default code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-c120bf.chat-default code=egress_not_allowlisted
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=schema-three.chat-default code=provider_not_assigned
+2026-11-27 17:15:15,397 ERROR ffcore.litellm_reconcile litellm_model_not_written model=schema-two.chat-default code=provider_not_assigned
+2026-11-27 17:15:15,398 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=18
+2026-11-27 17:15:15,412 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=120
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-16d7c8e6c4.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-19b9ff8a7e.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-22d8939ead.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-4a36638034.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-4dded92b60.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-64a37bf59b.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-71d0361a1e.chat code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-7a449a711f.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p82dae449.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-c458206c84.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-d6caea7de7.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-d716e4da2e.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-dda95f0056.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-e5687b0967.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-4c1ce9.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=proj-c120bf.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=schema-three.chat-default code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=schema-two.chat-default code=provider_not_assigned
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=18
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=120
+----------------------------- Captured stderr call -----------------------------
+2026-11-27 17:15:15,459 INFO ffcore.access access method=POST path=/api/v1/alert-rules status=201 ms=44
+2026-11-27 17:15:15,544 WARNING ffcore.alerts alert_fired kind=budget_threshold count=2 project_id=d6b71c80-44c9-4ebe-bda1-b8e0c1159698
+2026-11-27 17:15:15,607 WARNING ffcore.alerts alert_fired kind=budget_threshold count=2 project_id=d6b71c80-44c9-4ebe-bda1-b8e0c1159698
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/alert-rules status=201 ms=44
+WARNING  ffcore.alerts:alerts.py:97 alert_fired kind=budget_threshold count=2 project_id=d6b71c80-44c9-4ebe-bda1-b8e0c1159698
+WARNING  ffcore.alerts:alerts.py:97 alert_fired kind=budget_threshold count=2 project_id=d6b71c80-44c9-4ebe-bda1-b8e0c1159698
+--------------------------- Captured stderr teardown ---------------------------
+2026-11-27 17:15:16,310 INFO ffcore.access access method=DELETE path=/api/v1/alert-rules/c53d6648-c9be-41d8-af15-56792ebfcc0f status=204 ms=506
+---------------------------- Captured log teardown -----------------------------
+INFO     ffcore.access:logging.py:263 access method=DELETE path=/api/v1/alert-rules/c53d6648-c9be-41d8-af15-56792ebfcc0f status=204 ms=506
+=============================== warnings summary ===============================
+tests/integration/test_04a_worker.py::test_04a_upload_job_runs_in_worker
+tests/integration/test_04a_worker.py::test_04a_job_for_missing_row_retries_then_fails_loud
+  /opt/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+tests/integration/test_16_3_2_acl_groups.py::test_16_3_2_acl_groups_lists_every_reported_group_with_counts
+  sys:1: SAWarning: SELECT statement has a cartesian product between FROM element(s) "source_items" and FROM element "g".  Apply join condition(s) between each element to resolve.
+
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_03c_alerts.py::test_03c_1_service_down_after_5min
+SKIPPED [1] tests/integration/test_03b_egress_dns.py: NOT_RUN: needs RUN_DNS_TESTS=1
+SKIPPED [1] tests/integration/test_04a_ingest.py:280: NOT_RUN: needs RUN_MODEL_TESTS=1
+SKIPPED [1] tests/integration/test_05a_sql.py:301: NOT_RUN: needs RUN_MODEL_TESTS=1
+SKIPPED [1] tests/integration/test_09_exam_stack.py:83: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:92: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:98: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:123: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:129: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:140: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:155: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_09_exam_stack.py:166: NOT_RUN: set RUN_EVAL_STACK=1 (scenario stack + make seed + make seed-eval)
+SKIPPED [1] tests/integration/test_12_egress.py:48: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:54: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:58: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:62: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:66: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:73: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:79: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:119: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:126: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:167: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [3] tests/integration/test_12_egress.py:173: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:184: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:193: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:201: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:209: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_tls.py:31: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [1] tests/integration/test_12_tls.py:38: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [1] tests/integration/test_12_tls.py:44: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [5] tests/integration/test_12_tls.py:49: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [1] tests/integration/test_12_tls.py:56: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [3] tests/integration/test_12_tls.py:81: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [1] tests/integration/test_12_tls.py:98: NOT_RUN: needs RUN_TLS_TESTS=1 and the TLS test stack (test_12_egress.py docstring)
+SKIPPED [1] tests/integration/test_19_ingest_raw.py:157: root ignores file modes; the mount test runs :ro
+1 failed, 1439 passed, 42 skipped, 5 warnings in 1516.28s (0:25:16)
+test-int exit=1
+
+=== 20:37:46 smoke
+python scripts/smoke.py
+ok    DEPLOY_PROFILE=llmaas INFERENCE_BACKEND=ollama
+ok    database: application connects as ffcore_app
+ok    identity: local accounts only (LOCAL_LOGIN=all)
+ok    backend /healthz 200
+ok    litellm /health/liveliness 200, /key/info 404 (schema present)
+ok    langfuse /api/public/health 200, /api/public/projects 200
+ok    mcp-search /healthz 200
+ok    mcp-sql /healthz 200
+ok    sync-worker sync:health-check present
+ok    skipped: ollama profile inactive
+smoke: passed
+smoke exit=0
+
+=== 20:37:54 frontend typecheck/check:api/vitest (node, --network none, repo root)
+typecheck_exit=0
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+checkapi_exit=0
+> node scripts/check-api.mjs
+
+API contract copies and generated types are current.
+vitest_exit=0
+
+[2m Test Files [22m [1m[32m69 passed[39m[22m[90m (69)[39m
+[2m      Tests [22m [1m[32m393 passed[39m[22m[90m (393)[39m
+[2m   Start at [22m 17:38:26
+[2m   Duration [22m 58.84s[2m (transform 146.90s, setup 0ms, import 202.74s, tests 63.53s, environment 53.45s)[22m
+
+
+=== 20:39:26 NER weights for the memory e2e specs (14-2 S8): copy from ffcore_model_cache, no network)
+99995f7d2be4b3a28c74f0d36ee97f8c04ee0571
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
+
+=== 20:39:35 e2e image (up --build --pull never --no-start --no-deps e2e)
+#9 [e2e] exporting to image
+#9 exporting layers done
+#9 writing image sha256:d4a6138fa4f47f4e1007a73a3bff9d948bdfddfc13df99c8ba6f3af590d19ace 0.0s done
+#9 naming to docker.io/ffcore/e2e:0.0.0-main done
+ Volume "ffmain_e2e_node_modules"  Creating
+ Volume "ffmain_e2e_node_modules"  Created
+ Container ffmain-e2e-1  Creating
+ Container ffmain-e2e-1  Created
+e2e-image exit=0
+
+=== 20:40:04 e2e A. stack FAKE_EMBED=0 (model-missing stage)
+ Container ffmain-ticket-desk-1  Healthy
+ Container ffmain-mcp-search-1  Healthy
+ Container ffmain-mcp-sql-1  Healthy
+upA exit=0
+
+=== 20:40:47 e2e A. seed (prompts + superadmin)
+2026-11-27 17:41:06,987 WARNING langfuse Prompt 'platform_rules-label:production' not found during refresh, evicting from cache.
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+superadmin created: 7ea91c70-7f09-4632-bc4c-4b352d9599b2
+
+=== 20:41:18 e2e A. @model-missing
+  ✓  1 [chromium] › tests/e2e/test_10bp1_10_readiness.spec.ts:10:5 › test_10bp1_10_readiness: @model-missing without weights the page says why and how to fix it (1.6s)
+  1 passed (1.7m)
+e2e-mm exit=0
+
+=== 20:43:18 e2e B. whole stack FAKE_EMBED=1 + NER (memory specs)
+ Container ffmain-litellm-1  Healthy
+ Container ffmain-mcp-sql-1  Healthy
+ Container ffmain-mcp-search-1  Healthy
+upB exit=0
+FAKE_EMBED=1
+
+=== 20:44:07 e2e B. main run (grep-invert @model-missing, fake upstream)
+  ✓   67 [chromium] › tests/e2e/test_10af_3_provider_test.spec.ts:12:5 › test_10af_3_provider_test: an unsaved configuration is tested, and a failed test does not block saving (1.9s)
+  ✓   87 [chromium] › tests/e2e/test_10bp1_12_query_failures.spec.ts:7:5 › test_10bp1_12_query_failures: a failed knowledge base read is an error, never an empty screen (1.6s)
+  ✓   93 [chromium] › tests/e2e/test_10bp1_4_gate_reject.spec.ts:10:5 › test_10bp1_4_gate_reject: a rejected and a failed file stay in the list with their reason and code (4.0s)
+  ✓  119 [chromium] › tests/e2e/test_10bp2_13_query_failures.spec.ts:9:5 › test_10bp2_13_query_failures: a missing record or a failed list is an error, never an empty screen (3.5s)
+  ✓  229 [chromium] › tests/e2e/test_18_17_keyboard_states.spec.ts:62:5 › test_18_17_28_failed_reads_are_errors_with_their_code (1.7s)
+  231 passed (16.3m)
+e2e-main exit=0
+
+=== 21:00:44 docs/images after e2e (FOLLOWUP-221: expect no new change)
+114
+
+=== 21:00:45 down -v
+ Volume ffmain_langfuse_clickhouse_data  Removed
+ Volume ffmain_langfuse_postgres_data  Removed
+
+=== 21:01:06 exit code summary (FOLLOWUP-234: every step, non-zero => GATE=KIRMIZI)
+test-int exit=1
+GATE=KIRMIZI
+
+=== 21:01:07 done
+gate script exit 0

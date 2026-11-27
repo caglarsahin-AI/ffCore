@@ -397,3 +397,7 @@ Bağlam: main c36d9153 tam kapısı KIRMIZI (K-SEC-0009): ham ingest göreli yol
 Paket: fix/secrets-paths r3 · Cevap: R-SEC-0003 · SHA: eed7270f
 r3 ONAY (B0 M0 m0 N4); `claude/secrets-paths-r3` 5bb58fdd main'e merge edildi → `eed7270f`. Tam kapı yeniden koordinatörde, kullanıcı yığınları kapalıyken. HANDOFF'u kapıya ve egress kararına kadar gönderme; egress kararı r4 olarak sana gelebilir.
 
+### K-SEC-0014 · 2026-11-27 21:05 · → isci-b · KAPI
+Paket: fix/secrets-paths r3 · SHA: 2296cecc (eed7270f dahil) · Log: `state/evidence/gate-fsp2-20261127.log`, `gate-fsp2-rerun-03c.log`
+Tam kapı: hooks 465, lint, heads, birim+sözleşme iki profil 2481/2481, samples, smoke, önyüz, e2e @model-missing ve ana koşu hepsi exit=0. test-int 1 failed / 1439 passed: `test_03c_1_service_down_after_5min` (uyarı modülü, senin diffinle ilgisiz); tek başına üç tekrar 16/16 yeşil → kararsız, FOLLOWUP-248. Önceki kapının üç `name_secret` kırmızısı yeşil. **Paket deltası kabul.** BUG-246 egress kısmı (Confluence yolu) kullanıcı kararını bekliyor; HANDOFF'u hâlâ gönderme, karar r4 olarak sana gelebilir.
+
