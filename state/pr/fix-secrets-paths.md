@@ -154,3 +154,33 @@ Not: tam koşu sırasında docs dosyaları düzenleniyordu; docs commit'i koşu 
 - **FOLLOWUP önerisi (isci-c):** `frontend/lib/knowledge.ts` `GATE_REASONS` + `frontend/messages/{en,tr}.json` için `name_secret` etiketi; şimdilik ekran kodu ham gösterir.
 - BUG-247 (Dilim 2) uygulanmadı: `password-*` / `şifre-*` adlı belgeler egress'te PASSWORD bulgusu vermeye devam eder (enforce'ta blok); Dilim 2 planına S1 eki yazılı.
 - Mevcut belgeler yeniden ingest edilmedikçe Kapı 0'dan yeniden geçmez.
+
+## r2 (r1 DEGISIKLIK, K-SEC-0005 / `state/reviews/fix-secrets-paths-r1.md`)
+
+**HEAD:** `9d3b323ec99f5dfe6fc11379b158ff065bde8718` · r1 SHA'sı `15826dd8` üstüne üç commit:
+
+| Commit | İçerik |
+|---|---|
+| `dba52b8b` | test: `test_fsp_2` beş yeni gizli ad (parola sözcüğü + sır), `test_fsp_2_egress_findings_unchanged` (aynı adlar `find_secrets`'ta hâlâ PASSWORD), `decide` üç adla |
+| `7f429241` | fix: `rules.py` `find_api_tokens(text)`; `find_secrets` ve `find_api_tokens` tek `_secret_hits(text, *, passwords)` üreticisinden, bulgular aynı sırayla, `passwords=False` PASSWORD vendor desenini ve `_ASSIGNMENT`'ı atlar, `resolve_overlaps` kendi aralarında; `scope.gate0_upload` → `if find_api_tokens(filename)` |
+| `9d3b323e` | docs: `bilgi-tabani.md` ("an API token after a password keyword still counts"), `degisiklikler.md` |
+
+**MAJOR-1:** desen tanımı çoğaltılmadı; `find_secrets` çıktısı değişmedi (aynı hit listesi, aynı sıra, aynı `resolve_overlaps`). Egress davranışı aynı: `test_fsp_2_egress_findings_unchanged` ve tüm 08 testleri yeşil.
+**MINOR-1:** r2 logları `HEAD=<sha>` satırıyla başlar; rerun logu dosya listesini `FILES=` satırında basar.
+
+| # | Kriter | Test | Durum |
+|---|---|---|---|
+| M1 | `password-<sır>.txt`, `pwd-<sır>.md`, `Şifre-<sır>.docx`, `password <sır>.txt`, `it/password-policy/<sır>.md` → `skipped/name_secret` | `test_fsp_2_gate0_name_secret` [4:9] | kırmızı → geçti |
+| M1 | `gate0.decide` aynı (3 ad) | `test_fsp_2_decide_name_secret` | kırmızı → geçti |
+| M1 | `password-reset-guide.md`, `şifre-sıfırlama-talimatı.docx`, `parola_politikasi.pdf` → `ok` | `test_fsp_2_gate0_plain_names_pass` | geçti |
+| M1 | egress değişmez: aynı beş ad `find_secrets`'ta PASSWORD | `test_fsp_2_egress_findings_unchanged` ×5 | geçti (kodsuz da) |
+
+| Komut | HEAD | Sonuç | Log |
+|---|---|---|---|
+| pytest `test_fsp_2` | `dba52b8b` | 6 failed, 15 passed (beklenen kırmızı) | `r2-red-20261127.log` |
+| ruff check + format --check | `7f429241` | temiz, 661 dosya | `r2-ruff-20261127.log` |
+| pytest fsp + 08 secrets | `7f429241` | 99 / 99 (llmaas / airgap) | `r2-green-targeted-*` |
+| pytest `tests/unit tests/contract`, env dosyasız | `9d3b323e` | 2419 passed, 41 failed iki profilde; başarısız küme r1 tabanıyla birebir aynı (`Settings` alanı eksik) | `r2-full-*` |
+| aynı dosyalar `--env-file .env.test` | `9d3b323e` | 248 / 248 | `r2-rerun-envtest-*` |
+
+Not: `r2-full-envtest-wrongmethod-*` loglarım tüm paketi `.env.test` ile koşan hatalı yöntem (OIDC http kuralı 441 error); kanıt değil, şeffaflık için bırakıldı. `7f429241` → `9d3b323e` farkı yalnız docs.

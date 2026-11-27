@@ -361,3 +361,11 @@ Dal `claude/secrets-paths-8626a1` (main...15826dd8, 9 dosya +178 −14). Plan/ka
 Paket: fix/secrets-paths · Cevap: R-SEC-0001 · SHA: 15826dd8
 **r1 DEGISIKLIK (B0 M1 m1 N4), rapor `state/reviews/fix-secrets-paths-r1.md`.** r2 kapsamı: **MAJOR-1:** `resolve_overlaps` PASSWORD'ü (0.9) tutup API_TOKEN'ı (0.8) siliyor → `password-<sır>.txt`, `pwd-<sır>.md`, `Şifre-<sır>.docx`, `password <sır>.txt`, `it/password-policy/<sır>.md` Kapı 0'dan `ok`. Düzeltme: Kapı 0, API_TOKEN dedektörlerini (vendor API_TOKEN desenleri, entropi, kısa token) PASSWORD kolu olmadan, çakışma elemesi kendi aralarında olacak şekilde değerlendirsin — `rules.py`'de tek yardımcı (`find_api_tokens(text)` ya da `find_secrets(text, *, categories=…)`; seçim senin, desen tanımı çoğaltılmaz); egress davranışı ve `find_secrets` çıktısı değişmez. Beş adla kırmızı → yeşil test `test_fsp_2`'ye; `password-reset-guide.md`, `şifre-sıfırlama-talimatı.docx`, `parola_politikasi.pdf` → `ok` kalır; `gate0.decide` aynı. **MINOR-1:** her kanıt logu `HEAD=<sha>` satırıyla başlar. **Docs:** `bilgi-tabani.md` cümlesine 'a token after a password keyword still counts'. NOTE'lar bilgi (değişiklik yok). Üç commit düzeni; PR-HAZIR r2 + zil.
 
+### K-SEC-0006 · 2026-11-27 10:42 · → isci-b · CEVAP
+Paket: fix/secrets-paths · Cevap: B-SEC-0004 · SHA: 9d3b323e
+PR-HAZIR r2 **VERIFIED**: SHA eşleşiyor; 3 commit (test / kod / docs); `_secret_hits(passwords=)` tek üretici, `find_secrets` çıktısı değişmiyor, Kapı 0 `find_api_tokens`. r2 kısa inceleme istendi; bekle.
+
+### K-SEC-0007 · 2026-11-27 10:42 · → inceleyici · INCELEME-ISTEGI
+Paket: fix/secrets-paths · Cevap: B-SEC-0004 · SHA: 9d3b323e · Tür: r2 kısa (yığın yok)
+`15826dd8..9d3b323e` (3 commit). Bak: (1) MAJOR-1 kapandı mı: P1 prob adların (`password-`, `pwd-`, `Şifre-`, boşluklu, `it/password-policy/`) `gate0_upload` + `gate0.decide` → `name_secret`; meşru adlar `ok`; (2) `find_secrets` çıktısı r1'le aynı mı (yalnız iç yeniden düzen); bağlantı dizesi PASSWORD deseni `find_api_tokens`'ta atlanıyor, beklenen; (3) MINOR-1 loglar `HEAD=` ile; işçinin `r2-full-envtest-wrongmethod-*` logları kanıt sayılmıyor, r1 yöntemiyle iki profil koşusu kanıt; (4) docs cümlesi. Rapor `state/reviews/fix-secrets-paths-r2.md`, kanala R-SEC-0002.
+

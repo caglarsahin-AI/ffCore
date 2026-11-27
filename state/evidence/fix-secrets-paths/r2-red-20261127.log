@@ -1,0 +1,94 @@
+HEAD=dba52b8bb9162fe04c0a25504b4930804a3cf810
+....FFFFF...........F                                                    [100%]
+=================================== FAILURES ===================================
+_____ test_fsp_2_gate0_name_secret[password-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt] _____
+
+name = 'password-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt'
+
+    @pytest.mark.parametrize("name", SECRET_NAMES)
+    def test_fsp_2_gate0_name_secret(name):
+>       assert scope.gate0_upload(name, 100) == ("skipped", "name_secret"), name
+E       AssertionError: password-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt
+E       assert ('ok', None) == ('skipped', 'name_secret')
+E         
+E         At index 0 diff: 'ok' != 'skipped'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_2_gate0_name.py:37: AssertionError
+________ test_fsp_2_gate0_name_secret[pwd-Zx9qT2mK7vB4nR8wL1pY6sD3h.md] ________
+
+name = 'pwd-Zx9qT2mK7vB4nR8wL1pY6sD3h.md'
+
+    @pytest.mark.parametrize("name", SECRET_NAMES)
+    def test_fsp_2_gate0_name_secret(name):
+>       assert scope.gate0_upload(name, 100) == ("skipped", "name_secret"), name
+E       AssertionError: pwd-Zx9qT2mK7vB4nR8wL1pY6sD3h.md
+E       assert ('ok', None) == ('skipped', 'name_secret')
+E         
+E         At index 0 diff: 'ok' != 'skipped'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_2_gate0_name.py:37: AssertionError
+___ test_fsp_2_gate0_name_secret[\u015eifre-Zx9qT2mK7vB4nR8wL1pY6sD3h.docx] ____
+
+name = 'Şifre-Zx9qT2mK7vB4nR8wL1pY6sD3h.docx'
+
+    @pytest.mark.parametrize("name", SECRET_NAMES)
+    def test_fsp_2_gate0_name_secret(name):
+>       assert scope.gate0_upload(name, 100) == ("skipped", "name_secret"), name
+E       AssertionError: Şifre-Zx9qT2mK7vB4nR8wL1pY6sD3h.docx
+E       assert ('ok', None) == ('skipped', 'name_secret')
+E         
+E         At index 0 diff: 'ok' != 'skipped'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_2_gate0_name.py:37: AssertionError
+_____ test_fsp_2_gate0_name_secret[password Zx9qT2mK7vB4nR8wL1pY6sD3h.txt] _____
+
+name = 'password Zx9qT2mK7vB4nR8wL1pY6sD3h.txt'
+
+    @pytest.mark.parametrize("name", SECRET_NAMES)
+    def test_fsp_2_gate0_name_secret(name):
+>       assert scope.gate0_upload(name, 100) == ("skipped", "name_secret"), name
+E       AssertionError: password Zx9qT2mK7vB4nR8wL1pY6sD3h.txt
+E       assert ('ok', None) == ('skipped', 'name_secret')
+E         
+E         At index 0 diff: 'ok' != 'skipped'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_2_gate0_name.py:37: AssertionError
+_ test_fsp_2_gate0_name_secret[it/password-policy/Zx9qT2mK7vB4nR8wL1pY6sD3h.md] _
+
+name = 'it/password-policy/Zx9qT2mK7vB4nR8wL1pY6sD3h.md'
+
+    @pytest.mark.parametrize("name", SECRET_NAMES)
+    def test_fsp_2_gate0_name_secret(name):
+>       assert scope.gate0_upload(name, 100) == ("skipped", "name_secret"), name
+E       AssertionError: it/password-policy/Zx9qT2mK7vB4nR8wL1pY6sD3h.md
+E       assert ('ok', None) == ('skipped', 'name_secret')
+E         
+E         At index 0 diff: 'ok' != 'skipped'
+E         Use -v to get more diff
+
+tests/unit/test_fsp_2_gate0_name.py:37: AssertionError
+________________________ test_fsp_2_decide_name_secret _________________________
+
+    def test_fsp_2_decide_name_secret():
+        when = datetime(2026, 11, 20)
+        for name in (SECRET_NAMES[0], SECRET_NAMES[4], SECRET_NAMES[8]):
+>           assert gate0.decide(name, 100, when, min_date=None) == ("skipped", "name_secret"), name
+E           AssertionError: password-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt
+E           assert ('ok', None) == ('skipped', 'name_secret')
+E             
+E             At index 0 diff: 'ok' != 'skipped'
+E             Use -v to get more diff
+
+tests/unit/test_fsp_2_gate0_name.py:69: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fsp_2_gate0_name.py::test_fsp_2_gate0_name_secret[password-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt]
+FAILED tests/unit/test_fsp_2_gate0_name.py::test_fsp_2_gate0_name_secret[pwd-Zx9qT2mK7vB4nR8wL1pY6sD3h.md]
+FAILED tests/unit/test_fsp_2_gate0_name.py::test_fsp_2_gate0_name_secret[\u015eifre-Zx9qT2mK7vB4nR8wL1pY6sD3h.docx]
+FAILED tests/unit/test_fsp_2_gate0_name.py::test_fsp_2_gate0_name_secret[password Zx9qT2mK7vB4nR8wL1pY6sD3h.txt]
+FAILED tests/unit/test_fsp_2_gate0_name.py::test_fsp_2_gate0_name_secret[it/password-policy/Zx9qT2mK7vB4nR8wL1pY6sD3h.md]
+FAILED tests/unit/test_fsp_2_gate0_name.py::test_fsp_2_decide_name_secret - A...
+6 failed, 15 passed in 1.57s
