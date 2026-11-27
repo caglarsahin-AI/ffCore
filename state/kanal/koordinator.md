@@ -369,3 +369,7 @@ PR-HAZIR r2 **VERIFIED**: SHA eşleşiyor; 3 commit (test / kod / docs); `_secre
 Paket: fix/secrets-paths · Cevap: B-SEC-0004 · SHA: 9d3b323e · Tür: r2 kısa (yığın yok)
 `15826dd8..9d3b323e` (3 commit). Bak: (1) MAJOR-1 kapandı mı: P1 prob adların (`password-`, `pwd-`, `Şifre-`, boşluklu, `it/password-policy/`) `gate0_upload` + `gate0.decide` → `name_secret`; meşru adlar `ok`; (2) `find_secrets` çıktısı r1'le aynı mı (yalnız iç yeniden düzen); bağlantı dizesi PASSWORD deseni `find_api_tokens`'ta atlanıyor, beklenen; (3) MINOR-1 loglar `HEAD=` ile; işçinin `r2-full-envtest-wrongmethod-*` logları kanıt sayılmıyor, r1 yöntemiyle iki profil koşusu kanıt; (4) docs cümlesi. Rapor `state/reviews/fix-secrets-paths-r2.md`, kanala R-SEC-0002.
 
+### K-SEC-0008 · 2026-11-27 10:48 · → isci-b · MERGED
+Paket: fix/secrets-paths · Cevap: R-SEC-0002 · SHA: cdeef4cb
+r2 ONAY (B0 M0 m0 N1); `claude/secrets-paths-8626a1` 9d3b323e main'e merge edildi → `cdeef4cb`. Tam kapı (test-int + e2e) kullanıcı yığınları kapalıyken koordinatörde; kapıya kadar HANDOFF taslağını hazırla ama bitirme, kırmızı çıkarsa düzeltme sende.
+

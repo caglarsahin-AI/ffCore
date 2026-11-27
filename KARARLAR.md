@@ -146,6 +146,7 @@ Brief'lerde yazmayan ama planı şekillendiren kararlar. Koordinatör oturumu bu
 - 16 Kasım 2026 · Kanal mesaj biçimi kapalı listelerle · [Geliştirme düzeni]
 - 16 Kasım 2026 · SSE yanıtları no-transform taşır (Next proxy gzip tamponu) · [Geliştirme düzeni]
 - 23 Kasım 2026 · 16-1 main kapısı YEŞİL (gate-161: test 2265×2, test-int 1320/42, Vitest 349, e2e 1+211, hafıza spec'leri NER kopyasıyla koştu, skip 0); 16-1 DONE; 16-2 ve 17 kod serbest · [Geliştirme düzeni]
+- 27 Kasım 2026 · fix/secrets-paths r2 ONAY (R-SEC-0002 B0 M0 m0 N1) → MERGED cdeef4cb; tam kapı kullanıcı yığınları kapalıyken; BUG-246 kapı yeşilinde kapanır · [Geliştirme düzeni]
 - 27 Kasım 2026 · fix/secrets-paths r1 DEGISIKLIK (B0 M1 m1 N4): r2 = MAJOR-1 Kapı 0 API_TOKEN bulgularını PASSWORD çakışma elemesinden bağımsız değerlendirir (`password-<sır>` adı geçiyordu), MINOR-1 log `HEAD=` satırı, docs cümlesi · [Geliştirme düzeni]
 - 27 Kasım 2026 · fix/secrets-paths PLAN-ONAY: V1 dal claude/secrets-paths-8626a1; V2 A Kapı 0 ad denetimi yalnız API_TOKEN (PASSWORD deseni `password-reset-guide.md` gibi meşru adları reddederdi); S4 ad denetimi Kapı 0 başında; S2 önyüz etiketi FOLLOWUP · [Geliştirme düzeni]
 - 27 Kasım 2026 · BUG-246 düzeltmesi dalga 10 öncesi (kullanıcı): kural `/` parça sınırı (eşik aynı) + ingest Kapı 0 `name_secret`; egress'te ad muafiyeti yok; BUG-247 yalnız plan; işçi isci-b-secrets; dalga 9 koordinatörü bu paket için yeniden etkin · [Geliştirme düzeni]
