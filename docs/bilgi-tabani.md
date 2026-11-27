@@ -160,7 +160,8 @@ documents).
 - Kapı 0 (scope, before conversion): a name that carries a secret (`name_secret`, checked first:
   the `secrets` rule's API token findings, i.e. vendor keys, 32+ hex, high-entropy and named
   short tokens; the password-keyword rule does not count here, so `password-reset-guide.md`
-  passes; the value is not stored), binaries, out-of-scope formats, size (plain text 5 MB,
+  passes, and an API token after a password keyword still counts, so `password-<key>.txt` is
+  refused; the value is not stored), binaries, out-of-scope formats, size (plain text 5 MB,
   others 500 MB). The name is shown in every SOURCES block that cites the document, so a key in
   it would leave with the answer; egress still checks names with every category.
 - Kapı 1 (document): empty, too short (30 tokens; a short body passes when its attachments have

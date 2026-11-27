@@ -13,7 +13,8 @@ if anything.
   unchanged; random parts joined by `/` are still caught. Guide: `docs/guardrail.md` "Paths".
 - **Kapı 0 (additive reason):** a document or attachment whose name carries an API token is
   skipped with `name_secret` (manual upload, attachments, raw ingest, source connectors); the
-  value is not stored. Password-keyword findings do not count in names. The console shows the
+  value is not stored. Password-keyword findings do not count in names (a token after
+  the keyword does: `password-<key>.txt` is refused). The console shows the
   code as it is until it gets a label.
 - **To do:** nothing. Documents already indexed keep their state; Kapı 0 checks a name when the
   document is next uploaded or changed at its source (`name_secret` in the ingest report).
