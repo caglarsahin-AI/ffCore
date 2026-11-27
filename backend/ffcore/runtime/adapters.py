@@ -367,7 +367,7 @@ class EngineGuard:
         shown before the check."""
         return not engine.enforced_at(self._policy, OUTPUT_STAGES)
 
-    async def check(self, stage, text, *, tool=None) -> GuardResult:
+    async def check(self, stage, text, *, tool=None, document_names=()) -> GuardResult:
         if stage == "egress" and not self._egress:
             # GUARDRAIL_EGRESS_ENABLED=false (airgap): the stage does not exist there (08 S3).
             return GuardResult("allow", text, None, None, 0)
@@ -379,6 +379,7 @@ class EngineGuard:
             token_store=self._tokens,
             egress_enabled=self._egress,
             ner=self._ner,
+            document_names=tuple(document_names),
         )
         decision = await engine.evaluate(text, stage, self._policy, ctx=ctx)
         if decision.events:

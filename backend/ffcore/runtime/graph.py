@@ -74,6 +74,14 @@ def _sources(state: RunState) -> list[Source]:
     return [Source(**s) for s in state.get("sources") or []]
 
 
+def _restore_document_names(ctx: RunContext, state: RunState) -> None:
+    """A resumed run (approval, ask_user, a crash) gets a fresh context: the names egress
+    `secrets` skips come back from the checkpointed `state["sources"]`, which holds only sources
+    that passed egress (retrieve keeps `kept`, the search tool appends its kept hits; a blocked
+    chunk is named only in the `sources` event). r4 review MAJOR-1."""
+    ctx.document_names.update(s["document_name"] for s in state.get("sources") or [])
+
+
 async def _memory(ctx: RunContext, question: str, budget) -> tuple[str, list[str], dict]:
     """14: the user's memory for this question, fitted into the budget's memory share.
     Returns the system block, the ids in it and what the `budget` event adds (`memory`: `on` or
@@ -177,6 +185,7 @@ async def retrieve(state: RunState, runtime: Runtime[RunContext]) -> dict:
 async def guard_in(state: RunState, runtime: Runtime[RunContext]) -> dict:
     ctx = runtime.context
     await ctx.boundary("guard_in")
+    _restore_document_names(ctx, state)
     checked = await ctx.guard.check("input.pre", state["question"])
     if checked.action == "block":
         raise StopRun(
@@ -204,12 +213,16 @@ def _digest(text: str) -> str:
 async def _egress_text(ctx: RunContext, text: str) -> str:
     """One text through `egress`, once per run execution: the result is cached under the hash of
     the input and of itself (a masked text asks again for nothing). A block fails the run
-    (`guardrail_block`); a text over the engine's limit fails it with its own code."""
+    (`guardrail_block`); a text over the engine's limit fails it with its own code. The names of
+    the sources that passed egress go along: `secrets` skips them where they head their source
+    (BUG-246, K-SEC-0015)."""
     key = _digest(text)
     masked = ctx.egress_cache.get(key)
     if masked is None:
         try:
-            checked = await ctx.guard.check("egress", text)
+            checked = await ctx.guard.check(
+                "egress", text, document_names=tuple(sorted(ctx.document_names))
+            )
         except TextTooLong as exc:
             raise StopRun(RunStatus.failed, "guardrail_text_too_long", str(exc)) from exc
         if checked.action == "block":
@@ -239,7 +252,8 @@ async def _egress_sources(
         masked = ctx.egress_cache.get(key)
         if masked is None:
             try:
-                checked = await ctx.guard.check("egress", source.text)
+                # The chunk alone, without names: its text is never exempt.
+                checked = await ctx.guard.check("egress", source.text, document_names=())
             except TextTooLong as exc:
                 raise StopRun(RunStatus.failed, "guardrail_text_too_long", str(exc)) from exc
             if checked.action == "block":
@@ -253,6 +267,7 @@ async def _egress_sources(
             ctx.egress_cache[key] = ctx.egress_cache[_digest(masked)] = masked
         source.text = masked
         kept.append(source)
+        ctx.document_names.add(source.document_name)
     return kept, blocked, (last_block if not kept else None)
 
 
@@ -329,6 +344,7 @@ async def _egress_messages(ctx: RunContext, messages: list[dict[str, Any]]) -> l
 async def model(state: RunState, runtime: Runtime[RunContext]) -> dict:
     ctx = runtime.context
     await ctx.boundary("model")
+    _restore_document_names(ctx, state)
     d = ctx.definition
     iteration = state["iteration"] + 1
     if iteration > d.limits.max_turns:

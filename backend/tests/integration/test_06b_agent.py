@@ -162,7 +162,7 @@ def _approval_agent(pg, project):
 class RedactingGuard(ScriptedGuard):
     """tool.pre redacts the identity number: what the events may carry is the guard's output."""
 
-    async def check(self, stage, text, *, tool=None):
+    async def check(self, stage, text, *, tool=None, document_names=()):
         self.seen.append((stage, text))
         return GuardResult("allow", text.replace("12345678901", "[TR_NATIONAL_ID]"), None, None, 0)
 

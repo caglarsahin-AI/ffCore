@@ -40,7 +40,7 @@ APPROVAL = definition(
 
 
 class MaskingGuard(ScriptedGuard):
-    async def check(self, stage, text, *, tool=None):
+    async def check(self, stage, text, *, tool=None, document_names=()):
         if stage == "tool.pre":
             return GuardResult("allow", text.replace(SECRET, "[MASKED]"), None, None, 1)
         return await super().check(stage, text, tool=tool)

@@ -106,7 +106,7 @@ class ScriptedGuard:
         self.block = block or {}
         self.seen: list[tuple[str, str]] = []
 
-    async def check(self, stage, text, *, tool=None):
+    async def check(self, stage, text, *, tool=None, document_names=()):
         self.seen.append((stage, text))
         word = self.block.get(stage)
         if word and word in text:

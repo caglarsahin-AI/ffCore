@@ -108,7 +108,14 @@ class ToolRunner(Protocol):
 
 
 class Guard(Protocol):
-    async def check(self, stage: str, text: str, *, tool: str | None = None) -> GuardResult: ...
+    async def check(
+        self,
+        stage: str,
+        text: str,
+        *,
+        tool: str | None = None,
+        document_names: tuple[str, ...] = (),
+    ) -> GuardResult: ...
 
 
 @dataclass(frozen=True)
@@ -165,6 +172,10 @@ class RunContext:
     budget: Budget | None = None
     # message text hash -> its egress-checked text, for this run execution (graph._egress_messages).
     egress_cache: dict[str, str] = field(default_factory=dict)
+    # Names of the sources that passed egress in this run (retrieval and the search tool); egress
+    # `secrets` skips them where they head their source (BUG-246, K-SEC-0015). A resumed run
+    # rebuilds them from `state["sources"]` (graph._restore_document_names, r5).
+    document_names: set[str] = field(default_factory=set)
     # Tokens go to the client while the model writes, unless an enforce-mode policy checks
     # output first (then the answer is shown after output.pre).
     stream_live: bool = True

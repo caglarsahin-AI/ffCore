@@ -162,10 +162,11 @@ documents).
   short tokens; the password-keyword rule does not count here, so `password-reset-guide.md`
   passes, and an API token after a password keyword still counts, so `password-<key>.txt` is
   refused; only the file name counts, not the folders of a raw-ingest path such as
-  `confluence/DEMO/2001/2001.md`, so a key in a folder name is left to egress; the value is
+  `confluence/DEMO/2001/2001.md`, so a key in a folder name is not caught here; the value is
   not stored), binaries, out-of-scope formats, size (plain text 5 MB,
   others 500 MB). The name is shown in every SOURCES block that cites the document, so a key in
-  it would leave with the answer; egress still checks names with every category.
+  it would leave with the answer. At egress `secrets` skips the name where it heads its source
+  (docs/guardrail.md "Document names at egress"); every other rule still checks it.
 - Kapı 1 (document): empty, too short (30 tokens; a short body passes when its attachments have
   text), template, duplicate of another document's text (`duplicate_of:<id>`; the first owner
   keeps it), language not in `ALLOWED_LANGUAGES` (`tr,en`; a text with neither Turkish nor

@@ -85,7 +85,7 @@ class Tools:
 
 
 class Guard:
-    async def check(self, stage, text, *, tool=None):
+    async def check(self, stage, text, *, tool=None, document_names=()):
         return GuardResult("allow", text, None, None, 0)
 
 

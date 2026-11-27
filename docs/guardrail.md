@@ -106,7 +106,17 @@ calls the model.
 
 ### Paths (BUG-246)
 
-`/` splits segments like `-` and `_`, so a data-source document name (`<source_key>/<folder>/<file>`, shown in every SOURCES header) is a plain identifier when each part is; random parts joined by `/` (an AWS secret key, base64, `temizlik/kemubcrdlsbq/hizmet`) are still tokens, and the entropy floor is unchanged. Names are not exempt at egress; a name that carries a key is refused at Kapı 0 instead (`name_secret`, docs/bilgi-tabani.md); Kapı 0 judges the file name only, since a whole path reads as one token and `confluence/DEMO/2001/2001.md` would be refused, so a key in a folder name is egress's to find. Known limit: parts that are abbreviations or have three consonants in a row (`src/`, `docs/`, `display`, `example`) are not words, so code paths and some URLs over 24 characters are still findings. The password-keyword rule also reads a name such as `password-reset-guide.md` as an assignment (BUG-247, planned separately).
+`/` splits segments like `-` and `_`, so a data-source document name (`<source_key>/<folder>/<file>`, shown in every SOURCES header) is a plain identifier when each part is; random parts joined by `/` (an AWS secret key, base64, `temizlik/kemubcrdlsbq/hizmet`) are still tokens, and the entropy floor is unchanged. A name that carries a key is refused at Kapı 0 (`name_secret`, docs/bilgi-tabani.md); Kapı 0 judges the file name only, since a whole path reads as one token and `confluence/DEMO/2001/2001.md` would be refused. At egress the name is skipped where it heads its source (below). Known limit: parts that are abbreviations or have three consonants in a row (`src/`, `docs/`, `display`, `example`) are not words, so code paths and some URLs over 24 characters are still findings. The password-keyword rule also reads a name such as `password-reset-guide.md` as an assignment (BUG-247, planned separately).
+
+### Document names at egress (BUG-246)
+
+A run's SOURCES block and the search tool's result head each chunk with `[n] <document name>`. At egress, `secrets` does not count a finding that lies wholly inside that name, where it stands at a line start after `[n] ` and only for the names of sources that passed egress in this run. A run that resumes after an approval, a question to the user or a restart takes these names from its saved sources, which hold only sources that passed egress. Nothing is cut: the model sees the name, and every other rule (PII included) still checks it. The chunk text, the question, the conversation and the model's own text are checked in full, and a finding that crosses the name's edge counts. Example: a source named `confluence/DEMO/2001/2001.md` is allowed with `secrets` enforced at egress. The same message with an access key in the chunk is blocked.
+
+Known limits:
+- A key that sits only in a folder name (`keys/<key>/notes.md`) passes both Kapı 0, which reads the file name, and egress.
+- If the model writes a document name in its own text without the `[n] ` header, for example in an intermediate answer that goes back to it during a tool loop, the name is checked there. A Confluence path can still be a finding then.
+- A chunk line that starts with `[k] ` and the exact name of a source in the same run is skipped too. The skipped value is that name, which the header already shows.
+- A name that an earlier rule rewrote (for example PII masking inside the name) is no longer found as written, so it is not skipped.
 
 ### Short tokens (FOLLOWUP-106)
 

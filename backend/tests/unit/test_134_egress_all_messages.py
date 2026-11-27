@@ -25,7 +25,7 @@ class MaskingGuard(ScriptedGuard):
         super().__init__()
         self.egress, self.block_word, self.tokens = egress, block_word, {}
 
-    async def check(self, stage, text, *, tool=None):
+    async def check(self, stage, text, *, tool=None, document_names=()):
         self.seen.append((stage, text))
         if stage != "egress" or not self.egress:
             return GuardResult("allow", text, None, None, 0)
@@ -69,6 +69,7 @@ def _ctx(guard):
         events=rec,
         guard=guard,
         egress_cache={},
+        document_names=set(),
         tools=SimpleNamespace(schemas=lambda: []),
         stream_live=False,
     )
@@ -170,7 +171,7 @@ def test_134_non_text_content_fails_loud():
 def test_134_text_too_long_has_its_own_code():
     guard = MaskingGuard()
 
-    async def too_long(stage, text, *, tool=None):
+    async def too_long(stage, text, *, tool=None, document_names=()):
         raise TextTooLong("text has 200001 characters; the limit is 200000")
 
     guard.check = too_long

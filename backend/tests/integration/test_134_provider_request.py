@@ -84,6 +84,7 @@ def _send(database_url, catalog, llm_settings, pg, egress):
                     events=writer,
                     guard=guard,
                     egress_cache={},
+                    document_names=set(),
                     boundary=boundary,
                     stream_live=False,
                     tools=SimpleNamespace(schemas=lambda: []),
