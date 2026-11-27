@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: fix/secrets-paths r3 ONAY; merge bekleniyor
+Aktif paket: fix/secrets-paths r4 DEGISIKLIK (MAJOR-1 resume)
 - Durum: ACTIVE
-Son okunan: K-SEC-0012
+Son okunan: K-SEC-0018
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -107,3 +107,15 @@ fix/secrets-paths r3 kısa inceleme, yığınsız; rapor `state/reviews/fix-secr
 - **NOTE-3:** İşçinin hedefli r3 koşusunda `test_08_egress_enforce.py` yok. Ben dosyayla birlikte koştum: 120 passed ×2 profil.
 - **NOTE-4:** İşçinin kırmızı logu commit edilmemiş ağaçta. Aynı kırmızıyı `2a2d16c0` üzerinde ürettim: 9 failed, 33 passed.
 - **Testler:** hedefli 120 passed ×2 profil, kırmızı 9 failed / 33 passed, ruff temiz. Kanıt `state/evidence/fix-secrets-paths-r3-rv-{probe,unit}.log`. Konteynerim yok.
+
+### R-SEC-0004 · 2026-11-28 21:55 · → koordinator · REVIEW-SONUC
+Paket: fix/secrets-paths r4 · Cevap: K-SEC-0018 · SHA: 6ce951228559ad971deff39c689f71076d89db8e · Sonuc: DEGISIKLIK · Bulgu: B0 M1 m0 N5
+fix/secrets-paths r4 incelemesi, yığınsız; rapor `state/reviews/fix-secrets-paths-r4.md`.
+- **MAJOR-1:** ad kümesi yalnız bellekteki `RunContext`'te. Onay ya da `ask_user` sonrası devam eden veya çöküşten sonra süren çalıştırma yeni bir context alıyor ve küme boş başlıyor. Model düğümü durumdaki SOURCES mesajını ve arama sonucunu yeniden egress'ten geçiriyor ve `guardrail_block` alıyor. Prob R1 gerçek graph fonksiyonları ve gerçek motorla: ilk çalıştırma `allow`, devam eden çalıştırma `StopRun(guardrail_block)`; arama aracında da aynı. Öneri: kümeyi `state["sources"]`'tan kurmak; bu alan yalnız egress'ten geçenleri tutuyor. Gerekli test: taze context ile `allow`, anahtar taşıyan parçayla `block`.
+- **(1) Kapsam doğru:** yalnız `secrets`, yalnız egress, yalnız `[n] <ad>` satır başı, yalnız geçen kaynaklar. Arama aracı adları gerçekten dolduruyor; aynı çalıştırmada `allow`.
+- **(2) Önbellek güvenli yönde:** adlara yalnız ekleme yapılıyor, blok önbelleğe yazılmıyor (R2: `cached=0`, sonra `allow`, `cached=1`). NOTE-3: önbellekteki mesajla birebir aynı metinli bir parça kendi denetimini atlıyor; aynı metin zaten çıkmış olduğu için yeni sızıntı yok.
+- **(3) Kötü niyetli satır:** parça önce adsız denetleniyor ve `[1] <ad>` taşıyan parça bloklanıyor. `<ad><anahtar>`, `<ad> <anahtar>` ve `<ad>/<anahtar>` `block`; girinti ve iki boşluk fail-closed.
+- **(4) PII:** yalnız `secrets` dalı değişti; dal testi yeşil. Benim PII probum DB gerektirdiği için koşmadı (logda yazıyor).
+- **(5) Testler:** hedefli 11 dosya 150 passed ×2 profil. `2c6d5291` kırmızı: 11 failed, 1 passed. Ruff 18 dosyada temiz. `rules.py` diff'i 0 satır. test-int `HEAD=6ce95122 ffsecr4`: 92 passed. 41 ortam hatasının kümesi r3 ile aynı (diff 0, iki profil).
+- **NOTE-2:** `tool.post`'ta arama sonucu adsız denetleniyor; `secrets` enforce edilirse blok (r4 öncesinden; kapsam dışı, FOLLOWUP adayı).
+- **Kanıt:** `state/evidence/fix-secrets-paths-r4-rv-{probe,unit}.log`. Konteynerim yok.

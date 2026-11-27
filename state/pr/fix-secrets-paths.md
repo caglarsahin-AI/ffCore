@@ -217,3 +217,41 @@ Not: `r2-full-envtest-wrongmethod-*` loglarım tüm paketi `.env.test` ile koşa
 
 Not: `r3-ruff` HEAD'i fix commit'i, docs commit'i Python dosyasına dokunmaz. Hedefli loglar dosya listesini `FILES=` satırında basar.
 **Kapsam dışı (K-SEC-0010):** egress'te `confluence/…` yolu SOURCES başlığında hâlâ API_TOKEN. BUG-246 kaydına eklendi, kullanıcı kararını bekliyor. r3 egress'e dokunmaz.
+
+## r4 (BUG-246 egress kısmı; kullanıcı kararı A K-SEC-0015; plan B-SEC-0009, onay K-SEC-0016)
+
+**Dal:** `claude/secrets-paths-r4` (main `8fd940d2`'den) · **HEAD:** `6ce951228559ad971deff39c689f71076d89db8e`
+
+| Commit | İçerik |
+|---|---|
+| `2c6d5291` | test: `test_fsp_4_egress_names.py` (gerçek `engine.evaluate`, enforce; graf düzeyinde ad kaynağı), `integration/test_fsp_4_egress_names_real_engine.py` (`EngineGuard`); altı sahte `Guard.check` `document_names=()` alır, beş `SimpleNamespace` bağlamı `document_names=set()` alır; `test_fsp_3` yorumları |
+| `ef153909` | fix: `EvalContext.document_names`, `engine._name_spans` + `secrets` dalında aralık içi bulguyu saymama; `Guard.check(..., document_names=())`; `RunContext.document_names`; `EngineGuard` geçirir; `graph._egress_text` adları verir, `_egress_sources` parçayı adsız denetler ve geçen kaynağın adını ekler; `scope.py` docstring'i |
+| `cac77ace` | docs: `guardrail.md` "Document names at egress" + bilinen sınırlar (model ara cevabı dahil), "Paths" cümlesi; `bilgi-tabani.md`; `degisiklikler.md` 2026-11-28 |
+| `6ce95122` | test: ruff E501 satır bölme (`test_fsp_4_egress_names_real_engine.py`) |
+
+**Davranış:** egress `secrets`, bu koşuda egress'ten geçmiş kaynakların adı satır başında `[n] <ad>` konumundaysa, tamamen o aralığın içinde kalan bulguyu saymaz. Metinden hiçbir şey silinmez. Taşan bulgu sayılır. Parça metni, soru, geçmiş ve model metni tam denetlenir; PII adı görür. `rules.py` değişmedi (diff 0 satır).
+
+| # | Kriter | Test | Durum |
+|---|---|---|---|
+| E1 | `confluence/DEMO/2001/2001.md` + `…/architecture-overview.md` kaynaklı mesaj enforce egress'te allow, metin aynen | `test_fsp_4_connector_names_allowed_at_enforce_egress`, `test_fsp_4_real_engine_connector_names_allowed` | kırmızı → geçti |
+| E2 | Parçada anahtar (AKIA, rastgele) → block | `test_fsp_4_key_in_chunk_text_still_blocks` ×2, `test_fsp_4_real_engine_key_in_chunk_blocks` | geçti |
+| E3 | Ad soruda / parçanın ortasında → block; ad verilmezse eski bulgu | `test_fsp_4_name_outside_the_header_is_checked`, `_without_names_the_old_finding_stays`, `_real_engine_without_names_blocks` | geçti |
+| E4 | Taşan bulgu sayılır | `test_fsp_4_finding_crossing_the_name_counts` | geçti |
+| E5 | Klasörde sır → allow (bilinen sınır) | `test_fsp_4_folder_secret_in_name_is_a_known_limit` | geçti |
+| E6 | Arama aracı başlığı | `test_fsp_4_search_tool_header_allowed` | geçti |
+| E7 | PII adı görmeye devam eder | `test_fsp_4_pii_still_sees_the_name` | geçti |
+| E8 | Adlar yalnız egress'ten geçen kaynaklardan (erişim + arama aracı); parça adsız denetlenir | `test_fsp_4_only_sources_that_passed_egress_fill_the_names`, `_search_tool_fills_names_from_passed_hits_only` | kırmızı → geçti |
+| E9 | `find_secrets` çıktısı aynı | `test_fsp_4_find_secrets_unchanged` + r3 probu eşitliği | geçti |
+
+| Komut | HEAD | Sonuç | Log |
+|---|---|---|---|
+| pytest fsp_4 + komşular (testler commit edilmemişken) | `8fd940d2` | 11 failed, 19 passed (beklenen kırmızı) | `r4-red-20261128.log` |
+| ruff check + format --check | `cac77ace` / `6ce95122` | 1 E501 → düzeltildi, temiz (626 dosya) | `r4-ruff-20261128.log`, `r4-ruff2-20261128.log` |
+| r3 probu (`find_secrets` egress satırları) | `cac77ace` | r3 ile 30 satır birebir aynı | `r4-probe-find-secrets-20261128.log` |
+| pytest fsp 1-4 + egress/graf komşuları + 08 secrets | `cac77ace` | 119 / 119 (llmaas / airgap) | `r4-green-targeted-*` |
+| pytest `tests/unit tests/contract`, env dosyasız | `cac77ace` | 2452 passed, 41 failed iki profilde; küme r3 ile aynı | `r4-full-*` |
+| aynı dosyalar `--env-file .env.test` | `cac77ace` | 248 / 248 | `r4-rerun-envtest-*` |
+| test-int, yığın `ffsecr4`: fsp_4 gerçek motor + imzası değişen 6 dosya + `test_08t_22` + `test_19_ingest_raw` | `6ce95122` | 92 passed, 1 skipped (skip `test_19`'daki, r3'teki gibi) | `r4-test-int-20261128.log` |
+
+Not: `6ce95122` yalnız bir test satırını böler; birim koşuları `cac77ace`'te yapıldı, test-int `6ce95122`'de.
+**Gözlem (K-SEC-0016 c):** model ara cevabında adı `[n] ` öneki olmadan yazar ve araç döngüsünde o metin yeniden egress'e girerse ad denetlenir, Confluence yolu bulgu olabilir. docs `guardrail.md` bilinen sınır. e2e ana koşusunda Confluence kaynaklı cevap varsa sonucu kapıda görülür; e2e fixture'ı ağ klasörü (`fs`) kullanıyor, Confluence kaynağı yok (prob edilmedi, `tests/e2e/scenarios/test_18_ds_sources.py` okundu).

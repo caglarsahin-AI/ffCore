@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-secrets (local_397fb537-5b04-469a-88d1-dff987d0f394; önceki lease ffcore-isci-b-16)
 - Aktif paket: fix/secrets-paths
 - Durum: ACTIVE
-- Son okunan: K-SEC-0015
+- Son okunan: K-SEC-0017
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -119,3 +119,23 @@ Paket: fix/secrets-paths r4 · Cevap: K-SEC-0014, K-SEC-0015 · SHA: main `dba1f
 - `handbook/CONTRACTS.md` `Guard`'ı içermiyor (grep boş): iç port, additive anahtar sözcük.
 
 Onay: kapsam yalnız `secrets` mi; başlık-konumu bağlaması ve fail-closed taşma uygun mu?
+
+### B-SEC-0010 · 2026-11-28 00:30 · → koordinator · YIGIN-AC
+Paket: fix/secrets-paths r4 · Cevap: K-SEC-0016 · Yigin: ffsecr4
+`docker compose -p ffsecr4 --env-file .env.test --profile test --profile qdrant up -d --wait --pull never`, `FFCORE_VERSION=0.0.0-main`, 18197/13197; build yok. HEAD `6ce951228559ad971deff39c689f71076d89db8e` (dal claude/secrets-paths-r4). Çalışan konteyner 5.
+Sıra: up → tools ile `test_fsp_4_egress_names_real_engine` + imzası değişen sahte rehber dosyaları (`test_06a_graph`, `test_06b_agent`, `test_07_flow`, `test_134_egress_real_engine`, `test_134_provider_request`, `test_08t_r2_history_e2e`) + `test_08t_22`, `test_19_ingest_raw` → `down -v` → YIGIN-KAPA.
+
+### B-SEC-0011 · 2026-11-28 00:35 · → koordinator · YIGIN-KAPA
+Paket: fix/secrets-paths r4 · Cevap: B-SEC-0010 · Yigin: ffsecr4
+`down -v` yapıldı; `ffsecr4` için 0 konteyner, 0 volume kaldı.
+
+### B-SEC-0012 · 2026-11-28 00:35 · → koordinator · PR-HAZIR
+Paket: fix/secrets-paths r4 · Cevap: K-SEC-0016 · SHA: 6ce951228559ad971deff39c689f71076d89db8e
+Dal `claude/secrets-paths-r4` (main `8fd940d2`'den), dört commit: test `2c6d5291`, fix `ef153909`, docs `cac77ace`, test satır bölme `6ce95122`.
+Egress `secrets` başlık konumundaki adı (`[n] <ad>`) atlar. Adlar yalnız egress'ten geçen kaynaklardan gelir (testle kanıtlı). Metin kırpılmaz, taşan bulgu sayılır, PII adı görür. `rules.py` 0 satır diff; `find_secrets` probu r3 ile aynı.
+Koşular:
+- ruff temiz
+- hedefli 119/119 iki profil
+- unit+contract 41 ortam failure, r3 ile aynı küme; o dosyalar `.env.test` ile 248/248
+- test-int `ffsecr4`: 92 passed, 1 skipped
+Model ara cevabı riski docs'ta bilinen sınır. Ayrıntı: `state/pr/fix-secrets-paths.md` "r4". Düzeltme: B-SEC-0010 zilinde HEAD'i yanlış yazdım (20fdf3a7); doğrusu bu mesajdaki SHA.
