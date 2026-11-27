@@ -19,7 +19,7 @@ from ffcore.sources import gate0
 
 SECRET_NAMES = [
     "anahtar-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt",
-    "export/wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY.md",
+    # r3: the key split by `/` into folders moved to test_fsp_3 (a folder secret, egress's).
     "ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8.pdf",
     "anahtar-Zx9qT2mK7vB4nR8wL1pY6sD3h.exe",  # the name is checked before the format
     # r1 MAJOR-1: a password keyword before the key; its PASSWORD finding (0.9) won the overlap
@@ -56,7 +56,7 @@ def test_fsp_2_gate0_other_reasons_unchanged():
     assert scope.gate0_upload("notlar.txt", 50 * 1024 * 1024) == ("skipped", "too_large")
 
 
-@pytest.mark.parametrize("name", SECRET_NAMES[4:])
+@pytest.mark.parametrize("name", SECRET_NAMES[3:])
 def test_fsp_2_egress_findings_unchanged(name):
     # Kapı 0 reads API tokens without the password-keyword rule; find_secrets (every stage and
     # egress) still resolves the overlap as before.
@@ -65,7 +65,7 @@ def test_fsp_2_egress_findings_unchanged(name):
 
 def test_fsp_2_decide_name_secret():
     when = datetime(2026, 11, 20)
-    for name in (SECRET_NAMES[0], SECRET_NAMES[4], SECRET_NAMES[8]):
+    for name in (SECRET_NAMES[0], SECRET_NAMES[3], SECRET_NAMES[7]):
         assert gate0.decide(name, 100, when, min_date=None) == ("skipped", "name_secret"), name
     assert gate0.decide("ik-paylasim/politikalar/izin.md", 100, when, min_date=None) == (
         "ok",
