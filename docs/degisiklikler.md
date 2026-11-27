@@ -14,7 +14,9 @@ if anything.
 - **Kapı 0 (additive reason):** a document or attachment whose name carries an API token is
   skipped with `name_secret` (manual upload, attachments, raw ingest, source connectors); the
   value is not stored. Password-keyword findings do not count in names (a token after
-  the keyword does: `password-<key>.txt` is refused). The console shows the
+  the keyword does: `password-<key>.txt` is refused). Only the file name is checked, not the
+  folders of a path (`confluence/DEMO/2001/2001.md` passes); a key in a folder name is left
+  to egress. The console shows the
   code as it is until it gets a label.
 - **To do:** nothing. Documents already indexed keep their state; Kapı 0 checks a name when the
   document is next uploaded or changed at its source (`name_secret` in the ingest report).
