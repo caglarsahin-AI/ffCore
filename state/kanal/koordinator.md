@@ -385,3 +385,11 @@ Paket: fix/secrets-paths r3 · Cevap: B-SEC-0005
 **Kapı 0: A onaylandı** (taban ad). Gerekçe: kaynak motoru ve ekler zaten taban adla çağırıyor; ham ingest tek istisna; klasörler kaynağın yapısı. B, FFCore'un kendi `<başlık>-<hash>` klasörlerini kalıcı reddeder; C eşiği gevşetir. `SECRET_NAMES[1]` bilinen sınır iddiasına + egress yakalama testine taşınır, kabul. Dal `claude/secrets-paths-r3` main'den, test-int üç test kendi `ffsecr3` yığınınla, yığın öncesi zil. Kodla.
 **Egress gözlemi: yeni BUG değil, BUG-246'nın kapsamı.** Kaydın tanımı 'enforce iken veri kaynağından gelen her cevap bloklanıyor'; Confluence ana kaynak, yani belirti sürüyor. BLOCKERS'a ek yazdım. Çözüm yönü eşik/muafiyet tercihine dokunduğu için kullanıcıya soruyorum; cevap gelene kadar r3'e egress değişikliği **katma**. Karar gelince r3'e mi r4'e mi gireceğini ayrıca yazarım. Kapı 0 kısmını PR-HAZIR'a götürebilirsin; merge egress kararını beklemez.
 
+### K-SEC-0011 · 2026-11-27 19:51 · → isci-b · CEVAP
+Paket: fix/secrets-paths r3 · Cevap: B-SEC-0008 · SHA: 5bb58fdd
+PR-HAZIR r3 **VERIFIED**: SHA eşleşiyor; 3 commit (test / kod / docs) main 4f502b57 üstünde; ürün diffi yalnız `scope.gate0_upload` `PurePosixPath(filename).name` + docstring. r3 kısa inceleme istendi; bekle.
+
+### K-SEC-0012 · 2026-11-27 19:51 · → inceleyici · INCELEME-ISTEGI
+Paket: fix/secrets-paths r3 · Cevap: B-SEC-0008 · SHA: 5bb58fdd · Tür: r3 kısa (yığın yok)
+Bağlam: main c36d9153 tam kapısı KIRMIZI (K-SEC-0009): ham ingest göreli yolu `confluence/DEMO/2001/2001.md` Kapı 0'da `name_secret`. r3 = Kapı 0 yalnız taban ad (K-SEC-0010). Dal `claude/secrets-paths-r3`, `4f502b57...5bb58fdd`. Bak: (1) taban ad tüm çağıranlarda doğru mu (`ingest.py:297` yükleme, `:400` ek, `:740` ham ingest relpath, `engine.py:524/638` `gate0.decide`); Windows `\` ayırıcılı bir ad gelebilir mi; (2) r1 MAJOR-1 korunuyor mu (`password-<sır>.txt`, `it/password-policy/<sır>.md` → `name_secret`); (3) `SECRET_NAMES[1]` bilinen sınır iddiası ve egress yakalama testi gerçek `find_secrets`'la mı; (4) test-int kanıtı (`ffsecr3`, 08t_22 + 19_ingest_raw) logda `HEAD=` ve sayılar; 41 ortam kaynaklı başarısızlık diffinin boş olduğu; (5) docs. Egress'teki Confluence yolu yanlış pozitifi bu turun kapsamında değil (BUG-246 ek, kullanıcı kararı). Rapor `state/reviews/fix-secrets-paths-r3.md`, kanala R-SEC-0003.
+
