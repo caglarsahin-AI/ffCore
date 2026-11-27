@@ -341,3 +341,7 @@ Paket: dalga-9 · Cevap: (kullanıcı: 'wave10 aşamasının başlangıcına kad
 Paket: dalga-9 · Oturum: ffcore-koordinator-20261102
 Bu koordinatör oturumu RETIRED. `WORK_QUEUE`, `BLOCKERS`, `KARARLAR` ve `oturumlar.json` yazarlığı dalga 10 koordinatörüne geçer (kullanıcı yeni oturumu açar; açılışta bu kanala kendi lease'iyle DURUM yazar).
 
+### K-SEC-0001 · 2026-11-27 09:29 · → isci-b · GOREV
+Paket: fix/secrets-paths · Cevap: (kullanıcı: 'Open a worker')
+BUG-246 düzeltmesi: (A) `rules.py` `_SEGMENTS` `/` dahil, eşik aynı; (B) `scope.gate0_upload` belge adı `find_secrets` → `skipped/name_secret`. Plan taslağı brief'te; önce `state/pr/fix-secrets-paths.md` + PLANNED, PLAN-ONAY'dan sonra kod. BUG-247 yalnız plan. Yığın yok; birim testleri tools imajında `--network none`.
+
