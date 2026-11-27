@@ -255,3 +255,46 @@ Not: `r3-ruff` HEAD'i fix commit'i, docs commit'i Python dosyasına dokunmaz. He
 
 Not: `6ce95122` yalnız bir test satırını böler; birim koşuları `cac77ace`'te yapıldı, test-int `6ce95122`'de.
 **Gözlem (K-SEC-0016 c):** model ara cevabında adı `[n] ` öneki olmadan yazar ve araç döngüsünde o metin yeniden egress'e girerse ad denetlenir, Confluence yolu bulgu olabilir. docs `guardrail.md` bilinen sınır. e2e ana koşusunda Confluence kaynaklı cevap varsa sonucu kapıda görülür; e2e fixture'ı ağ klasörü (`fs`) kullanıyor, Confluence kaynağı yok (prob edilmedi, `tests/e2e/scenarios/test_18_ds_sources.py` okundu).
+
+## r5 (r4 DEGISIKLIK MAJOR-1, K-SEC-0019 / `state/reviews/fix-secrets-paths-r4.md`)
+
+**Dal:** `claude/secrets-paths-r4` (r4 main'e girmedi, r5 aynı dalda üstüne) · **HEAD:** `955b4cd8efc7abb5fd2e928f45639f9f010f8085` · r4 SHA'sı `6ce95122` üstüne beş commit:
+
+| Commit | İçerik |
+|---|---|
+| `221f88a1` | test: `test_fsp_4` taze bağlamlı dört birim testi (onay/ask_user sonrası model düğümü, arama sonucu, çökme sonrası `guard_in`, durumda olmayan ad muaf değil); `integration/test_fsp_5_egress_names_resume.py` gerçek graf + checkpointer, her denemede taze `RunContext` |
+| `9cf601b9` | fix: `graph._restore_document_names(ctx, state)`; `guard_in` ve `model` düğümü başında `state["sources"]`'tan adları yeniden kurar; `state.py` yorum |
+| `a9630c1b` | docs: `guardrail.md`, `degisiklikler.md` (devam eden koşu kayıtlı kaynaklardan alır) |
+| `19aedda3` | test: `test_fsp_5` guard'ında gerçek UUID referans (yer tutucu `"ref"` blok kaydında `ValueError` veriyordu) |
+| `955b4cd8` | test: ruff E501 satır bölme |
+
+**Adlar nereden yeniden kuruluyor (kaynaktan):**
+- `state["sources"]` yalnız egress'ten geçenleri tutar.
+- Erişim: `graph.py` `retrieve` → `_egress_sources` → `kept` → `{"sources": with_text}` (172-174); `guard_in` aynı listeyi `_source_payload` ile yazar (190).
+- Arama aracı: `_search_tool` → `hits = _egress_sources(...)` kept → `_source_payload(hits)` → `tools` düğümü `state["sources"]`'a ekler (666).
+- Bloklanan parça yalnız `sources` olayının `blocked` listesinde; duruma yazılmaz.
+- Durum LangGraph checkpointer'ında, devam eden koşu onu geri yükler.
+- Egress'e mesaj metni sokan iki düğüm var: `guard_in` (187) ve `model` (`_egress_messages`); ikisi de başta adları geri yükler.
+
+| # | Kriter | Test | Durum |
+|---|---|---|---|
+| M1 | Onay sonrası devam (gerçek graf, taze bağlam) → completed | `test_fsp_5_resume_after_approval_keeps_names`; birim `test_fsp_4_resumed_model_call_allows_sources_message` | kırmızı (`guardrail_block`) → geçti |
+| M1 | ask_user sonrası devam, arama aracı adları → completed | `test_fsp_5_resume_after_ask_user_keeps_search_names`; birim `test_fsp_4_resumed_model_call_allows_search_result` | kırmızı → geçti |
+| M1 | Çökme sonrası `guard_in` taze bağlamla → allow | `test_fsp_4_guard_in_after_crash_allows` | kırmızı → geçti |
+| M1 | Bloklanan kaynağın adı devam eden koşuda kurulmaz; durumda olmayan ad muaf değil | `test_fsp_5_blocked_source_name_not_rebuilt_on_resume`, `test_fsp_4_resumed_name_not_in_state_is_not_exempt` | geçti (fix'siz: koşu `guardrail_block` ile düşüyor) |
+
+| Komut | HEAD | Sonuç | Log |
+|---|---|---|---|
+| pytest `test_fsp_4` (birim testler commit edilmemişken) | `6ce95122` | 3 failed (`guardrail_block`), 13 passed | `r5-red-20261128.log` |
+| ruff | `a9630c1b` / `955b4cd8` | temiz (627 dosya); `19aedda3`'te E501 → `955b4cd8` | `r5-ruff-*`, `r5-ruff2-*`, `r5-ruff3-*` |
+| `find_secrets` probu | `a9630c1b` | r3 ile 30 satır aynı; `rules.py` diff 0 | `r5-probe-find-secrets-20261128.log` |
+| hedefli birim | `a9630c1b` | 123 / 123 (llmaas / airgap) | `r5-green-targeted-*` |
+| unit+contract env dosyasız | `a9630c1b` | 2456 passed, 41 failed iki profilde; küme r4 ile aynı | `r5-full-*` |
+| aynı dosyalar `.env.test` | `a9630c1b` | 248 / 248 | `r5-rerun-envtest-*` |
+| test-int `ffsecr5` (`-rA`, test kimlikleriyle) | `19aedda3` | 95 passed, 1 skipped (`test_19:157`, r3/r4'teki) | `r5-test-int-20261128.log` |
+| test-int fsp_5, `graph.py` geçici olarak `221f88a1` (fix öncesi) | `19aedda3` | 3 failed, hepsi `guardrail_block` | `r5-test-int-red-20261128.log` |
+
+Notlar:
+- `19aedda3` ve `955b4cd8` yalnız entegrasyon test dosyasına dokunur. Birim koşuları `a9630c1b`'de, test-int `19aedda3`'te; `955b4cd8` farkı tek satır bölme.
+- İlk test-int kırmızı denemesi guard'ın `"ref"` kimliği yüzünden `ValueError` verdi; düzeltilip yeniden koşuldu, yeşil ve kırmızı loglar ikinci açılıştandır (B-SEC-0014/0015).
+- Reviewer NOTE-4 (test kimliği yok) ve NOTE-5 (son HEAD) bu turda karşılandı.

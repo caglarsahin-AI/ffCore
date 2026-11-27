@@ -1,0 +1,7 @@
+HEAD=a9630c1bc0208f139f07ddc2d8c4512f2af0d740
+FILES=tests/unit/test_04b_2_normalize_tr.py tests/unit/test_04b_cli.py tests/unit/test_06b_facade.py tests/unit/test_07_worker.py tests/unit/test_08t1c_6_ingest_raw_text_filter.py tests/unit/test_08t_20_http_ner_windows.py tests/unit/test_08t_24_ner_transport_errors.py tests/unit/test_08t_ner.py tests/unit/test_08t_r2_minors.py tests/unit/test_08t_r3_minors.py tests/unit/test_09_2_r1.py tests/unit/test_09_engine.py tests/unit/test_09_followup176.py tests/unit/test_09_judge_ner.py tests/unit/test_09_r2.py tests/unit/test_09_r4.py tests/unit/test_09_r5.py tests/unit/test_116_source_state.py tests/unit/test_19_raw_staging.py tests/unit/test_19r_cli_exit.py tests/unit/test_hke_208_settings_classes.py 
+........................................................................ [ 29%]
+........................................................................ [ 58%]
+........................................................................ [ 87%]
+................................                                         [100%]
+248 passed in 12.77s

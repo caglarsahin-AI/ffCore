@@ -1,0 +1,195 @@
+HEAD=6ce951228559ad971deff39c689f71076d89db8e (+ uncommitted r5 unit tests)
+............FFF.                                                         [100%]
+=================================== FAILURES ===================================
+_____________ test_fsp_4_resumed_model_call_allows_sources_message _____________
+
+    def test_fsp_4_resumed_model_call_allows_sources_message():
+        # After an approval or ask_user the model node runs first on a fresh context.
+        ctx, rec = _fresh(EngineSecretsGuard())
+>       run(model(_resumed_state([SYSTEM, USER], SOURCES), SimpleNamespace(context=ctx)))
+
+tests/unit/test_fsp_4_egress_names.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+ffcore/runtime/graph.py:361: in model
+    outgoing = await _egress_messages(ctx, state["messages"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ffcore/runtime/graph.py:323: in _egress_messages
+    masked = await _egress_text(ctx, content)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = namespace(definition=AgentDefinition(schema_version=1, model='chat-default', system_prompt='You answer from the docume...<locals>.<lambda> at 0x7f701c19a840>), stream_live=False, boundary=<function _ctx.<locals>.boundary at 0x7f701c19b4c0>)
+text = 'SOURCES (newest first; cite as [n]):\n\n[1] confluence/DEMO/2001/2001.md (updated 2026-11-20) Politikalar > İzin\nYıl...Yıllık izin talepleri en az iki hafta önce yöneticiye iletilir.\n\nQUESTION:\nYıllık izin için ne zaman başvurmalıyım?'
+
+    async def _egress_text(ctx: RunContext, text: str) -> str:
+        """One text through `egress`, once per run execution: the result is cached under the hash of
+        the input and of itself (a masked text asks again for nothing). A block fails the run
+        (`guardrail_block`); a text over the engine's limit fails it with its own code. The names of
+        the sources that passed egress go along: `secrets` skips them where they head their source
+        (BUG-246, K-SEC-0015)."""
+        key = _digest(text)
+        masked = ctx.egress_cache.get(key)
+        if masked is None:
+            try:
+                checked = await ctx.guard.check(
+                    "egress", text, document_names=tuple(sorted(ctx.document_names))
+                )
+            except TextTooLong as exc:
+                raise StopRun(RunStatus.failed, "guardrail_text_too_long", str(exc)) from exc
+            if checked.action == "block":
+>               raise StopRun(
+                    RunStatus.failed,
+                    "guardrail_block",
+                    checked.message,
+                    reference_id=checked.reference_id,
+                )
+E               ffcore.runtime.state.StopRun: guardrail_block
+
+ffcore/runtime/graph.py:220: StopRun
+______________ test_fsp_4_resumed_model_call_allows_search_result ______________
+
+    def test_fsp_4_resumed_model_call_allows_search_result():
+        hits = [_source(3, CONFLUENCE)]
+        function = {"name": "search_documents", "arguments": "{}"}
+        calls = [{"id": "t1", "type": "function", "function": function}]
+        result = f"[3] {CONFLUENCE} (Politikalar > İzin)\n{PLAIN}"
+        messages = [
+            SYSTEM,
+            {"role": "user", "content": QUESTION},
+            {"role": "assistant", "content": "", "tool_calls": calls},
+            {"role": "tool", "tool_call_id": "t1", "content": result},
+        ]
+        ctx, rec = _fresh(EngineSecretsGuard())
+>       run(model(_resumed_state(messages, hits), SimpleNamespace(context=ctx)))
+
+tests/unit/test_fsp_4_egress_names.py:233: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+ffcore/runtime/graph.py:361: in model
+    outgoing = await _egress_messages(ctx, state["messages"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ffcore/runtime/graph.py:323: in _egress_messages
+    masked = await _egress_text(ctx, content)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = namespace(definition=AgentDefinition(schema_version=1, model='chat-default', system_prompt='You answer from the docume...<locals>.<lambda> at 0x7f701bdecd60>), stream_live=False, boundary=<function _ctx.<locals>.boundary at 0x7f701bdeccc0>)
+text = '[3] confluence/DEMO/2001/2001.md (Politikalar > İzin)\nYıllık izin talepleri en az iki hafta önce yöneticiye iletilir.'
+
+    async def _egress_text(ctx: RunContext, text: str) -> str:
+        """One text through `egress`, once per run execution: the result is cached under the hash of
+        the input and of itself (a masked text asks again for nothing). A block fails the run
+        (`guardrail_block`); a text over the engine's limit fails it with its own code. The names of
+        the sources that passed egress go along: `secrets` skips them where they head their source
+        (BUG-246, K-SEC-0015)."""
+        key = _digest(text)
+        masked = ctx.egress_cache.get(key)
+        if masked is None:
+            try:
+                checked = await ctx.guard.check(
+                    "egress", text, document_names=tuple(sorted(ctx.document_names))
+                )
+            except TextTooLong as exc:
+                raise StopRun(RunStatus.failed, "guardrail_text_too_long", str(exc)) from exc
+            if checked.action == "block":
+>               raise StopRun(
+                    RunStatus.failed,
+                    "guardrail_block",
+                    checked.message,
+                    reference_id=checked.reference_id,
+                )
+E               ffcore.runtime.state.StopRun: guardrail_block
+
+ffcore/runtime/graph.py:220: StopRun
+____________________ test_fsp_4_guard_in_after_crash_allows ____________________
+
+    def test_fsp_4_guard_in_after_crash_allows():
+        # A crash between retrieve and guard_in: guard_in resumes on a fresh context.
+        ctx, _ = _fresh(EngineSecretsGuard())
+        state = _state() | {
+            "question": QUESTION,
+            "sources": [s.public() | {"text": s.text} for s in SOURCES],
+        }
+>       update = run(guard_in(state, SimpleNamespace(context=ctx)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fsp_4_egress_names.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+ffcore/runtime/graph.py:187: in guard_in
+    outgoing = await _egress_text(ctx, content)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = namespace(definition=AgentDefinition(schema_version=1, model='chat-default', system_prompt='You answer from the docume...<locals>.<lambda> at 0x7f701bded440>), stream_live=False, boundary=<function _ctx.<locals>.boundary at 0x7f701bded620>)
+text = 'SOURCES (newest first; cite as [n]):\n\n[1] confluence/DEMO/2001/2001.md (updated 2026-11-20) Politikalar > İzin\nYıl...Yıllık izin talepleri en az iki hafta önce yöneticiye iletilir.\n\nQUESTION:\nYıllık izin için ne zaman başvurmalıyım?'
+
+    async def _egress_text(ctx: RunContext, text: str) -> str:
+        """One text through `egress`, once per run execution: the result is cached under the hash of
+        the input and of itself (a masked text asks again for nothing). A block fails the run
+        (`guardrail_block`); a text over the engine's limit fails it with its own code. The names of
+        the sources that passed egress go along: `secrets` skips them where they head their source
+        (BUG-246, K-SEC-0015)."""
+        key = _digest(text)
+        masked = ctx.egress_cache.get(key)
+        if masked is None:
+            try:
+                checked = await ctx.guard.check(
+                    "egress", text, document_names=tuple(sorted(ctx.document_names))
+                )
+            except TextTooLong as exc:
+                raise StopRun(RunStatus.failed, "guardrail_text_too_long", str(exc)) from exc
+            if checked.action == "block":
+>               raise StopRun(
+                    RunStatus.failed,
+                    "guardrail_block",
+                    checked.message,
+                    reference_id=checked.reference_id,
+                )
+E               ffcore.runtime.state.StopRun: guardrail_block
+
+ffcore/runtime/graph.py:220: StopRun
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_connector_names_allowed_at_enforce_egress
+PASSED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_without_names_the_old_finding_stays
+PASSED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_key_in_chunk_text_still_blocks[AKIAIOSFODNN7EXAMPLE]
+PASSED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_key_in_chunk_text_still_blocks[Zx9qT2mK7vB4nR8wL1pY6sD3hQ5]
+PASSED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_name_outside_the_header_is_checked
+PASSED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_finding_crossing_the_name_counts
+PASSED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_folder_secret_in_name_is_a_known_limit
+PASSED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_search_tool_header_allowed
+PASSED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_pii_still_sees_the_name
+PASSED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_find_secrets_unchanged
+PASSED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_only_sources_that_passed_egress_fill_the_names
+PASSED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_search_tool_fills_names_from_passed_hits_only
+PASSED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_resumed_name_not_in_state_is_not_exempt
+FAILED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_resumed_model_call_allows_sources_message
+FAILED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_resumed_model_call_allows_search_result
+FAILED tests/unit/test_fsp_4_egress_names.py::test_fsp_4_guard_in_after_crash_allows
+3 failed, 13 passed in 4.07s

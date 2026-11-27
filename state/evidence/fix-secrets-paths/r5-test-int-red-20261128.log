@@ -1,0 +1,84 @@
+HEAD=19aedda3f99ff2100b96659a871c2efee1cc8a37 with graph.py from 221f88a1 (test commit, before fix) Yigin=ffsecr5
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_________________ test_fsp_5_resume_after_approval_keeps_names _________________
+
+harness = <tests.integration.runtime_support.Harness object at 0x7f7b04478cb0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_9fd996810e04) at 0x7f7b03e82750>
+make_project = <function make_project.<locals>.make at 0x7f7b03db9120>
+
+    def test_fsp_5_resume_after_approval_keeps_names(harness, pg, make_project):
+        run_id = seed_run(pg, make_project(), _approval_definition())
+        model = ScriptedModel(turn(tools=[(SQL_TOOL, {"sql": "select 1"})]), turn("3 [1]."))
+        hits = [source(1, name=CONFLUENCE), source(2, name=ARCHITECTURE)]
+        guard = EngineSecretsGuard()
+        ports = _approval_ports(model, hits, guard)
+        assert harness.run(run_id, ports) == "waiting_approval"
+        status = harness.run(run_id, ports, {"decision": "approved", "comment": None})
+>       assert status == "completed", run_row(pg, run_id)["error_code"]
+E       AssertionError: guardrail_block
+E       assert <RunStatus.failed: 'failed'> == 'completed'
+E         
+E         - completed
+E         + failed
+
+tests/integration/test_fsp_5_egress_names_resume.py:99: AssertionError
+_____________ test_fsp_5_resume_after_ask_user_keeps_search_names ______________
+
+harness = <tests.integration.runtime_support.Harness object at 0x7f7af81a0980>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_9fd996810e04) at 0x7f7af81d6a50>
+make_project = <function make_project.<locals>.make at 0x7f7ae5f094e0>
+
+    def test_fsp_5_resume_after_ask_user_keeps_search_names(harness, pg, make_project):
+        doc = definition(
+            knowledge=[{"kb_key": "sozlesmeler", "mode": "tool", "top_k": 4}], ask_user=True
+        )
+        run_id = seed_run(pg, make_project(), doc)
+        model = ScriptedModel(
+            turn(tools=[("search_documents", {"query": "fesih", "kb_key": "sozlesmeler"})]),
+            turn(tools=[("ask_user_question", {"question": "Hangi sözleşme?"})]),
+            turn("30 gün [1]."),
+        )
+        guard = EngineSecretsGuard()
+        ports = Ports(model, ScriptedRetriever([source(1, name=CONFLUENCE)]), guard=guard)
+        assert harness.run(run_id, ports) == "waiting_user"
+        status = harness.run(run_id, ports, {"answer": "Hizmet sözleşmesi"})
+>       assert status == "completed", run_row(pg, run_id)["error_code"]
+E       AssertionError: guardrail_block
+E       assert <RunStatus.failed: 'failed'> == 'completed'
+E         
+E         - completed
+E         + failed
+
+tests/integration/test_fsp_5_egress_names_resume.py:117: AssertionError
+_____________ test_fsp_5_blocked_source_name_not_rebuilt_on_resume _____________
+
+harness = <tests.integration.runtime_support.Harness object at 0x7f7af81a3b90>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_9fd996810e04) at 0x7f7af81a3bf0>
+make_project = <function make_project.<locals>.make at 0x7f7ae5f72d40>
+
+    def test_fsp_5_blocked_source_name_not_rebuilt_on_resume(harness, pg, make_project):
+        run_id = seed_run(pg, make_project(), _approval_definition())
+        model = ScriptedModel(turn(tools=[(SQL_TOOL, {"sql": "select 1"})]), turn("3 [2]."))
+        hits = [
+            source(1, name=CONFLUENCE, text="Erişim AKIAIOSFODNN7EXAMPLE burada."),
+            source(2, name=ARCHITECTURE),
+        ]
+        guard = EngineSecretsGuard()
+        ports = _approval_ports(model, hits, guard)
+        assert harness.run(run_id, ports) == "waiting_approval"
+        first = len(guard.names)
+        status = harness.run(run_id, ports, {"decision": "approved", "comment": None})
+>       assert status == "completed", run_row(pg, run_id)["error_code"]
+E       AssertionError: guardrail_block
+E       assert <RunStatus.failed: 'failed'> == 'completed'
+E         
+E         - completed
+E         + failed
+
+tests/integration/test_fsp_5_egress_names_resume.py:133: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_fsp_5_egress_names_resume.py::test_fsp_5_resume_after_approval_keeps_names
+FAILED tests/integration/test_fsp_5_egress_names_resume.py::test_fsp_5_resume_after_ask_user_keeps_search_names
+FAILED tests/integration/test_fsp_5_egress_names_resume.py::test_fsp_5_blocked_source_name_not_rebuilt_on_resume
+3 failed in 7.57s

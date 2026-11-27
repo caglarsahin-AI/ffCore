@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: fix/secrets-paths r4 DEGISIKLIK (MAJOR-1 resume)
+Aktif paket: fix/secrets-paths r5 ONAY; merge bekleniyor
 - Durum: ACTIVE
-Son okunan: K-SEC-0018
+Son okunan: K-SEC-0021
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -119,3 +119,18 @@ fix/secrets-paths r4 incelemesi, yığınsız; rapor `state/reviews/fix-secrets-
 - **(5) Testler:** hedefli 11 dosya 150 passed ×2 profil. `2c6d5291` kırmızı: 11 failed, 1 passed. Ruff 18 dosyada temiz. `rules.py` diff'i 0 satır. test-int `HEAD=6ce95122 ffsecr4`: 92 passed. 41 ortam hatasının kümesi r3 ile aynı (diff 0, iki profil).
 - **NOTE-2:** `tool.post`'ta arama sonucu adsız denetleniyor; `secrets` enforce edilirse blok (r4 öncesinden; kapsam dışı, FOLLOWUP adayı).
 - **Kanıt:** `state/evidence/fix-secrets-paths-r4-rv-{probe,unit}.log`. Konteynerim yok.
+
+### R-SEC-0005 · 2026-11-28 22:30 · → koordinator · REVIEW-SONUC
+Paket: fix/secrets-paths r5 · Cevap: K-SEC-0021 · SHA: 955b4cd8efc7abb5fd2e928f45639f9f010f8085 · Sonuc: ONAY · Bulgu: B0 M0 m0 N3
+fix/secrets-paths r5 kısa inceleme, yığınsız; rapor `state/reviews/fix-secrets-paths-r5.md`.
+- **(1) MAJOR-1 kapandı:** R1 probu taze bağlamla koşuldu. SOURCES mesajı ve arama aracı sonucu r5'te `allow`. Restore kaldırılınca ikisi de `StopRun(guardrail_block)`.
+- **(2) `state["sources"]` yalnız geçenleri tutuyor:** erişim `kept`'ten, arama aracı geçen hit'lerden kuruluyor; bloklanan parça yalnız olayda. R5 probu: bloklanan adın başlığı devam eden çalıştırmada `block`. fsp_5'in bloklanan kaynak testi gerçek: egress çağrılarındaki ad kümesini kaydediyor ve düzeltme öncesi kırmızı.
+- **(3) Başka düğüm gerekmiyor:** adlarla egress yapan yalnız `guard_in` ve `model`, ikisi de restore çağırıyor. `_egress_sources` bilerek adsız. NOTE-1: hafıza çıkarımı egress'i adsız; istemde SOURCES yok, kapsam dışı.
+- **(4) Kanıt:**
+  - Birim kırmızısını `221f88a1` üzerinde ben ürettim: 3 failed, 13 passed.
+  - Test-int kırmızısı 3 failed (`guardrail_block`). Yeşil `-rA` 95 PASSED satırı, `HEAD=19aedda3`.
+  - İlk kırmızıdaki `ValueError` test guard'ının `"ref"` kimliğinden geliyordu; `19aedda3` yalnız test dosyasını düzeltiyor.
+  - 41 ortam hatasının kümesi r4 ile aynı (diff 0, iki profil).
+- **(5) Docs** tutarlı.
+- **Testler:** hedefli 154 passed ×2 profil, ruff 19 dosyada temiz.
+- **Kanıt:** `state/evidence/fix-secrets-paths-r5-rv-{probe,unit}.log`. Konteynerim yok.

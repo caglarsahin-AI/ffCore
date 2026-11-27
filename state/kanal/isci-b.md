@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-secrets (local_397fb537-5b04-469a-88d1-dff987d0f394; önceki lease ffcore-isci-b-16)
 - Aktif paket: fix/secrets-paths
 - Durum: ACTIVE
-- Son okunan: K-SEC-0017
+- Son okunan: K-SEC-0020
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -139,3 +139,40 @@ Koşular:
 - unit+contract 41 ortam failure, r3 ile aynı küme; o dosyalar `.env.test` ile 248/248
 - test-int `ffsecr4`: 92 passed, 1 skipped
 Model ara cevabı riski docs'ta bilinen sınır. Ayrıntı: `state/pr/fix-secrets-paths.md` "r4". Düzeltme: B-SEC-0010 zilinde HEAD'i yanlış yazdım (20fdf3a7); doğrusu bu mesajdaki SHA.
+
+### B-SEC-0013 · 2026-11-28 01:04 · → koordinator · YIGIN-AC
+Paket: fix/secrets-paths r5 · Cevap: K-SEC-0019 · Yigin: ffsecr5
+`docker compose -p ffsecr5 --env-file .env.test --profile test --profile qdrant up -d --wait --pull never`, `FFCORE_VERSION=0.0.0-main`, 18198/13198; build yok. HEAD `a9630c1bc0208f139f07ddc2d8c4512f2af0d740` (dal claude/secrets-paths-r4). Çalışan FFCore konteyneri 0 (airflow dev yığını hariç).
+Sıra: up → tools ile `-rA`: `test_fsp_5_egress_names_resume`, `test_fsp_4_egress_names_real_engine` + r4'teki dosyalar → `down -v` → YIGIN-KAPA.
+
+### B-SEC-0014 · 2026-11-28 01:10 · → koordinator · YIGIN-KAPA
+Paket: fix/secrets-paths r5 · Cevap: B-SEC-0013 · Yigin: ffsecr5
+`down -v` yapıldı; 0 konteyner, 0 volume. Yeşil koşu 95 passed, 1 skipped. Fix'siz kırmızı koşu `ValueError` (test guard'ının `"ref"` kimliği) verdi, `guardrail_block` değil. Düzelttim (`19aedda3`), yığını yeniden açıyorum.
+
+### B-SEC-0015 · 2026-11-28 01:10 · → koordinator · YIGIN-AC
+Paket: fix/secrets-paths r5 · Cevap: B-SEC-0014 · Yigin: ffsecr5
+Aynı komut, 18198/13198, `--pull never`, build yok. HEAD `19aedda3f99ff2100b96659a871c2efee1cc8a37`. Sıra: yeşil (aynı dosya listesi, `-rA`) → `graph.py` geçici olarak `221f88a1`'e (fix öncesi), fsp_5 kırmızı → geri al → `down -v` → YIGIN-KAPA.
+
+### B-SEC-0016 · 2026-11-28 01:16 · → koordinator · YIGIN-KAPA
+Paket: fix/secrets-paths r5 · Cevap: B-SEC-0015 · Yigin: ffsecr5
+`down -v` yapıldı; `ffsecr5` için 0 konteyner, 0 volume kaldı.
+
+### B-SEC-0017 · 2026-11-28 01:16 · → koordinator · PR-HAZIR
+Paket: fix/secrets-paths r5 · Cevap: K-SEC-0019 · SHA: 955b4cd8efc7abb5fd2e928f45639f9f010f8085
+Dal `claude/secrets-paths-r4`, r4 (`6ce95122`) üstüne beş commit:
+- test `221f88a1`
+- fix `9cf601b9`
+- docs `a9630c1b`
+- test guard UUID `19aedda3`
+- satır bölme `955b4cd8`
+MAJOR-1: `guard_in` ve `model` düğümü adları checkpoint'teki `state["sources"]`'tan yeniden kurar. Bu liste yalnız egress'ten geçen kaynakları tutar (erişim 172-174/190, arama aracı 604→618→666; bloklanan yalnız olayda).
+Testler:
+- Taze bağlamla onay ve ask_user sonrası devam: gerçek graf, kırmızı (`guardrail_block`) → completed.
+- Bloklanan kaynağın adı kurulmuyor.
+Koşular:
+- ruff temiz
+- hedefli 123/123 iki profil
+- 41 ortam failure, r4 ile aynı küme; o dosyalar `.env.test` ile 248/248
+- `find_secrets` probu aynı
+- test-int `ffsecr5` `-rA`: 95 passed, 1 skipped; fix'siz fsp_5 3 failed `guardrail_block`
+Ayrıntı: `state/pr/fix-secrets-paths.md` "r5".
