@@ -77,7 +77,8 @@ _SHORT_TOKEN = re.compile(
 _UUID = re.compile(r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}")
 
 
-_SEGMENTS = re.compile(r"[-_]")
+# `/` too: a data-source document name is `<source_key>/<folder>/<file>` (BUG-246).
+_SEGMENTS = re.compile(r"[-_/]")
 _VOWELS = set("aeiouy")
 _CONSONANT_RUN = re.compile(r"[^aeiouy]{3,}")
 _TAG = re.compile(r"[a-z]{1,3}[0-9]*|[a-z]{1,3}[0-9]+[a-z]?")  # v2, q3, p4, kdv, b, el
@@ -103,13 +104,13 @@ def _is_word(part: str) -> bool:
 
 def is_plain_identifier(value: str) -> bool:
     """A name built from plain words and numbers (`SZL-2025-003_temizlik-hizmet`, a document
-    name in every SOURCES block). Every `-`/`_` segment must be digits, a word (case-normalized:
-    at least WORD_MIN_VOWEL_SHARE vowels, no run of 3 consonants), a short tag (`v2`, `q3`,
-    `kdv`), or an upper-case code of 2-6 letters directly before a number segment
-    (`PRSIM-1234`). With three or more segments, more than MAX_UNVERIFIED_LETTERS letters in
-    tags and codes also end the exemption. Anything else (random letters of either case,
-    letters and digits mixed) stays under the entropy check (plan/18 F4 finding; 08 review r1,
-    r2)."""
+    name in every SOURCES block; `ik-paylasim/politikalar/izin`, a data-source path). Every
+    `-`/`_`/`/` segment must be digits, a word (case-normalized: at least WORD_MIN_VOWEL_SHARE
+    vowels, no run of 3 consonants), a short tag (`v2`, `q3`, `kdv`), or an upper-case code of
+    2-6 letters directly before a number segment (`PRSIM-1234`). With three or more segments,
+    more than MAX_UNVERIFIED_LETTERS letters in tags and codes also end the exemption. Anything
+    else (random letters of either case, letters and digits mixed) stays under the entropy
+    check (plan/18 F4 finding; 08 review r1, r2; BUG-246 for `/`)."""
     parts = [p for p in _SEGMENTS.split(value) if p]
     if len(parts) < 2:
         return False

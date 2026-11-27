@@ -6,9 +6,16 @@ two explicit skips for what it does not convert yet (never a silent drop, ARCH-0
 (`video_disabled`, VIDEO_TRANSCRIPT_ENABLED in 04b) and old Office binaries
 (`libreoffice_unavailable`, 04b). `.doc` is not refused here: a "single file web page" saved as
 .doc is MHTML, and only content sniffing in convert can tell.
+
+A name that carries a secret (`name_secret`, BUG-246) is refused before any format rule: the name
+is shown in every SOURCES block that cites the document and would leave with it. Only API_TOKEN
+findings count here; the password-keyword rule takes names such as `password-reset-guide.md`
+for assignments (K-SEC-0002). Egress still checks the name with every category.
 """
 
 from pathlib import PurePath
+
+from ffcore.guardrails.rules import find_secrets
 
 ARCHIVE = frozenset({"zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz"})
 # Tabular data belongs to text-to-SQL, not to RAG.
@@ -46,7 +53,10 @@ def max_bytes(filename: str) -> int:
 
 def gate0_upload(filename: str, size: int) -> Verdict:
     """Kapı 0 for a manual upload: format scope and size. No date rule (an upload has no source
-    date; that part of Kapı 0 belongs to the source connectors, 16)."""
+    date; that part of Kapı 0 belongs to the source connectors, 16). The finding's value is not
+    kept anywhere; the reason code says enough."""
+    if any(f.category == "API_TOKEN" for f in find_secrets(filename)):
+        return "skipped", "name_secret"
     ext = extension(filename)
     if ext in BINARY:
         return "skipped", "binary"
