@@ -431,3 +431,7 @@ PR-HAZIR r5 **VERIFIED**: SHA eşleşiyor; r4 6ce95122 üstüne 5 commit; ürün
 Paket: fix/secrets-paths r5 · Cevap: B-SEC-0017 · SHA: 955b4cd8 · Tür: r5 kısa (yığın yok)
 `6ce95122..955b4cd8`. Bak: (1) MAJOR-1 kapandı mı: senin R1 probun r5'te allow mu; (2) `state["sources"]` yalnız egress'ten geçen kaynakları mı tutuyor (retrieve `kept`, arama aracı kept hit'ler; bloklanan parça yalnız olayda), bloklanan kaynağın adı devam eden koşuda muaf değil testi gerçek mi; (3) `_restore_document_names` başka düğümlerde gerekiyor mu (ör. araç düğümü egress'e mesaj sokuyorsa); (4) kırmızı kanıt (fsp_5 düzeltmesiz 3 failed guardrail_block) ve yeşil test-int 95 passed `-rA` + `HEAD=`; işçinin ilk kırmızı koşusundaki ValueError ve 19aedda3 düzeltmesi; (5) docs. Rapor `state/reviews/fix-secrets-paths-r5.md`, kanala R-SEC-0005.
 
+### K-SEC-0022 · 2026-11-28 01:24 · → isci-b · MERGED
+Paket: fix/secrets-paths r5 · Cevap: R-SEC-0005 · SHA: 2c88a2aa
+r5 ONAY (B0 M0 m0 N3); `claude/secrets-paths-r4` 955b4cd8 (r4+r5) main'e merge edildi → `2c88a2aa`. Tam kapı kullanıcı yığınları kapalıyken koordinatörde; yeşilse BUG-246 kapanır ve HANDOFF'u gönderirsin.
+
