@@ -11,10 +11,12 @@ A name that carries a secret (`name_secret`, BUG-246) is refused before any form
 is shown in every SOURCES block that cites the document and would leave with it. Only API_TOKEN
 findings count here (`find_api_tokens`); the password-keyword rule takes names such as
 `password-reset-guide.md` for assignments (K-SEC-0002), and it does not hide a token after the
-keyword (r1 MAJOR-1). Egress still checks the name with every category.
+keyword (r1 MAJOR-1). Only the file name counts, not the folders of a raw-ingest path
+(`confluence/DEMO/2001/2001.md`): the detectors read a path as one token and refused whole
+connector spaces (r3, K-SEC-0010). Egress still checks the whole name with every category.
 """
 
-from pathlib import PurePath
+from pathlib import PurePath, PurePosixPath
 
 from ffcore.guardrails.rules import find_api_tokens
 
@@ -56,7 +58,7 @@ def gate0_upload(filename: str, size: int) -> Verdict:
     """Kapı 0 for a manual upload: format scope and size. No date rule (an upload has no source
     date; that part of Kapı 0 belongs to the source connectors, 16). The finding's value is not
     kept anywhere; the reason code says enough."""
-    if find_api_tokens(filename):
+    if find_api_tokens(PurePosixPath(filename).name):
         return "skipped", "name_secret"
     ext = extension(filename)
     if ext in BINARY:
