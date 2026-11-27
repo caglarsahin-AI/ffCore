@@ -204,12 +204,16 @@ def _digest(text: str) -> str:
 async def _egress_text(ctx: RunContext, text: str) -> str:
     """One text through `egress`, once per run execution: the result is cached under the hash of
     the input and of itself (a masked text asks again for nothing). A block fails the run
-    (`guardrail_block`); a text over the engine's limit fails it with its own code."""
+    (`guardrail_block`); a text over the engine's limit fails it with its own code. The names of
+    the sources that passed egress go along: `secrets` skips them where they head their source
+    (BUG-246, K-SEC-0015)."""
     key = _digest(text)
     masked = ctx.egress_cache.get(key)
     if masked is None:
         try:
-            checked = await ctx.guard.check("egress", text)
+            checked = await ctx.guard.check(
+                "egress", text, document_names=tuple(sorted(ctx.document_names))
+            )
         except TextTooLong as exc:
             raise StopRun(RunStatus.failed, "guardrail_text_too_long", str(exc)) from exc
         if checked.action == "block":
@@ -239,7 +243,8 @@ async def _egress_sources(
         masked = ctx.egress_cache.get(key)
         if masked is None:
             try:
-                checked = await ctx.guard.check("egress", source.text)
+                # The chunk alone, without names: its text is never exempt.
+                checked = await ctx.guard.check("egress", source.text, document_names=())
             except TextTooLong as exc:
                 raise StopRun(RunStatus.failed, "guardrail_text_too_long", str(exc)) from exc
             if checked.action == "block":
@@ -253,6 +258,7 @@ async def _egress_sources(
             ctx.egress_cache[key] = ctx.egress_cache[_digest(masked)] = masked
         source.text = masked
         kept.append(source)
+        ctx.document_names.add(source.document_name)
     return kept, blocked, (last_block if not kept else None)
 
 

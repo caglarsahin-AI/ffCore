@@ -68,6 +68,11 @@ class EvalContext:
     # 08 tam 1b: the NER client an `engine: ner` policy needs (API: LocalNer, workers: HttpNer);
     # None there is `ner_not_configured`.
     ner: "NerClient | None" = None
+    # BUG-246 egress, user decision A (K-SEC-0015): the names of the sources in this text that
+    # passed egress. `secrets` does not count a finding inside such a name where it heads its
+    # source (`[n] <name>` at a line start); Kapı 0 checked the name's file part. Every other
+    # rule sees the name.
+    document_names: tuple[str, ...] = ()
 
 
 @dataclass
@@ -220,12 +225,31 @@ def _rule_findings(
             )
         return _pii_findings(text, rule, pii, ner_hits)
     if rule.type == "secrets":
-        return [(f, rule.action, "high") for f in find_secrets(text)]
+        exempt = _name_spans(text, ctx.document_names)
+        return [
+            (f, rule.action, "high")
+            for f in find_secrets(text)
+            if not any(start <= f.start and f.end <= end for start, end in exempt)
+        ]
     if rule.type == "tool_args":
         return [
             (f, rule.action, "high") for f in find_tool_arg_violations(text, rule.params, ctx.tool)
         ]
     raise GuardrailConfigError("rule_type_unsupported", f"Rule type '{rule.type}' is unsupported.")
+
+
+def _name_spans(text: str, names: tuple[str, ...]) -> list[tuple[int, int]]:
+    """Where each name heads its source in `text` (`[n] <name>` at a line start, then a space,
+    `,`, `(` or the line end): the SOURCES block and the search tool result. The name is found in
+    the text as it is now, so a name an earlier rule rewrote is not exempt (fail-closed). A finding
+    must lie wholly inside a span to be skipped; one that crosses it counts."""
+    spans = []
+    for name in names:
+        if not name:
+            continue
+        pattern = re.compile(r"(?m)^\[\d+\] (" + re.escape(name) + r")(?=[ ,(]|$)")
+        spans.extend(m.span(1) for m in pattern.finditer(text))
+    return spans
 
 
 # The preview reads only the start of the text: PREVIEW_WINDOW characters are scanned and at most

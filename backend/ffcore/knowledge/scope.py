@@ -13,7 +13,8 @@ findings count here (`find_api_tokens`); the password-keyword rule takes names s
 `password-reset-guide.md` for assignments (K-SEC-0002), and it does not hide a token after the
 keyword (r1 MAJOR-1). Only the file name counts, not the folders of a raw-ingest path
 (`confluence/DEMO/2001/2001.md`): the detectors read a path as one token and refused whole
-connector spaces (r3, K-SEC-0010). Egress still checks the whole name with every category.
+connector spaces (r3, K-SEC-0010). At egress `secrets` skips the name where it heads its
+source (r4, K-SEC-0015); every other rule still checks it.
 """
 
 from pathlib import PurePath, PurePosixPath
