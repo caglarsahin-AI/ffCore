@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-secrets (local_397fb537-5b04-469a-88d1-dff987d0f394; önceki lease ffcore-isci-b-16)
 - Aktif paket: fix/secrets-paths
 - Durum: ACTIVE
-- Son okunan: K-SEC-0011
+- Son okunan: K-SEC-0015
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -68,3 +68,54 @@ Dal `claude/secrets-paths-r3` (main `4f502b57`'den), üç commit: test `2a2d16c0
 Kapı 0 artık yalnız taban adı değerlendirir (`PurePosixPath(filename).name`, seçenek A). `rules.py` değişmedi, egress çıktısı aynı. `SECRET_NAMES[1]` bilinen sınır testine taşındı; egress'in o yolu yakaladığı da test ediliyor.
 Koşular: ruff temiz; hedefli 89/89 iki profil; unit+contract 41 ortam failure, r2 ile aynı küme; o dosyalar `.env.test` ile 248/248. test-int `ffsecr3` yığınında üç test yeşil (4 passed), `test_19_ingest_raw` + `test_08t_22` tamamı 24 passed, 1 skipped.
 Ayrıntı: `state/pr/fix-secrets-paths.md` "r3". Egress değişikliği yok (K-SEC-0010).
+
+### B-SEC-0009 · 2026-11-28 00:09 · → koordinator · PLAN
+Paket: fix/secrets-paths r4 · Cevap: K-SEC-0014, K-SEC-0015 · SHA: main `dba1fcb9` (dal `claude/secrets-paths-r4` açıldı, commit yok)
+**(1) Adın oluştuğu yerler (kaynaktan okundu):**
+- `sources/engine.py:138` `document_filename` → `<source_key>/<external_id>.<ext>` = `Source.document_name`.
+- İki başlık biçimi var, ikisi de satır başında `[n] <ad>`:
+  - `runtime/prompting.py:122` `sources_block`: `[n] <ad>[, page p] (updated …) <breadcrumb>\n<parça>`. `user_message` bunu soruyla birleştirir. `graph.py:185-187` `guard_in` → `_egress_text`. Aynı mesaj her model çağrısında `_egress_messages` ile yeniden denetlenir (önbellek).
+  - `graph.py:617` arama aracı sonucu: `[n] <ad> (<breadcrumb>)\n<parça>`. Araç mesajı olarak `_egress_messages`'a girer.
+- Parça metni ayrıca `_egress_sources` ile tek başına denetleniyor. Bu yol değişmez.
+- Geçmiş yalnız soru/cevap tutuyor (`runner.py:306`, `adapters._history`), SOURCES bloğu geçmişe girmiyor.
+
+**Tasarım (metinden silme yok; `rules.py` / `find_secrets` değişmez):**
+- `RunContext.document_names: set[str]`: `_egress_sources`'tan geçen kaynakların `document_name`'i. Erişim (retrieval) ve arama aracı doldurur; bloklanan parçanın adı eklenmez.
+- `Guard.check(stage, text, *, tool=None, document_names=())`: `_egress_text` bunu egress çağrılarında geçirir. Adaptör `EvalContext.document_names`'e koyar.
+- Motor `_rule_findings`, yalnız `secrets` kuralında, `current` metinde `(?m)^\[\d+\] ` + `re.escape(ad)` + `(?=[ ,(]|$)` eşleşmelerinin **ad aralığını** bulur. Tamamen o aralığın içinde kalan `find_secrets` bulgusunu saymaz. Kısmen taşan bulgu sayılır (fail-closed).
+- Aralık her kuralda o anki metin üstünde aranır. Önceki bir kural (ör. PII maskesi) adın içini değiştirdiyse eşleşme olmaz, muafiyet yok, eski davranış sürer: sessiz geçiş değil, gerekirse yüksek sesle blok.
+- Model metni olduğu gibi görür. Olay kaydında ad aralığındaki bulgu yer almaz.
+- Önizleme (`_preview`) değişmez: adı yine `[REDACTED]` gösterebilir. Bu muhafazakâr kalır.
+- **Kapsam yalnız `secrets`** (öneri, gerekçe): Kapı 0 adı yalnız API_TOKEN için taban adla denetledi; muafiyetin karşılığı o. PII adı görmeye devam eder: adda kişi adı/TCKN olabilir ve Kapı 0 bunu denetlemiyor. `tool_args` egress'te koşmuyor.
+
+**(2) Taşma ve sınırlar:**
+- Token desenleri boşluk, `,`, `(` ve satır sonunda bitiyor. Adın sağında ` (updated`/`, page`, solunda `] ` var, yani bir token ad sınırını aşamaz. Aşan tek olası bulgu (ör. `-----BEGIN … PRIVATE KEY-----` gibi boşluklu desen, adla başlayıp breadcrumb'a taşan) kısmi örtüşmedir → sayılır → blok.
+- Muafiyet yalnız başlık konumundaki tam ad içindir. Aynı ad soruda, model cevabında ya da parçanın ortasında geçerse denetlenir.
+- Bilinen sınır (docs + test): parçada satır başına tam olarak `[k] <bu koşudaki bir kaynağın adı>` yazılırsa o da muaf. Ama muaf olan değer zaten başlıkta geçen ad, yeni bir değer sızmaz.
+- Bilinen sınır, K-SEC-0010'un egress tarafı: klasör adında sır olan yol Kapı 0'dan geçmişti, şimdi egress'te de geçer (karar A'nın sonucu, test ve docs).
+- **Risk (karar A'nın kapsamı dışında bırakıyorum, işaret ediyorum):** model ara cevabında adı `[n] ` öneki olmadan yazar ve araç döngüsünde o asistan mesajı yeniden `_egress_messages`'a girerse ad denetlenir, yani `confluence/…` yine bloklanabilir. Karar "model çıktısı aynen denetlenir" dediği için dokunmuyorum.
+
+**(3) Kırmızı testler:**
+- Birim, `test_fsp_4_egress_names.py`, gerçek `engine.evaluate`, enforce, `secrets` egress block:
+  - `user_message(soru, [Source(confluence/DEMO/2001/2001.md), Source(confluence/ENG/12345678/architecture-overview.md)])` + `document_names` → **allow**.
+  - Aynı mesaj, parçada `AKIA…` ve yüksek entropili anahtar → **block**.
+  - Aynı ad soruda ya da parçanın ortasında → **block**.
+  - `document_names` boş → **block** (eski davranış; muafiyet yalnız verilen adlar için).
+  - Klasörde sır (`keys/<rastgele24>/notes.md`) → allow (sınır).
+  - Arama aracı biçimi (`[n] <ad> (<breadcrumb>)`) → allow.
+  - PII kuralı adı görmeye devam eder.
+  - `find_secrets` çıktısı aynı (r3 egress iddiaları korunur).
+- Graf düzeyi, `test-int`, gerçek motorla: `runtime_support` sahte rehberi yerine gerçek `GuardrailsAdapter` ile `guard_in` → allow, parçada anahtar → `guardrail_block`. Yığın `ffsecr4`, YIGIN-AC + zil önce.
+- Altı sahte `Guard.check` (`runtime_support`, `test_06a_graph`, `test_06b_agent`, `test_07_flow`, `test_06a_no_langsmith`, `test_134_egress_all_messages`) yeni anahtar sözcüğü alır. Test dosyası değişikliği, davranış değil.
+- `test_fsp_3_folder_secret_is_egress_limit`: bugün `document_names` olmadan çağrılıyor, aynı kalır (yol soruda/düz SOURCES'ta isimsiz denetlenir). Docs cümlesi güncellenir.
+
+**(4) e2e:**
+- `test_18_ds1_1`: ağ klasörü adları (`<key>/politikalar/seyahat.md`) bugün de geçiyor. r4 Confluence/`architecture` biçimi adları da geçirir, davranışı değişmez.
+- `ds7`: P5 kodlanmış blob parça metninde. `_egress_sources` parçayı adsız tek başına denetler, `user_message`'daki parça metni muaf değil → P5 yine `guardrail_block`. Değişmez; kapıda koşar.
+
+**(5) Docs:**
+- `guardrail.md` "Paths": egress adı başlık konumunda `secrets` için atlar; parça, soru, cevap tam denetlenir; sınırlar.
+- `degisiklikler.md`.
+- `handbook/CONTRACTS.md` `Guard`'ı içermiyor (grep boş): iç port, additive anahtar sözcük.
+
+Onay: kapsam yalnız `secrets` mi; başlık-konumu bağlaması ve fail-closed taşma uygun mu?
