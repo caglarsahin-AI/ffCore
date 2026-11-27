@@ -56,7 +56,8 @@ class EngineSecretsGuard:
             document_names=tuple(document_names),
         )
         decision = await evaluate(text, "egress", self.policy, ctx=ctx)
-        return GuardResult(decision.action, decision.text_out, decision.message, str(uuid.uuid4()), 1)
+        reference = str(uuid.uuid4())
+        return GuardResult(decision.action, decision.text_out, decision.message, reference, 1)
 
 
 @pytest.fixture
