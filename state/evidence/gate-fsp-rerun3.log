@@ -1,0 +1,155 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collecting ... collected 3 items
+
+tests/integration/test_08t_22_attachment_names.py::test_08t_22b_other_source_attachment_name_through_the_filter FAILED [ 33%]
+tests/integration/test_19_ingest_raw.py::test_19_r1_metadata_strings_masked_everywhere FAILED [ 66%]
+tests/integration/test_17_2_oidc_flow.py::test_17_2_oidc_no_tokens_stored_or_logged PASSED [100%]
+
+=================================== FAILURES ===================================
+_________ test_08t_22b_other_source_attachment_name_through_the_filter _________
+
+world = {'project': '4b6c3244-af19-48c5-bced-f051a44cfd28', 'other': '7aed232b-017f-4647-ade9-6f0e295a62ec', 'admin': <starlet...nt.TestClient object at 0x7fdaed9878f0>, 'admin_read': <starlette.testclient.TestClient object at 0x7fdad3f24bc0>, ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_3916d755eb4b) at 0x7fdaedacec90>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_08t_22b_other_source_atta0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fdaed1b2930>
+
+    def test_08t_22b_other_source_attachment_name_through_the_filter(
+        world, pg, settings, tmp_path, monkeypatch
+    ):
+        monkeypatch.setattr(ingest_mask, "ner_client", lambda: FakeNer())
+        kb = create_kb(world, key="demo-attachment")
+        tree = _tree(tmp_path, "confluence:DEMO", "2001")
+        report = _run(
+            settings, pg, world, kb["key"], tree, sources=["confluence:DEMO"], text_filter="pii_ner"
+        )
+>       assert report.statuses == {"indexed": 1}, report.lines()
+E       AssertionError: ['created 1', 'new_version 0', 'unchanged 0', 'retried 0', 'status: skipped 1', 'failed_unregistered 0', 'rejected: -', 'text_filter_mismatch 0', 'gates: gate0:name_secret 1', 'masked (pii_ner): -', 'stage: full']
+E       assert Counter({'skipped': 1}) == {'indexed': 1}
+E         
+E         Left contains 1 more item:
+E         {'skipped': 1}
+E         Right contains 1 more item:
+E         {'indexed': 1}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - {
+E         + Counter({
+E         -     'indexed': 1,
+E         ?       ^^^^
+E         +     'skipped': 1,
+E         ?      ++ ^^
+E         - }
+E         + })
+
+tests/integration/test_08t_22_attachment_names.py:107: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-27 16:26:57,920 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-11-27 16:26:57,952 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=184
+2026-11-27 16:26:58,111 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-11-27 16:26:58,123 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=104
+2026-11-27 16:26:58,280 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-11-27 16:26:58,292 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=109
+2026-11-27 16:26:58,444 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-11-27 16:26:58,458 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=111
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=184
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=104
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=109
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=111
+----------------------------- Captured stderr call -----------------------------
+2026-11-27 16:26:58,639 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-11-27 16:26:58,698 INFO ffcore.access access method=POST path=/api/v1/projects/4b6c3244-af19-48c5-bced-f051a44cfd28/knowledge-bases status=201 ms=183
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/4b6c3244-af19-48c5-bced-f051a44cfd28/knowledge-bases status=201 ms=183
+________________ test_19_r1_metadata_strings_masked_everywhere _________________
+
+world = {'project': '3a5add5c-d7f8-4330-84ed-01916368b52f', 'other': 'e1e892d3-8c2e-48b1-9fe6-01687727494d', 'admin': <starlet...nt.TestClient object at 0x7fdad0d4c980>, 'admin_read': <starlette.testclient.TestClient object at 0x7fdae81320f0>, ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_3916d755eb4b) at 0x7fdae8107290>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_19_r1_metadata_strings_ma0')
+
+    def test_19_r1_metadata_strings_masked_everywhere(world, pg, settings, tmp_path):
+        kb = create_kb(world, key=f"meta-{uuid.uuid4().hex[:6]}")
+        tree = _one_doc_tree(
+            tmp_path,
+            "confluence:DEMO",
+            {
+                "title": f"Destek ({META_PII})",
+                "breadcrumb": f"DEMO › İletişim {META_PII} › 0532 256 60 38",
+                "source_url": f"https://wiki.example.test/x?mail={META_PII}",
+            },
+        )
+        report = asyncio.run(
+            raw_ingest.ingest_tree(
+                text_filter="pii_regex",  # 19 measures the regex filter (08 tam 1b default pii_ner)
+                project_key=_project_key(pg, world["project"]),
+                kb_key=kb["key"],
+                raw_dir=tree,
+                acl_roles=["analyst"],
+                sources=["confluence:DEMO"],
+                limit=None,
+                settings=settings,
+                embed_client=ingest.LocalEmbedClient(settings),
+                convert=convert_without_weights,
+            )
+        )
+>       assert report.masked["EMAIL_ADDRESS"] >= 4 and report.masked["TR_PHONE"] >= 1, report.lines()
+E       AssertionError: ['created 1', 'new_version 0', 'unchanged 0', 'retried 0', 'status: skipped 1', 'failed_unregistered 0', 'rejected: -', 'text_filter_mismatch 0', 'gates: gate0:name_secret 1', 'masked (pii_regex): EMAIL_ADDRESS 3, TR_PHONE 1', 'stage: full']
+E       assert (3 >= 4)
+
+tests/integration/test_19_ingest_raw.py:315: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-27 16:26:59,121 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-11-27 16:26:59,134 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=108
+2026-11-27 16:26:59,287 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-11-27 16:26:59,300 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=103
+2026-11-27 16:26:59,456 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-11-27 16:26:59,469 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=104
+2026-11-27 16:26:59,619 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-11-27 16:26:59,631 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=106
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=108
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=103
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=104
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=106
+----------------------------- Captured stderr call -----------------------------
+2026-11-27 16:26:59,744 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-11-27 16:26:59,751 INFO ffcore.access access method=POST path=/api/v1/projects/3a5add5c-d7f8-4330-84ed-01916368b52f/knowledge-bases status=201 ms=59
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3a5add5c-d7f8-4330-84ed-01916368b52f/knowledge-bases status=201 ms=59
+=========================== short test summary info ============================
+FAILED tests/integration/test_08t_22_attachment_names.py::test_08t_22b_other_source_attachment_name_through_the_filter - AssertionError: ['created 1', 'new_version 0', 'unchanged 0', 'retried 0', 'status: skipped 1', 'failed_unregistered 0', 'rejected: -', 'text_filter_mismatch 0', 'gates: gate0:name_secret 1', 'masked (pii_ner): -', 'stage: full']
+assert Counter({'skipped': 1}) == {'indexed': 1}
+  
+  Left contains 1 more item:
+  {'skipped': 1}
+  Right contains 1 more item:
+  {'indexed': 1}
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  - {
+  + Counter({
+  -     'indexed': 1,
+  ?       ^^^^
+  +     'skipped': 1,
+  ?      ++ ^^
+  - }
+  + })
+FAILED tests/integration/test_19_ingest_raw.py::test_19_r1_metadata_strings_masked_everywhere - AssertionError: ['created 1', 'new_version 0', 'unchanged 0', 'retried 0', 'status: skipped 1', 'failed_unregistered 0', 'rejected: -', 'text_filter_mismatch 0', 'gates: gate0:name_secret 1', 'masked (pii_regex): EMAIL_ADDRESS 3, TR_PHONE 1', 'stage: full']
+assert (3 >= 4)
+========================= 2 failed, 1 passed in 20.28s =========================

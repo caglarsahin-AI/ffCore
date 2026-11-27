@@ -146,6 +146,7 @@ Brief'lerde yazmayan ama planı şekillendiren kararlar. Koordinatör oturumu bu
 - 16 Kasım 2026 · Kanal mesaj biçimi kapalı listelerle · [Geliştirme düzeni]
 - 16 Kasım 2026 · SSE yanıtları no-transform taşır (Next proxy gzip tamponu) · [Geliştirme düzeni]
 - 23 Kasım 2026 · 16-1 main kapısı YEŞİL (gate-161: test 2265×2, test-int 1320/42, Vitest 349, e2e 1+211, hafıza spec'leri NER kopyasıyla koştu, skip 0); 16-1 DONE; 16-2 ve 17 kod serbest · [Geliştirme düzeni]
+- 27 Kasım 2026 · fix/secrets-paths kapısı KIRMIZI (main c36d9153): Kapı 0 ham ingest göreli yolunu (`confluence/DEMO/2001/2001.md`) `name_secret` ile reddediyor (`confluence` 3 ünsüz dizisi → sözcük değil → entropi); r3 işçide, BUG-246 açık · [Geliştirme düzeni]
 - 27 Kasım 2026 · fix/secrets-paths r2 ONAY (R-SEC-0002 B0 M0 m0 N1) → MERGED cdeef4cb; tam kapı kullanıcı yığınları kapalıyken; BUG-246 kapı yeşilinde kapanır · [Geliştirme düzeni]
 - 27 Kasım 2026 · fix/secrets-paths r1 DEGISIKLIK (B0 M1 m1 N4): r2 = MAJOR-1 Kapı 0 API_TOKEN bulgularını PASSWORD çakışma elemesinden bağımsız değerlendirir (`password-<sır>` adı geçiyordu), MINOR-1 log `HEAD=` satırı, docs cümlesi · [Geliştirme düzeni]
 - 27 Kasım 2026 · fix/secrets-paths PLAN-ONAY: V1 dal claude/secrets-paths-8626a1; V2 A Kapı 0 ad denetimi yalnız API_TOKEN (PASSWORD deseni `password-reset-guide.md` gibi meşru adları reddederdi); S4 ad denetimi Kapı 0 başında; S2 önyüz etiketi FOLLOWUP · [Geliştirme düzeni]
