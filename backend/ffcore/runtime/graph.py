@@ -74,6 +74,14 @@ def _sources(state: RunState) -> list[Source]:
     return [Source(**s) for s in state.get("sources") or []]
 
 
+def _restore_document_names(ctx: RunContext, state: RunState) -> None:
+    """A resumed run (approval, ask_user, a crash) gets a fresh context: the names egress
+    `secrets` skips come back from the checkpointed `state["sources"]`, which holds only sources
+    that passed egress (retrieve keeps `kept`, the search tool appends its kept hits; a blocked
+    chunk is named only in the `sources` event). r4 review MAJOR-1."""
+    ctx.document_names.update(s["document_name"] for s in state.get("sources") or [])
+
+
 async def _memory(ctx: RunContext, question: str, budget) -> tuple[str, list[str], dict]:
     """14: the user's memory for this question, fitted into the budget's memory share.
     Returns the system block, the ids in it and what the `budget` event adds (`memory`: `on` or
@@ -177,6 +185,7 @@ async def retrieve(state: RunState, runtime: Runtime[RunContext]) -> dict:
 async def guard_in(state: RunState, runtime: Runtime[RunContext]) -> dict:
     ctx = runtime.context
     await ctx.boundary("guard_in")
+    _restore_document_names(ctx, state)
     checked = await ctx.guard.check("input.pre", state["question"])
     if checked.action == "block":
         raise StopRun(
@@ -335,6 +344,7 @@ async def _egress_messages(ctx: RunContext, messages: list[dict[str, Any]]) -> l
 async def model(state: RunState, runtime: Runtime[RunContext]) -> dict:
     ctx = runtime.context
     await ctx.boundary("model")
+    _restore_document_names(ctx, state)
     d = ctx.definition
     iteration = state["iteration"] + 1
     if iteration > d.limits.max_turns:
