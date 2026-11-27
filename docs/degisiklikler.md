@@ -4,6 +4,20 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-11-27 · fix/secrets-paths · Document paths are not secrets (BUG-246)
+
+- **What:** the `secrets` rule no longer takes data-source document names
+  (`ik-paylasim/politikalar/izin.md`) for API tokens: `/` is a segment boundary of the plain
+  identifier exemption. With `secrets` enforced at egress, every answer built on a data source
+  was blocked (`guardrail_block`); paths and links in chat were findings too. Thresholds are
+  unchanged; random parts joined by `/` are still caught. Guide: `docs/guardrail.md` "Paths".
+- **Kapı 0 (additive reason):** a document or attachment whose name carries an API token is
+  skipped with `name_secret` (manual upload, attachments, raw ingest, source connectors); the
+  value is not stored. Password-keyword findings do not count in names. The console shows the
+  code as it is until it gets a label.
+- **To do:** nothing. Documents already indexed keep their state; Kapı 0 checks a name when the
+  document is next uploaded or changed at its source (`name_secret` in the ingest report).
+
 ## 2026-11-24 · 16-3-2 · Data sources screen
 
 - **What:** the console's **Build → Data sources** screen: list, add and edit, connection test,

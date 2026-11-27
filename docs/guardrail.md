@@ -58,7 +58,7 @@ Two entities, both per project:
 | Type | Finds | Action |
 |---|---|---|
 | `pii` | categories enabled in the referenced PII policy (`pii_policy_key`) | the rule's action; without one, each category's action, else the PII policy's default action |
-| `secrets` | vendor keys (`sk-`, AWS, GitHub, Slack), JSON web tokens, private key blocks, connection strings with a password, values after a password keyword, high-entropy tokens (≥ 24 characters, ≥ 3.5 bits per character; UUIDs excluded, and names made of plain words and numbers such as `SZL-2025-003_temizlik-hizmet`: every `-`/`_` segment is digits, a word (case-normalized: at least 30 % vowels, no run of 3 consonants), a short tag (`v2`, `q3`, `kdv`) or an upper-case code of 2-6 letters directly before a number (`PRSIM-1234`); one other segment, or more than 15 tag and code letters in three or more segments, keeps the value under the check), hex strings of 32+ characters with letters and digits; tokens of 13-23 characters only when a credential word names them (`API_KEY=`, `Authorization: Bearer`, `token:`, `client_secret=`, `the secret is`, `erişim anahtarı:`), with the same exemptions (see "Short tokens") | required |
+| `secrets` | vendor keys (`sk-`, AWS, GitHub, Slack), JSON web tokens, private key blocks, connection strings with a password, values after a password keyword, high-entropy tokens (≥ 24 characters, ≥ 3.5 bits per character; UUIDs excluded, and names made of plain words and numbers such as `SZL-2025-003_temizlik-hizmet` or the data-source path `ik-paylasim/politikalar/izin`: every `-`/`_`/`/` segment is digits, a word (case-normalized: at least 30 % vowels, no run of 3 consonants), a short tag (`v2`, `q3`, `kdv`) or an upper-case code of 2-6 letters directly before a number (`PRSIM-1234`); one other segment, or more than 15 tag and code letters in three or more segments, keeps the value under the check), hex strings of 32+ characters with letters and digits; tokens of 13-23 characters only when a credential word names them (`API_KEY=`, `Authorization: Bearer`, `token:`, `client_secret=`, `the secret is`, `erişim anahtarı:`), with the same exemptions (see "Short tokens") | required |
 | `tool_args` | regex `patterns` in the arguments of `tools` (`<tool_key>.<action>`, wildcards allowed); `args` limits the search to named arguments of a JSON object | `block`, `warn` or `log`; only at `tool.pre` |
 
 `injection`, `topic`, `output_format` and `banned_words` are refused with
@@ -103,6 +103,10 @@ calls the model.
   safetensors weights; no pickle, TF/Flax/ONNX copies) into the `model_cache` volume, about
   0.44 GB; `make models-check` lists it offline; `deploy/offline/models.txt` lists each file
   with its sha256 for the offline package.
+
+### Paths (BUG-246)
+
+`/` splits segments like `-` and `_`, so a data-source document name (`<source_key>/<folder>/<file>`, shown in every SOURCES header) is a plain identifier when each part is; random parts joined by `/` (an AWS secret key, base64, `temizlik/kemubcrdlsbq/hizmet`) are still tokens, and the entropy floor is unchanged. Names are not exempt at egress; a name that carries a key is refused at Kapı 0 instead (`name_secret`, docs/bilgi-tabani.md). Known limit: parts that are abbreviations or have three consonants in a row (`src/`, `docs/`, `display`, `example`) are not words, so code paths and some URLs over 24 characters are still findings. The password-keyword rule also reads a name such as `password-reset-guide.md` as an assignment (BUG-247, planned separately).
 
 ### Short tokens (FOLLOWUP-106)
 
