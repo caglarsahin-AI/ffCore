@@ -5,6 +5,7 @@ passed egress), and the SOURCES message and the search result pass enforce egres
 again. The guard is the real 08 engine with that rule."""
 
 import os
+import uuid
 
 import pytest
 from pydantic import SecretStr
@@ -55,7 +56,7 @@ class EngineSecretsGuard:
             document_names=tuple(document_names),
         )
         decision = await evaluate(text, "egress", self.policy, ctx=ctx)
-        return GuardResult(decision.action, decision.text_out, decision.message, "ref", 1)
+        return GuardResult(decision.action, decision.text_out, decision.message, str(uuid.uuid4()), 1)
 
 
 @pytest.fixture
