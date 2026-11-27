@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: fix/secrets-paths r1 DEGISIKLIK (M1), düzeltme bekleniyor
+Aktif paket: fix/secrets-paths r2 ONAY; merge bekleniyor
 - Durum: ACTIVE
-Son okunan: K-SEC-0004
+Son okunan: K-SEC-0007
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -75,3 +75,21 @@ fix/secrets-paths r1, yığınsız; rapor `state/reviews/fix-secrets-paths-r1.md
 - **MINOR-1** İşçinin 8 kanıt logunun hiçbiri `HEAD=` ile başlamıyor. Bağımsız koşu sayıları doğruladı (red 7b1f5258 9F/11P, yeşil 89/89 iki profil).
 - **NOTE-1** `/` bölmesi: base64, AWS, harf+rakam ve rastgele küçük harf şekillerinde 2.000'de 0 kayıp. Yalnız telaffuz edilebilir uydurma sözcükler muaf; `-` ile zaten muaftılar. **NOTE-2** Bütün yollar `gate0_upload`'dan geçiyor; `engine.py:524` erken denetimi yalnız size biliniyorsa ve son ad parçasıyla koşuyor, tam yol `ingest_from_raw`'da denetleniyor. Mevcut belgelerin yeniden denetlenmemesi docs'ta yazılı. **NOTE-3** K3 gerçek motoru kullanıyor; K4'te parola sözcüğü + sır vakası eksik. **NOTE-4** 41 failure gerçekten Settings/env kaynaklı (33 ValidationError, eksik alanlar); `.env.test` ile 248 passed.
 - **Testler** (`--network none`): hedefli 89 passed ×2 profil, kırmızı 9F/11P, ruff temiz. Kanıt `state/evidence/fix-secrets-paths-r1-rv-{probe,unit}.log`, prob `state/reviews/probes/fix-secrets-paths/`. Konteynerim yok.
+
+### R-SEC-0002 · 2026-11-27 10:55 · → koordinator · REVIEW-SONUC
+Paket: fix/secrets-paths · Cevap: K-SEC-0007 · SHA: 9d3b323ec99f5dfe6fc11379b158ff065bde8718 · Sonuc: ONAY · Bulgu: B0 M0 m0 N1
+fix/secrets-paths r2 kısa inceleme, yığınsız; rapor `state/reviews/fix-secrets-paths-r2.md`.
+- **(1) MAJOR-1 kapandı:**
+  - `password-`, `pwd-`, `Şifre-`, boşluklu ve `it/password-policy/` adlarının beşi de `gate0_upload` ve `gate0.decide` ile `skipped/name_secret`; r1'de `ok` idiler.
+  - Meşru adlar `ok`: `password-reset-guide.md`, `şifre-sıfırlama-talimatı.docx`, `parola_politikasi.pdf`, `ik-paylasim/...`.
+  - Test commit'i `dba52b8b` kırmızı (6 failed, 15 passed); son SHA'da hedefli koşu iki profilde 99 passed.
+- **(2) `find_secrets` çıktısı aynı:**
+  - Eşitlik probu 3.026 girdide r1 (`15826dd8`) ve r2'yi karşılaştırdı: SHA256 özeti aynı, satır farkı 0.
+  - `find_api_tokens` bağlantı dizesi PASSWORD desenini atlıyor; bu beklenen davranış.
+- **(3) MINOR-1 kapandı:**
+  - r2 loglarının hepsi `HEAD=` ile başlıyor; rerun logunda `FILES=` satırı var.
+  - Env dosyasız 41 hatanın kümesi r1 ile aynı (diff 0, iki profil).
+  - `wrongmethod` logları kanıt sayılmadı.
+- **(4) Docs:** `bilgi-tabani.md` ve `degisiklikler.md` cümleleri doğru.
+- **NOTE-1:** `_VENDOR` listesine PASSWORD kategorisinde yeni desen eklenirse Kapı 0'da kendiliğinden atlanır (bilgi).
+- **Kanıt:** `state/evidence/fix-secrets-paths-r2-rv-{probe,unit}.log`; konteynerim yok.
