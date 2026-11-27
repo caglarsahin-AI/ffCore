@@ -9,7 +9,8 @@ if anything.
 - **What:** with `secrets` enforced at egress, an answer built on a Confluence source
   (`confluence/DEMO/2001/2001.md`, `…/architecture-overview.md`) was blocked: the name in the
   SOURCES header read as a token. Egress `secrets` now skips a document name where it heads its
-  source (`[n] <name>`) for the sources that passed egress in the run; nothing is cut, other rules
+  source (`[n] <name>`) for the sources that passed egress in the run (a resumed run takes them
+  from its saved sources); nothing is cut, other rules
   still see the name, and chunk text, question and model text are checked in full. Known limits:
   a key in a folder name passes; a name the model writes in its own text is still checked
   (`docs/guardrail.md` "Document names at egress").

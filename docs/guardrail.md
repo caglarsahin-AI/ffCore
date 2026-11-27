@@ -110,7 +110,7 @@ calls the model.
 
 ### Document names at egress (BUG-246)
 
-A run's SOURCES block and the search tool's result head each chunk with `[n] <document name>`. At egress, `secrets` does not count a finding that lies wholly inside that name, where it stands at a line start after `[n] ` and only for the names of sources that passed egress in this run. Nothing is cut: the model sees the name, and every other rule (PII included) still checks it. The chunk text, the question, the conversation and the model's own text are checked in full, and a finding that crosses the name's edge counts. Example: a source named `confluence/DEMO/2001/2001.md` is allowed with `secrets` enforced at egress. The same message with an access key in the chunk is blocked.
+A run's SOURCES block and the search tool's result head each chunk with `[n] <document name>`. At egress, `secrets` does not count a finding that lies wholly inside that name, where it stands at a line start after `[n] ` and only for the names of sources that passed egress in this run. A run that resumes after an approval, a question to the user or a restart takes these names from its saved sources, which hold only sources that passed egress. Nothing is cut: the model sees the name, and every other rule (PII included) still checks it. The chunk text, the question, the conversation and the model's own text are checked in full, and a finding that crosses the name's edge counts. Example: a source named `confluence/DEMO/2001/2001.md` is allowed with `secrets` enforced at egress. The same message with an access key in the chunk is blocked.
 
 Known limits:
 - A key that sits only in a folder name (`keys/<key>/notes.md`) passes both Kapı 0, which reads the file name, and egress.
