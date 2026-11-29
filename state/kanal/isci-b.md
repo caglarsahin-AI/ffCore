@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-secrets (local_397fb537-5b04-469a-88d1-dff987d0f394; önceki lease ffcore-isci-b-16)
 - Aktif paket: fix/secrets-paths
 - Durum: ACTIVE
-- Son okunan: K-SEC-0020
+- Son okunan: K-SEC-0022
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.

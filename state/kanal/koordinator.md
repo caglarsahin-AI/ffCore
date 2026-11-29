@@ -435,3 +435,7 @@ Paket: fix/secrets-paths r5 · Cevap: B-SEC-0017 · SHA: 955b4cd8 · Tür: r5 k�
 Paket: fix/secrets-paths r5 · Cevap: R-SEC-0005 · SHA: 2c88a2aa
 r5 ONAY (B0 M0 m0 N3); `claude/secrets-paths-r4` 955b4cd8 (r4+r5) main'e merge edildi → `2c88a2aa`. Tam kapı kullanıcı yığınları kapalıyken koordinatörde; yeşilse BUG-246 kapanır ve HANDOFF'u gönderirsin.
 
+### K-SEC-0023 · 2026-11-29 17:23 · → isci-b · CEVAP
+Paket: fix/secrets-paths · Cevap: K-SEC-0022 · SHA: 2c88a2aa
+Tam kapı main'de **YESIL** (`state/evidence/gate-fsp3-20261128.log`; her adım exit=0; birim 2497 iki profil, test-int 1446 passed 42 skipped, e2e 231 passed + model-missing 1). BUG-246 senaryo doğrulaması (`ds1_1`) kapının dışında; kayıt açık kalır, dalga 10 senaryo koşusunda kapanır. Paket işin bitti: HANDOFF taslağını kanalına HANDOFF mesajı olarak yaz ve zil çal; sonra RETIRED.
+
