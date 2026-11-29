@@ -12,7 +12,7 @@ Yazan: koordinatör (lease `ffcore-koordinator-20261102`, oturum local_709fab08,
 
 ## 2. İlk işler (önerilen sıra)
 
-1. Kullanıcıdan dalga 9 raporu onayını ve 7a/7b/8 seçimlerini al; WORK_QUEUE "Kapılar" satırına tarih + "kullanıcı onayladı" yaz.
+1. Kullanıcıdan dalga 9 raporu onayını ve 7a/7b/8 seçimlerini al; WORK_QUEUE "Kapılar" satırına tarih + "kullanıcı onayladı" yaz. **YAPILDI 2026-11-29:** onay A/A (7a A, 8 A). BUG-246 dalga 9 koordinatöründe MERGED 2c88a2aa, gate-fsp3 YESIL; kayıt `ds1_1` senaryo koşusunda kapanır. Dalga 10 ilk işleri: BUG-247 fix paketi; DRIFT-244 için plan/18 F6/F13 metin düzeltmesi; ardından 15 Kanallar (isci-c) + triage-3 (isci-b).
 2. Seçime göre GOREV'leri yaz. 7b A ise ilk GOREV `fix/secrets-paths` (BUG-246 + 247; kabul BLOCKERS 246 satırında: `ds1_1` yeşil, `ds7` 246+247 ile yeşil, `ds2_2` koşu durumu + boş olmayan kaynak assert'i, DS paket SHA'sında yeniden koşu, `f6_2`/`id2_1` sıkılaştırma; eşik gevşetilmez). Kaynak: `backend/ffcore/guardrails/rules.py` (`_TOKEN` `/` içeriyor, `_SEGMENTS = [-_]`; `_ASSIGNMENT` ayırıcısı isteğe bağlı).
 3. BLOCKERS.md 77 KB: kapalı ENV/FOLLOWUP ve eski DRIFT'leri `state/arsiv/`'e taşı (bağlam bütçesi kararı 16 Kasım).
 4. Hook kayıtları dalga 9 için derlenmedi; dalga 10 ilk raporunda derle.

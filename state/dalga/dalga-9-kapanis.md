@@ -1,4 +1,4 @@
-# Dalga raporu · 26 Kasım 2026 (dalga 9: kullanıcı hafızası, veri kaynakları, son kullanıcı açılışı, senaryo kanıtı; kapanış) · TASLAK
+# Dalga raporu · 26 Kasım 2026 (dalga 9: kullanıcı hafızası, veri kaynakları, son kullanıcı açılışı, senaryo kanıtı; kapanış) · ONAYLANDI 2026-11-29 (7a A, 8 A)
 
 Yazan: koordinatör (lease ffcore-koordinator-20261102, Opus 5.5). Şablon: docs/takim/ajanlarla-gelistirme.md 9.3. Önceki rapor: state/dalga/dalga-8-kapanis.md (onaylı, "A: 14 + triage-2"). Onay: kullanıcı. Dalga 10'u ayrı bir koordinatör oturumu yürütür (KARARLAR 25 Kasım "Dalga 10 koordinatörü ayrı oturum").
 
