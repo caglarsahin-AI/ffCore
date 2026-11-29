@@ -146,6 +146,7 @@ Brief'lerde yazmayan ama planı şekillendiren kararlar. Koordinatör oturumu bu
 - 16 Kasım 2026 · Kanal mesaj biçimi kapalı listelerle · [Geliştirme düzeni]
 - 16 Kasım 2026 · SSE yanıtları no-transform taşır (Next proxy gzip tamponu) · [Geliştirme düzeni]
 - 23 Kasım 2026 · 16-1 main kapısı YEŞİL (gate-161: test 2265×2, test-int 1320/42, Vitest 349, e2e 1+211, hafıza spec'leri NER kopyasıyla koştu, skip 0); 16-1 DONE; 16-2 ve 17 kod serbest · [Geliştirme düzeni]
+- 29 Kasım 2026 · feat/mkt-dort-dert MERGED 54aa3a23 (03cf3cce: 3. slayt dört gündelik dert, video v4.1; yalnız assets/; kullanıcı onayı "Yes, merge"); pazarlama oturumunun ana kopyadaki daha yeni, commit edilmemiş assets/ düzenlemeleri birebir korundu (merge'e girmedi) · [Geliştirme düzeni]
 - 29 Kasım 2026 · Dalga 9 kapanış raporu ONAYLANDI (kullanıcı "Approve, A/A"): 7a A (DRIFT-244 kapsamdan çıkar, plan/18 düzelt); 8 A (dalga 10: BUG-247 fix → 15 Kanallar widget sonra Slack/Teams, paralel triage-3); 7b BUG-246 zaten MERGED · [Geliştirme düzeni]
 - 29 Kasım 2026 · fix/secrets-paths tam kapı gate-fsp3 YESIL (2c88a2aa main); BUG-246 açık kalır, kapanış `ds1_1` senaryo koşusunda; işçi HANDOFF + RETIRED · [Geliştirme düzeni]
 - 28 Kasım 2026 · fix/secrets-paths r5 ONAY (R-SEC-0005 B0 M0 m0 N3) → r4+r5 MERGED 2c88a2aa; tam kapı kullanıcı yığınları kapalıyken; yeşilse BUG-246 kapanır · [Geliştirme düzeni]
