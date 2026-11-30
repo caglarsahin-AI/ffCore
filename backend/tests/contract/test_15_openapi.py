@@ -19,8 +19,10 @@ EXPECTED = {
     C + "/{channel_id}/rotate-key": {"post"},
     C + "/{channel_id}/identities": {"get"},
     C + "/{channel_id}/stats": {"get"},
+    C + "/{channel_id}/test": {"post"},  # 15-2: Mattermost connection test
     "/api/v1/widget/{channel_id}/embed": {"get"},
     "/api/v1/auth/exchange": {"post"},
+    "/api/v1/channels/{channel_id}/mattermost/actions": {"post"},  # 15-2: called by Mattermost
 }
 
 
