@@ -11,8 +11,9 @@ if anything.
   `password-reset-guide.md`. With `secrets` enforced, the answer of a password-reset FAQ was
   blocked. With `:`, `=` or `is` after the keyword the value is still always a finding; without a
   separator it is one when it mixes letters and digits or has other symbols (`password hunter2`),
-  joins one word to a number (`password Summer.2024`) or opens with a quote. A single word of
-  letters without a separator is not a finding (`password hunter`).
+  has a number and is not a name joined to the keyword (`password Summer.2024`,
+  `password Blue-Horse-42`), or opens with a quote. Letters only without a separator are not a
+  finding (`password hunter`).
   Thresholds are unchanged. Guide: `docs/guardrail.md` "Password keywords".
 - **New findings (enforce users notice):** a keyword after `_` now counts, so environment and
   compose lines such as `DB_PASSWORD="…"`, `POSTGRES_PASSWORD: …` and `export DB_PASSWORD=…`
