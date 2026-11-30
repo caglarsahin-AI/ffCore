@@ -59,6 +59,8 @@ describe("test_10bp1_14_knowledge_status", () => {
     expect(gateReason("no_prose")).toEqual({ key: "noProse", code: "no_prose" });
     expect(gateReason("duplicate_of:7b0c")).toEqual({ key: "duplicateOf", code: "duplicate_of", arg: "7b0c" });
     expect(gateReason("data_dump:csv")).toEqual({ key: "dataDump", code: "data_dump", arg: "csv" });
+    // FOLLOWUP-250: Kapı 0 refuses a file whose name looks like a key (backend scope.py).
+    expect(gateReason("name_secret")).toEqual({ key: "nameSecret", code: "name_secret" });
     // Unknown codes are shown as they are, not mapped to a near match.
     expect(gateReason("brand_new_reason")).toEqual({ key: null, code: "brand_new_reason" });
   });
