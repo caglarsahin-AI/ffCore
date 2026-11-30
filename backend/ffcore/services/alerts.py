@@ -39,6 +39,8 @@ EMITTED_KINDS = (
     "prune_refused",
     # 17 r2: identity_sync refused to deactivate (ratio over IDENTITY_SYNC_MAX_DEACTIVATE_RATIO).
     "identity_sync_refused",
+    # 15-1 (K-15-0004 A): a channel user with no platform account (channel name and count only).
+    "channel_identity_unmatched",
 )
 SEVERITY = {"service_down": "critical", "budget_threshold": "warning"}
 DEFAULT_THRESHOLDS = (50, 80, 100)

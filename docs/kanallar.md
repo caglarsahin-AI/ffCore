@@ -1,0 +1,187 @@
+# Channels (package 15)
+
+A channel is a place where people reach an agent outside the console: an intranet page today,
+Mattermost, Slack and Teams next. A channel is a **user surface**, not a tool (handbook
+TERMINOLOGY): it takes a question, maps the person to their platform account, starts an ordinary
+run of the agent and shows the answer. The person's role and access mode come from their project
+membership, exactly as in the chat (`docs/chat.md`).
+
+| Slice | What | Profiles |
+|---|---|---|
+| 15-1 | shared tables, **web widget**, its token exchange, Channels screen | `llmaas`, `airgap` |
+| 15-2 | Mattermost, the reply aggregator, Markdown converter, in-channel approval buttons | `llmaas`, `airgap` |
+| 15-3 | Slack (Socket Mode) and Microsoft Teams (Bot Framework) | `llmaas` only |
+
+In `airgap` Slack and Teams stay unavailable (the screen lists them disabled with the reason).
+
+## Web widget
+
+One `<script>` tag on an intranet page adds a chat button. The chat opens in an iframe served
+by FFCore itself, so the page loads nothing from any other address (no CDN; works in `airgap`
+with no outbound traffic). The widget uses the same run path as the chat: the same answer, the
+same source cards, tool cards, approvals and questions (plan/15 acceptance 1). Its runs carry
+`channel=widget` (runs list filter, audit, the channel's last-24-hours count).
+
+### Set it up
+
+1. **Console → Operate → Channels → Add channel** (project admin). Kind *Web widget*, a name,
+   the answering agent (a published, non-external agent of the project), the **allowed
+   origins** (the exact addresses of the pages that embed it), an optional greeting and the
+   per-minute limit.
+2. Copy the **signing key** shown after saving. It is shown **once**; the screen never shows it
+   again (rotate it to get a new one). Keep it as a secret on the intranet server only.
+3. Put the embed code from the channel's *Details* on the intranet page:
+
+   ```html
+   <script src="https://ffcore.example.internal/widget/ffcore-widget.js"
+           data-channel="<channel id>" data-lang="tr" async></script>
+   <script>
+     window.FFCoreWidget = {
+       getToken: () => fetch("/ffcore-widget-token", { credentials: "include" }).then((r) => r.text()),
+     };
+   </script>
+   ```
+
+   `data-lang` is `en` or `tr`; `data-theme` (`light`, `dark`, `system`) is optional.
+4. Give the intranet backend one route (`/ffcore-widget-token` above) that signs a token for the
+   person signed in to the intranet (next section).
+
+### The intranet token
+
+The widget never sees a password. The intranet, which already knows who is signed in, signs a
+short-lived token with the channel's key; FFCore checks it and opens a widget session.
+
+| Claim | Value |
+|---|---|
+| header `alg` | `HS256` only (`none`, `RS*`, `HS384/512` are refused) |
+| `iss` | the channel id |
+| `aud` | `ffcore-widget` |
+| `email` | the person's e-mail address (mapped to the platform account) |
+| `sub` | optional: the intranet's own user id |
+| `iat`, `exp` | `exp - iat` at most **300 s** (30 s clock allowance) |
+| `jti` | unique per token: a token is accepted **once** |
+
+Python (PyJWT), placeholders only:
+
+```python
+import time, uuid, jwt
+
+def ffcore_widget_token(email: str) -> str:
+    now = int(time.time())
+    return jwt.encode(
+        {"iss": "<channel id>", "aud": "ffcore-widget", "email": email,
+         "iat": now, "exp": now + 120, "jti": uuid.uuid4().hex},
+        "<signing key from the Channels screen>",
+        algorithm="HS256",
+    )
+```
+
+Node (`jsonwebtoken`), placeholders only:
+
+```js
+const jwt = require("jsonwebtoken");
+const { randomUUID } = require("node:crypto");
+
+function ffcoreWidgetToken(email) {
+  return jwt.sign({ email, jti: randomUUID() }, "<signing key from the Channels screen>", {
+    algorithm: "HS256", issuer: "<channel id>", audience: "ffcore-widget", expiresIn: 120,
+  });
+}
+```
+
+Read the key from the intranet's own secret store, never from the page. A token must be made
+per request (the `jti` is single use).
+
+### What happens when the widget opens
+
+1. The iframe asks its page for a token (`postMessage`, to the allowed origins only); the embed
+   script calls `window.FFCoreWidget.getToken()`.
+2. `POST /api/v1/auth/exchange {channel_id, token}` checks the token, finds the platform account
+   by e-mail (package 17's resolver; with `AUTO_PROVISION_FROM_CHANNELS=true` and a directory it
+   may create the account, never otherwise), checks the project membership and answers a
+   **widget session** (bearer, 15 minutes, kept in the iframe's memory only: no cookie, no
+   storage). A minute before it ends the iframe asks for a new token.
+3. The widget session reaches **only this channel's chat**: starting runs of the channel's agent
+   (`channel=widget`), following them (stream, events, sources), answering a question, the
+   feedback thumbs and approving or rejecting. Every other route answers 403 `widget_scope`
+   (audited as `channel.scope_denied`). Roles still apply: a read-only member chats but cannot
+   approve (07).
+4. The run, approval or conversation itself must belong to the channel: a run only when it is a
+   widget run of the channel's agent by the same person; an approval only through such a run;
+   a conversation (read, or continued with a new question) only when it is the person's, with
+   the channel's agent and at least one widget run in it. The same person's console chats, other
+   agents' runs and other people's runs answer 403 `widget_scope` (audit reason
+   `resource_not_in_channel`), so a leaked signing key does not open the project's runs or
+   approvals.
+
+### Allowed origins and framing
+
+- Each origin is exact: `https://host[:port]`, no path, no wildcard. `http` is accepted only
+  for a host in `ALLOWED_INTERNAL_HOSTS`. An empty list is refused.
+- The widget page `/widget/<channel id>` answers `Content-Security-Policy: frame-ancestors
+  <allowed origins>`; a disabled, deleted or unknown channel answers `frame-ancestors 'none'`.
+  The iframe reads messages only from its parent window at an allowed origin.
+- Every other console page answers `frame-ancestors 'none'` and `X-Frame-Options: DENY`: the
+  console cannot be framed by any site.
+- No CORS is opened: the iframe calls the API on its own origin.
+
+### Refusals
+
+Every refusal is an audit row (`channel.exchange`, `channel.rate_limited`,
+`channel.scope_denied`) with its reason; the answer carries only the code.
+
+| Code | Status | When |
+|---|---|---|
+| `widget_token_invalid` | 401 | bad signature, wrong `iss`/`aud`, expired, too long, no e-mail, other algorithm, reused `jti`, unknown channel (the reason is in the audit row) |
+| `channel_identity_unmatched` | 403 | no platform account for the e-mail: the person is told, the channel lists them as unmatched, the project's admins get the `channel_identity_unmatched` alert (once per channel and hour) |
+| `channel_not_member` | 403 | the account is not a member of the channel's project |
+| `password_change_required` | 403 | an imported account that has not changed its temporary password (17) |
+| `channel_disabled` | 403 | the channel is turned off (or has no agent) |
+| `channel_rate_limited` | 429 | the channel's per-minute limit (signed sign-ins and questions together; a token the key did not sign does not count), or the exchange's per-address limit |
+| `channel_backend_unavailable` | 503 | Redis is unreachable: limits and the one-time `jti` cannot be checked, so nothing is accepted |
+| `widget_scope` | 403 | a widget session called a route outside its chat, or a run, approval or conversation that is not this channel's (see step 4) |
+| `widget_channel_forced` | 403 | a widget session asked for a run with another channel |
+| `widget_channel_needs_widget_session` | 403 | `channel=widget` without a widget session (a console user cannot pass a run off as a widget's) |
+
+### What is stored
+
+- `channels`: the screen's values in `config`; the signing key Fernet-encrypted (`FERNET_KEY`),
+  never returned after creation or rotation, `***` in the audit row.
+- `channel_bindings`: the answering agent.
+- `channel_identities`: one row per channel user: HMAC values (`external_user_id`,
+  `email_hash`, keyed with `SECRET_KEY`), a masked hint (`a***@example.com`) and the matched
+  account. **No raw e-mail** is stored or logged.
+
+### Outbound traffic
+
+The widget makes none. `airgap` needs no egress entry for it.
+
+### Known limits
+
+- **Per-address limit behind the console:** the browser calls the API through the console's
+  `/api/v1` rewrite, so the backend sees the frontend's address. The exchange's per-address
+  bucket (300 per minute) is therefore per console instance, not per browser; the channel's own
+  limit is the real bound. A trusted forwarded-address setting is a platform-wide follow-up
+  (FOLLOWUP-252; it also affects API keys' allowed networks). Until then, unsigned requests
+  from anywhere can fill that shared per-address bucket and hold every widget sign-in at 429 for
+  the rest of the minute; they no longer touch a channel's own bucket.
+- **The intranet vouches for the e-mail.** Whoever holds the signing key can open a session for
+  any member of the project; that is why only a project admin makes or rotates it. Rotate it if
+  it may have leaked; the old key stops at once.
+- A widget session has the member's own powers inside the chat (for example an analyst with
+  edit access approves there as in the console).
+
+## Channels screen
+
+**Operate → Channels** (developer and up read; project admin changes): the list with each
+channel's kind, state, agent, origins, limit and unmatched users; *Details* shows the embed code,
+the last 24 hours (questions, failed) and the channel users (masked hint, matched account,
+last seen). Turn off / on, rotate key and delete ask for confirmation. Deleting is a soft delete;
+open widget sessions end at once.
+
+## API
+
+`backend/openapi/15.yaml`: `GET /channel-kinds`, `/projects/{id}/channels` (list, create, get,
+update, delete), `…/{channel_id}/rotate-key`, `…/identities`, `…/stats`,
+`GET /widget/{channel_id}/embed` (public: origins, agent name, greeting) and
+`POST /auth/exchange`. 06a: `RunCreate.channel` accepts `widget` (additive).

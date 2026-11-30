@@ -2584,8 +2584,10 @@ components:
           enum:
           - chat
           - test
+          - widget
           title: Channel
-          description: '`test` marks playground runs (console ''try'' panel).'
+          description: '`test` marks playground runs (console ''try'' panel); `widget` (15) is accepted
+            only with a widget session, which in turn accepts nothing else.'
           default: chat
         version:
           anyOf:

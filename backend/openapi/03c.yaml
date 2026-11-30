@@ -2263,6 +2263,7 @@ components:
       - disk_memory
       - checkpoint_purge_overdue
       - identity_sync_refused
+      - channel_identity_unmatched
       title: AlertKind
     AlertKinds:
       properties:

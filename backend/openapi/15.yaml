@@ -1,0 +1,1284 @@
+openapi: 3.1.0
+info:
+  title: FFCore API
+  description: 'Channels: the web widget (both profiles) with its embed setup and intranet token exchange,
+    and the console''s channel list, identities and last 24 hours (package 15).'
+  version: '0.15'
+paths:
+  /api/v1/projects/{project_id}/channels:
+    get:
+      tags:
+      - channels
+      summary: List the project's channels
+      operationId: list_channels_api_v1_projects__project_id__channels_get
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelList'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+    post:
+      tags:
+      - channels
+      summary: Add a channel
+      description: The signing key is generated here and answered once (`signing_key`).
+      operationId: create_channel_api_v1_projects__project_id__channels_post
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChannelCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelCreated'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/v1/projects/{project_id}/channels/{channel_id}:
+    get:
+      tags:
+      - channels
+      summary: Get a channel
+      operationId: get_channel_api_v1_projects__project_id__channels__channel_id__get
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: channel_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Channel Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelOut'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+    patch:
+      tags:
+      - channels
+      summary: Update a channel
+      operationId: update_channel_api_v1_projects__project_id__channels__channel_id__patch
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: channel_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Channel Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChannelUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelOut'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+    delete:
+      tags:
+      - channels
+      summary: Delete
+      description: 'Soft delete: open widget sessions of this channel resolve to nobody from now on.'
+      operationId: delete_channel_api_v1_projects__project_id__channels__channel_id__delete
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: channel_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Channel Id
+      responses:
+        '204':
+          description: Successful Response
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/v1/projects/{project_id}/channels/{channel_id}/rotate-key:
+    post:
+      tags:
+      - channels
+      summary: Rotate the signing key
+      description: 'The old key stops at once: tokens it signed are refused from now on.'
+      operationId: rotate_key_api_v1_projects__project_id__channels__channel_id__rotate_key_post
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: channel_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Channel Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelCreated'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/v1/projects/{project_id}/channels/{channel_id}/identities:
+    get:
+      tags:
+      - channels
+      summary: Channel users
+      operationId: list_identities_api_v1_projects__project_id__channels__channel_id__identities_get
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: channel_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Channel Id
+      - name: unmatched
+        in: query
+        required: false
+        schema:
+          type: boolean
+          description: Only those with no platform account.
+          default: false
+          title: Unmatched
+        description: Only those with no platform account.
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelIdentityList'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/v1/projects/{project_id}/channels/{channel_id}/stats:
+    get:
+      tags:
+      - channels
+      summary: Last 24 hours
+      description: 'Runs started from this channel (their `start_run` audit rows carry `channel_id`) and
+        how
+
+        many of them failed, in the last 24 hours.'
+      operationId: channel_stats_api_v1_projects__project_id__channels__channel_id__stats_get
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: channel_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Channel Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelStats'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/v1/widget/{channel_id}/embed:
+    get:
+      tags:
+      - channels
+      summary: Widget page setup
+      operationId: widget_embed_api_v1_widget__channel_id__embed_get
+      parameters:
+      - name: channel_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Channel Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetEmbed'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/v1/auth/exchange:
+    post:
+      tags:
+      - channels
+      summary: Widget token exchange
+      description: The intranet token for a widget session (bearer, kept in the widget's memory only).
+      operationId: exchange_api_v1_auth_exchange_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WidgetExchange'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetSession'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/v1/channel-kinds:
+    get:
+      tags:
+      - channels
+      summary: Channel kinds in this profile
+      description: 'Public to the console (no project): which kinds work here and which can be added now.'
+      operationId: list_kinds_api_v1_channel_kinds_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelKindList'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+components:
+  schemas:
+    AccessMode:
+      type: string
+      enum:
+      - edit
+      - read
+      title: AccessMode
+      description: '`read` sees the same screens and data as `edit` but every mutation returns 403.'
+    ChannelCreate:
+      properties:
+        kind:
+          $ref: '#/components/schemas/ChannelKind'
+        name:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Name
+        agent_key:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Agent Key
+          description: The answering agent.
+        allowed_origins:
+          items:
+            type: string
+          type: array
+          maxItems: 20
+          title: Allowed Origins
+          description: 'Exact origins of the pages that embed the widget (https; http only for ALLOWED_INTERNAL_HOSTS).
+            Empty is refused: 422 channel_origins_required.'
+        greeting:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Greeting
+        rate_limit_per_min:
+          type: integer
+          maximum: 6000.0
+          minimum: 1.0
+          title: Rate Limit Per Min
+          default: 60
+      additionalProperties: false
+      type: object
+      required:
+      - kind
+      - name
+      - agent_key
+      - allowed_origins
+      title: ChannelCreate
+    ChannelCreated:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        kind:
+          $ref: '#/components/schemas/ChannelKind'
+        name:
+          type: string
+          title: Name
+        status:
+          $ref: '#/components/schemas/ChannelStatus'
+        agent_key:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Agent Key
+        agent_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Agent Name
+        allowed_origins:
+          items:
+            type: string
+          type: array
+          title: Allowed Origins
+        greeting:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Greeting
+        rate_limit_per_min:
+          type: integer
+          title: Rate Limit Per Min
+        unmatched_identities:
+          type: integer
+          title: Unmatched Identities
+        created_by:
+          type: string
+          title: Created By
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+        signing_key:
+          type: string
+          title: Signing Key
+          description: The widget's signing key, shown only in this answer (creation or rotation); the
+            intranet backend signs its tokens with it. Never returned again.
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - project_id
+      - kind
+      - name
+      - status
+      - agent_key
+      - agent_name
+      - allowed_origins
+      - greeting
+      - rate_limit_per_min
+      - unmatched_identities
+      - created_by
+      - created_at
+      - updated_at
+      - signing_key
+      title: ChannelCreated
+    ChannelIdentityList:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ChannelIdentityOut'
+          type: array
+          title: Items
+      additionalProperties: false
+      type: object
+      required:
+      - items
+      title: ChannelIdentityList
+    ChannelIdentityOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        email_hint:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Email Hint
+          description: Masked (a***@domain); no raw e-mail is stored.
+        user_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: User Id
+          description: 'Null: no platform account matched (unmatched).'
+        user_email:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: User Email
+          description: The matched platform account's e-mail.
+        verified_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Verified At
+        last_seen_at:
+          type: string
+          format: date-time
+          title: Last Seen At
+        last_refusal:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Last Refusal
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - email_hint
+      - user_id
+      - user_email
+      - verified_at
+      - last_seen_at
+      - last_refusal
+      title: ChannelIdentityOut
+    ChannelKind:
+      type: string
+      enum:
+      - widget
+      - slack
+      - teams
+      - mattermost
+      title: ChannelKind
+    ChannelKindList:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ChannelKindOut'
+          type: array
+          title: Items
+      additionalProperties: false
+      type: object
+      required:
+      - items
+      title: ChannelKindList
+    ChannelKindOut:
+      properties:
+        kind:
+          $ref: '#/components/schemas/ChannelKind'
+        available:
+          type: boolean
+          title: Available
+          description: Works in this installation's profile.
+        creatable:
+          type: boolean
+          title: Creatable
+          description: 'Can be added now (15-1: the widget only).'
+      additionalProperties: false
+      type: object
+      required:
+      - kind
+      - available
+      - creatable
+      title: ChannelKindOut
+    ChannelList:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ChannelOut'
+          type: array
+          title: Items
+      additionalProperties: false
+      type: object
+      required:
+      - items
+      title: ChannelList
+    ChannelOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        kind:
+          $ref: '#/components/schemas/ChannelKind'
+        name:
+          type: string
+          title: Name
+        status:
+          $ref: '#/components/schemas/ChannelStatus'
+        agent_key:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Agent Key
+        agent_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Agent Name
+        allowed_origins:
+          items:
+            type: string
+          type: array
+          title: Allowed Origins
+        greeting:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Greeting
+        rate_limit_per_min:
+          type: integer
+          title: Rate Limit Per Min
+        unmatched_identities:
+          type: integer
+          title: Unmatched Identities
+        created_by:
+          type: string
+          title: Created By
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - project_id
+      - kind
+      - name
+      - status
+      - agent_key
+      - agent_name
+      - allowed_origins
+      - greeting
+      - rate_limit_per_min
+      - unmatched_identities
+      - created_by
+      - created_at
+      - updated_at
+      title: ChannelOut
+    ChannelStats:
+      properties:
+        window_hours:
+          type: integer
+          title: Window Hours
+        runs:
+          type: integer
+          title: Runs
+        failed:
+          type: integer
+          title: Failed
+      additionalProperties: false
+      type: object
+      required:
+      - window_hours
+      - runs
+      - failed
+      title: ChannelStats
+    ChannelStatus:
+      type: string
+      enum:
+      - active
+      - disabled
+      title: ChannelStatus
+    ChannelUpdate:
+      properties:
+        name:
+          anyOf:
+          - type: string
+            maxLength: 120
+            minLength: 1
+          - type: 'null'
+          title: Name
+        agent_key:
+          anyOf:
+          - type: string
+            maxLength: 64
+            minLength: 1
+          - type: 'null'
+          title: Agent Key
+        allowed_origins:
+          anyOf:
+          - items:
+              type: string
+            type: array
+            maxItems: 20
+          - type: 'null'
+          title: Allowed Origins
+        greeting:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Greeting
+        rate_limit_per_min:
+          anyOf:
+          - type: integer
+            maximum: 6000.0
+            minimum: 1.0
+          - type: 'null'
+          title: Rate Limit Per Min
+        status:
+          anyOf:
+          - $ref: '#/components/schemas/ChannelStatus'
+          - type: 'null'
+      additionalProperties: false
+      type: object
+      title: ChannelUpdate
+    CurrentUser:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        email:
+          type: string
+          title: Email
+        full_name:
+          type: string
+          title: Full Name
+        is_superadmin:
+          type: boolean
+          title: Is Superadmin
+        auth_source:
+          type: string
+          enum:
+          - local
+          - ldap
+          - oidc
+          title: Auth Source
+        must_change_password:
+          type: boolean
+          title: Must Change Password
+      type: object
+      required:
+      - id
+      - email
+      - full_name
+      - is_superadmin
+      title: CurrentUser
+    ErrorBody:
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+      type: object
+      required:
+      - error
+      title: ErrorBody
+      description: OpenAI-shaped error body used by every 4xx response.
+    ErrorDetail:
+      properties:
+        message:
+          type: string
+          title: Message
+          description: English, actionable, never contains secrets.
+        type:
+          type: string
+          title: Type
+          description: authentication_error, permission_error, not_found_error, ...
+        code:
+          type: string
+          title: Code
+          description: Stable machine-readable code, e.g. read_only_access.
+      type: object
+      required:
+      - message
+      - type
+      - code
+      title: ErrorDetail
+    MeResponse:
+      properties:
+        user:
+          $ref: '#/components/schemas/CurrentUser'
+        role:
+          anyOf:
+          - $ref: '#/components/schemas/Role'
+          - type: 'null'
+        access:
+          anyOf:
+          - $ref: '#/components/schemas/AccessMode'
+          - type: 'null'
+        memberships:
+          items:
+            $ref: '#/components/schemas/Membership'
+          type: array
+          title: Memberships
+      type: object
+      required:
+      - user
+      - role
+      - access
+      - memberships
+      title: MeResponse
+      description: '`role`/`access`: the superadmin''s own values, otherwise the highest membership role
+        and
+
+        that membership''s access; null without memberships. The API re-checks per project.'
+    Membership:
+      properties:
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        project_key:
+          type: string
+          title: Project Key
+        role:
+          $ref: '#/components/schemas/Role'
+        access:
+          $ref: '#/components/schemas/AccessMode'
+      type: object
+      required:
+      - project_id
+      - project_key
+      - role
+      - access
+      title: Membership
+    Role:
+      type: string
+      enum:
+      - user
+      - analyst
+      - developer
+      - admin
+      title: Role
+      description: 'Fixed roles, ordered user < analyst < developer < admin. `developer` is reserved and
+
+        cannot be assigned yet; `user` (end user: chat, own memory, channels) is assignable since 17.'
+    WidgetEmbed:
+      properties:
+        channel_id:
+          type: string
+          format: uuid
+          title: Channel Id
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        status:
+          $ref: '#/components/schemas/ChannelStatus'
+        allowed_origins:
+          items:
+            type: string
+          type: array
+          title: Allowed Origins
+        agent_key:
+          type: string
+          title: Agent Key
+        agent_name:
+          type: string
+          title: Agent Name
+        greeting:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Greeting
+        accent:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Accent
+      additionalProperties: false
+      type: object
+      required:
+      - channel_id
+      - project_id
+      - status
+      - allowed_origins
+      - agent_key
+      - agent_name
+      - greeting
+      title: WidgetEmbed
+    WidgetExchange:
+      properties:
+        channel_id:
+          type: string
+          format: uuid
+          title: Channel Id
+        token:
+          type: string
+          maxLength: 4096
+          minLength: 1
+          title: Token
+      additionalProperties: false
+      type: object
+      required:
+      - channel_id
+      - token
+      title: WidgetExchange
+    WidgetSession:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+        expires_in:
+          type: integer
+          title: Expires In
+        project_id:
+          type: string
+          format: uuid
+          title: Project Id
+        agent_key:
+          type: string
+          title: Agent Key
+        me:
+          $ref: '#/components/schemas/MeResponse'
+      additionalProperties: false
+      type: object
+      required:
+      - access_token
+      - expires_in
+      - project_id
+      - agent_key
+      - me
+      title: WidgetSession

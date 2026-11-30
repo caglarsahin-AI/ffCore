@@ -42,11 +42,14 @@ export function useChatRun({
   agentKey,
   onConversation,
   onSettle,
+  channel = "chat",
 }: {
   projectId: string;
   agentKey: string;
   onConversation: (conversationId: string) => void;
   onSettle: () => void;
+  // 15: the web widget starts its runs as channel=widget (its session accepts nothing else).
+  channel?: "chat" | "widget";
 }) {
   const [view, dispatch] = useReducer(reducer, undefined, initialRunView);
   const [turn, setTurn] = useState<LiveTurn | null>(null);
@@ -124,7 +127,7 @@ export function useChatRun({
     lastId.current = null;
     setStartError(null);
     setTurn({ input, startedIn: conversationId, created: conversationId });
-    const body = conversationId ? { input, channel: "chat" as const, conversation_id: conversationId } : { input, channel: "chat" as const };
+    const body = conversationId ? { input, channel, conversation_id: conversationId } : { input, channel };
     void follow((signal) => startRun(projectId, agentKey, body, signal), conversationId);
   }
 

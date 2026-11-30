@@ -137,8 +137,10 @@ class RunCreate(Strict):
     conversation_id: UUID | None = Field(
         default=None, description="Continue this conversation; omitted: a new one."
     )
-    channel: Literal[Channel.chat, Channel.test] = Field(
-        default=Channel.chat, description="`test` marks playground runs (console 'try' panel)."
+    channel: Literal[Channel.chat, Channel.test, Channel.widget] = Field(
+        default=Channel.chat,
+        description="`test` marks playground runs (console 'try' panel); `widget` (15) is "
+        "accepted only with a widget session, which in turn accepts nothing else.",
     )
     version: int | None = Field(
         default=None,

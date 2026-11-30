@@ -1786,7 +1786,8 @@
       "convert_timeout": "Conversion timeout",
       "disk_memory": "Disk or memory",
       "checkpoint_purge_overdue": "Checkpoint purge overdue",
-      "identity_sync_refused": "Directory sync refused"
+      "identity_sync_refused": "Directory sync refused",
+      "channel_identity_unmatched": "Channel user without an account"
     },
     "ackedBy": "{who}, {when}",
     "ack": "Acknowledge",
@@ -2626,6 +2627,95 @@
     "providers": {
       "ldap": "Directory (LDAP)",
       "oidc": "Organisation (OIDC)"
+    }
+  },
+  "Channels": {
+    "title": "Channels",
+    "description": "Where people reach your agents outside the console: the web widget on an intranet page today; Mattermost, Slack and Teams follow.",
+    "add": "Add channel",
+    "emptyTitle": "No channels yet",
+    "emptyBody": "Add a web widget to put an agent on an intranet page.",
+    "needsAdmin": "Only a project admin can add, change or delete channels.",
+    "kind": "Kind",
+    "kinds": {
+      "widget": "Web widget",
+      "mattermost": "Mattermost",
+      "slack": "Slack",
+      "teams": "Microsoft Teams"
+    },
+    "kindProfileOff": "not available in this installation's profile",
+    "kindLater": "coming in a later release",
+    "name": "Name",
+    "agent": "Answering agent",
+    "agentHint": "The agent that answers everyone on this channel.",
+    "choose": "Choose…",
+    "origins": "Allowed origins",
+    "originsHint": "Exact addresses of the pages that embed the widget, one per line (https://intranet.example.com). No paths, no wildcards; http only for hosts in ALLOWED_INTERNAL_HOSTS.",
+    "greeting": "Greeting",
+    "greetingHint": "Shown when the widget opens; empty: a default line with the agent's name.",
+    "rateLimit": "Rate limit",
+    "rateHint": "Requests per minute for the whole channel (sign-ins and questions).",
+    "rateRange": "A whole number from 1 to 6000.",
+    "required": "Required.",
+    "create": "Add",
+    "cancel": "Cancel",
+    "errors": {
+      "channel_origins_required": "Add at least one allowed origin.",
+      "channel_origin_invalid": "Each line must be one origin: scheme://host[:port], no path.",
+      "channel_origin_http_refused": "http is allowed only for a host in ALLOWED_INTERNAL_HOSTS; use https.",
+      "channel_origins_too_many": "At most 20 origins per channel.",
+      "channel_name_taken": "This name is already used in the project.",
+      "agent_not_found": "This agent does not exist in the project.",
+      "external_agent_not_runnable": "An external agent cannot answer in a channel."
+    },
+    "keyOnceTitle": "Signing key: copy it now",
+    "keyOnceBody": "Your intranet backend signs the widget's sign-in tokens with this key. It is shown only once; store it as a secret on the intranet server. Rotating it makes a new one.",
+    "copied": "Copied.",
+    "copyKey": "Copy the signing key",
+    "statuses": {
+      "active": "On",
+      "disabled": "Off"
+    },
+    "unmatchedCount": "{count, plural, one {# user without an account} other {# users without an account}}",
+    "hide": "Hide",
+    "details": "Details",
+    "none": "None",
+    "perMinute": "{count} per minute",
+    "embedTitle": "Embed code",
+    "embedBody": "Put this on the intranet page. getToken must return a token your intranet backend signs for the signed-in user (see the channels guide).",
+    "statsTitle": "Last 24 hours",
+    "stats": "{runs, plural, one {# question} other {# questions}}, {failed} failed",
+    "identitiesTitle": "Channel users",
+    "identitiesEmpty": "Nobody has used this channel yet.",
+    "matched": "matched",
+    "unmatched": "no platform account",
+    "disable": "Turn off",
+    "enable": "Turn on",
+    "rotate": "Rotate key",
+    "rotateConfirm": "Make a new signing key? The current key stops working at once.",
+    "delete": "Delete",
+    "deleteConfirm": "Delete the channel {name}? Open widget sessions end."
+  },
+  "Widget": {
+    "open": "Open chat",
+    "close": "Close chat",
+    "connecting": "Signing you in…",
+    "retry": "Try again",
+    "welcome": "Ask {name} a question.",
+    "off": "This chat is turned off.",
+    "errors": {
+      "widget_token_provider_missing": "This page does not provide a sign-in token for the chat (window.FFCoreWidget.getToken).",
+      "widget_token_provider_failed": "This page could not get a sign-in token for the chat.",
+      "widget_token_timeout": "This page did not answer the chat's sign-in request.",
+      "widget_token_invalid": "The sign-in token was not accepted. Reload the page and try again.",
+      "channel_identity_unmatched": "You have no account on the platform yet; ask your administrator to add you.",
+      "channel_not_member": "Your account is not a member of this chat's project.",
+      "channel_disabled": "This chat is turned off.",
+      "channel_rate_limited": "Too many requests right now; try again in a minute.",
+      "channel_backend_unavailable": "The chat cannot check your sign-in right now; try again shortly.",
+      "password_change_required": "Change your temporary password on the platform first.",
+      "widget_not_embedded": "This chat works only inside its intranet page.",
+      "generic": "The chat could not start ({code})."
     }
   }
 }

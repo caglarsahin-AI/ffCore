@@ -4,6 +4,27 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-11-30 · 15-1 · Channels: the web widget
+
+- **What:** a project admin adds a **web widget** channel (**Operate → Channels**): an agent on
+  an intranet page with one `<script>` tag, in both profiles and with no outbound traffic. The
+  intranet signs a short-lived token with the channel's key (shown once); `POST
+  /api/v1/auth/exchange` maps the e-mail to the platform account (17) and opens a widget session
+  that reaches only that channel's chat. Answers and sources are the chat's (same run path,
+  `channel=widget`). Guide: `docs/kanallar.md`.
+- **API (additive):** `backend/openapi/15.yaml` (channels, channel kinds, identities, stats,
+  widget embed, exchange); 06a `RunCreate.channel` accepts `widget` (only with a widget session);
+  03c alert kind `channel_identity_unmatched`.
+- **Console framing:** every console page now answers `Content-Security-Policy:
+  frame-ancestors 'none'` and `X-Frame-Options: DENY` (before: no framing header at all). Only
+  `/widget/<channel id>` may be framed, by its channel's allowed origins.
+- **Database:** migration `15_0001` (branch `15`): `channels`, `channel_bindings`,
+  `channel_identities` (no raw e-mail), and the alert kind in `ck_alert_rules_kind`; the
+  downgrade refuses while alert rules of the new kind exist.
+- **To do:** nothing for an existing installation. To use the widget: add a channel, keep the
+  key on the intranet server, add the token route there (`docs/kanallar.md`). If a reverse proxy
+  sets its own `X-Frame-Options`/CSP for the console, leave `/widget/` to FFCore's headers.
+
 ## 2026-11-30 · fix/247-assignment · Password keywords in prose and names (BUG-247)
 
 - **What:** the `secrets` rule no longer takes prose or a document name after a password keyword

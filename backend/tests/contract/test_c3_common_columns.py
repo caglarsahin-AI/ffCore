@@ -54,6 +54,9 @@ CHILD_TABLES = {
     "sync_runs": "data_source_id",
     "source_sync_state": "data_source_id",
     "acl_mappings": "data_source_id",
+    # 15: who answers in a channel and who talks there (CONTRACTS C3 `channel_*`).
+    "channel_bindings": "channel_id",
+    "channel_identities": "channel_id",
 }
 C3_EXCEPTIONS |= {name: f"child via {column}" for name, column in CHILD_TABLES.items()}
 

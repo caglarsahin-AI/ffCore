@@ -32,7 +32,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "approvals", href: "/approvals", minRole: "analyst", ready: true },
       { key: "evaluations", href: "/evaluations", minRole: "analyst", ready: true },
       { key: "guardrails", href: "/guardrails", minRole: "developer", ready: false },
-      { key: "channels", href: "/channels", minRole: "developer", ready: false },
+      { key: "channels", href: "/channels", minRole: "developer", ready: true },
       // 10c-2 S3: developer sees and acks alerts; rules and notification settings are admin's.
       { key: "alerts", href: "/alerts", minRole: "developer", ready: true },
       { key: "usage", href: "/usage", minRole: "admin", ready: true },
