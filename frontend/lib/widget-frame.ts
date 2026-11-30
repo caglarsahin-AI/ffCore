@@ -13,6 +13,13 @@ export function widgetChannelId(pathname: string): string | null {
   return match && CHANNEL_ID.test(match[1]) ? match[1] : null;
 }
 
+// r1 NOTE-1: a /widget/ path that is no channel page gets NO_FRAMING (fail-closed); a channel
+// page needs its embed setup first.
+export function widgetPathPolicy(pathname: string): { channelId: string } | { policy: string } {
+  const channelId = widgetChannelId(pathname);
+  return channelId ? { channelId } : { policy: NO_FRAMING };
+}
+
 // The CSP for the widget page from the embed answer; no usable origin or a channel that is not
 // active: framing refused ('none'), never a wildcard.
 export function widgetFrameAncestors(embed: { status?: string; allowed_origins?: unknown } | null): string {

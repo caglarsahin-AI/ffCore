@@ -137,15 +137,6 @@ async def exchange(
     if channel is None:
         raise await refuse(*INVALID, "channel_unknown")
     project_id = str(channel.project_id)
-    limit = int((channel.config or {}).get("rate_limit_per_min", kinds.RATE_LIMIT_DEFAULT))
-    if not await service.count_hit(settings, f"channel:{channel_id}", limit):
-        raise await refuse(
-            429,
-            "channel_rate_limited",
-            "Too many requests.",
-            "channel_limit",
-            project_id=project_id,
-        )
     if channel.status != "active":
         raise await refuse(
             403,
@@ -169,6 +160,17 @@ async def exchange(
         )
     except WidgetTokenRefused as refused:
         raise await refuse(*INVALID, refused.reason, project_id=project_id) from None
+    # r1 MINOR-1: counted only for a token the channel's key signed, so forged requests
+    # cannot lock the channel (the per-address bucket above still counts every request).
+    limit = int((channel.config or {}).get("rate_limit_per_min", kinds.RATE_LIMIT_DEFAULT))
+    if not await service.count_hit(settings, f"channel:{channel_id}", limit):
+        raise await refuse(
+            429,
+            "channel_rate_limited",
+            "Too many requests.",
+            "channel_limit",
+            project_id=project_id,
+        )
     if not await service.claim_jti(settings, channel_id, claims.jti, claims.ttl_s):
         raise await refuse(*INVALID, "widget_token_replayed", project_id=project_id)
 
