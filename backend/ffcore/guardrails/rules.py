@@ -141,14 +141,18 @@ def _is_prose_value(value: str) -> bool:
     password (BUG-247): "Şifre sıfırlama talepleri", `password-reset-guide.md`,
     `password-2025-policy.pdf`. Edge punctuation and quotes are dropped, the rest is split at
     `-`/`_`/`.`/`/`; every part must be letters only (any script, Turkish included) or digits
-    only, and one part letters. A part mixing letters and digits (`hunter2`, `Abc12345`), any
-    other symbol, or digits alone (`123456`) keeps the finding."""
+    only, and one part letters; with a digit part, two letter parts (a name such as
+    `2025-policy.pdf`, not a word and a number such as `Summer.2024`, r1 MAJOR-1). A value that
+    opens with a quote (`"letmein!"`), a part mixing letters and digits (`hunter2`,
+    `Abc12345`), any other symbol, or digits alone (`123456`) keeps the finding. Known limit: a
+    single word of letters in any script (`hunter`, `Güvenli`) is prose."""
+    if value[:1] in "\"'":
+        return False
     parts = [p for p in _PROSE_JOIN.split(value.strip(_PROSE_EDGE)) if p]
-    return (
-        bool(parts)
-        and all(p.isalpha() or p.isdigit() for p in parts)
-        and any(p.isalpha() for p in parts)
-    )
+    if not parts or not all(p.isalpha() or p.isdigit() for p in parts):
+        return False
+    letters = sum(p.isalpha() for p in parts)
+    return letters >= (2 if letters < len(parts) else 1)
 
 
 def shannon_bits(value: str) -> float:
