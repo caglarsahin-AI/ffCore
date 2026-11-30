@@ -6,6 +6,7 @@ from fastapi import FastAPI
 
 from ffcore.api import api_router, facade, internal, memories
 from ffcore.api.upload_limit import UploadSizeLimit
+from ffcore.channels.resolver import widget_session_resolver
 from ffcore.core.audit import ensure_audit_partitions
 from ffcore.core.auth import register_credential_resolver
 from ffcore.core.config import get_settings
@@ -28,6 +29,8 @@ log = logging.getLogger("ffcore.main")
 register_credential_resolver(session_resolver)
 # API keys (03c): `Bearer ffk_...`, after the service token and the session cookie.
 register_credential_resolver(api_key_resolver)
+# 15: widget sessions (`Bearer`, POST /auth/exchange), limited to their channel's chat.
+register_credential_resolver(widget_session_resolver)
 # 04a: the in-process embedding model measures its own dimension for 03a's model registration.
 register_embedding_probe("local_flagembedding", probe_dimension)
 

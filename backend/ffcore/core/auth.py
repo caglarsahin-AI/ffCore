@@ -39,6 +39,9 @@ class Actor:
     acl_role: str | None = None
     # (03c) The API key that impersonated this user; audit trail only, never an authority.
     via_key_id: str | None = None
+    # (15) The widget channel whose session token this user came with; its calls are limited
+    # to that channel's chat (channels/scope.py) and its runs carry channel=widget.
+    channel_id: str | None = None
 
     @property
     def may_impersonate(self) -> bool:
@@ -244,6 +247,143 @@ def verify_session_token(token: str, settings: Settings) -> SessionClaims | None
     if not isinstance(claims["sub"], str) or not isinstance(claims["tv"], int):
         return None
     return SessionClaims(user_id=claims["sub"], token_version=claims["tv"])
+
+
+# --- Widget tokens (15, K-15-0003 S2/S6 A): kept here so C2's single decode point holds ---
+
+WIDGET_INTRANET_AUDIENCE = "ffcore-widget"
+WIDGET_INTRANET_MAX_LIFETIME_S = 300
+WIDGET_SESSION_AUDIENCE = "ffcore-widget-session"
+WIDGET_SESSION_TTL_S = 900
+_WIDGET_CLOCK_SKEW_S = 30
+
+
+class WidgetTokenRefused(Exception):
+    """A refused intranet token; `reason` goes to the audit row, never to the response."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+@dataclass(frozen=True)
+class WidgetIntranetClaims:
+    email: str
+    sub: str | None
+    jti: str
+    ttl_s: int  # seconds until `exp`: the replay key lives exactly that long
+
+
+@dataclass(frozen=True)
+class WidgetSessionClaims:
+    user_id: str
+    token_version: int
+    channel_id: str
+    project_id: str
+
+
+def verify_widget_intranet_token(
+    token: str, key: str, channel_id: str, now: datetime | None = None
+) -> WidgetIntranetClaims:
+    """The kurum's intranet token for one widget channel: HS256 with the channel's own key,
+    `iss` = channel id, `aud` = ffcore-widget, `exp - iat` at most 300 s, `email` and `jti`.
+    Any other algorithm (none, RS*, HS384/512) is refused before the signature is checked."""
+    try:
+        header = jwt.get_unverified_header(token)
+    except jwt.PyJWTError:
+        raise WidgetTokenRefused("widget_token_malformed") from None
+    if header.get("alg") != OBO_ALGORITHM:
+        raise WidgetTokenRefused("widget_token_alg_refused")
+    try:
+        claims = jwt.decode(
+            token,
+            key,
+            algorithms=[OBO_ALGORITHM],
+            audience=WIDGET_INTRANET_AUDIENCE,
+            issuer=channel_id,
+            options={
+                "require": ["iss", "aud", "iat", "exp", "jti"],
+                "verify_exp": False,
+                "verify_iat": False,
+            },
+        )
+    except jwt.InvalidAudienceError:
+        raise WidgetTokenRefused("widget_token_audience") from None
+    except jwt.InvalidIssuerError:
+        raise WidgetTokenRefused("widget_token_issuer") from None
+    except jwt.MissingRequiredClaimError:
+        raise WidgetTokenRefused("widget_token_claims") from None
+    except jwt.InvalidSignatureError:
+        raise WidgetTokenRefused("widget_token_signature") from None
+    except jwt.PyJWTError:
+        raise WidgetTokenRefused("widget_token_malformed") from None
+    try:
+        iat, exp = int(claims["iat"]), int(claims["exp"])
+    except (TypeError, ValueError):
+        raise WidgetTokenRefused("widget_token_claims") from None
+    if exp <= iat or exp - iat > WIDGET_INTRANET_MAX_LIFETIME_S:
+        raise WidgetTokenRefused("widget_token_lifetime")
+    current = int((now or datetime.now(UTC)).timestamp())
+    if current >= exp + _WIDGET_CLOCK_SKEW_S:
+        raise WidgetTokenRefused("widget_token_expired")
+    if iat > current + _WIDGET_CLOCK_SKEW_S:
+        raise WidgetTokenRefused("widget_token_iat_future")
+    email, jti, sub = claims.get("email"), claims["jti"], claims.get("sub")
+    if not isinstance(email, str) or "@" not in email or not email.strip():
+        raise WidgetTokenRefused("widget_token_email")
+    if not isinstance(jti, str) or not jti.strip() or len(jti) > 200:
+        raise WidgetTokenRefused("widget_token_claims")
+    return WidgetIntranetClaims(
+        email=email.strip(),
+        sub=sub if isinstance(sub, str) else None,
+        jti=jti,
+        ttl_s=max(exp + _WIDGET_CLOCK_SKEW_S - current, 1),
+    )
+
+
+def issue_widget_session_token(
+    user_id: str,
+    token_version: int,
+    channel_id: str,
+    project_id: str,
+    settings: Settings,
+    now: datetime | None = None,
+) -> str:
+    """The widget's own bearer (HS256 SECRET_KEY, its own audience): never a console session."""
+    issued = now or datetime.now(UTC)
+    claims = {
+        "sub": user_id,
+        "tv": token_version,
+        "cid": channel_id,
+        "pid": project_id,
+        "aud": WIDGET_SESSION_AUDIENCE,
+        "iat": int(issued.timestamp()),
+        "exp": int((issued + timedelta(seconds=WIDGET_SESSION_TTL_S)).timestamp()),
+    }
+    return jwt.encode(claims, settings.secret_key.get_secret_value(), algorithm=OBO_ALGORITHM)
+
+
+def verify_widget_session_token(token: str, settings: Settings) -> WidgetSessionClaims | None:
+    """None for any invalid, expired or foreign token (the caller is then unauthenticated)."""
+    try:
+        claims = jwt.decode(
+            token,
+            settings.secret_key.get_secret_value(),
+            algorithms=[OBO_ALGORITHM],
+            audience=WIDGET_SESSION_AUDIENCE,
+            options={"require": ["sub", "tv", "cid", "pid", "aud", "iat", "exp"]},
+        )
+    except jwt.PyJWTError:
+        return None
+    values = (claims["sub"], claims["cid"], claims["pid"])
+    if not all(isinstance(v, str) for v in values) or not isinstance(claims["tv"], int):
+        return None
+    return WidgetSessionClaims(
+        user_id=claims["sub"],
+        token_version=claims["tv"],
+        channel_id=claims["cid"],
+        project_id=claims["pid"],
+    )
 
 
 async def _audit_impersonation_denied(

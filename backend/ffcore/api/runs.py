@@ -37,6 +37,7 @@ from ffcore.api.agents_schemas import (
 )
 from ffcore.api.common import ERROR_RESPONSES, SessionDep, conflict, invalid, not_found
 from ffcore.api.knowledge import acl_for, visible
+from ffcore.channels.gate import widget_run_gate
 from ffcore.core import db, tracing
 from ffcore.core.audit import AuditEntry, audited, request_context, write_event
 from ffcore.core.auth import Actor, RoleRequirement, authorize, require_role
@@ -462,6 +463,8 @@ async def create_run(
     stream its events. The run id is the first event (`progress` with `run_id`)."""
     if actor.actor_type != "user":
         raise invalid("run_user_missing", "A run is started by a user (or for one, on behalf).")
+    # 15: channel=widget only with a widget session, and a widget session only that (K-15-0001).
+    await widget_run_gate(actor, body.channel, settings)
     if body.channel == Channel.test:
         # The console's test panel is for agent builders; chat is open to every member.
         await authorize(
@@ -527,7 +530,12 @@ async def create_run(
             project_id,
             "start_run",
             run.id,
-            after={"agent_id": str(agent.id), "version": version.version, "channel": body.channel},
+            after={
+                "agent_id": str(agent.id),
+                "version": version.version,
+                "channel": body.channel,
+                **({"channel_id": actor.channel_id} if actor.channel_id else {}),
+            },
         )
 
     run = await start_run(

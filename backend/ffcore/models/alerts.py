@@ -40,6 +40,8 @@ ALERT_KINDS = (
     "checkpoint_purge_overdue",
     # 17 r2: identity_sync refused a mass deactivation (IDENTITY_SYNC_MAX_DEACTIVATE_RATIO).
     "identity_sync_refused",
+    # 15-1 (K-15-0004 A): a widget user with no platform account was refused.
+    "channel_identity_unmatched",
 )
 ALERT_CHANNELS = ("email", "webhook", "ui")
 SEVERITIES = ("info", "warning", "critical")

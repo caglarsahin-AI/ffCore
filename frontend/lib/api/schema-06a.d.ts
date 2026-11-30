@@ -992,11 +992,11 @@ export interface components {
             conversation_id?: string | null;
             /**
              * Channel
-             * @description `test` marks playground runs (console 'try' panel).
+             * @description `test` marks playground runs (console 'try' panel); `widget` (15) is accepted only with a widget session, which in turn accepts nothing else.
              * @default chat
              * @enum {string}
              */
-            channel: "chat" | "test";
+            channel: "chat" | "test" | "widget";
             /**
              * Version
              * @description Test a specific version (channel=test only); default: the published one.

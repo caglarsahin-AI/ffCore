@@ -1786,7 +1786,8 @@
       "convert_timeout": "Dönüştürme zaman aşımı",
       "disk_memory": "Disk ya da bellek",
       "checkpoint_purge_overdue": "Checkpoint temizliği gecikti",
-      "identity_sync_refused": "Dizin eşitlemesi reddedildi"
+      "identity_sync_refused": "Dizin eşitlemesi reddedildi",
+      "channel_identity_unmatched": "Hesabı olmayan kanal kullanıcısı"
     },
     "ackedBy": "{who}, {when}",
     "ack": "Onayla",
@@ -2626,6 +2627,95 @@
     "providers": {
       "ldap": "Dizin (LDAP)",
       "oidc": "Kurum (OIDC)"
+    }
+  },
+  "Channels": {
+    "title": "Kanallar",
+    "description": "İnsanların agent'larınıza konsol dışından ulaştığı yerler: bugün intranet sayfasındaki web widget; Mattermost, Slack ve Teams sırada.",
+    "add": "Kanal ekle",
+    "emptyTitle": "Henüz kanal yok",
+    "emptyBody": "Bir agent'ı intranet sayfasına koymak için web widget ekleyin.",
+    "needsAdmin": "Kanalı yalnızca proje yöneticisi ekler, değiştirir ya da siler.",
+    "kind": "Tür",
+    "kinds": {
+      "widget": "Web widget",
+      "mattermost": "Mattermost",
+      "slack": "Slack",
+      "teams": "Microsoft Teams"
+    },
+    "kindProfileOff": "bu kurulumun profilinde kullanılamaz",
+    "kindLater": "sonraki sürümde",
+    "name": "Ad",
+    "agent": "Cevap veren agent",
+    "agentHint": "Bu kanalda herkese cevap veren agent.",
+    "choose": "Seçin…",
+    "origins": "İzinli adresler (origin)",
+    "originsHint": "Widget'ı gömen sayfaların tam adresleri, satır başına bir tane (https://intranet.ornek.com). Yol ve joker yok; http yalnızca ALLOWED_INTERNAL_HOSTS'taki sunucular için.",
+    "greeting": "Karşılama metni",
+    "greetingHint": "Widget açılınca görünür; boşsa agent adıyla varsayılan bir cümle.",
+    "rateLimit": "Hız sınırı",
+    "rateHint": "Tüm kanal için dakikadaki istek sayısı (girişler ve sorular).",
+    "rateRange": "1 ile 6000 arasında bir tam sayı.",
+    "required": "Zorunlu.",
+    "create": "Ekle",
+    "cancel": "Vazgeç",
+    "errors": {
+      "channel_origins_required": "En az bir izinli adres ekleyin.",
+      "channel_origin_invalid": "Her satır tek bir origin olmalı: şema://sunucu[:port], yol yok.",
+      "channel_origin_http_refused": "http yalnızca ALLOWED_INTERNAL_HOSTS'taki sunucu için kabul edilir; https kullanın.",
+      "channel_origins_too_many": "Kanal başına en fazla 20 adres.",
+      "channel_name_taken": "Bu ad projede zaten kullanılıyor.",
+      "agent_not_found": "Bu agent projede yok.",
+      "external_agent_not_runnable": "Dış agent kanalda cevap veremez."
+    },
+    "keyOnceTitle": "İmza anahtarı: şimdi kopyalayın",
+    "keyOnceBody": "İntranet arka ucunuz widget'ın giriş token'larını bu anahtarla imzalar. Yalnızca bir kez gösterilir; intranet sunucusunda gizli değer olarak saklayın. Döndürünce yenisi üretilir.",
+    "copied": "Kopyalandı.",
+    "copyKey": "İmza anahtarını kopyala",
+    "statuses": {
+      "active": "Açık",
+      "disabled": "Kapalı"
+    },
+    "unmatchedCount": "{count, plural, one {Hesabı olmayan # kullanıcı} other {Hesabı olmayan # kullanıcı}}",
+    "hide": "Gizle",
+    "details": "Ayrıntılar",
+    "none": "Yok",
+    "perMinute": "dakikada {count}",
+    "embedTitle": "Gömme kodu",
+    "embedBody": "Bunu intranet sayfasına koyun. getToken, intranet arka ucunuzun oturum açmış kullanıcı için imzaladığı token'ı döndürmeli (kanallar kılavuzuna bakın).",
+    "statsTitle": "Son 24 saat",
+    "stats": "{runs, plural, one {# soru} other {# soru}}, {failed} hatalı",
+    "identitiesTitle": "Kanal kullanıcıları",
+    "identitiesEmpty": "Bu kanalı henüz kimse kullanmadı.",
+    "matched": "eşlendi",
+    "unmatched": "platformda hesabı yok",
+    "disable": "Kapat",
+    "enable": "Aç",
+    "rotate": "Anahtarı döndür",
+    "rotateConfirm": "Yeni imza anahtarı üretilsin mi? Mevcut anahtar hemen geçersiz olur.",
+    "delete": "Sil",
+    "deleteConfirm": "{name} kanalı silinsin mi? Açık widget oturumları sona erer."
+  },
+  "Widget": {
+    "open": "Sohbeti aç",
+    "close": "Sohbeti kapat",
+    "connecting": "Giriş yapılıyor…",
+    "retry": "Yeniden dene",
+    "welcome": "{name} agent'ına bir soru sorun.",
+    "off": "Bu sohbet kapalı.",
+    "errors": {
+      "widget_token_provider_missing": "Bu sayfa sohbet için giriş token'ı sağlamıyor (window.FFCoreWidget.getToken).",
+      "widget_token_provider_failed": "Bu sayfa sohbet için giriş token'ı alamadı.",
+      "widget_token_timeout": "Bu sayfa sohbetin giriş isteğine cevap vermedi.",
+      "widget_token_invalid": "Giriş token'ı kabul edilmedi. Sayfayı yenileyip yeniden deneyin.",
+      "channel_identity_unmatched": "Platformda henüz hesabınız yok; yöneticinizden sizi eklemesini isteyin.",
+      "channel_not_member": "Hesabınız bu sohbetin projesine üye değil.",
+      "channel_disabled": "Bu sohbet kapalı.",
+      "channel_rate_limited": "Şu an çok fazla istek var; bir dakika sonra yeniden deneyin.",
+      "channel_backend_unavailable": "Sohbet şu an girişinizi doğrulayamıyor; biraz sonra yeniden deneyin.",
+      "password_change_required": "Önce platformda geçici parolanızı değiştirin.",
+      "widget_not_embedded": "Bu sohbet yalnızca kendi intranet sayfasının içinde çalışır.",
+      "generic": "Sohbet başlatılamadı ({code})."
     }
   }
 }
