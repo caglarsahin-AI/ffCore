@@ -39,11 +39,17 @@ _VENDOR = (
     ),
 )
 _VENDOR_RE = [(cat, re.compile(pat), ev) for cat, pat, ev in _VENDOR]
-# "password: X", "şifre X", "parola=X": the value after the keyword.
+# "password: X", "şifre X", "parola=X", "DB_PASSWORD=X": the value after the keyword. The
+# keyword may follow `_` (an env variable, K-247-0002) but not run on into a longer name
+# (`PASSWORD_MIN_LENGTH`, `password_hash`). With a separator the value is always a finding;
+# without one it is a finding only when it is not prose or a name (`_is_prose_value`, BUG-247).
 _ASSIGNMENT = re.compile(
-    r"(?i)\b(?:password|passwd|pwd|şifre(?:m|si|niz)?|parola(?:m|sı)?)\b(?:\s*(?:[:=]|is))?\s*"
+    r"(?i)(?<![^\W_])(?:password|passwd|pwd|şifre(?:m|si|niz)?|parola(?:m|sı)?)\b"
+    r"(?:\s*(?P<sep>[:=]|\bis\b))?\s*"
     r"(?P<value>[^\s,;]{6,})"
 )
+_PROSE_EDGE = "\"'()[]{}.:!?-"
+_PROSE_JOIN = re.compile(r"[-_./]")
 _TOKEN = re.compile(r"[A-Za-z0-9_\-+/=]{" + str(ENTROPY_MIN_CHARS) + ",}")
 # FOLLOWUP-106: a token shorter than ENTROPY_MIN_CHARS is a finding only when a credential word
 # names it ("API_KEY=", "Authorization: Bearer", "token:", "the secret is"); at these lengths
@@ -130,6 +136,21 @@ def is_plain_identifier(value: str) -> bool:
     return not (len(parts) >= 3 and unverified > MAX_UNVERIFIED_LETTERS)
 
 
+def _is_prose_value(value: str) -> bool:
+    """A value after a password keyword with no separator that is prose or a name, not a
+    password (BUG-247): "Şifre sıfırlama talepleri", `password-reset-guide.md`,
+    `password-2025-policy.pdf`. Edge punctuation and quotes are dropped, the rest is split at
+    `-`/`_`/`.`/`/`; every part must be letters only (any script, Turkish included) or digits
+    only, and one part letters. A part mixing letters and digits (`hunter2`, `Abc12345`), any
+    other symbol, or digits alone (`123456`) keeps the finding."""
+    parts = [p for p in _PROSE_JOIN.split(value.strip(_PROSE_EDGE)) if p]
+    return (
+        bool(parts)
+        and all(p.isalpha() or p.isdigit() for p in parts)
+        and any(p.isalpha() for p in parts)
+    )
+
+
 def shannon_bits(value: str) -> float:
     counts = Counter(value)
     return -sum(n / len(value) * math.log2(n / len(value)) for n in counts.values())
@@ -155,6 +176,8 @@ def _secret_hits(text: str, *, passwords: bool) -> list[Finding]:
             hits.append(Finding(category, m.start(), m.end(), 0.95, evidence, m.group(0)))
     if passwords:
         for m in _ASSIGNMENT.finditer(text):
+            if not m.group("sep") and _is_prose_value(m.group("value")):
+                continue
             start, end = m.span("value")
             hits.append(Finding("PASSWORD", start, end, 0.9, "password keyword", m.group("value")))
     for m in _TOKEN.finditer(text):
