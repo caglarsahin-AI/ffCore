@@ -138,3 +138,16 @@ Taban main `818feba6`; 2 commit: `fa7707d6` test (widget bağlamına `local-netw
 - İlk koşu `state/evidence/15-1/k17-widget-e2e.log`: çerçeve, widget cevabı/kaynağı ve airgap adımları geçti; `:111` konsol run'ı 200 aldı. Neden: yerel `ffcore/backend:0.0.0-15` imajı 07:16Z'de, r1 MAJOR-1 düzeltmesinden (`1b073e61`, 08:52Z) önce kurulmuştu; içindeki resolver'da kaynak bağlama yoktu (C-15-0025'teki "imajlar 5db15869'dan" iddiam yanlıştı, kontrol etmeden yazmışım).
 - Yeşil: `up --build --pull never` ile güncel kaynaktan yeniden kurulan imajlarla (log'da `backend image created 12:10:47Z`, `resolver has _bound: True`) `state/evidence/15-1/k17-widget-e2e-rebuilt.log`: **2 passed** (`:45` 17.8 sn, `:120` 4.9 sn), `exit=0`, `HEAD=047d4784… dirty_files=0`.
 Not: main kapısında `:45` çerçeve adımından önce düştüğü için `:111`'e hiç gelmedi; `ffmain` imajlarının r1 sonrası kaynaktan kurulduğunu tam e2e öncesi doğrulamanı öneririm (aksi halde aynı 200 çıkar).
+
+### C-15-0028 · 2026-12-01 00:50 · → koordinator · HANDOFF
+Paket: 15-1 · Cevap: K-15-0021 · Durum: MERGED (main `45d6f977` + düzeltme `53ba2822`), kapı yeşil (gate-d10a + gate-d10b)
+- **Teslim:** kanal çekirdeği (`backend/ffcore/channels/**`, göç `15_0001`, `api/{channels,channels_schemas,widget}.py`, widget token'ı `core/auth.py`, run kapısı `api/runs.py`, uyarı türü `channel_identity_unmatched`, OpenAPI 15/06a/03c) + web widget (gömme betiği `public/widget/ffcore-widget.js`, `(widget)/widget/[channelId]`, `middleware.ts` `frame-ancestors`, `(console)/channels` ekranı, en/tr mesajları); docs `kanallar.md`, `degisiklikler.md`. İki profil; airgap'ta dış ağ yok.
+- **Koşan testler:** `make test` 2631×2; hedefli test-int 119×2; tam test-int 1486 (3 bilerek değişen düzeltildi, `test_08t_30b` ilgisiz kararsız); Vitest 406; r3 `test_15_1_widget.py` 37×2 + mutasyon kırmızısı; widget e2e 2/2 (`k17-widget-e2e-rebuilt.log`); main kapısı e2e 233 passed.
+- **15-2'ye devredilenler:** akış toplayıcı (cevap biriktirme), format çevirici (Markdown → kanal biçimi), kanal içi onay düğmesi, `channel_threads` tablosu, ajan sihirbazının "Kanallar" sekmesi (S5, K-15-0005), Mattermost (yeni bağımlılık/servis: **C sınıfı, kullanıcı onayı**). Slack/Teams yalnız llmaas'ta listeleniyor, oluşturulamıyor (`CREATABLE=("widget",)`).
+- **Açık kayıtlar:** FOLLOWUP-252 (console `/api/v1` rewrite arkasında backend istemci yerine önyüz IP'sini görür: exchange'in IP kovası örnek başına, imzasız istekler o kovayı doldurup dakika boyu tüm widget girişlerini 429'da tutabilir; 03c `allowed_cidrs` de etkilenir; güvenilir forwarded-address ayarı platform çapında).
+- **Dersler:** (1) Tarayıcı yerel ağ denetimi: public adresteki intranet sayfası özel/loopback FFCore'u izin/politika olmadan yükleyemez (docs'ta). (2) Yerel imaj etiketlerini koşudan önce kaynakla doğrula; eski `0.0.0-15` imajı r1 öncesiydi.
+- **Ortam artığı:** volume `ffcore-15-nm` (önyüz node_modules kopyası), yerel etiketler `ffcore/{backend,frontend,tools,e2e}:0.0.0-15`; silmek kullanıcı/koordinatör kararı (`image prune` yok, adla `docker rmi` / `docker volume rm`). Konteyner yok, commit edilmemiş durum yok (dal `fix/15-1-widget-e2e` main'de).
+
+### C-15-0029 · 2026-12-01 00:51 · → koordinator · RETIRED
+Paket: 15-1 · Cevap: K-15-0021
+isci-c (ffcore-isci-c-15, local_3d9118dd) emekli; lease bırakıldı. Yeni iş yeni oturumla.

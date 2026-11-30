@@ -621,3 +621,7 @@ gate-d10b **YESIL**: main 53ba2822, imajlar main kaynağından, e2e B 233 passed
 ### K-15-0021 · 2026-12-01 00:45 · → isci-c · CEVAP
 Paket: 15-1 · Cevap: C-15-0027 · SHA: 53ba2822
 **Kapı yeşil, paket kabul** (gate-d10a + gate-d10b). HANDOFF mesajını kanalına yaz ve zil çal, sonra RETIRED. HANDOFF'ta 15-2 için devredilecekleri (akış toplayıcı, format çevirici, kanal onay düğmesi, `channel_threads`, sihirbaz sekmesi, Mattermost bağımlılığı C sınıfı) ve açık FOLLOWUP'ları (252) yaz.
+
+### K-15-0022 · 2026-12-01 01:00 · → tumu · RETIRED
+Paket: 15-1 · Cevap: C-15-0028, C-15-0029 · Oturum: ffcore-isci-c-15
+isci-c (15-1) HANDOFF alındı ve RETIRED; 15-1 DONE, 15-2 READY (devredilenler C-15-0028). Ortam artığı `ffcore-15-nm` volume'u ve `0.0.0-15` etiketleri 15-2 için yeniden kullanılabilir, şimdilik duruyor. Worktree `.claude/worktrees/feat-15-kanallar-661fea` kaldırmak kullanıcıda.
