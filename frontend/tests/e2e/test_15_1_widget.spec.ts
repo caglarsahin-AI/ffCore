@@ -66,13 +66,18 @@ test("test_15_1_widget: the widget answers like the chat, inside its origins onl
   expect(chatSource).toContain(document.filename);
 
   // 2. The same question in the widget on the intranet page (a fresh page: no console cookie).
-  const widget = await context.browser()!.newContext();
+  // The intranet page is fulfilled by Playwright, so Chromium puts it in the public address
+  // space and its Local Network Access check refuses the loopback FFCore origin of the test
+  // stack ("Permission was denied ... `loopback` address space"). A real intranet page and
+  // FFCore share the private network and need no grant (docs/kanallar.md); the test grants it.
+  const widget = await context.browser()!.newContext({ permissions: ["local-network-access"] });
   const intranet = await widget.newPage();
   const seen = new Set<string>();
   intranet.on("request", (r) => seen.add(new URL(r.url()).origin));
   await intranet.exposeFunction("signWidgetToken", () => intranetToken(created.id, created.signing_key, analyst.email));
   await intranetPage(intranet, consoleOrigin, created.id, "en", "light");
-  const framed = intranet.waitForResponse((r) => r.url().startsWith(`${consoleOrigin}/widget/${created.id}`));
+  // A refused frame fails here in 30 s, not at the 6 min test timeout.
+  const framed = intranet.waitForResponse((r) => r.url().startsWith(`${consoleOrigin}/widget/${created.id}`), { timeout: 30_000 });
   await intranet.goto(`${INTRANET}/`);
   const frameResponse = await framed;
   expect(frameResponse.headers()["content-security-policy"]).toBe(`frame-ancestors ${INTRANET}`);
