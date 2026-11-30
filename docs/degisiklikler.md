@@ -4,6 +4,22 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-11-30 · fix/247-assignment · Password keywords in prose and names (BUG-247)
+
+- **What:** the `secrets` rule no longer takes prose or a document name after a password keyword
+  for a password: `Şifre sıfırlama talepleri…`, `şifre yenileme`, `Parola politikası`,
+  `password-reset-guide.md`. With `secrets` enforced, the answer of a password-reset FAQ was
+  blocked. With `:`, `=` or `is` after the keyword the value is still always a finding; without a
+  separator it is one when it mixes letters and digits or has other symbols (`password hunter2`).
+  Thresholds are unchanged. Guide: `docs/guardrail.md` "Password keywords".
+- **New findings (enforce users notice):** a keyword after `_` now counts, so environment and
+  compose lines such as `DB_PASSWORD="…"`, `POSTGRES_PASSWORD: …` and `export DB_PASSWORD=…`
+  are `PASSWORD` findings (before they passed unseen). With `secrets` enforced, a pasted `.env`
+  line is blocked; code such as `user_password = x` is a finding. A keyword inside a longer name
+  (`PASSWORD_MIN_LENGTH`, `password_hash`) is not.
+- **Kapı 0:** unchanged (it checks names for API tokens only).
+- **To do:** nothing.
+
 ## 2026-11-28 · fix/secrets-paths · Document names at egress (BUG-246)
 
 - **What:** with `secrets` enforced at egress, an answer built on a Confluence source

@@ -58,7 +58,7 @@ Two entities, both per project:
 | Type | Finds | Action |
 |---|---|---|
 | `pii` | categories enabled in the referenced PII policy (`pii_policy_key`) | the rule's action; without one, each category's action, else the PII policy's default action |
-| `secrets` | vendor keys (`sk-`, AWS, GitHub, Slack), JSON web tokens, private key blocks, connection strings with a password, values after a password keyword, high-entropy tokens (≥ 24 characters, ≥ 3.5 bits per character; UUIDs excluded, and names made of plain words and numbers such as `SZL-2025-003_temizlik-hizmet` or the data-source path `ik-paylasim/politikalar/izin`: every `-`/`_`/`/` segment is digits, a word (case-normalized: at least 30 % vowels, no run of 3 consonants), a short tag (`v2`, `q3`, `kdv`) or an upper-case code of 2-6 letters directly before a number (`PRSIM-1234`); one other segment, or more than 15 tag and code letters in three or more segments, keeps the value under the check), hex strings of 32+ characters with letters and digits; tokens of 13-23 characters only when a credential word names them (`API_KEY=`, `Authorization: Bearer`, `token:`, `client_secret=`, `the secret is`, `erişim anahtarı:`), with the same exemptions (see "Short tokens") | required |
+| `secrets` | vendor keys (`sk-`, AWS, GitHub, Slack), JSON web tokens, private key blocks, connection strings with a password, values after a password keyword (not prose or names, see "Password keywords"), high-entropy tokens (≥ 24 characters, ≥ 3.5 bits per character; UUIDs excluded, and names made of plain words and numbers such as `SZL-2025-003_temizlik-hizmet` or the data-source path `ik-paylasim/politikalar/izin`: every `-`/`_`/`/` segment is digits, a word (case-normalized: at least 30 % vowels, no run of 3 consonants), a short tag (`v2`, `q3`, `kdv`) or an upper-case code of 2-6 letters directly before a number (`PRSIM-1234`); one other segment, or more than 15 tag and code letters in three or more segments, keeps the value under the check), hex strings of 32+ characters with letters and digits; tokens of 13-23 characters only when a credential word names them (`API_KEY=`, `Authorization: Bearer`, `token:`, `client_secret=`, `the secret is`, `erişim anahtarı:`), with the same exemptions (see "Short tokens") | required |
 | `tool_args` | regex `patterns` in the arguments of `tools` (`<tool_key>.<action>`, wildcards allowed); `args` limits the search to named arguments of a JSON object | `block`, `warn` or `log`; only at `tool.pre` |
 
 `injection`, `topic`, `output_format` and `banned_words` are refused with
@@ -106,7 +106,20 @@ calls the model.
 
 ### Paths (BUG-246)
 
-`/` splits segments like `-` and `_`, so a data-source document name (`<source_key>/<folder>/<file>`, shown in every SOURCES header) is a plain identifier when each part is; random parts joined by `/` (an AWS secret key, base64, `temizlik/kemubcrdlsbq/hizmet`) are still tokens, and the entropy floor is unchanged. A name that carries a key is refused at Kapı 0 (`name_secret`, docs/bilgi-tabani.md); Kapı 0 judges the file name only, since a whole path reads as one token and `confluence/DEMO/2001/2001.md` would be refused. At egress the name is skipped where it heads its source (below). Known limit: parts that are abbreviations or have three consonants in a row (`src/`, `docs/`, `display`, `example`) are not words, so code paths and some URLs over 24 characters are still findings. The password-keyword rule also reads a name such as `password-reset-guide.md` as an assignment (BUG-247, planned separately).
+`/` splits segments like `-` and `_`, so a data-source document name (`<source_key>/<folder>/<file>`, shown in every SOURCES header) is a plain identifier when each part is; random parts joined by `/` (an AWS secret key, base64, `temizlik/kemubcrdlsbq/hizmet`) are still tokens, and the entropy floor is unchanged. A name that carries a key is refused at Kapı 0 (`name_secret`, docs/bilgi-tabani.md); Kapı 0 judges the file name only, since a whole path reads as one token and `confluence/DEMO/2001/2001.md` would be refused. At egress the name is skipped where it heads its source (below). Known limit: parts that are abbreviations or have three consonants in a row (`src/`, `docs/`, `display`, `example`) are not words, so code paths and some URLs over 24 characters are still findings. Names such as `password-reset-guide.md` are not password findings (below).
+
+### Password keywords (BUG-247)
+
+A value after `password`, `passwd`, `pwd`, `şifre` or `parola` is a `PASSWORD` finding in two cases:
+- **With a separator** (`:`, `=`, the word `is`): always, when the value has 6 or more characters. Examples: `şifre: Abc12345!`, `password=Zx9qT2mK`, `parola=xyz789`.
+- **Without a separator:** only when the value is not prose or a name. Edge punctuation and quotes are dropped, then the value is split at `-`, `_`, `.` and `/`. If every part is only letters (Turkish letters included) or only digits, and at least one part is letters, the value is prose or a name. So `Şifre sıfırlama talepleri…`, `şifre yenileme`, `Parola politikası`, `password-reset-guide.md` and `şifre-sıfırlama-talimatı.docx` are not findings. `şifre Abc12345!`, `password hunter2` and `password-<key>.txt` still are.
+
+The keyword may follow `_`, so environment and compose lines (`DB_PASSWORD="…"`, `POSTGRES_PASSWORD: …`, `export DB_PASSWORD=…`) are findings. A keyword that runs on into a longer name is not (`PASSWORD_MIN_LENGTH=12`, `password_hash`, `reset_password_url`). Connection strings with a password are a separate pattern and are unchanged.
+
+Known limits:
+- Prose with a separator is a finding: `Şifre: değiştirilmeli`.
+- A letters-only password without a separator is not: `password hunter`.
+- Code such as `user_password = request.form` is a finding, as `password = request.form` already was.
 
 ### Document names at egress (BUG-246)
 
