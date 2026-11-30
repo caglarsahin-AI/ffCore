@@ -81,6 +81,21 @@ _SHORT_TOKEN = re.compile(
     + r"})(?![A-Za-z0-9_\-+/=])"
 )
 _UUID = re.compile(r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}")
+# An absolute path assigned to an upper-case setting named `*_FILE`, `*_PATH` or `*_DIR`
+# (`DB_PASSWORD_FILE=/run/secrets/db`, a compose or `.env` line): a path, not a secret
+# (FOLLOWUP-253). Only a path whose every segment is shorter than a token; a long random
+# segment is still under the entropy check, and so is any path without such a setting name.
+_SETTING_PATH = re.compile(
+    r"(?<![\w])[A-Z][A-Z0-9_]*_(?:FILE|PATH|DIR)[ \t]*[:=][ \t]*(?P<path>/[\w.\-/]+)"
+)
+
+
+def _setting_path_spans(text: str) -> list[tuple[int, int]]:
+    return [
+        m.span()
+        for m in _SETTING_PATH.finditer(text)
+        if all(len(part) < ENTROPY_MIN_CHARS for part in m.group("path").split("/"))
+    ]
 
 
 # `/` too: a data-source document name is `<source_key>/<folder>/<file>` (BUG-246).
@@ -189,10 +204,16 @@ def _secret_hits(text: str, *, passwords: bool) -> list[Finding]:
                 continue
             start, end = m.span("value")
             hits.append(Finding("PASSWORD", start, end, 0.9, "password keyword", m.group("value")))
+    paths = _setting_path_spans(text)
+
+    def in_path(start: int, end: int) -> bool:
+        return any(p_start <= start and end <= p_end for p_start, p_end in paths)
+
     for m in _TOKEN.finditer(text):
         value = m.group(0)
         if (
-            _UUID.fullmatch(value)
+            in_path(*m.span())
+            or _UUID.fullmatch(value)
             or value.isdigit()
             or value.isalpha()
             or is_plain_identifier(value)
@@ -213,7 +234,8 @@ def _secret_hits(text: str, *, passwords: bool) -> list[Finding]:
     for m in _SHORT_TOKEN.finditer(text):
         value = m.group("value")
         if (
-            value.isdigit()
+            in_path(*m.span("value"))
+            or value.isdigit()
             or _is_word(value)
             or is_plain_identifier(value)
             or _CODE_NAME.fullmatch(value)
