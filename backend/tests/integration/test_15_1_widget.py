@@ -640,6 +640,17 @@ def test_15_1_widget_session_cannot_reach_other_runs(widget, pg):
     own_messages = anon.get(_p(pid, f"/conversations/{own_conversation}/messages"), headers=headers)
     assert own_messages.status_code == 200
 
+    # r2 MINOR-1: a new widget question cannot continue the console conversation, only its own.
+    start = _p(pid, "/agents/asistan/runs")
+    into_console = anon.post(
+        start,
+        json={"input": "Devam", "channel": "widget", "conversation_id": console_conversation},
+        headers=headers,
+    )
+    assert _status_and_code(into_console) == (403, "widget_scope"), into_console.text
+    continued = _widget_run(anon, w, headers, conversation_id=own_conversation)
+    assert continued[0][2]["conversation_id"] == own_conversation
+
 
 def test_15_1_widget_approver_cannot_decide_outside_the_channel(widget, pg):
     w = widget
