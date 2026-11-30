@@ -15,19 +15,19 @@ from ffcore.core.config import Settings
 
 
 class TrustedProxyHeaders:
-    """Builds the uvicorn middleware on the first request from the settings the request
-    dependency uses (an override in tests applies too); empty TRUSTED_PROXIES trusts no one."""
+    """The uvicorn middleware with TRUSTED_PROXIES from the settings the request dependency uses
+    (an override in tests applies too), rebuilt only when the list changes; empty trusts no
+    one."""
 
     def __init__(self, app, settings: Callable[[], Settings]) -> None:
         self.app = app
         self.settings = settings
-        self._inner = None
+        self._built: tuple[tuple[str, ...], ProxyHeadersMiddleware] | None = None
 
     async def __call__(self, scope, receive, send) -> None:
         if scope["type"] == "lifespan":
             return await self.app(scope, receive, send)
-        if self._inner is None:
-            self._inner = ProxyHeadersMiddleware(
-                self.app, trusted_hosts=list(self.settings().trusted_proxies)
-            )
-        return await self._inner(scope, receive, send)
+        hosts = tuple(self.settings().trusted_proxies)
+        if self._built is None or self._built[0] != hosts:
+            self._built = (hosts, ProxyHeadersMiddleware(self.app, trusted_hosts=list(hosts)))
+        return await self._built[1](scope, receive, send)
