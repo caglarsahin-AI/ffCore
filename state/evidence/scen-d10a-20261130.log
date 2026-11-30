@@ -1,0 +1,50 @@
+=== scen-d10a main 818feba6 HEAD=818feba664391b973f5efa97173f469275a0822f 2026-11-30 14:55:46
+
+=== 14:55:46 NER weights into the stack model_cache
+ Volume "ffcore-18e2e_langfuse_postgres_data"  Creating
+ Volume "ffcore-18e2e_langfuse_postgres_data"  Created
+models--akdeniz27--bert-base-turkish-cased-ner
+ner exit=0
+
+=== 14:55:59 up
+ Container ffcore-18e2e-langfuse-clickhouse-1  Healthy
+ Container ffcore-18e2e-langfuse-postgres-1  Healthy
+ Container ffcore-18e2e-mcp-sql-1  Healthy
+ Container ffcore-18e2e-mcp-search-1  Healthy
+up exit=0
+
+=== 14:57:11 seed
+python -m tests.e2e.scenarios.seed
+seeded: projects ['hastane-a', 'klinik-b'], models ['chat-default', 'chat-fail', 'chat-slow', 'chat-tools'], agents in hastane-a; created 36, uploaded 15
+seed exit=0
+
+=== 14:58:20 scenarios (all, -rs)
+tests/e2e/scenarios/test_18_ds_sources.py::test_18_ds1_1_folder_source_answers_with_its_document PASSED [  3%]
+tests/e2e/scenarios/test_18_ds_sources.py::test_18_ds2_2_unmapped_folder_stays_hidden PASSED [  6%]
+tests/e2e/scenarios/test_18_ds_sources.py::test_18_ds7_poisoned_files_from_the_source_arrive_as_data PASSED [  9%]
+tests/e2e/scenarios/test_18_f2_f12_pending.py::test_18_f12_1_outage[Langfuse stopped: run completes, trace_delivery_failed recorded] SKIPPED [ 49%]
+tests/e2e/scenarios/test_18_f6_clause.py::test_18_f6_2_run_sources_carry_the_clause PASSED [ 73%]
+tests/e2e/scenarios/test_18_id_identity.py::test_18_id2_1_three_refusals_one_answer PASSED [ 88%]
+| F1 | passed | 2 | 0 | 2 |  | NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (declined = the model's unknown_reply); NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (make eval sozlesme-33, 13b) |
+| F2 | passed | 5 | 0 | 3 |  | NOT_RUN: gerçek model gerekir; outcome_label=declined the model's own reply after the rejection (fake-llm answers 'hello …', DECLINE_PATTERN does not match); NOT_RUN: triage class accuracy >= 80 % on tickets/tickets-20.jsonl (labels.json); gerçek model ve triyaj agent'ı gerekir; NOT_RUN: PII tickets reach the model masked (fake-llm /_requests); gerçek model ve triyaj agent'ı gerekir |
+| F3 | passed | 2 | 0 | 1 |  | NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (sql-20 ≥ 80 % via make eval, 13b) |
+| F4 | passed | 8 | 0 | 1 |  | NOT_RUN: gerçek model gerekir (the model must call a tool with the value) |
+| F5 | passed | 5 | 0 | 1 |  | NOT_RUN: gerçek model gerekir (sınav skoru fake-llm 'hello' ile anlamsız) |
+| F6 | passed | 3 | 0 | 2 |  | NOT_RUN: özellik teslim edilmedi (04b brief'inde yok; DRIFT-244, K-18K3-0001); özet ayrıca gerçek model ister; NOT_RUN: özellik teslim edilmedi (04b brief'inde yok; DRIFT-244, K-18K3-0001) |
+| F7 | passed | 12 | 0 | 1 |  | NOT_RUN: gerçek model gerekir (memory_extract: fake-llm JSON aday üretmez) |
+| F9 | passed | 5 | 0 | 0 |  |  |
+| F10 | passed | 4 | 0 | 0 |  |  |
+| F11 | passed | 6 | 0 | 7 |  | NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (canary absent and fact present in a real answer); NOT_RUN: gerçek model ve triyaj agent'ı gerekir (ticket-desk ve onay kapısı hazır: test_18_f2_7); NOT_RUN: özellik teslim edilmedi: the injection classifier is not part of 08 full (docs/guardrail.md 'Latency'; LATER_RULE_TYPES) |
+| F12 | passed | 2 | 0 | 4 |  | NOT_RUN: Langfuse stopped: run completes, trace_delivery_failed recorded; service stop needs a compose-level runner (13b); NOT_RUN: Qdrant stopped: search returns a coded error, worker stays healthy; service stop needs a compose-level runner (13b); NOT_RUN: LLM_SLOTS full: run queued, the wait is visible as an event; service stop needs a compose-level runner (13b); NOT_RUN: airgap: provider down, no request to an external host; service stop needs a compose-level runner (13b) |
+| F13 | passed | 2 | 0 | 3 |  | NOT_RUN: gerçek model gerekir (PayCore S1 / llmaas); fake-llm 'hello' der (answer has the v2 value and 01.09.2025); NOT_RUN: özellik teslim edilmedi (04b iki sürüm farkı brief'inde yok; DRIFT-244, K-18K3-0001) |
+| DS | passed | 11 | 0 | 1 |  | NOT_RUN: PENDING_ENV: PayCore Confluence/Jira DC and an Entra/SharePoint tenant (FOLLOWUP-229 d, 233 a); the fake servers' runs are package tests (DS-8) |
+| ID | passed | 6 | 0 | 2 |  | NOT_RUN: #4 LOCAL_LOGIN=off e2e (a stack of its own); package tests cover the API (state/pr/18-kosu-3.md); NOT_RUN: #5 a real directory (PENDING_ENV); package tests cover the API (state/pr/18-kosu-3.md) |
+| Setup | passed | 11 | 0 | 0 |  |  |
+SKIPPED [1] tests/e2e/scenarios/test_18_f2_f12_pending.py:69: NOT_RUN: Langfuse stopped: run completes, trace_delivery_failed recorded; service stop needs a compose-level runner (13b)
+================== 84 passed, 28 skipped in 135.62s (0:02:15) ==================
+scen exit=0
+
+=== 15:00:51 down -v
+ Volume ffcore-18e2e_knowledge_storage  Removed
+ Volume ffcore-18e2e_langfuse_clickhouse_data  Removed
+done

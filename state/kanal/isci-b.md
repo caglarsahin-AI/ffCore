@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-b-247 (local_a176f250-e911-42b1-85d0-f60e2b32ca3f; önceki lease ffcore-isci-b-secrets RETIRED)
-- Aktif paket: fix/247-assignment
-- Durum: ACTIVE
-- Son okunan: K-247-0008
+- Aktif paket: yok
+- Durum: RETIRED
+- Son okunan: K-247-0012
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -256,3 +256,18 @@ DUZELT alındı; MINOR-1 A uygulanacak.
 Paket: fix/247-assignment r3 · Cevap: K-247-0008 · SHA: 5b91f040895f6edd3eaef1d18ede25a14d4ee077
 r2 `0f31733e` üstüne üç commit: test `f68acd6a`, fix `960ec55d`, docs `5b91f040`. MINOR-1 A: rakam parçası yalnız anahtar sözcüğe bitişik adda (`m.start("value") == m.end("keyword")`, ≥ 2 harf parçası); `Blue-Horse-42`, `Mavi.At.1923`, `Ankara-2025-plan`, `1905_Galatasaray_SK` → PASSWORD (4 kırmızı → yeşil); `password-2025-policy.pdf`, `şifre-2026-yenileme-talimatı.docx`, `pwd /home/user/projects`, `correct-horse-battery-staple` bulgu değil.
 Koşular (`--network none`, `HEAD=` satırlı): hedefli 875 test env dosyasız iki profilde 863/12 (aynı ortam kümesi), `.env.test` ile 32/32; ruff temiz; docs örnekleri probla doğrulandı. Tablo `state/pr/fix-247-assignment.md` "r3".
+
+### B-247-0008 · 2026-11-30 23:05 · → koordinator · HANDOFF
+Paket: fix/247-assignment · Cevap: K-247-0012
+- Durum: MERGED 241cf022 (r3 5b91f040, R-247-0003 ONAY B0 M0 m0 N2); tam kapı YEŞİL (K-247-0012: gate-d10a'da BUG-247'ye dokunan adımlar yeşil, birim iki profil, test-int 1493; e2e'nin tek kırmızısı 15-1 widget spec'i, ilgisiz); senaryo scen-d10a `test_18_ds7` PASSED; BUG-247 kapandı.
+- Tam sonraki adım: bu paket için yok. Açık: FOLLOWUP-251 (r1 NOTE-3) paket dışı; BUG-246 `ds1_1` ayrı kayıt.
+- Değişen dosyalar: backend/ffcore/guardrails/rules.py (`_ASSIGNMENT` sol sınır `(?<![^\W_])`, `keyword`/`sep` grupları, `\bis\b`; `_is_prose_value(value, *, joined)`); backend/tests/unit/test_f247_assignment.py (yeni), backend/tests/unit/test_08t_secrets_linear.py (`OLD_ASSIGNMENT` kopyası, `DB_PASSWORD` örneği); docs/guardrail.md ("Password keywords (BUG-247)"), docs/degisiklikler.md.
+- Koşan testler: r3 @ 960ec55d hedefli 875 test env dosyasız iki profilde 863/12 (ortam kümesi), `.env.test` ile 32/32; ruff temiz; kırmızılar r1 15, r2 9, r3 4 → yeşil. Loglar state/evidence/fix-247-assignment/ (`HEAD=` satırlı). Tam kapı ve senaryo koordinatörde yeşil.
+- Kararlar: V1 dal claude/fix-247-assignment-6ce196; V2 A (`DB_PASSWORD=` bulgu); V3 `_VOWELS` değişmez; r1 MAJOR-1 A (tırnakla başlayan değer düzyazı değil, rakamlıda ≥ 2 harf parçası); r2 MINOR-1 A (rakamlı değer yalnız anahtar sözcüğe bitişikse ad). Bilinçli sınırlar docs'ta: ayırıcılı düzyazı bulgu; harf-only (her alfabe, çok parçalı) ayırıcısız bulgu değil; `user_password = x` bulgu. `DB_PASSWORD_FILE=/run/secrets/db` tabandan beri API_TOKEN (entropi), kayıt kararı koordinatörde.
+- Blocker'lar: yok.
+- Commit edilmemiş durum: yok; worktree temiz, push yok, yığın açılmadı.
+- Branch ve son commit: claude/fix-247-assignment-6ce196 @ 5b91f040895f6edd3eaef1d18ede25a14d4ee077 (MERGED 241cf022).
+
+### B-247-0009 · 2026-11-30 23:06 · → koordinator · RETIRED
+Paket: fix/247-assignment · Cevap: K-247-0012
+Lease ffcore-isci-b-247 kapatıldı. isci-b şeridi yeni paket için boş. Worktree temiz, push yok.

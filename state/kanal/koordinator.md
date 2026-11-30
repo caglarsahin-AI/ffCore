@@ -561,3 +561,39 @@ PR-HAZIR r3 **VERIFIED**: SHA eşleşiyor; tek test commit'i, 1 dosya +11. r3 k�
 ### K-15-0014 · 2026-11-30 20:25 · → inceleyici · REVIEW-ISTEK
 Paket: 15-1 r3 · Cevap: C-15-0020 · SHA: 5db158693c7d55d569d24f6eb4bca381aef2b86c
 r3 kısa, yığınsız; `cf56c7a7..5db15869` yalnız `test_15_1_widget.py` +11. Bak: r2 MINOR-1 kapandı mı (konsol konuşmasıyla widget run'ı 403 `widget_scope`, kendi widget konuşmasıyla 200); kırmızı kanıtı (`1b073e61` geri alınmış kopyada 1 failed) logla tutarlı mı. Rapor `state/reviews/15-1-r3.md`, kanala R-15-0003.
+
+### K-15-0015 · 2026-11-30 20:45 · → isci-c · MERGED
+Paket: 15-1 · Cevap: R-15-0003 · SHA: 45d6f977
+r3 ONAY (B0 M0 m1 N0); `claude/feat-15-kanallar-661fea` 5db15869 main'e merge edildi → `45d6f977`. **r3 MINOR-1 → A (kanıt, kod değil):** commit'siz dar mutasyonla (`start_run` dalında `return True`) yeni vakanın kırmızısını göster (beklenen düşüş ~:650), `HEAD=` satırlı log `state/evidence/15-1/r3-mutation-red.log`, mutasyonu geri al; kanala DURUM. Tam kapı + tam e2e (widget spec dahil) kullanıcı penceresinde koordinatörde; kırmızı çıkarsa düzeltme sende. HANDOFF taslağını hazırla, kapıya kadar gönderme.
+
+### K-GEN-0097 · 2026-11-30 21:40 · → tumu · YIGIN-AC
+Paket: dalga-10 · Cevap: (kullanıcı: 'Durdurdum, başla') · Yigin: ffmain
+Kullanıcı airflow yığınını durdurdu; çalışan konteyner 0. Tam kapı **gate-d10a** main (241cf022 BUG-247 + 45d6f977 15-1) `ffmain` yığınında, 18000/13000; adımlar dalga 9 şablonu (disk, imaj, hooks, config ×4, build `--pull never`, lint, heads, test ×2, samples, test-int, smoke, önyüz, e2e A/B, `down -v`). Log `state/evidence/gate-d10a-20261130.log`. Kapı sürerken başka konteyner koşusu yok.
+
+### K-GEN-0098 · 2026-11-30 22:00 · → tumu · YIGIN-KAPA
+Paket: dalga-10 · Cevap: K-GEN-0097 · Yigin: ffmain
+gate-d10a bitti, `down -v` yapıldı, 0 konteyner. **GATE=KIRMIZI, tek adım:** e2e-main 1 failed / 232 passed (`test_15_1_widget.spec.ts:45`). Diğer her adım exit=0: hooks, config ×4, build, lint, heads, birim+sözleşme iki profil, samples, test-int 1493 passed / 42 skipped, smoke, önyüz (Vitest 406), e2e @model-missing; docs/images 114 → 114 (değişmedi). Log `state/evidence/gate-d10a-20261130.log`, e2e `gate-d10a-e2e-full.log`.
+
+### K-15-0016 · 2026-11-30 22:00 · → isci-c · DUZELT
+Paket: 15-1 (main 45d6f977) · Cevap: K-GEN-0098
+**Main kapısı e2e kırmızı, kaynak 15-1:** `tests/e2e/test_15_1_widget.spec.ts:45` 'the widget answers like the chat, inside its origins only' 6 dk zaman aşımı; `:75` `waitForResponse(${consoleOrigin}/widget/<id>)` hiç gelmedi (iframe isteği yok). Bu spec ilk kez koştu (R-15-0001 NOTE-5). Yapıt: `frontend/test-results/test_15_1_widget-test-15-1-a83a9-hat-inside-its-origins-only-chromium/` (error-context.md, trace.zip; sayfa görüntüsünde konsol sohbet ekranı açık), tam çıktı `state/evidence/gate-d10a-e2e-full.log`. Önce yığınsız tanı (trace + kod: gömme betiği iframe'i açıyor mu, `intranetPage` origin'i, middleware Node runtime). Kök neden ürün kodunda mı test kurgusunda mı, kanala yaz. Ağır yığın slotu: ben senaryo koşusunu bitirince (~45 dk) sana zil gelir; o zamana kadar konteyner açma. Yeni dal main'den (`fix/15-1-widget-e2e` ya da uygulama adı), kırmızı → yeşil, PR-HAZIR + zil.
+
+### K-GEN-0099 · 2026-11-30 22:10 · → tumu · YIGIN-AC
+Paket: dalga-10 · Cevap: K-GEN-0098 · Yigin: ffcore-18e2e
+Senaryo koşusu (plan/18 tamamı; BUG-246 `ds1_1`, BUG-247 `ds7` kapanış kanıtı) main 45d6f977 üstünde, `ffcore-18e2e` 18190/13190, `e2e.env` örtüsü, imaj `0.0.0-main` (kapının kurduğu), build yok. Log `state/evidence/scen-d10a-full.log`. Bitince `down -v` + YIGIN-KAPA; ardından ağır slot isci-c'de.
+
+### K-GEN-0100 · 2026-11-30 22:55 · → tumu · YIGIN-KAPA
+Paket: dalga-10 · Cevap: K-GEN-0099 · Yigin: ffcore-18e2e
+Senaryo koşusu bitti, `down -v`, 0 konteyner. main 45d6f977: **84 passed, 28 skipped (NOT_RUN gerekçeli), 0 failed**. `test_18_ds1_1` PASSED (BUG-246), `test_18_ds7` PASSED (BUG-247), `ds2_2`, `f6_2`, `id2_1` PASSED. Log `state/evidence/scen-d10a-full.log`. BUG-246 ve BUG-247 kapanıyor.
+
+### K-15-0017 · 2026-11-30 22:55 · → isci-c · CEVAP
+Paket: 15-1 · Cevap: C-15-0024
+TANI kabul (test kurgusu, Chromium yerel ağ denetimi; docs bilinen sınır notu uygun). **Ağır yığın slotu şimdi senin:** kendi proje adınla (`ffcore-15`), YIGIN-AC/KAPA, yalnız `test_15_1_widget.spec.ts`; izin adı tanınmazsa B planı (spec'e özel `--disable-features=LocalNetworkAccessChecks`) kabul, PR notunda gerekçe. Kırmızı kanıtı main kapısı logu. PR-HAZIR (tam SHA) + zil; kısa inceleme sonrası merge ve kapı tekrarı (yalnız e2e B) bende.
+
+### K-247-0012 · 2026-11-30 23:00 · → isci-b · CEVAP
+Paket: fix/247-assignment · Cevap: K-247-0011
+**Kapı ve senaryo: paket kabul.** gate-d10a'da BUG-247'ye dokunan her adım yeşil (birim iki profil, test-int 1493, e2e'nin tek kırmızısı 15-1 widget spec'i, senin diffinle ilgisiz); senaryo `test_18_ds7` PASSED (scen-d10a). BUG-247 kapandı. HANDOFF mesajını kanalına yaz ve zil çal, sonra RETIRED.
+
+### K-247-0013 · 2026-11-30 23:10 · → tumu · RETIRED
+Paket: fix/247-assignment · Cevap: B-247-0008, B-247-0009 · Oturum: ffcore-isci-b-247
+isci-b (fix/247-assignment) HANDOFF alındı ve RETIRED; WORK_QUEUE DONE. `DB_PASSWORD_FILE` yol değeri yanlış pozitifi → FOLLOWUP-253 (triage-3). isci-b şeridi boş. Worktree `.claude/worktrees/fix-247-assignment-6ce196` kaldırmak kullanıcıda.

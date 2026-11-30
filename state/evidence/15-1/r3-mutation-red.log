@@ -1,0 +1,228 @@
+HEAD=5db158693c7d55d569d24f6eb4bca381aef2b86c dirty_files=1 profile=llmaas
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_15_1_widget_session_cannot_reach_other_runs _______________
+
+widget = {'project_id': UUID('d274edcc-e35a-49da-b949-f5ed3639f815'), 'channel_id': '617f9970-ea23-4fb2-a52c-cef102f30c50', 'ke...99h2HAwNYuc2BfJqqbOQcYI7kBVgzdF2hPK8q3DeXpA', 'admin': <starlette.testclient.TestClient object at 0x7f010b95c230>, ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_9791c06a38a4) at 0x7f010e6ef800>
+
+    def test_15_1_widget_session_cannot_reach_other_runs(widget, pg):
+        w = widget
+        pid = w["project_id"]
+        # The same user's console chat run with the same agent, and a run of another agent.
+        chat = w["client_factory"](w["user_email"])
+        console_events = post_run(chat, pid, input="Konsoldan soru")
+        console_run = console_events[0][2]["run_id"]
+        console_conversation = console_events[0][2]["conversation_id"]
+        publish(pg, pid, definition(), key="baska")
+        other_agent_run = post_run(chat, pid, key="baska")[0][2]["run_id"]
+        # Another member's widget run.
+        _, other_email = w["make_user"](memberships={pid: ("user", "edit")})
+        other, other_body = _session(w, other_email)
+        other_run = _widget_run(other, w, _bearer(other_body))[0][2]["run_id"]
+    
+        anon, body = _session(w)
+        headers = _bearer(body)
+        for run_id in (console_run, other_agent_run, other_run, str(uuid.uuid4())):
+            for method, path in _run_calls(pid, run_id):
+                body_json = {} if method == "POST" else None
+                response = anon.request(method, path, headers=headers, json=body_json)
+                assert _status_and_code(response) == (403, "widget_scope"), (path, response.text)
+        messages = anon.get(_p(pid, f"/conversations/{console_conversation}/messages"), headers=headers)
+        assert _status_and_code(messages) == (403, "widget_scope")
+        rows = audit_rows(pg, "channel.scope_denied", project=pid)
+        assert any(r[2].get("reason") == "resource_not_in_channel" for r in rows)
+    
+        # Its own widget run and conversation stay open.
+        own = _widget_run(anon, w, headers)
+        own_run, own_conversation = own[0][2]["run_id"], own[0][2]["conversation_id"]
+        assert anon.get(_p(pid, f"/runs/{own_run}"), headers=headers).status_code == 200
+        assert anon.get(_p(pid, f"/runs/{own_run}/events"), headers=headers).status_code == 200
+        own_messages = anon.get(_p(pid, f"/conversations/{own_conversation}/messages"), headers=headers)
+        assert own_messages.status_code == 200
+    
+        # r2 MINOR-1: a new widget question cannot continue the console conversation, only its own.
+        start = _p(pid, "/agents/asistan/runs")
+        into_console = anon.post(
+            start,
+            json={"input": "Devam", "channel": "widget", "conversation_id": console_conversation},
+            headers=headers,
+        )
+>       assert _status_and_code(into_console) == (403, "widget_scope"), into_console.text
+E       AssertionError: id: 1-0
+E         event: progress
+E         data: {"run_id":"9f2bfef3-5ee3-4e54-adc5-5aded8b5c141","status":"queued","conversation_id":"cf1a5a1a-7528-4f06-8126-f2e339f5a0d6"}
+E         
+E         id: 3-0
+E         event: sources
+E         data: {"sources":[{"n":1,"kb_key":"sozlesmeler","chunk_id":"be36f4ca-dcf4-4809-90a3-b50b52599b01","document_id":"11eb43c9-01e3-45ea-b92c-7363071eb0fa","document_name":"hizmet-sozlesmesi.pdf","page":3,"breadcrumb":"[deleted]","updated_at_source":"2024-05-01T00:00:00+00:00","rerank_score":0.8,"source_url":null}],"blocked":[]}
+E         
+E         id: 3-1
+E         event: token
+E         data: {"text":"Fesih "}
+E         
+E         id: 3-2
+E         event: token
+E         data: {"text":"bildirim "}
+E         
+E         id: 3-3
+E         event: token
+E         data: {"text":"süresi "}
+E         
+E         id: 3-4
+E         event: token
+E         data: {"text":"30 "}
+E         
+E         id: 3-5
+E         event: token
+E         data: {"text":"gündür "}
+E         
+E         id: 3-6
+E         event: token
+E         data: {"text":"[1]. "}
+E         
+E         id: 5-1
+E         event: done
+E         data: {"run_id":"9f2bfef3-5ee3-4e54-adc5-5aded8b5c141","status":"completed","outcome_label":"answered","confidence":0.8}
+E         
+E         
+E       assert (200, None) == (403, 'widget_scope')
+E         
+E         At index 0 diff: 200 != 403
+E         Use -v to get more diff
+
+tests/integration/test_15_1_widget.py:650: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 10:00:48,085 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=565
+2026-11-30 10:00:49,841 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/channels status=201 ms=1753
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=565
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/channels status=201 ms=1753
+----------------------------- Captured stderr call -----------------------------
+2026-11-30 10:00:50,548 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=420
+2026-11-30 10:00:51,644 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/agents/asistan/runs status=200 ms=1086
+2026-11-30 10:00:51,907 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 10:00:52,968 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 10:00:53,537 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/agents/baska/runs status=200 ms=1855
+2026-11-30 10:00:56,056 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 10:00:57,762 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 10:00:58,574 ERROR ffcore.tracing trace_delivery_failed spans=14 reason=deadline
+2026-11-30 10:00:58,808 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=200 ms=132
+2026-11-30 10:00:59,744 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/agents/asistan/runs status=200 ms=930
+2026-11-30 10:00:59,938 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 10:00:59,939 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 10:00:59,940 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 10:01:00,841 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 10:01:01,456 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 10:01:01,580 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch due to timeout, max retries or shutdown.
+2026-11-30 10:01:03,853 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 10:01:04,755 ERROR ffcore.tracing trace_delivery_failed spans=7 reason=deadline
+2026-11-30 10:01:04,828 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 10:01:04,906 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=200 ms=75
+2026-11-30 10:01:04,949 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7 status=403 ms=41
+2026-11-30 10:01:05,000 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7/events status=403 ms=46
+2026-11-30 10:01:05,043 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7/stream status=403 ms=39
+2026-11-30 10:01:05,088 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7/sources/5400f803-9c84-446c-b0d1-59df465be2a7 status=403 ms=42
+2026-11-30 10:01:05,135 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7/cancel status=403 ms=43
+2026-11-30 10:01:05,187 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7/feedback status=403 ms=49
+2026-11-30 10:01:05,213 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 10:01:05,243 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7/resume status=403 ms=52
+2026-11-30 10:01:05,302 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8 status=403 ms=54
+2026-11-30 10:01:05,374 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8/events status=403 ms=68
+2026-11-30 10:01:05,448 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8/stream status=403 ms=62
+2026-11-30 10:01:05,500 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8/sources/f555053c-2e18-41f6-b5ff-a14714f209f5 status=403 ms=48
+2026-11-30 10:01:05,555 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8/cancel status=403 ms=52
+2026-11-30 10:01:05,608 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8/feedback status=403 ms=50
+2026-11-30 10:01:05,657 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8/resume status=403 ms=46
+2026-11-30 10:01:05,710 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340 status=403 ms=49
+2026-11-30 10:01:05,768 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340/events status=403 ms=55
+2026-11-30 10:01:05,830 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340/stream status=403 ms=58
+2026-11-30 10:01:05,885 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340/sources/33b74cbc-c2ee-498a-bf14-1406324ae54c status=403 ms=52
+2026-11-30 10:01:05,932 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340/cancel status=403 ms=43
+2026-11-30 10:01:05,993 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340/feedback status=403 ms=57
+2026-11-30 10:01:06,046 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340/resume status=403 ms=49
+2026-11-30 10:01:06,099 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a status=403 ms=50
+2026-11-30 10:01:06,147 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a/events status=403 ms=44
+2026-11-30 10:01:06,202 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a/stream status=403 ms=51
+2026-11-30 10:01:06,255 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a/sources/1a57ac2c-d17b-4d5d-a8a4-e2e9209632bf status=403 ms=49
+2026-11-30 10:01:06,300 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a/cancel status=403 ms=41
+2026-11-30 10:01:06,353 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a/feedback status=403 ms=47
+2026-11-30 10:01:06,410 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a/resume status=403 ms=53
+2026-11-30 10:01:06,471 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/conversations/cf1a5a1a-7528-4f06-8126-f2e339f5a0d6/messages status=403 ms=58
+2026-11-30 10:01:06,829 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/agents/asistan/runs status=200 ms=352
+2026-11-30 10:01:06,904 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/615b481a-c107-42e8-88f3-fe3d6492c44e status=200 ms=72
+2026-11-30 10:01:06,989 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/615b481a-c107-42e8-88f3-fe3d6492c44e/events status=200 ms=82
+2026-11-30 10:01:07,099 INFO ffcore.access access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/conversations/016dd9cf-6e29-49e5-a896-1b9db7dd6c94/messages status=200 ms=107
+2026-11-30 10:01:07,491 INFO ffcore.access access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/agents/asistan/runs status=200 ms=386
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=420
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/agents/asistan/runs status=200 ms=1086
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/agents/baska/runs status=200 ms=1855
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.tracing:tracing.py:116 trace_delivery_failed spans=14 reason=deadline
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=200 ms=132
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/agents/asistan/runs status=200 ms=930
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:452 litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+ERROR    opentelemetry.exporter.otlp.proto.http.trace_exporter:http.py:222 Failed to export spans batch due to timeout, max retries or shutdown.
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:452 litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.tracing:tracing.py:116 trace_delivery_failed spans=7 reason=deadline
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=200 ms=75
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7 status=403 ms=41
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7/events status=403 ms=46
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7/stream status=403 ms=39
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7/sources/5400f803-9c84-446c-b0d1-59df465be2a7 status=403 ms=42
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7/cancel status=403 ms=43
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7/feedback status=403 ms=49
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/72316147-11cf-4f9e-bdf3-bfa4718225f7/resume status=403 ms=52
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8 status=403 ms=54
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8/events status=403 ms=68
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8/stream status=403 ms=62
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8/sources/f555053c-2e18-41f6-b5ff-a14714f209f5 status=403 ms=48
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8/cancel status=403 ms=52
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8/feedback status=403 ms=50
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/32c26391-5ef3-4093-a7b7-a7c5a993e0a8/resume status=403 ms=46
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340 status=403 ms=49
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340/events status=403 ms=55
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340/stream status=403 ms=58
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340/sources/33b74cbc-c2ee-498a-bf14-1406324ae54c status=403 ms=52
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340/cancel status=403 ms=43
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340/feedback status=403 ms=57
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/53ca245d-bcd8-459e-9e78-e8a0ba6ca340/resume status=403 ms=49
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a status=403 ms=50
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a/events status=403 ms=44
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a/stream status=403 ms=51
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a/sources/1a57ac2c-d17b-4d5d-a8a4-e2e9209632bf status=403 ms=49
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a/cancel status=403 ms=41
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a/feedback status=403 ms=47
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/cf3c941c-2fb3-4503-83c3-8a832fb1ee6a/resume status=403 ms=53
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/conversations/cf1a5a1a-7528-4f06-8126-f2e339f5a0d6/messages status=403 ms=58
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/agents/asistan/runs status=200 ms=352
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/615b481a-c107-42e8-88f3-fe3d6492c44e status=200 ms=72
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/runs/615b481a-c107-42e8-88f3-fe3d6492c44e/events status=200 ms=82
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/conversations/016dd9cf-6e29-49e5-a896-1b9db7dd6c94/messages status=200 ms=107
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d274edcc-e35a-49da-b949-f5ed3639f815/agents/asistan/runs status=200 ms=386
+--------------------------- Captured stderr teardown ---------------------------
+2026-11-30 10:01:07,564 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 10:01:07,759 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch due to timeout, max retries or shutdown.
+2026-11-30 10:01:11,029 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 10:01:11,339 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 10:01:12,542 ERROR ffcore.tracing trace_delivery_failed spans=14 reason=deadline
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+ERROR    opentelemetry.exporter.otlp.proto.http.trace_exporter:http.py:222 Failed to export spans batch due to timeout, max retries or shutdown.
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:452 litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.tracing:tracing.py:116 trace_delivery_failed spans=14 reason=deadline
+=========================== short test summary info ============================
+FAILED tests/integration/test_15_1_widget.py::test_15_1_widget_session_cannot_reach_other_runs
+1 failed, 36 deselected in 39.28s
+exit=1

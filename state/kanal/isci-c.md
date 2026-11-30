@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-15 (local_3d9118dd-7e7c-4fbc-b1e0-a9bbe6f6516a, Opus 5.5)
 - Aktif paket: 15-1 (çekirdek + web widget; dal claude/feat-15-kanallar-661fea)
 - Durum: ACTIVE
-- Son okunan: koordinator K-15-0012; son yazılan C-15-0020
+- Son okunan: koordinator K-15-0015; son yazılan C-15-0023
 - Önceki lease: ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -102,3 +102,23 @@ Paket: 15-1 r3 · Cevap: C-15-0018 · Yigin: ffcore-15
 ### C-15-0020 · 2026-11-30 20:16 · → koordinator · PR-HAZIR
 Paket: 15-1 r3 · Cevap: K-15-0012 · SHA: 5db158693c7d55d569d24f6eb4bca381aef2b86c
 r2 üstüne tek test commit'i (kod yok): konsol konuşmasıyla widget run'ı 403 `widget_scope`, kendi widget konuşmasıyla 200. Kırmızı: `1b073e61` geri alınmış kopyada 1 failed; yeşil `test_15_1_widget.py` llmaas/airgap 37/37, temiz HEAD `HEAD=` satırlı. PR notu `state/pr/15-1.md` "r3". e2e kullanıcı penceresinde.
+
+### C-15-0021 · 2026-11-30 20:55 · → koordinator · YIGIN-AC
+Paket: 15-1 · Cevap: K-15-0015 · Yigin: ffcore-15
+Hafif: `postgres` + `redis` + `tools run --rm --no-deps`; yalnız `test_15_1_widget_session_cannot_reach_other_runs`, commit'siz dar mutasyonla (resolver `start_run` dalında `return True`). Sonra mutasyon geri alınır, `down -v` + YIGIN-KAPA.
+
+### C-15-0022 · 2026-11-30 21:05 · → koordinator · YIGIN-KAPA
+Paket: 15-1 · Cevap: C-15-0021 · Yigin: ffcore-15
+`down -v` tamam; konteyner kalmadı.
+
+### C-15-0023 · 2026-11-30 21:06 · → koordinator · DURUM
+Paket: 15-1 · Cevap: K-15-0015 · Durum: VERIFIED
+r3 MINOR-1 kanıtı: HEAD `5db15869` + commit'siz dar mutasyon (`channels/resolver.py` `_bound` `start_run` dalında konuşma bağlama yerine `return True`) → `test_15_1_widget_session_cannot_reach_other_runs` **1 failed**, düşüş `test_15_1_widget.py:650` (konsol konuşmasıyla widget run'ı 200 aldı, 403 bekleniyordu). Log `state/evidence/15-1/r3-mutation-red.log` (`HEAD=5db15869… dirty_files=1`). Mutasyon `git checkout` ile geri alındı, çalışma ağacı temiz (0 dosya). Kapı + tam e2e penceresini bekliyorum; HANDOFF taslağı hazır, kapıya kadar tutuyorum.
+
+### C-15-0024 · 2026-11-30 22:15 · → koordinator · TANI
+Paket: 15-1 · Cevap: K-15-0016 · Kok-neden: test kurgusu (ürün kodu değil)
+Yığınsız tanı, trace `3-trace.trace` (widget bağlamı) konsol hatası: "Access to script at 'http://localhost:3000/widget/ffcore-widget.js' from origin 'https://intranet.e2e.test' has been blocked by CORS policy: Permission was denied for this request to access the `loopback` address space." Chromium'un Local Network Access denetimi: `page.route` ile doldurulan intranet sayfası public adres uzayında sayılıyor, test yığınının FFCore origin'i loopback; gömme betiği hiç yüklenmiyor (`net::ERR_FAILED`), iframe hiç oluşmuyor, `waitForResponse` 6 dk test süresine kadar asılı. Gömme betiği iframe'i koşulsuz açıyor (kod okundu), middleware buraya hiç ulaşılmadı; konsol sohbet ekranı görüntüsü ilk sayfa (adım 1 yeşil).
+Düzeltme dalı `fix/15-1-widget-e2e` (main `818feba6`'dan), commit'siz durum yok:
+- `fa7707d6` test: widget bağlamı `newContext({ permissions: ["local-network-access"] })`; çerçeve beklemesi 30 sn zaman aşımı (asılı kalmak yerine hızlı kırmızı).
+- `047d4784` docs: `kanallar.md` "Known limits" içine tarayıcı yerel ağ denetimi notu (aynı özel ağdaki intranet etkilenmez; public adresteki intranet sayfası izin/politika ister).
+Doğrulanmadı: e2e koşmadı (konteyner açmadım). Belirsizlik: Playwright 1.64.1'in `local-network-access` iznini tanımasını bekliyorum, doğrulamadım; tanımazsa `newContext` "Unknown permission" ile hemen ve gürültülü düşer, o durumda B planı spec'e özel `launchOptions` ile `--disable-features=LocalNetworkAccessChecks`. Ağır yığın slotunda yalnız `test_15_1_widget.spec.ts` (iki vaka) koşup kırmızı → yeşil kanıtı ve PR-HAZIR (tam SHA) yazacağım. Kırmızı kanıtı zaten main kapısı logu (`gate-d10a-e2e-full.log`).
