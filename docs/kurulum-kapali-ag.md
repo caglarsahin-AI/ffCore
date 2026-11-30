@@ -80,6 +80,7 @@ SEED_VLLM_MODEL=<served model name>
 VLLM_MODELS_DIR=/opt/data/vllm
 VLLM_MODEL=<directory under VLLM_MODELS_DIR>
 VLLM_MAX_MODEL_LEN=<context length>
+VLLM_TOOL_CALL_PARSER=<tool-call parser of the model family>
 VLLM_MEM_LIMIT=<host memory limit>
 ```
 
@@ -88,6 +89,14 @@ vLLM serves the weights read-only from `VLLM_MODELS_DIR/VLLM_MODEL` under the na
 model to it without code changes. The host needs the NVIDIA container toolkit. Checked here:
 `docker compose config` with the overlay; serving and the P50/P95 of ten concurrent questions
 are **not verified** (no GPU; [donanim.md](donanim.md) says how to measure).
+
+Tool calls (FOLLOWUP-243): vLLM starts with `--enable-auto-tool-choice` and
+`--tool-call-parser $VLLM_TOOL_CALL_PARSER`; without them it refuses a request that carries
+tools, so agent tools, approvals and questions to the user would fail. The parser follows the
+model family and has no default: `hermes` for Qwen; for another family see vLLM's tool-calling
+documentation for the version in `deploy/offline/images-vllm.txt`. Preflight stops with
+`vllm_tool_call_parser_missing` when it is empty. **Not verified** on a GPU server; the first
+GPU run's acceptance is one agent turn with a tool call and one approval.
 
 ## Knowledge base weights
 

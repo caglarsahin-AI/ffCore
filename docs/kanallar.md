@@ -158,13 +158,14 @@ The widget makes none. `airgap` needs no egress entry for it.
 
 ### Known limits
 
-- **Per-address limit behind the console:** the browser calls the API through the console's
-  `/api/v1` rewrite, so the backend sees the frontend's address. The exchange's per-address
-  bucket (300 per minute) is therefore per console instance, not per browser; the channel's own
-  limit is the real bound. A trusted forwarded-address setting is a platform-wide follow-up
-  (FOLLOWUP-252; it also affects API keys' allowed networks). Until then, unsigned requests
-  from anywhere can fill that shared per-address bucket and hold every widget sign-in at 429 for
-  the rest of the minute; they no longer touch a channel's own bucket.
+- **Per-address limit and the client's address (FOLLOWUP-252):** with the `tls` profile and
+  `TRUSTED_PROXIES` set to the proxy's address (docs/kurulum.md, "TLS reverse proxy"), the
+  exchange's per-address bucket (300 per minute) counts each browser: one source's unsigned
+  requests fill only its own bucket. Without them (the default, and any installation where
+  the browser reaches the API through the console's `/api/v1` rewrite) the backend sees the
+  frontend's address, the bucket is per console instance, and unsigned requests from anywhere
+  can hold every widget sign-in at 429 for the rest of the minute; they never touch a
+  channel's own bucket, which stays the real bound.
 - **The intranet vouches for the e-mail.** Whoever holds the signing key can open a session for
   any member of the project; that is why only a project admin makes or rotates it. Rotate it if
   it may have leaked; the old key stops at once.

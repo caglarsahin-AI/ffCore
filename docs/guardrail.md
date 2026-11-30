@@ -108,6 +108,10 @@ calls the model.
 
 `/` splits segments like `-` and `_`, so a data-source document name (`<source_key>/<folder>/<file>`, shown in every SOURCES header) is a plain identifier when each part is; random parts joined by `/` (an AWS secret key, base64, `temizlik/kemubcrdlsbq/hizmet`) are still tokens, and the entropy floor is unchanged. A name that carries a key is refused at Kapı 0 (`name_secret`, docs/bilgi-tabani.md); Kapı 0 judges the file name only, since a whole path reads as one token and `confluence/DEMO/2001/2001.md` would be refused. At egress the name is skipped where it heads its source (below). Known limit: parts that are abbreviations or have three consonants in a row (`src/`, `docs/`, `display`, `example`) are not words, so code paths and some URLs over 24 characters are still findings. Names such as `password-reset-guide.md` are not password findings (below).
 
+**Setting paths (FOLLOWUP-253).** An absolute path assigned to an upper-case setting whose name ends in `_FILE`, `_PATH` or `_DIR` is a path, not a token: `DB_PASSWORD_FILE=/run/secrets/db`, `POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password` and `TLS_CERT_PATH=/etc/ssl/ffcore/server.crt` (compose and `.env` lines) are not findings, at egress and at Kapı 0. The threshold does not move: a path segment of 24 characters or more is still checked (`KEY_FILE=/run/secrets/<random>`), a value after another name is checked (`API_KEY=/<random>`), a relative path is checked, and a password assignment (`DB_PASSWORD=…`) is a finding as before. Known limit: a bare absolute path with no such setting name keeps the segment test above (`/home/user/projects/ffcore/backend` is a finding: `ffcore` has three consonants in a row), since exempting every `/…` would also exempt base64 that starts with `/`.
+
+**Overlapping findings (FOLLOWUP-251).** When two secret findings overlap, the stronger one is kept (score, then length) and the part of the other that lies outside it becomes a finding of its own, with its own category. A token that starts left of a password keyword (`Ab…Kl_pwd=<value>`: the value is a `PASSWORD` finding) no longer leaves its left part readable under `redact` or `mask`; `block` is unchanged. A leftover part that is only a setting name, a credential keyword, a word or a number (`DB_PASSWORD=`, `POSTGRES_PASSWORD=`, `api_key_`) stays as written. Known limit: an upper-case-only fragment of a token reads as a setting name and stays.
+
 ### Password keywords (BUG-247)
 
 A value after `password`, `passwd`, `pwd`, `şifre` or `parola` is a `PASSWORD` finding in two cases:
@@ -123,13 +127,14 @@ Known limits:
 
 ### Document names at egress (BUG-246)
 
-A run's SOURCES block and the search tool's result head each chunk with `[n] <document name>`. At egress, `secrets` does not count a finding that lies wholly inside that name, where it stands at a line start after `[n] ` and only for the names of sources that passed egress in this run. A run that resumes after an approval, a question to the user or a restart takes these names from its saved sources, which hold only sources that passed egress. Nothing is cut: the model sees the name, and every other rule (PII included) still checks it. The chunk text, the question, the conversation and the model's own text are checked in full, and a finding that crosses the name's edge counts. Example: a source named `confluence/DEMO/2001/2001.md` is allowed with `secrets` enforced at egress. The same message with an access key in the chunk is blocked.
+A run's SOURCES block and the search tool's result head each chunk with `[n] <document name>`. At egress, and at `tool.post` for the search tool's result (FOLLOWUP-249), `secrets` does not count a finding that lies wholly inside that name, where it stands at a line start after `[n] ` and only for the names of sources that passed egress in this run. A run that resumes after an approval, a question to the user or a restart takes these names from its saved sources, which hold only sources that passed egress. Nothing is cut: the model sees the name, and every other rule (PII included) still checks it. The chunk text, the question, the conversation and the model's own text are checked in full, and a finding that crosses the name's edge counts. Example: a source named `confluence/DEMO/2001/2001.md` is allowed with `secrets` enforced at egress. The same message with an access key in the chunk is blocked.
 
 Known limits:
 - A key that sits only in a folder name (`keys/<key>/notes.md`) passes both Kapı 0, which reads the file name, and egress.
 - If the model writes a document name in its own text without the `[n] ` header, for example in an intermediate answer that goes back to it during a tool loop, the name is checked there. A Confluence path can still be a finding then.
 - A chunk line that starts with `[k] ` and the exact name of a source in the same run is skipped too. The skipped value is that name, which the header already shows.
 - A name that an earlier rule rewrote (for example PII masking inside the name) is no longer found as written, so it is not skipped.
+- Another tool's result gets no names at `tool.post`, even when it lists the same documents: its text is checked in full.
 
 ### Short tokens (FOLLOWUP-106)
 
