@@ -200,6 +200,9 @@ def test_17_2_oidc_llmaas_not_allowlisted(configure, client_factory, pg):
     assert response.json()["error"]["code"] == "identity_provider_unavailable"
 
 
+DECOY_HASH = "$argon2id$v=19$m=65536,t=3,p=4$eyJdecoy$x"
+
+
 @pytest.fixture
 def decoy_user(pg):
     """FOLLOWUP-248: another user whose argon2 hash happens to hold `eyJ` (base64 salt and hash:
@@ -208,7 +211,7 @@ def decoy_user(pg):
     pg.execute(
         "INSERT INTO users (id, email, password_hash, full_name, is_active, is_superadmin)"
         " VALUES (%s, %s, %s, 'Decoy', true, false)",
-        (user_id, f"decoy-{user_id.hex[:8]}@example.test", "$argon2id$v=19$m=65536,t=3,p=4$eyJdecoy$x"),
+        (user_id, f"decoy-{user_id.hex[:8]}@example.test", DECOY_HASH),
     )
     yield user_id
     pg.execute("DELETE FROM users WHERE id = %s", (user_id,))
@@ -217,18 +220,25 @@ def decoy_user(pg):
 def test_17_2_oidc_no_tokens_stored_or_logged(
     configure, fake, person, client_factory, pg, caplog, decoy_user
 ):
+    """Only this sign-in's rows (FOLLOWUP-248): the audit events written since it began and the
+    user it created. The shared database holds other users whose random hashes may hold `eyJ`
+    (`decoy_user`), and the earlier one-minute window caught the previous test's events."""
     caplog.set_level("DEBUG")
+    (since,) = pg.execute("SELECT clock_timestamp()").fetchone()
     assert sign_in(client_factory()).status_code == 200
+    assert user_row(pg, person["sub"]) is not None
     for marker in ("fake-oidc-access-token", "fake-oidc-refresh-token", "eyJ"):
         assert marker not in caplog.text, marker
         hits = pg.execute(
-            "SELECT count(*) FROM audit_events WHERE ts > now() - interval '1 min'"
+            "SELECT count(*) FROM audit_events WHERE ts >= %s"
             " AND (coalesce(before::text, '') || coalesce(after::text, '')) LIKE %s",
-            (f"%{marker}%",),
+            (since, f"%{marker}%"),
         ).fetchone()[0]
         assert hits == 0, marker
         users = pg.execute(
-            "SELECT count(*) FROM users WHERE row_to_json(users)::text LIKE %s", (f"%{marker}%",)
+            "SELECT count(*) FROM users WHERE auth_source = 'oidc' AND external_id = %s"
+            " AND row_to_json(users)::text LIKE %s",
+            (person["sub"], f"%{marker}%"),
         ).fetchone()[0]
         assert users == 0, marker
 
