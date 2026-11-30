@@ -4,6 +4,25 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-01 · 15-2 · Channels: Mattermost, one-reply collector, in-channel approvals
+
+- **What:** a project admin can add a **Mattermost** channel (bot token, server address, FFCore
+  address for the buttons, language) and test its connection. A question becomes a run of the
+  channel's agent for the matched person (`channel=mattermost`); the answer comes as one post in
+  the thread, with at most 3 sources and a tool summary; a thread keeps its conversation. An
+  approval shows Approve/Reject buttons, decided under 07's rules by a verified channel user.
+  The Mattermost listener (WebSocket, own process) is not in this release yet: it waits for a
+  dependency/compose decision. Guide: `docs/kanallar.md` → Mattermost.
+- **API (additive):** `backend/openapi/15.yaml`: Mattermost fields on channel create/update,
+  `POST /projects/{id}/channels/{channel_id}/test`, `POST /channels/{channel_id}/mattermost/actions`;
+  `ChannelOut` gains `server_url`, `callback_base_url`, `locale`; `allowed_origins` is optional
+  on create (still required for a widget).
+- **Configuration:** `CHANNEL_INTERIM_AFTER_S` (15), `CHANNEL_MAX_SOURCES` (3).
+- **Console:** the Channels screen adds Mattermost; the agent wizard has a **Channels** tab.
+- **Database:** migration `15_0002`: `channel_threads`. Additive; the downgrade drops the table.
+- **To do:** nothing for an existing installation. For Mattermost: the setup steps in the guide
+  (bot account, Show Email Address, untrusted internal connections, `ALLOWED_INTERNAL_HOSTS`).
+
 ## 2026-12-01 · triage-3 · Wave 10 follow-ups (FOLLOWUP-243, 248-253)
 
 - **Client address behind the proxy (252):** new setting `TRUSTED_PROXIES` (IP addresses or
