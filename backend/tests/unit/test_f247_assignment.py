@@ -69,6 +69,34 @@ def test_f247_assignments_still_found(text):
 @pytest.mark.parametrize(
     "text",
     [
+        # r1 MAJOR-1 (K-247-0005 A): a word joined to a number is a common password, and a
+        # value that opens with a quote is quoted, not prose; both were findings at b6e9ba94.
+        "password Summer.2024",
+        "parola Ankara-2025",
+        "şifrem Kedi-123",
+        "password Galatasaray_1905",
+        "şifre Çağlar.1990",
+        "parolam istanbul.34",
+        "Wi-Fi şifresi Summer.2024",
+        'password "letmein!"',
+        "password 'Sunshine'",
+    ],
+)
+def test_f247_r2_word_and_number_or_quoted_is_a_password(text):
+    assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["pwd /home/user/projects", "cd $(pwd)/build", "password-2025-policy.pdf"],
+)
+def test_f247_r2_paths_and_named_numbers_stay_plain(text):
+    assert "PASSWORD" not in [f.category for f in find_secrets(text)], text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
         "PASSWORD_MIN_LENGTH=12",
         # An API_TOKEN by entropy before this change too (the `_TOKEN` rule); no PASSWORD.
         "DB_PASSWORD_FILE=/run/secrets/db",
