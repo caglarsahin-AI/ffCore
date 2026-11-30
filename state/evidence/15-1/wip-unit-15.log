@@ -1,0 +1,50 @@
+HEAD=b6e9ba94c481f5492d812d87982ef4b6c3479714 dirty_files=20 profile=llmaas
+.........................................................FF............. [ 39%]
+........................................................................ [ 79%]
+.....................................                                    [100%]
+=================================== FAILURES ===================================
+________________________ test_15_1_widget_sources_exist ________________________
+
+    def test_15_1_widget_sources_exist():
+>       assert WIDGET_SOURCES[0].is_file()
+E       AssertionError: assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/work/frontend/public/widget/ffcore-widget.js').is_file
+
+tests/unit/test_15_1_channel_rules.py:159: AssertionError
+_____________ test_15_1_widget_no_external_urls[ffcore-widget.js] ______________
+
+path = PosixPath('/work/frontend/public/widget/ffcore-widget.js')
+
+    @pytest.mark.parametrize("path", WIDGET_SOURCES, ids=lambda p: p.name)
+    def test_15_1_widget_no_external_urls(path):
+>       text = path.read_text(encoding="utf-8")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_15_1_channel_rules.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/work/frontend/public/widget/ffcore-widget.js'), mode = 'r'
+buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/work/frontend/public/widget/ffcore-widget.js'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_widget_sources_exist
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_widget_no_external_urls[ffcore-widget.js]
+exit=1

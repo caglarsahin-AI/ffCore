@@ -1,0 +1,15 @@
+HEAD=b6e9ba94c481f5492d812d87982ef4b6c3479714 dirty_files=38
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+
+
+> ffcore-frontend@0.1.0 check:api
+> node scripts/check-api.mjs
+
+API contract copies and generated types are current.
+exit=0

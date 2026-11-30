@@ -1,0 +1,455 @@
+HEAD=bfd9a2931ec7bc73cd98ba6028f80b1fcf03dd05
+PROFILE=llmaas
+FILES=tests/unit/test_f247_assignment.py
+FFF.FFFFFFF.F.........FFF...............F                                [100%]
+=================================== FAILURES ===================================
+_ test_f247_prose_and_names_are_not_passwords[\u015eifre s\u0131f\u0131rlama talepleri destek portal\u0131ndan a\xe7\u0131l\u0131r] _
+
+text = 'Şifre sıfırlama talepleri destek portalından açılır'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            SSS,
+            "Şifre sıfırlama talepleri BT masasına iletilir.",
+            "şifre yenileme ekranı",
+            "password reset link",
+            "password policy requires rotation",
+            "Parola politikası gereği",
+            "parola politikası",
+            "Şifre değiştirme: Ayarlar",
+            "şifre (sıfırlama) adımları",
+            "password-reset-guide.md",
+            "şifre-sıfırlama-talimatı.docx",
+            "parola_politikasi.pdf",
+            "password-2025-policy.pdf",
+        ],
+    )
+    def test_f247_prose_and_names_are_not_passwords(text):
+>       assert not find_secrets(text), text
+E       AssertionError: Şifre sıfırlama talepleri destek portalından açılır
+E       assert not [Finding(category='PASSWORD', start=6, end=15, score=0.9, evidence='password keyword', value='sıfırlama')]
+E        +  where [Finding(category='PASSWORD', start=6, end=15, score=0.9, evidence='password keyword', value='sıfırlama')] = find_secrets('Şifre sıfırlama talepleri destek portalından açılır')
+
+tests/unit/test_f247_assignment.py:44: AssertionError
+_ test_f247_prose_and_names_are_not_passwords[\u015eifre s\u0131f\u0131rlama talepleri BT masas\u0131na iletilir.] _
+
+text = 'Şifre sıfırlama talepleri BT masasına iletilir.'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            SSS,
+            "Şifre sıfırlama talepleri BT masasına iletilir.",
+            "şifre yenileme ekranı",
+            "password reset link",
+            "password policy requires rotation",
+            "Parola politikası gereği",
+            "parola politikası",
+            "Şifre değiştirme: Ayarlar",
+            "şifre (sıfırlama) adımları",
+            "password-reset-guide.md",
+            "şifre-sıfırlama-talimatı.docx",
+            "parola_politikasi.pdf",
+            "password-2025-policy.pdf",
+        ],
+    )
+    def test_f247_prose_and_names_are_not_passwords(text):
+>       assert not find_secrets(text), text
+E       AssertionError: Şifre sıfırlama talepleri BT masasına iletilir.
+E       assert not [Finding(category='PASSWORD', start=6, end=15, score=0.9, evidence='password keyword', value='sıfırlama')]
+E        +  where [Finding(category='PASSWORD', start=6, end=15, score=0.9, evidence='password keyword', value='sıfırlama')] = find_secrets('Şifre sıfırlama talepleri BT masasına iletilir.')
+
+tests/unit/test_f247_assignment.py:44: AssertionError
+_ test_f247_prose_and_names_are_not_passwords[\u015fifre yenileme ekran\u0131] _
+
+text = 'şifre yenileme ekranı'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            SSS,
+            "Şifre sıfırlama talepleri BT masasına iletilir.",
+            "şifre yenileme ekranı",
+            "password reset link",
+            "password policy requires rotation",
+            "Parola politikası gereği",
+            "parola politikası",
+            "Şifre değiştirme: Ayarlar",
+            "şifre (sıfırlama) adımları",
+            "password-reset-guide.md",
+            "şifre-sıfırlama-talimatı.docx",
+            "parola_politikasi.pdf",
+            "password-2025-policy.pdf",
+        ],
+    )
+    def test_f247_prose_and_names_are_not_passwords(text):
+>       assert not find_secrets(text), text
+E       AssertionError: şifre yenileme ekranı
+E       assert not [Finding(category='PASSWORD', start=6, end=14, score=0.9, evidence='password keyword', value='yenileme')]
+E        +  where [Finding(category='PASSWORD', start=6, end=14, score=0.9, evidence='password keyword', value='yenileme')] = find_secrets('şifre yenileme ekranı')
+
+tests/unit/test_f247_assignment.py:44: AssertionError
+_ test_f247_prose_and_names_are_not_passwords[password policy requires rotation] _
+
+text = 'password policy requires rotation'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            SSS,
+            "Şifre sıfırlama talepleri BT masasına iletilir.",
+            "şifre yenileme ekranı",
+            "password reset link",
+            "password policy requires rotation",
+            "Parola politikası gereği",
+            "parola politikası",
+            "Şifre değiştirme: Ayarlar",
+            "şifre (sıfırlama) adımları",
+            "password-reset-guide.md",
+            "şifre-sıfırlama-talimatı.docx",
+            "parola_politikasi.pdf",
+            "password-2025-policy.pdf",
+        ],
+    )
+    def test_f247_prose_and_names_are_not_passwords(text):
+>       assert not find_secrets(text), text
+E       AssertionError: password policy requires rotation
+E       assert not [Finding(category='PASSWORD', start=9, end=15, score=0.9, evidence='password keyword', value='policy')]
+E        +  where [Finding(category='PASSWORD', start=9, end=15, score=0.9, evidence='password keyword', value='policy')] = find_secrets('password policy requires rotation')
+
+tests/unit/test_f247_assignment.py:44: AssertionError
+_ test_f247_prose_and_names_are_not_passwords[Parola politikas\u0131 gere\u011fi] _
+
+text = 'Parola politikası gereği'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            SSS,
+            "Şifre sıfırlama talepleri BT masasına iletilir.",
+            "şifre yenileme ekranı",
+            "password reset link",
+            "password policy requires rotation",
+            "Parola politikası gereği",
+            "parola politikası",
+            "Şifre değiştirme: Ayarlar",
+            "şifre (sıfırlama) adımları",
+            "password-reset-guide.md",
+            "şifre-sıfırlama-talimatı.docx",
+            "parola_politikasi.pdf",
+            "password-2025-policy.pdf",
+        ],
+    )
+    def test_f247_prose_and_names_are_not_passwords(text):
+>       assert not find_secrets(text), text
+E       AssertionError: Parola politikası gereği
+E       assert not [Finding(category='PASSWORD', start=7, end=17, score=0.9, evidence='password keyword', value='politikası')]
+E        +  where [Finding(category='PASSWORD', start=7, end=17, score=0.9, evidence='password keyword', value='politikası')] = find_secrets('Parola politikası gereği')
+
+tests/unit/test_f247_assignment.py:44: AssertionError
+_____ test_f247_prose_and_names_are_not_passwords[parola politikas\u0131] ______
+
+text = 'parola politikası'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            SSS,
+            "Şifre sıfırlama talepleri BT masasına iletilir.",
+            "şifre yenileme ekranı",
+            "password reset link",
+            "password policy requires rotation",
+            "Parola politikası gereği",
+            "parola politikası",
+            "Şifre değiştirme: Ayarlar",
+            "şifre (sıfırlama) adımları",
+            "password-reset-guide.md",
+            "şifre-sıfırlama-talimatı.docx",
+            "parola_politikasi.pdf",
+            "password-2025-policy.pdf",
+        ],
+    )
+    def test_f247_prose_and_names_are_not_passwords(text):
+>       assert not find_secrets(text), text
+E       AssertionError: parola politikası
+E       assert not [Finding(category='PASSWORD', start=7, end=17, score=0.9, evidence='password keyword', value='politikası')]
+E        +  where [Finding(category='PASSWORD', start=7, end=17, score=0.9, evidence='password keyword', value='politikası')] = find_secrets('parola politikası')
+
+tests/unit/test_f247_assignment.py:44: AssertionError
+_ test_f247_prose_and_names_are_not_passwords[\u015eifre de\u011fi\u015ftirme: Ayarlar] _
+
+text = 'Şifre değiştirme: Ayarlar'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            SSS,
+            "Şifre sıfırlama talepleri BT masasına iletilir.",
+            "şifre yenileme ekranı",
+            "password reset link",
+            "password policy requires rotation",
+            "Parola politikası gereği",
+            "parola politikası",
+            "Şifre değiştirme: Ayarlar",
+            "şifre (sıfırlama) adımları",
+            "password-reset-guide.md",
+            "şifre-sıfırlama-talimatı.docx",
+            "parola_politikasi.pdf",
+            "password-2025-policy.pdf",
+        ],
+    )
+    def test_f247_prose_and_names_are_not_passwords(text):
+>       assert not find_secrets(text), text
+E       AssertionError: Şifre değiştirme: Ayarlar
+E       assert not [Finding(category='PASSWORD', start=6, end=17, score=0.9, evidence='password keyword', value='değiştirme:')]
+E        +  where [Finding(category='PASSWORD', start=6, end=17, score=0.9, evidence='password keyword', value='değiştirme:')] = find_secrets('Şifre değiştirme: Ayarlar')
+
+tests/unit/test_f247_assignment.py:44: AssertionError
+_ test_f247_prose_and_names_are_not_passwords[\u015fifre (s\u0131f\u0131rlama) ad\u0131mlar\u0131] _
+
+text = 'şifre (sıfırlama) adımları'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            SSS,
+            "Şifre sıfırlama talepleri BT masasına iletilir.",
+            "şifre yenileme ekranı",
+            "password reset link",
+            "password policy requires rotation",
+            "Parola politikası gereği",
+            "parola politikası",
+            "Şifre değiştirme: Ayarlar",
+            "şifre (sıfırlama) adımları",
+            "password-reset-guide.md",
+            "şifre-sıfırlama-talimatı.docx",
+            "parola_politikasi.pdf",
+            "password-2025-policy.pdf",
+        ],
+    )
+    def test_f247_prose_and_names_are_not_passwords(text):
+>       assert not find_secrets(text), text
+E       AssertionError: şifre (sıfırlama) adımları
+E       assert not [Finding(category='PASSWORD', start=6, end=17, score=0.9, evidence='password keyword', value='(sıfırlama)')]
+E        +  where [Finding(category='PASSWORD', start=6, end=17, score=0.9, evidence='password keyword', value='(sıfırlama)')] = find_secrets('şifre (sıfırlama) adımları')
+
+tests/unit/test_f247_assignment.py:44: AssertionError
+_____ test_f247_prose_and_names_are_not_passwords[password-reset-guide.md] _____
+
+text = 'password-reset-guide.md'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            SSS,
+            "Şifre sıfırlama talepleri BT masasına iletilir.",
+            "şifre yenileme ekranı",
+            "password reset link",
+            "password policy requires rotation",
+            "Parola politikası gereği",
+            "parola politikası",
+            "Şifre değiştirme: Ayarlar",
+            "şifre (sıfırlama) adımları",
+            "password-reset-guide.md",
+            "şifre-sıfırlama-talimatı.docx",
+            "parola_politikasi.pdf",
+            "password-2025-policy.pdf",
+        ],
+    )
+    def test_f247_prose_and_names_are_not_passwords(text):
+>       assert not find_secrets(text), text
+E       AssertionError: password-reset-guide.md
+E       assert not [Finding(category='PASSWORD', start=8, end=23, score=0.9, evidence='password keyword', value='-reset-guide.md')]
+E        +  where [Finding(category='PASSWORD', start=8, end=23, score=0.9, evidence='password keyword', value='-reset-guide.md')] = find_secrets('password-reset-guide.md')
+
+tests/unit/test_f247_assignment.py:44: AssertionError
+_ test_f247_prose_and_names_are_not_passwords[\u015fifre-s\u0131f\u0131rlama-talimat\u0131.docx] _
+
+text = 'şifre-sıfırlama-talimatı.docx'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            SSS,
+            "Şifre sıfırlama talepleri BT masasına iletilir.",
+            "şifre yenileme ekranı",
+            "password reset link",
+            "password policy requires rotation",
+            "Parola politikası gereği",
+            "parola politikası",
+            "Şifre değiştirme: Ayarlar",
+            "şifre (sıfırlama) adımları",
+            "password-reset-guide.md",
+            "şifre-sıfırlama-talimatı.docx",
+            "parola_politikasi.pdf",
+            "password-2025-policy.pdf",
+        ],
+    )
+    def test_f247_prose_and_names_are_not_passwords(text):
+>       assert not find_secrets(text), text
+E       AssertionError: şifre-sıfırlama-talimatı.docx
+E       assert not [Finding(category='PASSWORD', start=5, end=29, score=0.9, evidence='password keyword', value='-sıfırlama-talimatı.docx')]
+E        +  where [Finding(category='PASSWORD', start=5, end=29, score=0.9, evidence='password keyword', value='-sıfırlama-talimatı.docx')] = find_secrets('şifre-sıfırlama-talimatı.docx')
+
+tests/unit/test_f247_assignment.py:44: AssertionError
+____ test_f247_prose_and_names_are_not_passwords[password-2025-policy.pdf] _____
+
+text = 'password-2025-policy.pdf'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            SSS,
+            "Şifre sıfırlama talepleri BT masasına iletilir.",
+            "şifre yenileme ekranı",
+            "password reset link",
+            "password policy requires rotation",
+            "Parola politikası gereği",
+            "parola politikası",
+            "Şifre değiştirme: Ayarlar",
+            "şifre (sıfırlama) adımları",
+            "password-reset-guide.md",
+            "şifre-sıfırlama-talimatı.docx",
+            "parola_politikasi.pdf",
+            "password-2025-policy.pdf",
+        ],
+    )
+    def test_f247_prose_and_names_are_not_passwords(text):
+>       assert not find_secrets(text), text
+E       AssertionError: password-2025-policy.pdf
+E       assert not [Finding(category='PASSWORD', start=8, end=24, score=0.9, evidence='password keyword', value='-2025-policy.pdf')]
+E        +  where [Finding(category='PASSWORD', start=8, end=24, score=0.9, evidence='password keyword', value='-2025-policy.pdf')] = find_secrets('password-2025-policy.pdf')
+
+tests/unit/test_f247_assignment.py:44: AssertionError
+__________ test_f247_assignments_still_found[DB_PASSWORD="Zx9qT2mK"] ___________
+
+text = 'DB_PASSWORD="Zx9qT2mK"'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "şifre: Abc12345!",
+            "Geçici şifre: Bahar6531!",
+            "password=Zx9qT2mK",
+            "parola=xyz789",
+            "şifre Abc12345!",
+            "password hunter2",
+            "password: hunter",
+            "password island123",
+            "password-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt",
+            'DB_PASSWORD="Zx9qT2mK"',
+            "POSTGRES_PASSWORD: Zx9qT2mK",
+            "export DB_PASSWORD=Zx9qT2mK",
+            "postgres://app:Zx9qT2mK@db:5432/ffcore",
+        ],
+    )
+    def test_f247_assignments_still_found(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: DB_PASSWORD="Zx9qT2mK"
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:66: AssertionError
+________ test_f247_assignments_still_found[POSTGRES_PASSWORD: Zx9qT2mK] ________
+
+text = 'POSTGRES_PASSWORD: Zx9qT2mK'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "şifre: Abc12345!",
+            "Geçici şifre: Bahar6531!",
+            "password=Zx9qT2mK",
+            "parola=xyz789",
+            "şifre Abc12345!",
+            "password hunter2",
+            "password: hunter",
+            "password island123",
+            "password-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt",
+            'DB_PASSWORD="Zx9qT2mK"',
+            "POSTGRES_PASSWORD: Zx9qT2mK",
+            "export DB_PASSWORD=Zx9qT2mK",
+            "postgres://app:Zx9qT2mK@db:5432/ffcore",
+        ],
+    )
+    def test_f247_assignments_still_found(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: POSTGRES_PASSWORD: Zx9qT2mK
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:66: AssertionError
+________ test_f247_assignments_still_found[export DB_PASSWORD=Zx9qT2mK] ________
+
+text = 'export DB_PASSWORD=Zx9qT2mK'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "şifre: Abc12345!",
+            "Geçici şifre: Bahar6531!",
+            "password=Zx9qT2mK",
+            "parola=xyz789",
+            "şifre Abc12345!",
+            "password hunter2",
+            "password: hunter",
+            "password island123",
+            "password-Zx9qT2mK7vB4nR8wL1pY6sD3h.txt",
+            'DB_PASSWORD="Zx9qT2mK"',
+            "POSTGRES_PASSWORD: Zx9qT2mK",
+            "export DB_PASSWORD=Zx9qT2mK",
+            "postgres://app:Zx9qT2mK@db:5432/ffcore",
+        ],
+    )
+    def test_f247_assignments_still_found(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: export DB_PASSWORD=Zx9qT2mK
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:66: AssertionError
+_______________ test_f247_sss_sentence_allowed_at_enforce_egress _______________
+
+    def test_f247_sss_sentence_allowed_at_enforce_egress():
+        source = Source(
+            n=1,
+            kb_key="kb",
+            chunk_id="c1",
+            document_id="d1",
+            document_name="destek/sss.md",
+            page=None,
+            breadcrumb="Destek > SSS",
+            text=f"{SSS}. Şifre yenileme ekranı Ayarlar menüsündedir.",
+            updated_at_source="2026-11-20T00:00:00Z",
+            rerank_score=None,
+        )
+        message = user_message("Şifremi nasıl sıfırlarım?", [source])
+        rule = Rule(type="secrets", action="block", stages=["egress"])
+        policy = ResolvedPolicy(key="p", spec=PolicySpec(rules=[rule], mode="enforce"))
+        ctx = EvalContext(
+            egress_enabled=True, run_id="r1", project_id="p1", token_store=MemoryTokenStore()
+        )
+        decision = asyncio.run(evaluate(message, "egress", policy, ctx=ctx))
+>       assert decision.action == "allow", [(e.rule, e.status) for e in decision.events]
+E       AssertionError: [('secrets#0', 'failed')]
+E       assert 'block' == 'allow'
+E         
+E         - allow
+E         + block
+
+tests/unit/test_f247_assignment.py:127: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[\u015eifre s\u0131f\u0131rlama talepleri destek portal\u0131ndan a\xe7\u0131l\u0131r]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[\u015eifre s\u0131f\u0131rlama talepleri BT masas\u0131na iletilir.]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[\u015fifre yenileme ekran\u0131]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[password policy requires rotation]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[Parola politikas\u0131 gere\u011fi]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[parola politikas\u0131]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[\u015eifre de\u011fi\u015ftirme: Ayarlar]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[\u015fifre (s\u0131f\u0131rlama) ad\u0131mlar\u0131]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[password-reset-guide.md]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[\u015fifre-s\u0131f\u0131rlama-talimat\u0131.docx]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[password-2025-policy.pdf]
+FAILED tests/unit/test_f247_assignment.py::test_f247_assignments_still_found[DB_PASSWORD="Zx9qT2mK"]
+FAILED tests/unit/test_f247_assignment.py::test_f247_assignments_still_found[POSTGRES_PASSWORD: Zx9qT2mK]
+FAILED tests/unit/test_f247_assignment.py::test_f247_assignments_still_found[export DB_PASSWORD=Zx9qT2mK]
+FAILED tests/unit/test_f247_assignment.py::test_f247_sss_sentence_allowed_at_enforce_egress
+15 failed, 26 passed in 3.37s

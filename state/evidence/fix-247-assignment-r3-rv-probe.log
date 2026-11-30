@@ -1,0 +1,55 @@
+HEAD=5b91f040895f6edd3eaef1d18ede25a14d4ee077 base=b6e9ba94 r2=0f31733e tools=ffcore/tools:0.0.0-rv --network none (git archive copies; no stack)
+utc now 2026-11-30 05:51
+-- P1/P2 r1 probe: lines that differ r2 -> r3
+-- CORPUS base
+CORPUS 5003 API_SHA256 cffa5a8cd3950b4ed213d79f92e867242b220272c6e7ecbfdbed7f379863fb85 GATE0_SHA256 1d40bde0090cd74d87cf18630033115081595e9f1c250c7b83e88d991dc39c8c
+-- CORPUS r3
+CORPUS 5003 API_SHA256 cffa5a8cd3950b4ed213d79f92e867242b220272c6e7ecbfdbed7f379863fb85 GATE0_SHA256 1d40bde0090cd74d87cf18630033115081595e9f1c250c7b83e88d991dc39c8c
+-- find_secrets changed lines r2 -> r3: 0
+-- categories r2 -> r3
+added by category: {}
+removed by category: {}
+changed inputs touching a non-PASSWORD finding: 0
+-- extra on p247r2
+X 'parola Ankara-2025-plan'                  PASSWORD=[]
+X 'password Blue-Horse-42'                   PASSWORD=[]
+X 'password 42-Blue-Horse'                   PASSWORD=[]
+X 'şifre Mavi.At.1923'                       PASSWORD=[]
+X 'password correct-horse-battery-staple'    PASSWORD=[]
+X 'password Ankara.2025.tr'                  PASSWORD=[]
+X 'password-2025.pdf'                        PASSWORD=[('PASSWORD', '-2025.pdf')]
+X 'password-v2-guide.md'                     PASSWORD=[('PASSWORD', '-v2-guide.md')]
+X 'şifre-2026-yenileme-talimatı.docx'        PASSWORD=[]
+X 'password (Sunshine)'                      PASSWORD=[]
+X 'password ("letmein!")'                    PASSWORD=[]
+X 'password `letmein`'                       PASSWORD=[('PASSWORD', '`letmein`')]
+X 'password «Sunshine»'                      PASSWORD=[('PASSWORD', '«Sunshine»')]
+X 'password “Sunshine”'                      PASSWORD=[('PASSWORD', '“Sunshine”')]
+X 'password Summer.2024!'                    PASSWORD=[('PASSWORD', 'Summer.2024!')]
+X 'password Summer-2024-'                    PASSWORD=[('PASSWORD', 'Summer-2024-')]
+X 'password .Summer2024'                     PASSWORD=[('PASSWORD', '.Summer2024')]
+X 'Wi-Fi şifresi Summer.2024'                PASSWORD=[('PASSWORD', 'Summer.2024')]
+X 'şifre 2025-Ankara'                        PASSWORD=[('PASSWORD', '2025-Ankara')]
+X 'password 1905_Galatasaray_SK'             PASSWORD=[]
+-- extra on p247r3
+X 'parola Ankara-2025-plan'                  PASSWORD=[('PASSWORD', 'Ankara-2025-plan')]
+X 'password Blue-Horse-42'                   PASSWORD=[('PASSWORD', 'Blue-Horse-42')]
+X 'password 42-Blue-Horse'                   PASSWORD=[('PASSWORD', '42-Blue-Horse')]
+X 'şifre Mavi.At.1923'                       PASSWORD=[('PASSWORD', 'Mavi.At.1923')]
+X 'password correct-horse-battery-staple'    PASSWORD=[]
+X 'password Ankara.2025.tr'                  PASSWORD=[('PASSWORD', 'Ankara.2025.tr')]
+X 'password-2025.pdf'                        PASSWORD=[('PASSWORD', '-2025.pdf')]
+X 'password-v2-guide.md'                     PASSWORD=[('PASSWORD', '-v2-guide.md')]
+X 'şifre-2026-yenileme-talimatı.docx'        PASSWORD=[]
+X 'password (Sunshine)'                      PASSWORD=[]
+X 'password ("letmein!")'                    PASSWORD=[]
+X 'password `letmein`'                       PASSWORD=[('PASSWORD', '`letmein`')]
+X 'password «Sunshine»'                      PASSWORD=[('PASSWORD', '«Sunshine»')]
+X 'password “Sunshine”'                      PASSWORD=[('PASSWORD', '“Sunshine”')]
+X 'password Summer.2024!'                    PASSWORD=[('PASSWORD', 'Summer.2024!')]
+X 'password Summer-2024-'                    PASSWORD=[('PASSWORD', 'Summer-2024-')]
+X 'password .Summer2024'                     PASSWORD=[('PASSWORD', '.Summer2024')]
+X 'Wi-Fi şifresi Summer.2024'                PASSWORD=[('PASSWORD', 'Summer.2024')]
+X 'şifre 2025-Ankara'                        PASSWORD=[('PASSWORD', '2025-Ankara')]
+X 'password 1905_Galatasaray_SK'             PASSWORD=[('PASSWORD', '1905_Galatasaray_SK')]
+utc now 05:52

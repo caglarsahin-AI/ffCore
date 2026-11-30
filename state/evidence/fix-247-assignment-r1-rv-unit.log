@@ -1,0 +1,53 @@
+HEAD=ce7d2bb6b3d82667a83f39be60f8624c4511de35 tools=ffcore/tools:0.0.0-rv --network none (git archive copy; no stack)
+utc now 2026-11-30 05:15
+FILES=tests/unit/test_f247_assignment.py tests/unit/test_08t_secrets_linear.py tests/unit/test_08t_secrets_short.py tests/unit/test_08_egress_enforce.py tests/unit/test_fsp_1_secrets_paths.py tests/unit/test_fsp_2_gate0_name.py tests/unit/test_fsp_3_connector_paths.py tests/unit/test_fsp_4_egress_names.py tests/unit/test_08_recognizers.py tests/unit/test_08_engine.py
+-- targeted DEPLOY_PROFILE=llmaas
+211 passed in 18.90s
+-- targeted DEPLOY_PROFILE=airgap
+211 passed in 23.08s
+-- red: test commits 8d8a62c3 (test_f247_assignment.py), llmaas
+E       AssertionError: [('secrets#0', 'failed')]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[\u015eifre s\u0131f\u0131rlama talepleri destek portal\u0131ndan a\xe7\u0131l\u0131r]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[\u015eifre s\u0131f\u0131rlama talepleri BT masas\u0131na iletilir.]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[\u015fifre yenileme ekran\u0131]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[password policy requires rotation]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[Parola politikas\u0131 gere\u011fi]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[parola politikas\u0131]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[\u015eifre de\u011fi\u015ftirme: Ayarlar]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[\u015fifre (s\u0131f\u0131rlama) ad\u0131mlar\u0131]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[password-reset-guide.md]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[\u015fifre-s\u0131f\u0131rlama-talimat\u0131.docx]
+FAILED tests/unit/test_f247_assignment.py::test_f247_prose_and_names_are_not_passwords[password-2025-policy.pdf]
+FAILED tests/unit/test_f247_assignment.py::test_f247_assignments_still_found[DB_PASSWORD="Zx9qT2mK"]
+FAILED tests/unit/test_f247_assignment.py::test_f247_assignments_still_found[POSTGRES_PASSWORD: Zx9qT2mK]
+FAILED tests/unit/test_f247_assignment.py::test_f247_assignments_still_found[export DB_PASSWORD=Zx9qT2mK]
+FAILED tests/unit/test_f247_assignment.py::test_f247_sss_sentence_allowed_at_enforce_egress
+15 failed, 26 passed in 5.43s
+-- K3 fixed list on base b6e9ba94 (test file from r1 copied in)
+10 passed, 31 deselected in 2.43s
+-- linearity x5 (r1 and base), llmaas
+r1 run 1
+7 passed in 12.06s
+base run 1
+7 passed in 13.08s
+r1 run 2
+7 passed in 12.15s
+base run 2
+7 passed in 9.71s
+r1 run 3
+7 passed in 11.65s
+base run 3
+7 passed in 10.34s
+r1 run 4
+7 passed in 11.59s
+base run 4
+7 passed in 11.40s
+r1 run 5
+7 passed in 16.38s
+base run 5
+7 passed in 12.20s
+-- ruff (changed files)
+All checks passed!
+3 files already formatted
+left: containers=0 volumes=0
+utc now 05:22

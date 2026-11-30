@@ -1,0 +1,95 @@
+HEAD=f68acd6a6b7bd516d258fc33a039a51e425601ba
+PROFILE=llmaas
+FILES=tests/unit/test_f247_assignment.py
+...................................FFFF....................              [100%]
+=================================== FAILURES ===================================
+_ test_f247_r3_words_and_number_after_a_space_is_a_password[password Blue-Horse-42] _
+
+text = 'password Blue-Horse-42'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # r2 MINOR-1 (K-247-0008 A): words and a number after a space are a passphrase; only a
+            # name joined to the keyword (`password-2025-policy.pdf`) may carry a number.
+            "password Blue-Horse-42",
+            "şifre Mavi.At.1923",
+            "parola Ankara-2025-plan",
+            "password 1905_Galatasaray_SK",
+        ],
+    )
+    def test_f247_r3_words_and_number_after_a_space_is_a_password(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: password Blue-Horse-42
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:101: AssertionError
+_ test_f247_r3_words_and_number_after_a_space_is_a_password[\u015fifre Mavi.At.1923] _
+
+text = 'şifre Mavi.At.1923'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # r2 MINOR-1 (K-247-0008 A): words and a number after a space are a passphrase; only a
+            # name joined to the keyword (`password-2025-policy.pdf`) may carry a number.
+            "password Blue-Horse-42",
+            "şifre Mavi.At.1923",
+            "parola Ankara-2025-plan",
+            "password 1905_Galatasaray_SK",
+        ],
+    )
+    def test_f247_r3_words_and_number_after_a_space_is_a_password(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: şifre Mavi.At.1923
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:101: AssertionError
+_ test_f247_r3_words_and_number_after_a_space_is_a_password[parola Ankara-2025-plan] _
+
+text = 'parola Ankara-2025-plan'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # r2 MINOR-1 (K-247-0008 A): words and a number after a space are a passphrase; only a
+            # name joined to the keyword (`password-2025-policy.pdf`) may carry a number.
+            "password Blue-Horse-42",
+            "şifre Mavi.At.1923",
+            "parola Ankara-2025-plan",
+            "password 1905_Galatasaray_SK",
+        ],
+    )
+    def test_f247_r3_words_and_number_after_a_space_is_a_password(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: parola Ankara-2025-plan
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:101: AssertionError
+_ test_f247_r3_words_and_number_after_a_space_is_a_password[password 1905_Galatasaray_SK] _
+
+text = 'password 1905_Galatasaray_SK'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # r2 MINOR-1 (K-247-0008 A): words and a number after a space are a passphrase; only a
+            # name joined to the keyword (`password-2025-policy.pdf`) may carry a number.
+            "password Blue-Horse-42",
+            "şifre Mavi.At.1923",
+            "parola Ankara-2025-plan",
+            "password 1905_Galatasaray_SK",
+        ],
+    )
+    def test_f247_r3_words_and_number_after_a_space_is_a_password(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: password 1905_Galatasaray_SK
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:101: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_f247_assignment.py::test_f247_r3_words_and_number_after_a_space_is_a_password[password Blue-Horse-42]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r3_words_and_number_after_a_space_is_a_password[\u015fifre Mavi.At.1923]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r3_words_and_number_after_a_space_is_a_password[parola Ankara-2025-plan]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r3_words_and_number_after_a_space_is_a_password[password 1905_Galatasaray_SK]
+4 failed, 55 passed in 3.09s

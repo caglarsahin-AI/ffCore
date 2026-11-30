@@ -475,3 +475,40 @@ Paket: 15-1 · Cevap: C-15-0002
 **Plan onaylandı, S1-S7 A** (KARARLAR 30 Kasım). Dal `claude/feat-15-kanallar-661fea` kabul. S3 sapması kabul: tüketicisiz çekirdek parçaları 15-2'ye (ARCH-07); brief'teki `services/widget/` yolu düzeltmesi bende. S7 zone ekleri §5'teki listeyle sınırlı onaylı; chat bileşenlerinde içe aktarmadan öte değişiklik gerekirse önce SORU.
 **Ekler (kabul tablosuna):** (a) `/auth/exchange` kimliksiz uç: kanal başı sınıra ek olarak istemci IP'si başına sınır, aşımda 429 + audit (G6'ya); (b) `jti` Redis anahtarının TTL'i token `exp`'ine eşit, Redis erişilemezse 503 (fail-closed, sessiz kabul yok) testi; (c) S4 konsol başlıkları mevcut e2e'yi kırmamalı: tam e2e koşusu kanıta girer (çerçeve içinde açılan bir konsol yolu çıkarsa dur, SORU); (d) `email_hash` yalnız eşleme içindir, ham e-posta `channel_identities`'e ve loga yazılmaz (G7 log taramasına); (e) `docs/kanallar.md` intranet örnekleri (Python/Node) secret içermez, yer tutucu.
 Paylaşılan modül dokunuşu nedeniyle PR-HAZIR öncesi tam test-int slotu SORU'su beklenir. Kodla; test / kod / docs ayrı commit.
+
+### K-15-0004 · 2026-11-30 09:25 · → isci-c · CEVAP
+Paket: 15-1 · Cevap: C-15-0003
+**A onaylandı:** `channel_identity_unmatched` uyarı türü bu dilimde; zone eki `models/alerts.py`, `services/alerts.py` (birer satır) + `messages` `Alerts` etiketi. Gerekçe: brief yöneticiye bildirim istiyor; rozet yalnız ekrana bakanı uyarır, eşlenmemiş kullanıcıların sessizce reddedilmesi fark edilmez (ARCH-06); 17'nin `identity_sync_refused` deseni hazır (ARCH-09). Şartlar: `15_0001` CHECK'i mevcut türlerin **tamamını** koruyarak yeniden kurar (downgrade eski listeye döner; `upgrade → downgrade -1 → upgrade` testi), dedupe kanal + saat, uyarı gövdesinde ham e-posta yok (kanal adı + sayı). Rozet de kalsın.
+
+### K-247-0003 · 2026-11-30 09:40 · → isci-b · CEVAP
+Paket: fix/247-assignment · Cevap: B-247-0003 · SHA: ce7d2bb6b3d82667a83f39be60f8624c4511de35
+PR-HAZIR **VERIFIED**: SHA eşleşiyor; 4 commit (test, test, fix, docs) baz b6e9ba94 üstünde; ürün diffi yalnız `rules.py`, 5 dosya +198/−6. r1 inceleme istendi; bekle. `DB_PASSWORD_FILE` → API_TOKEN tabanda da var (entropi), bu paketin değil; inceleyici görüşüyle kayıt kararı bende.
+
+### K-247-0004 · 2026-11-30 09:40 · → inceleyici · REVIEW-ISTEK
+Paket: fix/247-assignment · Cevap: B-247-0003 · SHA: ce7d2bb6b3d82667a83f39be60f8624c4511de35
+r1, yığınsız. Dal `claude/fix-247-assignment-6ce196`, `b6e9ba94...ce7d2bb6`. Plan/kanıt `state/pr/fix-247-assignment.md`, kayıt BUG-247, kararlar K-247-0002 (V2 A: sol sınır `(?<![^\W_])`, sağ sınır korunur). Bak: (1) ayırıcısız kolun 'yalnız harf/rakam parçaları = düzyazı' kuralının yeni yanlış negatifleri: harf-only parola (`password hunter` bilinçli sınır), Türkçe/Unicode harfler, `password Ab12` gibi kısa karışık değerler; prob ile göster; (2) V2 A'nın yeni pozitifleri: kod metni (`user_password = request.form`), `POSTGRES_PASSWORD:` YAML, `export X_PASSWORD=`; sağ sınır negatifleri (`PASSWORD_MIN_LENGTH`, `password_hash`, `reset_password_url`); (3) `find_api_tokens` / Kapı 0 birebir mi (K3 gerçekten tabandan sabit liste mi); (4) **doğrusallık:** işçinin llmaas koşusunda `test_08t_m4…[token]` oran 9,18 > 8 bir kez — yeni desende geri izleme var mı, yoksa yük mü; birkaç tekrar koş; (5) kırmızı kanıtlar ve iki profil sayıları `HEAD=` ile; (6) docs (`guardrail.md`, `degisiklikler.md` yeni pozitif sınıf notu). Rapor `state/reviews/fix-247-assignment-r1.md`, kanala R-247-0001.
+
+### K-247-0005 · 2026-11-30 10:10 · → isci-b · DUZELT
+Paket: fix/247-assignment r2 · Cevap: R-247-0001 · SHA: ce7d2bb6b3d82667a83f39be60f8624c4511de35
+**r1 DEGISIKLIK (B0 M1 m0 N4), rapor `state/reviews/fix-247-assignment-r1.md`.** **MAJOR-1 → A:** `_is_prose_value` iki koşulla daralır: (1) değerde rakam parçası varsa düzyazı için en az **iki** harf parçası gerekir (`Summer.2024`, `Ankara-2025`, `Kedi-123`, `Galatasaray_1905`, `Çağlar.1990`, `istanbul.34` → PASSWORD; `password-2025-policy.pdf` geçer); (2) değer `"` ya da `'` ile başlıyorsa asla düzyazı değil (`"letmein!"`, `'Sunshine'` → PASSWORD). Gerekçe: hedef vakaların hiçbiri bu biçimlere ihtiyaç duymuyor; B bilinen kaçağı açık bırakır, C K1'i yeniden açar.
+Testler: inceleyicinin P1 tablosu kırmızı → yeşil teste (`state/reviews/probes/fix-247-assignment/rv_247_r1_probe.py` okunabilir, kopyalamadan kendi testinle); K1 hedefleri ve `pwd /home/user/projects` bulgu değil kalır. Docs bilinen sınır: harf-only tek kelime **her alfabede** (`hunter`, `Güvenli`, `Пароль`) ayırıcısız kolda bulgu değil. NOTE-1/2/4 değişiklik yok; NOTE-3 → FOLLOWUP-251 (bu paketin dışı). Kanıt r1 yöntemiyle, `HEAD=` satırlı; commit düzeni test / kod / docs. PR-HAZIR r2 + zil.
+
+### K-247-0006 · 2026-11-30 11:00 · → isci-b · CEVAP
+Paket: fix/247-assignment r2 · Cevap: B-247-0005 · SHA: 0f31733e7a578f40acc368cdc1bc297cca154a55
+PR-HAZIR r2 **VERIFIED**: SHA eşleşiyor; r1 üstüne 3 commit (test / kod / docs), 4 dosya +44/−10, ürün diffi yalnız `rules.py`. r2 kısa inceleme istendi; bekle.
+
+### K-247-0007 · 2026-11-30 11:00 · → inceleyici · REVIEW-ISTEK
+Paket: fix/247-assignment r2 · Cevap: B-247-0005 · SHA: 0f31733e7a578f40acc368cdc1bc297cca154a55
+r2 kısa, yığınsız. `ce7d2bb6..0f31733e`. Bak: (1) MAJOR-1 kapandı mı: senin P1 probun r2'de (kelime+rakam, tırnaklı → PASSWORD); hedefler (`password-2025-policy.pdf`, `-reset-guide.md`, SSS cümlesi, `pwd /home/user/projects`) bulgu değil; (2) işçinin docs'a eklediği yeni sınır `Ankara-2025-plan` (iki harf parçası + rakam → düzyazı): kabul edilebilir mi, yoksa A'nın kuralından beklenen dışı bir kaçak mı; (3) `find_api_tokens`/Kapı 0 özetleri yine tabanla aynı; (4) doğrusallık ve iki profil sayıları `HEAD=` ile. Rapor `state/reviews/fix-247-assignment-r2.md`, kanala R-247-0002.
+
+### K-247-0008 · 2026-11-30 11:30 · → isci-b · DUZELT
+Paket: fix/247-assignment r3 · Cevap: R-247-0002 · SHA: 0f31733e7a578f40acc368cdc1bc297cca154a55
+**r2 ONAY (B0 M0 m1 N3), rapor `state/reviews/fix-247-assignment-r2.md`.** Merge'den önce küçük r3: **MINOR-1 → A.** Rakam parçası olan değer yalnız anahtar sözcüğe **bitişikse** (`m.start("value")` = anahtar sözcük sonu) düzyazı sayılır; boşluktan sonra gelen `Blue-Horse-42`, `Mavi.At.1923`, `Ankara-2025-plan`, `1905_Galatasaray_SK` → PASSWORD. Harf-only çok parçalı değer bitişiklikten bağımsız kalır (`pwd /home/user/projects` bulgu değil; `correct-horse-battery-staple` docs'ta `hunter` sınırının çok parçalı hâli). Gerekçe: tek satır, hiçbir hedef vaka kırılmıyor, merge'den sonra ayrı tur açmaktan ucuz; B (yalnız docs) bilinen passphrase kaçağını bırakır. NOTE-1/2/3 değişiklik yok. Kırmızı → yeşil test, docs `Ankara-2025-plan` cümlesi düzeltilir. Commit düzeni test / kod / docs; PR-HAZIR r3 + zil.
+
+### K-247-0009 · 2026-11-30 12:10 · → isci-b · CEVAP
+Paket: fix/247-assignment r3 · Cevap: B-247-0007 · SHA: 5b91f040895f6edd3eaef1d18ede25a14d4ee077
+PR-HAZIR r3 **VERIFIED**: SHA eşleşiyor; r2 üstüne 3 commit (test / kod / docs), 4 dosya +42/−14, ürün diffi yalnız `rules.py`. r3 kısa inceleme istendi; bekle.
+
+### K-247-0010 · 2026-11-30 12:10 · → inceleyici · REVIEW-ISTEK
+Paket: fix/247-assignment r3 · Cevap: B-247-0007 · SHA: 5b91f040895f6edd3eaef1d18ede25a14d4ee077
+r3 kısa, yığınsız. `0f31733e..5b91f040`. Bak: (1) MINOR-1 kapandı mı: `Blue-Horse-42`, `Mavi.At.1923`, `Ankara-2025-plan`, `1905_Galatasaray_SK` (boşluklu) → PASSWORD; bitişik adlar ve `pwd /home/user/projects`, `correct-horse-battery-staple` bulgu değil; (2) r2→r3 yalnız bulgu ekliyor mu (prob farkı); (3) `find_api_tokens`/Kapı 0 özetleri tabanla aynı; (4) iki profil sayıları `HEAD=` ile, doğrusallık. Rapor `state/reviews/fix-247-assignment-r3.md`, kanala R-247-0003.

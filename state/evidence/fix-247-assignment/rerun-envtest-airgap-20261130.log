@@ -1,0 +1,5 @@
+HEAD=f6e113d58992ab479a9218bedd3be47a7c8b9f57
+PROFILE=airgap
+FILES=tests/unit/test_08t1c_6_ingest_raw_text_filter.py tests/unit/test_08t_20_http_ner_windows.py tests/unit/test_08t_24_ner_transport_errors.py tests/unit/test_08t_ner.py tests/unit/test_08t_r2_minors.py tests/unit/test_08t_r3_minors.py tests/unit/test_08t_secrets_linear.py
+.......................................                                  [100%]
+39 passed in 33.50s

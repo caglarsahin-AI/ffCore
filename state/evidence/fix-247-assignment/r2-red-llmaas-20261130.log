@@ -1,0 +1,250 @@
+HEAD=40c78ee812a58ea0e60e362b7ec07ced84fcde50
+PROFILE=llmaas
+FILES=tests/unit/test_f247_assignment.py
+..........................FFFFFFFFF..................                    [100%]
+=================================== FAILURES ===================================
+__ test_f247_r2_word_and_number_or_quoted_is_a_password[password Summer.2024] __
+
+text = 'password Summer.2024'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # r1 MAJOR-1 (K-247-0005 A): a word joined to a number is a common password, and a
+            # value that opens with a quote is quoted, not prose; both were findings at b6e9ba94.
+            "password Summer.2024",
+            "parola Ankara-2025",
+            "şifrem Kedi-123",
+            "password Galatasaray_1905",
+            "şifre Çağlar.1990",
+            "parolam istanbul.34",
+            "Wi-Fi şifresi Summer.2024",
+            'password "letmein!"',
+            "password 'Sunshine'",
+        ],
+    )
+    def test_f247_r2_word_and_number_or_quoted_is_a_password(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: password Summer.2024
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:86: AssertionError
+___ test_f247_r2_word_and_number_or_quoted_is_a_password[parola Ankara-2025] ___
+
+text = 'parola Ankara-2025'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # r1 MAJOR-1 (K-247-0005 A): a word joined to a number is a common password, and a
+            # value that opens with a quote is quoted, not prose; both were findings at b6e9ba94.
+            "password Summer.2024",
+            "parola Ankara-2025",
+            "şifrem Kedi-123",
+            "password Galatasaray_1905",
+            "şifre Çağlar.1990",
+            "parolam istanbul.34",
+            "Wi-Fi şifresi Summer.2024",
+            'password "letmein!"',
+            "password 'Sunshine'",
+        ],
+    )
+    def test_f247_r2_word_and_number_or_quoted_is_a_password(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: parola Ankara-2025
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:86: AssertionError
+__ test_f247_r2_word_and_number_or_quoted_is_a_password[\u015fifrem Kedi-123] __
+
+text = 'şifrem Kedi-123'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # r1 MAJOR-1 (K-247-0005 A): a word joined to a number is a common password, and a
+            # value that opens with a quote is quoted, not prose; both were findings at b6e9ba94.
+            "password Summer.2024",
+            "parola Ankara-2025",
+            "şifrem Kedi-123",
+            "password Galatasaray_1905",
+            "şifre Çağlar.1990",
+            "parolam istanbul.34",
+            "Wi-Fi şifresi Summer.2024",
+            'password "letmein!"',
+            "password 'Sunshine'",
+        ],
+    )
+    def test_f247_r2_word_and_number_or_quoted_is_a_password(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: şifrem Kedi-123
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:86: AssertionError
+_ test_f247_r2_word_and_number_or_quoted_is_a_password[password Galatasaray_1905] _
+
+text = 'password Galatasaray_1905'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # r1 MAJOR-1 (K-247-0005 A): a word joined to a number is a common password, and a
+            # value that opens with a quote is quoted, not prose; both were findings at b6e9ba94.
+            "password Summer.2024",
+            "parola Ankara-2025",
+            "şifrem Kedi-123",
+            "password Galatasaray_1905",
+            "şifre Çağlar.1990",
+            "parolam istanbul.34",
+            "Wi-Fi şifresi Summer.2024",
+            'password "letmein!"',
+            "password 'Sunshine'",
+        ],
+    )
+    def test_f247_r2_word_and_number_or_quoted_is_a_password(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: password Galatasaray_1905
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:86: AssertionError
+_ test_f247_r2_word_and_number_or_quoted_is_a_password[\u015fifre \xc7a\u011flar.1990] _
+
+text = 'şifre Çağlar.1990'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # r1 MAJOR-1 (K-247-0005 A): a word joined to a number is a common password, and a
+            # value that opens with a quote is quoted, not prose; both were findings at b6e9ba94.
+            "password Summer.2024",
+            "parola Ankara-2025",
+            "şifrem Kedi-123",
+            "password Galatasaray_1905",
+            "şifre Çağlar.1990",
+            "parolam istanbul.34",
+            "Wi-Fi şifresi Summer.2024",
+            'password "letmein!"',
+            "password 'Sunshine'",
+        ],
+    )
+    def test_f247_r2_word_and_number_or_quoted_is_a_password(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: şifre Çağlar.1990
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:86: AssertionError
+__ test_f247_r2_word_and_number_or_quoted_is_a_password[parolam istanbul.34] ___
+
+text = 'parolam istanbul.34'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # r1 MAJOR-1 (K-247-0005 A): a word joined to a number is a common password, and a
+            # value that opens with a quote is quoted, not prose; both were findings at b6e9ba94.
+            "password Summer.2024",
+            "parola Ankara-2025",
+            "şifrem Kedi-123",
+            "password Galatasaray_1905",
+            "şifre Çağlar.1990",
+            "parolam istanbul.34",
+            "Wi-Fi şifresi Summer.2024",
+            'password "letmein!"',
+            "password 'Sunshine'",
+        ],
+    )
+    def test_f247_r2_word_and_number_or_quoted_is_a_password(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: parolam istanbul.34
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:86: AssertionError
+_ test_f247_r2_word_and_number_or_quoted_is_a_password[Wi-Fi \u015fifresi Summer.2024] _
+
+text = 'Wi-Fi şifresi Summer.2024'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # r1 MAJOR-1 (K-247-0005 A): a word joined to a number is a common password, and a
+            # value that opens with a quote is quoted, not prose; both were findings at b6e9ba94.
+            "password Summer.2024",
+            "parola Ankara-2025",
+            "şifrem Kedi-123",
+            "password Galatasaray_1905",
+            "şifre Çağlar.1990",
+            "parolam istanbul.34",
+            "Wi-Fi şifresi Summer.2024",
+            'password "letmein!"',
+            "password 'Sunshine'",
+        ],
+    )
+    def test_f247_r2_word_and_number_or_quoted_is_a_password(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: Wi-Fi şifresi Summer.2024
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:86: AssertionError
+__ test_f247_r2_word_and_number_or_quoted_is_a_password[password "letmein!"] ___
+
+text = 'password "letmein!"'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # r1 MAJOR-1 (K-247-0005 A): a word joined to a number is a common password, and a
+            # value that opens with a quote is quoted, not prose; both were findings at b6e9ba94.
+            "password Summer.2024",
+            "parola Ankara-2025",
+            "şifrem Kedi-123",
+            "password Galatasaray_1905",
+            "şifre Çağlar.1990",
+            "parolam istanbul.34",
+            "Wi-Fi şifresi Summer.2024",
+            'password "letmein!"',
+            "password 'Sunshine'",
+        ],
+    )
+    def test_f247_r2_word_and_number_or_quoted_is_a_password(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: password "letmein!"
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:86: AssertionError
+__ test_f247_r2_word_and_number_or_quoted_is_a_password[password 'Sunshine'] ___
+
+text = "password 'Sunshine'"
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # r1 MAJOR-1 (K-247-0005 A): a word joined to a number is a common password, and a
+            # value that opens with a quote is quoted, not prose; both were findings at b6e9ba94.
+            "password Summer.2024",
+            "parola Ankara-2025",
+            "şifrem Kedi-123",
+            "password Galatasaray_1905",
+            "şifre Çağlar.1990",
+            "parolam istanbul.34",
+            "Wi-Fi şifresi Summer.2024",
+            'password "letmein!"',
+            "password 'Sunshine'",
+        ],
+    )
+    def test_f247_r2_word_and_number_or_quoted_is_a_password(text):
+>       assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+E       AssertionError: password 'Sunshine'
+E       assert 'PASSWORD' in []
+
+tests/unit/test_f247_assignment.py:86: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[password Summer.2024]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[parola Ankara-2025]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[\u015fifrem Kedi-123]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[password Galatasaray_1905]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[\u015fifre \xc7a\u011flar.1990]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[parolam istanbul.34]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[Wi-Fi \u015fifresi Summer.2024]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[password "letmein!"]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[password 'Sunshine']
+9 failed, 44 passed in 1.81s

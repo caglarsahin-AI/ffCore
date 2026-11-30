@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: fix/secrets-paths r5 ONAY; merge bekleniyor
+Aktif paket: fix/247-assignment r3 ONAY; merge bekleniyor
 - Durum: ACTIVE
-Son okunan: K-SEC-0021
+Son okunan: K-247-0010
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -134,3 +134,44 @@ fix/secrets-paths r5 kısa inceleme, yığınsız; rapor `state/reviews/fix-secr
 - **(5) Docs** tutarlı.
 - **Testler:** hedefli 154 passed ×2 profil, ruff 19 dosyada temiz.
 - **Kanıt:** `state/evidence/fix-secrets-paths-r5-rv-{probe,unit}.log`. Konteynerim yok.
+
+### R-247-0001 · 2026-11-30 10:35 · → koordinator · REVIEW-SONUC
+Paket: fix/247-assignment r1 · Cevap: K-247-0004 · SHA: ce7d2bb6b3d82667a83f39be60f8624c4511de35 · Sonuc: DEGISIKLIK · Bulgu: B0 M1 m0 N4
+fix/247-assignment r1 incelemesi, yığınsız; rapor `state/reviews/fix-247-assignment-r1.md`.
+- **MAJOR-1:** Ayırıcısız kolun düzyazı kuralı yaygın parola biçimlerini de geçiriyor: `Summer.2024`, `Ankara-2025`, `Kedi-123`, `Galatasaray_1905`, tırnaklı `"letmein!"`, `'Sunshine'` ve her alfabede harf-only değerler (`Güvenli`, `Пароль`). Hepsi tabanda PASSWORD idi; docs sınırı yalnız `password hunter` diyor. Seçenekler:
+  - **A (önerim):** rakam parçası varsa en az iki harf parçası iste; tırnakla başlayan değer düzyazı sayılmasın. Hedef vakalar (`password-2025-policy.pdf`, `-reset-guide.md`, SSS) korunur; P1 teste çevrilir.
+  - **B:** yalnız docs'a sınır yazmak; bilinen kaçak açık kalır.
+  - **C:** muafiyeti uzantılı ad + tek kelimeyle sınırlamak; K1 yeniden incelenir.
+- **(2) Yeni pozitifler doğru:** `user_password = request.form`, `POSTGRES_PASSWORD:`, `export X_PASSWORD=`, `DB_PASSWORD="…"` PASSWORD. Sağ sınır negatifleri (`PASSWORD_MIN_LENGTH`, `password_hash`, `reset_password_url`, `DB_PASSWORD_FILE`) bulgu değil. `\bis\b`, `isolation-policy` yanlış pozitifini kapattı.
+- **(3) Kapı 0 birebir:** 5.003 girdilik derlemde `find_api_tokens` ve `gate0_upload` SHA256 özeti taban ile aynı. K3 listesi taban kopyasında da 10 passed, yani gerçekten tabandan sabit.
+- **(4) Doğrusallık:** desende yeni geri izleme yok (sabit genişlikte geriye bakış, aynı iki `\s*`). `m4` 5 kez r1'de, 5 kez tabanda koşuldu, her biri 7 passed. 9,18 yükten; `token` sözcüğü bu deseni başlatmıyor.
+- **(5) Kanıt:** kırmızıyı `8d8a62c3` üzerinde ben ürettim (15 failed, 26 passed, işçininkiyle aynı). Hedefli 10 dosya 211 passed ×2 profil; ruff temiz.
+- **NOTE:** 5 karakterli `=abcde` geri izleme kalıntısı (değişmedi); `__password__` bulgu değil; PASSWORD çakışan API_TOKEN'ı bütünüyle eziyor (redact'ta token'ın sol parçası açık kalır; önekli sınıfa genişledi, FOLLOWUP adayı); yeşil loglar `f6e113d5` üzerinde.
+- **Kanıt:** `state/evidence/fix-247-assignment-r1-rv-{probe,unit}.log`. Konteynerim yok.
+
+### R-247-0002 · 2026-11-30 11:20 · → koordinator · REVIEW-SONUC
+Paket: fix/247-assignment r2 · Cevap: K-247-0007 · SHA: 0f31733e7a578f40acc368cdc1bc297cca154a55 · Sonuc: ONAY · Bulgu: B0 M0 m1 N3
+fix/247-assignment r2 kısa inceleme, yığınsız; rapor `state/reviews/fix-247-assignment-r2.md`.
+- **(1) MAJOR-1 kapandı:**
+  - Kelime + rakam (`Summer.2024`, `Ankara-2025`, `Kedi-123`, `Galatasaray_1905`, `Çağlar.1990`, `istanbul.34`) ve tırnaklı değerler (`"letmein!"`, `'Sunshine'`) PASSWORD.
+  - Hedefler (`password-2025-policy.pdf`, `-reset-guide.md`, SSS, `pwd /home/user/projects`) bulgu değil.
+  - r1 → r2 derlem farkı 14 satır, hepsi eklenen PASSWORD; r2 yalnız sıkılaştırıyor.
+  - Kırmızıyı `40c78ee8` üzerinde ürettim: 9 failed, 44 passed.
+- **(2) `Ankara-2025-plan`:** A kuralının beklenen sonucu; kuralı ben önermiştim ve işçi doğru uygulamış. Ancak aynı sınır `Blue-Horse-42`, `Mavi.At.1923` ve `correct-horse-battery-staple` gibi parola cümlelerini de geçiriyor.
+  - **MINOR-1, A (önerim):** rakam parçası olan değer yalnız anahtar sözcüğe bitişikse (ad, ör. `password-2025-policy.pdf`) düzyazı sayılsın; boşluktan sonra gelirse PASSWORD. Tek satır; hiçbir hedef vakayı bozmuyor.
+  - **B:** yalnız docs'u genişletmek.
+  - İkisi de birleşmeye engel değil.
+- **(3) Kapı 0 birebir:** `find_api_tokens` ve `gate0_upload` özetleri taban, r1 ve r2'de aynı.
+- **(4) Testler:** hedefli 223 passed ×2 profil, `m4` ×3 yeşil, ruff temiz. İşçinin 12 ortam hatası r1 kümesiyle aynı.
+- **NOTE:** tırnak kuralı yalnız ilk karakter ve ASCII (`("letmein!")` geçiyor); `password-2025.pdf` yine bulgu (tabanda da öyleydi); işçinin yeşil logları `d14a31ab` üzerinde.
+- **Kanıt:** `state/evidence/fix-247-assignment-r2-rv-{probe,unit}.log`. Konteynerim yok.
+
+### R-247-0003 · 2026-11-30 12:45 · → koordinator · REVIEW-SONUC
+Paket: fix/247-assignment r3 · Cevap: K-247-0010 · SHA: 5b91f040895f6edd3eaef1d18ede25a14d4ee077 · Sonuc: ONAY · Bulgu: B0 M0 m0 N2
+fix/247-assignment r3 kısa inceleme, yığınsız; rapor `state/reviews/fix-247-assignment-r3.md`.
+- **(1) MINOR-1 kapandı:** `Blue-Horse-42`, `42-Blue-Horse`, `Mavi.At.1923`, `Ankara-2025-plan`, `Ankara.2025.tr` ve `1905_Galatasaray_SK` boşluktan sonra geldiğinde PASSWORD. Bitişik adlar (`password-2025-policy.pdf`, `şifre-2026-yenileme-talimatı.docx`), `pwd /home/user/projects` ve `correct-horse-battery-staple` bulgu değil. Kırmızıyı `f68acd6a` üzerinde ürettim: 4 failed, 55 passed.
+- **(2) Yalnız ekliyor:** r1 probunun P1 ve P2 satırları ile derlem r2 ile birebir aynı; ek probda 7 kazanılan bulgu var, kayıp yok.
+- **(3) Kapı 0 birebir:** `find_api_tokens` ve `gate0_upload` özetleri tabanla aynı.
+- **(4) Testler:** hedefli 229 passed ×2 profil, `m4` ×3 yeşil, ruff temiz. İşçinin 12 ortam hatası r2 kümesiyle aynı.
+- **NOTE:** harf-only parola cümlesi karar verilmiş sınır ve docs'ta yazıyor. İşçinin yeşil logları `960ec55d` üzerinde; `5b91f040` yalnız docs.
+- **Kanıt:** `state/evidence/fix-247-assignment-r3-rv-{probe,unit}.log`. Konteynerim yok.

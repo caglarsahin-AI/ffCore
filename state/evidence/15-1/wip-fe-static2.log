@@ -1,0 +1,10 @@
+HEAD=b6e9ba94c481f5492d812d87982ef4b6c3479714 dirty_files=40
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+
+exit=0

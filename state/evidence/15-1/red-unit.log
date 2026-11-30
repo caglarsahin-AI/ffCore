@@ -1,0 +1,27 @@
+HEAD=b6e9ba94c481f5492d812d87982ef4b6c3479714 dirty_files=2 profile=llmaas
+
+==================================== ERRORS ====================================
+_______________ ERROR collecting tests/unit/test_15_1_tokens.py ________________
+tests/unit/test_15_1_tokens.py:62: in <module>
+    (_intranet(), "another-dummy-key-0123456789-0123456789", "signature"),
+     ^^^^^^^^^^^
+tests/unit/test_15_1_tokens.py:37: in _intranet
+    "aud": auth.WIDGET_INTRANET_AUDIENCE,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'ffcore.core.auth' has no attribute 'WIDGET_INTRANET_AUDIENCE'
+____________ ERROR collecting tests/unit/test_15_1_channel_rules.py ____________
+ImportError while importing test module '/work/backend/tests/unit/test_15_1_channel_rules.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_15_1_channel_rules.py:10: in <module>
+    from ffcore.channels import kinds, scope
+E   ModuleNotFoundError: No module named 'ffcore.channels'
+=========================== short test summary info ============================
+ERROR tests/unit/test_15_1_tokens.py - AttributeError: module 'ffcore.core.au...
+ERROR tests/unit/test_15_1_channel_rules.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+2 errors in 2.20s
+exit=2

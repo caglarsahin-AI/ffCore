@@ -1,0 +1,27 @@
+HEAD=0f31733e7a578f40acc368cdc1bc297cca154a55 tools=ffcore/tools:0.0.0-rv --network none (git archive copy; no stack)
+utc now 2026-11-30 05:37
+FILES=tests/unit/test_f247_assignment.py tests/unit/test_08t_secrets_linear.py tests/unit/test_08t_secrets_short.py tests/unit/test_08_egress_enforce.py tests/unit/test_fsp_1_secrets_paths.py tests/unit/test_fsp_2_gate0_name.py tests/unit/test_fsp_3_connector_paths.py tests/unit/test_fsp_4_egress_names.py tests/unit/test_08_recognizers.py tests/unit/test_08_engine.py
+-- targeted DEPLOY_PROFILE=llmaas
+223 passed in 17.82s
+-- targeted DEPLOY_PROFILE=airgap
+223 passed in 16.76s
+-- red: test commit 40c78ee8 (test_f247_assignment.py), llmaas
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[password Summer.2024]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[parola Ankara-2025]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[\u015fifrem Kedi-123]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[password Galatasaray_1905]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[\u015fifre \xc7a\u011flar.1990]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[parolam istanbul.34]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[Wi-Fi \u015fifresi Summer.2024]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[password "letmein!"]
+FAILED tests/unit/test_f247_assignment.py::test_f247_r2_word_and_number_or_quoted_is_a_password[password 'Sunshine']
+9 failed, 44 passed in 2.42s
+-- linearity x3, llmaas
+7 passed in 11.18s
+7 passed in 10.42s
+7 passed in 11.48s
+-- ruff (changed files)
+All checks passed!
+3 files already formatted
+left: containers=0 volumes=0
+utc now 05:39

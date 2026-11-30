@@ -1,0 +1,39 @@
+HEAD=b6e9ba94c481f5492d812d87982ef4b6c3479714 dirty_files=36
+
+> ffcore-frontend@0.1.0 gen:api
+> cp ../backend/openapi/03a.yaml mocks/openapi-03a.yaml && openapi-typescript mocks/openapi-03a.yaml -o lib/api/schema.d.ts && openapi-typescript ../backend/openapi/04a.yaml -o lib/api/schema-04a.d.ts && openapi-typescript ../backend/openapi/05a.yaml -o lib/api/schema-05a.d.ts && openapi-typescript ../backend/openapi/06a.yaml -o lib/api/schema-06a.d.ts && openapi-typescript ../backend/openapi/07.yaml -o lib/api/schema-07.d.ts && openapi-typescript ../backend/openapi/09.yaml -o lib/api/schema-09.d.ts && openapi-typescript ../backend/openapi/03c.yaml -o lib/api/schema-03c.d.ts && openapi-typescript ../backend/openapi/06b.yaml -o lib/api/schema-06b.d.ts && openapi-typescript ../backend/openapi/05b.yaml -o lib/api/schema-05b.d.ts && openapi-typescript ../backend/openapi/14.yaml -o lib/api/schema-14.d.ts && openapi-typescript ../backend/openapi/16.yaml -o lib/api/schema-16.d.ts && openapi-typescript ../backend/openapi/17.yaml -o lib/api/schema-17.d.ts && openapi-typescript ../backend/openapi/15.yaml -o lib/api/schema-15.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 mocks/openapi-03a.yaml → lib/api/schema.d.ts [487.2ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/04a.yaml → lib/api/schema-04a.d.ts [525.4ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/05a.yaml → lib/api/schema-05a.d.ts [281.9ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/06a.yaml → lib/api/schema-06a.d.ts [444.4ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/07.yaml → lib/api/schema-07.d.ts [174.1ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/09.yaml → lib/api/schema-09.d.ts [212.4ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/03c.yaml → lib/api/schema-03c.d.ts [446.6ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/06b.yaml → lib/api/schema-06b.d.ts [231.1ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/05b.yaml → lib/api/schema-05b.d.ts [218.5ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/14.yaml → lib/api/schema-14.d.ts [244.2ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/16.yaml → lib/api/schema-16.d.ts [322.6ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/17.yaml → lib/api/schema-17.d.ts [201.8ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/15.yaml → lib/api/schema-15.d.ts [242.1ms]
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+components/channels/channel-form.tsx(76,51): error TS2345: Argument of type '`errors.${string}`' is not assignable to parameter of type 'NamespacedMessageKeys<{ Home: { title: string; subtitle: string; }; Brand: { logoAlt: string; }; Theme: { label: string; system: string; light: string; dark: string; }; Locale: { label: string; en: string; tr: string; }; Nav: { groups: { ...; }; items: { ...; }; }; ... 44 more ...; Widget: { ...; }; }, "Channels">'.
+components/channels/channel-form.tsx(76,79): error TS2345: Argument of type '`errors.${string}`' is not assignable to parameter of type 'NamespacedMessageKeys<{ Home: { title: string; subtitle: string; }; Brand: { logoAlt: string; }; Theme: { label: string; system: string; light: string; dark: string; }; Locale: { label: string; en: string; tr: string; }; Nav: { groups: { ...; }; items: { ...; }; }; ... 44 more ...; Widget: { ...; }; }, "Channels">'.
+components/widget/widget-app.tsx(158,44): error TS2345: Argument of type '`errors.${string}`' is not assignable to parameter of type 'NamespacedMessageKeys<{ Home: { title: string; subtitle: string; }; Brand: { logoAlt: string; }; Theme: { label: string; system: string; light: string; dark: string; }; Locale: { label: string; en: string; tr: string; }; Nav: { groups: { ...; }; items: { ...; }; }; ... 44 more ...; Widget: { ...; }; }, "Widget">'.
+exit=2

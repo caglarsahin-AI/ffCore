@@ -1,0 +1,25 @@
+HEAD=b6e9ba94c481f5492d812d87982ef4b6c3479714 dirty_files=39
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/work/frontend[39m
+
+ [32m✓[39m tests/unit/test_10a_5_role_menu_visibility.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 143[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10a_8_messages_keys.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 6601[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects literal text in JSX [33m 6497[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10ab_11_same_origin.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 12611[2mms[22m[39m
+     [33m[2m✓[22m[39m rewrites /api/v1 to the backend, so the browser only sees the console origin [33m 1079[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps absolute backend addresses out of browser code [33m 11505[2mms[22m[39m
+ [32m✓[39m tests/unit/test_15_1_widget.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 888[2mms[22m[39m
+     [33m[2m✓[22m[39m lists channels with unmatched users; adding is an admin's [33m 376[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10ab_12_attr_literals.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 17996[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects a literal aria-label [33m 6549[2mms[22m[39m
+     [33m[2m✓[22m[39m finds no literal attribute text in the source tree (SidebarRail included) [33m 11144[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10a_3_no_hardcoded_colors.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 20949[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects export const A = () => <div className="bg-white p-2" />; [33m 6877[2mms[22m[39m
+     [33m[2m✓[22m[39m finds no violation in the source tree [33m 13862[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m38 passed[39m[22m[90m (38)[39m
+[2m   Start at [22m 05:49:41
+[2m   Duration [22m 23.42s[2m (transform 15.47s, setup 0ms, import 20.78s, tests 59.19s, environment 2.54s)[22m
+
+exit=0
