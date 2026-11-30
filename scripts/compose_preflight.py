@@ -256,7 +256,17 @@ def check(env: dict) -> list[str]:
                 "profile_backend_mismatch",
                 "the vllm profile needs DEPLOY_PROFILE=airgap and INFERENCE_BACKEND=vllm",
             )
-        lines.append("vllm: compose service (GPU), serves SEED_VLLM_MODEL")
+        # FOLLOWUP-243: vLLM refuses requests with tools unless it runs with a tool-call parser.
+        if not env.get("VLLM_TOOL_CALL_PARSER"):
+            raise PreflightError(
+                "vllm_tool_call_parser_missing",
+                "VLLM_TOOL_CALL_PARSER is empty (the model family's tool-call parser, e.g. hermes"
+                " for Qwen; without it tool calls, approvals and ask_user fail)",
+            )
+        parser = env["VLLM_TOOL_CALL_PARSER"]
+        lines.append(
+            f"vllm: compose service (GPU), serves SEED_VLLM_MODEL, VLLM_TOOL_CALL_PARSER={parser}"
+        )
 
     # 12-2 (FOLLOWUP-46): the application's database user. llmaas refuses the owner (DDL
     # rights in the application); airgap (the PayCore M3 server predates the role) says so.
