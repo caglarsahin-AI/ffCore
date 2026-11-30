@@ -191,6 +191,24 @@
       "model": "claude-opus-5-5",
       "durum": "AKTIF",
       "not": "dalga 10 koordinatörü; devir state/HANDOFF-koordinator-dalga9.md"
+    },
+    "local_a176f250-e911-42b1-85d0-f60e2b32ca3f": {
+      "rol": "isci-b",
+      "paket": "fix/247-assignment",
+      "pr": "fix-247-assignment",
+      "lease": "ffcore-isci-b-247",
+      "acildi": "2026-11-30T00:10",
+      "model": "claude-opus-5-5",
+      "durum": "AKTIF"
+    },
+    "local_3d9118dd-7e7c-4fbc-b1e0-a9bbe6f6516a": {
+      "rol": "isci-c",
+      "paket": "15-1",
+      "pr": "15-1",
+      "lease": "ffcore-isci-c-15",
+      "acildi": "2026-11-30T00:10",
+      "model": "claude-opus-5-5",
+      "durum": "AKTIF"
     }
   }
 }

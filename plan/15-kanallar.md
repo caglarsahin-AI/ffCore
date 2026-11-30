@@ -22,7 +22,7 @@ Kullanıcının agent'a zaten çalıştığı yerden ulaşması: intranet sayfas
 
 ### Web widget (her iki profil)
 
-- `services/widget/`: tek `<script>` etiketiyle intranet sayfasına gömülen sohbet balonu; 11'deki sohbet bileşenlerinin hafif sürümü; tema açık/koyu, Türkçe.
+- `frontend/public/widget/ffcore-widget.js` + `frontend/app/(widget)/` rota grubu (30 Kasım 2026 düzeltmesi, K-15-0003: ayrı servis yok, iframe aynı origin): tek `<script>` etiketiyle intranet sayfasına gömülen sohbet balonu; 11'deki sohbet bileşenlerinin hafif sürümü; tema açık/koyu, Türkçe.
 - Kimlik: sayfadan verilen imzalı kısa ömürlü token (kurumun intranet oturumundan türetilir) ya da widget içi giriş.
 - Agent sihirbazında "Kanallar > Widget" sekmesi: gömme kodu, izin verilen alan adları, karşılama metni.
 
