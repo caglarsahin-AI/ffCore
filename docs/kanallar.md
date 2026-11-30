@@ -154,8 +154,8 @@ The widget makes none. `airgap` needs no egress entry for it.
 - **Per-address limit behind the console:** the browser calls the API through the console's
   `/api/v1` rewrite, so the backend sees the frontend's address. The exchange's per-address
   bucket (300 per minute) is therefore per console instance, not per browser; the channel's own
-  limit is the real bound. A trusted forwarded-address setting is a platform-wide follow-up (it
-  also affects API keys' allowed networks).
+  limit is the real bound. A trusted forwarded-address setting is a platform-wide follow-up
+  (FOLLOWUP-252; it also affects API keys' allowed networks).
 - **The intranet vouches for the e-mail.** Whoever holds the signing key can open a session for
   any member of the project; that is why only a project admin makes or rotates it. Rotate it if
   it may have leaked; the old key stops at once.
