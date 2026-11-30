@@ -1,6 +1,6 @@
 # FFCore marka ve ikon varlıkları
 
-FFCore (Kurumsal Yapay Zekâ Platformu / Enterprise AI Agent Platform), FastFlow (FF) ürün ailesinin (`ffengine.com`) üyesidir. Aile kimliği: iki italik **F** (mavi + turuncu), lacivert zemin, Inter yazı tipi. Bu dizin ürünün tanıtım görsellerini ve ikon paketini tutar. Ürün ikonunun vektör (SVG) kaynağı **yoktur**: ürün varlıkları `png/ffcore-brand-variant-b.png` render'ından kırpılarak üretilmiştir (karar, 29 Ekim 2026). `concepts/` altındaki üç kavram taslağının (`cekirdek`, `dugum`, `yorunge`) SVG'leri vardır; bunlar seçilmeyen alternatiflerdir, üründe kullanılmaz.
+FFCore (Kurumsal Yapay Zekâ Platformu / Enterprise AI Agent Platform), FF ürün ailesinin üyesidir (çatı marka Axentra, karar 30 Kasım 2026; "FastFlow" adı kullanılmaz). Aile kimliği: iki italik **F** (mavi + turuncu), lacivert zemin, Inter yazı tipi. Bu dizin ürünün tanıtım görsellerini ve ikon paketini tutar. Ürün ikonunun vektör (SVG) kaynağı **yoktur**: ürün varlıkları `png/ffcore-brand-variant-b.png` render'ından kırpılarak üretilmiştir (karar, 29 Ekim 2026). `concepts/` altındaki üç kavram taslağının (`cekirdek`, `dugum`, `yorunge`) SVG'leri vardır; bunlar seçilmeyen alternatiflerdir, üründe kullanılmaz.
 
 ## Renk belirteçleri
 
@@ -8,8 +8,8 @@ FFEngine sitesinden okunan değerler; `frontend/styles/tokens.css` koyu tema bun
 
 | Belirteç | Değer | Kullanım |
 |---|---|---|
-| FastFlow mavi | `#1E88E5` (gradyan `#3898EC` → `#1565C0`) | sol F, birincil vurgu |
-| FastFlow turuncu | `#FF6B00` (gradyan `#FF8A00` → `#E65100`) | sağ F, ikincil vurgu |
+| FF mavi | `#1E88E5` (gradyan `#3898EC` → `#1565C0`) | sol F, birincil vurgu |
+| FF turuncu | `#FF6B00` (gradyan `#FF8A00` → `#E65100`) | sağ F, ikincil vurgu |
 | Çekirdek cyan | `#00E5FF` | merkez ışık |
 | Zemin | `#0A192F` | koyu zemin |
 | Kart zemini | `#112240` | rozet, panel |
