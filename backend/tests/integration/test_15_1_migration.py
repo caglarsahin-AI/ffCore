@@ -20,9 +20,9 @@ def _columns(db, table) -> set[str]:
 def test_15_1_migration_schema_and_roundtrip(scratch_db):
     db = scratch_db
     heads = [line for line in db.run("heads").splitlines() if line.strip()]
-    assert len(heads) == 1 and "15_0001" in heads[0]
+    # 15_0002 (15-2, channel_threads) sits above 15_0001: one head.
+    assert len(heads) == 1 and "15_0002" in heads[0]
     assert {"channels", "channel_bindings", "channel_identities"} <= db.tables()
-    assert "channel_threads" not in db.tables()  # 15-2 (K-15-0003 S3)
     assert {"ck_channels_kind", "ck_channels_status"} <= _checks(db, "channels")
     assert {"ck_channel_bindings_scope", "ck_channel_bindings_room"} <= _checks(
         db, "channel_bindings"
@@ -34,7 +34,9 @@ def test_15_1_migration_schema_and_roundtrip(scratch_db):
     assert "channel_identity_unmatched" in kinds and "identity_sync_refused" in kinds
     assert "budget_threshold" in kinds and "checkpoint_purge_overdue" in kinds
     db.alembic("downgrade", "17_0001")
-    assert not {"channels", "channel_bindings", "channel_identities"} & db.tables()
+    assert not {"channels", "channel_bindings", "channel_identities", "channel_threads"} & (
+        db.tables()
+    )
     kinds = _alert_kinds(db)
     assert "channel_identity_unmatched" not in kinds and "identity_sync_refused" in kinds
     db.alembic("upgrade", "heads")

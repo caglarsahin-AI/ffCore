@@ -199,7 +199,8 @@ describe("test_15_1_channels_screen", () => {
     fireEvent.click(within(form).getByTestId("channel-submit"));
     expect((await screen.findByTestId("channel-key-value")).textContent).toBe("dummy-not-secret-signing-key");
     const post = calls.find((c) => c.method === "POST");
-    expect(post?.body).toEqual({ kind: "widget", name: "Intranet", agent_key: "asistan", allowed_origins: [ORIGIN], greeting: null, rate_limit_per_min: 60 });
+    // 15-2: every create carries the channel's language (a widget's stays the default).
+    expect(post?.body).toEqual({ kind: "widget", name: "Intranet", agent_key: "asistan", allowed_origins: [ORIGIN], greeting: null, rate_limit_per_min: 60, locale: "en" });
   });
 
   it("keeps the form's origin refusals on the field", async () => {
