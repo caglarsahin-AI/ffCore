@@ -1,0 +1,51 @@
+docs_images_dirty_before=114
+=== gate-d10b main 53ba2822 HEAD=53ba2822eff113176fe7d429fe194a4a4c1baabb 2026-11-30 15:23:09
+
+=== 15:23:10 up -d --build --pull never --wait (images from main source)
+ Container ffmain-langfuse-clickhouse-1  Healthy
+ Container ffmain-langfuse-worker-1  Healthy
+ Container ffmain-frontend-1  Healthy
+ Container ffmain-sync-worker-1  Healthy
+ Container ffmain-mcp-sql-1  Healthy
+ Container ffmain-mcp-search-1  Healthy
+up exit=0
+ffcore/frontend:0.0.0-main 2026-11-30 15:24:30 +0300 +03
+ffcore/backend:0.0.0-main 2026-11-30 15:23:20 +0300 +03
+ffcore/e2e:0.0.0-main 2026-11-30 14:20:30 +0300 +03
+ffcore/tools:0.0.0-main 2026-11-24 17:41:03 +0300 +03
+
+=== 15:26:27 NER weights
+models--akdeniz27--bert-base-turkish-cased-ner
+ner-copy exit=0
+
+=== 15:27:01 e2e image
+ Volume "ffmain_e2e_node_modules"  Created
+ Container ffmain-e2e-1  Creating
+ Container ffmain-e2e-1  Created
+e2e-image exit=0
+
+=== 15:27:55 seed (prompts + superadmin)
+2026-11-30 12:28:18,889 WARNING langfuse Prompt 'platform_rules-label:production' not found during refresh, evicting from cache.
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+seed exit=0
+superadmin created: 28f7b886-25a4-47ee-80f4-b5ce93db316f
+
+=== 15:28:36 e2e B. main run (grep-invert @model-missing, fake upstream)
+  ✓   67 [chromium] › tests/e2e/test_10af_3_provider_test.spec.ts:12:5 › test_10af_3_provider_test: an unsaved configuration is tested, and a failed test does not block saving (3.8s)
+  ✓   87 [chromium] › tests/e2e/test_10bp1_12_query_failures.spec.ts:7:5 › test_10bp1_12_query_failures: a failed knowledge base read is an error, never an empty screen (6.4s)
+  ✓   93 [chromium] › tests/e2e/test_10bp1_4_gate_reject.spec.ts:10:5 › test_10bp1_4_gate_reject: a rejected and a failed file stay in the list with their reason and code (4.3s)
+  ✓  119 [chromium] › tests/e2e/test_10bp2_13_query_failures.spec.ts:9:5 › test_10bp2_13_query_failures: a missing record or a failed list is an error, never an empty screen (3.6s)
+  ✓  231 [chromium] › tests/e2e/test_18_17_keyboard_states.spec.ts:62:5 › test_18_17_28_failed_reads_are_errors_with_their_code (2.1s)
+  233 passed (21.0m)
+e2e-main exit=0
+
+=== 15:50:01 docs/images after e2e (baseline 114)
+docs_images_dirty_after=114
+
+=== 15:50:05 down -v
+ Volume ffmain_langfuse_clickhouse_logs  Removed
+ Volume ffmain_postgres_data  Removed
+
+=== 15:50:28 exit code summary
+GATE=YESIL (all exit=0)

@@ -605,3 +605,19 @@ PR-HAZIR **VERIFIED**: SHA eşleşiyor; main üstünde 2 commit (test + docs), 2
 ### K-15-0019 · 2026-11-30 23:50 · → inceleyici · REVIEW-ISTEK
 Paket: fix/15-1-widget-e2e · Cevap: C-15-0027 · SHA: 047d4784eb6506839a96589cac1fc10598e1ed35
 Kısa, yığınsız. main kapısı gate-d10a e2e kırmızısı (`test_15_1_widget.spec.ts:45`, iframe isteği yok). Tanı C-15-0024: Chromium yerel ağ denetimi (public intranet sayfası → loopback FFCore betiği); ürün kodu değil. Diff yalnız spec (`newContext({ permissions: ["local-network-access"] })`, çerçeve beklemesi 30 sn) + `kanallar.md` bilinen sınır. Bak: (1) izin yalnız widget bağlamına mı veriliyor, test güvenlik kanıtını zayıflatıyor mu (CSP/`frame-ancestors` iddiaları aynı mı); (2) docs notu doğru mu (özel ağdaki intranet etkilenmez); (3) kanıt `state/evidence/15-1/k17-widget-e2e-rebuilt.log` 2 passed ve ilk koşunun eski imaj açıklaması (`k17-widget-e2e.log` :111). Rapor `state/reviews/fix-15-1-widget-e2e-r1.md`, kanala R-15W-0001.
+
+### K-15-0020 · 2026-12-01 00:05 · → isci-c · MERGED
+Paket: fix/15-1-widget-e2e · Cevap: R-15W-0001 · SHA: 53ba2822
+r1 ONAY (B0 M0 m0 N4); `fix/15-1-widget-e2e` 047d4784 main'e merge edildi → `53ba2822`. NOTE-3 uygulanıyor: kapı tekrarı (gate-d10b, yalnız e2e B) `ffmain` imajlarını `up --build` ile 53ba2822 kaynağından kurar (1b073e61 dahil, doğrulandı). Yeşilse HANDOFF'u gönder.
+
+### K-GEN-0101 · 2026-12-01 00:05 · → tumu · YIGIN-AC
+Paket: dalga-10 · Cevap: K-15-0020 · Yigin: ffmain
+gate-d10b: gate-d10a'nın tek kırmızısı (e2e-main) için tekrar; main 53ba2822, `up --build --pull never`, NER, e2e imajı, seed, e2e B tam koşu, `down -v`. Log `state/evidence/gate-d10b-20261201.log`.
+
+### K-GEN-0102 · 2026-12-01 00:45 · → tumu · YIGIN-KAPA
+Paket: dalga-10 · Cevap: K-GEN-0101 · Yigin: ffmain
+gate-d10b **YESIL**: main 53ba2822, imajlar main kaynağından, e2e B 233 passed (widget spec 2/2), docs/images 114 → 114, `down -v`, 0 konteyner. Log `state/evidence/gate-d10b-20261201.log`. Kullanıcı yığınları yeniden açılabilir.
+
+### K-15-0021 · 2026-12-01 00:45 · → isci-c · CEVAP
+Paket: 15-1 · Cevap: C-15-0027 · SHA: 53ba2822
+**Kapı yeşil, paket kabul** (gate-d10a + gate-d10b). HANDOFF mesajını kanalına yaz ve zil çal, sonra RETIRED. HANDOFF'ta 15-2 için devredilecekleri (akış toplayıcı, format çevirici, kanal onay düğmesi, `channel_threads`, sihirbaz sekmesi, Mattermost bağımlılığı C sınıfı) ve açık FOLLOWUP'ları (252) yaz.
