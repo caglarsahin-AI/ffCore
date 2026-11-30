@@ -565,3 +565,122 @@ def test_15_1_read_mode_get_parity(widget):
         edit_answer, read_answer = w["admin"].get(path), read.get(path)
         assert edit_answer.status_code == read_answer.status_code == 200, path
         assert edit_answer.json() == read_answer.json(), path
+
+
+# --- r1 MAJOR-1 (K-15-0009 A): the session reaches only its own widget runs of its agent --------
+
+
+def _approval_on(pg, run_id):
+    approval_id = uuid.uuid4()
+    pg.execute(
+        "INSERT INTO approvals (id, project_id, run_id, tool_call_id, action, arguments,"
+        " args_hash, status, assigned_role, expires_at, created_by)"
+        " SELECT %s, project_id, id, 'tc-1', 'desk__close', '{}'::jsonb, %s, 'pending',"
+        " 'analyst', now() + interval '1 hour', 't' FROM runs WHERE id = %s",
+        (approval_id, "a" * 64, run_id),
+    )
+    return approval_id
+
+
+def _status_and_code(response):
+    try:
+        code = (response.json().get("error") or {}).get("code")
+    except ValueError:
+        code = None
+    return response.status_code, code
+
+
+def _run_calls(project_id, run_id):
+    r = _p(project_id, f"/runs/{run_id}")
+    return [
+        ("GET", r),
+        ("GET", f"{r}/events"),
+        ("GET", f"{r}/stream"),
+        ("GET", f"{r}/sources/{uuid.uuid4()}"),
+        ("POST", f"{r}/cancel"),
+        ("POST", f"{r}/feedback"),
+        ("POST", f"{r}/resume"),
+    ]
+
+
+def test_15_1_widget_session_cannot_reach_other_runs(widget, pg):
+    w = widget
+    pid = w["project_id"]
+    # The same user's console chat run with the same agent, and a run of another agent.
+    chat = w["client_factory"](w["user_email"])
+    console_events = post_run(chat, pid, input="Konsoldan soru")
+    console_run = console_events[0][2]["run_id"]
+    console_conversation = console_events[0][2]["conversation_id"]
+    publish(pg, pid, definition(), key="baska")
+    other_agent_run = post_run(chat, pid, key="baska")[0][2]["run_id"]
+    # Another member's widget run.
+    _, other_email = w["make_user"](memberships={pid: ("user", "edit")})
+    other, other_body = _session(w, other_email)
+    other_run = _widget_run(other, w, _bearer(other_body))[0][2]["run_id"]
+
+    anon, body = _session(w)
+    headers = _bearer(body)
+    for run_id in (console_run, other_agent_run, other_run, str(uuid.uuid4())):
+        for method, path in _run_calls(pid, run_id):
+            body_json = {} if method == "POST" else None
+            response = anon.request(method, path, headers=headers, json=body_json)
+            assert _status_and_code(response) == (403, "widget_scope"), (path, response.text)
+    messages = anon.get(_p(pid, f"/conversations/{console_conversation}/messages"), headers=headers)
+    assert _status_and_code(messages) == (403, "widget_scope")
+    rows = audit_rows(pg, "channel.scope_denied", project=pid)
+    assert any(r[2].get("reason") == "resource_not_in_channel" for r in rows)
+
+    # Its own widget run and conversation stay open.
+    own = _widget_run(anon, w, headers)
+    own_run, own_conversation = own[0][2]["run_id"], own[0][2]["conversation_id"]
+    assert anon.get(_p(pid, f"/runs/{own_run}"), headers=headers).status_code == 200
+    assert anon.get(_p(pid, f"/runs/{own_run}/events"), headers=headers).status_code == 200
+    own_messages = anon.get(_p(pid, f"/conversations/{own_conversation}/messages"), headers=headers)
+    assert own_messages.status_code == 200
+
+
+def test_15_1_widget_approver_cannot_decide_outside_the_channel(widget, pg):
+    w = widget
+    pid = w["project_id"]
+    _, analyst = w["make_user"](memberships={pid: ("analyst", "edit")})
+    console = w["client_factory"](analyst)
+    console_run = post_run(console, pid)[0][2]["run_id"]
+    publish(pg, pid, definition(), key="baska")
+    other_agent_run = post_run(console, pid, key="baska")[0][2]["run_id"]
+    anon, body = _session(w, analyst)
+    headers = _bearer(body)
+    own_run = _widget_run(anon, w, headers)[0][2]["run_id"]
+    for run_id in (console_run, other_agent_run):
+        approval = _approval_on(pg, run_id)
+        for verb in ("approve", "reject"):
+            response = anon.post(
+                _p(pid, f"/approvals/{approval}/{verb}"), json={"note": None}, headers=headers
+            )
+            assert _status_and_code(response) == (403, "widget_scope"), (run_id, verb)
+    unknown = anon.post(
+        _p(pid, f"/approvals/{uuid.uuid4()}/approve"), json={"note": None}, headers=headers
+    )
+    assert _status_and_code(unknown) == (403, "widget_scope")
+    # Its own widget run's approval passes the scope; 07 decides the rest.
+    own = anon.post(
+        _p(pid, f"/approvals/{_approval_on(pg, own_run)}/approve"),
+        json={"note": None},
+        headers=headers,
+    )
+    assert _status_and_code(own)[1] != "widget_scope", own.text
+
+
+# --- r1 MINOR-1 (K-15-0009 A): bad tokens do not spend the channel's bucket ---------------------
+
+
+def test_15_1_bad_tokens_do_not_lock_the_channel(widget):
+    w = widget
+    w["admin"].patch(
+        _p(w["project_id"], f"/channels/{w['channel_id']}"), json={"rate_limit_per_min": 2}
+    )
+    anon = w["client_factory"]()
+    for _ in range(5):
+        junk = _token(w["channel_id"], "another-dummy-key-0123456789-0123456789", "x@y.test")
+        assert _exchange(anon, w["channel_id"], junk).status_code == 401
+    valid = _exchange(anon, w["channel_id"], _token(w["channel_id"], w["key"], w["user_email"]))
+    assert valid.status_code == 200, valid.text

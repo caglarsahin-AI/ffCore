@@ -164,3 +164,21 @@ def test_15_1_widget_sources_exist():
 def test_15_1_widget_no_external_urls(path):
     text = path.read_text(encoding="utf-8")
     assert not ABSOLUTE_URL.findall(text), f"{path}: absolute URL in widget asset"
+
+
+# r1 MAJOR-1: the matched rule names the resource the resolver must bind to the channel.
+@pytest.mark.parametrize(
+    ("method", "path", "expected"),
+    [
+        ("POST", f"{P}/agents/asistan/runs", ("start_run", None)),
+        ("GET", f"{P}/runs/{RUN}", ("run", RUN)),
+        ("GET", f"{P}/runs/{RUN}/stream", ("run", RUN)),
+        ("POST", f"{P}/runs/{RUN}/cancel", ("run", RUN)),
+        ("GET", f"{P}/conversations/{CONV}/messages", ("conversation", CONV)),
+        ("POST", f"{P}/approvals/{APPROVAL}/reject", ("approval", APPROVAL)),
+        ("GET", f"{P}/runs", None),
+    ],
+)
+def test_15_1_scope_match_names_the_resource(method, path, expected):
+    match = scope.match(method, path, project_id=PID, agent_key="asistan")
+    assert (None if match is None else (match.rule, match.resource_id)) == expected

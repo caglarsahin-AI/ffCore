@@ -91,6 +91,21 @@ test("test_15_1_widget: the widget answers like the chat, inside its origins onl
   // Airgap: the widget loaded nothing but the intranet page and the FFCore origin.
   expect([...seen].sort()).toEqual([consoleOrigin, INTRANET].sort());
 
+  // r1 MAJOR-1: the widget session cannot open the user's console run (same agent, same user).
+  const runs = await apiCall<{ items: { id: string; agent_id: string }[] }>("GET", `/projects/${alpha.id}/runs?channel=chat`);
+  const consoleRun = runs.items.find((r) => r.agent_id === agent.id);
+  expect(consoleRun).toBeTruthy();
+  const exchanged = (await (
+    await fetch(`${consoleOrigin}/api/v1/auth/exchange`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ channel_id: created.id, token: intranetToken(created.id, created.signing_key, analyst.email) }),
+    })
+  ).json()) as { access_token: string };
+  const crossed = await fetch(`${consoleOrigin}/api/v1/projects/${alpha.id}/runs/${consoleRun!.id}`, { headers: { authorization: `Bearer ${exchanged.access_token}` } });
+  expect(crossed.status).toBe(403);
+  expect(((await crossed.json()) as { error: { code: string } }).error.code).toBe("widget_scope");
+
   // The run is a widget run, counted on the channel.
   const stats = await apiCall<{ runs: number }>("GET", `/projects/${alpha.id}/channels/${created.id}/stats`);
   expect(stats.runs).toBe(1);

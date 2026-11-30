@@ -8,7 +8,7 @@ import { acceptMessage, postToParent, tokenRequester } from "@/components/widget
 import type { BridgeMessage } from "@/components/widget/bridge";
 import { embedSnippet, parseOrigins } from "@/lib/api/channels-queries";
 import { canOpen, itemForPath } from "@/lib/navigation";
-import { CONSOLE_FRAME_HEADERS, NO_FRAMING, widgetChannelId, widgetFrameAncestors } from "@/lib/widget-frame";
+import { CONSOLE_FRAME_HEADERS, NO_FRAMING, widgetChannelId, widgetFrameAncestors, widgetPathPolicy } from "@/lib/widget-frame";
 
 import { renderGov, stubApi } from "./gov-support";
 
@@ -66,6 +66,13 @@ describe("test_15_1_frame_headers", () => {
     expect(widgetFrameAncestors({ status: "active", allowed_origins: [] })).toBe(NO_FRAMING);
     expect(widgetFrameAncestors({ status: "active", allowed_origins: ["*", "'self'", "https://x.local/path"] })).toBe(NO_FRAMING);
     expect(widgetFrameAncestors(null)).toBe(NO_FRAMING);
+  });
+
+  it("refuses framing on /widget/ paths that are no channel page (r1 NOTE-1)", () => {
+    expect(widgetPathPolicy(`/widget/${CID}`)).toEqual({ channelId: CID });
+    for (const path of ["/widget/abc", `/widget/${CID}/x`, "/widget/", "/widget/ffcore-widget.js"]) {
+      expect(widgetPathPolicy(path), path).toEqual({ policy: NO_FRAMING });
+    }
   });
 
   it("refuses framing on every console path except the widget page", () => {
