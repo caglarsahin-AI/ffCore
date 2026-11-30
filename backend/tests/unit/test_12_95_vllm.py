@@ -62,6 +62,9 @@ def test_12_5c_vllm_overlay_service():
     # One name: what vLLM serves is what the seed registers (deploy/seed/models.airgap.yaml).
     assert "--served-model-name ${SEED_VLLM_MODEL:?" in command
     assert "--max-model-len ${VLLM_MAX_MODEL_LEN:?" in command
+    # FOLLOWUP-243: tool calls (approvals, ask_user) need both flags; the parser has no default.
+    assert "--enable-auto-tool-choice" in service["command"]
+    assert "--tool-call-parser ${VLLM_TOOL_CALL_PARSER:?" in command
     volumes = service["volumes"]
     assert any(v.startswith("${VLLM_MODELS_DIR:?") and v.endswith(":/models:ro") for v in volumes)
 

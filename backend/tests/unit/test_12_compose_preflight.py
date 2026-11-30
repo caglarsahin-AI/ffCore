@@ -277,9 +277,26 @@ def test_12_2_vllm_coherent_passes():
             COMPOSE_PROFILES="vllm",
             COMPOSE_PATH_SEPARATOR=",",
             COMPOSE_FILE=VLLM_FILES,
+            VLLM_TOOL_CALL_PARSER="hermes",
         )
     )
-    assert any(line.startswith("vllm:") for line in lines)
+    assert any(line.startswith("vllm:") and "VLLM_TOOL_CALL_PARSER=hermes" in line for line in lines)
+
+
+def test_tr3_243_vllm_without_a_tool_call_parser_is_refused():
+    """FOLLOWUP-243: without `--enable-auto-tool-choice` and a parser vLLM refuses requests that
+    carry tools, so approvals and ask_user would not work; the parser is the model family's,
+    chosen explicitly (no default, ARCH-10)."""
+    code, message = error_code(
+        env(
+            DEPLOY_PROFILE="airgap",
+            INFERENCE_BACKEND="vllm",
+            COMPOSE_PROFILES="vllm",
+            COMPOSE_PATH_SEPARATOR=",",
+            COMPOSE_FILE=VLLM_FILES,
+        )
+    )
+    assert code == "vllm_tool_call_parser_missing" and "VLLM_TOOL_CALL_PARSER" in message
 
 
 def test_12_2_vllm_profile_without_overlay_is_refused():
