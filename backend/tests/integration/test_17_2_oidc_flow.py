@@ -200,7 +200,23 @@ def test_17_2_oidc_llmaas_not_allowlisted(configure, client_factory, pg):
     assert response.json()["error"]["code"] == "identity_provider_unavailable"
 
 
-def test_17_2_oidc_no_tokens_stored_or_logged(configure, fake, person, client_factory, pg, caplog):
+@pytest.fixture
+def decoy_user(pg):
+    """FOLLOWUP-248: another user whose argon2 hash happens to hold `eyJ` (base64 salt and hash:
+    about 1 in 4,000 hashes; the shared database holds hundreds). Not this sign-in's row."""
+    user_id = uuid.uuid4()
+    pg.execute(
+        "INSERT INTO users (id, email, password_hash, full_name, is_active, is_superadmin)"
+        " VALUES (%s, %s, %s, 'Decoy', true, false)",
+        (user_id, f"decoy-{user_id.hex[:8]}@example.test", "$argon2id$v=19$m=65536,t=3,p=4$eyJdecoy$x"),
+    )
+    yield user_id
+    pg.execute("DELETE FROM users WHERE id = %s", (user_id,))
+
+
+def test_17_2_oidc_no_tokens_stored_or_logged(
+    configure, fake, person, client_factory, pg, caplog, decoy_user
+):
     caplog.set_level("DEBUG")
     assert sign_in(client_factory()).status_code == 200
     for marker in ("fake-oidc-access-token", "fake-oidc-refresh-token", "eyJ"):
