@@ -88,7 +88,29 @@ def test_f247_r2_word_and_number_or_quoted_is_a_password(text):
 
 @pytest.mark.parametrize(
     "text",
-    ["pwd /home/user/projects", "cd $(pwd)/build", "password-2025-policy.pdf"],
+    [
+        # r2 MINOR-1 (K-247-0008 A): words and a number after a space are a passphrase; only a
+        # name joined to the keyword (`password-2025-policy.pdf`) may carry a number.
+        "password Blue-Horse-42",
+        "şifre Mavi.At.1923",
+        "parola Ankara-2025-plan",
+        "password 1905_Galatasaray_SK",
+    ],
+)
+def test_f247_r3_words_and_number_after_a_space_is_a_password(text):
+    assert "PASSWORD" in [f.category for f in find_secrets(text)], text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "pwd /home/user/projects",
+        "cd $(pwd)/build",
+        "password-2025-policy.pdf",
+        "şifre-2026-yenileme-talimatı.docx",
+        # Letters only stays prose whether joined or after a space (the known `hunter` limit).
+        "password correct-horse-battery-staple",
+    ],
 )
 def test_f247_r2_paths_and_named_numbers_stay_plain(text):
     assert "PASSWORD" not in [f.category for f in find_secrets(text)], text
