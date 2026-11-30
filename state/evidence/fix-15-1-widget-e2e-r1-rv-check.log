@@ -1,0 +1,42 @@
+HEAD=047d4784eb6506839a96589cac1fc10598e1ed35 (git show, no checkout; no containers)
+## diff stat 818feba6..047d4784
+ docs/kanallar.md                            | 5 +++++
+ frontend/tests/e2e/test_15_1_widget.spec.ts | 9 +++++++--
+ 2 files changed, 12 insertions(+), 2 deletions(-)
+## newContext / permissions in spec
+73:  const widget = await context.browser()!.newContext({ permissions: ["local-network-access"] });
+80:  const framed = intranet.waitForResponse((r) => r.url().startsWith(`${consoleOrigin}/widget/${created.id}`), { timeout: 30_000 });
+83:  expect(frameResponse.headers()["content-security-policy"]).toBe(`frame-ancestors ${INTRANET}`);
+127:    expect(response.headers()["content-security-policy"], path).toBe("frame-ancestors 'none'");
+128:    expect(response.headers()["x-frame-options"], path).toBe("DENY");
+131:  expect(unknown.headers()["content-security-policy"]).toBe("frame-ancestors 'none'");
+143:  expect(off.headers()["content-security-policy"]).toBe("frame-ancestors 'none'");
+## playwright
+36:    "@playwright/test": "1.64.1",
+## 1b073e61 time
+1b073e61 2026-11-30T11:52:47+03:00
+## gate-d10a (main) widget failure
+238:  ✘  212 [chromium] › tests/e2e/test_15_1_widget.spec.ts:45:5 › test_15_1_widget: the widget answers like the chat, inside its origins only (6.0m)
+262:  1) [chromium] › tests/e2e/test_15_1_widget.spec.ts:45:5 › test_15_1_widget: the widget answers like the chat, inside its origins only 
+266:    Error: page.waitForResponse: Test ended.
+270:    > 75 |   const framed = intranet.waitForResponse((r) => r.url().startsWith(`${consoleOrigin}/widget/${created.id}`));
+288:    [chromium] › tests/e2e/test_15_1_widget.spec.ts:45:5 › test_15_1_widget: the widget answers like the chat, inside its origins only 
+## first run (outer)
+27:  ✘  1 [chromium] › tests/e2e/test_15_1_widget.spec.ts:45:5 › test_15_1_widget: the widget answers like the chat, inside its origins only (19.3s)
+28:  ✓  2 [chromium] › tests/e2e/test_15_1_widget.spec.ts:120:5 › test_15_1_widget_frame_refusals: framing is fail-closed (5.5s)
+35:    Expected: 403
+36:    Received: 200
+40:    > 111 |   expect(crossed.status).toBe(403);
+60:exit=1
+## rebuilt
+1:HEAD=047d4784eb6506839a96589cac1fc10598e1ed35 dirty_files=0
+66:#18 naming to docker.io/ffcore/backend:0.0.0-15 0.0s done
+107:#28 36.91  ✓ Compiled successfully in 34.9s
+114:#28 64.89  ✓ Generating static pages (36/36)
+182:#29 naming to docker.io/ffcore/frontend:0.0.0-15 0.0s done
+331:backend image created 2026-11-30T12:10:47.6763026Z
+332:resolver has _bound: True
+356:  ✓  1 [chromium] › tests/e2e/test_15_1_widget.spec.ts:45:5 › test_15_1_widget: the widget answers like the chat, inside its origins only (17.8s)
+357:  ✓  2 [chromium] › tests/e2e/test_15_1_widget.spec.ts:120:5 › test_15_1_widget_frame_refusals: framing is fail-closed (4.9s)
+359:  2 passed (3.6m)
+360:exit=0

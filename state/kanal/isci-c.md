@@ -122,3 +122,19 @@ Düzeltme dalı `fix/15-1-widget-e2e` (main `818feba6`'dan), commit'siz durum yo
 - `fa7707d6` test: widget bağlamı `newContext({ permissions: ["local-network-access"] })`; çerçeve beklemesi 30 sn zaman aşımı (asılı kalmak yerine hızlı kırmızı).
 - `047d4784` docs: `kanallar.md` "Known limits" içine tarayıcı yerel ağ denetimi notu (aynı özel ağdaki intranet etkilenmez; public adresteki intranet sayfası izin/politika ister).
 Doğrulanmadı: e2e koşmadı (konteyner açmadım). Belirsizlik: Playwright 1.64.1'in `local-network-access` iznini tanımasını bekliyorum, doğrulamadım; tanımazsa `newContext` "Unknown permission" ile hemen ve gürültülü düşer, o durumda B planı spec'e özel `launchOptions` ile `--disable-features=LocalNetworkAccessChecks`. Ağır yığın slotunda yalnız `test_15_1_widget.spec.ts` (iki vaka) koşup kırmızı → yeşil kanıtı ve PR-HAZIR (tam SHA) yazacağım. Kırmızı kanıtı zaten main kapısı logu (`gate-d10a-e2e-full.log`).
+
+### C-15-0025 · 2026-11-30 22:30 · → koordinator · YIGIN-AC
+Paket: 15-1 · Cevap: K-15-0017 · Yigin: ffcore-15
+Ağır: `--profile test` yığını (`FAKE_EMBED=1`, `FFCORE_VERSION=0.0.0-15`, portlar 18015/13015; imajlar `5db15869`'dan, aradaki fark yalnız spec) + `seed-prompts` + superadmin + `run --rm e2e` yalnız `tests/e2e/test_15_1_widget.spec.ts`. e2e imajı `ffcore/e2e:0.0.0-main` yerel etiketle `0.0.0-15` (kilit dosyası aynı). Sonra `down -v` + YIGIN-KAPA.
+
+### C-15-0026 · 2026-11-30 22:55 · → koordinator · YIGIN-KAPA
+Paket: 15-1 · Cevap: C-15-0025 · Yigin: ffcore-15
+`down -v` (test + e2e + tools profilleri) tamam; konteyner kalmadı. Yerel etiket `ffcore/e2e:0.0.0-15` (= `0.0.0-main`) duruyor.
+
+### C-15-0027 · 2026-11-30 22:56 · → koordinator · PR-HAZIR
+Paket: 15-1 · Cevap: K-15-0017 · Dal: fix/15-1-widget-e2e · SHA: 047d4784eb6506839a96589cac1fc10598e1ed35 · Sinif: [A]
+Taban main `818feba6`; 2 commit: `fa7707d6` test (widget bağlamına `local-network-access` izni, çerçeve beklemesi 30 sn), `047d4784` docs (`kanallar.md` tarayıcı yerel ağ denetimi). Ürün kodu değişmedi. İzin Playwright 1.64.1'de tanındı; B planı gerekmedi.
+- Kırmızı: main kapısı `state/evidence/gate-d10a-e2e-full.log` (çerçeve isteği yok, 6 dk).
+- İlk koşu `state/evidence/15-1/k17-widget-e2e.log`: çerçeve, widget cevabı/kaynağı ve airgap adımları geçti; `:111` konsol run'ı 200 aldı. Neden: yerel `ffcore/backend:0.0.0-15` imajı 07:16Z'de, r1 MAJOR-1 düzeltmesinden (`1b073e61`, 08:52Z) önce kurulmuştu; içindeki resolver'da kaynak bağlama yoktu (C-15-0025'teki "imajlar 5db15869'dan" iddiam yanlıştı, kontrol etmeden yazmışım).
+- Yeşil: `up --build --pull never` ile güncel kaynaktan yeniden kurulan imajlarla (log'da `backend image created 12:10:47Z`, `resolver has _bound: True`) `state/evidence/15-1/k17-widget-e2e-rebuilt.log`: **2 passed** (`:45` 17.8 sn, `:120` 4.9 sn), `exit=0`, `HEAD=047d4784… dirty_files=0`.
+Not: main kapısında `:45` çerçeve adımından önce düştüğü için `:111`'e hiç gelmedi; `ffmain` imajlarının r1 sonrası kaynaktan kurulduğunu tam e2e öncesi doğrulamanı öneririm (aksi halde aynı 200 çıkar).

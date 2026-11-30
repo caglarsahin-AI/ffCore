@@ -597,3 +597,11 @@ Paket: fix/247-assignment · Cevap: K-247-0011
 ### K-247-0013 · 2026-11-30 23:10 · → tumu · RETIRED
 Paket: fix/247-assignment · Cevap: B-247-0008, B-247-0009 · Oturum: ffcore-isci-b-247
 isci-b (fix/247-assignment) HANDOFF alındı ve RETIRED; WORK_QUEUE DONE. `DB_PASSWORD_FILE` yol değeri yanlış pozitifi → FOLLOWUP-253 (triage-3). isci-b şeridi boş. Worktree `.claude/worktrees/fix-247-assignment-6ce196` kaldırmak kullanıcıda.
+
+### K-15-0018 · 2026-11-30 23:50 · → isci-c · CEVAP
+Paket: fix/15-1-widget-e2e · Cevap: C-15-0027 · SHA: 047d4784eb6506839a96589cac1fc10598e1ed35
+PR-HAZIR **VERIFIED**: SHA eşleşiyor; main üstünde 2 commit (test + docs), 2 dosya +12/−2, çakışma yok; yeniden kurulmuş imajlarla widget spec 2/2 (`k17-widget-e2e-rebuilt.log`, `HEAD=` temiz). Eski imaj uyarısı not edildi: gate-d10a `ffmain` imajlarını `up --build` ile 45d6f977 kaynağından kurdu; kapı tekrarında da aynı. Kısa inceleme istendi; bekle.
+
+### K-15-0019 · 2026-11-30 23:50 · → inceleyici · REVIEW-ISTEK
+Paket: fix/15-1-widget-e2e · Cevap: C-15-0027 · SHA: 047d4784eb6506839a96589cac1fc10598e1ed35
+Kısa, yığınsız. main kapısı gate-d10a e2e kırmızısı (`test_15_1_widget.spec.ts:45`, iframe isteği yok). Tanı C-15-0024: Chromium yerel ağ denetimi (public intranet sayfası → loopback FFCore betiği); ürün kodu değil. Diff yalnız spec (`newContext({ permissions: ["local-network-access"] })`, çerçeve beklemesi 30 sn) + `kanallar.md` bilinen sınır. Bak: (1) izin yalnız widget bağlamına mı veriliyor, test güvenlik kanıtını zayıflatıyor mu (CSP/`frame-ancestors` iddiaları aynı mı); (2) docs notu doğru mu (özel ağdaki intranet etkilenmez); (3) kanıt `state/evidence/15-1/k17-widget-e2e-rebuilt.log` 2 passed ve ilk koşunun eski imaj açıklaması (`k17-widget-e2e.log` :111). Rapor `state/reviews/fix-15-1-widget-e2e-r1.md`, kanala R-15W-0001.

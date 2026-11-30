@@ -1,0 +1,293 @@
+HEAD=047d4784eb6506839a96589cac1fc10598e1ed35 dirty_files=0
+ Network ffcore-15_default  Creating
+ Network ffcore-15_default  Created
+ Volume "ffcore-15_langfuse_clickhouse_data"  Creating
+ Volume "ffcore-15_langfuse_clickhouse_data"  Created
+ Volume "ffcore-15_langfuse_clickhouse_logs"  Creating
+ Volume "ffcore-15_langfuse_clickhouse_logs"  Created
+ Volume "ffcore-15_langfuse_postgres_data"  Creating
+ Volume "ffcore-15_langfuse_postgres_data"  Created
+ Volume "ffcore-15_postgres_data"  Creating
+ Volume "ffcore-15_postgres_data"  Created
+ Volume "ffcore-15_redis_data"  Creating
+ Volume "ffcore-15_redis_data"  Created
+ Volume "ffcore-15_langfuse_minio_data"  Creating
+ Volume "ffcore-15_langfuse_minio_data"  Created
+ Volume "ffcore-15_model_cache"  Creating
+ Volume "ffcore-15_model_cache"  Created
+ Volume "ffcore-15_knowledge_storage"  Creating
+ Volume "ffcore-15_knowledge_storage"  Created
+ Container ffcore-15-langfuse-clickhouse-1  Creating
+ Container ffcore-15-fake-llm-1  Creating
+ Container ffcore-15-redis-1  Creating
+ Container ffcore-15-postgres-1  Creating
+ Container ffcore-15-langfuse-postgres-1  Creating
+ Container ffcore-15-langfuse-redis-1  Creating
+ Container ffcore-15-fake-oidc-1  Creating
+ Container ffcore-15-langfuse-minio-1  Creating
+ Container ffcore-15-ticket-desk-1  Creating
+ Container ffcore-15-fake-oidc-1  Created
+ Container ffcore-15-redis-1  Created
+ Container ffcore-15-langfuse-postgres-1  Created
+ Container ffcore-15-langfuse-clickhouse-1  Created
+ Container ffcore-15-langfuse-minio-1  Created
+ Container ffcore-15-ticket-desk-1  Created
+ Container ffcore-15-langfuse-redis-1  Created
+ Container ffcore-15-fake-llm-1  Created
+ Container ffcore-15-langfuse-web-1  Creating
+ Container ffcore-15-langfuse-worker-1  Creating
+ Container ffcore-15-postgres-1  Created
+ Container ffcore-15-migrate-1  Creating
+ Container ffcore-15-litellm-1  Creating
+ Container ffcore-15-langfuse-worker-1  Created
+ Container ffcore-15-migrate-1  Created
+ Container ffcore-15-sync-worker-1  Creating
+ Container ffcore-15-langfuse-web-1  Created
+ Container ffcore-15-litellm-1  Created
+ Container ffcore-15-backend-1  Creating
+ Container ffcore-15-sync-worker-1  Created
+ Container ffcore-15-backend-1  Created
+ Container ffcore-15-frontend-1  Creating
+ Container ffcore-15-worker-1  Creating
+ Container ffcore-15-mcp-search-1  Creating
+ Container ffcore-15-agent-worker-bg-1  Creating
+ Container ffcore-15-mcp-sql-1  Creating
+ Container ffcore-15-agent-worker-1  Creating
+ Container ffcore-15-mcp-search-1  Created
+ Container ffcore-15-frontend-1  Created
+ Container ffcore-15-worker-1  Created
+ Container ffcore-15-mcp-sql-1  Created
+ Container ffcore-15-agent-worker-1  Created
+ Container ffcore-15-agent-worker-bg-1  Created
+ Container ffcore-15-langfuse-postgres-1  Starting
+ Container ffcore-15-fake-oidc-1  Starting
+ Container ffcore-15-fake-llm-1  Starting
+ Container ffcore-15-langfuse-redis-1  Starting
+ Container ffcore-15-redis-1  Starting
+ Container ffcore-15-postgres-1  Starting
+ Container ffcore-15-langfuse-minio-1  Starting
+ Container ffcore-15-langfuse-clickhouse-1  Starting
+ Container ffcore-15-ticket-desk-1  Starting
+ Container ffcore-15-fake-oidc-1  Started
+ Container ffcore-15-redis-1  Started
+ Container ffcore-15-fake-llm-1  Started
+ Container ffcore-15-ticket-desk-1  Started
+ Container ffcore-15-langfuse-minio-1  Started
+ Container ffcore-15-postgres-1  Started
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-langfuse-postgres-1  Started
+ Container ffcore-15-langfuse-clickhouse-1  Started
+ Container ffcore-15-langfuse-redis-1  Started
+ Container ffcore-15-langfuse-redis-1  Waiting
+ Container ffcore-15-langfuse-postgres-1  Waiting
+ Container ffcore-15-langfuse-clickhouse-1  Waiting
+ Container ffcore-15-langfuse-postgres-1  Waiting
+ Container ffcore-15-langfuse-clickhouse-1  Waiting
+ Container ffcore-15-langfuse-minio-1  Waiting
+ Container ffcore-15-langfuse-redis-1  Waiting
+ Container ffcore-15-langfuse-minio-1  Waiting
+ Container ffcore-15-langfuse-postgres-1  Healthy
+ Container ffcore-15-langfuse-postgres-1  Healthy
+ Container ffcore-15-langfuse-minio-1  Healthy
+ Container ffcore-15-langfuse-clickhouse-1  Healthy
+ Container ffcore-15-langfuse-redis-1  Healthy
+ Container ffcore-15-langfuse-web-1  Starting
+ Container ffcore-15-langfuse-redis-1  Healthy
+ Container ffcore-15-langfuse-minio-1  Healthy
+ Container ffcore-15-langfuse-clickhouse-1  Healthy
+ Container ffcore-15-langfuse-worker-1  Starting
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-migrate-1  Starting
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-litellm-1  Starting
+ Container ffcore-15-langfuse-web-1  Started
+ Container ffcore-15-langfuse-worker-1  Started
+ Container ffcore-15-litellm-1  Started
+ Container ffcore-15-migrate-1  Started
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-redis-1  Waiting
+ Container ffcore-15-migrate-1  Waiting
+ Container ffcore-15-redis-1  Waiting
+ Container ffcore-15-litellm-1  Waiting
+ Container ffcore-15-migrate-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-redis-1  Healthy
+ Container ffcore-15-redis-1  Healthy
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-migrate-1  Exited
+ Container ffcore-15-sync-worker-1  Starting
+ Container ffcore-15-migrate-1  Exited
+ Container ffcore-15-sync-worker-1  Started
+ Container ffcore-15-litellm-1  Healthy
+ Container ffcore-15-backend-1  Starting
+ Container ffcore-15-backend-1  Started
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-agent-worker-1  Starting
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-mcp-sql-1  Starting
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-agent-worker-bg-1  Starting
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-mcp-search-1  Starting
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-frontend-1  Starting
+ Container ffcore-15-worker-1  Starting
+ Container ffcore-15-agent-worker-1  Started
+ Container ffcore-15-frontend-1  Started
+ Container ffcore-15-mcp-sql-1  Started
+ Container ffcore-15-agent-worker-bg-1  Started
+ Container ffcore-15-mcp-search-1  Started
+ Container ffcore-15-worker-1  Started
+ Container ffcore-15-agent-worker-1  Waiting
+ Container ffcore-15-fake-llm-1  Waiting
+ Container ffcore-15-langfuse-worker-1  Waiting
+ Container ffcore-15-langfuse-redis-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-langfuse-web-1  Waiting
+ Container ffcore-15-langfuse-postgres-1  Waiting
+ Container ffcore-15-fake-oidc-1  Waiting
+ Container ffcore-15-mcp-sql-1  Waiting
+ Container ffcore-15-langfuse-minio-1  Waiting
+ Container ffcore-15-agent-worker-bg-1  Waiting
+ Container ffcore-15-ticket-desk-1  Waiting
+ Container ffcore-15-frontend-1  Waiting
+ Container ffcore-15-litellm-1  Waiting
+ Container ffcore-15-mcp-search-1  Waiting
+ Container ffcore-15-redis-1  Waiting
+ Container ffcore-15-sync-worker-1  Waiting
+ Container ffcore-15-migrate-1  Waiting
+ Container ffcore-15-worker-1  Waiting
+ Container ffcore-15-langfuse-clickhouse-1  Waiting
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-langfuse-redis-1  Healthy
+ Container ffcore-15-langfuse-worker-1  Healthy
+ Container ffcore-15-agent-worker-bg-1  Healthy
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-frontend-1  Healthy
+ Container ffcore-15-litellm-1  Healthy
+ Container ffcore-15-langfuse-minio-1  Healthy
+ Container ffcore-15-langfuse-clickhouse-1  Healthy
+ Container ffcore-15-fake-oidc-1  Healthy
+ Container ffcore-15-langfuse-postgres-1  Healthy
+ Container ffcore-15-ticket-desk-1  Healthy
+ Container ffcore-15-fake-llm-1  Healthy
+ Container ffcore-15-agent-worker-1  Healthy
+ Container ffcore-15-langfuse-web-1  Healthy
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-migrate-1  Exited
+ Container ffcore-15-redis-1  Healthy
+ Container ffcore-15-sync-worker-1  Healthy
+ Container ffcore-15-worker-1  Healthy
+ Container ffcore-15-mcp-sql-1  Healthy
+ Container ffcore-15-mcp-search-1  Healthy
+cd backend && python -m ffcore.cli seed-prompts --path prompts
+2026-11-30 12:05:05,561 WARNING langfuse Prompt 'eval_judge_rubric_v2-label:production' not found during refresh, evicting from cache.
+2026-11-30 12:05:07,019 WARNING langfuse Prompt 'memory_extract-label:production' not found during refresh, evicting from cache.
+2026-11-30 12:05:08,420 WARNING langfuse Prompt 'platform_rules-label:production' not found during refresh, evicting from cache.
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+superadmin created: fe0b98db-1f8a-4759-923f-e72aa0dbbea3
+ Container ffcore-15-redis-1  Running
+ Container ffcore-15-postgres-1  Running
+ Container ffcore-15-litellm-1  Running
+ Container ffcore-15-migrate-1  Created
+ Container ffcore-15-backend-1  Running
+ Container ffcore-15-worker-1  Running
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-migrate-1  Starting
+ Container ffcore-15-migrate-1  Started
+ Container ffcore-15-migrate-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-redis-1  Waiting
+ Container ffcore-15-litellm-1  Waiting
+ Container ffcore-15-redis-1  Healthy
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-litellm-1  Healthy
+ Container ffcore-15-migrate-1  Exited
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-migrate-1  Waiting
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-redis-1  Waiting
+ Container ffcore-15-litellm-1  Waiting
+ Container ffcore-15-worker-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-worker-1  Healthy
+ Container ffcore-15-migrate-1  Exited
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-litellm-1  Healthy
+ Container ffcore-15-redis-1  Healthy
+ Container ffcore-15-backend-1  Healthy
+ Volume "ffcore-15_e2e_node_modules"  Creating
+ Volume "ffcore-15_e2e_node_modules"  Created
+ Container ffcore-15-fake-oidc-1  Running
+ Container ffcore-15-redis-1  Running
+ Container ffcore-15-postgres-1  Running
+ Container ffcore-15-litellm-1  Running
+ Container ffcore-15-migrate-1  Created
+ Container ffcore-15-backend-1  Running
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-migrate-1  Starting
+ Container ffcore-15-migrate-1  Started
+ Container ffcore-15-litellm-1  Waiting
+ Container ffcore-15-migrate-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-redis-1  Waiting
+ Container ffcore-15-litellm-1  Healthy
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-redis-1  Healthy
+ Container ffcore-15-migrate-1  Exited
+
+Running 2 tests using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/test_15_1_widget.spec.ts:45:5 › test_15_1_widget: the widget answers like the chat, inside its origins only (19.3s)
+  ✓  2 [chromium] › tests/e2e/test_15_1_widget.spec.ts:120:5 › test_15_1_widget_frame_refusals: framing is fail-closed (5.5s)
+
+
+  1) [chromium] › tests/e2e/test_15_1_widget.spec.ts:45:5 › test_15_1_widget: the widget answers like the chat, inside its origins only 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 200
+
+      109 |   ).json()) as { access_token: string };
+      110 |   const crossed = await fetch(`${consoleOrigin}/api/v1/projects/${alpha.id}/runs/${consoleRun!.id}`, { headers: { authorization: `Bearer ${exchanged.access_token}` } });
+    > 111 |   expect(crossed.status).toBe(403);
+          |                          ^
+      112 |   expect(((await crossed.json()) as { error: { code: string } }).error.code).toBe("widget_scope");
+      113 |
+      114 |   // The run is a widget run, counted on the channel.
+        at /work/frontend/tests/e2e/test_15_1_widget.spec.ts:111:26
+
+    Error Context: test-results/test_15_1_widget-test-15-1-a83a9-hat-inside-its-origins-only-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/test_15_1_widget-test-15-1-a83a9-hat-inside-its-origins-only-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/test_15_1_widget-test-15-1-a83a9-hat-inside-its-origins-only-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/test_15_1_widget.spec.ts:45:5 › test_15_1_widget: the widget answers like the chat, inside its origins only 
+  1 passed (2.3m)
+exit=1
