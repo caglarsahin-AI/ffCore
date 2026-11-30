@@ -18,8 +18,11 @@ OLD_SHORT = re.compile(
     r"(?:(?:bearer|basic)\s+)?"
     r"(?P<value>[A-Za-z0-9_\-+/=]{13,23})(?![A-Za-z0-9_\-+/=])"
 )
+# fix/247-assignment: the copy follows today's keyword boundary (`_` before it allowed) and the
+# word-bounded `is`, still in the two-`\s*` form.
 OLD_ASSIGNMENT = re.compile(
-    r"(?i)\b(?:password|passwd|pwd|şifre(?:m|si|niz)?|parola(?:m|sı)?)\b\s*(?:[:=]|is)?\s*"
+    r"(?i)(?<![^\W_])(?:password|passwd|pwd|şifre(?:m|si|niz)?|parola(?:m|sı)?)\b"
+    r"\s*(?:[:=]|\bis\b)?\s*"
     r"(?P<value>[^\s,;]{6,})"
 )
 
@@ -76,7 +79,17 @@ def test_08t_m4_repeated_words_under_the_text_limit_is_linear():
 
 
 def _sample(rng):
-    words = ["token", "Token:", "API_KEY", "password", "pwd", "secret", "bearer", "şifre"]
+    words = [
+        "token",
+        "Token:",
+        "API_KEY",
+        "password",
+        "DB_PASSWORD",
+        "pwd",
+        "secret",
+        "bearer",
+        "şifre",
+    ]
     seps = ["", " ", "   ", ":", " : ", "=", " = ", " is ", "is", "\t", ' "', "'", ": Bearer "]
     alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-+/="
     value = "".join(rng.choice(alphabet) for _ in range(rng.randint(4, 30)))
