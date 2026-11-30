@@ -86,7 +86,7 @@ install_error_handlers(app)
 app.add_middleware(UploadSizeLimit)
 # 02 r1: the access line, outermost (method, path, status, duration; no query string).
 app.add_middleware(AccessLogMiddleware)
-# FOLLOWUP-252: the client's address from a trusted proxy's X-Forwarded-For, before anything reads it.
+# FOLLOWUP-252: the client's address from a trusted proxy's X-Forwarded-For, outermost.
 app.add_middleware(
     TrustedProxyHeaders,
     settings=lambda: app.dependency_overrides.get(get_settings, get_settings)(),

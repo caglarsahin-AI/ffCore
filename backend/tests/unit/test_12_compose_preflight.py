@@ -280,7 +280,9 @@ def test_12_2_vllm_coherent_passes():
             VLLM_TOOL_CALL_PARSER="hermes",
         )
     )
-    assert any(line.startswith("vllm:") and "VLLM_TOOL_CALL_PARSER=hermes" in line for line in lines)
+    assert any(
+        line.startswith("vllm:") and "VLLM_TOOL_CALL_PARSER=hermes" in line for line in lines
+    )
 
 
 def test_tr3_243_vllm_without_a_tool_call_parser_is_refused():

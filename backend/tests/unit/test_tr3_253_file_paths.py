@@ -69,6 +69,4 @@ def test_tr3_253_path_without_a_setting_name_keeps_the_segment_test():
     """Known limit (docs/guardrail.md): a bare absolute path is a path only when every segment is
     a word, a number or a tag; exempting every `/...` would exempt base64 that starts with `/`."""
     assert find_secrets("/run/secrets/db") == []
-    assert [f.category for f in find_secrets("/home/user/projects/ffcore/backend")] == [
-        "API_TOKEN"
-    ]
+    assert [f.category for f in find_secrets("/home/user/projects/ffcore/backend")] == ["API_TOKEN"]

@@ -10,9 +10,9 @@ import asyncio
 import random
 import string
 
+from ffcore.guardrails import rules
 from ffcore.guardrails.engine import EvalContext, evaluate
 from ffcore.guardrails.masking import MemoryTokenStore
-from ffcore.guardrails import rules
 from ffcore.guardrails.rules import _secret_hits, find_api_tokens, find_secrets
 from ffcore.guardrails.schemas import PolicySpec, ResolvedPolicy, Rule
 
@@ -27,6 +27,7 @@ def _runs(text, positions):
             runs.append(text[start : pos + 1])
             start = None
     return runs
+
 
 EMBEDDED = "AbCdEfGhIjKl_pwd=Zx9qW3eR7tY8uI"
 LEFT = "AbCdEfGhIjKl_pwd="
@@ -44,7 +45,10 @@ def _decide(text, action):
 def test_tr3_251_left_part_of_the_token_is_a_finding():
     found = find_secrets(f"x {EMBEDDED} y")
     spans = [(f.category, f.start, f.end) for f in found]
-    assert spans == [("API_TOKEN", 2, 2 + len(LEFT)), ("PASSWORD", 2 + len(LEFT), 2 + len(EMBEDDED))]
+    assert spans == [
+        ("API_TOKEN", 2, 2 + len(LEFT)),
+        ("PASSWORD", 2 + len(LEFT), 2 + len(EMBEDDED)),
+    ]
 
 
 def test_tr3_251_redact_leaves_no_part_of_the_token():
@@ -95,4 +99,4 @@ def test_tr3_251_every_raw_hit_character_stays_covered():
                 # Before the fix there is no `_is_inert`: every missing part counts.
                 assert getattr(rules, "_is_inert", lambda _: False)(part), (text, hit, part)
         ordered = sorted((f.start, f.end) for f in found)
-        assert all(a[1] <= b[0] for a, b in zip(ordered, ordered[1:])), text
+        assert all(a[1] <= b[0] for a, b in zip(ordered, ordered[1:], strict=False)), text
