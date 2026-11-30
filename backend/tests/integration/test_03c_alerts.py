@@ -173,7 +173,12 @@ def test_03c_1_budget_80_alert_email_and_ui(admin_project, pg, database_url, set
 WORKER_SERVICE_DOWN_KEY = "ffcore:alerts:service_down_since"
 
 
-def test_03c_1_service_down_after_5min(database_url, settings, global_rules, superadmin):
+def test_03c_1_service_down_after_5min(
+    database_url, settings, global_rules, superadmin, monkeypatch
+):
+    """The test keeps its outage in a key of its own, so the worker's real evaluation (the
+    same Redis, once a minute) cannot reset or move it (FOLLOWUP-248)."""
+    monkeypatch.setattr(alerts, "SERVICE_DOWN_KEY", f"ffcore:test:service_down:{uuid.uuid4().hex}")
     global_rules(kind="service_down", channel="ui")
     now = datetime(2026, 10, 31, 12, 0, tzinfo=UTC)
     state = {"ok": False}
@@ -207,6 +212,9 @@ def test_03c_1_service_down_after_5min(database_url, settings, global_rules, sup
         results += [await at(301), await at(400)]
         state["ok"] = True
         results.append(await at(500))
+        client = aioredis.from_url(os.environ["REDIS_URL"])
+        await client.delete(alerts.SERVICE_DOWN_KEY)
+        await client.aclose()
         return results
 
     first, early, fired, repeat, recovered = _run(database_url, flow)
