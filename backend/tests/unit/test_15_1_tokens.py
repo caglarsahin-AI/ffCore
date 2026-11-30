@@ -56,20 +56,27 @@ def test_15_1_intranet_token_accepted():
     assert claims.ttl_s > 0 and claims.jti
 
 
+OTHER_KEY = "another-dummy-key-0123456789-0123456789"
+
+
+# Built when the test runs (not at collection): a long suite would otherwise expire every token.
 @pytest.mark.parametrize(
-    ("claims", "key", "reason"),
+    ("overrides", "key", "reason"),
     [
-        (_intranet(), "another-dummy-key-0123456789-0123456789", "signature"),
-        (_intranet(iss=str(uuid.uuid4())), KEY, "issuer"),
-        (_intranet(aud="ffcore-session"), KEY, "audience"),
-        (_intranet(exp=int(time.time()) - 60, iat=int(time.time()) - 120), KEY, "expired"),
-        (_intranet(exp=int(time.time()) + 3600), KEY, "lifetime"),
-        (_intranet(email=None), KEY, "email"),
-        (_intranet(jti=None), KEY, "claims"),
-        (_intranet(iat=int(time.time()) + 600, exp=int(time.time()) + 700), KEY, "iat"),
+        ({}, OTHER_KEY, "signature"),
+        ({"iss": str(uuid.uuid4())}, KEY, "issuer"),
+        ({"aud": "ffcore-session"}, KEY, "audience"),
+        ({"exp": -60, "iat": -120}, KEY, "expired"),
+        ({"exp": 3600}, KEY, "lifetime"),
+        ({"email": None}, KEY, "email"),
+        ({"jti": None}, KEY, "claims"),
+        ({"iat": 600, "exp": 700}, KEY, "iat"),
     ],
 )
-def test_15_1_intranet_token_refused(claims, key, reason):
+def test_15_1_intranet_token_refused(overrides, key, reason):
+    now = int(time.time())
+    relative = {k: now + v for k, v in overrides.items() if k in ("iat", "exp")}
+    claims = _intranet(**{**overrides, **relative})
     with pytest.raises(auth.WidgetTokenRefused) as refused:
         auth.verify_widget_intranet_token(_sign(claims, key), KEY, CHANNEL)
     assert refused.value.reason.startswith("widget_token_"), refused.value.reason
