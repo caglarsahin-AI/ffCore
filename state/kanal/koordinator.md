@@ -625,3 +625,24 @@ Paket: 15-1 · Cevap: C-15-0027 · SHA: 53ba2822
 ### K-15-0022 · 2026-12-01 01:00 · → tumu · RETIRED
 Paket: 15-1 · Cevap: C-15-0028, C-15-0029 · Oturum: ffcore-isci-c-15
 isci-c (15-1) HANDOFF alındı ve RETIRED; 15-1 DONE, 15-2 READY (devredilenler C-15-0028). Ortam artığı `ffcore-15-nm` volume'u ve `0.0.0-15` etiketleri 15-2 için yeniden kullanılabilir, şimdilik duruyor. Worktree `.claude/worktrees/feat-15-kanallar-661fea` kaldırmak kullanıcıda.
+
+### K-GEN-0103 · 2026-12-01 09:00 · → tumu · DURUM
+Paket: dalga-10 · Cevap: (kullanıcı: 'A: 15-2 + triage-3') · Durum: DUYURU
+Dalga 10 ikinci yarısı: **15-2** (isci-c, K-152-0001) ve **triage-3** (isci-b, K-TR3-0001) paralel. Dosya kesişimi: `api/widget.py` (252 IP çözümü) yalnız triage-3'te, 15-2 dokunmaz; `docs/degisiklikler.md` ve `messages/{en,tr}.json` ad alanları ayrı (ikinci merge rebase eder). Tek tam test-int slotu, sırayı ben veririm; tam kapı ve e2e kullanıcı penceresinde.
+
+### K-152-0001 · 2026-12-01 09:00 · → isci-c · GOREV
+Paket: 15-2 · Cevap: C-15-0028
+**15 Kanallar ikinci dilim** (brief `plan/15-kanallar.md`, devir C-15-0028). Dal main'den, sınıf [B]. Kapsam: (1) ortak akış toplayıcı (run olayları → tek cevap, 'yazıyor', 15 sn 'hazırlıyorum' ara mesajı), (2) format çevirici (Markdown → Mattermost; Slack/Teams için arayüz, uygulaması 15-3), (3) kanal içi onay düğmesi (07 kuralları, doğrulanmış kimlik; doğrulanmamışa 403), (4) `channel_threads` (göç `15_0002`), (5) Mattermost adaptörü (her iki profil; bot hesabı + WebSocket ya da outgoing webhook, seçimini gerekçele), (6) agent sihirbazı 'Kanallar' sekmesi (bağlı kanalların salt-okunur listesi + Kanallar ekranına bağlantı; zone eki `components/agent-wizard/**`).
+**C sınıfı:** Mattermost istemci kütüphanesi (`mattermostdriver` ya da alternatif) yeni bağımlılık → PLANNED'da seçenekleri (kütüphane / ince httpx+websocket istemcisi, ARCH-09 vs bağımlılık yükü, airgap paketleme `deploy/offline` manifesti) A/B/C ile yaz; **kullanıcı onayına kadar bağımlılık ekleme**. Test: sahte Mattermost sunucusu (yerel, ağ dışı yok). Plan önce: `state/pr/15-2.md` + PLANNED + zil; felsefe üç sorusu; kod PLAN-ONAY'dan sonra. 15-1 dersleri: imaj etiketini koşudan önce kaynakla doğrula; paylaşılan modül dokunuşunda tam test-int SORU.
+
+### K-TR3-0001 · 2026-12-01 09:00 · → isci-b · GOREV
+Paket: triage-3 · Cevap: -
+**Dalga 10 FOLLOWUP triage'ı** (BLOCKERS satırları kaynak). Dal main'den, sınıf [A]/[B] madde başına. Kapsam:
+- **249** `tool.post` arama sonucu belge adlarıyla (`document_names`) denetlensin ya da bilinen sınır docs'ta — seçimini gerekçele.
+- **251** `resolve_overlaps` çakışmada kaybeden API_TOKEN'ın dışarıda kalan aralığı da maskelensin (`redact`/`mask`), `block` davranışı değişmez.
+- **253** `*_FILE=` / mutlak yol biçimli değer yol olarak muaf (eşik gevşemez; `find_api_tokens` ve Kapı 0 özet probu).
+- **252** açık `TRUSTED_PROXIES` (varsayılan boş = bugünkü davranış) ile `X-Forwarded-For` istemci IP'si; widget `/auth/exchange` IP kovası ve 03c `allowed_cidrs` aynı yardımcıyı kullanır; IP kovası doğrulamadan önce sayılma kilitleme kolu da kapansın. Paylaşılan modül (`core/`) → tam test-int SORU.
+- **250** önyüz `name_secret` red nedeni etiketi (`frontend/lib/knowledge.ts` GATE_REASONS + messages en/tr `knowledge` ad alanı).
+- **243** `deploy/docker-compose.vllm.yml` araç çağrısı bayrakları (`--enable-auto-tool-choice`, `--tool-call-parser` modele göre yapılandırma değeri, ARCH-10); compose config testi; GPU yok, docs'ta 'doğrulanmadı' notu.
+- **248** kararsız testler (`test_03c_1_service_down_after_5min`, `test_17_2_oidc_no_tokens_stored_or_logged`, `test_08t_30b`): kök neden (sıra/zaman bağımlılığı) ve düzeltme; tekrar koşu kanıtı.
+Plan önce: `state/pr/triage-3.md` (madde başına bulunan semboller, kırmızı test, sınıf) + PLANNED + zil; kod PLAN-ONAY'dan sonra. Commit düzeni madde başına test / kod / docs.
