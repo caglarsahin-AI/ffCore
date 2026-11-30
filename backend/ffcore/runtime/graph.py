@@ -651,7 +651,11 @@ async def tools(state: RunState, runtime: Runtime[RunContext]) -> dict:
         text, truncated, is_error = outcome.text, outcome.truncated, outcome.is_error
         error_code = outcome.error_code
     if pending["kind"] != "blocked":
-        checked = await ctx.guard.check("tool.post", text, tool=name)
+        # The search tool's hits head their passage with the document name, as the SOURCES
+        # block does: the same names (hits that passed egress) are exempt there (FOLLOWUP-249).
+        # Another tool's result gets none; its text is never exempt.
+        names = tuple(sorted(ctx.document_names)) if name == SEARCH_TOOL else ()
+        checked = await ctx.guard.check("tool.post", text, tool=name, document_names=names)
         if checked.action == "block":
             text, is_error = BLOCKED_TOOL_TEXT, True
         else:
