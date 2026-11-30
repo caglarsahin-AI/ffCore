@@ -90,7 +90,8 @@ PACKAGES = {
     "15": {
         "version": "0.15",
         "description": "Channels: the web widget (both profiles) with its embed setup and "
-        "intranet token exchange, and the console's channel list, identities and last 24 hours "
+        "intranet token exchange, Mattermost (both profiles) with its connection test and "
+        "approval button callback, and the console's channel list, identities and last 24 hours "
         "(package 15).",
         "tags": {"channels"},
     },

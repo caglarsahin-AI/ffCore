@@ -15,9 +15,10 @@ import {
   useChannelStats,
   useDeleteChannel,
   useRotateChannelKey,
+  useTestChannel,
   useUpdateChannel,
 } from "@/lib/api/channels-queries";
-import type { Channel } from "@/lib/api/channels-queries";
+import type { Channel, ChannelTestResult } from "@/lib/api/channels-queries";
 
 // The signing key, shown once after creation or rotation (never stored by the screen; gone on
 // reload), with a copy button.
@@ -50,6 +51,9 @@ export function ChannelCard({ projectId, channel, onKey }: { projectId: string; 
   const remove = useDeleteChannel(projectId);
   const identities = useChannelIdentities(projectId, channel.id, open);
   const stats = useChannelStats(projectId, channel.id, open);
+  const test = useTestChannel(projectId);
+  const [tested, setTested] = useState<ChannelTestResult | null>(null);
+  const widget = channel.kind === "widget";
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const snippet = embedSnippet(origin, channel.id, locale);
   const active = channel.status === "active";
@@ -75,20 +79,60 @@ export function ChannelCard({ projectId, channel, onKey }: { projectId: string; 
       <dl className="grid gap-1 text-sm sm:grid-cols-[12rem_1fr]">
         <dt className="text-muted-foreground">{t("agent")}</dt>
         <dd>{channel.agent_name ?? t("none")}</dd>
-        <dt className="text-muted-foreground">{t("origins")}</dt>
-        <dd className="font-mono break-all">{channel.allowed_origins.join(", ")}</dd>
+        {widget ? (
+          <>
+            <dt className="text-muted-foreground">{t("origins")}</dt>
+            <dd className="font-mono break-all">{channel.allowed_origins.join(", ")}</dd>
+          </>
+        ) : (
+          <>
+            <dt className="text-muted-foreground">{t("serverUrl")}</dt>
+            <dd className="font-mono break-all" data-testid="channel-server">
+              {channel.server_url}
+            </dd>
+            <dt className="text-muted-foreground">{t("callbackUrl")}</dt>
+            <dd className="font-mono break-all">{channel.callback_base_url}</dd>
+            <dt className="text-muted-foreground">{t("language")}</dt>
+            <dd>{t(`languages.${channel.locale ?? "en"}`)}</dd>
+          </>
+        )}
         <dt className="text-muted-foreground">{t("rateLimit")}</dt>
         <dd>{t("perMinute", { count: channel.rate_limit_per_min })}</dd>
       </dl>
       {open && (
         <div className="flex flex-col gap-4" data-testid="channel-details">
-          <section className="flex flex-col gap-2">
-            <h3 className="text-sm font-medium">{t("embedTitle")}</h3>
-            <p className="text-sm text-muted-foreground">{t("embedBody")}</p>
-            <pre className="overflow-x-auto rounded bg-muted p-2 font-mono text-xs" data-testid="channel-embed">
-              {snippet}
-            </pre>
-          </section>
+          {widget ? (
+            <section className="flex flex-col gap-2">
+              <h3 className="text-sm font-medium">{t("embedTitle")}</h3>
+              <p className="text-sm text-muted-foreground">{t("embedBody")}</p>
+              <pre className="overflow-x-auto rounded bg-muted p-2 font-mono text-xs" data-testid="channel-embed">
+                {snippet}
+              </pre>
+            </section>
+          ) : (
+            <section className="flex flex-col gap-2">
+              <h3 className="text-sm font-medium">{t("connectionTitle")}</h3>
+              <p className="text-sm text-muted-foreground">{t("connectionBody")}</p>
+              <ChannelAdminGate projectId={projectId}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="self-start"
+                  disabled={test.isPending}
+                  onClick={() => void test.mutateAsync(channel.id).then(setTested).catch(report)}
+                  data-testid="channel-test"
+                >
+                  {t("testConnection")}
+                </Button>
+              </ChannelAdminGate>
+              {tested && (
+                <p className={tested.ok ? "text-sm" : "text-sm text-destructive"} role="status" data-testid="channel-test-result">
+                  {tested.ok ? t("testOk", { bot: tested.bot_username ?? "" }) : t("testFailed", { code: tested.code ?? "" })}
+                </p>
+              )}
+            </section>
+          )}
           <section className="flex flex-col gap-1">
             <h3 className="text-sm font-medium">{t("statsTitle")}</h3>
             {stats.data && (
@@ -131,7 +175,11 @@ export function ChannelCard({ projectId, channel, onKey }: { projectId: string; 
                 disabled={rotate.isPending}
                 onClick={() => {
                   if (!window.confirm(t("rotateConfirm"))) return;
-                  void rotate.mutateAsync(channel.id).then((r) => onKey(r.signing_key)).catch(report);
+                  // A Mattermost key signs FFCore's own buttons: nothing to copy, so nothing shown.
+                  void rotate
+                    .mutateAsync(channel.id)
+                    .then((r) => (widget ? onKey(r.signing_key) : toast.success(t("rotated"))))
+                    .catch(report);
                 }}
                 data-testid="channel-rotate"
               >

@@ -13,9 +13,10 @@ import { StatusPage } from "@/components/status-page";
 import { Button } from "@/components/ui/button";
 import { useChannels } from "@/lib/api/channels-queries";
 
-// Channels (15-1): the web widget today (Mattermost 15-2; Slack and Teams 15-3, llmaas only).
+// Channels (15): the web widget (15-1) and Mattermost (15-2); Slack and Teams 15-3, llmaas only.
 // Developers read the list; adding, turning off, rotating the key and deleting are a project
-// admin's. The signing key is shown once, right after it is made.
+// admin's. A widget's signing key is shown once, right after it is made (a Mattermost channel's
+// key signs FFCore's own buttons and is never shown).
 export default function ChannelsPage() {
   const { projectId } = useSession();
   if (!projectId) return <StatusPage kind="selectProject" />;
@@ -46,7 +47,7 @@ function ChannelList({ projectId }: { projectId: string }) {
           onCancel={() => setAdding(false)}
           onCreated={(created) => {
             setAdding(false);
-            setKey(created.signing_key);
+            if (created.kind === "widget") setKey(created.signing_key);
           }}
         />
       )}

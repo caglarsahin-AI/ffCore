@@ -160,19 +160,19 @@ async def _refuse(
     api: MattermostApi,
     target: Target,
     channel: ChannelRow,
-    code: str,
+    reason: str,
     text_key: str,
     *,
     actor_id: str = "anonymous",
     **values: str,
 ) -> None:
     await service.record_refusal(
-        f"channel.{code}",
+        f"channel.{reason}",
         channel_id=str(channel.id),
         project_id=str(channel.project_id),
         actor_type="user" if actor_id != "anonymous" else "system",
         actor_id=actor_id,
-        after={"kind": channel.kind, "reason": code},
+        after={"kind": channel.kind, "reason": reason},
     )
     await say(api, target, texts.text(locale_of(channel), text_key, **values))
 

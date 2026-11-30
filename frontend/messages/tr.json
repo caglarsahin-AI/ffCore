@@ -999,7 +999,8 @@
         "output": "Çıktı",
         "versions": "Yayın",
         "portal": "Portal",
-        "memory": "Hafıza"
+        "memory": "Hafıza",
+        "channels": "Kanallar"
       },
       "editingVersion": "Sürüm {version}",
       "publishedReadOnly": "Bu sürüm yayında ve değiştirilemez. Yayın sekmesinden yeni taslak açın.",
@@ -1116,6 +1117,13 @@
         "save": "Portal ayarlarını kaydet",
         "saved": "Portal ayarları kaydedildi.",
         "accentPlaceholder": "#0F766E"
+      },
+      "channels": {
+        "title": "Kanallar",
+        "intro": "Bu agent'ın konsol dışında cevap verdiği yerler. Kanallar, Kanallar ekranında eklenir ve değiştirilir.",
+        "emptyTitle": "Henüz kanal yok",
+        "emptyBody": "Bu agent hiçbir kanalda cevap vermiyor.",
+        "manage": "Kanallar ekranını aç"
       }
     }
   },
@@ -2632,10 +2640,10 @@
   },
   "Channels": {
     "title": "Kanallar",
-    "description": "İnsanların agent'larınıza konsol dışından ulaştığı yerler: bugün intranet sayfasındaki web widget; Mattermost, Slack ve Teams sırada.",
+    "description": "Agent'larınıza konsol dışından ulaşılan yerler: intranet sayfasındaki web widget ve Mattermost; Slack ve Teams ardından gelecek.",
     "add": "Kanal ekle",
     "emptyTitle": "Henüz kanal yok",
-    "emptyBody": "Bir agent'ı intranet sayfasına koymak için web widget ekleyin.",
+    "emptyBody": "Bir agent'ı intranet sayfasına koymak için web widget ekleyin ya da Mattermost'unuzu bağlayın.",
     "needsAdmin": "Kanalı yalnızca proje yöneticisi ekler, değiştirir ya da siler.",
     "kind": "Tür",
     "kinds": {
@@ -2695,7 +2703,25 @@
     "rotate": "Anahtarı döndür",
     "rotateConfirm": "Yeni imza anahtarı üretilsin mi? Mevcut anahtar hemen geçersiz olur.",
     "delete": "Sil",
-    "deleteConfirm": "{name} kanalı silinsin mi? Açık widget oturumları sona erer."
+    "deleteConfirm": "{name} kanalı silinsin mi? Açık widget oturumları sona erer.",
+    "serverUrl": "Mattermost adresi",
+    "serverUrlHint": "Mattermost sunucunuzun adresi (https://mattermost.ornek.com). İç ağdaysa sunucu adı ALLOWED_INTERNAL_HOSTS içinde olmalı.",
+    "botToken": "Bot erişim belirteci",
+    "botTokenHint": "Cevap veren bot hesabının erişim belirteci (System Console > Integrations > Bot Accounts). Şifreli saklanır; bir daha gösterilmez.",
+    "callbackUrl": "Mattermost için FFCore adresi",
+    "callbackUrlHint": "Biri onay düğmesine bastığında Mattermost sunucusunun FFCore'a ulaştığı adres.",
+    "language": "Kanaldaki dil",
+    "languageHint": "FFCore'un kanala kendisinin yazdığı satırların dili (kaynaklar, onaylar, retler). Cevaplar agent'a göredir.",
+    "languages": {
+      "en": "İngilizce",
+      "tr": "Türkçe"
+    },
+    "connectionTitle": "Bağlantı",
+    "connectionBody": "FFCore'un Mattermost sunucusuna ulaştığını ve bot belirtecinin geçerli olduğunu denetler.",
+    "testConnection": "Bağlantıyı dene",
+    "testOk": "@{bot} olarak bağlanıldı.",
+    "testFailed": "Bağlantı kurulamadı ({code}).",
+    "rotated": "Yeni anahtar üretildi; önceki onay düğmeleri artık çalışmaz."
   },
   "Widget": {
     "open": "Sohbeti aç",

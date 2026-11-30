@@ -17,6 +17,8 @@ export type ChannelKindInfo = S["ChannelKindOut"];
 export type ChannelKind = Channel["kind"];
 export type ChannelIdentity = S["ChannelIdentityOut"];
 export type ChannelStats = S["ChannelStats"];
+export type ChannelTestResult = S["ChannelTestResult"];
+export type ChannelLocale = S["ChannelLocale"];
 export type WidgetEmbed = S["WidgetEmbed"];
 export type WidgetSession = S["WidgetSession"];
 
@@ -79,6 +81,27 @@ export function useUpdateChannel(projectId: string) {
 
 export function useRotateChannelKey(projectId: string) {
   return useChannelMutation(projectId, (id: string) => api<ChannelCreated>("POST", `${base(projectId)}/${id}/rotate-key`));
+}
+
+// 15-2: a Mattermost channel's server and bot token, checked on demand (an answer, not an error).
+export function useTestChannel(projectId: string) {
+  return useMutation({
+    mutationFn: (id: string) => api<ChannelTestResult>("POST", `${base(projectId)}/${id}/test`),
+  });
+}
+
+// The channels an agent answers in (the agent wizard's Channels tab, 15-2): the same list query,
+// narrowed to the agent's bindings.
+export function channelsOfAgent(channels: Channel[], agentKey: string): Channel[] {
+  return channels.filter((c) => c.agent_key === agentKey);
+}
+
+export function useAgentChannels(projectId: string, agentKey: string) {
+  return useQuery({
+    queryKey: channelKeys.list(projectId),
+    queryFn: () => api<S["ChannelList"]>("GET", base(projectId)).then((r) => r.items),
+    select: (items: Channel[]) => channelsOfAgent(items, agentKey),
+  });
 }
 
 export function useDeleteChannel(projectId: string) {

@@ -82,6 +82,19 @@ def _refused(status: int, code: str, message: str) -> JSONResponse:
     )
 
 
+async def _close(api: MattermostApi) -> None:
+    close = getattr(api, "aclose", None)
+    if close is not None:
+        await close()
+
+
+async def _deliver_and_close(api: MattermostApi, work: Awaitable[Any]) -> None:
+    try:
+        await work
+    finally:
+        await _close(api)
+
+
 async def _tell(api: MattermostApi, body: dict, message: str) -> None:
     try:
         await api.ephemeral(str(body.get("user_id", "")), str(body.get("channel_id", "")), message)
@@ -143,6 +156,47 @@ async def mattermost_action(
         return await refuse(401, exc.code)
     locale = chat.locale_of(channel)
     api = api_for(channel, settings)
+    handed_off = False
+    try:
+        answer = await _decide(
+            channel,
+            api,
+            body,
+            locale,
+            refuse,
+            session,
+            settings,
+            queue,
+            request_id,
+            ip,
+            approval_id,
+            decision,
+        )
+        if isinstance(answer, tuple):
+            work, answer = answer
+            spawn(_deliver_and_close(api, work))
+            handed_off = True
+        return answer
+    finally:
+        if not handed_off:
+            await _close(api)
+
+
+async def _decide(
+    channel,
+    api,
+    body,
+    locale,
+    refuse,
+    session,
+    settings,
+    queue,
+    request_id,
+    ip,
+    approval_id,
+    decision,
+):
+    """The answer to Mattermost, or (the next answer segment to run, the answer)."""
     if channel.status != "active":
         await _tell(api, body, texts.text(locale, "unavailable", code="channel_disabled"))
         return await refuse(403, "channel_disabled")
@@ -197,25 +251,16 @@ async def mattermost_action(
         if run is not None and run.conversation_id is not None
         else None
     )
-    if thread is not None:
-        target = chat.Target(
-            channel_id=thread.external_channel_id, thread_id=thread.external_thread_id
-        )
-        spawn(
-            chat.deliver(
-                channel,
-                api,
-                settings,
-                target,
-                run_id=row.run_id,
-                user_id=run.user_id,
-                after=after,
-            )
-        )
-    else:
+    who = str(body.get("user_name") or "")
+    done = texts.text(locale, "approved_by" if decision == "approved" else "rejected_by", user=who)
+    answer = {"update": {"props": {"attachments": [{"text": done}]}}}
+    if thread is None:
         # A run started outside this channel (console, widget) decided here: its answer stays
         # where it was asked; logged so the missing thread is visible.
         log.warning("channel_action_no_thread channel=%s run=%s", channel.id, row.run_id)
-    who = str(body.get("user_name") or "")
-    done = texts.text(locale, "approved_by" if decision == "approved" else "rejected_by", user=who)
-    return {"update": {"props": {"attachments": [{"text": done}]}}}
+        return answer
+    target = chat.Target(channel_id=thread.external_channel_id, thread_id=thread.external_thread_id)
+    work = chat.deliver(
+        channel, api, settings, target, run_id=row.run_id, user_id=run.user_id, after=after
+    )
+    return work, answer

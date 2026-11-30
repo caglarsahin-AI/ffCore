@@ -2,7 +2,8 @@ openapi: 3.1.0
 info:
   title: FFCore API
   description: 'Channels: the web widget (both profiles) with its embed setup and intranet token exchange,
-    and the console''s channel list, identities and last 24 hours (package 15).'
+    Mattermost (both profiles) with its connection test and approval button callback, and the console''s
+    channel list, identities and last 24 hours (package 15).'
   version: '0.15'
 paths:
   /api/v1/projects/{project_id}/channels:
@@ -383,6 +384,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorBody'
+  /api/v1/projects/{project_id}/channels/{channel_id}/test:
+    post:
+      tags:
+      - channels
+      summary: Test the connection
+      description: 'Mattermost: the server answers and the bot token is valid (`GET /api/v4/users/me`).
+
+        A failure is an answer with its code (`mattermost_unreachable`, `mattermost_token_invalid`,
+
+        `mattermost_request_failed`), not an error: the screen shows it next to the channel.'
+      operationId: test_channel_api_v1_projects__project_id__channels__channel_id__test_post
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: channel_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Channel Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelTestResult'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
   /api/v1/projects/{project_id}/channels/{channel_id}/identities:
     get:
       tags:
@@ -637,6 +707,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorBody'
+  /api/v1/channels/{channel_id}/mattermost/actions:
+    post:
+      tags:
+      - channels
+      summary: A pressed approval button (called by the Mattermost server)
+      operationId: mattermost_action_api_v1_channels__channel_id__mattermost_actions_post
+      parameters:
+      - name: channel_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Channel Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/channel-kinds:
     get:
       tags:
@@ -717,8 +813,9 @@ components:
           type: array
           maxItems: 20
           title: Allowed Origins
-          description: 'Exact origins of the pages that embed the widget (https; http only for ALLOWED_INTERNAL_HOSTS).
-            Empty is refused: 422 channel_origins_required.'
+          description: 'Widget: exact origins of the pages that embed the widget (https; http only for
+            ALLOWED_INTERNAL_HOSTS). Empty is refused for a widget: 422 channel_origins_required. Not
+            used by Mattermost.'
         greeting:
           anyOf:
           - type: string
@@ -731,13 +828,40 @@ components:
           minimum: 1.0
           title: Rate Limit Per Min
           default: 60
+        server_url:
+          anyOf:
+          - type: string
+            maxLength: 300
+          - type: 'null'
+          title: Server Url
+          description: 'Mattermost: the kurum''s Mattermost address (an origin; http only for ALLOWED_INTERNAL_HOSTS).
+            Required for Mattermost: 422 channel_mattermost_config_missing.'
+        bot_token:
+          anyOf:
+          - type: string
+            maxLength: 4096
+            minLength: 1
+          - type: 'null'
+          title: Bot Token
+          description: 'Mattermost: the bot account''s access token. Stored encrypted, never returned.'
+        callback_base_url:
+          anyOf:
+          - type: string
+            maxLength: 300
+          - type: 'null'
+          title: Callback Base Url
+          description: 'Mattermost: the FFCore address the Mattermost server reaches for approval buttons
+            (an origin). Required for Mattermost.'
+        locale:
+          $ref: '#/components/schemas/ChannelLocale'
+          description: The language the platform writes in the channel.
+          default: en
       additionalProperties: false
       type: object
       required:
       - kind
       - name
       - agent_key
-      - allowed_origins
       title: ChannelCreate
     ChannelCreated:
       properties:
@@ -782,6 +906,21 @@ components:
         unmatched_identities:
           type: integer
           title: Unmatched Identities
+        server_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Server Url
+          description: Mattermost only.
+        callback_base_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Callback Base Url
+          description: Mattermost only.
+        locale:
+          $ref: '#/components/schemas/ChannelLocale'
+          default: en
         created_by:
           type: string
           title: Created By
@@ -796,8 +935,9 @@ components:
         signing_key:
           type: string
           title: Signing Key
-          description: The widget's signing key, shown only in this answer (creation or rotation); the
-            intranet backend signs its tokens with it. Never returned again.
+          description: 'The channel''s signing key, shown only in this answer (creation or rotation).
+            Widget: the intranet backend signs its tokens with it. Mattermost: FFCore signs its approval
+            buttons with it; nothing to configure. Never returned again.'
       additionalProperties: false
       type: object
       required:
@@ -911,7 +1051,7 @@ components:
         creatable:
           type: boolean
           title: Creatable
-          description: 'Can be added now (15-1: the widget only).'
+          description: 'Can be added now (15-2: widget and Mattermost).'
       additionalProperties: false
       type: object
       required:
@@ -931,6 +1071,12 @@ components:
       required:
       - items
       title: ChannelList
+    ChannelLocale:
+      type: string
+      enum:
+      - en
+      - tr
+      title: ChannelLocale
     ChannelOut:
       properties:
         id:
@@ -974,6 +1120,21 @@ components:
         unmatched_identities:
           type: integer
           title: Unmatched Identities
+        server_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Server Url
+          description: Mattermost only.
+        callback_base_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Callback Base Url
+          description: Mattermost only.
+        locale:
+          $ref: '#/components/schemas/ChannelLocale'
+          default: en
         created_by:
           type: string
           title: Created By
@@ -1027,6 +1188,30 @@ components:
       - active
       - disabled
       title: ChannelStatus
+    ChannelTestResult:
+      properties:
+        ok:
+          type: boolean
+          title: Ok
+        code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Code
+          description: Why the test failed (null when ok).
+        bot_username:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Bot Username
+          description: The bot account the token belongs to.
+      additionalProperties: false
+      type: object
+      required:
+      - ok
+      - code
+      - bot_username
+      title: ChannelTestResult
     ChannelUpdate:
       properties:
         name:
@@ -1067,6 +1252,30 @@ components:
         status:
           anyOf:
           - $ref: '#/components/schemas/ChannelStatus'
+          - type: 'null'
+        server_url:
+          anyOf:
+          - type: string
+            maxLength: 300
+          - type: 'null'
+          title: Server Url
+        bot_token:
+          anyOf:
+          - type: string
+            maxLength: 4096
+            minLength: 1
+          - type: 'null'
+          title: Bot Token
+          description: Replaces the stored token.
+        callback_base_url:
+          anyOf:
+          - type: string
+            maxLength: 300
+          - type: 'null'
+          title: Callback Base Url
+        locale:
+          anyOf:
+          - $ref: '#/components/schemas/ChannelLocale'
           - type: 'null'
       additionalProperties: false
       type: object
@@ -1132,6 +1341,15 @@ components:
       - type
       - code
       title: ErrorDetail
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
     MeResponse:
       properties:
         user:
@@ -1191,6 +1409,32 @@ components:
       description: 'Fixed roles, ordered user < analyst < developer < admin. `developer` is reserved and
 
         cannot be assigned yet; `user` (end user: chat, own memory, channels) is assignable since 17.'
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
     WidgetEmbed:
       properties:
         channel_id:
