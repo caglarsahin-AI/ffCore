@@ -112,13 +112,13 @@ calls the model.
 
 A value after `password`, `passwd`, `pwd`, `şifre` or `parola` is a `PASSWORD` finding in two cases:
 - **With a separator** (`:`, `=`, the word `is`): always, when the value has 6 or more characters. Examples: `şifre: Abc12345!`, `password=Zx9qT2mK`, `parola=xyz789`.
-- **Without a separator:** only when the value is not prose or a name. Edge punctuation and quotes are dropped, then the value is split at `-`, `_`, `.` and `/`. If every part is only letters (Turkish letters included) or only digits, and at least one part is letters, the value is prose or a name. So `Şifre sıfırlama talepleri…`, `şifre yenileme`, `Parola politikası`, `password-reset-guide.md` and `şifre-sıfırlama-talimatı.docx` are not findings. `şifre Abc12345!`, `password hunter2` and `password-<key>.txt` still are.
+- **Without a separator:** only when the value is not prose or a name. A value that opens with a quote is never prose (`password "letmein!"`, `password 'Sunshine'`). Otherwise edge punctuation is dropped, then the value is split at `-`, `_`, `.` and `/`. The value is prose or a name when every part is only letters (in any script) or only digits, at least one part is letters, and, if a part is digits, at least two parts are letters. So `Şifre sıfırlama talepleri…`, `şifre yenileme`, `Parola politikası`, `password-reset-guide.md`, `password-2025-policy.pdf` and `şifre-sıfırlama-talimatı.docx` are not findings. These still are: a word joined to a number (`password Summer.2024`, `parola Ankara-2025`, `şifrem Kedi-123`), `şifre Abc12345!`, `password hunter2` and `password-<key>.txt`.
 
 The keyword may follow `_`, so environment and compose lines (`DB_PASSWORD="…"`, `POSTGRES_PASSWORD: …`, `export DB_PASSWORD=…`) are findings. A keyword that runs on into a longer name is not (`PASSWORD_MIN_LENGTH=12`, `password_hash`, `reset_password_url`). Connection strings with a password are a separate pattern and are unchanged.
 
 Known limits:
 - Prose with a separator is a finding: `Şifre: değiştirilmeli`.
-- A letters-only password without a separator is not: `password hunter`.
+- A single word of letters without a separator is not a finding, in any script: `password hunter`, `şifre Güvenli`, `password Пароль`. Neither is a name of two words and a number (`parola Ankara-2025-plan`).
 - Code such as `user_password = request.form` is a finding, as `password = request.form` already was.
 
 ### Document names at egress (BUG-246)
