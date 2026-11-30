@@ -2,10 +2,11 @@
 
 Developers and above read the channels; adding, changing, rotating the signing key and deleting
 are the project admin's (the signing key lets the intranet speak for any project member, so it
-is an admin's decision, K-15-0003). 15-1 creates widget channels only: another kind is 422
-`channel_kind_not_available` (and Slack/Teams in airgap stay unavailable whatever the slice,
+is an admin's decision, K-15-0003). Widget (15-1) and Mattermost (15-2) channels can be added;
+Slack and Teams are 422 `channel_kind_not_available` until 15-3 (and stay unavailable in airgap,
 channels/kinds.py). The signing key is answered once, at creation or rotation, and is masked in
-the audit row.
+the audit row. A Mattermost channel also keeps its bot token, encrypted with the key and never
+returned; `POST .../test` checks the server and the token (15-2).
 """
 
 from datetime import UTC, datetime, timedelta
@@ -25,10 +26,12 @@ from ffcore.api.channels_schemas import (
     ChannelList,
     ChannelOut,
     ChannelStats,
+    ChannelTestResult,
     ChannelUpdate,
 )
 from ffcore.api.common import ERROR_RESPONSES, SessionDep, conflict, invalid, not_found
 from ffcore.channels import kinds, service
+from ffcore.channels.mattermost import MattermostError, RestApi
 from ffcore.channels.origins import OriginRefused, normalize_origins
 from ffcore.core.audit import audited
 from ffcore.core.auth import Actor, require_role
@@ -101,6 +104,31 @@ def _origins(values: list[str], settings: Settings) -> list[str]:
         raise invalid(refused.code, refused.message) from None
 
 
+def _url(value: str, settings: Settings) -> str:
+    """A Mattermost server or callback address: an origin, under the widget's origin rules."""
+    return _origins([value], settings)[0]
+
+
+def _mattermost_config(body, settings: Settings, config: dict) -> dict:
+    out = dict(config)
+    if body.server_url is not None:
+        out["server_url"] = _url(body.server_url, settings)
+    if body.callback_base_url is not None:
+        out["callback_base_url"] = _url(body.callback_base_url, settings)
+    return out
+
+
+def _require_mattermost(config: dict, token: str | None) -> None:
+    missing = [k for k in ("server_url", "callback_base_url") if not config.get(k)]
+    if not token:
+        missing.append("bot_token")
+    if missing:
+        raise invalid(
+            "channel_mattermost_config_missing",
+            f"A Mattermost channel needs: {', '.join(missing)}.",
+        )
+
+
 async def _name_free(session, project_id: UUID, name: str, own: UUID | None = None) -> None:
     query = select(ChannelRow.id).where(
         ChannelRow.project_id == project_id,
@@ -133,6 +161,9 @@ async def _out(session, row: ChannelRow) -> ChannelOut:
         greeting=config.get("greeting"),
         rate_limit_per_min=int(config.get("rate_limit_per_min", kinds.RATE_LIMIT_DEFAULT)),
         unmatched_identities=int(unmatched or 0),
+        server_url=config.get("server_url"),
+        callback_base_url=config.get("callback_base_url"),
+        locale=config.get("locale") or "en",
         created_by=row.created_by,
         created_at=row.created_at,
         updated_at=row.updated_at,
@@ -166,19 +197,24 @@ async def create_channel(
             f"{body.kind.value} channels cannot be added in this installation yet.",
         )
     agent = await _agent(session, project_id, body.agent_key)
-    origins = _origins(body.allowed_origins, settings)
-    await _name_free(session, project_id, body.name)
     key = service.new_signing_key()
+    config: dict = {"rate_limit_per_min": body.rate_limit_per_min, "locale": body.locale.value}
+    if body.kind.value == "mattermost":
+        config = _mattermost_config(body, settings, config)
+        _require_mattermost(config, body.bot_token)
+        secret = service.seal_secret({"signing_key": key, "bot_token": body.bot_token}, settings)
+    else:
+        config.update(
+            allowed_origins=_origins(body.allowed_origins, settings), greeting=body.greeting
+        )
+        secret = service.seal_key(key, settings)
+    await _name_free(session, project_id, body.name)
     row = ChannelRow(
         project_id=project_id,
         kind=body.kind.value,
         name=body.name,
-        config={
-            "allowed_origins": origins,
-            "greeting": body.greeting,
-            "rate_limit_per_min": body.rate_limit_per_min,
-        },
-        secret_encrypted=service.seal_key(key, settings),
+        config=config,
+        secret_encrypted=secret,
         status="active",
         created_by=actor.actor_id,
     )
@@ -227,6 +263,18 @@ async def update_channel(
         config["rate_limit_per_min"] = body.rate_limit_per_min
     if body.status is not None:
         row.status = body.status.value
+    if body.locale is not None:
+        config["locale"] = body.locale.value
+    mattermost_fields = (body.server_url, body.callback_base_url, body.bot_token)
+    if row.kind == "mattermost":
+        config = _mattermost_config(body, settings, config)
+        if body.bot_token is not None:
+            secret = service.channel_secret(row, settings)
+            row.secret_encrypted = service.seal_secret(
+                {**secret, "bot_token": body.bot_token}, settings
+            )
+    elif any(v is not None for v in mattermost_fields):
+        raise invalid("channel_field_not_for_kind", "These fields are for Mattermost channels.")
     if body.agent_key is not None:
         agent = await _agent(session, project_id, body.agent_key)
         binding = await session.scalar(
@@ -262,12 +310,36 @@ async def rotate_key(
     """The old key stops at once: tokens it signed are refused from now on."""
     row = await _channel(session, project_id, channel_id)
     key = service.new_signing_key()
-    row.secret_encrypted = service.seal_key(key, settings)
+    # Whatever else the channel keeps (Mattermost: the bot token) stays; only the key changes.
+    secret = service.channel_secret(row, settings)
+    row.secret_encrypted = service.seal_secret({**secret, "signing_key": key}, settings)
     row.updated_at = datetime.now(UTC)
     await session.flush()
     await session.refresh(row)
     out = await _out(session, row)
     return ChannelCreated(**out.model_dump(), signing_key=key)
+
+
+@router.post("/{channel_id}/test", response_model=ChannelTestResult, summary="Test the connection")
+async def test_channel(
+    project_id: UUID, channel_id: UUID, actor: Admin, session: SessionDep, settings: SettingsDep
+):
+    """Mattermost: the server answers and the bot token is valid (`GET /api/v4/users/me`).
+    A failure is an answer with its code (`mattermost_unreachable`, `mattermost_token_invalid`,
+    `mattermost_request_failed`), not an error: the screen shows it next to the channel."""
+    row = await _channel(session, project_id, channel_id)
+    if row.kind != "mattermost":
+        raise invalid("channel_test_not_for_kind", "Only chat channels have a server to test.")
+    api = RestApi(
+        row.config["server_url"], service.channel_secret(row, settings)["bot_token"], settings
+    )
+    try:
+        bot = await api.me()
+    except MattermostError as exc:
+        return ChannelTestResult(ok=False, code=exc.code, bot_username=None)
+    finally:
+        await api.aclose()
+    return ChannelTestResult(ok=True, code=None, bot_username=bot.username)
 
 
 @router.delete("/{channel_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete")

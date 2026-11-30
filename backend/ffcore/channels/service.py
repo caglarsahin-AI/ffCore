@@ -34,6 +34,19 @@ def seal_key(key: str, settings: Settings) -> bytes:
     return encrypt_json({"signing_key": key}, settings)
 
 
+def seal_secret(secret: dict, settings: Settings) -> bytes:
+    """15-2: a chat channel keeps more than its key (Mattermost: the bot token too)."""
+    if not secret.get("signing_key"):
+        raise ValueError("a channel secret carries its signing key")
+    return encrypt_json(secret, settings)
+
+
+def channel_secret(channel: ChannelRow, settings: Settings) -> dict:
+    if channel.secret_encrypted is None:
+        raise ApiError(500, "api_error", "channel_key_missing", "This channel has no signing key.")
+    return decrypt_json(channel.secret_encrypted, settings)
+
+
 def signing_key(channel: ChannelRow, settings: Settings) -> str:
     if channel.secret_encrypted is None:
         raise ApiError(500, "api_error", "channel_key_missing", "This channel has no signing key.")

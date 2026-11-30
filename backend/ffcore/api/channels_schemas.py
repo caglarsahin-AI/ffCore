@@ -11,6 +11,7 @@ from ffcore.channels.kinds import GREETING_MAX, MAX_ORIGINS, RATE_LIMIT_DEFAULT,
 
 NAME_MAX = 120
 TOKEN_MAX = 4096
+URL_MAX = 300
 
 
 class ChannelKind(StrEnum):
@@ -18,6 +19,11 @@ class ChannelKind(StrEnum):
     slack = "slack"
     teams = "teams"
     mattermost = "mattermost"
+
+
+class ChannelLocale(StrEnum):
+    en = "en"
+    tr = "tr"
 
 
 class ChannelStatus(StrEnum):
@@ -30,12 +36,35 @@ class ChannelCreate(Strict):
     name: str = Field(min_length=1, max_length=NAME_MAX)
     agent_key: str = Field(min_length=1, max_length=64, description="The answering agent.")
     allowed_origins: list[str] = Field(
+        default_factory=list,
         max_length=MAX_ORIGINS,
-        description="Exact origins of the pages that embed the widget (https; http only for "
-        "ALLOWED_INTERNAL_HOSTS). Empty is refused: 422 channel_origins_required.",
+        description="Widget: exact origins of the pages that embed the widget (https; http only "
+        "for ALLOWED_INTERNAL_HOSTS). Empty is refused for a widget: 422 "
+        "channel_origins_required. Not used by Mattermost.",
     )
     greeting: str | None = Field(default=None, max_length=GREETING_MAX)
     rate_limit_per_min: int = Field(default=RATE_LIMIT_DEFAULT, ge=1, le=RATE_LIMIT_MAX)
+    server_url: str | None = Field(
+        default=None,
+        max_length=URL_MAX,
+        description="Mattermost: the kurum's Mattermost address (an origin; http only for "
+        "ALLOWED_INTERNAL_HOSTS). Required for Mattermost: 422 channel_mattermost_config_missing.",
+    )
+    bot_token: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=TOKEN_MAX,
+        description="Mattermost: the bot account's access token. Stored encrypted, never returned.",
+    )
+    callback_base_url: str | None = Field(
+        default=None,
+        max_length=URL_MAX,
+        description="Mattermost: the FFCore address the Mattermost server reaches for approval "
+        "buttons (an origin). Required for Mattermost.",
+    )
+    locale: ChannelLocale = Field(
+        default=ChannelLocale.en, description="The language the platform writes in the channel."
+    )
 
 
 class ChannelUpdate(Strict):
@@ -45,6 +74,12 @@ class ChannelUpdate(Strict):
     greeting: str | None = Field(default=None, max_length=GREETING_MAX)
     rate_limit_per_min: int | None = Field(default=None, ge=1, le=RATE_LIMIT_MAX)
     status: ChannelStatus | None = None
+    server_url: str | None = Field(default=None, max_length=URL_MAX)
+    bot_token: str | None = Field(
+        default=None, min_length=1, max_length=TOKEN_MAX, description="Replaces the stored token."
+    )
+    callback_base_url: str | None = Field(default=None, max_length=URL_MAX)
+    locale: ChannelLocale | None = None
 
 
 class ChannelOut(Strict):
@@ -59,6 +94,9 @@ class ChannelOut(Strict):
     greeting: str | None
     rate_limit_per_min: int
     unmatched_identities: int
+    server_url: str | None = Field(default=None, description="Mattermost only.")
+    callback_base_url: str | None = Field(default=None, description="Mattermost only.")
+    locale: ChannelLocale = ChannelLocale.en
     created_by: str
     created_at: datetime
     updated_at: datetime
@@ -66,8 +104,9 @@ class ChannelOut(Strict):
 
 class ChannelCreated(ChannelOut):
     signing_key: str = Field(
-        description="The widget's signing key, shown only in this answer (creation or rotation); "
-        "the intranet backend signs its tokens with it. Never returned again."
+        description="The channel's signing key, shown only in this answer (creation or rotation). "
+        "Widget: the intranet backend signs its tokens with it. Mattermost: FFCore signs its "
+        "approval buttons with it; nothing to configure. Never returned again."
     )
 
 
@@ -78,7 +117,7 @@ class ChannelList(Strict):
 class ChannelKindOut(Strict):
     kind: ChannelKind
     available: bool = Field(description="Works in this installation's profile.")
-    creatable: bool = Field(description="Can be added now (15-1: the widget only).")
+    creatable: bool = Field(description="Can be added now (15-2: widget and Mattermost).")
 
 
 class ChannelKindList(Strict):
@@ -128,3 +167,9 @@ class WidgetSession(Strict):
     project_id: UUID
     agent_key: str
     me: MeResponse
+
+
+class ChannelTestResult(Strict):
+    ok: bool
+    code: str | None = Field(description="Why the test failed (null when ok).")
+    bot_username: str | None = Field(description="The bot account the token belongs to.")
