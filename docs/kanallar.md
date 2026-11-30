@@ -106,6 +106,13 @@ per request (the `jti` is single use).
    feedback thumbs and approving or rejecting. Every other route answers 403 `widget_scope`
    (audited as `channel.scope_denied`). Roles still apply: a read-only member chats but cannot
    approve (07).
+4. The run, approval or conversation itself must belong to the channel: a run only when it is a
+   widget run of the channel's agent by the same person; an approval only through such a run;
+   a conversation (read, or continued with a new question) only when it is the person's, with
+   the channel's agent and at least one widget run in it. The same person's console chats, other
+   agents' runs and other people's runs answer 403 `widget_scope` (audit reason
+   `resource_not_in_channel`), so a leaked signing key does not open the project's runs or
+   approvals.
 
 ### Allowed origins and framing
 
@@ -130,9 +137,9 @@ Every refusal is an audit row (`channel.exchange`, `channel.rate_limited`,
 | `channel_not_member` | 403 | the account is not a member of the channel's project |
 | `password_change_required` | 403 | an imported account that has not changed its temporary password (17) |
 | `channel_disabled` | 403 | the channel is turned off (or has no agent) |
-| `channel_rate_limited` | 429 | the channel's per-minute limit (sign-ins and questions together), or the exchange's per-address limit |
+| `channel_rate_limited` | 429 | the channel's per-minute limit (signed sign-ins and questions together; a token the key did not sign does not count), or the exchange's per-address limit |
 | `channel_backend_unavailable` | 503 | Redis is unreachable: limits and the one-time `jti` cannot be checked, so nothing is accepted |
-| `widget_scope` | 403 | a widget session called a route outside its chat |
+| `widget_scope` | 403 | a widget session called a route outside its chat, or a run, approval or conversation that is not this channel's (see step 4) |
 | `widget_channel_forced` | 403 | a widget session asked for a run with another channel |
 | `widget_channel_needs_widget_session` | 403 | `channel=widget` without a widget session (a console user cannot pass a run off as a widget's) |
 
@@ -155,7 +162,9 @@ The widget makes none. `airgap` needs no egress entry for it.
   `/api/v1` rewrite, so the backend sees the frontend's address. The exchange's per-address
   bucket (300 per minute) is therefore per console instance, not per browser; the channel's own
   limit is the real bound. A trusted forwarded-address setting is a platform-wide follow-up
-  (FOLLOWUP-252; it also affects API keys' allowed networks).
+  (FOLLOWUP-252; it also affects API keys' allowed networks). Until then, unsigned requests
+  from anywhere can fill that shared per-address bucket and hold every widget sign-in at 429 for
+  the rest of the minute; they no longer touch a channel's own bucket.
 - **The intranet vouches for the e-mail.** Whoever holds the signing key can open a session for
   any member of the project; that is why only a project admin makes or rotates it. Rotate it if
   it may have leaked; the old key stops at once.
