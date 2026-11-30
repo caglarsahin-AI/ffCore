@@ -101,3 +101,27 @@ def test_tr3_252_uvicorn_implicit_trust_is_off():
     dockerfile = (REPO / "backend" / "Dockerfile").read_text(encoding="utf-8")
     cmd = [line for line in dockerfile.splitlines() if line.startswith("CMD ")]
     assert cmd and '"--no-proxy-headers"' in cmd[-1]
+
+
+def test_tr3_252_a_changed_list_applies_to_the_next_request():
+    """The middleware follows the settings the request dependency returns (an override)."""
+    from ffcore.core.proxies import TrustedProxyHeaders
+
+    app = FastAPI()
+
+    @app.get("/who")
+    async def who(request: Request):
+        return {"host": request.client.host}
+
+    current = {"value": ""}
+    wrapped = TrustedProxyHeaders(app, settings=lambda: _settings(trusted_proxies=current["value"]))
+
+    async def call():
+        transport = httpx.ASGITransport(app=wrapped, client=("172.18.0.9", 40000))
+        async with httpx.AsyncClient(transport=transport, base_url="http://backend") as client:
+            headers = {"x-forwarded-for": "203.0.113.7"}
+            return (await client.get("/who", headers=headers)).json()["host"]
+
+    assert asyncio.run(call()) == "172.18.0.9"
+    current["value"] = "172.18.0.9"
+    assert asyncio.run(call()) == "203.0.113.7"
