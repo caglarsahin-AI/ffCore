@@ -798,7 +798,8 @@
       "noProse": "akan metin az",
       "embeddingTruncated": "embedding modelinin okuduğundan uzun",
       "duplicateOf": "başka bir belgeyle aynı içerik",
-      "dataDump": "veri dökümü ({arg}), düz yazı değil"
+      "dataDump": "veri dökümü ({arg}), düz yazı değil",
+      "nameSecret": "dosya adı bir anahtara benziyor (API anahtarı ya da token); dosyayı yeniden adlandırın"
     },
     "unknownReason": "gerekçe {code}",
     "duplicateLink": "asıl belgeye bak",

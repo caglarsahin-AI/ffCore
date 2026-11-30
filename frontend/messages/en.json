@@ -798,7 +798,8 @@
       "noProse": "little running text",
       "embeddingTruncated": "longer than the embedding model reads",
       "duplicateOf": "same content as another document",
-      "dataDump": "data export ({arg}), not prose"
+      "dataDump": "data export ({arg}), not prose",
+      "nameSecret": "file name looks like a secret (API key or token); rename the file"
     },
     "unknownReason": "reason {code}",
     "duplicateLink": "see the original",
