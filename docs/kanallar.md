@@ -170,6 +170,11 @@ The widget makes none. `airgap` needs no egress entry for it.
   it may have leaked; the old key stops at once.
 - A widget session has the member's own powers inside the chat (for example an analyst with
   edit access approves there as in the console).
+- **Browser local-network check:** Chromium-based browsers refuse a page on a public address
+  that loads a script from a private or loopback address unless the user or a browser policy
+  allows local network access. An intranet page and FFCore on the same private network are not
+  affected; an intranet page published on a public address needs that permission (the browser
+  console shows "Permission was denied ... address space" and no chat button appears).
 
 ## Channels screen
 
