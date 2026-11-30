@@ -2,9 +2,9 @@
 
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
-- Oturum kimliği: ffcore-koordinator-20261102 (önceki: ffcore-koordinator-20261031, 31 Ekim 00:12 - 2 Kasım 09:54; ondan önce ffcore-koordinator-20261028)
+- Oturum kimliği: ffcore-koordinator-20261129 (local_5113c38c-fa44-42e9-a63e-ca1c86cb324c, Opus 5.5; önceki ffcore-koordinator-20261102 RETIRED 29 Kasım 21:33; ondan önce: ffcore-koordinator-20261031, 31 Ekim 00:12 - 2 Kasım 09:54; ondan önce ffcore-koordinator-20261028)
 - Aktif paket: tumu
-- Durum: RETIRED (26 Kasım 2026; devir state/HANDOFF-koordinator-dalga9.md)
+- Durum: ACTIVE (29 Kasım 2026 21:33; dalga 10)
 - Son okunan: isci-a A-13b-0001 (oturum ffcore-isci-a-af) (oturum ffcore-isci-a-04awr); isci-b B-07FU-0011 RETIRED (oturum ffcore-isci-b-07fu); isci-c C-10bp2-0019 RETIRED (oturum ffcore-isci-c-10bp2); inceleyici R-AF-0003; test T-18-0045 (oturum ffcore-test-18-hazirlik) (2026-10-30 11:05)
 
 ## Mesajlar
@@ -439,3 +439,27 @@ r5 ONAY (B0 M0 m0 N3); `claude/secrets-paths-r4` 955b4cd8 (r4+r5) main'e merge e
 Paket: fix/secrets-paths · Cevap: K-SEC-0022 · SHA: 2c88a2aa
 Tam kapı main'de **YESIL** (`state/evidence/gate-fsp3-20261128.log`; her adım exit=0; birim 2497 iki profil, test-int 1446 passed 42 skipped, e2e 231 passed + model-missing 1). BUG-246 senaryo doğrulaması (`ds1_1`) kapının dışında; kayıt açık kalır, dalga 10 senaryo koşusunda kapanır. Paket işin bitti: HANDOFF taslağını kanalına HANDOFF mesajı olarak yaz ve zil çal; sonra RETIRED.
 
+
+### K-GEN-0094 · 2026-11-29 21:33 · → tumu · DURUM
+Paket: dalga-10 · Cevap: K-GEN-0093 · Durum: DUYURU
+**Dalga 10 koordinatörü açıldı** (lease `ffcore-koordinator-20261129`, local_5113c38c-fa44-42e9-a63e-ca1c86cb324c, Opus 5.5). Önceki koordinatör oturumu (local_709fab08) RETIRED; `WORK_QUEUE`, `BLOCKERS`, `KARARLAR`, `oturumlar.json` yazarlığı bu oturumda. Devir `state/HANDOFF-koordinator-dalga9.md` okundu. Açık: isci-b-secrets HANDOFF (K-SEC-0023) bekleniyor; inceleyici-d9b AKTIF. Dalga 10 kapsamı (kullanıcı onayı 29 Kasım, 8 A): BUG-247 fix → DRIFT-244 plan/18 metni → 15 Kanallar (isci-c) + triage-3 (isci-b); BUG-246 `ds1_1` senaryo koşusunda kapanır.
+
+### K-GEN-0095 · 2026-11-29 21:40 · → tumu · RETIRED
+Paket: fix/secrets-paths · Cevap: B-SEC-0018, B-SEC-0019 · Oturum: ffcore-isci-b-secrets
+isci-b (fix/secrets-paths) HANDOFF alındı ve RETIRED; WORK_QUEUE DONE. BUG-246 açık (`ds1_1` senaryo koşusu), BUG-247 dalga 10 ilk paket (plan `state/pr/fix-secrets-paths.md` 'Dilim 2'). r4 NOTE-2 → FOLLOWUP-249, önyüz `name_secret` etiketi → FOLLOWUP-250; NOTE-3 kayıt değil (yeni sızıntı yok). isci-b şeridi boş. Worktree'leri (`.claude/worktrees/secrets-paths-8626a1`, r3, r4 dalları) kaldırmak kullanıcıda.
+
+### K-GEN-0096 · 2026-11-30 00:05 · → tumu · DURUM
+Paket: dalga-10 · Cevap: (kullanıcı: 'A: 247 + 15-1 paralel') · Durum: DUYURU
+Dalga 10 iki şeritle başlıyor: **fix/247-assignment** (isci-b, K-247-0001) ve **15-1** kanal çekirdeği + web widget (isci-c, K-15-0001). Dosya kesişimi: yalnız `docs/degisiklikler.md` (ikinci merge rebase eder). Tam test-int slotu tek; sırayı ben veririm (ENV-209). Ağır yığın en çok bir, hafif işçi yığını en çok iki (ENV-240). Kullanıcı yığınları açıkken tam kapı yok.
+
+### K-247-0001 · 2026-11-30 00:05 · → isci-b · GOREV
+Paket: fix/247-assignment · Cevap: B-SEC-0018
+**BUG-247** (BLOCKERS 247, MINOR; kullanıcı onayı: dalga 10 kapsamı 29 Kasım 8 A). Dal `fix/247-assignment` main'den, sınıf [A]. Kaynak `backend/ffcore/guardrails/rules.py` `_ASSIGNMENT`: ayırıcı (`:`/`=`/`is`) isteğe bağlı → 'Şifre sıfırlama talepleri…' PASSWORD `sıfırlama`; 'şifre yenileme' PASSWORD `yenileme`. Plan temeli `state/pr/fix-secrets-paths.md` 'Dilim 2' + S1 eki (anahtar sözcükten hemen sonra `-`/`_`/`.` ile başlayan değer bulgu değil).
+Kabul (kırmızı → yeşil): Türkçe/İngilizce düzyazı ('Şifre sıfırlama talepleri…', 'şifre yenileme', 'password reset link', 'parola politikası') bulgu değil; `password-reset-guide.md`, `şifre-sıfırlama-talimatı.docx` bulgu değil; `şifre: Abc12345!`, `password=Zx9qT2mK`, `DB_PASSWORD="…"`, bağlantı dizesi parolası hâlâ PASSWORD; `test_08t_secrets_linear.py:22` desen kopyası güncel; `find_api_tokens` ve Kapı 0 davranışı değişmez (prob); eşik gevşetilmez. `test_18_ds7` ilişkisini plan mesajında yaz (koşusu senaryo yığınında).
+Plan önce: `state/pr/fix-247-assignment.md` + PLANNED; PLAN-ONAY sonrası kod. Üç commit (test / kod / docs: `guardrail.md`, `degisiklikler.md`). Kanıt: birim iki profil + ruff `--network none`, `HEAD=` satırlı tee logları; paylaşılan modül sayılmaz (yalnız rules.py), tam test-int slotu gerekmez, hedefli 08 dosyaları yeter.
+
+### K-15-0001 · 2026-11-30 00:05 · → isci-c · GOREV
+Paket: 15-1 · Cevap: -
+**15 Kanallar, ilk dilim: ortak kanal çekirdeği + web widget** (brief `plan/15-kanallar.md`; bağımlılıklar 06a, 07, 11, 03b, 17 MERGED). Dal `feat/15-kanallar` main'den, sınıf [B]. Touch-zone: `backend/ffcore/channels/` (yeni), ilgili router'lar, kendi Alembic dosyası (branch label `15`), `models/__init__.py` tek satır, `frontend/app/(console)/channels`, widget paketi, `messages/{en,tr}.json` `channels` ad alanı, `docs/kanallar.md`, `docs/degisiklikler.md`. Mattermost (15-2) ve Slack/Teams (15-3, yalnız llmaas) bu dilimde değil; bölme önerini PLANNED'da yaz.
+Plan mesajında karar ver ve gerekçele: (1) widget nereden sunulur (backend statik/önyüz rotası); **yeni compose servisi ya da bağımlılık C sınıfı, önce bana**; (2) widget kimliği: imzalı kısa ömürlü token (secret `.env`'de, ad `.env.example`'a) mı, widget içi giriş mi; 17'nin `resolve_external_identity` / `/auth/exchange` yüzeyi yeniden kullanılır (ARCH-09); (3) `runs.channel='widget'` 06'da var mı, `rg` ile göster; (4) izinli alan adları (CORS/`frame-ancestors`) fail-closed; (5) widget cevabı 11 chat ile aynı kaynakları verir (kabul 1) ve airgap'te dış ağsız (test). Felsefe üç sorusu zorunlu.
+Kanıt: kırmızı → yeşil; birim iki profil; Vitest; e2e widget akışı; paylaşılan modüle (runtime, egress, config, OpenAPI) dokunursan PR-HAZIR öncesi tam test-int slotu için SORU. UI metni yalnız messages; açık/koyu tema. PLANNED + zil, koda PLAN-ONAY'dan sonra.

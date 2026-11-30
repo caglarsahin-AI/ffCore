@@ -6,10 +6,10 @@
       "acildi": "2026-11-02T09:54",
       "model": "claude-opus-5-5",
       "model_not": "2026-11-24 15:13 kullanıcı kararıyla Fable 5.1 → Opus 5.5 (aynı oturum)",
-      "durum": "AKTIF",
-      "kapandi": "2026-11-26T23:23",
+      "durum": "RETIRED",
+      "kapandi": "2026-11-29T21:33",
       "devir": "state/HANDOFF-koordinator-dalga9.md (dalga 10 koordinatörü yeni oturum)",
-      "not": "2026-11-27: kullanıcı talimatıyla fix/secrets-paths'i koordine eder (dalga 10 koordinatörü açılana kadar)"
+      "not": "2026-11-27: kullanıcı talimatıyla fix/secrets-paths'i koordine eder (dalga 10 koordinatörü açılana kadar); 2026-11-29 21:33 dalga 10 koordinatörüne devredildi (ffcore-koordinator-20261129)"
     },
     "local_2c614b1c-69a4-4b61-8f27-6fc22e79a607": {
       "rol": "inceleyici",
@@ -180,8 +180,17 @@
       "pr": "fix-secrets-paths",
       "lease": "ffcore-isci-b-secrets",
       "model": "claude-opus-5-5",
+      "durum": "RETIRED",
+      "acildi": "2026-11-27T09:29",
+      "kapandi": "2026-11-29T21:35"
+    },
+    "local_5113c38c-fa44-42e9-a63e-ca1c86cb324c": {
+      "rol": "koordinator",
+      "lease": "ffcore-koordinator-20261129",
+      "acildi": "2026-11-29T21:33",
+      "model": "claude-opus-5-5",
       "durum": "AKTIF",
-      "acildi": "2026-11-27T09:29"
+      "not": "dalga 10 koordinatörü; devir state/HANDOFF-koordinator-dalga9.md"
     }
   }
 }

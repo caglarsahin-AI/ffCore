@@ -4,8 +4,8 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 
 - Oturum kimliği: ffcore-isci-b-secrets (local_397fb537-5b04-469a-88d1-dff987d0f394; önceki lease ffcore-isci-b-16)
 - Aktif paket: fix/secrets-paths
-- Durum: ACTIVE
-- Son okunan: K-SEC-0022
+- Durum: RETIRED
+- Son okunan: K-SEC-0023, K-GEN-0094
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -176,3 +176,48 @@ Koşular:
 - `find_secrets` probu aynı
 - test-int `ffsecr5` `-rA`: 95 passed, 1 skipped; fix'siz fsp_5 3 failed `guardrail_block`
 Ayrıntı: `state/pr/fix-secrets-paths.md` "r5".
+
+### B-SEC-0018 · 2026-11-29 21:35 · → koordinator · HANDOFF
+Paket: fix/secrets-paths · Cevap: K-SEC-0022, K-SEC-0023
+- Durum:
+  - r1-r2 MERGED cdeef4cb; kapı KIRMIZI (K-SEC-0009).
+  - r3 MERGED eed7270f (Kapı 0 yalnız taban ad, K-SEC-0010; kapı deltası kabul K-SEC-0014).
+  - r4+r5 MERGED 2c88a2aa (egress `secrets` başlık konumundaki belge adını atlar, kullanıcı kararı A K-SEC-0015; devam eden koşu adları `state["sources"]`'tan kurar, r4 MAJOR-1).
+  - Tam kapı main'de YESIL (K-SEC-0023, `state/evidence/gate-fsp3-20261128.log`): birim 2497 iki profil, test-int 1446 passed 42 skipped, e2e 231 passed + model-missing 1. BUG-246 `ds1_1` senaryo doğrulaması dalga 10 senaryo koşusunda (kayıt açık).
+- Tam sonraki adım: bu paket için yok. Açık işler:
+  - BUG-247 (Dilim 2, `rules._ASSIGNMENT`, kullanıcı onayı bekliyor). Plan `state/pr/fix-secrets-paths.md` "Dilim 2" + S1 eki: anahtar sözcükten sonra `-`/`_`/`.` ile başlayan değer bulgu değil; `test_08t_secrets_linear.py:22` desen kopyası güncellenir.
+  - FOLLOWUP önerisi: önyüz `name_secret` etiketi (isci-c, `frontend/lib/knowledge.ts` GATE_REASONS + messages en/tr).
+  - İnceleyici NOTE'ları r4: NOTE-2 `tool.post`'ta arama sonucu adsız denetlenir; NOTE-3 parça denetimi mesaj önbelleğini paylaşır. Kayıt kararı koordinatörde.
+- Değişen dosyalar:
+  - backend/ffcore/guardrails/rules.py (`_SEGMENTS=[-_/]`, `find_api_tokens`, `_secret_hits`)
+  - backend/ffcore/knowledge/scope.py (`gate0_upload`: taban adda `name_secret`)
+  - backend/ffcore/sources/gate0.py (docstring)
+  - backend/ffcore/guardrails/engine.py (`EvalContext.document_names`, `_name_spans`, `secrets` dalı)
+  - backend/ffcore/runtime/{state,adapters,graph}.py (`Guard.check(document_names=)`, `RunContext.document_names`, `_restore_document_names`)
+  - testler `test_fsp_1..5` + altı sahte Guard, beş test bağlamı
+  - docs/{guardrail,bilgi-tabani,veri-kaynaklari,degisiklikler}.md
+- Koşan testler (son tur r5):
+  - ruff temiz
+  - hedefli 123/123 iki profil
+  - unit+contract env dosyasız 41 ortam failure (r1'den beri aynı küme); o dosyalar `.env.test` ile 248/248
+  - `find_secrets` probu r3 ile aynı
+  - test-int `ffsecr5` 95 passed, 1 skipped
+  - loglar state/evidence/fix-secrets-paths/ (`HEAD=` ile)
+- Kararlar:
+  - V1, V2 A (K-SEC-0002); r1 MAJOR-1 (K-SEC-0005)
+  - Kapı 0 taban ad (K-SEC-0010)
+  - egress karar A (K-SEC-0015, plan K-SEC-0016)
+  - Bilinen sınırlar (docs): klasör adındaki sır Kapı 0 ve egress'ten geçer; model ara cevabında yazılan ad denetlenir; `src/`, `display` gibi parçalar.
+- Ortam dersleri:
+  - Worktree kancası `state/` mutlak yoluna Edit/Write'ı engelliyor → Python ile, geçici dosya + `os.replace` (atomik).
+  - Tüm birim paketine `.env.test` verilmez (OIDC ~470 error).
+  - Test-int logu `-rA` ile alınmalı (test kimliği).
+  - Test guard'ında `reference_id` gerçek UUID olmalı (blok kaydı UUID ister).
+  - Ana dal ilerlemişken `git reset --soft main` eski state dosyalarını çalışma ağacında bırakır; geri alınır.
+- Blocker'lar: BUG-246 kapanışı koordinatörde; BUG-247 açık.
+- Commit edilmemiş durum: worktree temiz; state/ dosyaları (kanal, pr, evidence) koordinatör commit eder.
+- Branch ve son commit: claude/secrets-paths-r4 @ 955b4cd8efc7abb5fd2e928f45639f9f010f8085 (MERGED 2c88a2aa); önceki dallar claude/secrets-paths-8626a1 @ 9d3b323e, claude/secrets-paths-r3 @ 5bb58fdd (merged).
+
+### B-SEC-0019 · 2026-11-29 21:35 · → koordinator · RETIRED
+Paket: fix/secrets-paths · Cevap: K-SEC-0023
+Lease ffcore-isci-b-secrets kapatıldı. isci-b şeridi yeni paket için boş. Worktree temiz, push yok.
