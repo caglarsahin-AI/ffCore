@@ -169,6 +169,10 @@ def test_03c_1_budget_80_alert_email_and_ui(admin_project, pg, database_url, set
     assert client.get(f"{base}/alerts/count").json() == {"open": 4}
 
 
+# The key the running agent worker uses (alerts.SERVICE_DOWN_KEY in its own process).
+WORKER_SERVICE_DOWN_KEY = "ffcore:alerts:service_down_since"
+
+
 def test_03c_1_service_down_after_5min(database_url, settings, global_rules, superadmin):
     global_rules(kind="service_down", channel="ui")
     now = datetime(2026, 10, 31, 12, 0, tzinfo=UTC)
@@ -186,11 +190,21 @@ def test_03c_1_service_down_after_5min(database_url, settings, global_rules, sup
         finally:
             await client.aclose()
 
+    async def worker_tick():
+        """FOLLOWUP-248: the stack's agent worker runs `evaluate_alerts` at second 15 of every
+        minute with the real /readyz; when ready it deletes its outage key (gate-fsp2 failed
+        at 17:15:15). Here its tick lands between two of the test's own evaluations."""
+        client = aioredis.from_url(os.environ["REDIS_URL"])
+        await client.delete(WORKER_SERVICE_DOWN_KEY)
+        await client.aclose()
+
     async def flow():
         client = aioredis.from_url(os.environ["REDIS_URL"])
         await client.delete(alerts.SERVICE_DOWN_KEY)
         await client.aclose()
-        results = [await at(0), await at(200), await at(301), await at(400)]
+        results = [await at(0), await at(200)]
+        await worker_tick()
+        results += [await at(301), await at(400)]
         state["ok"] = True
         results.append(await at(500))
         return results
