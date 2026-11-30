@@ -522,15 +522,17 @@ def test_15_1_widget_run_counts_against_the_channel_limit(widget):
     assert audit_rows(w["pg"], "channel.rate_limited", project=w["project_id"])
 
 
-def test_15_1_widget_read_only_user_chats_but_cannot_decide(widget):
+def test_15_1_widget_read_only_user_chats_but_cannot_decide(widget, pg):
     """07 rules apply through the widget: read access chats, an approval needs edit."""
     w = widget
     _, reader = w["make_user"](memberships={w["project_id"]: ("analyst", "read")})
     anon, body = _session(w, reader)
     events = _widget_run(anon, w, _bearer(body))
     assert [e for e in events if e[1] == "done"]
+    # r1: an approval of its own widget run (an unknown id is widget_scope since r2).
+    own_run = events[0][2]["run_id"]
     decided = anon.post(
-        _p(w["project_id"], f"/approvals/{uuid.uuid4()}/approve"),
+        _p(w["project_id"], f"/approvals/{_approval_on(pg, own_run)}/approve"),
         json={"note": None},
         headers=_bearer(body),
     )
