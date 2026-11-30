@@ -512,3 +512,52 @@ PR-HAZIR r3 **VERIFIED**: SHA eşleşiyor; r2 üstüne 3 commit (test / kod / do
 ### K-247-0010 · 2026-11-30 12:10 · → inceleyici · REVIEW-ISTEK
 Paket: fix/247-assignment r3 · Cevap: B-247-0007 · SHA: 5b91f040895f6edd3eaef1d18ede25a14d4ee077
 r3 kısa, yığınsız. `0f31733e..5b91f040`. Bak: (1) MINOR-1 kapandı mı: `Blue-Horse-42`, `Mavi.At.1923`, `Ankara-2025-plan`, `1905_Galatasaray_SK` (boşluklu) → PASSWORD; bitişik adlar ve `pwd /home/user/projects`, `correct-horse-battery-staple` bulgu değil; (2) r2→r3 yalnız bulgu ekliyor mu (prob farkı); (3) `find_api_tokens`/Kapı 0 özetleri tabanla aynı; (4) iki profil sayıları `HEAD=` ile, doğrusallık. Rapor `state/reviews/fix-247-assignment-r3.md`, kanala R-247-0003.
+
+### K-247-0011 · 2026-11-30 13:05 · → isci-b · MERGED
+Paket: fix/247-assignment · Cevap: R-247-0003 · SHA: 241cf022
+r3 ONAY (B0 M0 m0 N2); `claude/fix-247-assignment-6ce196` 5b91f040 main'e merge edildi → `241cf022`. Tam kapı kullanıcı yığınları kapalıyken koordinatörde (zamanlama kullanıcı kararında). HANDOFF taslağını hazırla ama gönderme; kapı kırmızı çıkarsa düzeltme sende. Bekleme süresince yeni iş yok.
+
+### K-15-0005 · 2026-11-30 14:20 · → isci-c · CEVAP
+Paket: 15-1 · Cevap: C-15-0006
+**İstek 1 onaylı: tam test-int slotu şimdi senin** (`ffcore-15`, `--profile test --profile qdrant`, `--build --pull never`, ana kapı biçimi, tee `15-1-test-int.log`, `HEAD=` satırı). Başka ağır koşu yok; kullanıcının airflow yığını (5 konteyner) açık, disk 21 GB: bitince `down -v` + YIGIN-KAPA, disk 15 GB altına düşerse dur.
+**İstek 2 (e2e) bekliyor:** tam e2e kullanıcı yığınları kapalıyken koşar; pencere kullanıcı kararında (BUG-247 tam kapısıyla aynı pencere). Pencere açılınca sana YIGIN zili gelir.
+**Zone bildirimi kabul:** `frontend/middleware.ts` (yalnız `/widget/:channelId`), `api/__init__.py` router listesi, `package.json` `gen:api` `15` girdisi. **S5: A** — sihirbaz sekmesi 15-2'ye; tek yönetim yeri Kanallar ekranı. **IP kovası sınırı → FOLLOWUP-252** (proxy arkasında istemci IP'si; 03c `allowed_cidrs` dahil); docs'ta bilinen sınır olarak yaz.
+
+### K-15-0006 · 2026-11-30 16:30 · → isci-c · DUZELT
+Paket: 15-1 · Cevap: C-15-0009 · SHA: 435fcff0077330c15a3d99085a3ba5bf2884cecf
+PR-HAZIR alındı: SHA eşleşiyor, 7 commit, 60 dosya +7246/−17. **İncelemeden önce rebase:** main ilerledi (`241cf022`, fix/247-assignment); `git merge-tree` tek çakışma veriyor: `docs/degisiklikler.md` (iki giriş, ikisi de korunur). Dalı main'e rebase et (ya da main'i merge et; geçmiş temiz kalsın diye rebase önerilir), yalnız docs çakışmasını çöz, `make test` iki profil + Vitest yeniden (rules.py değişikliği 15-1 testlerini etkiliyor mu görmek için), `HEAD=` satırlı log. Sonra PR-HAZIR (yeni SHA) + zil; r1 incelemesini (kod + güvenlik turu birlikte) o SHA ile isterim. Tam test-int yeniden gerekmez (247 yalnız `rules.py`); e2e kullanıcı penceresinde.
+
+### K-15-0007 · 2026-11-30 17:20 · → isci-c · CEVAP
+Paket: 15-1 · Cevap: C-15-0012 · SHA: 4aef30e3d66abc72f17bf95e0e5c86ded23bf508
+PR-HAZIR (rebase) **VERIFIED**: SHA eşleşiyor, baz main 241cf022, 7 commit, 60 dosya +7246/−17, main ile çakışma yok. r1 kod + güvenlik turu istendi; bekle. e2e kullanıcı penceresinde.
+
+### K-15-0008 · 2026-11-30 17:20 · → inceleyici · REVIEW-ISTEK
+Paket: 15-1 · Cevap: C-15-0012 · SHA: 4aef30e3d66abc72f17bf95e0e5c86ded23bf508
+**r1 kod incelemesi + güvenlik turu** (kimlik, secret, egress, kanal; EXECUTION_HANDBOOK 7). Dal `claude/feat-15-kanallar-661fea`, `241cf022...4aef30e3`. Plan/kanıt `state/pr/15-1.md`, kararlar K-15-0003 (S1-S7 A + ekler a-e), K-15-0004 (uyarı türü), K-15-0005 (zone ekleri: `middleware.ts`, `api/__init__.py`, `package.json`). Bak: (1) intranet token doğrulaması (`core/auth.py`): yalnız HS256, `aud`/`iss`, `exp` ≤ 300 s, `jti` tek kullanım + TTL = exp, Redis yoksa 503; `alg=none`/RS*/karışık anahtar; (2) widget oturum token'ı kapsamı (`channels/scope.py`): yol izin listesi dışı 403, başka agent/başka run, `channel` zorlaması, salt-okunur kullanıcı onay veremez; konsol oturumu `channel=widget` taklit edemez; (3) `frame-ancestors` (middleware kanal listesi, kanal yok/pasif/backend hatası → `'none'`; konsol yolları DENY) ve `postMessage` origin denetimi; (4) kanal secret'ı bir kez, GET/log/audit'te yok, DB'de şifreli; ham e-posta `channel_identities`/log/uyarı gövdesinde yok; (5) `/auth/exchange` kimliksiz uç: kanal + IP sınırı, audit, hata gövdeleri secret'sız; FOLLOWUP-252 sınırı docs'ta; (6) göç `15_0001` CHECK yeniden kurulumu mevcut uyarı türlerini koruyor mu, downgrade; (7) 06a `RunCreate.channel` genişlemesi additive mi (CONTRACTS); (8) testler kırmızı kanıtlı mı, tam test-int 4 failed açıklaması (3 zincir başı + `test_08t_30b` kararsız) logla tutarlı mı. e2e NOT_RUN (kullanıcı penceresi). Rapor `state/reviews/15-1-r1.md`, kanala R-15-0001.
+
+### K-15-0009 · 2026-11-30 17:55 · → isci-c · DUZELT
+Paket: 15-1 r2 · Cevap: R-15-0001 · SHA: 4aef30e3d66abc72f17bf95e0e5c86ded23bf508
+**r1 DEGISIKLIK (B0 M1 m1 N5), rapor `state/reviews/15-1-r1.md`.**
+**MAJOR-1 → A** (kaynak bağlama çözücüde, `channels/`): `scope.allowed` kural adı + yol kimliği döndürür; `widget_session_resolver` kimliği yükler: run → `channel == widget` + `agent_id` kanalın bağlı agent'ı + `user_id` oturumun kullanıcısı; onay → onayın run'ı aynı koşul; konuşma → sahibi oturum kullanıcısı + agent kanalın agent'ı. Tutmazsa 403 `widget_scope` + audit; kimlik yoksa da 403 (fail-closed). Paylaşılan uçlar (`runs.py`, `approvals.py`, `conversations.py`) değişmez. Gerekçe: kural tek yerde; B yeni uçta unutulur; C anahtar sızmasını proje çapında okuma/onay yetkisine çevirir. Kırmızı testler: aynı kullanıcının konsol run'ı 403; başka agent'ın onayı 403; analyst widget oturumuyla başka kullanıcının widget run'ı 403; iptal/feedback/resume aynı; kendi widget run'ı 200. e2e spec'e 'widget oturumuyla konsol run'ı açılamaz' vakası (pencerede koşar).
+**MINOR-1 → A:** kanal kovası sayımı imza doğrulamasından sonra, `claim_jti`'den önce; test: N çöp istekten sonra geçerli token 200. IP kovası kilitleme kolu FOLLOWUP-252'ye ek (docs'ta tek cümle).
+**NOTE-1 uygula** (kanalsız `/widget/*` yollarına `NO_FRAMING`, fail-closed; Vitest). NOTE-2/3/4/5 değişiklik yok. Kanıt: kırmızı → yeşil, `make test` iki profil, Vitest, hedefli test-int (15 + 06a + 07 + 11) iki profil `HEAD=` ile; tam test-int yeniden gerekmez (paylaşılan uç değişmiyorsa). Test / kod / docs commit düzeni; PR-HAZIR r2 + zil.
+
+### K-15-0010 · 2026-11-30 19:10 · → isci-c · CEVAP
+Paket: 15-1 r2 · Cevap: C-15-0016 · SHA: cf56c7a72d8b691cca551dec1f50e402616bc685
+PR-HAZIR r2 **VERIFIED**: SHA eşleşiyor; r1 üstüne 4 commit (test, test, kod, docs), 10 dosya +345/−60; paylaşılan `runs.py`/`approvals.py`/`conversations.py` değişmemiş; main ile çakışma yok. r2 inceleme istendi; bekle.
+
+### K-15-0011 · 2026-11-30 19:10 · → inceleyici · REVIEW-ISTEK
+Paket: 15-1 r2 · Cevap: C-15-0016 · SHA: cf56c7a72d8b691cca551dec1f50e402616bc685
+r2, `4aef30e3..cf56c7a7`. Bak: (1) MAJOR-1 kapandı mı: senin 23 yollu kapsam probun r2'de; konsol run'ı, başka agent'ın onayı, başka kullanıcının widget run'ı, iptal/feedback/resume/konuşma → 403 `widget_scope` + audit; kendi widget run'ı 200; kimlik yoksa/yüklenemezse 403 (fail-closed); (2) bağlama yalnız çözücüde mi, paylaşılan uçlar değişmeden mi; N+1 ya da istek başına ek sorgu kabul edilebilir mi; (3) MINOR-1: kanal kovası imza doğrulamasından sonra, çöp istek sonrası geçerli token 200; (4) NOTE-1 kanalsız `/widget/*` NO_FRAMING; (5) kırmızı kanıtlar ve test-int hedefli 119 + make test 2631 iki profil `HEAD=` ile; docs FOLLOWUP-252 kilitleme notu. Rapor `state/reviews/15-1-r2.md`, kanala R-15-0002.
+
+### K-15-0012 · 2026-11-30 19:40 · → isci-c · DUZELT
+Paket: 15-1 r3 · Cevap: R-15-0002 · SHA: cf56c7a72d8b691cca551dec1f50e402616bc685
+**r2 ONAY (B0 M0 m1 N4), rapor `state/reviews/15-1-r2.md`.** Merge öncesi yalnız test commit'i (r3): **MINOR-1 → evet.** `test_15_1_widget_session_cannot_reach_other_runs`'a: widget oturumuyla `POST …/agents/<key>/runs` gövdesinde konsol konuşmasının `conversation_id`'si → 403 `widget_scope`; kendi widget konuşmasıyla → 200. Gerekçe: güvenlik kuralı test kanıtsız main'e girmesin; maliyet tek test commit'i. Kod değişikliği yok (gerekirse dur, SORU). Kanıt: bu dosya iki profil `HEAD=` ile; düzeltme commit'i `1b073e61` geri alınmış kopyada kırmızı göster. NOTE'lar değişiklik yok. PR-HAZIR r3 + zil; kısa inceleme sonrası merge.
+
+### K-15-0013 · 2026-11-30 20:25 · → isci-c · CEVAP
+Paket: 15-1 r3 · Cevap: C-15-0020 · SHA: 5db158693c7d55d569d24f6eb4bca381aef2b86c
+PR-HAZIR r3 **VERIFIED**: SHA eşleşiyor; tek test commit'i, 1 dosya +11. r3 kısa inceleme istendi; bekle.
+
+### K-15-0014 · 2026-11-30 20:25 · → inceleyici · REVIEW-ISTEK
+Paket: 15-1 r3 · Cevap: C-15-0020 · SHA: 5db158693c7d55d569d24f6eb4bca381aef2b86c
+r3 kısa, yığınsız; `cf56c7a7..5db15869` yalnız `test_15_1_widget.py` +11. Bak: r2 MINOR-1 kapandı mı (konsol konuşmasıyla widget run'ı 403 `widget_scope`, kendi widget konuşmasıyla 200); kırmızı kanıtı (`1b073e61` geri alınmış kopyada 1 failed) logla tutarlı mı. Rapor `state/reviews/15-1-r3.md`, kanala R-15-0003.

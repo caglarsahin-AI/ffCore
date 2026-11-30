@@ -1,0 +1,63 @@
+HEAD=4aef30e3d66abc72f17bf95e0e5c86ded23bf508 tools=ffcore/tools:0.0.0-rv --network none, no env file (git archive copy; no stack)
+utc now 2026-11-30 08:36
+T valid ACCEPT ttl=150
+T alg_none REFUSED widget_token_alg_refused
+T hs384_same_key REFUSED widget_token_alg_refused
+T hs512_same_key REFUSED widget_token_alg_refused
+T rs256 REFUSED widget_token_alg_refused
+T header_alg_lowercase_hs256 REFUSED widget_token_alg_refused
+T header_raw_HS256_ok ACCEPT ttl=150
+T wrong_key REFUSED widget_token_signature
+T secret_key_signed REFUSED widget_token_signature
+T iss_other_channel REFUSED widget_token_issuer
+T aud_session REFUSED widget_token_audience
+T aud_list_with_widget ACCEPT ttl=150
+T lifetime_300 ACCEPT ttl=330
+T lifetime_301 REFUSED widget_token_lifetime
+T exp_le_iat REFUSED widget_token_lifetime
+T expired_skew_29 ACCEPT ttl=1
+T expired_skew_30 REFUSED widget_token_expired
+T iat_future_30 ACCEPT ttl=130
+T iat_future_31 REFUSED widget_token_iat_future
+T iat_string ACCEPT ttl=150
+T iat_float ACCEPT ttl=150
+T no_jti REFUSED widget_token_claims
+T empty_jti REFUSED widget_token_claims
+T jti_201 REFUSED widget_token_claims
+T jti_int REFUSED widget_token_malformed
+T no_email REFUSED widget_token_email
+T email_no_at REFUSED widget_token_email
+T no_sub ACCEPT ttl=150
+T no_iss REFUSED widget_token_claims
+T garbage REFUSED widget_token_malformed
+T widget_session_as_console_session None
+T console_session_as_widget_session None
+T intranet_as_widget_session None
+T obo_as_widget_session None
+T widget_session_as_intranet REFUSED widget_token_signature
+T widget_session_roundtrip True
+T widget_session_tv_string None
+S POST /api/v1/projects/<P>/agents/help/runs ALLOW
+S POST /api/v1/projects/<P>/agents/other-agent/runs deny
+S GET /api/v1/projects/<P>/runs/<R> ALLOW
+S GET /api/v1/projects/<P>/runs/<R>/events ALLOW
+S GET /api/v1/projects/<P>/runs/<R>/stream ALLOW
+S GET /api/v1/projects/<P>/runs/<R>/sources/482ac4df-b8c4-4d43-8315-6ea96138c716 ALLOW
+S POST /api/v1/projects/<P>/runs/<R>/resume ALLOW
+S POST /api/v1/projects/<P>/runs/<R>/cancel ALLOW
+S POST /api/v1/projects/<P>/runs/<R>/feedback ALLOW
+S GET /api/v1/projects/<P>/conversations/<C>/messages ALLOW
+S POST /api/v1/projects/<P>/approvals/<A>/approve ALLOW
+S POST /api/v1/projects/<P>/approvals/<A>/reject ALLOW
+S GET /api/v1/projects/<P>/approvals/<A> deny
+S GET /api/v1/projects/<P>/runs deny
+S GET /api/v1/projects/<P>/conversations deny
+S DELETE /api/v1/projects/<P>/conversations/<C> deny
+S GET /api/v1/projects/<OTHER_P>/runs/<R> deny
+S GET /api/v1/projects/<P>/runs/<R>/ deny
+S HEAD /api/v1/projects/<P>/runs/<R> deny
+S GET /api/v1/projects/<P>/runs/<R>/../../channels deny
+S POST /api/v1/projects/<P>/agents/help/runs/ deny
+S GET /api/v1/auth/me deny
+S GET /api/v1/projects/<P>/channels deny
+left: containers=0

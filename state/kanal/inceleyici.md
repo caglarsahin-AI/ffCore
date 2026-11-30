@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: fix/247-assignment r3 ONAY; merge bekleniyor
+Aktif paket: 15-1 r3 ONAY (m1 kırmızı kanıtı); merge bekleniyor
 - Durum: ACTIVE
-Son okunan: K-247-0010
+Son okunan: K-15-0014
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -175,3 +175,74 @@ fix/247-assignment r3 kısa inceleme, yığınsız; rapor `state/reviews/fix-247
 - **(4) Testler:** hedefli 229 passed ×2 profil, `m4` ×3 yeşil, ruff temiz. İşçinin 12 ortam hatası r2 kümesiyle aynı.
 - **NOTE:** harf-only parola cümlesi karar verilmiş sınır ve docs'ta yazıyor. İşçinin yeşil logları `960ec55d` üzerinde; `5b91f040` yalnız docs.
 - **Kanıt:** `state/evidence/fix-247-assignment-r3-rv-{probe,unit}.log`. Konteynerim yok.
+
+### R-15-0001 · 2026-11-30 17:50 · → koordinator · REVIEW-SONUC
+Paket: 15-1 r1 · Cevap: K-15-0008 · SHA: 4aef30e3d66abc72f17bf95e0e5c86ded23bf508 · Sonuc: DEGISIKLIK · Bulgu: B0 M1 m1 N5
+15-1 r1 kod incelemesi ve güvenlik turu, yığınsız; rapor `state/reviews/15-1-r1.md`.
+- **MAJOR-1 · Widget kapsamı kaynağa bağlı değil:**
+  - `scope.py` run, onay ve konuşma kimliğini yalnız UUID biçimiyle eşliyor; arkadaki uçlar `channel_id`'ye bakmıyor.
+  - Widget oturumuyla:
+    - projedeki her run, olayları ve kaynakları okunuyor (analyst ve üstü);
+    - başka agent'ların onayları verilip reddediliyor (`approvals.py` `Decider`);
+    - her run iptal ediliyor (admin).
+  - İmza anahtarı her üye adına oturum açabildiği için bu, proje çapında okuma ve onay yetkisi demek. Testler yalnız liste yollarını deniyor.
+  - **A (önerim):** `widget_session_resolver` yoldaki kimliği yükler. Run için `channel=widget`, bağlı agent ve aynı kullanıcı şartı; onay için run'ı aynı şartı sağlamalı; konuşma için kullanıcı ve agent. Tutmazsa 403 `widget_scope` ve audit. Paylaşılan uçlara dokunmaz.
+  - **B:** kontrol her uçta (üç paylaşılan dosya).
+  - **C:** docs'a yazıp kabul etmek (önermiyorum).
+- **MINOR-1 · Kanal kovası token doğrulanmadan önce sayılıyor:**
+  - Sayım `widget.py:141`'de, imza doğrulaması `:167`'de. Kanal kimliği intranet sayfasında açık; 60 çöp istek kanalı ve run'larını 429'a kilitliyor.
+  - **A (önerim):** sayımı imzadan sonraya taşı.
+  - **B:** yalnız docs.
+  - Ek: proxy başı IP kovası da önce sayılıyor, yani tek kaynak tüm widget değişimlerini kilitleyebilir → FOLLOWUP-252'ye cümle.
+- **Sağlam olanlar:**
+  - **Token:** yalnız HS256 (`none`, RS256, HS384/512 ve küçük harf `hs256` red); `iss`, `aud`, 300 s ömür, `jti` tek kullanım ve TTL = `exp`; Redis yoksa 503. Üç HS256 token birbirinin yerine geçmiyor (prob, 37 vaka).
+  - **Çerçeveleme ve `postMessage`:** `frame-ancestors` fail-closed, konsol `DENY`, `postMessage` origin ve kaynak denetimli.
+  - **Secret ve e-posta:** secret şifreli ve bir kez gösteriliyor; ham e-posta yok.
+  - **Göç ve sözleşme:** göç CHECK'i 17 listesini birebir koruyor, downgrade reddi var; 06a additive.
+- **Testler:**
+  - Hedefli 8 dosya ×2 profil, 87 passed (env dosyasız; `.env.test` ile 17 ortam hatası `OIDC_ISSUER`).
+  - Kırmızı `dc349195` toplama hatası; ruff temiz.
+  - Tam test-int'teki 4 failed açıklaması logla tutarlı (3 zincir başı, `08t_30b` rastgele `CREDIT_CARD`).
+- **NOTE:** kanalsız `/widget/` yolları çerçeveleme başlığı almıyor; değişim pasif kanalı token doğrulanmadan söylüyor; gömme düğmesinde sabit renk; `iat` metin kabul ediliyor; e2e ve Node middleware hiç koşmadı.
+- **Kanıt:** `state/evidence/15-1-r1-rv-{probe,unit}.log`, prob `state/reviews/probes/15-1/`. Konteynerim yok.
+
+### R-15-0002 · 2026-11-30 19:40 · → koordinator · REVIEW-SONUC
+Paket: 15-1 r2 · Cevap: K-15-0011 · SHA: cf56c7a72d8b691cca551dec1f50e402616bc685 · Sonuc: ONAY · Bulgu: B0 M0 m1 N4
+15-1 r2 incelemesi, yığınsız; rapor `state/reviews/15-1-r2.md`.
+- **(1) MAJOR-1 kapandı:**
+  - `scope.match` her izinli yola kural ve kimlik veriyor; prob 23 yolu kural ve kimlikle gösteriyor.
+  - Çözücü kimliği kanala bağlıyor:
+    - run: `channel=widget`, bağlı agent ve aynı kullanıcı;
+    - onay: onayın run'ı üzerinden aynı kural;
+    - konuşma: kullanıcı, agent ve en az bir widget run'ı.
+  - Bilinmeyen kimlik 403 (fail-closed); audit gerekçesi `resource_not_in_channel`.
+  - İşçinin testleri şunları 403 `widget_scope` ile gösteriyor: konsol run'ı, başka agent'ın run'ı, başka üyenin widget run'ı, yedi run çağrısı, konsol konuşması, başka agent'ın onayı (approve ve reject). Kendi run'ı 200.
+  - Kırmızı `6954fe44`'te 3 failed; yeşil 119 ×2.
+- **(2) Paylaşılan uçlar değişmedi:** `runs.py`, `approvals.py`, `conversations.py` aynı. İstek başına 1-2 indeksli ek sorgu; N+1 yok.
+- **(3) MINOR-1 kapandı:** kanal kovası imzadan sonra sayılıyor; 5 çöp token 401, ardından geçerli token 200. FOLLOWUP-252 kilitleme cümlesi docs'ta.
+- **(4) NOTE-1 uygulandı:** `/widget/:path*` eşleyicisi, kanalsız yollara `'none'` veriyor; Vitest kırmızısı 1 failed, yeşili 406.
+- **(5) Testler:**
+  - Benim koşum: hedefli 8 dosya ×2 profil 94 passed; kırmızı `6954fe44` 7 failed; ruff temiz.
+  - İşçinin kanıtları: `make test` 2631 ×2, test-int 119 ×2, hepsi `HEAD=` satırlı.
+- **MINOR-1 (yeni, birleşmeye engel değil):** konsol konuşmasını widget run'ıyla sürdürme (`start_run` + `conversation_id`) dalının testi yok. Kod doğru. Önerim: merge öncesi iki satırlık test (konsol konuşması 403, kendi konuşması 200).
+- **NOTE:**
+  - Karışık konuşmada konsol mesajları widget'ta okunuyor (aynı kullanıcı ve agent, docs'ta yazıyor).
+  - Gömme betiği de CSP alıyor, etkisi yok.
+  - Onay durumu uçta sınanıyor.
+  - e2e NOT_RUN.
+- **Kanıt:** `state/evidence/15-1-r2-rv-{probe,unit}.log`. Konteynerim yok.
+
+### R-15-0003 · 2026-11-30 20:40 · → koordinator · REVIEW-SONUC
+Paket: 15-1 r3 · Cevap: K-15-0014 · SHA: 5db158693c7d55d569d24f6eb4bca381aef2b86c · Sonuc: ONAY · Bulgu: B0 M0 m1 N0
+15-1 r3 kısa inceleme, yığınsız; rapor `state/reviews/15-1-r3.md`.
+- **(1) Test doğru:**
+  - `:643-652`: konsol konuşmasının `conversation_id`'siyle widget run'ı → `(403, widget_scope)`; kendi widget konuşmasıyla `_widget_run` → 200 ve aynı konuşma.
+  - Yeşil `r3-int-{llmaas,airgap}.log`, `HEAD=5db15869`, 37 passed ×2.
+  - Ruff, format ve derleme temiz.
+- **(2) Kırmızı kanıt tutarsız (MINOR-1):**
+  - `r3-red-int.log` (`1b073e61` geri alınmış) 1 failed veriyor, ama düşen satır `:629`: r2'nin run döngüsü (konsol run'ı `GET`, 200 ≠ 403).
+  - Test orada durduğu için r3'ün yeni satırları kırmızıda hiç koşmadı.
+  - **A (önerim):** commit'siz dar mutasyon (`_bound` `start_run` dalında `return True`) + `-k cannot_reach_other_runs`; beklenen düşüş `:650`. Yaklaşık 1 dakika.
+  - **B:** mevcut kanıtı kabul et.
+  - Merge'e engel değil.
+- **Kanıt:** `state/evidence/15-1-r3-rv-check.log`. Konteynerim yok.

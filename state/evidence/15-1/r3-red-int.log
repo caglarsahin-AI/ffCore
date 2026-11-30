@@ -1,0 +1,89 @@
+HEAD=5db158693c7d55d569d24f6eb4bca381aef2b86c dirty_files=5 profile=llmaas
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_15_1_widget_session_cannot_reach_other_runs _______________
+
+widget = {'project_id': UUID('11c484a2-b6bf-47fe-a5ef-c6cbd8fb9652'), 'channel_id': '72024b19-496c-4234-b8d8-57964ad97a01', 'ke...J9UeZkTt1yays8EopF3HMR2jSp7JjZ10sBCIbyIugdg', 'admin': <starlette.testclient.TestClient object at 0x7f1088dcca10>, ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_508488b5c270) at 0x7f108bcc45c0>
+
+    def test_15_1_widget_session_cannot_reach_other_runs(widget, pg):
+        w = widget
+        pid = w["project_id"]
+        # The same user's console chat run with the same agent, and a run of another agent.
+        chat = w["client_factory"](w["user_email"])
+        console_events = post_run(chat, pid, input="Konsoldan soru")
+        console_run = console_events[0][2]["run_id"]
+        console_conversation = console_events[0][2]["conversation_id"]
+        publish(pg, pid, definition(), key="baska")
+        other_agent_run = post_run(chat, pid, key="baska")[0][2]["run_id"]
+        # Another member's widget run.
+        _, other_email = w["make_user"](memberships={pid: ("user", "edit")})
+        other, other_body = _session(w, other_email)
+        other_run = _widget_run(other, w, _bearer(other_body))[0][2]["run_id"]
+    
+        anon, body = _session(w)
+        headers = _bearer(body)
+        for run_id in (console_run, other_agent_run, other_run, str(uuid.uuid4())):
+            for method, path in _run_calls(pid, run_id):
+                body_json = {} if method == "POST" else None
+                response = anon.request(method, path, headers=headers, json=body_json)
+>               assert _status_and_code(response) == (403, "widget_scope"), (path, response.text)
+E               AssertionError: ('/api/v1/projects/11c484a2-b6bf-47fe-a5ef-c6cbd8fb9652/runs/55b1155f-2032-47f6-a05c-946317110d09', '{"id":"55b1155f-2...9:44:24.362688Z","started_at":"2026-11-30T09:44:24.461858Z","ended_at":"2026-11-30T09:44:24.926012Z","feedback":null}')
+E               assert (200, None) == (403, 'widget_scope')
+E                 
+E                 At index 0 diff: 200 != 403
+E                 Use -v to get more diff
+
+tests/integration/test_15_1_widget.py:629: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 09:44:23,042 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=658
+2026-11-30 09:44:23,920 INFO ffcore.access access method=POST path=/api/v1/projects/11c484a2-b6bf-47fe-a5ef-c6cbd8fb9652/channels status=201 ms=865
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=658
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/11c484a2-b6bf-47fe-a5ef-c6cbd8fb9652/channels status=201 ms=865
+----------------------------- Captured stderr call -----------------------------
+2026-11-30 09:44:24,238 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=192
+2026-11-30 09:44:25,072 INFO ffcore.access access method=POST path=/api/v1/projects/11c484a2-b6bf-47fe-a5ef-c6cbd8fb9652/agents/asistan/runs status=200 ms=826
+2026-11-30 09:44:25,982 INFO ffcore.access access method=POST path=/api/v1/projects/11c484a2-b6bf-47fe-a5ef-c6cbd8fb9652/agents/baska/runs status=200 ms=898
+2026-11-30 09:44:30,947 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 09:44:30,997 ERROR ffcore.tracing trace_delivery_failed spans=14 reason=deadline
+2026-11-30 09:44:31,323 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=200 ms=215
+2026-11-30 09:44:31,991 INFO ffcore.access access method=POST path=/api/v1/projects/11c484a2-b6bf-47fe-a5ef-c6cbd8fb9652/agents/asistan/runs status=200 ms=656
+2026-11-30 09:44:32,106 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 09:44:32,367 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 09:44:32,367 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 09:44:32,368 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 09:44:34,010 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch due to timeout, max retries or shutdown.
+2026-11-30 09:44:37,002 ERROR ffcore.tracing trace_delivery_failed spans=7 reason=deadline
+2026-11-30 09:44:37,074 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 09:44:37,201 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=200 ms=124
+2026-11-30 09:44:37,270 INFO ffcore.access access method=GET path=/api/v1/projects/11c484a2-b6bf-47fe-a5ef-c6cbd8fb9652/runs/55b1155f-2032-47f6-a05c-946317110d09 status=200 ms=65
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=192
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/11c484a2-b6bf-47fe-a5ef-c6cbd8fb9652/agents/asistan/runs status=200 ms=826
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/11c484a2-b6bf-47fe-a5ef-c6cbd8fb9652/agents/baska/runs status=200 ms=898
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.tracing:tracing.py:116 trace_delivery_failed spans=14 reason=deadline
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=200 ms=215
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/11c484a2-b6bf-47fe-a5ef-c6cbd8fb9652/agents/asistan/runs status=200 ms=656
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    opentelemetry.exporter.otlp.proto.http.trace_exporter:http.py:222 Failed to export spans batch due to timeout, max retries or shutdown.
+ERROR    ffcore.tracing:tracing.py:116 trace_delivery_failed spans=7 reason=deadline
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=200 ms=124
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/11c484a2-b6bf-47fe-a5ef-c6cbd8fb9652/runs/55b1155f-2032-47f6-a05c-946317110d09 status=200 ms=65
+--------------------------- Captured stderr teardown ---------------------------
+2026-11-30 09:44:39,209 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 09:44:40,005 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch due to timeout, max retries or shutdown.
+2026-11-30 09:44:45,160 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+ERROR    opentelemetry.exporter.otlp.proto.http.trace_exporter:http.py:222 Failed to export spans batch due to timeout, max retries or shutdown.
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+=========================== short test summary info ============================
+FAILED tests/integration/test_15_1_widget.py::test_15_1_widget_session_cannot_reach_other_runs
+1 failed, 36 deselected in 51.03s
+exit=1

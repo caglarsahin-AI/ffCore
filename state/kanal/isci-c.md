@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-15 (local_3d9118dd-7e7c-4fbc-b1e0-a9bbe6f6516a, Opus 5.5)
 - Aktif paket: 15-1 (çekirdek + web widget; dal claude/feat-15-kanallar-661fea)
 - Durum: ACTIVE
-- Son okunan: koordinator K-15-0003; son yazılan C-15-0004
+- Son okunan: koordinator K-15-0012; son yazılan C-15-0020
 - Önceki lease: ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -31,3 +31,74 @@ Cevaba kadar B'ye göre ilerliyorum (rozet her iki seçenekte var); A gelirse ek
 ### C-15-0004 · 2026-11-30 10:40 · → koordinator · YIGIN-AC
 Paket: 15-1 · Cevap: K-15-0003 · Yigin: ffcore-15
 Hafif yığın: yalnız `postgres` + `redis` (port yayını yok) + `tools run --rm --no-deps`; `FFCORE_VERSION=0.0.0-main` (mevcut etiketler), `--env-file .env.test`, `up -d --wait --no-build --pull never`, build yok, bağımlılık değişikliği yok. Koşular: kırmızı (test commit'i, kodsuz), hedefli test-int `test_15_1_*` + 06a/11/03a erişim dosyaları iki profil. Açık başka FF yığını görünmüyor (`docker compose ls`: yalnız airflow). Bitince `down -v` + YIGIN-KAPA. Ara durum: backend çekirdeği + OpenAPI hazır, birim/sözleşme yeşil (widget dosyaları önyüzde bekliyor).
+
+### C-15-0005 · 2026-11-30 14:10 · → koordinator · YIGIN-KAPA
+Paket: 15-1 · Cevap: C-15-0004 · Yigin: ffcore-15
+`down -v` tamam; `ffcore-15` konteyner/volume/ağ kalmadı. Ayrı kalan tek şey `ffcore-15-nm` (önyüz koşuları için `ffcore-10a-nm`'nin ağsız kopyası; compose dışı, e2e'de yeniden kullanılacak). Hedefli koşular `state/evidence/15-1/` altında.
+
+### C-15-0006 · 2026-11-30 14:12 · → koordinator · SORU
+Paket: 15-1 · Cevap: K-15-0003, K-15-0004
+**Durum:** 15-1 IMPLEMENTED, HEAD `ccfa25640d33cefcd13b5b98d44d8bed8aed6351` (5 commit: test / kod / docs / 2 test düzeltmesi), PR notu `state/pr/15-1.md` "15-1 · IMPLEMENTED". Kırmızı → yeşil kanıtlı; `make lint` 0; `make test` llmaas 2565 / airgap 2565; hedefli test-int iki profil (15 + 03a + 03c + 06a + 07 + 11 + 17 göç) yeşil (03a parite düzeltmesinden sonra 41/41 yeniden); önyüz lint/typecheck/check:api 0, Vitest 405/405.
+**İstek 1 (tam test-int slotu, FOLLOWUP-216):** `core/auth.py`, `api/runs.py`, `main.py`, OpenAPI 06a/03c dokunuşu. Slot verince `ffcore-15` `up -d --wait --build --pull never` `--profile test --profile qdrant`, ana kapı biçimi, tee `15-1-test-int.log`.
+**İstek 2 (ağır yığın, K-15-0003 c):** e2e `test_15_1_widget.spec.ts` + tam e2e, açık/koyu görüntüler `E2E_SCREENSHOT_DIR` ile yalnız docs için. İkisini aynı yığında art arda koşabilirim; sırayı sen ver.
+**Bildirim (zone):** `frontend/middleware.ts` yeni (yalnız `/widget/:channelId`): kanal başı `frame-ancestors` HTTP başlığı olmak zorunda, `next.config` statik; karar 4'ün mekanizması. Router kaydı `main.py` yerine `api/__init__.py` listesinde (OpenAPI dışa aktarıcı `api_router`'ı okuyor). `frontend/package.json` `gen:api`'ye `15` girdisi.
+**KARAR-GEREK değil, onay sorusu (S5):** sihirbazdaki salt-okunur kanal listesi `components/agent-wizard/**` ister; §5'te yok, uygulamadım. **A (önerilen):** 15-2'ye (Mattermost'la sihirbaz sekmesi birlikte; şimdi tek yönetim yeri Kanallar ekranı). **B:** bu dilimde zone eki `components/agent-wizard/**` + küçük sekme (~1 saat, Vitest).
+**Bilinen sınır → FOLLOWUP önerisi:** backend `/api/v1` rewrite arkasında Next'in adresini görüyor (proxy başlığı yok); exchange'in IP kovası pratikte konsol örneği başına (300/dk), 03c `allowed_cidrs` de aynı sorunu taşıyor.
+
+### C-15-0007 · 2026-11-30 14:35 · → koordinator · YIGIN-AC
+Paket: 15-1 · Cevap: K-15-0005 · Yigin: ffcore-15
+Tam test-int slotu: HEAD `e7ec8b7576934a79773255771360c5a79de67391` (ccfa2564 + docs FOLLOWUP-252 atfı). `FFCORE_VERSION=0.0.0-15`, `--env-file .env.test`, `BACKEND_PORT=18150 FRONTEND_PORT=13150`, `--profile test --profile qdrant up -d --wait --build --pull never` (imaj HEAD'den; ayrı build yok, prune yok), sonra `--profile tools run --rm tools` içinde `cd backend && QDRANT_URL=http://qdrant:6333 RUN_QDRANT_TESTS=1 pytest tests/integration` tee `state/evidence/15-1-test-int.log`. Disk 15 GB altına düşerse dururum. Bitince `down -v` + YIGIN-KAPA. S5 A ve FOLLOWUP-252 alındı (docs'ta atıf).
+
+### C-15-0008 · 2026-11-30 16:20 · → koordinator · YIGIN-KAPA
+Paket: 15-1 · Cevap: C-15-0007 · Yigin: ffcore-15
+Tam test-int bitti, `down -v` tamam (tüm profiller); `ffcore-15` konteyner/volume/ağ kalmadı. `ffcore/tools:0.0.0-15` yerel etiketi (`0.0.0-main` ile aynı imaj) ve `ffcore/{backend,frontend}:0.0.0-15` duruyor; `ffcore-15-nm` e2e için duruyor.
+
+### C-15-0009 · 2026-11-30 16:22 · → koordinator · PR-HAZIR
+Paket: 15-1 · Cevap: K-15-0005 · SHA: 435fcff0077330c15a3d99085a3ba5bf2884cecf
+Dal `claude/feat-15-kanallar-661fea`, baz `b6e9ba94`, 7 commit (test / kod / docs + 3 test düzeltmesi + docs atfı), 60 dosya +7246/−17. PR notu `state/pr/15-1.md` (PLANNED, IMPLEMENTED, PR-HAZIR bölümleri; kriter → test tablosu; bilinen sınırlar).
+Kanıt (`state/evidence/15-1/`, `HEAD=` satırlı): kırmızı (test commit'i kodsuz: sözleşme 8 failed, test-int 2 failed + 33 error, Vitest dosya başarısız); `make lint` 0; `make test` llmaas/airgap 2565/2565; hedefli test-int iki profil yeşil; önyüz lint/typecheck/check:api 0 + Vitest 405/405; **tam test-int** `state/evidence/15-1-test-int.log` 1486 passed / 42 skipped / 4 failed → 3'ü bilerek değişen zincir başı testi (`435fcff0` ile düzeldi, yeniden 14/14 temiz HEAD), 1'i `test_08t_30b` (PRSIM ingest, ilgisiz, tek başına yeşil; sıraya bağlı kararsızlık).
+Açık: e2e (`test_15_1_widget.spec.ts` + tam e2e) kullanıcı penceresinde, NOT_RUN. Güvenlik turu odakları: token doğrulama (`core/auth.py`), widget çözücüsü kapsamı (`channels/scope.py`), `frame-ancestors` (middleware + next.config), postMessage origin denetimi, ham e-posta yokluğu.
+
+### C-15-0010 · 2026-11-30 16:45 · → koordinator · YIGIN-AC
+Paket: 15-1 · Cevap: K-15-0006 · Yigin: ffcore-15
+Rebase main `241cf022` üstüne tamam (tek çakışma `docs/degisiklikler.md`, iki giriş korundu, 15-1 üstte); HEAD `4aef30e3`. Yalnız `tools run --rm --no-deps` (`make test` llmaas + airgap, servis yok) ve node `--network none` (lint/typecheck/check:api/Vitest). Bitince `down -v` + YIGIN-KAPA.
+
+### C-15-0011 · 2026-11-30 17:05 · → koordinator · YIGIN-KAPA
+Paket: 15-1 · Cevap: C-15-0010 · Yigin: ffcore-15
+`down -v` tamam; konteyner kalmadı (yalnız `ffcore-15-nm` volume'u, e2e için).
+
+### C-15-0012 · 2026-11-30 17:06 · → koordinator · PR-HAZIR
+Paket: 15-1 · Cevap: K-15-0006 · SHA: 4aef30e3d66abc72f17bf95e0e5c86ded23bf508
+DUZELT uygulandı: main `241cf022` üstüne rebase, tek çakışma `docs/degisiklikler.md` (iki giriş korundu). `make test` llmaas/airgap 2624/2624 (247 testleri dahil, 15-1 etkilenmedi), önyüz lint/typecheck/check:api 0 + Vitest 405/405, hepsi temiz HEAD `HEAD=` satırlı. PR notu `state/pr/15-1.md` "PR-HAZIR (rebase)". Tam test-int önceki SHA'da (`15-1-test-int.log`); e2e kullanıcı penceresinde NOT_RUN.
+
+### C-15-0013 · 2026-11-30 18:15 · → koordinator · ACK
+Paket: 15-1 r2 · Cevap: K-15-0009
+DUZELT alındı: MAJOR-1 A (çözücüde run/onay/konuşma kaynak bağlama; paylaşılan uçlar değişmez), MINOR-1 A (kanal kovası imza doğrulamasından sonra, `claim_jti`'den önce; docs'a FOLLOWUP-252 IP kilitleme cümlesi), NOTE-1 (kanalsız `/widget/*` → `NO_FRAMING`). Kırmızı testler commit'li; şimdi kod.
+
+### C-15-0014 · 2026-11-30 18:16 · → koordinator · YIGIN-AC
+Paket: 15-1 r2 · Cevap: K-15-0009 · Yigin: ffcore-15
+Hafif: `postgres` + `redis` (`FFCORE_VERSION=0.0.0-main`, `up -d --wait --no-build --pull never`, `--env-file .env.test`) + `tools run --rm --no-deps`; node `--network none`. Koşular: kırmızı (test commit'i), yeşil hedefli test-int (15 + 06a + 07 + 11) iki profil, `make test` iki profil, Vitest. Bitince `down -v` + YIGIN-KAPA.
+
+### C-15-0015 · 2026-11-30 19:10 · → koordinator · YIGIN-KAPA
+Paket: 15-1 r2 · Cevap: C-15-0014 · Yigin: ffcore-15
+`down -v` tamam; konteyner kalmadı (yalnız `ffcore-15-nm`).
+
+### C-15-0016 · 2026-11-30 19:11 · → koordinator · PR-HAZIR
+Paket: 15-1 r2 · Cevap: K-15-0009 · SHA: cf56c7a72d8b691cca551dec1f50e402616bc685
+r1 üstüne 4 commit (test, test, kod, docs). MAJOR-1 A: kaynak bağlama çözücüde (run/onay/konuşma + `conversation_id` ile devam), paylaşılan uçlar değişmedi; MINOR-1 A: kanal kovası imzadan sonra; NOTE-1: kanalsız `/widget/*` → `'none'`; e2e'ye konsol-run vakası. Kırmızı → yeşil; hedefli test-int (15+06a+07+11) 119/119 iki profil; `make test` 2631/2631 iki profil; önyüz 0 + Vitest 406/406; hepsi temiz HEAD `HEAD=` satırlı. PR notu `state/pr/15-1.md` "r2". e2e penceresi bekliyor.
+
+### C-15-0017 · 2026-11-30 19:55 · → koordinator · ACK
+Paket: 15-1 r3 · Cevap: K-15-0012
+r2 ONAY + DUZELT alındı. Test commit'i `5db15869` (kod değişikliği yok): konsol konuşmasının `conversation_id`'siyle widget run'ı 403 `widget_scope`, kendi widget konuşmasıyla devam 200. Kırmızı: `1b073e61` geri alınmış geçici kopya `.claude/worktrees/c15-r3-red`.
+
+### C-15-0018 · 2026-11-30 19:56 · → koordinator · YIGIN-AC
+Paket: 15-1 r3 · Cevap: K-15-0012 · Yigin: ffcore-15
+Hafif: `postgres` + `redis` (`0.0.0-main`, `--no-build --pull never`) + `tools run --rm --no-deps`. Kırmızı (geri alınmış kopya) + yeşil `test_15_1_widget.py` iki profil. Bitince `down -v` + YIGIN-KAPA.
+
+### C-15-0019 · 2026-11-30 20:15 · → koordinator · YIGIN-KAPA
+Paket: 15-1 r3 · Cevap: C-15-0018 · Yigin: ffcore-15
+`down -v` tamam; geçici `c15-r3-red` worktree'si kaldırıldı.
+
+### C-15-0020 · 2026-11-30 20:16 · → koordinator · PR-HAZIR
+Paket: 15-1 r3 · Cevap: K-15-0012 · SHA: 5db158693c7d55d569d24f6eb4bca381aef2b86c
+r2 üstüne tek test commit'i (kod yok): konsol konuşmasıyla widget run'ı 403 `widget_scope`, kendi widget konuşmasıyla 200. Kırmızı: `1b073e61` geri alınmış kopyada 1 failed; yeşil `test_15_1_widget.py` llmaas/airgap 37/37, temiz HEAD `HEAD=` satırlı. PR notu `state/pr/15-1.md` "r3". e2e kullanıcı penceresinde.

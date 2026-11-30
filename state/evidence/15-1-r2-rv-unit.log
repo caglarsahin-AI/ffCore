@@ -1,0 +1,21 @@
+HEAD=cf56c7a72d8b691cca551dec1f50e402616bc685 tools=ffcore/tools:0.0.0-rv --network none, no env file (git archive copy; no stack)
+utc now 2026-11-30 09:39
+FILES=tests/unit/test_15_1_tokens.py tests/unit/test_15_1_channel_rules.py tests/unit/test_03a_write_flag.py tests/contract/test_15_openapi.py tests/contract/test_06a_openapi.py tests/contract/test_03c_openapi.py tests/contract/test_c2_on_behalf_of.py tests/contract/test_c3_common_columns.py
+-- targeted DEPLOY_PROFILE=llmaas
+94 passed in 28.03s
+-- targeted DEPLOY_PROFILE=airgap
+94 passed in 19.52s
+-- red: test commit 6954fe44 (test_15_1_channel_rules.py), llmaas
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[POST-/api/v1/projects/37b5b760-77a6-452d-922c-c48f3e4976db/agents/asistan/runs-expected0]
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[GET-/api/v1/projects/37b5b760-77a6-452d-922c-c48f3e4976db/runs/dd22c057-e174-4f93-b24e-11e79bef29b7-expected1]
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[GET-path2-expected2]
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[POST-path3-expected3]
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[GET-path4-expected4]
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[POST-path5-expected5]
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[GET-/api/v1/projects/37b5b760-77a6-452d-922c-c48f3e4976db/runs-None]
+7 failed, 48 passed in 1.52s
+-- ruff (backend changed .py files)
+All checks passed!
+31 files already formatted
+left: containers=0 volumes=0
+utc now 09:40

@@ -1,0 +1,1550 @@
+HEAD=8c3cd2d5c9af8b80faa0db13a5906c2c2be2b3b6 dirty_files=0 profile=llmaas
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEFF                                      [100%]
+==================================== ERRORS ====================================
+__________ ERROR at setup of test_15_1_signing_key_once_and_encrypted __________
+
+make_project = <function make_project.<locals>.make at 0x7ffab1076c00>
+make_user = <function make_user.<locals>.make at 0x7ffab1076de0>
+client_factory = <function client_factory.<locals>.make at 0x7ffaae328900>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffab0fed6a0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffaaec79af0>
+use_queue = <function use_queue.<locals>.install at 0x7ffaae3e4fe0>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:06:30,820 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=994
+2026-11-30 06:06:31,574 INFO ffcore.access access method=POST path=/api/v1/projects/e7d634aa-fbfd-49e7-bc34-9551a7c35eb5/channels status=404 ms=747
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=994
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/e7d634aa-fbfd-49e7-bc34-9551a7c35eb5/channels status=404 ms=747
+__________ ERROR at setup of test_15_1_channels_admin_only_to_change ___________
+
+make_project = <function make_project.<locals>.make at 0x7ffab1076ca0>
+make_user = <function make_user.<locals>.make at 0x7ffab1075760>
+client_factory = <function client_factory.<locals>.make at 0x7ffa8809e8e0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffab110c770>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffaacbbf7a0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa2779f560>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:06:40,446 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:06:40,603 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=154
+2026-11-30 06:06:40,612 INFO ffcore.access access method=POST path=/api/v1/projects/137fc79a-adbd-4827-8a62-a512a9c9563d/channels status=404 ms=4
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=154
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/137fc79a-adbd-4827-8a62-a512a9c9563d/channels status=404 ms=4
+_ ERROR at setup of test_15_1_create_refusals[body0-channel_kind_not_available] _
+
+make_project = <function make_project.<locals>.make at 0x7ffa5daba2a0>
+make_user = <function make_user.<locals>.make at 0x7ffa59b6ccc0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa277e8220>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa2785e2d0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffaacbbefc0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa277ea660>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:06:48,692 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:06:48,848 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=152
+2026-11-30 06:06:48,855 INFO ffcore.access access method=POST path=/api/v1/projects/70af9040-4446-4a53-937f-52b19a7725af/channels status=404 ms=3
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=152
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/70af9040-4446-4a53-937f-52b19a7725af/channels status=404 ms=3
+_ ERROR at setup of test_15_1_create_refusals[body1-channel_kind_not_available] _
+
+make_project = <function make_project.<locals>.make at 0x7ffaae3287c0>
+make_user = <function make_user.<locals>.make at 0x7ffa58e8eac0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa277ea0c0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa27606600>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa27604770>
+use_queue = <function use_queue.<locals>.install at 0x7ffa277e8900>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:06:56,963 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:06:57,097 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=132
+2026-11-30 06:06:57,102 INFO ffcore.access access method=POST path=/api/v1/projects/dfaaea38-d38e-4548-8e2d-370faae8688f/channels status=404 ms=2
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=132
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/dfaaea38-d38e-4548-8e2d-370faae8688f/channels status=404 ms=2
+_ ERROR at setup of test_15_1_create_refusals[body2-channel_origins_required] __
+
+make_project = <function make_project.<locals>.make at 0x7ffa2764d300>
+make_user = <function make_user.<locals>.make at 0x7ffa2764c180>
+client_factory = <function client_factory.<locals>.make at 0x7ffa2764c900>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa276238c0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa27622510>
+use_queue = <function use_queue.<locals>.install at 0x7ffa277eb880>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:07:04,961 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:07:05,091 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=127
+2026-11-30 06:07:05,096 INFO ffcore.access access method=POST path=/api/v1/projects/e1419a30-ab1d-45aa-9b53-505495c13a7c/channels status=404 ms=1
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=127
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/e1419a30-ab1d-45aa-9b53-505495c13a7c/channels status=404 ms=1
+__ ERROR at setup of test_15_1_create_refusals[body3-channel_origin_invalid] ___
+
+make_project = <function make_project.<locals>.make at 0x7ffaacbd0fe0>
+make_user = <function make_user.<locals>.make at 0x7ffa5dc91620>
+client_factory = <function client_factory.<locals>.make at 0x7ffa2764cf40>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa2775adb0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa276e3710>
+use_queue = <function use_queue.<locals>.install at 0x7ffa277ead40>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:07:07,930 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:07:08,061 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=128
+2026-11-30 06:07:08,065 INFO ffcore.access access method=POST path=/api/v1/projects/dc6d16a7-3763-4f88-92b5-d554df981a12/channels status=404 ms=1
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=128
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/dc6d16a7-3763-4f88-92b5-d554df981a12/channels status=404 ms=1
+_ ERROR at setup of test_15_1_create_refusals[body4-channel_origin_http_refused] _
+
+make_project = <function make_project.<locals>.make at 0x7ffaacbd1260>
+make_user = <function make_user.<locals>.make at 0x7ffa276c9bc0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa2766a3e0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa2775a780>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa276c2690>
+use_queue = <function use_queue.<locals>.install at 0x7ffa27686020>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:07:16,249 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:07:16,470 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=218
+2026-11-30 06:07:16,477 INFO ffcore.access access method=POST path=/api/v1/projects/0ffeaa9a-966c-44ca-909b-bf29aa73aff8/channels status=404 ms=3
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=218
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/0ffeaa9a-966c-44ca-909b-bf29aa73aff8/channels status=404 ms=3
+_________ ERROR at setup of test_15_1_channel_kinds_follow_the_profile _________
+
+make_project = <function make_project.<locals>.make at 0x7ffa276cb600>
+make_user = <function make_user.<locals>.make at 0x7ffa27687ba0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa2768b420>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa276b32c0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa276b2960>
+use_queue = <function use_queue.<locals>.install at 0x7ffa27688040>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:07:24,467 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:07:24,617 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=146
+2026-11-30 06:07:24,624 INFO ffcore.access access method=POST path=/api/v1/projects/8fb81845-771a-40ff-8c77-6b28c0a57400/channels status=404 ms=2
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=146
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/8fb81845-771a-40ff-8c77-6b28c0a57400/channels status=404 ms=2
+______ ERROR at setup of test_15_1_embed_is_public_and_carries_no_secret _______
+
+make_project = <function make_project.<locals>.make at 0x7ffa23db9e40>
+make_user = <function make_user.<locals>.make at 0x7ffa23dbac00>
+client_factory = <function client_factory.<locals>.make at 0x7ffa23dba480>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa23d65130>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa23d669c0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa2768b600>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:07:32,704 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:07:32,850 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=142
+2026-11-30 06:07:32,854 INFO ffcore.access access method=POST path=/api/v1/projects/55b1f7ff-1be2-43fa-bf01-672d154515e1/channels status=404 ms=1
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=142
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/55b1f7ff-1be2-43fa-bf01-672d154515e1/channels status=404 ms=1
+_________ ERROR at setup of test_15_1_exchange_gives_a_scoped_session __________
+
+make_project = <function make_project.<locals>.make at 0x7ffa27685e40>
+make_user = <function make_user.<locals>.make at 0x7ffa27686700>
+client_factory = <function client_factory.<locals>.make at 0x7ffa23d63100>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa23ddff20>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa23d8ae70>
+use_queue = <function use_queue.<locals>.install at 0x7ffa23db9a80>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:07:40,749 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:07:40,905 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=153
+2026-11-30 06:07:40,914 INFO ffcore.access access method=POST path=/api/v1/projects/fc994144-1221-4f8f-bc35-b0028eb85f9d/channels status=404 ms=5
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=153
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/fc994144-1221-4f8f-bc35-b0028eb85f9d/channels status=404 ms=5
+______ ERROR at setup of test_15_1_exchange_rejects_bad_tokens[signature] ______
+
+make_project = <function make_project.<locals>.make at 0x7ffa277ea980>
+make_user = <function make_user.<locals>.make at 0x7ffa27686020>
+client_factory = <function client_factory.<locals>.make at 0x7ffa23dbafc0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa23ddfcb0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa23dddf10>
+use_queue = <function use_queue.<locals>.install at 0x7ffa2768ac00>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:07:43,702 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:07:43,854 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=149
+2026-11-30 06:07:43,861 INFO ffcore.access access method=POST path=/api/v1/projects/98da571a-4044-45ad-99d0-d95a8573da34/channels status=404 ms=3
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=149
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/98da571a-4044-45ad-99d0-d95a8573da34/channels status=404 ms=3
+_______ ERROR at setup of test_15_1_exchange_rejects_bad_tokens[issuer] ________
+
+make_project = <function make_project.<locals>.make at 0x7ffa2766a3e0>
+make_user = <function make_user.<locals>.make at 0x7ffa2766b100>
+client_factory = <function client_factory.<locals>.make at 0x7ffa276894e0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa23d166c0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa23cea3c0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa27695580>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:07:52,082 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:07:52,343 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=255
+2026-11-30 06:07:52,347 INFO ffcore.access access method=POST path=/api/v1/projects/dc1a4507-a7b9-4bcd-9a95-d452fc1f891c/channels status=404 ms=1
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=255
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/dc1a4507-a7b9-4bcd-9a95-d452fc1f891c/channels status=404 ms=1
+_______ ERROR at setup of test_15_1_exchange_rejects_bad_tokens[expired] _______
+
+make_project = <function make_project.<locals>.make at 0x7ffa27694e00>
+make_user = <function make_user.<locals>.make at 0x7ffa2768aca0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa23d41440>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa276b38f0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa23ce8110>
+use_queue = <function use_queue.<locals>.install at 0x7ffa23d37c40>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:08:00,146 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:08:00,318 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=167
+2026-11-30 06:08:00,324 INFO ffcore.access access method=POST path=/api/v1/projects/dbd65005-be68-41dd-9d28-a4715600958e/channels status=404 ms=3
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=167
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/dbd65005-be68-41dd-9d28-a4715600958e/channels status=404 ms=3
+______ ERROR at setup of test_15_1_exchange_rejects_bad_tokens[lifetime] _______
+
+make_project = <function make_project.<locals>.make at 0x7ffa20c97380>
+make_user = <function make_user.<locals>.make at 0x7ffa20c951c0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa27684180>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa20c16420>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa20c15b20>
+use_queue = <function use_queue.<locals>.install at 0x7ffa20bf2de0>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:08:03,134 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:08:03,324 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=187
+2026-11-30 06:08:03,330 INFO ffcore.access access method=POST path=/api/v1/projects/6e467f24-c842-4c90-bbaf-850c8dc935b8/channels status=404 ms=2
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=187
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/6e467f24-c842-4c90-bbaf-850c8dc935b8/channels status=404 ms=2
+______ ERROR at setup of test_15_1_exchange_rejects_bad_tokens[alg_none] _______
+
+make_project = <function make_project.<locals>.make at 0x7ffa2766afc0>
+make_user = <function make_user.<locals>.make at 0x7ffa27686020>
+client_factory = <function client_factory.<locals>.make at 0x7ffa20bf18a0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa23ddd700>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa20c07c80>
+use_queue = <function use_queue.<locals>.install at 0x7ffa27689800>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:08:11,383 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:08:11,505 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=119
+2026-11-30 06:08:11,512 INFO ffcore.access access method=POST path=/api/v1/projects/1c5acc0c-327a-438d-b0c2-b1f3117ebcc5/channels status=404 ms=4
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=119
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/1c5acc0c-327a-438d-b0c2-b1f3117ebcc5/channels status=404 ms=4
+_______ ERROR at setup of test_15_1_exchange_rejects_bad_tokens[garbage] _______
+
+make_project = <function make_project.<locals>.make at 0x7ffa20bf2fc0>
+make_user = <function make_user.<locals>.make at 0x7ffa2768b880>
+client_factory = <function client_factory.<locals>.make at 0x7ffa23d35620>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa23d662a0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa23d17b60>
+use_queue = <function use_queue.<locals>.install at 0x7ffa20ca2840>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:08:19,687 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:08:19,962 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=271
+2026-11-30 06:08:19,970 INFO ffcore.access access method=POST path=/api/v1/projects/44ad8aac-4eaa-4462-9725-fd48423f0d78/channels status=404 ms=4
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=271
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/44ad8aac-4eaa-4462-9725-fd48423f0d78/channels status=404 ms=4
+______ ERROR at setup of test_15_1_exchange_rejects_bad_tokens[no_email] _______
+
+make_project = <function make_project.<locals>.make at 0x7ffa20ca3740>
+make_user = <function make_user.<locals>.make at 0x7ffa20ca32e0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa20c7e020>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa20ccaf90>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa20bf7bf0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa20be6840>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:08:28,028 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:08:28,221 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=191
+2026-11-30 06:08:28,229 INFO ffcore.access access method=POST path=/api/v1/projects/430ebc05-2acc-47c3-a8c3-f0fc5526364f/channels status=404 ms=4
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=191
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/430ebc05-2acc-47c3-a8c3-f0fc5526364f/channels status=404 ms=4
+_ ERROR at setup of test_15_1_exchange_token_is_single_use_and_ttl_follows_exp _
+
+make_project = <function make_project.<locals>.make at 0x7ffa20c94860>
+make_user = <function make_user.<locals>.make at 0x7ffa2658c9a0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa2658ccc0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa20bfd5b0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa20bfe5d0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa20bfa2a0>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:08:32,077 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:08:32,294 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=205
+2026-11-30 06:08:32,302 INFO ffcore.access access method=POST path=/api/v1/projects/0367a27d-00a7-42ad-a0c5-4e14e891a4b8/channels status=404 ms=4
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=205
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/0367a27d-00a7-42ad-a0c5-4e14e891a4b8/channels status=404 ms=4
+____________ ERROR at setup of test_15_1_exchange_redis_down_is_503 ____________
+
+make_project = <function make_project.<locals>.make at 0x7ffa2658ce00>
+make_user = <function make_user.<locals>.make at 0x7ffa2658d440>
+client_factory = <function client_factory.<locals>.make at 0x7ffa20bfb380>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa20bfdf40>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa23d17cb0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa20c7e660>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:08:35,099 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:08:35,238 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=136
+2026-11-30 06:08:35,243 INFO ffcore.access access method=POST path=/api/v1/projects/7a978c46-0ea6-4212-b4c9-d682a5f543aa/channels status=404 ms=2
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=136
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/7a978c46-0ea6-4212-b4c9-d682a5f543aa/channels status=404 ms=2
+_ ERROR at setup of test_15_1_exchange_unmatched_is_polite_listed_and_keeps_no_email _
+
+make_project = <function make_project.<locals>.make at 0x7ffa23db9e40>
+make_user = <function make_user.<locals>.make at 0x7ffa2653b6a0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa20be74c0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa2659fbc0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa2659d4c0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa20bfa0c0>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:08:43,368 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:08:43,529 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=159
+2026-11-30 06:08:43,534 INFO ffcore.access access method=POST path=/api/v1/projects/28f62eab-a1be-4232-ad65-5c45cfb24da8/channels status=404 ms=2
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=159
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/28f62eab-a1be-4232-ad65-5c45cfb24da8/channels status=404 ms=2
+_________ ERROR at setup of test_15_1_exchange_not_member_and_disabled _________
+
+make_project = <function make_project.<locals>.make at 0x7ffa2653ba60>
+make_user = <function make_user.<locals>.make at 0x7ffa20c7f7e0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa2658e8e0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa276e33e0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa5ebf5400>
+use_queue = <function use_queue.<locals>.install at 0x7ffa20ca3740>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:08:51,623 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:08:51,789 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=162
+2026-11-30 06:08:51,794 INFO ffcore.access access method=POST path=/api/v1/projects/72aa54d8-eb80-4424-bb5e-fb043b6a4633/channels status=404 ms=2
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=162
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/72aa54d8-eb80-4424-bb5e-fb043b6a4633/channels status=404 ms=2
+__________ ERROR at setup of test_15_1_rotated_key_refuses_old_tokens __________
+
+make_project = <function make_project.<locals>.make at 0x7ffa20ca3600>
+make_user = <function make_user.<locals>.make at 0x7ffa2658fec0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa26556ca0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa23ddff50>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa2652baa0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa2651dda0>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:08:55,879 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:08:56,045 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=163
+2026-11-30 06:08:56,050 INFO ffcore.access access method=POST path=/api/v1/projects/7e80ebac-cd3b-4f25-af18-4747471c38b4/channels status=404 ms=2
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=163
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/7e80ebac-cd3b-4f25-af18-4747471c38b4/channels status=404 ms=2
+_____ ERROR at setup of test_15_1_exchange_limits_per_address_and_channel ______
+
+make_project = <function make_project.<locals>.make at 0x7ffa26555da0>
+make_user = <function make_user.<locals>.make at 0x7ffa20c94860>
+client_factory = <function client_factory.<locals>.make at 0x7ffa2658dc60>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa20bf60f0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa20bfe960>
+use_queue = <function use_queue.<locals>.install at 0x7ffa20ca0cc0>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:08:58,821 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:08:58,974 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=150
+2026-11-30 06:08:58,981 INFO ffcore.access access method=POST path=/api/v1/projects/8550cd57-6c45-437c-8335-2070c34a1bd6/channels status=404 ms=3
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=150
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/8550cd57-6c45-437c-8335-2070c34a1bd6/channels status=404 ms=3
+______ ERROR at setup of test_15_1_widget_same_answer_and_sources_as_chat ______
+
+make_project = <function make_project.<locals>.make at 0x7ffa20be74c0>
+make_user = <function make_user.<locals>.make at 0x7ffa2653b4c0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa2651d6c0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa20c52360>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa2658b200>
+use_queue = <function use_queue.<locals>.install at 0x7ffa2650fec0>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:09:03,144 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:09:03,284 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=138
+2026-11-30 06:09:03,289 INFO ffcore.access access method=POST path=/api/v1/projects/b897ca56-737a-4b6c-9a1d-e67c43679850/channels status=404 ms=2
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=138
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/b897ca56-737a-4b6c-9a1d-e67c43679850/channels status=404 ms=2
+_ ERROR at setup of test_15_1_widget_session_reaches_only_its_chat[GET-/channels] _
+
+make_project = <function make_project.<locals>.make at 0x7ffa2653b740>
+make_user = <function make_user.<locals>.make at 0x7ffa2653ba60>
+client_factory = <function client_factory.<locals>.make at 0x7ffa2659b4c0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa264c7e30>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa26589430>
+use_queue = <function use_queue.<locals>.install at 0x7ffa2650ed40>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:09:06,153 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:09:06,316 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=159
+2026-11-30 06:09:06,323 INFO ffcore.access access method=POST path=/api/v1/projects/4b070f1b-123c-4d39-8f8e-98a7851ffa3a/channels status=404 ms=3
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=159
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/4b070f1b-123c-4d39-8f8e-98a7851ffa3a/channels status=404 ms=3
+_ ERROR at setup of test_15_1_widget_session_reaches_only_its_chat[GET-/conversations] _
+
+make_project = <function make_project.<locals>.make at 0x7ffa2650fce0>
+make_user = <function make_user.<locals>.make at 0x7ffa2650fa60>
+client_factory = <function client_factory.<locals>.make at 0x7ffa263d5c60>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa265523c0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa264c5be0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa2640fb00>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:09:10,172 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:09:10,315 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=141
+2026-11-30 06:09:10,321 INFO ffcore.access access method=POST path=/api/v1/projects/289b9c6e-2caf-43dc-b320-a9a556803c5b/channels status=404 ms=2
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=141
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/289b9c6e-2caf-43dc-b320-a9a556803c5b/channels status=404 ms=2
+_ ERROR at setup of test_15_1_widget_session_reaches_only_its_chat[GET-/runs] __
+
+make_project = <function make_project.<locals>.make at 0x7ffa2646ad40>
+make_user = <function make_user.<locals>.make at 0x7ffa2646b740>
+client_factory = <function client_factory.<locals>.make at 0x7ffa263db240>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa2638e8a0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa263ab650>
+use_queue = <function use_queue.<locals>.install at 0x7ffa263d9300>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:09:13,167 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:09:13,379 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=208
+2026-11-30 06:09:13,385 INFO ffcore.access access method=POST path=/api/v1/projects/71b811d5-88c6-46f1-aba0-1e89fea1cc24/channels status=404 ms=3
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=208
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/71b811d5-88c6-46f1-aba0-1e89fea1cc24/channels status=404 ms=3
+_ ERROR at setup of test_15_1_widget_session_reaches_only_its_chat[GET-/approvals] _
+
+make_project = <function make_project.<locals>.make at 0x7ffa2646a3e0>
+make_user = <function make_user.<locals>.make at 0x7ffa2646a340>
+client_factory = <function client_factory.<locals>.make at 0x7ffa263da340>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa264c7c20>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa20ccaf90>
+use_queue = <function use_queue.<locals>.install at 0x7ffa263d7060>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:09:17,308 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:09:17,546 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=235
+2026-11-30 06:09:17,554 INFO ffcore.access access method=POST path=/api/v1/projects/a6985c75-735b-463e-b728-79bb7780cec4/channels status=404 ms=3
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=235
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/a6985c75-735b-463e-b728-79bb7780cec4/channels status=404 ms=3
+_ ERROR at setup of test_15_1_widget_session_reaches_only_its_chat[GET-/memories] _
+
+make_project = <function make_project.<locals>.make at 0x7ffa2651d440>
+make_user = <function make_user.<locals>.make at 0x7ffa2646ade0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa2640e660>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa2658b620>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa264e09e0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa263dbb00>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:09:20,301 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:09:20,453 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=148
+2026-11-30 06:09:20,459 INFO ffcore.access access method=POST path=/api/v1/projects/1eb391f3-977c-4ad0-9ee2-8206a4136bc2/channels status=404 ms=3
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=148
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/1eb391f3-977c-4ad0-9ee2-8206a4136bc2/channels status=404 ms=3
+______ ERROR at setup of test_15_1_widget_channel_rules_on_the_run_route _______
+
+make_project = <function make_project.<locals>.make at 0x7ffa2646b600>
+make_user = <function make_user.<locals>.make at 0x7ffa2640d620>
+client_factory = <function client_factory.<locals>.make at 0x7ffa263d8360>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa264045f0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa264049b0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa26431760>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:09:28,561 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:09:28,695 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=131
+2026-11-30 06:09:28,701 INFO ffcore.access access method=POST path=/api/v1/projects/08a4bf91-4418-4824-b24c-c30dd1e4c293/channels status=404 ms=3
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=131
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/08a4bf91-4418-4824-b24c-c30dd1e4c293/channels status=404 ms=3
+___ ERROR at setup of test_15_1_widget_run_counts_against_the_channel_limit ____
+
+make_project = <function make_project.<locals>.make at 0x7ffa264337e0>
+make_user = <function make_user.<locals>.make at 0x7ffa2640cd60>
+client_factory = <function client_factory.<locals>.make at 0x7ffa2644d1c0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa265a4200>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa265a47d0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa263ae3e0>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:09:36,559 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:09:36,715 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=153
+2026-11-30 06:09:36,723 INFO ffcore.access access method=POST path=/api/v1/projects/9a11aa35-17db-4a82-9edc-3a3dd99d0e93/channels status=404 ms=4
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=153
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9a11aa35-17db-4a82-9edc-3a3dd99d0e93/channels status=404 ms=4
+__ ERROR at setup of test_15_1_widget_read_only_user_chats_but_cannot_decide ___
+
+make_project = <function make_project.<locals>.make at 0x7ffa263db4c0>
+make_user = <function make_user.<locals>.make at 0x7ffa263db600>
+client_factory = <function client_factory.<locals>.make at 0x7ffa263d5260>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa264004a0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa26402cc0>
+use_queue = <function use_queue.<locals>.install at 0x7ffa263ad1c0>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:09:39,549 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:09:39,684 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=131
+2026-11-30 06:09:39,689 INFO ffcore.access access method=POST path=/api/v1/projects/ccbb6c4f-e018-4daf-a53b-d7c0bc3fcebb/channels status=404 ms=2
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=131
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/ccbb6c4f-e018-4daf-a53b-d7c0bc3fcebb/channels status=404 ms=2
+_ ERROR at setup of test_15_1_disabled_or_deleted_channel_drops_open_sessions __
+
+make_project = <function make_project.<locals>.make at 0x7ffa2646b100>
+make_user = <function make_user.<locals>.make at 0x7ffa2644fec0>
+client_factory = <function client_factory.<locals>.make at 0x7ffa26431b20>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e1411f3d09bd) at 0x7ffa265a6fc0>
+harness = <tests.integration.runtime_support.Harness object at 0x7ffa265a4350>
+use_queue = <function use_queue.<locals>.install at 0x7ffa26332660>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def widget(make_project, make_user, client_factory, pg, harness, use_queue, settings):
+        """A project, a published agent, an admin who adds a widget channel, a `user` member."""
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        user_id, user_email = make_user(memberships={project_id: ("user", "edit")})
+        publish(pg, project_id, definition())
+        model = ScriptedModel(*(turn(ANSWER) for _ in range(6)))
+        use_queue(InlineQueue(harness, Ports(model, ScriptedRetriever([source()]))))
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "widget",
+                "name": "Intranet",
+                "agent_key": "asistan",
+                "allowed_origins": [ORIGIN],
+                "greeting": "Merhaba",
+            },
+        )
+>       assert created.status_code == 201, created.text
+E       AssertionError: {"error":{"message":"Not Found","type":"not_found_error","code":"not_found"}}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/integration/test_15_1_widget.py:81: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:09:43,530 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:09:43,696 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=160
+2026-11-30 06:09:43,701 INFO ffcore.access access method=POST path=/api/v1/projects/83000b6e-a341-4540-9208-4b8b72624e54/channels status=404 ms=2
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=160
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/83000b6e-a341-4540-9208-4b8b72624e54/channels status=404 ms=2
+=================================== FAILURES ===================================
+___________________ test_15_1_migration_schema_and_roundtrip ___________________
+
+scratch_db = <tests.integration.conftest.ScratchDatabase object at 0x7ffab102fa40>
+
+    def test_15_1_migration_schema_and_roundtrip(scratch_db):
+        db = scratch_db
+        heads = [line for line in db.run("heads").splitlines() if line.strip()]
+>       assert len(heads) == 1 and "15_0001" in heads[0]
+E       AssertionError: assert (1 == 1 and '15_0001' in '17_0001 (12, 05a, 03c, 07, 05b, 11, 14, 04a, 04b, 03a, 03b, 09, 16, 06b, 08, 06a, 17) (head)')
+E        +  where 1 = len(['17_0001 (12, 05a, 03c, 07, 05b, 11, 14, 04a, 04b, 03a, 03b, 09, 16, 06b, 08, 06a, 17) (head)'])
+
+tests/integration/test_15_1_migration.py:23: AssertionError
+_______________ test_15_1_migration_downgrade_refuses_with_rules _______________
+
+scratch_db = <tests.integration.conftest.ScratchDatabase object at 0x7ffa26588500>
+
+    def test_15_1_migration_downgrade_refuses_with_rules(scratch_db):
+        db = scratch_db
+>       db.conn.execute(
+            "INSERT INTO alert_rules (id, kind, channel, is_active, created_by)"
+            " VALUES (gen_random_uuid(), 'channel_identity_unmatched', 'ui', true, 'test')"
+        )
+
+tests/integration/test_15_1_migration.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_scratch_2198d6734314) at 0x7ffa2658b4a0>
+query = "INSERT INTO alert_rules (id, kind, channel, is_active, created_by) VALUES (gen_random_uuid(), 'channel_identity_unmatched', 'ui', true, 'test')"
+params = None, prepare = None, binary = False
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool = False,
+    ) -> Cursor[Row]:
+        """Execute a query and return a cursor to read its results."""
+        try:
+            cur = self.cursor()
+            if binary:
+                cur.format = BINARY
+    
+            if isinstance(query, Template):
+                if params is not None:
+                    raise TypeError(
+                        "'execute()' with string template query doesn't support parameters"
+                    )
+                return cur.execute(query, prepare=prepare)
+            else:
+                return cur.execute(query, params, prepare=prepare)
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.CheckViolation: new row for relation "alert_rules" violates check constraint "ck_alert_rules_kind"
+E           DETAIL:  Failing row contains (80926518-8587-4c51-8748-7a6f300d7a36, null, channel_identity_unmatched, {}, ui, {}, t, test, 2026-11-30 06:09:51.121771+00, 2026-11-30 06:09:51.121771+00, null).
+
+/opt/venv/lib/python3.12/site-packages/psycopg/connection.py:304: CheckViolation
+=========================== short test summary info ============================
+FAILED tests/integration/test_15_1_migration.py::test_15_1_migration_schema_and_roundtrip
+FAILED tests/integration/test_15_1_migration.py::test_15_1_migration_downgrade_refuses_with_rules
+ERROR tests/integration/test_15_1_widget.py::test_15_1_signing_key_once_and_encrypted
+ERROR tests/integration/test_15_1_widget.py::test_15_1_channels_admin_only_to_change
+ERROR tests/integration/test_15_1_widget.py::test_15_1_create_refusals[body0-channel_kind_not_available]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_create_refusals[body1-channel_kind_not_available]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_create_refusals[body2-channel_origins_required]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_create_refusals[body3-channel_origin_invalid]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_create_refusals[body4-channel_origin_http_refused]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_channel_kinds_follow_the_profile
+ERROR tests/integration/test_15_1_widget.py::test_15_1_embed_is_public_and_carries_no_secret
+ERROR tests/integration/test_15_1_widget.py::test_15_1_exchange_gives_a_scoped_session
+ERROR tests/integration/test_15_1_widget.py::test_15_1_exchange_rejects_bad_tokens[signature]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_exchange_rejects_bad_tokens[issuer]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_exchange_rejects_bad_tokens[expired]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_exchange_rejects_bad_tokens[lifetime]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_exchange_rejects_bad_tokens[alg_none]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_exchange_rejects_bad_tokens[garbage]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_exchange_rejects_bad_tokens[no_email]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_exchange_token_is_single_use_and_ttl_follows_exp
+ERROR tests/integration/test_15_1_widget.py::test_15_1_exchange_redis_down_is_503
+ERROR tests/integration/test_15_1_widget.py::test_15_1_exchange_unmatched_is_polite_listed_and_keeps_no_email
+ERROR tests/integration/test_15_1_widget.py::test_15_1_exchange_not_member_and_disabled
+ERROR tests/integration/test_15_1_widget.py::test_15_1_rotated_key_refuses_old_tokens
+ERROR tests/integration/test_15_1_widget.py::test_15_1_exchange_limits_per_address_and_channel
+ERROR tests/integration/test_15_1_widget.py::test_15_1_widget_same_answer_and_sources_as_chat
+ERROR tests/integration/test_15_1_widget.py::test_15_1_widget_session_reaches_only_its_chat[GET-/channels]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_widget_session_reaches_only_its_chat[GET-/conversations]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_widget_session_reaches_only_its_chat[GET-/runs]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_widget_session_reaches_only_its_chat[GET-/approvals]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_widget_session_reaches_only_its_chat[GET-/memories]
+ERROR tests/integration/test_15_1_widget.py::test_15_1_widget_channel_rules_on_the_run_route
+ERROR tests/integration/test_15_1_widget.py::test_15_1_widget_run_counts_against_the_channel_limit
+ERROR tests/integration/test_15_1_widget.py::test_15_1_widget_read_only_user_chats_but_cannot_decide
+ERROR tests/integration/test_15_1_widget.py::test_15_1_disabled_or_deleted_channel_drops_open_sessions
+2 failed, 33 errors in 231.18s (0:03:51)
+exit=1

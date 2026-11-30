@@ -1,0 +1,123 @@
+HEAD=8c3cd2d5c9af8b80faa0db13a5906c2c2be2b3b6 dirty_files=0 profile=llmaas
+FFFF..FFF..F.                                                            [100%]
+=================================== FAILURES ===================================
+______________________ test_15_openapi_draft_matches_app _______________________
+
+    def test_15_openapi_draft_matches_app():
+>       assert DRAFT.exists(), f"missing {DRAFT}; regenerate with: {REGENERATE}"
+E       AssertionError: missing /work/backend/openapi/15.yaml; regenerate with: python -m ffcore.api.openapi_export 15 > openapi/15.yaml
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/work/backend/openapi/15.yaml').exists
+
+tests/contract/test_15_openapi.py:28: AssertionError
+____________________________ test_15_openapi_paths _____________________________
+
+    def test_15_openapi_paths():
+>       spec = yaml.safe_load(render("15"))
+                              ^^^^^^^^^^^^
+
+tests/contract/test_15_openapi.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+package = '15'
+
+    def render(package: str = "03a") -> str:
+>       info = PACKAGES[package]
+               ^^^^^^^^^^^^^^^^^
+E       KeyError: '15'
+
+ffcore/api/openapi_export.py:121: KeyError
+_______________ test_15_06a_run_channel_gains_widget_additively ________________
+
+    def test_15_06a_run_channel_gains_widget_additively():
+        schemas = yaml.safe_load(render("06a"))["components"]["schemas"]
+        channel = schemas["RunCreate"]["properties"]["channel"]
+>       assert set(channel["enum"]) == {"chat", "test", "widget"}
+E       AssertionError: assert {'chat', 'test'} == {'chat', 'test', 'widget'}
+E         
+E         Extra items in the right set:
+E         'widget'
+E         Use -v to get more diff
+
+tests/contract/test_15_openapi.py:40: AssertionError
+_________________ test_15_signing_key_only_in_created_answers __________________
+
+    def test_15_signing_key_only_in_created_answers():
+>       schemas = yaml.safe_load(render("15"))["components"]["schemas"]
+                                 ^^^^^^^^^^^^
+
+tests/contract/test_15_openapi.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+package = '15'
+
+    def render(package: str = "03a") -> str:
+>       info = PACKAGES[package]
+               ^^^^^^^^^^^^^^^^^
+E       KeyError: '15'
+
+ffcore/api/openapi_export.py:121: KeyError
+______________________ test_c3_exceptions_are_real_tables ______________________
+
+    def test_c3_exceptions_are_real_tables():
+        # A stale entry would silently exempt a future table with the same name.
+>       assert set(C3_EXCEPTIONS) <= set(Base.metadata.tables)
+E       AssertionError: assert {'acl_mapping...indings', ...} <= {'acl_mapping...pi_keys', ...}
+E         
+E         Extra items in the left set:
+E         'channel_identities'
+E         'channel_bindings'
+
+tests/contract/test_c3_common_columns.py:80: AssertionError
+___________________ test_c3_child_tables_reach_a_root_table ____________________
+
+    def test_c3_child_tables_reach_a_root_table():
+        for name in CHILD_TABLES:
+            chain, current = [name], name
+            while current in CHILD_TABLES:
+>               current = _parent(current)
+                          ^^^^^^^^^^^^^^^^
+
+tests/contract/test_c3_common_columns.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+table_name = 'channel_bindings'
+
+    def _parent(table_name: str) -> str:
+>       table = Base.metadata.tables[table_name]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'channel_bindings'
+
+tests/contract/test_c3_common_columns.py:84: KeyError
+_________________ test_c3_child_tables_have_no_own_project_id __________________
+
+    def test_c3_child_tables_have_no_own_project_id():
+        # The project comes only through the chain; a second source could disagree with it.
+>       assert [n for n in CHILD_TABLES if "project_id" in Base.metadata.tables[n].columns] == []
+                                                           ^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'channel_bindings'
+
+tests/contract/test_c3_common_columns.py:106: KeyError
+____________________ test_03a_3_exemptions_are_real_routes _____________________
+
+    def test_03a_3_exemptions_are_real_routes():
+        names = {route.name for route in api_routes(app.routes)}
+>       assert names >= WRITE_EXEMPT
+E       AssertionError: assert {'ack_alert',...approve', ...} >= {'cancel_run'...rsation', ...}
+E         
+E         Extra items in the right set:
+E         'exchange'
+
+tests/unit/test_03a_write_flag.py:96: AssertionError
+=========================== short test summary info ============================
+FAILED tests/contract/test_15_openapi.py::test_15_openapi_draft_matches_app
+FAILED tests/contract/test_15_openapi.py::test_15_openapi_paths - KeyError: '15'
+FAILED tests/contract/test_15_openapi.py::test_15_06a_run_channel_gains_widget_additively
+FAILED tests/contract/test_15_openapi.py::test_15_signing_key_only_in_created_answers
+FAILED tests/contract/test_c3_common_columns.py::test_c3_exceptions_are_real_tables
+FAILED tests/contract/test_c3_common_columns.py::test_c3_child_tables_reach_a_root_table
+FAILED tests/contract/test_c3_common_columns.py::test_c3_child_tables_have_no_own_project_id
+FAILED tests/unit/test_03a_write_flag.py::test_03a_3_exemptions_are_real_routes
+8 failed, 5 passed in 13.55s
+exit=1

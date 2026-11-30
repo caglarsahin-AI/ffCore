@@ -1,0 +1,211 @@
+HEAD=6954fe4427448b828f69a5aa4c5f92cc2ed2f57e dirty_files=0 profile=llmaas
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_______________ test_15_1_widget_session_cannot_reach_other_runs _______________
+
+widget = {'project_id': UUID('350ae64d-cbf5-49b1-b300-413b0f8eaafd'), 'channel_id': 'ccbe98e7-88ae-4ab4-8268-9c1176935ea1', 'ke...Ol4zQ4sNyesvs4cZ2FDMkXrht52DT-V9ND9lm9iN9Eo', 'admin': <starlette.testclient.TestClient object at 0x7f7c18c70b00>, ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_a7d4b13d3c93) at 0x7f7c1b9efec0>
+
+    def test_15_1_widget_session_cannot_reach_other_runs(widget, pg):
+        w = widget
+        pid = w["project_id"]
+        # The same user's console chat run with the same agent, and a run of another agent.
+        chat = w["client_factory"](w["user_email"])
+        console_events = post_run(chat, pid, input="Konsoldan soru")
+        console_run = console_events[0][2]["run_id"]
+        console_conversation = console_events[0][2]["conversation_id"]
+        publish(pg, pid, definition(), key="baska")
+        other_agent_run = post_run(chat, pid, key="baska")[0][2]["run_id"]
+        # Another member's widget run.
+        _, other_email = w["make_user"](memberships={pid: ("user", "edit")})
+        other, other_body = _session(w, other_email)
+        other_run = _widget_run(other, w, _bearer(other_body))[0][2]["run_id"]
+    
+        anon, body = _session(w)
+        headers = _bearer(body)
+        for run_id in (console_run, other_agent_run, other_run, str(uuid.uuid4())):
+            for method, path in _run_calls(pid, run_id):
+                body_json = {} if method == "POST" else None
+                response = anon.request(method, path, headers=headers, json=body_json)
+>               assert _status_and_code(response) == (403, "widget_scope"), (path, response.text)
+E               AssertionError: ('/api/v1/projects/350ae64d-cbf5-49b1-b300-413b0f8eaafd/runs/0fa39d05-d23d-4995-87a6-b9f72fa1b44c', '{"id":"0fa39d05-d...8:43:17.013342Z","started_at":"2026-11-30T08:43:17.121467Z","ended_at":"2026-11-30T08:43:17.365611Z","feedback":null}')
+E               assert (200, None) == (403, 'widget_scope')
+E                 
+E                 At index 0 diff: 200 != 403
+E                 Use -v to get more diff
+
+tests/integration/test_15_1_widget.py:627: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 08:43:15,199 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=630
+2026-11-30 08:43:16,153 INFO ffcore.access access method=POST path=/api/v1/projects/350ae64d-cbf5-49b1-b300-413b0f8eaafd/channels status=201 ms=948
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=630
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/350ae64d-cbf5-49b1-b300-413b0f8eaafd/channels status=201 ms=948
+----------------------------- Captured stderr call -----------------------------
+2026-11-30 08:43:16,902 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=603
+2026-11-30 08:43:17,528 INFO ffcore.access access method=POST path=/api/v1/projects/350ae64d-cbf5-49b1-b300-413b0f8eaafd/agents/asistan/runs status=200 ms=618
+2026-11-30 08:43:18,417 INFO ffcore.access access method=POST path=/api/v1/projects/350ae64d-cbf5-49b1-b300-413b0f8eaafd/agents/baska/runs status=200 ms=856
+2026-11-30 08:43:22,893 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 08:43:23,434 ERROR ffcore.tracing trace_delivery_failed spans=14 reason=deadline
+2026-11-30 08:43:23,518 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 08:43:23,518 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 08:43:23,525 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 08:43:23,642 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=200 ms=113
+2026-11-30 08:43:24,017 INFO ffcore.access access method=POST path=/api/v1/projects/350ae64d-cbf5-49b1-b300-413b0f8eaafd/agents/asistan/runs status=200 ms=372
+2026-11-30 08:43:24,115 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 08:43:26,293 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 08:43:26,448 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch due to timeout, max retries or shutdown.
+2026-11-30 08:43:26,632 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 08:43:27,849 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 08:43:29,023 ERROR ffcore.tracing trace_delivery_failed spans=7 reason=deadline
+2026-11-30 08:43:29,093 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 08:43:29,176 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=200 ms=79
+2026-11-30 08:43:29,226 INFO ffcore.access access method=GET path=/api/v1/projects/350ae64d-cbf5-49b1-b300-413b0f8eaafd/runs/0fa39d05-d23d-4995-87a6-b9f72fa1b44c status=200 ms=47
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=603
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/350ae64d-cbf5-49b1-b300-413b0f8eaafd/agents/asistan/runs status=200 ms=618
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/350ae64d-cbf5-49b1-b300-413b0f8eaafd/agents/baska/runs status=200 ms=856
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.tracing:tracing.py:116 trace_delivery_failed spans=14 reason=deadline
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=200 ms=113
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/350ae64d-cbf5-49b1-b300-413b0f8eaafd/agents/asistan/runs status=200 ms=372
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+ERROR    opentelemetry.exporter.otlp.proto.http.trace_exporter:http.py:222 Failed to export spans batch due to timeout, max retries or shutdown.
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.tracing:tracing.py:116 trace_delivery_failed spans=7 reason=deadline
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=200 ms=79
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/350ae64d-cbf5-49b1-b300-413b0f8eaafd/runs/0fa39d05-d23d-4995-87a6-b9f72fa1b44c status=200 ms=47
+--------------------------- Captured stderr teardown ---------------------------
+2026-11-30 08:43:32,027 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch due to timeout, max retries or shutdown.
+2026-11-30 08:43:35,357 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 08:43:37,141 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+ERROR    opentelemetry.exporter.otlp.proto.http.trace_exporter:http.py:222 Failed to export spans batch due to timeout, max retries or shutdown.
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+_________ test_15_1_widget_approver_cannot_decide_outside_the_channel __________
+
+widget = {'project_id': UUID('b00daff4-082a-4132-b35c-06c5956478ab'), 'channel_id': 'c1708d9d-1d07-49f0-8844-8b8ba7cb5352', 'ke...FneVhfq2ELNVDIw_lAP8hAHyglGeX1laR_x19Z8AGz4', 'admin': <starlette.testclient.TestClient object at 0x7f7bc61f9700>, ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_a7d4b13d3c93) at 0x7f7b550c55b0>
+
+    def test_15_1_widget_approver_cannot_decide_outside_the_channel(widget, pg):
+        w = widget
+        pid = w["project_id"]
+        _, analyst = w["make_user"](memberships={pid: ("analyst", "edit")})
+        console = w["client_factory"](analyst)
+        console_run = post_run(console, pid)[0][2]["run_id"]
+        publish(pg, pid, definition(), key="baska")
+        other_agent_run = post_run(console, pid, key="baska")[0][2]["run_id"]
+        anon, body = _session(w, analyst)
+        headers = _bearer(body)
+        own_run = _widget_run(anon, w, headers)[0][2]["run_id"]
+        for run_id in (console_run, other_agent_run):
+            approval = _approval_on(pg, run_id)
+            for verb in ("approve", "reject"):
+                response = anon.post(
+                    _p(pid, f"/approvals/{approval}/{verb}"), json={"note": None}, headers=headers
+                )
+>               assert _status_and_code(response) == (403, "widget_scope"), (run_id, verb)
+E               AssertionError: ('1ae29937-0d71-4aa5-834c-ff36b062ead2', 'approve')
+E               assert (409, 'run_not_waiting') == (403, 'widget_scope')
+E                 
+E                 At index 0 diff: 409 != 403
+E                 Use -v to get more diff
+
+tests/integration/test_15_1_widget.py:659: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 08:43:46,505 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 08:43:46,635 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=127
+2026-11-30 08:43:46,707 INFO ffcore.access access method=POST path=/api/v1/projects/b00daff4-082a-4132-b35c-06c5956478ab/channels status=201 ms=69
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=127
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/b00daff4-082a-4132-b35c-06c5956478ab/channels status=201 ms=69
+----------------------------- Captured stderr call -----------------------------
+2026-11-30 08:43:46,780 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 08:43:46,920 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=137
+2026-11-30 08:43:47,239 INFO ffcore.access access method=POST path=/api/v1/projects/b00daff4-082a-4132-b35c-06c5956478ab/agents/asistan/runs status=200 ms=316
+2026-11-30 08:43:47,526 INFO ffcore.access access method=POST path=/api/v1/projects/b00daff4-082a-4132-b35c-06c5956478ab/agents/baska/runs status=200 ms=281
+2026-11-30 08:43:50,289 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 08:43:50,555 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 08:43:52,534 ERROR ffcore.tracing trace_delivery_failed spans=14 reason=deadline
+2026-11-30 08:43:52,606 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 08:43:52,708 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=200 ms=100
+2026-11-30 08:43:53,016 INFO ffcore.access access method=POST path=/api/v1/projects/b00daff4-082a-4132-b35c-06c5956478ab/agents/asistan/runs status=200 ms=304
+2026-11-30 08:43:53,089 INFO ffcore.access access method=POST path=/api/v1/projects/b00daff4-082a-4132-b35c-06c5956478ab/approvals/7ff7ea25-f9fd-4b1e-9d7f-81cf29be88a7/approve status=409 ms=67
+------------------------------ Captured log call -------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=137
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/b00daff4-082a-4132-b35c-06c5956478ab/agents/asistan/runs status=200 ms=316
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/b00daff4-082a-4132-b35c-06c5956478ab/agents/baska/runs status=200 ms=281
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.tracing:tracing.py:116 trace_delivery_failed spans=14 reason=deadline
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=200 ms=100
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/b00daff4-082a-4132-b35c-06c5956478ab/agents/asistan/runs status=200 ms=304
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/b00daff4-082a-4132-b35c-06c5956478ab/approvals/7ff7ea25-f9fd-4b1e-9d7f-81cf29be88a7/approve status=409 ms=67
+--------------------------- Captured stderr teardown ---------------------------
+2026-11-30 08:43:54,320 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 08:43:55,536 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch due to timeout, max retries or shutdown.
+2026-11-30 08:43:56,446 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 08:43:58,140 ERROR ffcore.tracing trace_delivery_failed spans=7 reason=deadline
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+ERROR    opentelemetry.exporter.otlp.proto.http.trace_exporter:http.py:222 Failed to export spans batch due to timeout, max retries or shutdown.
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.tracing:tracing.py:116 trace_delivery_failed spans=7 reason=deadline
+_________________ test_15_1_bad_tokens_do_not_lock_the_channel _________________
+
+widget = {'project_id': UUID('2b360131-e958-41f7-a5f0-3d2644939723'), 'channel_id': '8f8d91cf-27f6-4384-8deb-6b0c184cbe1c', 'ke...IjK6hw4CYnbHlDHSPGg9731JOpq2T44gDtvE8hlLm8M', 'admin': <starlette.testclient.TestClient object at 0x7f7b5441c7d0>, ...}
+
+    def test_15_1_bad_tokens_do_not_lock_the_channel(widget):
+        w = widget
+        w["admin"].patch(
+            _p(w["project_id"], f"/channels/{w['channel_id']}"), json={"rate_limit_per_min": 2}
+        )
+        anon = w["client_factory"]()
+        for _ in range(5):
+            junk = _token(w["channel_id"], "another-dummy-key-0123456789-0123456789", "x@y.test")
+>           assert _exchange(anon, w["channel_id"], junk).status_code == 401
+E           AssertionError: assert 429 == 401
+E            +  where 429 = <Response [429 Too Many Requests]>.status_code
+E            +    where <Response [429 Too Many Requests]> = _exchange(<starlette.testclient.TestClient object at 0x7f7bc6c91e50>, '8f8d91cf-27f6-4384-8deb-6b0c184cbe1c', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiI4ZjhkOTFjZi0yN2Y2LTQzODQtOGRlYi02YjBjMTg0Y2JlMWMiLCJhdWQiOiJmZmNvcmUt...HAiOjE3OTYwMjgzNjAsImp0aSI6IjVhOGQzNjNiNjJlYjQ2MDhhOGIzNzgzNzU4MGM2NDlkIn0.X4wRMa-6KbvDoS4aAU-agi-1kZ0aeHGylA7yKx9-Om4')
+
+tests/integration/test_15_1_widget.py:684: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 08:44:00,320 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 08:44:00,521 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=192
+2026-11-30 08:44:00,586 INFO ffcore.access access method=POST path=/api/v1/projects/2b360131-e958-41f7-a5f0-3d2644939723/channels status=201 ms=63
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=192
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/2b360131-e958-41f7-a5f0-3d2644939723/channels status=201 ms=63
+----------------------------- Captured stderr call -----------------------------
+2026-11-30 08:44:00,646 INFO ffcore.access access method=PATCH path=/api/v1/projects/2b360131-e958-41f7-a5f0-3d2644939723/channels/8f8d91cf-27f6-4384-8deb-6b0c184cbe1c status=200 ms=55
+2026-11-30 08:44:00,773 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 08:44:00,839 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=401 ms=63
+2026-11-30 08:44:00,877 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=401 ms=35
+2026-11-30 08:44:00,914 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=429 ms=34
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=PATCH path=/api/v1/projects/2b360131-e958-41f7-a5f0-3d2644939723/channels/8f8d91cf-27f6-4384-8deb-6b0c184cbe1c status=200 ms=55
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=401 ms=63
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=401 ms=35
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=429 ms=34
+--------------------------- Captured stderr teardown ---------------------------
+2026-11-30 08:44:01,137 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch due to timeout, max retries or shutdown.
+---------------------------- Captured log teardown -----------------------------
+ERROR    opentelemetry.exporter.otlp.proto.http.trace_exporter:http.py:222 Failed to export spans batch due to timeout, max retries or shutdown.
+=========================== short test summary info ============================
+FAILED tests/integration/test_15_1_widget.py::test_15_1_widget_session_cannot_reach_other_runs
+FAILED tests/integration/test_15_1_widget.py::test_15_1_widget_approver_cannot_decide_outside_the_channel
+FAILED tests/integration/test_15_1_widget.py::test_15_1_bad_tokens_do_not_lock_the_channel
+3 failed, 34 deselected in 66.74s (0:01:06)
+exit=1

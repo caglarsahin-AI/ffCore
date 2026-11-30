@@ -1,0 +1,181 @@
+HEAD=6954fe4427448b828f69a5aa4c5f92cc2ed2f57e dirty_files=0 profile=llmaas
+................................................FFFFFFF                  [100%]
+=================================== FAILURES ===================================
+_ test_15_1_scope_match_names_the_resource[POST-/api/v1/projects/238a90b6-71d2-49b7-a96b-2c300852f4a6/agents/asistan/runs-expected0] _
+
+method = 'POST'
+path = '/api/v1/projects/238a90b6-71d2-49b7-a96b-2c300852f4a6/agents/asistan/runs'
+expected = ('start_run', None)
+
+    @pytest.mark.parametrize(
+        ("method", "path", "expected"),
+        [
+            ("POST", f"{P}/agents/asistan/runs", ("start_run", None)),
+            ("GET", f"{P}/runs/{RUN}", ("run", RUN)),
+            ("GET", f"{P}/runs/{RUN}/stream", ("run", RUN)),
+            ("POST", f"{P}/runs/{RUN}/cancel", ("run", RUN)),
+            ("GET", f"{P}/conversations/{CONV}/messages", ("conversation", CONV)),
+            ("POST", f"{P}/approvals/{APPROVAL}/reject", ("approval", APPROVAL)),
+            ("GET", f"{P}/runs", None),
+        ],
+    )
+    def test_15_1_scope_match_names_the_resource(method, path, expected):
+>       match = scope.match(method, path, project_id=PID, agent_key="asistan")
+                ^^^^^^^^^^^
+E       AttributeError: module 'ffcore.channels.scope' has no attribute 'match'
+
+tests/unit/test_15_1_channel_rules.py:183: AttributeError
+_ test_15_1_scope_match_names_the_resource[GET-/api/v1/projects/238a90b6-71d2-49b7-a96b-2c300852f4a6/runs/6b56f260-4868-4b8c-9419-49853386bfb5-expected1] _
+
+method = 'GET'
+path = '/api/v1/projects/238a90b6-71d2-49b7-a96b-2c300852f4a6/runs/6b56f260-4868-4b8c-9419-49853386bfb5'
+expected = ('run', '6b56f260-4868-4b8c-9419-49853386bfb5')
+
+    @pytest.mark.parametrize(
+        ("method", "path", "expected"),
+        [
+            ("POST", f"{P}/agents/asistan/runs", ("start_run", None)),
+            ("GET", f"{P}/runs/{RUN}", ("run", RUN)),
+            ("GET", f"{P}/runs/{RUN}/stream", ("run", RUN)),
+            ("POST", f"{P}/runs/{RUN}/cancel", ("run", RUN)),
+            ("GET", f"{P}/conversations/{CONV}/messages", ("conversation", CONV)),
+            ("POST", f"{P}/approvals/{APPROVAL}/reject", ("approval", APPROVAL)),
+            ("GET", f"{P}/runs", None),
+        ],
+    )
+    def test_15_1_scope_match_names_the_resource(method, path, expected):
+>       match = scope.match(method, path, project_id=PID, agent_key="asistan")
+                ^^^^^^^^^^^
+E       AttributeError: module 'ffcore.channels.scope' has no attribute 'match'
+
+tests/unit/test_15_1_channel_rules.py:183: AttributeError
+________ test_15_1_scope_match_names_the_resource[GET-path2-expected2] _________
+
+method = 'GET'
+path = '/api/v1/projects/238a90b6-71d2-49b7-a96b-2c300852f4a6/runs/6b56f260-4868-4b8c-9419-49853386bfb5/stream'
+expected = ('run', '6b56f260-4868-4b8c-9419-49853386bfb5')
+
+    @pytest.mark.parametrize(
+        ("method", "path", "expected"),
+        [
+            ("POST", f"{P}/agents/asistan/runs", ("start_run", None)),
+            ("GET", f"{P}/runs/{RUN}", ("run", RUN)),
+            ("GET", f"{P}/runs/{RUN}/stream", ("run", RUN)),
+            ("POST", f"{P}/runs/{RUN}/cancel", ("run", RUN)),
+            ("GET", f"{P}/conversations/{CONV}/messages", ("conversation", CONV)),
+            ("POST", f"{P}/approvals/{APPROVAL}/reject", ("approval", APPROVAL)),
+            ("GET", f"{P}/runs", None),
+        ],
+    )
+    def test_15_1_scope_match_names_the_resource(method, path, expected):
+>       match = scope.match(method, path, project_id=PID, agent_key="asistan")
+                ^^^^^^^^^^^
+E       AttributeError: module 'ffcore.channels.scope' has no attribute 'match'
+
+tests/unit/test_15_1_channel_rules.py:183: AttributeError
+________ test_15_1_scope_match_names_the_resource[POST-path3-expected3] ________
+
+method = 'POST'
+path = '/api/v1/projects/238a90b6-71d2-49b7-a96b-2c300852f4a6/runs/6b56f260-4868-4b8c-9419-49853386bfb5/cancel'
+expected = ('run', '6b56f260-4868-4b8c-9419-49853386bfb5')
+
+    @pytest.mark.parametrize(
+        ("method", "path", "expected"),
+        [
+            ("POST", f"{P}/agents/asistan/runs", ("start_run", None)),
+            ("GET", f"{P}/runs/{RUN}", ("run", RUN)),
+            ("GET", f"{P}/runs/{RUN}/stream", ("run", RUN)),
+            ("POST", f"{P}/runs/{RUN}/cancel", ("run", RUN)),
+            ("GET", f"{P}/conversations/{CONV}/messages", ("conversation", CONV)),
+            ("POST", f"{P}/approvals/{APPROVAL}/reject", ("approval", APPROVAL)),
+            ("GET", f"{P}/runs", None),
+        ],
+    )
+    def test_15_1_scope_match_names_the_resource(method, path, expected):
+>       match = scope.match(method, path, project_id=PID, agent_key="asistan")
+                ^^^^^^^^^^^
+E       AttributeError: module 'ffcore.channels.scope' has no attribute 'match'
+
+tests/unit/test_15_1_channel_rules.py:183: AttributeError
+________ test_15_1_scope_match_names_the_resource[GET-path4-expected4] _________
+
+method = 'GET'
+path = '/api/v1/projects/238a90b6-71d2-49b7-a96b-2c300852f4a6/conversations/5169cc18-5d4a-4b3f-8ab6-77502fb267cc/messages'
+expected = ('conversation', '5169cc18-5d4a-4b3f-8ab6-77502fb267cc')
+
+    @pytest.mark.parametrize(
+        ("method", "path", "expected"),
+        [
+            ("POST", f"{P}/agents/asistan/runs", ("start_run", None)),
+            ("GET", f"{P}/runs/{RUN}", ("run", RUN)),
+            ("GET", f"{P}/runs/{RUN}/stream", ("run", RUN)),
+            ("POST", f"{P}/runs/{RUN}/cancel", ("run", RUN)),
+            ("GET", f"{P}/conversations/{CONV}/messages", ("conversation", CONV)),
+            ("POST", f"{P}/approvals/{APPROVAL}/reject", ("approval", APPROVAL)),
+            ("GET", f"{P}/runs", None),
+        ],
+    )
+    def test_15_1_scope_match_names_the_resource(method, path, expected):
+>       match = scope.match(method, path, project_id=PID, agent_key="asistan")
+                ^^^^^^^^^^^
+E       AttributeError: module 'ffcore.channels.scope' has no attribute 'match'
+
+tests/unit/test_15_1_channel_rules.py:183: AttributeError
+________ test_15_1_scope_match_names_the_resource[POST-path5-expected5] ________
+
+method = 'POST'
+path = '/api/v1/projects/238a90b6-71d2-49b7-a96b-2c300852f4a6/approvals/e4155a47-f4a1-4992-b60a-381d0a7a19b2/reject'
+expected = ('approval', 'e4155a47-f4a1-4992-b60a-381d0a7a19b2')
+
+    @pytest.mark.parametrize(
+        ("method", "path", "expected"),
+        [
+            ("POST", f"{P}/agents/asistan/runs", ("start_run", None)),
+            ("GET", f"{P}/runs/{RUN}", ("run", RUN)),
+            ("GET", f"{P}/runs/{RUN}/stream", ("run", RUN)),
+            ("POST", f"{P}/runs/{RUN}/cancel", ("run", RUN)),
+            ("GET", f"{P}/conversations/{CONV}/messages", ("conversation", CONV)),
+            ("POST", f"{P}/approvals/{APPROVAL}/reject", ("approval", APPROVAL)),
+            ("GET", f"{P}/runs", None),
+        ],
+    )
+    def test_15_1_scope_match_names_the_resource(method, path, expected):
+>       match = scope.match(method, path, project_id=PID, agent_key="asistan")
+                ^^^^^^^^^^^
+E       AttributeError: module 'ffcore.channels.scope' has no attribute 'match'
+
+tests/unit/test_15_1_channel_rules.py:183: AttributeError
+_ test_15_1_scope_match_names_the_resource[GET-/api/v1/projects/238a90b6-71d2-49b7-a96b-2c300852f4a6/runs-None] _
+
+method = 'GET'
+path = '/api/v1/projects/238a90b6-71d2-49b7-a96b-2c300852f4a6/runs'
+expected = None
+
+    @pytest.mark.parametrize(
+        ("method", "path", "expected"),
+        [
+            ("POST", f"{P}/agents/asistan/runs", ("start_run", None)),
+            ("GET", f"{P}/runs/{RUN}", ("run", RUN)),
+            ("GET", f"{P}/runs/{RUN}/stream", ("run", RUN)),
+            ("POST", f"{P}/runs/{RUN}/cancel", ("run", RUN)),
+            ("GET", f"{P}/conversations/{CONV}/messages", ("conversation", CONV)),
+            ("POST", f"{P}/approvals/{APPROVAL}/reject", ("approval", APPROVAL)),
+            ("GET", f"{P}/runs", None),
+        ],
+    )
+    def test_15_1_scope_match_names_the_resource(method, path, expected):
+>       match = scope.match(method, path, project_id=PID, agent_key="asistan")
+                ^^^^^^^^^^^
+E       AttributeError: module 'ffcore.channels.scope' has no attribute 'match'
+
+tests/unit/test_15_1_channel_rules.py:183: AttributeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[POST-/api/v1/projects/238a90b6-71d2-49b7-a96b-2c300852f4a6/agents/asistan/runs-expected0]
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[GET-/api/v1/projects/238a90b6-71d2-49b7-a96b-2c300852f4a6/runs/6b56f260-4868-4b8c-9419-49853386bfb5-expected1]
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[GET-path2-expected2]
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[POST-path3-expected3]
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[GET-path4-expected4]
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[POST-path5-expected5]
+FAILED tests/unit/test_15_1_channel_rules.py::test_15_1_scope_match_names_the_resource[GET-/api/v1/projects/238a90b6-71d2-49b7-a96b-2c300852f4a6/runs-None]
+7 failed, 48 passed in 1.34s
+exit=1

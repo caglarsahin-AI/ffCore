@@ -1,0 +1,54 @@
+HEAD=6954fe4427448b828f69a5aa4c5f92cc2ed2f57e dirty_files=5 profile=llmaas
+...............................F.....                                    [100%]
+=================================== FAILURES ===================================
+___________ test_15_1_widget_read_only_user_chats_but_cannot_decide ____________
+
+widget = {'project_id': UUID('93ce670a-5f80-472c-a46a-b9e8048d6555'), 'channel_id': '117c65e4-4a3d-41fe-8bd8-e6d3533b6da6', 'ke...85bsvMP8QVLWinQNXlBYIsN2IzC0_AZ0X3kcKGkRYak', 'admin': <starlette.testclient.TestClient object at 0x7f95642c3290>, ...}
+
+    def test_15_1_widget_read_only_user_chats_but_cannot_decide(widget):
+        """07 rules apply through the widget: read access chats, an approval needs edit."""
+        w = widget
+        _, reader = w["make_user"](memberships={w["project_id"]: ("analyst", "read")})
+        anon, body = _session(w, reader)
+        events = _widget_run(anon, w, _bearer(body))
+        assert [e for e in events if e[1] == "done"]
+        decided = anon.post(
+            _p(w["project_id"], f"/approvals/{uuid.uuid4()}/approve"),
+            json={"note": None},
+            headers=_bearer(body),
+        )
+>       assert (decided.status_code, decided.json()["error"]["code"]) == (403, "read_only_access")
+E       AssertionError: assert (403, 'widget_scope') == (403, 'read_only_access')
+E         
+E         At index 1 diff: 'widget_scope' != 'read_only_access'
+E         Use -v to get more diff
+
+tests/integration/test_15_1_widget.py:537: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 08:51:05,937 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 08:51:06,082 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=142
+2026-11-30 08:51:06,148 INFO ffcore.access access method=POST path=/api/v1/projects/93ce670a-5f80-472c-a46a-b9e8048d6555/channels status=201 ms=63
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=142
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/93ce670a-5f80-472c-a46a-b9e8048d6555/channels status=201 ms=63
+----------------------------- Captured stderr call -----------------------------
+2026-11-30 08:51:06,203 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch due to timeout, max retries or shutdown.
+2026-11-30 08:51:06,214 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 08:51:06,308 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=200 ms=89
+2026-11-30 08:51:06,693 INFO ffcore.access access method=POST path=/api/v1/projects/93ce670a-5f80-472c-a46a-b9e8048d6555/agents/asistan/runs status=200 ms=382
+2026-11-30 08:51:06,747 INFO ffcore.access access method=POST path=/api/v1/projects/93ce670a-5f80-472c-a46a-b9e8048d6555/approvals/6a50f59d-71d2-4206-942f-b5f88f285cbd/approve status=403 ms=49
+------------------------------ Captured log call -------------------------------
+ERROR    opentelemetry.exporter.otlp.proto.http.trace_exporter:http.py:222 Failed to export spans batch due to timeout, max retries or shutdown.
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=200 ms=89
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/93ce670a-5f80-472c-a46a-b9e8048d6555/agents/asistan/runs status=200 ms=382
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/93ce670a-5f80-472c-a46a-b9e8048d6555/approvals/6a50f59d-71d2-4206-942f-b5f88f285cbd/approve status=403 ms=49
+--------------------------- Captured stderr teardown ---------------------------
+2026-11-30 08:51:11,777 ERROR ffcore.tracing trace_delivery_failed spans=7 reason=deadline
+---------------------------- Captured log teardown -----------------------------
+ERROR    ffcore.tracing:tracing.py:116 trace_delivery_failed spans=7 reason=deadline
+=========================== short test summary info ============================
+FAILED tests/integration/test_15_1_widget.py::test_15_1_widget_read_only_user_chats_but_cannot_decide
+1 failed, 36 passed in 299.97s (0:04:59)
+exit=1

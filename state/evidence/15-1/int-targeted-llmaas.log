@@ -1,0 +1,252 @@
+HEAD=91c9ab3f059f23d7fe95c8ddea7ee8a78702ff59 dirty_files=0 profile=llmaas
+..............................................F......................... [ 47%]
+........................................................................ [ 94%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+_______________________ test_03a_2_read_mode_get_parity ________________________
+
+app = <fastapi.applications.FastAPI object at 0x7f59434d2420>
+world = {'edit': <starlette.testclient.TestClient object at 0x7f58b699f770>, 'read': <starlette.testclient.TestClient object a...1a0>, 'project_id': '42aa51d9-9a06-4a13-a54b-3d38768a7ede', 'provider_id': 'abc48a2c-9af0-496f-bcfc-ccf6ef46495a', ...}
+
+    def test_03a_2_read_mode_get_parity(app, world):
+        checked = 0
+        for path in _get_paths(app):
+            if path in PARITY_EXEMPT or path.startswith(PARITY_EXEMPT_PREFIXES):
+                continue
+>           url = re.sub(r"\{(\w+)\}", lambda m: world[m.group(1)], path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_03a_read_side.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/re/__init__.py:186: in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+m = <re.Match object; span=(39, 51), match='{channel_id}'>
+
+>   url = re.sub(r"\{(\w+)\}", lambda m: world[m.group(1)], path)
+                                         ^^^^^^^^^^^^^^^^^
+E   KeyError: 'channel_id'
+
+tests/integration/test_03a_read_side.py:118: KeyError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 06:32:24,055 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:32:24,271 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=212
+2026-11-30 06:32:24,365 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-11-30 06:32:24,592 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=222
+2026-11-30 06:32:24,696 INFO ffcore.access access method=POST path=/api/v1/providers status=201 ms=98
+2026-11-30 06:32:24,882 INFO ffcore.access access method=POST path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/models status=201 ms=181
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=212
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=222
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/providers status=201 ms=98
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/models status=201 ms=181
+----------------------------- Captured stderr call -----------------------------
+2026-11-30 06:32:26,862 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 06:32:27,224 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-11-30 06:32:27,868 INFO ffcore.access access method=GET path=/api/v1/users status=200 ms=60
+2026-11-30 06:32:27,935 INFO ffcore.access access method=GET path=/api/v1/users status=200 ms=63
+2026-11-30 06:32:27,997 INFO ffcore.access access method=GET path=/api/v1/users/c1ad21a4-91c8-48ac-be3f-a7f6259944b9 status=200 ms=46
+2026-11-30 06:32:28,040 INFO ffcore.access access method=GET path=/api/v1/users/c1ad21a4-91c8-48ac-be3f-a7f6259944b9 status=200 ms=39
+2026-11-30 06:32:28,075 INFO ffcore.access access method=GET path=/api/v1/projects status=200 ms=31
+2026-11-30 06:32:28,112 INFO ffcore.access access method=GET path=/api/v1/projects status=200 ms=33
+2026-11-30 06:32:28,167 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede status=200 ms=52
+2026-11-30 06:32:28,208 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede status=200 ms=38
+2026-11-30 06:32:28,269 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/readiness status=200 ms=58
+2026-11-30 06:32:28,366 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/readiness status=200 ms=77
+2026-11-30 06:32:28,469 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/members status=200 ms=99
+2026-11-30 06:32:28,546 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/members status=200 ms=72
+2026-11-30 06:32:28,601 INFO ffcore.access access method=GET path=/api/v1/provider-drivers status=200 ms=52
+2026-11-30 06:32:28,656 INFO ffcore.access access method=GET path=/api/v1/provider-drivers status=200 ms=48
+2026-11-30 06:32:28,715 INFO ffcore.access access method=GET path=/api/v1/providers status=200 ms=56
+2026-11-30 06:32:28,786 INFO ffcore.access access method=GET path=/api/v1/providers status=200 ms=68
+2026-11-30 06:32:28,855 INFO ffcore.access access method=GET path=/api/v1/providers/abc48a2c-9af0-496f-bcfc-ccf6ef46495a status=200 ms=61
+2026-11-30 06:32:28,910 INFO ffcore.access access method=GET path=/api/v1/providers/abc48a2c-9af0-496f-bcfc-ccf6ef46495a status=200 ms=51
+2026-11-30 06:32:28,955 INFO ffcore.access access method=GET path=/api/v1/model-catalog status=200 ms=41
+2026-11-30 06:32:28,989 INFO ffcore.access access method=GET path=/api/v1/model-catalog status=200 ms=32
+2026-11-30 06:32:29,038 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/models status=200 ms=45
+2026-11-30 06:32:29,090 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/models status=200 ms=49
+2026-11-30 06:32:29,146 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/models/dd337c64-704c-476e-987b-1ae3ad0ba43f status=200 ms=52
+2026-11-30 06:32:29,199 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/models/dd337c64-704c-476e-987b-1ae3ad0ba43f status=200 ms=49
+2026-11-30 06:32:29,260 INFO ffcore.access access method=GET path=/api/v1/audit status=200 ms=57
+2026-11-30 06:32:29,315 INFO ffcore.access access method=GET path=/api/v1/audit status=200 ms=51
+2026-11-30 06:32:29,412 INFO ffcore.access access method=GET path=/api/v1/audit.csv status=200 ms=93
+2026-11-30 06:32:29,506 INFO ffcore.access access method=GET path=/api/v1/audit.csv status=200 ms=90
+2026-11-30 06:32:29,575 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/pii-policies status=200 ms=64
+2026-11-30 06:32:29,635 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/pii-policies status=200 ms=56
+2026-11-30 06:32:29,721 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/guardrail-policies status=200 ms=82
+2026-11-30 06:32:29,791 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/guardrail-policies status=200 ms=65
+2026-11-30 06:32:29,903 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/tools status=200 ms=108
+2026-11-30 06:32:29,972 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/tools status=200 ms=65
+2026-11-30 06:32:30,065 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/agents status=200 ms=89
+2026-11-30 06:32:30,125 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/agents status=200 ms=55
+2026-11-30 06:32:30,211 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/runs status=200 ms=82
+2026-11-30 06:32:30,262 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/runs status=200 ms=46
+2026-11-30 06:32:30,313 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/chat/agents status=200 ms=47
+2026-11-30 06:32:30,362 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/chat/agents status=200 ms=46
+2026-11-30 06:32:30,413 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/conversations status=200 ms=48
+2026-11-30 06:32:30,472 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/conversations status=200 ms=56
+2026-11-30 06:32:30,523 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/approvals status=200 ms=46
+2026-11-30 06:32:30,568 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/approvals status=200 ms=42
+2026-11-30 06:32:30,614 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/approvals/count status=200 ms=43
+2026-11-30 06:32:30,661 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/approvals/count status=200 ms=44
+2026-11-30 06:32:30,719 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/api-keys status=200 ms=54
+2026-11-30 06:32:30,759 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/api-keys status=200 ms=37
+2026-11-30 06:32:30,810 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/quotas status=200 ms=48
+2026-11-30 06:32:30,859 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/quotas status=200 ms=46
+2026-11-30 06:32:30,926 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/usage status=200 ms=62
+2026-11-30 06:32:30,988 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/usage status=200 ms=58
+2026-11-30 06:32:31,016 INFO ffcore.access access method=GET path=/api/v1/alert-kinds status=200 ms=24
+2026-11-30 06:32:31,036 INFO ffcore.access access method=GET path=/api/v1/alert-kinds status=200 ms=17
+2026-11-30 06:32:31,091 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/alert-rules status=200 ms=51
+2026-11-30 06:32:31,152 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/alert-rules status=200 ms=53
+2026-11-30 06:32:31,249 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/alerts status=200 ms=93
+2026-11-30 06:32:31,329 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/alerts status=200 ms=75
+2026-11-30 06:32:31,378 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/alerts/count status=200 ms=46
+2026-11-30 06:32:31,423 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/alerts/count status=200 ms=41
+2026-11-30 06:32:31,465 INFO ffcore.access access method=GET path=/api/v1/alert-rules status=200 ms=39
+2026-11-30 06:32:31,508 INFO ffcore.access access method=GET path=/api/v1/alert-rules status=200 ms=39
+2026-11-30 06:32:31,550 INFO ffcore.access access method=GET path=/api/v1/alerts status=200 ms=39
+2026-11-30 06:32:31,592 INFO ffcore.access access method=GET path=/api/v1/alerts status=200 ms=38
+2026-11-30 06:32:31,636 INFO ffcore.access access method=GET path=/api/v1/alerts/count status=200 ms=41
+2026-11-30 06:32:31,680 INFO ffcore.access access method=GET path=/api/v1/alerts/count status=200 ms=40
+2026-11-30 06:32:31,740 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/notification-settings status=200 ms=57
+2026-11-30 06:32:31,788 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/notification-settings status=200 ms=44
+2026-11-30 06:32:31,837 INFO ffcore.access access method=GET path=/api/v1/notification-settings status=200 ms=45
+2026-11-30 06:32:31,881 INFO ffcore.access access method=GET path=/api/v1/notification-settings status=200 ms=41
+2026-11-30 06:32:31,966 INFO ffcore.access access method=GET path=/api/v1/retention/policies status=200 ms=82
+2026-11-30 06:32:32,019 INFO ffcore.access access method=GET path=/api/v1/retention/policies status=200 ms=49
+2026-11-30 06:32:32,096 INFO ffcore.access access method=GET path=/api/v1/retention/runs status=200 ms=74
+2026-11-30 06:32:32,161 INFO ffcore.access access method=GET path=/api/v1/retention/runs status=200 ms=62
+2026-11-30 06:32:32,223 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/eval-suites status=200 ms=58
+2026-11-30 06:32:32,266 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/eval-suites status=200 ms=38
+2026-11-30 06:32:32,326 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/mcp-servers status=200 ms=57
+2026-11-30 06:32:32,368 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/mcp-servers status=200 ms=39
+2026-11-30 06:32:32,417 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories status=200 ms=46
+2026-11-30 06:32:32,460 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories status=200 ms=40
+2026-11-30 06:32:32,507 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories/opt-out status=200 ms=44
+2026-11-30 06:32:32,552 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories/opt-out status=200 ms=42
+2026-11-30 06:32:32,599 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories/stats status=200 ms=44
+2026-11-30 06:32:32,645 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories/stats status=200 ms=43
+2026-11-30 06:32:32,688 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories/settings status=200 ms=40
+2026-11-30 06:32:32,730 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories/settings status=200 ms=40
+2026-11-30 06:32:32,787 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/data-sources status=200 ms=54
+2026-11-30 06:32:32,830 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/data-sources status=200 ms=39
+2026-11-30 06:32:32,841 INFO ffcore.access access method=GET path=/api/v1/auth/providers status=200 ms=7
+2026-11-30 06:32:32,846 INFO ffcore.access access method=GET path=/api/v1/auth/providers status=200 ms=2
+2026-11-30 06:32:32,904 INFO ffcore.access access method=GET path=/api/v1/identity-mappings status=200 ms=55
+2026-11-30 06:32:32,947 INFO ffcore.access access method=GET path=/api/v1/identity-mappings status=200 ms=40
+2026-11-30 06:32:32,994 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/identity-mappings status=200 ms=44
+2026-11-30 06:32:33,040 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/identity-mappings status=200 ms=44
+2026-11-30 06:32:33,087 INFO ffcore.access access method=GET path=/api/v1/identity-providers status=200 ms=43
+2026-11-30 06:32:33,133 INFO ffcore.access access method=GET path=/api/v1/identity-providers status=200 ms=42
+2026-11-30 06:32:33,178 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/channels status=200 ms=41
+2026-11-30 06:32:33,221 INFO ffcore.access access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/channels status=200 ms=41
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/users status=200 ms=60
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/users status=200 ms=63
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/users/c1ad21a4-91c8-48ac-be3f-a7f6259944b9 status=200 ms=46
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/users/c1ad21a4-91c8-48ac-be3f-a7f6259944b9 status=200 ms=39
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects status=200 ms=31
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects status=200 ms=33
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede status=200 ms=52
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede status=200 ms=38
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/readiness status=200 ms=58
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/readiness status=200 ms=77
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/members status=200 ms=99
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/members status=200 ms=72
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/provider-drivers status=200 ms=52
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/provider-drivers status=200 ms=48
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/providers status=200 ms=56
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/providers status=200 ms=68
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/providers/abc48a2c-9af0-496f-bcfc-ccf6ef46495a status=200 ms=61
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/providers/abc48a2c-9af0-496f-bcfc-ccf6ef46495a status=200 ms=51
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/model-catalog status=200 ms=41
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/model-catalog status=200 ms=32
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/models status=200 ms=45
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/models status=200 ms=49
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/models/dd337c64-704c-476e-987b-1ae3ad0ba43f status=200 ms=52
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/models/dd337c64-704c-476e-987b-1ae3ad0ba43f status=200 ms=49
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/audit status=200 ms=57
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/audit status=200 ms=51
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/audit.csv status=200 ms=93
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/audit.csv status=200 ms=90
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/pii-policies status=200 ms=64
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/pii-policies status=200 ms=56
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/guardrail-policies status=200 ms=82
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/guardrail-policies status=200 ms=65
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/tools status=200 ms=108
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/tools status=200 ms=65
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/agents status=200 ms=89
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/agents status=200 ms=55
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/runs status=200 ms=82
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/runs status=200 ms=46
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/chat/agents status=200 ms=47
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/chat/agents status=200 ms=46
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/conversations status=200 ms=48
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/conversations status=200 ms=56
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/approvals status=200 ms=46
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/approvals status=200 ms=42
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/approvals/count status=200 ms=43
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/approvals/count status=200 ms=44
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/api-keys status=200 ms=54
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/api-keys status=200 ms=37
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/quotas status=200 ms=48
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/quotas status=200 ms=46
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/usage status=200 ms=62
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/usage status=200 ms=58
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alert-kinds status=200 ms=24
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alert-kinds status=200 ms=17
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/alert-rules status=200 ms=51
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/alert-rules status=200 ms=53
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/alerts status=200 ms=93
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/alerts status=200 ms=75
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/alerts/count status=200 ms=46
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/alerts/count status=200 ms=41
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alert-rules status=200 ms=39
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alert-rules status=200 ms=39
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alerts status=200 ms=39
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alerts status=200 ms=38
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alerts/count status=200 ms=41
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/alerts/count status=200 ms=40
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/notification-settings status=200 ms=57
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/notification-settings status=200 ms=44
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/notification-settings status=200 ms=45
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/notification-settings status=200 ms=41
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/retention/policies status=200 ms=82
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/retention/policies status=200 ms=49
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/retention/runs status=200 ms=74
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/retention/runs status=200 ms=62
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/eval-suites status=200 ms=58
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/eval-suites status=200 ms=38
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/mcp-servers status=200 ms=57
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/mcp-servers status=200 ms=39
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories status=200 ms=46
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories status=200 ms=40
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories/opt-out status=200 ms=44
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories/opt-out status=200 ms=42
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories/stats status=200 ms=44
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories/stats status=200 ms=43
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories/settings status=200 ms=40
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/memories/settings status=200 ms=40
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/data-sources status=200 ms=54
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/data-sources status=200 ms=39
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/auth/providers status=200 ms=7
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/auth/providers status=200 ms=2
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/identity-mappings status=200 ms=55
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/identity-mappings status=200 ms=40
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/identity-mappings status=200 ms=44
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/identity-mappings status=200 ms=44
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/identity-providers status=200 ms=43
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/identity-providers status=200 ms=42
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/channels status=200 ms=41
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/42aa51d9-9a06-4a13-a54b-3d38768a7ede/channels status=200 ms=41
+=========================== short test summary info ============================
+FAILED tests/integration/test_03a_read_side.py::test_03a_2_read_mode_get_parity
+1 failed, 151 passed in 1056.79s (0:17:36)
+exit=1

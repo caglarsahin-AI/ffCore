@@ -1,0 +1,195 @@
+HEAD=e7ec8b7576934a79773255771360c5a79de67391 dirty_files=0 profile=llmaas
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+.......s................................................................ [ 23%]
+......................................................................s. [ 28%]
+........................................................................ [ 32%]
+.....................................................................s.. [ 37%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+..........F............................................................. [ 65%]
+...................ssssssss............................................. [ 70%]
+........................................................................ [ 75%]
+...ssssssssssssssssssssssssssssss....................................... [ 79%]
+........................................................................ [ 84%]
+........F............................................................... [ 89%]
+........................................................................ [ 93%]
+.............s.................FF....................................... [ 98%]
+....................                                                     [100%]
+=================================== FAILURES ===================================
+________________ test_08t_30b_cli_reindex_exits_2_with_the_code ________________
+
+world = {'project': '91916e26-ea68-4a68-9a2b-6da1044d2783', 'other': 'e8389203-ab5d-41e2-86c0-69d136a20faf', 'admin': <starlet...nt.TestClient object at 0x7ff23f0a3d40>, 'admin_read': <starlette.testclient.TestClient object at 0x7ff23f0a10a0>, ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_9e5499bc3cb5) at 0x7ff23f094290>
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_08t_30b_cli_reindex_exits0')
+capsys = <_pytest.capture.CaptureFixture object at 0x7ff3d7f1ef30>
+
+    def test_08t_30b_cli_reindex_exits_2_with_the_code(world, pg, settings, tmp_path, capsys):
+>       kb = _m3_failed_prsim(world, pg, settings, tmp_path, "prsim-reindex-cli")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_08t_30_reindex_prsim.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_08t_30_reindex_prsim.py:34: in _m3_failed_prsim
+    report = _run(
+tests/integration/test_08t_21_text_filter_mismatch.py:39: in _run
+    return asyncio.run(
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+ffcore/knowledge/raw_ingest.py:359: in ingest_tree
+    _stop_on_customer_data(entry.relpath, findings)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+relpath = 'jira/PRSIM/PRSIM-1/PRSIM-1.md'
+counts = {'CREDIT_CARD': 1, 'EMAIL_ADDRESS': 1}
+
+    def _stop_on_customer_data(relpath: str, counts: dict) -> None:
+        found = {k: counts[k] for k in CUSTOMER_DATA if counts.get(k)}
+        if found:
+            log.error("ingest-raw stopped path=%s customer_data=%s", relpath, sorted(found))
+>           raise RawIngestError(
+                "customer_data_suspected",
+                f"{relpath}: {', '.join(f'{k} {v}' for k, v in sorted(found.items()))} in a "
+                "personnel-data source; ingest stopped, the decision goes back to the user",
+            )
+E           ffcore.knowledge.raw_ingest.RawIngestError: customer_data_suspected: jira/PRSIM/PRSIM-1/PRSIM-1.md: CREDIT_CARD 1 in a personnel-data source; ingest stopped, the decision goes back to the user
+
+ffcore/knowledge/raw_ingest.py:273: RawIngestError
+---------------------------- Captured stderr setup -----------------------------
+2026-11-30 07:38:37,671 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=SecretDecryptError
+2026-11-30 07:38:37,845 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=180
+2026-11-30 07:38:37,949 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=SecretDecryptError
+2026-11-30 07:38:38,040 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=113
+2026-11-30 07:38:38,163 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=SecretDecryptError
+2026-11-30 07:38:38,264 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=124
+2026-11-30 07:38:38,380 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=SecretDecryptError
+2026-11-30 07:38:38,476 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=122
+------------------------------ Captured log setup ------------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=180
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=113
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=124
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=122
+----------------------------- Captured stderr call -----------------------------
+2026-11-30 07:38:38,587 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=SecretDecryptError
+2026-11-30 07:38:38,660 INFO ffcore.access access method=POST path=/api/v1/projects/91916e26-ea68-4a68-9a2b-6da1044d2783/knowledge-bases status=201 ms=88
+2026-11-30 07:38:38,662 WARNING ffcore.knowledge.raw_ingest ingest-raw accept_personnel_data is the M3 measurement mode (pii_regex, names not masked); a new PRSIM ingest uses pii_ner without the flag (08 tam 1b)
+2026-11-30 07:38:38,681 ERROR ffcore.knowledge.raw_ingest ingest-raw stopped path=jira/PRSIM/PRSIM-1/PRSIM-1.md customer_data=['CREDIT_CARD']
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:456 litellm_reconcile_retry attempt=1 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/91916e26-ea68-4a68-9a2b-6da1044d2783/knowledge-bases status=201 ms=88
+WARNING  ffcore.knowledge.raw_ingest:raw_ingest.py:322 ingest-raw accept_personnel_data is the M3 measurement mode (pii_regex, names not masked); a new PRSIM ingest uses pii_ner without the flag (08 tam 1b)
+ERROR    ffcore.knowledge.raw_ingest:raw_ingest.py:272 ingest-raw stopped path=jira/PRSIM/PRSIM-1/PRSIM-1.md customer_data=['CREDIT_CARD']
+--------------------------- Captured stderr teardown ---------------------------
+2026-11-30 07:38:38,696 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=SecretDecryptError
+________________________ test_16_1_migration_round_trip ________________________
+
+scratch_db = <tests.integration.conftest.ScratchDatabase object at 0x7ff2609cf890>
+
+    def test_16_1_migration_round_trip(scratch_db):
+        db = scratch_db
+        heads = [line for line in db.run("heads").splitlines() if line.strip()]
+        # 17_0001 sits above 16_0001 (17-1 rebase): one head, and 17's table goes down with it.
+>       assert len(heads) == 1 and heads[0].startswith("17_0001")
+E       AssertionError: assert (1 == 1 and False)
+E        +  where 1 = len(['15_0001 (07, 12, 04a, 03b, 03c, 15, 06b, 03a, 04b, 16, 09, 06a, 05a, 08, 11, 05b, 14, 17) (head)'])
+E        +  and   False = <built-in method startswith of str object at 0x7ff214bc8300>('17_0001')
+E        +    where <built-in method startswith of str object at 0x7ff214bc8300> = '15_0001 (07, 12, 04a, 03b, 03c, 15, 06b, 03a, 04b, 16, 09, 06a, 05a, 08, 11, 05b, 14, 17) (head)'.startswith
+
+tests/integration/test_16_1_migration.py:52: AssertionError
+________________ test_57_2_empty_database_upgrade_head_and_back ________________
+
+scratch_db = <tests.integration.conftest.ScratchDatabase object at 0x7ff21938a900>
+
+    def test_57_2_empty_database_upgrade_head_and_back(scratch_db):
+        db = scratch_db  # the fixture already ran `upgrade head` on an empty database
+        assert db.versions() == {_head()}
+        schema = db.tables()
+        assert {"projects", "audit_events", "runs", "approvals", "api_keys"} | RETENTION <= schema
+    
+        db.run("downgrade", "57_0001")  # undo step 2 of the merge and the chain above it
+        assert db.versions() == PRE_MERGE_ROWS | {"57_0001"}
+>       assert db.tables() == schema - ABOVE_MERGE  # the merge revisions carry no schema
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert {'agent_versi...pi_keys', ...} == {'agent_versi...pi_keys', ...}
+E         
+E         Extra items in the right set:
+E         'channels'
+E         'channel_identities'
+E         'channel_bindings'
+E         Use -v to get more diff
+
+tests/integration/test_57_alembic_merge.py:69: AssertionError
+______________ test_57_3_pre_merge_database_upgrades_to_one_head _______________
+
+scratch_db = <tests.integration.conftest.ScratchDatabase object at 0x7ff1f7e3f110>
+
+    def test_57_3_pre_merge_database_upgrades_to_one_head(scratch_db):
+        # A database installed from main before the merge (four rows), as on a running installation,
+        # with data in it: the merge revisions carry no schema, so nothing is lost.
+        db = scratch_db
+        db.run("downgrade", "0001")
+        assert db.versions() == {"0001"}
+        for rev in sorted(PRE_MERGE_ROWS):
+            db.run("upgrade", rev)
+        assert db.versions() == PRE_MERGE_ROWS
+        schema = db.tables()
+        project = uuid.uuid4()
+        db.conn.execute(
+            "INSERT INTO projects (id, key, name, created_by) VALUES (%s, %s, %s, 'test')",
+            (project, f"p57-{project.hex[:8]}", "Merge test"),
+        )
+    
+        db.run("upgrade", "head")
+        assert db.versions() == {_head()}
+>       assert db.tables() == schema | ABOVE_MERGE
+E       AssertionError: assert {'acl_mapping...'alerts', ...} == {'acl_mapping...'alerts', ...}
+E         
+E         Extra items in the left set:
+E         'channels'
+E         'channel_identities'
+E         'channel_bindings'
+E         Use -v to get more diff
+
+tests/integration/test_57_alembic_merge.py:98: AssertionError
+=============================== warnings summary ===============================
+tests/integration/test_04a_worker.py::test_04a_upload_job_runs_in_worker
+tests/integration/test_04a_worker.py::test_04a_job_for_missing_row_retries_then_fails_loud
+  /opt/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+tests/integration/test_16_3_2_acl_groups.py::test_16_3_2_acl_groups_lists_every_reported_group_with_counts
+  sys:1: SAWarning: SELECT statement has a cartesian product between FROM element(s) "g" and FROM element "source_items".  Apply join condition(s) between each element to resolve.
+
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_08t_30_reindex_prsim.py::test_08t_30b_cli_reindex_exits_2_with_the_code
+FAILED tests/integration/test_16_1_migration.py::test_16_1_migration_round_trip
+FAILED tests/integration/test_57_alembic_merge.py::test_57_2_empty_database_upgrade_head_and_back
+FAILED tests/integration/test_57_alembic_merge.py::test_57_3_pre_merge_database_upgrades_to_one_head
+4 failed, 1486 passed, 42 skipped, 5 warnings in 2257.70s (0:37:37)
+exit=1

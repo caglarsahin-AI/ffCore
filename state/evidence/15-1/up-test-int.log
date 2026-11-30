@@ -1,0 +1,387 @@
+#0 building with "default" instance using docker driver
+
+#1 [backend internal] load .dockerignore
+#1 transferring context: 2B done
+#1 DONE 0.0s
+
+#2 [backend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.41kB done
+#2 DONE 0.0s
+
+#3 [backend internal] load metadata for ghcr.io/astral-sh/uv:0.10.12
+#3 DONE 1.9s
+
+#4 [backend internal] load metadata for docker.io/library/python:3.12.10-slim-bookworm
+#4 DONE 2.6s
+
+#5 [backend uv 1/1] FROM ghcr.io/astral-sh/uv:0.10.12@sha256:72ab0aeb448090480ccabb99fb5f52b0dc3c71923bffb5e2e26517a1c27b7fec
+#5 DONE 0.0s
+
+#6 [backend base 1/6] FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
+#6 DONE 0.0s
+
+#7 [backend internal] load build context
+#7 transferring context: 5.73MB 0.2s done
+#7 DONE 0.2s
+
+#8 [backend runtime 1/5] RUN uv sync --frozen --no-dev --no-install-project
+#8 CACHED
+
+#9 [backend base 4/6] RUN mkdir -p /models /data/storage && chown 10001 /models /data/storage
+#9 CACHED
+
+#10 [backend base 3/6] RUN apt-get update     && apt-get install -y --no-install-recommends libgomp1 libgl1 libglib2.0-0 libxcb1 make curl     && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [backend base 5/6] WORKDIR /app
+#11 CACHED
+
+#12 [backend base 6/6] COPY pyproject.toml uv.lock ./
+#12 CACHED
+
+#13 [backend base 2/6] COPY --from=uv /uv /usr/local/bin/uv
+#13 CACHED
+
+#14 [backend runtime 2/5] COPY alembic.ini ./
+#14 CACHED
+
+#15 [backend runtime 3/5] COPY alembic ./alembic
+#15 DONE 0.0s
+
+#16 [backend runtime 4/5] COPY ffcore ./ffcore
+#16 DONE 0.1s
+
+#17 [backend runtime 5/5] RUN useradd --system --uid 10001 --home-dir /models ffcore
+#17 0.164 useradd warning: ffcore's uid 10001 is greater than SYS_UID_MAX 999
+#17 DONE 0.2s
+
+#18 [backend] exporting to image
+#18 exporting layers 0.1s done
+#18 writing image sha256:85666546c81f7bf2adc5441d916ad12c3814f86992c7481e51eaf8ac769f8ccf done
+#18 naming to docker.io/ffcore/backend:0.0.0-15 done
+#18 DONE 0.1s
+2026/11/30 10:16:37 http2: server: error reading preface from client //./pipe/docker_engine: file has already been closed
+
+#19 [frontend internal] load .dockerignore
+#19 transferring context: 115B done
+#19 DONE 0.0s
+
+#20 [frontend internal] load build definition from Dockerfile
+#20 transferring dockerfile: 665B done
+#20 DONE 0.0s
+
+#21 [frontend internal] load metadata for docker.io/library/node:20.19.5-alpine
+#21 DONE 0.0s
+
+#22 [frontend 1/6] FROM docker.io/library/node:20.19.5-alpine
+#22 DONE 0.0s
+
+#23 [frontend internal] load build context
+#23 transferring context: 4.66MB 0.2s done
+#23 DONE 0.2s
+
+#24 [frontend 2/6] WORKDIR /app
+#24 CACHED
+
+#25 [frontend 3/6] COPY package.json package-lock.json ./
+#25 DONE 0.0s
+
+#26 [frontend 4/6] RUN npm ci --no-audit --no-fund
+#26 19.23 npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+#26 35.14 
+#26 35.14 added 766 packages in 35s
+#26 35.15 npm notice
+#26 35.15 npm notice New major version of npm available! 10.8.2 -> 12.2.3
+#26 35.15 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#26 35.15 npm notice To update run: npm install -g npm@12.2.3
+#26 35.15 npm notice
+#26 DONE 35.6s
+
+#27 [frontend 5/6] COPY . .
+#27 DONE 0.1s
+
+#28 [frontend 6/6] RUN npm run build
+#28 0.356 
+#28 0.356 > ffcore-frontend@0.1.0 build
+#28 0.356 > next build
+#28 0.356 
+#28 1.817    ▲ Next.js 15.5.28
+#28 1.818 
+#28 1.871    Creating an optimized production build ...
+#28 42.16  ✓ Compiled successfully in 40s
+#28 42.16    Linting and checking validity of types ...
+#28 72.10    Collecting page data ...
+#28 77.59    Generating static pages (0/36) ...
+#28 78.66    Generating static pages (9/36) 
+#28 78.82    Generating static pages (18/36) 
+#28 78.96    Generating static pages (27/36) 
+#28 79.01  ✓ Generating static pages (36/36)
+#28 80.14    Finalizing page optimization ...
+#28 80.14    Collecting build traces ...
+#28 92.27 
+#28 92.28 Route (app)                                 Size  First Load JS
+#28 92.28 ┌ ƒ /                                    7.34 kB         147 kB
+#28 92.28 ├ ƒ /_not-found                             1 kB         103 kB
+#28 92.28 ├ ƒ /[section]                           1.56 kB         116 kB
+#28 92.28 ├ ƒ /account/password                    8.13 kB         150 kB
+#28 92.28 ├ ƒ /agents                              6.25 kB         195 kB
+#28 92.28 ├ ƒ /agents/[agentId]                    12.9 kB         198 kB
+#28 92.28 ├ ƒ /alerts                              8.72 kB         167 kB
+#28 92.28 ├ ƒ /api-keys                            4.17 kB         166 kB
+#28 92.28 ├ ○ /apple-icon.png                          0 B            0 B
+#28 92.28 ├ ƒ /approvals                           4.26 kB         154 kB
+#28 92.28 ├ ƒ /approvals/[approvalId]              5.08 kB         167 kB
+#28 92.28 ├ ƒ /channels                            4.25 kB         166 kB
+#28 92.28 ├ ƒ /chat                                  209 B         205 kB
+#28 92.28 ├ ƒ /chat/[agentKey]                       136 B         103 kB
+#28 92.28 ├ ƒ /chat/[agentKey]/[conversationId]      136 B         103 kB
+#28 92.28 ├ ƒ /data-sources                        1.64 kB         200 kB
+#28 92.28 ├ ƒ /data-sources/[sourceId]             7.75 kB         235 kB
+#28 92.28 ├ ƒ /dev/theme                             307 B         122 kB
+#28 92.28 ├ ƒ /evaluations                         1.43 kB         171 kB
+#28 92.28 ├ ƒ /evaluations/[suiteId]               3.67 kB         173 kB
+#28 92.28 ├ ƒ /evaluations/compare                 2.19 kB         180 kB
+#28 92.28 ├ ƒ /evaluations/runs/[evalRunId]        6.88 kB         197 kB
+#28 92.28 ├ ○ /icon.png                                0 B            0 B
+#28 92.28 ├ ƒ /identity                            1.88 kB         160 kB
+#28 92.28 ├ ƒ /knowledge-bases                     2.91 kB         197 kB
+#28 92.28 ├ ƒ /knowledge-bases/[kbId]              8.21 kB         211 kB
+#28 92.28 ├ ƒ /login                               7.29 kB         183 kB
+#28 92.28 ├ ƒ /login/callback                      7.91 kB         141 kB
+#28 92.28 ├ ○ /manifest.webmanifest                  136 B         103 kB
+#28 92.28 ├ ƒ /mcp-servers                         1.48 kB         197 kB
+#28 92.28 ├ ƒ /mcp-servers/[serverId]              5.95 kB         211 kB
+#28 92.28 ├ ƒ /memory                              6.06 kB         174 kB
+#28 92.28 ├ ƒ /models                              8.87 kB         167 kB
+#28 92.28 ├ ƒ /overview                            3.98 kB         264 kB
+#28 92.28 ├ ƒ /projects                            4.15 kB         193 kB
+#28 92.28 ├ ƒ /projects/[id]/members                4.8 kB         160 kB
+#28 92.28 ├ ƒ /providers                           7.08 kB         165 kB
+#28 92.28 ├ ƒ /quotas                              7.99 kB         166 kB
+#28 92.28 ├ ƒ /retention                           6.28 kB         187 kB
+#28 92.28 ├ ƒ /runs                                5.56 kB         155 kB
+#28 92.28 ├ ƒ /runs/[runId]                        8.58 kB         170 kB
+#28 92.28 ├ ƒ /settings                            4.16 kB         168 kB
+#28 92.28 ├ ƒ /system-status                       9.59 kB         137 kB
+#28 92.28 ├ ƒ /tools                               1.16 kB         196 kB
+#28 92.28 ├ ƒ /tools/[toolId]                      3.33 kB         198 kB
+#28 92.28 ├ ƒ /usage                                3.1 kB         262 kB
+#28 92.28 ├ ƒ /users                               6.31 kB         184 kB
+#28 92.28 └ ƒ /widget/[channelId]                  5.52 kB         182 kB
+#28 92.28 + First Load JS shared by all             102 kB
+#28 92.28   ├ chunks/1255-60d8dc7c8c9309a1.js      46.3 kB
+#28 92.28   ├ chunks/4bd1b696-100b9d70ed4e49c1.js  54.2 kB
+#28 92.28   └ other shared chunks (total)          1.94 kB
+#28 92.28 
+#28 92.28 
+#28 92.28 ○  (Static)   prerendered as static content
+#28 92.28 ƒ  (Dynamic)  server-rendered on demand
+#28 92.28 
+#28 DONE 92.5s
+
+#29 [frontend] exporting to image
+#29 exporting layers
+#29 exporting layers 14.7s done
+#29 writing image sha256:3ec92dfd9a79e7c14fe671d643b438f927c7094e8017f352e0e6866862256d7a done
+#29 naming to docker.io/ffcore/frontend:0.0.0-15 done
+#29 DONE 14.8s
+ Network ffcore-15_default  Creating
+ Network ffcore-15_default  Created
+ Volume "ffcore-15_model_cache"  Creating
+ Volume "ffcore-15_model_cache"  Created
+ Volume "ffcore-15_redis_data"  Creating
+ Volume "ffcore-15_redis_data"  Created
+ Volume "ffcore-15_qdrant_data"  Creating
+ Volume "ffcore-15_qdrant_data"  Created
+ Volume "ffcore-15_postgres_data"  Creating
+ Volume "ffcore-15_postgres_data"  Created
+ Volume "ffcore-15_langfuse_minio_data"  Creating
+ Volume "ffcore-15_langfuse_minio_data"  Created
+ Volume "ffcore-15_langfuse_clickhouse_data"  Creating
+ Volume "ffcore-15_langfuse_clickhouse_data"  Created
+ Volume "ffcore-15_langfuse_clickhouse_logs"  Creating
+ Volume "ffcore-15_langfuse_clickhouse_logs"  Created
+ Volume "ffcore-15_knowledge_storage"  Creating
+ Volume "ffcore-15_knowledge_storage"  Created
+ Volume "ffcore-15_langfuse_postgres_data"  Creating
+ Volume "ffcore-15_langfuse_postgres_data"  Created
+ Container ffcore-15-qdrant-1  Creating
+ Container ffcore-15-ticket-desk-1  Creating
+ Container ffcore-15-fake-oidc-1  Creating
+ Container ffcore-15-langfuse-redis-1  Creating
+ Container ffcore-15-langfuse-minio-1  Creating
+ Container ffcore-15-langfuse-postgres-1  Creating
+ Container ffcore-15-redis-1  Creating
+ Container ffcore-15-postgres-1  Creating
+ Container ffcore-15-fake-llm-1  Creating
+ Container ffcore-15-langfuse-clickhouse-1  Creating
+ Container ffcore-15-qdrant-1  Created
+ Container ffcore-15-postgres-1  Created
+ Container ffcore-15-migrate-1  Creating
+ Container ffcore-15-redis-1  Created
+ Container ffcore-15-fake-oidc-1  Created
+ Container ffcore-15-ticket-desk-1  Created
+ Container ffcore-15-litellm-1  Creating
+ Container ffcore-15-fake-llm-1  Created
+ Container ffcore-15-langfuse-redis-1  Created
+ Container ffcore-15-langfuse-postgres-1  Created
+ Container ffcore-15-langfuse-clickhouse-1  Created
+ Container ffcore-15-langfuse-minio-1  Created
+ Container ffcore-15-langfuse-web-1  Creating
+ Container ffcore-15-langfuse-worker-1  Creating
+ Container ffcore-15-migrate-1  Created
+ Container ffcore-15-sync-worker-1  Creating
+ Container ffcore-15-langfuse-web-1  Created
+ Container ffcore-15-langfuse-worker-1  Created
+ Container ffcore-15-litellm-1  Created
+ Container ffcore-15-backend-1  Creating
+ Container ffcore-15-sync-worker-1  Created
+ Container ffcore-15-backend-1  Created
+ Container ffcore-15-agent-worker-bg-1  Creating
+ Container ffcore-15-worker-1  Creating
+ Container ffcore-15-frontend-1  Creating
+ Container ffcore-15-mcp-search-1  Creating
+ Container ffcore-15-agent-worker-1  Creating
+ Container ffcore-15-mcp-sql-1  Creating
+ Container ffcore-15-agent-worker-bg-1  Created
+ Container ffcore-15-worker-1  Created
+ Container ffcore-15-mcp-search-1  Created
+ Container ffcore-15-frontend-1  Created
+ Container ffcore-15-mcp-sql-1  Created
+ Container ffcore-15-agent-worker-1  Created
+ Container ffcore-15-postgres-1  Starting
+ Container ffcore-15-fake-llm-1  Starting
+ Container ffcore-15-qdrant-1  Starting
+ Container ffcore-15-langfuse-clickhouse-1  Starting
+ Container ffcore-15-langfuse-minio-1  Starting
+ Container ffcore-15-langfuse-postgres-1  Starting
+ Container ffcore-15-redis-1  Starting
+ Container ffcore-15-fake-oidc-1  Starting
+ Container ffcore-15-ticket-desk-1  Starting
+ Container ffcore-15-langfuse-redis-1  Starting
+ Container ffcore-15-langfuse-redis-1  Started
+ Container ffcore-15-qdrant-1  Started
+ Container ffcore-15-fake-llm-1  Started
+ Container ffcore-15-langfuse-clickhouse-1  Started
+ Container ffcore-15-langfuse-minio-1  Started
+ Container ffcore-15-ticket-desk-1  Started
+ Container ffcore-15-langfuse-postgres-1  Started
+ Container ffcore-15-langfuse-minio-1  Waiting
+ Container ffcore-15-langfuse-redis-1  Waiting
+ Container ffcore-15-langfuse-postgres-1  Waiting
+ Container ffcore-15-langfuse-clickhouse-1  Waiting
+ Container ffcore-15-langfuse-redis-1  Waiting
+ Container ffcore-15-langfuse-postgres-1  Waiting
+ Container ffcore-15-langfuse-clickhouse-1  Waiting
+ Container ffcore-15-langfuse-minio-1  Waiting
+ Container ffcore-15-redis-1  Started
+ Container ffcore-15-postgres-1  Started
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-fake-oidc-1  Started
+ Container ffcore-15-langfuse-redis-1  Healthy
+ Container ffcore-15-langfuse-redis-1  Healthy
+ Container ffcore-15-langfuse-minio-1  Healthy
+ Container ffcore-15-langfuse-minio-1  Healthy
+ Container ffcore-15-langfuse-postgres-1  Healthy
+ Container ffcore-15-langfuse-postgres-1  Healthy
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-migrate-1  Starting
+ Container ffcore-15-litellm-1  Starting
+ Container ffcore-15-migrate-1  Started
+ Container ffcore-15-migrate-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-redis-1  Waiting
+ Container ffcore-15-litellm-1  Started
+ Container ffcore-15-litellm-1  Waiting
+ Container ffcore-15-migrate-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-redis-1  Waiting
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-redis-1  Healthy
+ Container ffcore-15-redis-1  Healthy
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-langfuse-clickhouse-1  Healthy
+ Container ffcore-15-langfuse-web-1  Starting
+ Container ffcore-15-langfuse-clickhouse-1  Healthy
+ Container ffcore-15-langfuse-worker-1  Starting
+ Container ffcore-15-langfuse-worker-1  Started
+ Container ffcore-15-langfuse-web-1  Started
+ Container ffcore-15-migrate-1  Exited
+ Container ffcore-15-sync-worker-1  Starting
+ Container ffcore-15-migrate-1  Exited
+ Container ffcore-15-sync-worker-1  Started
+ Container ffcore-15-litellm-1  Healthy
+ Container ffcore-15-backend-1  Starting
+ Container ffcore-15-backend-1  Started
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-frontend-1  Starting
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-mcp-sql-1  Starting
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-agent-worker-bg-1  Starting
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-agent-worker-1  Starting
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-mcp-search-1  Starting
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-worker-1  Starting
+ Container ffcore-15-frontend-1  Started
+ Container ffcore-15-agent-worker-bg-1  Started
+ Container ffcore-15-mcp-sql-1  Started
+ Container ffcore-15-agent-worker-1  Started
+ Container ffcore-15-mcp-search-1  Started
+ Container ffcore-15-worker-1  Started
+ Container ffcore-15-ticket-desk-1  Waiting
+ Container ffcore-15-langfuse-worker-1  Waiting
+ Container ffcore-15-langfuse-minio-1  Waiting
+ Container ffcore-15-litellm-1  Waiting
+ Container ffcore-15-langfuse-web-1  Waiting
+ Container ffcore-15-langfuse-clickhouse-1  Waiting
+ Container ffcore-15-langfuse-redis-1  Waiting
+ Container ffcore-15-mcp-sql-1  Waiting
+ Container ffcore-15-frontend-1  Waiting
+ Container ffcore-15-fake-oidc-1  Waiting
+ Container ffcore-15-qdrant-1  Waiting
+ Container ffcore-15-agent-worker-1  Waiting
+ Container ffcore-15-mcp-search-1  Waiting
+ Container ffcore-15-fake-llm-1  Waiting
+ Container ffcore-15-postgres-1  Waiting
+ Container ffcore-15-sync-worker-1  Waiting
+ Container ffcore-15-migrate-1  Waiting
+ Container ffcore-15-worker-1  Waiting
+ Container ffcore-15-redis-1  Waiting
+ Container ffcore-15-langfuse-postgres-1  Waiting
+ Container ffcore-15-agent-worker-bg-1  Waiting
+ Container ffcore-15-backend-1  Waiting
+ Container ffcore-15-frontend-1  Healthy
+ Container ffcore-15-qdrant-1  Healthy
+ Container ffcore-15-langfuse-clickhouse-1  Healthy
+ Container ffcore-15-langfuse-worker-1  Healthy
+ Container ffcore-15-agent-worker-1  Healthy
+ Container ffcore-15-fake-oidc-1  Healthy
+ Container ffcore-15-postgres-1  Healthy
+ Container ffcore-15-langfuse-web-1  Healthy
+ Container ffcore-15-langfuse-redis-1  Healthy
+ Container ffcore-15-sync-worker-1  Healthy
+ Container ffcore-15-redis-1  Healthy
+ Container ffcore-15-litellm-1  Healthy
+ Container ffcore-15-worker-1  Healthy
+ Container ffcore-15-agent-worker-bg-1  Healthy
+ Container ffcore-15-ticket-desk-1  Healthy
+ Container ffcore-15-langfuse-postgres-1  Healthy
+ Container ffcore-15-fake-llm-1  Healthy
+ Container ffcore-15-migrate-1  Exited
+ Container ffcore-15-backend-1  Healthy
+ Container ffcore-15-langfuse-minio-1  Healthy
+ Container ffcore-15-mcp-sql-1  Healthy
+ Container ffcore-15-mcp-search-1  Healthy

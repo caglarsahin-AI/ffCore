@@ -1,0 +1,10 @@
+HEAD=5db158693c7d55d569d24f6eb4bca381aef2b86c tools=ffcore/tools:0.0.0-rv --network none (git archive copy; no stack)
+utc now 2026-11-30 09:57
+-- ruff on the changed test file
+All checks passed!
+1 file already formatted
+compile ok
+-- red log: failing line vs new r3 lines
+37:tests/integration/test_15_1_widget.py:629: AssertionError
+643:    # r2 MINOR-1: a new widget question cannot continue the console conversation, only its own.
+left: containers=0
