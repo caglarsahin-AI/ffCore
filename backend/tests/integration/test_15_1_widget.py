@@ -552,3 +552,16 @@ def test_15_1_disabled_or_deleted_channel_drops_open_sessions(widget):
     assert w["admin"].delete(path).status_code == 204
     response = anon.get(_p(w["project_id"], f"/runs/{uuid.uuid4()}"), headers=_bearer(body))
     assert response.status_code == 401
+
+
+def test_15_1_read_mode_get_parity(widget):
+    """Read access sees every channel GET exactly as edit access (03a parity; the list is
+    test_03a_2_read_mode_get_parity)."""
+    w = widget
+    _, reader = w["make_user"](memberships={w["project_id"]: ("admin", "read")})
+    read = w["client_factory"](reader)
+    base = _p(w["project_id"], f"/channels/{w['channel_id']}")
+    for path in (base, f"{base}/identities", f"{base}/stats"):
+        edit_answer, read_answer = w["admin"].get(path), read.get(path)
+        assert edit_answer.status_code == read_answer.status_code == 200, path
+        assert edit_answer.json() == read_answer.json(), path

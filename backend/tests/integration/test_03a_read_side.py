@@ -107,6 +107,11 @@ PARITY_EXEMPT_PREFIXES = (
     # 16: a data source's own GETs need a source (and a run) in the world; their parity is
     # test_16_1_read_mode_get_parity (the /data-sources list stays checked here).
     f"{API}/projects/{{project_id}}/data-sources/{{source_id}}",
+    # 15: single channel GETs need a channel in the world; their parity is
+    # test_15_1_read_mode_get_parity (the /channels list stays checked here). The widget's embed
+    # setup is public (no user, no access mode).
+    f"{API}/projects/{{project_id}}/channels/{{channel_id}}",
+    f"{API}/widget/{{channel_id}}/embed",
 )
 
 
