@@ -11,7 +11,16 @@ sıkı kırpıldı. Açık tema sürümünde beyaz/gri wordmark pikselleri #0A19
   e = Engine'in son harfi. İşaret FFEngine lockup'ındaki FF. Vektör gelince değiştirilmeli.
 - `ffengine-mark.png`, `ffgov-mark.png` (+ `-512`): yalnız FF işareti, kare, şeffaf. İki üründe işaret aynıdır.
 
-Not: raster kaynak; vektör sürüm yok. Baskı ve tescil için tasarımcıdan vektör istenmeli.
+## Sözcükler tek fontla yeniden yazıldı (1 Aralık 2026, kullanıcı kararı)
+
+Kaynak görselde Engine ve Gov farklı ölçekteydi (büyük harf ~89 ve ~116 px), Core ise elle birleştirilmişti; üç sözcük aynı
+font ve ölçüde değildi. Bindirme denemesi mevcut Engine sözcüğünün **Poppins SemiBold Italic** ile ±2 px örtüştüğünü gösterdi.
+`render_words_poppins.py` üç sözcüğü bu fontla, büyük harf yüksekliği 114 px (eski Core ölçüsü), üst y=72, ürün renginde yazar
+ve aile işaretiyle (230 px, boşluk 26, yükseklik 268) birleştirir; çıktı buradaki ve `site/src/img/brand/` altındaki
+`ff{core,engine,gov}-lockup-{dark,light}.png`. Font dosyası `brand/fonts/poppins/` (Google Fonts, SIL OFL 1.1, lisans yanında).
+`recolor_words.py` ve `compose_with_family_mark.py` artık yalnız tarihçe; `source-ffengine-ffgov.png` kullanıcının orijinali.
+
+Not: `render_words_poppins.py` ile her an yeniden üretilebilir; baskı ve tescil için yine vektör (SVG) sürüm istenmeli.
 Önceki iki tur taslak (`brand/ff-products*`, `pazarlama/logo-taslaklari/ff-urunler*`) kullanıcı tarafından reddedildi.
 
 ## Sözcük renkleri (kullanıcı kararı, 1 Aralık 2026)

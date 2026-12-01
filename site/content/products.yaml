@@ -4,7 +4,7 @@ products:
     name: FFCore
     slug: core
     accent: warm
-    logo: {dark: assets/img/brand/ffcore-lockup-dark.png, light: assets/img/brand/ffcore-lockup-light.png}       # FFEngine/FFGov ile aynı düzen; 'Core' harfleri o lockup'lardan türetildi (1 Aralık 2026)
+    logo: {dark: assets/img/brand/ffcore-lockup-dark.png, light: assets/img/brand/ffcore-lockup-light.png}       # sözcük Poppins SemiBold Italic, brand/ff-products-final/render_words_poppins.py (1 Aralık 2026)
     icon: assets/img/brand/ffcore-icon-192.png     # kare aile rozeti (1 Aralık 2026; eski 3B ikon brand/arsiv), JSON-LD/yedek
     verb: {en: Empower, tr: Güçlendirin}
     category: {en: Enterprise AI Agent Platform, tr: Kurumsal Yapay Zekâ Platformu}
@@ -19,7 +19,7 @@ products:
   - id: ffengine
     name: FFEngine
     slug: engine
-    logo: {dark: assets/img/brand/ffengine-lockup-dark.png, light: assets/img/brand/ffengine-lockup-light.png}   # kullanıcının verdiği lockup (1 Aralık 2026); kaynak brand/ff-products-final
+    logo: {dark: assets/img/brand/ffengine-lockup-dark.png, light: assets/img/brand/ffengine-lockup-light.png}   # sözcük Poppins SemiBold Italic (1 Aralık 2026); kaynak brand/ff-products-final
     accent: cyan            # kart şeridi rengi (site.css: .card.cyan)
     verb: {en: Integrate, tr: Entegre edin}
     category: {en: Data integration, tr: Veri entegrasyonu}
@@ -34,7 +34,7 @@ products:
     name: FF Governance
     short_name: FFGov
     slug: governance
-    logo: {dark: assets/img/brand/ffgov-lockup-dark.png, light: assets/img/brand/ffgov-lockup-light.png}         # kullanıcının verdiği lockup (1 Aralık 2026)
+    logo: {dark: assets/img/brand/ffgov-lockup-dark.png, light: assets/img/brand/ffgov-lockup-light.png}         # sözcük Poppins SemiBold Italic (1 Aralık 2026)
     accent: violet
     verb: {en: Govern, tr: Yönetin}
     category: {en: Operational data governance, tr: Operasyonel veri yönetişimi}
