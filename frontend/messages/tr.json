@@ -2641,10 +2641,10 @@
   },
   "Channels": {
     "title": "Kanallar",
-    "description": "Agent'larınıza konsol dışından ulaşılan yerler: intranet sayfasındaki web widget ve Mattermost; Slack ve Teams ardından gelecek.",
+    "description": "Agent'larınıza konsol dışından ulaşılan yerler: intranet sayfasındaki web widget, Mattermost, Slack ve Microsoft Teams.",
     "add": "Kanal ekle",
     "emptyTitle": "Henüz kanal yok",
-    "emptyBody": "Bir agent'ı intranet sayfasına koymak için web widget ekleyin ya da Mattermost'unuzu bağlayın.",
+    "emptyBody": "Bir agent'ı intranet sayfasına koymak için web widget ekleyin ya da Mattermost, Slack veya Teams bağlayın.",
     "needsAdmin": "Kanalı yalnızca proje yöneticisi ekler, değiştirir ya da siler.",
     "kind": "Tür",
     "kinds": {
@@ -2676,7 +2676,11 @@
       "channel_origins_too_many": "Kanal başına en fazla 20 adres.",
       "channel_name_taken": "Bu ad projede zaten kullanılıyor.",
       "agent_not_found": "Bu agent projede yok.",
-      "external_agent_not_runnable": "Dış agent kanalda cevap veremez."
+      "external_agent_not_runnable": "Dış agent kanalda cevap veremez.",
+      "channel_slack_team_invalid": "Slack team id T0123ABCD biçimindedir.",
+      "channel_teams_app_invalid": "Uygulama kimliğini Azure portalında göründüğü gibi yazın.",
+      "channel_teams_app_taken": "Bu uygulama kimliğini başka bir Teams kanalı kullanıyor.",
+      "channel_teams_tenant_invalid": "Kiracı kimliğini Azure portalında göründüğü gibi yazın."
     },
     "keyOnceTitle": "İmza anahtarı: şimdi kopyalayın",
     "keyOnceBody": "İntranet arka ucunuz widget'ın giriş token'larını bu anahtarla imzalar. Yalnızca bir kez gösterilir; intranet sunucusunda gizli değer olarak saklayın. Döndürünce yenisi üretilir.",
@@ -2720,11 +2724,24 @@
       "tr": "Türkçe"
     },
     "connectionTitle": "Bağlantı",
-    "connectionBody": "FFCore'un Mattermost sunucusuna ulaştığını ve bot belirtecinin geçerli olduğunu denetler.",
+    "connectionBody": "FFCore'un kanalın sunucusuna ulaştığını ve kimlik bilgilerinin geçerli olduğunu denetler.",
     "testConnection": "Bağlantıyı dene",
     "testOk": "@{bot} olarak bağlanıldı.",
     "testFailed": "Bağlantı kurulamadı ({code}).",
-    "rotated": "Yeni anahtar üretildi; önceki onay düğmeleri artık çalışmaz."
+    "rotated": "Yeni anahtar üretildi; önceki onay düğmeleri artık çalışmaz.",
+    "teamId": "Slack çalışma alanı (team id)",
+    "teamIdHint": "Çalışma alanının kimliği (T0123ABCD; Slack > çalışma alanı ayarları ya da uygulamanın Basic Information sayfası). Yalnız kendi üyelerine cevap verilir.",
+    "slackBotTokenHint": "Uygulamanın bot token'ı (xoxb-…, OAuth & Permissions). Şifreli saklanır; bir daha gösterilmez.",
+    "appToken": "Uygulama düzeyi token",
+    "appTokenHint": "connections:write izinli uygulama düzeyi token (xapp-…, Basic Information > App-Level Tokens). Socket Mode bağlantısını açar: içeri port gerekmez. Şifreli saklanır; bir daha gösterilmez.",
+    "appId": "Microsoft uygulama kimliği",
+    "appIdHint": "Azure Bot kaydının Microsoft App ID'si. Her uygulama kimliği için tek Teams kanalı.",
+    "tenantId": "Microsoft kiracı kimliği",
+    "tenantIdHint": "Kurumunuzun Entra kiracı kimliği (tek kiracılı bot). Yalnız bu kiracının kullanıcılarına cevap verilir.",
+    "appPassword": "İstemci gizli anahtarı",
+    "appPasswordHint": "Botun istemci gizli anahtarı (Azure portalı > uygulama kaydı > Certificates & secrets). Şifreli saklanır; bir daha gösterilmez.",
+    "slackIdentityRule": "Kime cevap verilir: bu çalışma alanının, e-posta adresi Slack tarafından doğrulanmış üyeleri; platform hesabıyla bu adresle eşlenir. Misafirler ve başka kurumlardan kişiler (Slack Connect) reddedilir.",
+    "teamsIdentityRule": "Kime cevap verilir: bu kiracının kullanıcıları; Microsoft dizininin verdiği e-posta adresi (ya da UPN) ile platform hesabıyla eşlenir. Başka kiracılardan misafirler reddedilir."
   },
   "Widget": {
     "open": "Sohbeti aç",

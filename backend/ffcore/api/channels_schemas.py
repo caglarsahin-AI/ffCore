@@ -12,6 +12,7 @@ from ffcore.channels.kinds import GREETING_MAX, MAX_ORIGINS, RATE_LIMIT_DEFAULT,
 NAME_MAX = 120
 TOKEN_MAX = 4096
 URL_MAX = 300
+ID_MAX = 64
 
 
 class ChannelKind(StrEnum):
@@ -71,6 +72,37 @@ class ChannelCreate(Strict):
         "password (their owner can change the e-mail address and claim another person's "
         "platform account). Off by default: only directory accounts (SSO, LDAP) are matched.",
     )
+    team_id: str | None = Field(
+        default=None,
+        max_length=ID_MAX,
+        description="Slack: the workspace's team id (T…, E… for Enterprise Grid). Only its own "
+        "members are answered. Required for Slack: 422 channel_slack_config_missing.",
+    )
+    app_token: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=TOKEN_MAX,
+        description="Slack: the app-level token (connections:write) that opens the Socket Mode "
+        "connection. Stored encrypted, never returned. `bot_token` is the bot token (xoxb).",
+    )
+    app_id: str | None = Field(
+        default=None,
+        max_length=ID_MAX,
+        description="Teams: the bot's Microsoft app id (the Azure Bot registration). Bot "
+        "Framework's tokens must carry it as their audience. Required for Teams.",
+    )
+    tenant_id: str | None = Field(
+        default=None,
+        max_length=ID_MAX,
+        description="Teams: the organisation's Entra tenant id (single-tenant bot). Only its "
+        "users are answered. Required for Teams.",
+    )
+    app_password: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=TOKEN_MAX,
+        description="Teams: the bot's client secret. Stored encrypted, never returned.",
+    )
 
 
 class ChannelUpdate(Strict):
@@ -87,6 +119,15 @@ class ChannelUpdate(Strict):
     callback_base_url: str | None = Field(default=None, max_length=URL_MAX)
     locale: ChannelLocale | None = None
     trust_email_accounts: bool | None = Field(default=None, description="Mattermost only.")
+    team_id: str | None = Field(default=None, max_length=ID_MAX, description="Slack only.")
+    app_token: str | None = Field(
+        default=None, min_length=1, max_length=TOKEN_MAX, description="Slack: replaces it."
+    )
+    app_id: str | None = Field(default=None, max_length=ID_MAX, description="Teams only.")
+    tenant_id: str | None = Field(default=None, max_length=ID_MAX, description="Teams only.")
+    app_password: str | None = Field(
+        default=None, min_length=1, max_length=TOKEN_MAX, description="Teams: replaces it."
+    )
 
 
 class ChannelOut(Strict):
@@ -107,6 +148,9 @@ class ChannelOut(Strict):
     trust_email_accounts: bool = Field(
         default=False, description="Mattermost only: e-mail/password accounts are matched too."
     )
+    team_id: str | None = Field(default=None, description="Slack only.")
+    app_id: str | None = Field(default=None, description="Teams only.")
+    tenant_id: str | None = Field(default=None, description="Teams only.")
     created_by: str
     created_at: datetime
     updated_at: datetime
@@ -116,7 +160,8 @@ class ChannelCreated(ChannelOut):
     signing_key: str = Field(
         description="The channel's signing key, shown only in this answer (creation or rotation). "
         "Widget: the intranet backend signs its tokens with it. Mattermost: FFCore signs its "
-        "approval buttons with it; nothing to configure. Never returned again."
+        "approval buttons with it (Slack, Teams: likewise); nothing to configure. Never "
+        "returned again."
     )
 
 
@@ -127,7 +172,7 @@ class ChannelList(Strict):
 class ChannelKindOut(Strict):
     kind: ChannelKind
     available: bool = Field(description="Works in this installation's profile.")
-    creatable: bool = Field(description="Can be added now (15-2: widget and Mattermost).")
+    creatable: bool = Field(description="Can be added in this installation now.")
 
 
 class ChannelKindList(Strict):

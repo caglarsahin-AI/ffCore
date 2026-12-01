@@ -2,13 +2,15 @@
 
 Developers and above read the channels; adding, changing, rotating the signing key and deleting
 are the project admin's (the signing key lets the intranet speak for any project member, so it
-is an admin's decision, K-15-0003). Widget (15-1) and Mattermost (15-2) channels can be added;
-Slack and Teams are 422 `channel_kind_not_available` until 15-3 (and stay unavailable in airgap,
-channels/kinds.py). The signing key is answered once, at creation or rotation, and is masked in
-the audit row. A Mattermost channel also keeps its bot token, encrypted with the key and never
-returned; `POST .../test` checks the server and the token (15-2).
+is an admin's decision, K-15-0003). Widget (15-1), Mattermost (15-2), Slack and Teams (15-3)
+channels can be added; Slack and Teams only in llmaas (422 `channel_kind_not_available` in
+airgap, channels/kinds.py). The signing key is answered once, at creation or rotation, and is
+masked in the audit row. A chat channel also keeps its credentials (Mattermost: bot token; Slack:
+bot and app-level tokens; Teams: the bot's client secret), encrypted and never returned; a
+replaced one is its own audit row without the value. `POST .../test` checks them (15-2, 15-3).
 """
 
+import re
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from uuid import UUID
@@ -30,8 +32,9 @@ from ffcore.api.channels_schemas import (
     ChannelUpdate,
 )
 from ffcore.api.common import ERROR_RESPONSES, SessionDep, conflict, invalid, not_found
-from ffcore.channels import kinds, service
-from ffcore.channels.mattermost import MattermostError, RestApi
+from ffcore.channels import kinds, service, slack, teams
+from ffcore.channels.dialect import ChannelApiError
+from ffcore.channels.mattermost import RestApi
 from ffcore.channels.origins import OriginRefused, normalize_origins
 from ffcore.core.audit import AuditEntry, audited, request_context, write_event
 from ffcore.core.auth import Actor, require_role
@@ -120,16 +123,63 @@ def _mattermost_config(body, settings: Settings, config: dict) -> dict:
 
 WIDGET_ONLY = ("allowed_origins", "greeting")
 MATTERMOST_ONLY = ("server_url", "callback_base_url", "bot_token", "trust_email_accounts")
+SLACK_FIELDS = ("team_id", "bot_token", "app_token")
+TEAMS_FIELDS = ("app_id", "tenant_id", "app_password")
+FIELDS = {
+    "widget": WIDGET_ONLY,
+    "mattermost": MATTERMOST_ONLY,
+    "slack": SLACK_FIELDS,
+    "teams": TEAMS_FIELDS,
+}
+_ALL_FIELDS = tuple(dict.fromkeys(f for fields in FIELDS.values() for f in fields))
+_SLACK_TEAM = re.compile(r"^[TE][A-Z0-9]{2,40}$")
+_TEAMS_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$")
 
 
 def _not_for_kind(body, kind: str) -> None:
     """r2 NOTE-3: another kind's field is refused (creation as update), never dropped."""
-    foreign = WIDGET_ONLY if kind == "mattermost" else MATTERMOST_ONLY
-    if any(getattr(body, name) not in (None, []) for name in foreign):
+    foreign = [f for f in _ALL_FIELDS if f not in FIELDS[kind]]
+    given = [name for name in foreign if getattr(body, name, None) not in (None, [])]
+    if given:
         raise invalid(
             "channel_field_not_for_kind",
-            f"These fields are not for {kind} channels: {', '.join(foreign)}.",
+            f"These fields are not for {kind} channels: {', '.join(given)}.",
         )
+
+
+def _slack_team(value: str) -> str:
+    if not _SLACK_TEAM.fullmatch(value):
+        raise invalid("channel_slack_team_invalid", "A Slack team id looks like T0123ABCD.")
+    return value
+
+
+def _teams_id(value: str, code: str) -> str:
+    if not _TEAMS_ID.fullmatch(value):
+        raise invalid(code, "Use the id exactly as the Azure portal shows it.")
+    return value
+
+
+def _require(kind: str, config: dict, secret: dict, needed_config, needed_secret) -> None:
+    missing = [k for k in needed_config if not config.get(k)]
+    missing += [k for k in needed_secret if not secret.get(k)]
+    if missing:
+        raise invalid(
+            f"channel_{kind}_config_missing", f"A {kind} channel needs: {', '.join(missing)}."
+        )
+
+
+async def _teams_app_free(session, app_id: str, own: UUID | None = None) -> None:
+    """Bot Framework calls one address for every Teams channel: the token's audience (the app
+    id) is how the call finds its channel, so an app id belongs to one channel."""
+    query = select(ChannelRow.id).where(
+        ChannelRow.kind == "teams",
+        ChannelRow.deleted_at.is_(None),
+        ChannelRow.config["app_id"].as_string() == app_id,
+    )
+    if own is not None:
+        query = query.where(ChannelRow.id != own)
+    if await session.scalar(query) is not None:
+        raise conflict("channel_teams_app_taken", "Another Teams channel uses this app id.")
 
 
 def _require_mattermost(config: dict, token: str | None) -> None:
@@ -179,6 +229,9 @@ async def _out(session, row: ChannelRow) -> ChannelOut:
         callback_base_url=config.get("callback_base_url"),
         locale=config.get("locale") or "en",
         trust_email_accounts=bool(config.get("trust_email_accounts", False)),
+        team_id=config.get("team_id"),
+        app_id=config.get("app_id"),
+        tenant_id=config.get("tenant_id"),
         created_by=row.created_by,
         created_at=row.created_at,
         updated_at=row.updated_at,
@@ -220,6 +273,21 @@ async def create_channel(
         config["trust_email_accounts"] = bool(body.trust_email_accounts)
         _require_mattermost(config, body.bot_token)
         secret = service.seal_secret({"signing_key": key, "bot_token": body.bot_token}, settings)
+    elif body.kind.value == "slack":
+        if body.team_id:
+            config["team_id"] = _slack_team(body.team_id)
+        tokens = {"bot_token": body.bot_token, "app_token": body.app_token}
+        _require("slack", config, tokens, ("team_id",), ("bot_token", "app_token"))
+        secret = service.seal_secret({"signing_key": key, **tokens}, settings)
+    elif body.kind.value == "teams":
+        if body.app_id:
+            config["app_id"] = _teams_id(body.app_id, "channel_teams_app_invalid")
+        if body.tenant_id:
+            config["tenant_id"] = _teams_id(body.tenant_id, "channel_teams_tenant_invalid")
+        password = {"app_password": body.app_password}
+        _require("teams", config, password, ("app_id", "tenant_id"), ("app_password",))
+        await _teams_app_free(session, config["app_id"])
+        secret = service.seal_secret({"signing_key": key, **password}, settings)
     else:
         config.update(
             allowed_origins=_origins(body.allowed_origins, settings), greeting=body.greeting
@@ -298,8 +366,30 @@ async def update_channel(
                 {**secret, "bot_token": body.bot_token}, settings
             )
             await _token_replaced(session, request, actor, project_id, row.id)
+    elif row.kind == "slack" and body.bot_token is not None:
+        pass  # Slack's bot token: below, with the app-level token
     elif any(v is not None for v in mattermost_fields):
         raise invalid("channel_field_not_for_kind", "These fields are for Mattermost channels.")
+    if row.kind in ("slack", "teams"):
+        _not_for_kind(body, row.kind)
+    elif any(getattr(body, f) is not None for f in (*SLACK_FIELDS[::2], *TEAMS_FIELDS)):
+        raise invalid("channel_field_not_for_kind", "These fields are for Slack or Teams channels.")
+    replaced = {
+        name: getattr(body, name)
+        for name in ("bot_token", "app_token", "app_password")
+        if row.kind in ("slack", "teams") and getattr(body, name) is not None
+    }
+    if row.kind == "slack" and body.team_id is not None:
+        config["team_id"] = _slack_team(body.team_id)
+    if row.kind == "teams" and body.app_id is not None:
+        config["app_id"] = _teams_id(body.app_id, "channel_teams_app_invalid")
+        await _teams_app_free(session, config["app_id"], own=row.id)
+    if row.kind == "teams" and body.tenant_id is not None:
+        config["tenant_id"] = _teams_id(body.tenant_id, "channel_teams_tenant_invalid")
+    if replaced:
+        secret = service.channel_secret(row, settings)
+        row.secret_encrypted = service.seal_secret({**secret, **replaced}, settings)
+        await _token_replaced(session, request, actor, project_id, row.id)
     if body.agent_key is not None:
         agent = await _agent(session, project_id, body.agent_key)
         binding = await session.scalar(
@@ -372,21 +462,35 @@ async def test_channel(
     project_id: UUID, channel_id: UUID, actor: Admin, session: SessionDep, settings: SettingsDep
 ):
     """Mattermost: the server answers and the bot token is valid (`GET /api/v4/users/me`).
-    A failure is an answer with its code (`mattermost_unreachable`, `mattermost_token_invalid`,
-    `mattermost_request_failed`), not an error: the screen shows it next to the channel."""
+    Slack: `auth.test` with the bot token. Teams: the bot's client-credentials token.
+    A failure is an answer with its code (`mattermost_unreachable`, `slack_token_invalid`,
+    `teams_token_invalid`, ...), not an error: the screen shows it next to the channel."""
     row = await _channel(session, project_id, channel_id)
-    if row.kind != "mattermost":
+    if row.kind == "widget":
         raise invalid("channel_test_not_for_kind", "Only chat channels have a server to test.")
-    api = RestApi(
-        row.config["server_url"], service.channel_secret(row, settings)["bot_token"], settings
-    )
+    secret = service.channel_secret(row, settings)
+    config = row.config or {}
+    if row.kind == "slack":
+        api = slack.WebApi(secret["bot_token"], secret["app_token"], settings)
+    elif row.kind == "teams":
+        api = teams.Connector(
+            config["app_id"], secret["app_password"], config["tenant_id"], settings
+        )
+    else:
+        api = RestApi(config["server_url"], secret["bot_token"], settings)
     try:
-        bot = await api.me()
-    except MattermostError as exc:
+        if row.kind == "teams":
+            await api.token()
+            name = None
+        elif row.kind == "slack":
+            name = (await api.me()).user_id
+        else:
+            name = (await api.me()).username
+    except ChannelApiError as exc:
         return ChannelTestResult(ok=False, code=exc.code, bot_username=None)
     finally:
         await api.aclose()
-    return ChannelTestResult(ok=True, code=None, bot_username=bot.username)
+    return ChannelTestResult(ok=True, code=None, bot_username=name)
 
 
 @router.delete("/{channel_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete")

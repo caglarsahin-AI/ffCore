@@ -525,6 +525,8 @@ services:
     # 06a flow as the console, answers go back over REST v4. Recovers answers whose process
     # stopped (CHANNEL_LISTENER_LEASE_S). The Mattermost host must be reachable under the egress
     # rules (ALLOWED_INTERNAL_HOSTS for an internal server). No port: it only dials out.
+    # 15-3: also Slack (Socket Mode, through EGRESS_PROXY_URL with the egress overlay) and the
+    # recovery sweep of Teams channels (Teams calls the backend; no socket here).
     image: ${REGISTRY_PREFIX}ffcore/backend:${FFCORE_VERSION:?FFCORE_VERSION tanımlı değil}
     command: ["python", "-m", "ffcore.channels.listener"]
     restart: unless-stopped

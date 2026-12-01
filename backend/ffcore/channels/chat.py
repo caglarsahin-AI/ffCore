@@ -1,8 +1,8 @@
-"""A question asked in a chat channel, answered in its thread (15-2; Mattermost first, 15-3 next).
+"""A question asked in a chat channel, answered in its thread (15-2 Mattermost, 15-3 Slack, Teams).
 
 incoming post -> per-channel limit -> the person behind it (a directory account's e-mail -> 17
 resolver -> project member) -> the person's conversation in the thread (channel_threads) -> the
-answer to their waiting question (`resume_run`), or 06a `start_run` (channel=mattermost, the
+answer to their waiting question (`resume_run`), or 06a `start_run` (channel=<the kind>, the
 channel's agent, published version) -> the reply collector over the run's own event stream ->
 one formatted answer in the thread. Every refusal is told to the person in the channel's
 language and written to the audit trail with its code (fail-loud); nothing is dropped silently.
@@ -13,15 +13,15 @@ owner's reveal of masked values (`exit_mode`), in a room or group message the pl
 stored, because the room's members read it too. The documents the asker may read are still the
 asker's (docs/kanallar.md: known limits).
 
-An e-mail/password Mattermost account is not matched (r2 MAJOR-3 b): its owner can change the
-address and claim someone else's account. A channel accepts them only with its explicit
-`trust_email_accounts` (off by default).
+Who may be matched is the channel's adapter's word (channels/adapters.py, S4 A): Mattermost's
+directory accounts (r2 MAJOR-3 b), Slack's confirmed e-mails of the workspace's own members,
+Teams' Entra users of the channel's tenant. Everything else here is the same for every chat
+channel (15-3, S3 A): the channel's client is wrapped by `adapters.adapter_for`.
 """
 
 import logging
 import uuid
 from collections.abc import AsyncIterator, Callable
-from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from sqlalchemy import func, select
@@ -34,9 +34,9 @@ from ffcore.api.runs import (
     exit_mode,
     live_transform,
 )
-from ffcore.channels import actions, aggregator, pending, service, texts, threads
-from ffcore.channels.formatting import MattermostFormatter
-from ffcore.channels.mattermost import IncomingPost, MattermostApi, MattermostError, post_payload
+from ffcore.channels import actions, adapters, aggregator, pending, service, texts, threads
+from ffcore.channels.dialect import ChannelApiError, Target
+from ffcore.channels.mattermost import IncomingPost
 from ffcore.channels.replies import ChannelReply
 from ffcore.core import db
 from ffcore.core.audit import AuditEntry, write_event
@@ -50,22 +50,14 @@ from ffcore.models.identity import ProjectMember, User
 from ffcore.models.runs import Run
 from ffcore.runtime import events as run_events
 from ffcore.runtime import resume
-from ffcore.runtime.contracts import Channel, RunStatus
+from ffcore.runtime.contracts import RunStatus
 from ffcore.runtime.queue import RunQueue
 from ffcore.services.runs_start import start_run
 
 log = logging.getLogger(__name__)
 
-ACTION_PATH = "/api/v1/channels/{channel_id}/mattermost/actions"
+ACTION_PATH = adapters.ACTION_PATH
 BUTTON_TTL_S = 7 * 24 * 3600  # a button outlives its approval; 07's TTL decides, not this
-
-
-@dataclass(frozen=True)
-class Target:
-    """Where a run's answers go: a Mattermost channel and the thread's root post."""
-
-    channel_id: str
-    thread_id: str
 
 
 def locale_of(channel: ChannelRow) -> str:
@@ -78,12 +70,7 @@ def mattermost_sub(user_id: str) -> str:
 
 
 def action_url(channel: ChannelRow) -> str:
-    base = str((channel.config or {}).get("callback_base_url") or "").rstrip("/")
-    if not base:
-        raise ApiError(
-            500, "api_error", "channel_callback_url_missing", "The channel has no callback URL."
-        )
-    return base + ACTION_PATH.format(channel_id=channel.id)
+    return adapters.MattermostAdapter(None, channel).action_url()
 
 
 def signer(channel: ChannelRow, settings: Settings, *, now: float | None = None):
@@ -96,26 +83,22 @@ def signer(channel: ChannelRow, settings: Settings, *, now: float | None = None)
     return sign
 
 
-async def say(api: MattermostApi, target: Target, message: str) -> None:
-    await api.create_post(post_payload(target.channel_id, target.thread_id, {"message": message}))
-
-
 class _Sink:
-    def __init__(self, api: MattermostApi, target: Target, locale: str, heartbeat=None):
-        self.api, self.target, self.locale = api, target, locale
+    def __init__(self, adapter, target: Target, locale: str, heartbeat=None):
+        self.adapter, self.target, self.locale = adapter, target, locale
         self.heartbeat = heartbeat
 
     async def on_typing(self) -> None:
         if self.heartbeat is not None:
             await self.heartbeat()
         try:
-            await self.api.typing(self.target.channel_id, self.target.thread_id)
-        except MattermostError:
+            await self.adapter.typing(self.target)
+        except ChannelApiError:
             # "typing" is a courtesy: a failed one is logged, the answer still goes out.
-            log.warning("mattermost_typing_failed channel=%s", self.target.channel_id)
+            log.warning("%s_typing_failed channel=%s", self.adapter.kind, self.target.channel_id)
 
     async def on_interim(self) -> None:
-        await say(self.api, self.target, texts.text(self.locale, "preparing"))
+        await self.adapter.say(self.target, texts.text(self.locale, "preparing"))
 
 
 async def run_chunks(
@@ -152,7 +135,7 @@ async def run_chunks(
 
 async def deliver(
     channel: ChannelRow,
-    api: MattermostApi,
+    api,
     settings: Settings,
     target: Target,
     *,
@@ -170,6 +153,7 @@ async def deliver(
     `register=False` is that recovery: the claimed entry is not written again, so a recovered
     answer that fails a second time is not retried forever."""
     locale = locale_of(channel)
+    adapter = adapters.adapter_for(channel, api, settings)
     client = run_events.redis_client(settings)
     entry = pending.Pending(
         run_id=run_id,
@@ -190,14 +174,14 @@ async def deliver(
 
         reply = await aggregator.collect(
             chunks(settings, channel.project_id, run_id, user_id, after, direct=direct),
-            _Sink(api, target, locale, heartbeat),
+            _Sink(adapter, target, locale, heartbeat),
             interim_after_s=settings.channel_interim_after_s,
         )
-        formatter = MattermostFormatter(max_sources=settings.channel_max_sources, locale=locale)
+        formatter = adapter.formatter(max_sources=settings.channel_max_sources, locale=locale)
         rendered = formatter.render(
-            reply, action_url=action_url(channel), sign=signer(channel, settings)
+            reply, action_url=adapter.action_url(), sign=signer(channel, settings)
         )
-        await api.create_post(post_payload(target.channel_id, target.thread_id, rendered))
+        await adapter.post(target, rendered)
         if register:
             await pending.done(client, channel.id, run_id)
     finally:
@@ -231,7 +215,7 @@ def _now() -> float:
 
 
 async def _refuse(
-    api: MattermostApi,
+    adapter,
     target: Target,
     channel: ChannelRow,
     reason: str,
@@ -248,7 +232,7 @@ async def _refuse(
         actor_id=actor_id,
         after={"kind": channel.kind, "reason": reason},
     )
-    await say(api, target, texts.text(locale_of(channel), text_key, **values))
+    await adapter.say(target, texts.text(locale_of(channel), text_key, **values))
 
 
 async def alert_unmatched(session, channel: ChannelRow, settings: Settings) -> None:
@@ -271,27 +255,23 @@ async def alert_unmatched(session, channel: ChannelRow, settings: Settings) -> N
     )
 
 
-async def _person(session, channel, api, target, post, settings) -> User | None:
-    """The platform account behind a Mattermost user, or None after a told refusal."""
+async def _person(session, channel, adapter, target, post, settings) -> User | None:
+    """The platform account behind the channel's user, or None after a told refusal."""
     try:
-        person = await api.user(post.user_id)
-    except MattermostError as exc:
-        await _refuse(api, target, channel, exc.code, "unavailable", code=exc.code)
+        person = await adapter.person(post.user_id)
+    except ChannelApiError as exc:
+        await _refuse(adapter, target, channel, exc.code, "unavailable", code=exc.code)
         return None
-    sub = mattermost_sub(post.user_id)
-    if not person.email:
-        # The server's privacy settings hide e-mails from the bot: no mapping is possible, and
-        # saying so beats an answer to nobody (docs/kanallar.md: ShowEmailAddress).
-        await _refuse(api, target, channel, "email_hidden", "email_hidden")
+    if person.refusal is not None:
+        # A hidden e-mail (no mapping possible), or an identity the channel cannot vouch for
+        # (r2 MAJOR-3 b, S4 A): told and audited, nothing mapped.
+        await _refuse(adapter, target, channel, person.refusal, person.text_key or "unavailable")
         return None
-    if not person.auth_service and not (channel.config or {}).get("trust_email_accounts"):
-        # r2 MAJOR-3 b: Mattermost's own e-mail/password account; its owner sets the address.
-        await _refuse(
-            api, target, channel, "channel_identity_unverifiable", "identity_unverifiable"
+    sub = person.sub
+    try:
+        user = await resolve_external_identity(
+            session, email=person.email or None, upn=person.upn or None, settings=settings
         )
-        return None
-    try:
-        user = await resolve_external_identity(session, email=person.email, settings=settings)
     except LoginRefused:
         user = None
     refusal = None
@@ -320,7 +300,7 @@ async def _person(session, channel, api, target, post, settings) -> User | None:
     if refusal is not None:
         key = "no_account" if refusal == "channel_identity_unmatched" else "not_member"
         actor = str(user.id) if user is not None else "anonymous"
-        await _refuse(api, target, channel, refusal, key, actor_id=actor)
+        await _refuse(adapter, target, channel, refusal, key, actor_id=actor)
         return None
     return user
 
@@ -328,30 +308,32 @@ async def _person(session, channel, api, target, post, settings) -> User | None:
 async def handle_post(
     channel: ChannelRow,
     post: IncomingPost,
-    api: MattermostApi,
+    api,
     settings: Settings,
     queue: RunQueue,
     *,
     chunks: Callable[..., AsyncIterator[str]] = run_chunks,
 ) -> ChannelReply | None:
-    """Answer one question; None when it was refused (and the refusal told and audited)."""
+    """Answer one question; None when it was refused (and the refusal told and audited).
+    `api` is the channel's client: MattermostApi, SlackApi, or a TeamsCall."""
     target = Target(channel_id=post.channel_id, thread_id=post.thread_id)
+    adapter = adapters.adapter_for(channel, api, settings)
     if channel.status != "active" or channel.deleted_at is not None:
         await _refuse(
-            api, target, channel, "channel_disabled", "unavailable", code="channel_disabled"
+            adapter, target, channel, "channel_disabled", "unavailable", code="channel_disabled"
         )
         return None
     limit = int((channel.config or {}).get("rate_limit_per_min", 60))
     try:
         within = await service.count_hit(settings, f"channel:{channel.id}", limit)
     except ApiError as exc:
-        await _refuse(api, target, channel, exc.code, "unavailable", code=exc.code)
+        await _refuse(adapter, target, channel, exc.code, "unavailable", code=exc.code)
         return None
     if not within:
-        await _refuse(api, target, channel, "rate_limited", "rate_limited")
+        await _refuse(adapter, target, channel, "rate_limited", "rate_limited")
         return None
     async with db.session_scope() as session:
-        user = await _person(session, channel, api, target, post, settings)
+        user = await _person(session, channel, adapter, target, post, settings)
         if user is None:
             return None
         agent = await service.default_agent(session, channel.id)
@@ -362,7 +344,7 @@ async def handle_post(
         )
         if version is None:
             await _refuse(
-                api,
+                adapter,
                 target,
                 channel,
                 "agent_not_published",
@@ -390,7 +372,7 @@ async def handle_post(
             except ApiError as exc:
                 await session.rollback()
                 await _refuse(
-                    api,
+                    adapter,
                     target,
                     channel,
                     exc.code,
@@ -405,7 +387,7 @@ async def handle_post(
             run_id = await _start(
                 session,
                 channel,
-                api,
+                adapter,
                 target,
                 post,
                 settings,
@@ -449,7 +431,7 @@ async def _waiting_question(session, conversation_id, user_id) -> uuid.UUID | No
 
 
 async def _start(
-    session, channel, api, target, post, settings, queue, user, agent, version, conversation_id
+    session, channel, adapter, target, post, settings, queue, user, agent, version, conversation_id
 ) -> uuid.UUID | None:
     """06a's run for the question; the thread remembers a new conversation for this person."""
 
@@ -467,7 +449,7 @@ async def _start(
                 after={
                     "agent_id": str(agent.id),
                     "version": version.version,
-                    "channel": Channel.mattermost.value,
+                    "channel": adapter.run_channel,
                     "channel_id": str(channel.id),
                 },
             ),
@@ -485,14 +467,14 @@ async def _start(
             created_by=str(user.id),
             input=post.text,
             variables={},
-            channel=Channel.mattermost.value,
+            channel=adapter.run_channel,
             conversation_id=conversation_id,
             audit=audit,
             queued_event=_queued_event,
         )
     except ApiError as exc:
         await _refuse(
-            api, target, channel, exc.code, "unavailable", actor_id=str(user.id), code=exc.code
+            adapter, target, channel, exc.code, "unavailable", actor_id=str(user.id), code=exc.code
         )
         return None
     if conversation_id is None and run.conversation_id is not None:

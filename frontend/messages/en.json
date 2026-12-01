@@ -2641,10 +2641,10 @@
   },
   "Channels": {
     "title": "Channels",
-    "description": "Where people reach your agents outside the console: the web widget on an intranet page and Mattermost; Slack and Teams follow.",
+    "description": "Where people reach your agents outside the console: the web widget on an intranet page, Mattermost, Slack and Microsoft Teams.",
     "add": "Add channel",
     "emptyTitle": "No channels yet",
-    "emptyBody": "Add a web widget to put an agent on an intranet page, or connect your Mattermost.",
+    "emptyBody": "Add a web widget to put an agent on an intranet page, or connect Mattermost, Slack or Teams.",
     "needsAdmin": "Only a project admin can add, change or delete channels.",
     "kind": "Kind",
     "kinds": {
@@ -2676,7 +2676,11 @@
       "channel_origins_too_many": "At most 20 origins per channel.",
       "channel_name_taken": "This name is already used in the project.",
       "agent_not_found": "This agent does not exist in the project.",
-      "external_agent_not_runnable": "An external agent cannot answer in a channel."
+      "external_agent_not_runnable": "An external agent cannot answer in a channel.",
+      "channel_slack_team_invalid": "A Slack team id looks like T0123ABCD.",
+      "channel_teams_app_invalid": "Use the app id exactly as the Azure portal shows it.",
+      "channel_teams_app_taken": "Another Teams channel already uses this app id.",
+      "channel_teams_tenant_invalid": "Use the tenant id exactly as the Azure portal shows it."
     },
     "keyOnceTitle": "Signing key: copy it now",
     "keyOnceBody": "Your intranet backend signs the widget's sign-in tokens with this key. It is shown only once; store it as a secret on the intranet server. Rotating it makes a new one.",
@@ -2720,11 +2724,24 @@
       "tr": "Turkish"
     },
     "connectionTitle": "Connection",
-    "connectionBody": "Checks that FFCore reaches the Mattermost server and that the bot token is valid.",
+    "connectionBody": "Checks that FFCore reaches the channel's server and that its credentials are valid.",
     "testConnection": "Test the connection",
     "testOk": "Connected as @{bot}.",
     "testFailed": "Connection failed ({code}).",
-    "rotated": "A new key was made; earlier approval buttons stop working."
+    "rotated": "A new key was made; earlier approval buttons stop working.",
+    "teamId": "Slack workspace (team id)",
+    "teamIdHint": "The workspace's id (T0123ABCD; Slack > workspace settings, or the app's Basic Information). Only its own members are answered.",
+    "slackBotTokenHint": "The app's bot token (xoxb-…, OAuth & Permissions). Stored encrypted; never shown again.",
+    "appToken": "App-level token",
+    "appTokenHint": "The app-level token with connections:write (xapp-…, Basic Information > App-Level Tokens). It opens the Socket Mode connection: no inbound port is needed. Stored encrypted; never shown again.",
+    "appId": "Microsoft app id",
+    "appIdHint": "The Azure Bot registration's Microsoft App ID. One Teams channel per app id.",
+    "tenantId": "Microsoft tenant id",
+    "tenantIdHint": "Your organisation's Entra tenant id (single-tenant bot). Only its users are answered.",
+    "appPassword": "Client secret",
+    "appPasswordHint": "The bot's client secret (Azure portal > the app registration > Certificates & secrets). Stored encrypted; never shown again.",
+    "slackIdentityRule": "Who is answered: members of this workspace whose e-mail address Slack confirmed, matched to a platform account by that address. Guests and people from other organisations (Slack Connect) are refused.",
+    "teamsIdentityRule": "Who is answered: users of this tenant, matched to a platform account by the e-mail address (or UPN) Microsoft's directory gives for them. Guests from other tenants are refused."
   },
   "Widget": {
     "open": "Open chat",
