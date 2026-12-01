@@ -52,6 +52,16 @@ def test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start(value):
     assert "TRUSTED_PROXIES" in str(caught.value)
 
 
+@pytest.mark.parametrize("value", ["0.0.0.0/0", "::/0", "10.0.0.5,0.0.0.0/0", " ::/0 "])
+def test_tr3_252_every_address_network_stops_the_start(value):
+    """K-TR3-0009 (r2): a `/0` network trusts every peer, so anyone could choose the address
+    the audit log, the widget limit and `allowed_cidrs` see; it is refused at start."""
+    with pytest.raises(ValidationError) as caught:
+        _settings(trusted_proxies=value)
+    message = str(caught.value)
+    assert "TRUSTED_PROXIES" in message and "every address" in message, message
+
+
 def _client_of(trusted, peer, forwarded=None):
     from ffcore.core.proxies import TrustedProxyHeaders
 
