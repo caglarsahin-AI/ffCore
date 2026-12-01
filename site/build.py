@@ -106,6 +106,8 @@ def r_hero(sec, lang, rel, page):
             pic = '<picture><source srcset="%s-dark.png" media="(prefers-color-scheme: dark)"><img src="%s-light.png" alt="%s" loading="lazy"></picture>' % (img(rel, im["src"]), img(rel, im["src"]), alt)
         else:
             pic = '<img src="%s" alt="%s" loading="lazy">' % (img(rel, im["src"]), alt)
+        if im.get("crop"):  # hero görselleri aynı yükseklikte dursun: 16/10 kutu, üstten hizalı kırpma (kullanıcı isteği 1 Aralık 2026)
+            pic = pic.replace("<img ", '<img style="aspect-ratio:%s;object-fit:cover;object-position:top left" ' % im["crop"], 1)
         right = '<div class="frame"><div class="bar"><i></i><i></i><i></i><span>%s</span></div><div class="in">%s</div></div>' % (t(im.get("bar"), lang, "img bar"), pic)
         if plogo: right = '<div class="hero-side"><div class="plogo plogo-r">%s</div>%s</div>' % (plogo, right)
     if sec.get("compact"):

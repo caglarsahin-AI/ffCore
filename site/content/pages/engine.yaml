@@ -23,7 +23,7 @@ sections:
         - {text: {en: Open core, tr: Açık çekirdek}, cls: b-green}
       actions:
         - {label: {en: Request an FFEngine demo, tr: FFEngine demosu isteyin}, href: "contact/?product=ffengine", primary: true}
-      image: {src: assets/img/engine/flow_studio_ui_v3.jpg, alt: {en: "Flow Studio: DAG settings and task configuration in one form", tr: "Flow Studio: DAG ayarları ve görev yapılandırması tek formda"}, bar: {en: "Flow Studio · Airflow-native UI", tr: "Flow Studio · Airflow-native arayüz"}}
+      image: {src: assets/img/engine/flow_studio_ui_v3.jpg, crop: 16/10, alt: {en: "Flow Studio: DAG settings and task configuration in one form", tr: "Flow Studio: DAG ayarları ve görev yapılandırması tek formda"}, bar: {en: "Flow Studio · Airflow-native UI", tr: "Flow Studio · Airflow-native arayüz"}}
 
   - pains:
       h2: {en: "What slows data teams down", tr: "Veri ekiplerini ne yavaşlatıyor"}
