@@ -1,0 +1,30 @@
+        for path in PACKAGE.rglob("*.py"):
+            if path.name == "auth.py" and path.parent.name == "core":
+                continue
+            source = path.read_text(encoding="utf-8")
+            relative = path.relative_to(PACKAGE)
+            decodes = "jwt.decode" in source and relative != EXTERNAL_ID_TOKEN_VERIFIER
+            if decodes or "service_token.get_secret_value" in source:
+                offenders.append(str(relative))
+>       assert offenders == []
+E       AssertionError: assert ['channels/teams.py'] == []
+E         
+E         Left contains one more item: 'channels/teams.py'
+E         Use -v to get more diff
+
+tests/contract/test_c2_on_behalf_of.py:47: AssertionError
+=============================== warnings summary ===============================
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contract/test_06b_openapi.py::test_06b_0_other_drafts_unchanged_by_06b
+FAILED tests/contract/test_15_openapi.py::test_15_openapi_draft_matches_app
+FAILED tests/contract/test_c2_on_behalf_of.py::test_c2_resolve_actor_is_single_verification_point
+3 failed, 2839 passed, 2 warnings in 247.35s (0:04:07)

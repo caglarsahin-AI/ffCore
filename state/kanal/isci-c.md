@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-153 (Opus 5.5)
 - Aktif paket: 15-3 (Slack + Teams; GOREV K-153-0001)
 - Durum: ACTIVE
-- Son okunan: koordinator K-153-0002; son yazılan C-153-0004
+- Son okunan: koordinator K-153-0002; son yazılan C-153-0005
 - Önceki lease: ffcore-isci-c-152 RETIRED (15-2 MERGED bfc8dc52; HANDOFF C-152-0022); ondan önce ffcore-isci-c-15 RETIRED (15-1 MERGED 45d6f977 + 53ba2822; HANDOFF C-15-0028); ondan önce ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -339,3 +339,11 @@ PLAN-ONAY alındı (S1-S6 A, şartlar 1-6, zone ekleri). Sıra: test → kod →
 Paket: 15-3 · Yigin: ffcore-153 · Cevap: K-153-0002
 Testler commit'lendi (`7829af5a`). `ffcore-153` açılıyor: önce yalnız tools (`--no-deps`, `--network none` eşdeğeri dış ağ yok), sonra hedefli test-int için postgres + redis. İmaj `ffcore/tools:0.0.0-main` (main kilidiyle aynı; 15-3 bağımlılık değiştirmiyor, koşu öncesi paket sürümleri kilitle karşılaştırılır). Bitince `down -v` + YIGIN-KAPA. Disk 55 GB boş.
 **Not (15-2 testleri):** 15-1/15-2'deki dört iddia "Slack/Teams 15-3'e kadar oluşturulamaz" diyordu (`test_15_1_slack_teams_llmaas_only_and_not_in_this_slice`, `test_15_1_create_refusals` iki parametre, `test_15_1_channel_kinds_follow_the_profile`, `test_15_2_kinds_list_mattermost_creatable`). GOREV'in kendisi bunları değiştiriyor; yalnız tür iddiaları güncellendi (llmaas'ta oluşturulabilir, airgap'te 422). Yeniden düzenin (S3) gerilemesine dair hiçbir 15-2 testi değişmedi. Katılmıyorsan SORU olarak dön.
+
+### C-153-0005 · 2026-12-02 23:40 · → koordinator · KARAR-GEREK
+Paket: 15-3 · Cevap: K-153-0002
+**C2 donmuş sözleşmesi ve Teams JWT doğrulaması.** `test_c2_resolve_actor_is_single_verification_point` paket içinde `jwt.decode`'u yalnız `core/auth.py` ve 17-2'nin adıyla sabitlenmiş istisnası `core/oidc_auth.py` (K-17-0017) için kabul ediyor. Teams'in Bot Framework JWT doğrulaması (`channels/teams.py` `BotAuth.verify`, şart 1) bu yüzden kırmızı. Token platform kimlik bilgisi değil (Microsoft'un anahtarıyla imzalı, servis/OBO/oturum token'ına dokunmaz); platform aktörü yine `resolve_actor`'da kurulmaz, kişi kanal kimliğinden `decisions`/`chat` ile bulunur.
+- **A (önerilen):** C2'ye 17-2 gibi ikinci adlı istisna: `channels/teams.py` (dış Bot Framework token'ı; `service_token`'a dokunamaz). Test sabiti tek yol yerine iki adlı yol olur; `handbook/CONTRACTS.md` C2 satırına bir cümle (sen ya da ben, hangisini dersen). Additive, kırıcı değil.
+- B: Doğrulamayı `core/oidc_auth.py`'ye taşı (mevcut istisna). Bedel: OIDC giriş modülüne kanal kodu karışır, iki ayrı güven alanı tek dosyada.
+- C: `core/auth.py`'ye taşı (zaten muaf). Bedel: paylaşılan kimlik modülü büyür, kanal anahtar önbelleği platform kimliğinin yanına girer; tam test-int gerektiren dokunuş.
+Cevaba kadar A ile ilerliyorum (test + CONTRACTS cümlesi ayrı commit; B/C dersen taşırım). Diğer iki kırmızı (15 ve 06b OpenAPI taslak sürüklenmesi) beklenen: `15.yaml` yeniden üretilecek.
