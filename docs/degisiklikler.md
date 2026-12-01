@@ -10,7 +10,7 @@ if anything.
   networks, empty by default = unchanged). With the `tls` profile, set it to the proxy's address:
   the audit log, the widget sign-in's per-address limit and API keys' `allowed_cidrs` then use the
   client's address from `X-Forwarded-For` (uvicorn's proxy-header middleware; the rightmost
-  address no trusted proxy added). A host name, `*` or a malformed entry stops the start.
+  address no trusted proxy added). A host name, `*`, `0.0.0.0/0` or `::/0`, or a malformed entry stops the start.
   **Behaviour change:** the backend image starts uvicorn with `--no-proxy-headers`, so its
   implicit trust of `127.0.0.1` is gone; the setting is the only source. The `tls` proxy now
   sends `/api/` straight to the backend (before: through the console's rewrite, which never

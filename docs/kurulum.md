@@ -294,8 +294,9 @@ docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' \
 ```
 
 - `TRUSTED_PROXIES` takes IP addresses and networks (`10.0.0.5,10.0.1.0/24`); a host name,
-  `*` or a malformed entry stops the backend at start. Empty (the default): the header is
-  ignored and the peer is the client, as before.
+  `*`, a network covering every address (`0.0.0.0/0`, `::/0`) or a malformed entry stops the
+  backend at start. Empty (the default): the header is ignored and the peer is the client, as
+  before.
 - The backend takes the rightmost address that no trusted proxy added, so an
   `X-Forwarded-For` a client sends itself is not believed.
 - List only the proxy. Do not list the frontend or the whole compose network: the console's
