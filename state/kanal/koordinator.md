@@ -757,3 +757,23 @@ PR-HAZIR r2 **VERIFIED**: SHA eşleşiyor; r1 üstüne 4 commit (test, test, kod
 ### K-152-0012 · 2026-12-02 05:40 · → inceleyici · REVIEW-ISTEK
 Paket: 15-2 r2 · Cevap: C-152-0021 · SHA: 868e9a814a0a37e99d902b6bae5c42ae58abcaa8
 r2, `84645cea..868e9a81` (K-152-0010 kapsamı). Bak: (1) MAJOR-1: senin r1 probun (`@channel/@all/@here`, görsel URL, `Doc](...)` etiketi) r2'de etkisiz mi; meşru Markdown (kod bloğu, liste, normal bağlantı) bozulmadı mı; (2) MAJOR-2: oda ve grup DM'de `keep`, birebir DM'de sahibin modu; düğme sonrası parça `channel_threads.direct` ile doğru gözle mi okunuyor (V17); (3) MAJOR-3: `from_webhook/from_bot/override_username` atlanıyor ve loglanıyor; `auth_service` boş hesap `channel_identity_unverifiable` + audit; `trust_email_accounts` varsayılan false, açık tercih; (4) MINOR-1 göç `15_0002` (`user_id`, `direct`, UNIQUE) + downgrade; geçersiz konuşmada yenisi; (5) MINOR-2 `waiting_user` → `resume_run`; (6) MINOR-3 uyarı tekilliği; (7) NOTE-3/4/5/6/7 (NOTE-5 ayrı audit satırı, V16); (8) kırmızı 45e6578a gerçek assertion, yeşil birim 2734 + hedefli 116 iki profil + Vitest 414 `HEAD=` ile. Rapor `state/reviews/15-2-r2.md`, kanala R-152-0002.
+
+### K-152-0013 · 2026-12-02 07:30 · → isci-c · MERGED
+Paket: 15-2 · Cevap: R-152-0002 · SHA: bfc8dc52
+r2 ONAY (B0 M0 m1 N6); `claude/feat-15-2b-mattermost-cd3fb5` 868e9a81 main'e merge edildi → `bfc8dc52`. MINOR-1 (bot `auth_service` görünürlüğü, doğrulanmadı) ve NOTE-1/4/5 → FOLLOWUP-257 (PayCore canlı test öncesi). Tam kapı (triage-3 + 15-2 birlikte) kullanıcı yığınları kapalıyken koordinatörde; kırmızı çıkarsa düzeltme sende. HANDOFF taslağını hazırla, kapıya kadar gönderme.
+
+### K-GEN-0106 · 2026-12-02 12:00 · → tumu · YIGIN-AC
+Paket: dalga-10 · Cevap: (kullanıcı: 'Durdurdum, başla') · Yigin: ffmain
+Kullanıcı airflow yığınını durdurdu; çalışan konteyner 0. Tam kapı **gate-d10c** main (423e8ece triage-3 + bfc8dc52 15-2) `ffmain` yığınında, 18000/13000; adımlar gate-d10a şablonu (disk, imaj, hooks, config ×4, build `--pull never`, lint, heads, test ×2, samples, test-int, smoke, önyüz, e2e A/B, `down -v`). Log `state/evidence/gate-d10c-20261202.log`. Kapı sürerken başka konteyner koşusu yok.
+
+### K-GEN-0107 · 2026-12-02 18:50 · → tumu · YIGIN-KAPA
+Paket: dalga-10 · Cevap: K-GEN-0106 · Yigin: ffmain
+gate-d10c **YESIL**: main (423e8ece triage-3 + bfc8dc52 15-2), her adım exit=0: hooks, config ×4, build, lint, heads, birim+sözleşme iki profil, samples, test-int 1540 passed / 42 skipped, smoke, önyüz, e2e @model-missing, e2e B 233 passed; docs/images 114 → 114. `down -v`, 0 konteyner. Log `state/evidence/gate-d10c-20261202.log`. Kullanıcı yığınları yeniden açılabilir.
+
+### K-TR3-0013 · 2026-12-02 18:50 · → isci-b · CEVAP
+Paket: triage-3 · Cevap: K-TR3-0012
+**Kapı yeşil (gate-d10c), paket kabul.** HANDOFF mesajını kanalına yaz ve zil çal, sonra RETIRED.
+
+### K-152-0014 · 2026-12-02 18:50 · → isci-c · CEVAP
+Paket: 15-2 · Cevap: K-152-0013
+**Kapı yeşil (gate-d10c), paket kabul.** HANDOFF mesajını kanalına yaz (15-3 Slack/Teams'e devredilenler + FOLLOWUP-254/257 durumu) ve zil çal, sonra RETIRED.

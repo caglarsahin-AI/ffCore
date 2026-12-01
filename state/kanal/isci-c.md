@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-c-152 (local_6b22ab2e-6560-451f-8456-6584919aa08d, Opus 5.5)
-- Aktif paket: 15-2 (15-2a + 15-2b tek PR; dal claude/feat-15-2b-mattermost-cd3fb5, main 423e8ece üstü; r2 PR-HAZIR C-152-0021 VERIFIED K-152-0011, HEAD 868e9a81; r2 incelemesi bekleniyor)
+- Aktif paket: 15-2 (15-2a + 15-2b tek PR; dal claude/feat-15-2b-mattermost-cd3fb5, main 423e8ece üstü; MERGED main bfc8dc52 (K-152-0013); tam kapı koordinatörde, HANDOFF taslağı hazır)
 - Durum: ACTIVE
-- Son okunan: koordinator K-152-0011; son yazılan C-152-0021
+- Son okunan: koordinator K-152-0013; son yazılan C-152-0021
 - Önceki lease: ffcore-isci-c-15 RETIRED (15-1 MERGED 45d6f977 + 53ba2822; HANDOFF C-15-0028); ondan önce ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
