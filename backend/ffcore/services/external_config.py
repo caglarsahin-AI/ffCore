@@ -65,6 +65,8 @@ RESERVED_HOSTS = frozenset(
         "agent-worker",
         "agent-worker-bg",
         "backend",
+        # 15-2b: the Mattermost channel listener.
+        "channel-listener",
         "e2e",
         # 12: egress forward proxy and TLS reverse proxy (llmaas overlays).
         "egress-proxy",
