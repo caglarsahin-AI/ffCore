@@ -67,6 +67,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/channels/{channel_id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test the connection
+         * @description Mattermost: the server answers and the bot token is valid (`GET /api/v4/users/me`).
+         *     A failure is an answer with its code (`mattermost_unreachable`, `mattermost_token_invalid`,
+         *     `mattermost_request_failed`), not an error: the screen shows it next to the channel.
+         */
+        post: operations["test_channel_api_v1_projects__project_id__channels__channel_id__test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/channels/{channel_id}/identities": {
         parameters: {
             query?: never;
@@ -142,6 +164,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/channels/{channel_id}/mattermost/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A pressed approval button (called by the Mattermost server) */
+        post: operations["mattermost_action_api_v1_channels__channel_id__mattermost_actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/channel-kinds": {
         parameters: {
             query?: never;
@@ -184,9 +223,9 @@ export interface components {
             agent_key: string;
             /**
              * Allowed Origins
-             * @description Exact origins of the pages that embed the widget (https; http only for ALLOWED_INTERNAL_HOSTS). Empty is refused: 422 channel_origins_required.
+             * @description Widget: exact origins of the pages that embed the widget (https; http only for ALLOWED_INTERNAL_HOSTS). Empty is refused for a widget: 422 channel_origins_required. Not used by Mattermost.
              */
-            allowed_origins: string[];
+            allowed_origins?: string[];
             /** Greeting */
             greeting?: string | null;
             /**
@@ -194,6 +233,31 @@ export interface components {
              * @default 60
              */
             rate_limit_per_min: number;
+            /**
+             * Server Url
+             * @description Mattermost: the kurum's Mattermost address (an origin; http only for ALLOWED_INTERNAL_HOSTS). Required for Mattermost: 422 channel_mattermost_config_missing.
+             */
+            server_url?: string | null;
+            /**
+             * Bot Token
+             * @description Mattermost: the bot account's access token. Stored encrypted, never returned.
+             */
+            bot_token?: string | null;
+            /**
+             * Callback Base Url
+             * @description Mattermost: the FFCore address the Mattermost server reaches for approval buttons (an origin). Required for Mattermost.
+             */
+            callback_base_url?: string | null;
+            /**
+             * @description The language the platform writes in the channel.
+             * @default en
+             */
+            locale: components["schemas"]["ChannelLocale"];
+            /**
+             * Trust Email Accounts
+             * @description Mattermost: also match accounts that sign in with Mattermost's own e-mail and password (their owner can change the e-mail address and claim another person's platform account). Off by default: only directory accounts (SSO, LDAP) are matched.
+             */
+            trust_email_accounts?: boolean | null;
         };
         /** ChannelCreated */
         ChannelCreated: {
@@ -223,6 +287,24 @@ export interface components {
             rate_limit_per_min: number;
             /** Unmatched Identities */
             unmatched_identities: number;
+            /**
+             * Server Url
+             * @description Mattermost only.
+             */
+            server_url?: string | null;
+            /**
+             * Callback Base Url
+             * @description Mattermost only.
+             */
+            callback_base_url?: string | null;
+            /** @default en */
+            locale: components["schemas"]["ChannelLocale"];
+            /**
+             * Trust Email Accounts
+             * @description Mattermost only: e-mail/password accounts are matched too.
+             * @default false
+             */
+            trust_email_accounts: boolean;
             /** Created By */
             created_by: string;
             /**
@@ -237,7 +319,7 @@ export interface components {
             updated_at: string;
             /**
              * Signing Key
-             * @description The widget's signing key, shown only in this answer (creation or rotation); the intranet backend signs its tokens with it. Never returned again.
+             * @description The channel's signing key, shown only in this answer (creation or rotation). Widget: the intranet backend signs its tokens with it. Mattermost: FFCore signs its approval buttons with it; nothing to configure. Never returned again.
              */
             signing_key: string;
         };
@@ -298,7 +380,7 @@ export interface components {
             available: boolean;
             /**
              * Creatable
-             * @description Can be added now (15-1: the widget only).
+             * @description Can be added now (15-2: widget and Mattermost).
              */
             creatable: boolean;
         };
@@ -307,6 +389,11 @@ export interface components {
             /** Items */
             items: components["schemas"]["ChannelOut"][];
         };
+        /**
+         * ChannelLocale
+         * @enum {string}
+         */
+        ChannelLocale: "en" | "tr";
         /** ChannelOut */
         ChannelOut: {
             /**
@@ -335,6 +422,24 @@ export interface components {
             rate_limit_per_min: number;
             /** Unmatched Identities */
             unmatched_identities: number;
+            /**
+             * Server Url
+             * @description Mattermost only.
+             */
+            server_url?: string | null;
+            /**
+             * Callback Base Url
+             * @description Mattermost only.
+             */
+            callback_base_url?: string | null;
+            /** @default en */
+            locale: components["schemas"]["ChannelLocale"];
+            /**
+             * Trust Email Accounts
+             * @description Mattermost only: e-mail/password accounts are matched too.
+             * @default false
+             */
+            trust_email_accounts: boolean;
             /** Created By */
             created_by: string;
             /**
@@ -362,6 +467,21 @@ export interface components {
          * @enum {string}
          */
         ChannelStatus: "active" | "disabled";
+        /** ChannelTestResult */
+        ChannelTestResult: {
+            /** Ok */
+            ok: boolean;
+            /**
+             * Code
+             * @description Why the test failed (null when ok).
+             */
+            code: string | null;
+            /**
+             * Bot Username
+             * @description The bot account the token belongs to.
+             */
+            bot_username: string | null;
+        };
         /** ChannelUpdate */
         ChannelUpdate: {
             /** Name */
@@ -375,6 +495,21 @@ export interface components {
             /** Rate Limit Per Min */
             rate_limit_per_min?: number | null;
             status?: components["schemas"]["ChannelStatus"] | null;
+            /** Server Url */
+            server_url?: string | null;
+            /**
+             * Bot Token
+             * @description Replaces the stored token.
+             */
+            bot_token?: string | null;
+            /** Callback Base Url */
+            callback_base_url?: string | null;
+            locale?: components["schemas"]["ChannelLocale"] | null;
+            /**
+             * Trust Email Accounts
+             * @description Mattermost only.
+             */
+            trust_email_accounts?: boolean | null;
         };
         /** CurrentUser */
         CurrentUser: {
@@ -422,6 +557,11 @@ export interface components {
              */
             code: string;
         };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /**
          * MeResponse
          * @description `role`/`access`: the superadmin's own values, otherwise the highest membership role and
@@ -453,6 +593,19 @@ export interface components {
          * @enum {string}
          */
         Role: "user" | "analyst" | "developer" | "admin";
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
         /** WidgetEmbed */
         WidgetEmbed: {
             /**
@@ -982,6 +1135,83 @@ export interface operations {
             };
         };
     };
+    test_channel_api_v1_projects__project_id__channels__channel_id__test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                channel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelTestResult"];
+                };
+            };
+            /** @description Invalid request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not authenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Role or access mode not sufficient, or cross-origin request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body or parameters failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     list_identities_api_v1_projects__project_id__channels__channel_id__identities_get: {
         parameters: {
             query?: {
@@ -1289,6 +1519,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    mattermost_action_api_v1_channels__channel_id__mattermost_actions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

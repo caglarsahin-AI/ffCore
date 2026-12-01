@@ -578,6 +578,22 @@ async def _grant(actor: Actor, project_id: str | None) -> tuple[Grant | None, st
     return Grant(member.role, member.access, False), None
 
 
+async def project_grant(actor: Actor, project_id: str) -> tuple[Grant | None, str | None]:
+    """The user's role and access in a project, for a caller with no console request (15-2: a
+    chat channel's approval button, decided through 07's own rules). (grant, None) or
+    (None, code); the internal codes `no_project` / `not_member` are the caller's to map.
+
+    Superadmin rights belong to the console session, so outside it only membership counts:
+    the same rule as an X-On-Behalf-Of call bounded to this project (K-03a-0007)."""
+    bounded = Actor(
+        actor_type=actor.actor_type,
+        actor_id=actor.actor_id,
+        project_id=project_id,
+        via_service=True,
+    )
+    return await _grant(bounded, project_id)
+
+
 async def _audit_denied(
     request: Request,
     actor: Actor,

@@ -20,7 +20,7 @@ LIFETIME = {"checkpoint_deleted_at", "source_deleted_at"}  # 06a_0002
 RETENTION = {"retention_policies", "retention_runs", "alert_rules", "alerts"}  # 03c_0002
 # Tables of the plain chain above the merge (06b_0001 adds a column only; 09_0001 two tables;
 # 05b_0001 two tables; 14_0001 three tables; 16_0001 six tables; 17_0001 one table; 15_0001 three
-# tables).
+# tables; 15_0002 one table).
 ABOVE_MERGE = {
     "eval_suites",
     "eval_runs",
@@ -39,6 +39,7 @@ ABOVE_MERGE = {
     "channels",
     "channel_bindings",
     "channel_identities",
+    "channel_threads",
 }
 
 

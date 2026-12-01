@@ -1,9 +1,9 @@
 """Channel kinds and the profiles each one works in (a configuration table, not an `if profile`).
 
 Slack and Teams need an outside service (slack.com, Microsoft's Bot Framework): llmaas only
-(brief 15). The widget and Mattermost stay inside the institution: both profiles. 15-1 creates
-the widget only; the others are refused at creation (422 `channel_kind_not_available`) until
-their slice, and the screen shows them disabled with the reason.
+(brief 15). The widget and Mattermost stay inside the institution: both profiles. 15-1 created
+the widget, 15-2 Mattermost; Slack and Teams are refused at creation (422
+`channel_kind_not_available`) until 15-3, and the screen shows them disabled with the reason.
 """
 
 from ffcore.core.config import Settings
@@ -15,7 +15,7 @@ PROFILES: dict[str, tuple[str, ...]] = {
     "slack": ("llmaas",),
     "teams": ("llmaas",),
 }
-CREATABLE = ("widget",)
+CREATABLE = ("widget", "mattermost")  # 15-2 adds Mattermost; Slack and Teams come with 15-3
 STATUSES = ("active", "disabled")
 
 MAX_ORIGINS = 20

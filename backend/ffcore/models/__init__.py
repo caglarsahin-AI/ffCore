@@ -4,7 +4,7 @@ from ffcore.models.approvals import Approval  # 07
 from ffcore.models.audit import AuditEvent  # 03b
 from ffcore.models.base import Base
 from ffcore.models.catalog import Model, ModelCatalogEntry, Provider, ProviderProject  # 03a
-from ffcore.models.channels import ChannelBinding, ChannelIdentity, ChannelRow  # 15
+from ffcore.models.channels import ChannelBinding, ChannelIdentity, ChannelRow, ChannelThread  # 15
 from ffcore.models.eval import EvalRun, EvalSuite  # 09
 from ffcore.models.guardrails import GuardrailEventRow, GuardrailPolicy, PiiPolicy  # 08
 from ffcore.models.identity import Project, ProjectMember, User  # 03a
@@ -39,6 +39,7 @@ __all__ = [
     "ChannelBinding",
     "ChannelIdentity",
     "ChannelRow",
+    "ChannelThread",
     "Chunk",
     "Conversation",
     "DataSource",

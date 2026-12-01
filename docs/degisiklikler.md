@@ -4,6 +4,53 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-01 · 15-2b · Mattermost channel listener
+
+- **What:** questions typed in Mattermost (DM to the bot, `@bot` in a room) are now picked up.
+  A new service, `channel-listener` (backend image, `python -m ffcore.channels.listener`), holds
+  one bot WebSocket per active Mattermost channel under a Redis lease, and delivers again an
+  answer whose process stopped (backend after an approval button, or a listener). Guide:
+  `docs/kanallar.md` → The channel listener.
+- **Deploy:** `make up` starts `channel-listener` (no port, dials out only; `mem_limit`
+  `CHANNEL_LISTENER_MEM_LIMIT`, 512m). The Mattermost host must pass the egress rules
+  (`ALLOWED_INTERNAL_HOSTS` for an internal server). With the egress overlay an external
+  Mattermost is refused (`mattermost_ws_via_proxy`).
+- **Configuration:** `CHANNEL_LISTENER_LEASE_S` (30), `CHANNEL_LISTENER_MEM_LIMIT` (512m).
+  `CHANNEL_INTERIM_AFTER_S` and `CHANNEL_MAX_SOURCES` now reach the services through compose
+  (they were read from defaults).
+- **Alerts:** new 03c alert kind `channel_listener_failed`: a channel's listener failed five
+  times in a row (revoked token, server gone); once per channel and hour.
+- **Dependencies:** `websockets==16.1.1` is now direct (it was already in the lock through
+  `uvicorn[standard]`; no new wheel, the offline image set is unchanged).
+
+## 2026-12-01 · 15-2 · Channels: Mattermost, one-reply collector, in-channel approvals
+
+- **What:** a project admin can add a **Mattermost** channel (bot token, server address, FFCore
+  address for the buttons, language) and test its connection. A question becomes a run of the
+  channel's agent for the matched person (`channel=mattermost`); the answer comes as one post in
+  the thread, with at most 3 sources and a tool summary; a thread keeps each person's
+  conversation, and a question the run asked (`ask_user`) is answered in it. An approval shows
+  Approve/Reject buttons, decided under 07's rules by a verified channel user. Guide:
+  `docs/kanallar.md` → Mattermost.
+- **Security:** in a room or group message the answer keeps masked values as placeholders (only
+  a direct message shows its owner's values); `@channel`/`@all`/`@here`, images and links inside
+  source names are defused; webhook and bot posts are not questions; Mattermost e-mail/password
+  accounts are matched only when the channel's `trust_email_accounts` is on (default off).
+- **API (additive):** `backend/openapi/15.yaml`: Mattermost fields on channel create/update,
+  `POST /projects/{id}/channels/{channel_id}/test`, `POST /channels/{channel_id}/mattermost/actions`;
+  `ChannelOut` gains `server_url`, `callback_base_url`, `locale`, `trust_email_accounts`;
+  `allowed_origins` is optional on create (still required for a widget). Creating a channel with
+  another kind's field is now `422 channel_field_not_for_kind`, as an update already was. A
+  replaced bot token is audited as `replace_channel_bot_token`.
+- **Configuration:** `CHANNEL_INTERIM_AFTER_S` (15), `CHANNEL_MAX_SOURCES` (3).
+- **Console:** the Channels screen adds Mattermost; the agent wizard has a **Channels** tab.
+- **Database:** migration `15_0002`: `channel_threads` (one row per thread and person) and the
+  alert kind `channel_listener_failed`. Additive; the downgrade drops the table and refuses while
+  alert rules of the new kind exist.
+- **To do:** nothing for an existing installation. For Mattermost: the setup steps in the guide
+  (bot account, Show Email Address, untrusted internal connections, `ALLOWED_INTERNAL_HOSTS`);
+  people with Mattermost e-mail/password accounts are refused until the channel accepts them.
+
 ## 2026-12-01 · triage-3 · Wave 10 follow-ups (FOLLOWUP-243, 248-253)
 
 - **Client address behind the proxy (252):** new setting `TRUSTED_PROXIES` (IP addresses or

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { AgentTestPanel } from "@/components/agent-test-panel";
+import { ChannelsTab } from "@/components/agent-wizard/channels-tab";
 import { InstructionsTab } from "@/components/agent-wizard/instructions-tab";
 import { KnowledgeTab } from "@/components/agent-wizard/knowledge-tab";
 import { LimitsTab } from "@/components/agent-wizard/limits-tab";
@@ -27,7 +28,7 @@ import { ApiError } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
 import { useModels } from "@/lib/api/queries";
 
-const TABS = ["identity", "instructions", "knowledge", "tools", "limits", "output", "portal", "memory", "versions"] as const;
+const TABS = ["identity", "instructions", "knowledge", "tools", "limits", "output", "portal", "memory", "channels", "versions"] as const;
 
 // The agent wizard (brief 10 steps 1-6 and 8). It edits the latest draft's definition in place
 // and saves it with one PUT; a published latest version is shown read-only until a new draft is
@@ -127,6 +128,10 @@ function Wizard({
         {/* 14-2: agent level too (its own memory settings row), its own save. */}
         <TabsContent value="memory" className="pt-2">
           <MemoryTab projectId={projectId} agentId={agent.id} />
+        </TabsContent>
+        {/* 15-2: the channels this agent answers in (project level, read-only here). */}
+        <TabsContent value="channels" className="pt-2">
+          <ChannelsTab projectId={projectId} agentKey={agent.key} />
         </TabsContent>
         <TabsContent value="versions" className="pt-2">
           <VersionsTab projectId={projectId} agent={agent} versions={versions} dirty={dirty} />

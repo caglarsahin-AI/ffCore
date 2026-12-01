@@ -9,6 +9,7 @@ from ffcore.api import (
     approvals_internal,
     audit,
     auth,
+    channel_actions,
     channels,
     conversations,
     eval,
@@ -65,6 +66,7 @@ for _module in (
     identity,  # 17
     channels,  # 15
     widget,  # 15: the widget's unauthenticated embed and token exchange
+    channel_actions,  # 15-2: chat channel approval buttons (called by the channel's server)
 ):
     api_router.include_router(_module.router)
 # 06b: the agent manifest routes (their own OpenAPI tag).

@@ -7,12 +7,23 @@ in `secret_encrypted`, shown once at creation or rotation, never returned again.
 `channel_identities`: a channel user -> platform user. No raw e-mail is stored (K-15-0003 d):
 `external_user_id` and `email_hash` are HMAC-SHA256 values; `email_hint` is masked (`a***@x`).
 `user_id` NULL is an unmatched identity, listed on the screen.
+`channel_threads` (15-2, migration 15_0002): a chat channel's thread (Mattermost: the root post)
+-> the platform conversation its runs share.
 """
 
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, LargeBinary, Text, func
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    LargeBinary,
+    Text,
+    func,
+)
 from sqlalchemy import text as sql_text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -107,4 +118,34 @@ class ChannelIdentity(Base):
         DateTime(timezone=True), server_default=func.now()
     )
     last_refusal: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ChannelThread(Base):
+    __tablename__ = "channel_threads"
+    __table_args__ = (
+        # r2 MINOR-1: one row per person in a thread (each keeps their own conversation).
+        Index(
+            "uq_channel_threads_thread",
+            "channel_id",
+            "external_thread_id",
+            "user_id",
+            unique=True,
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    channel_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("channels.id", ondelete="CASCADE"), nullable=False
+    )
+    external_channel_id: Mapped[str] = mapped_column(Text, nullable=False)
+    external_thread_id: Mapped[str] = mapped_column(Text, nullable=False)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    # r2 MAJOR-2: a direct message (only there the owner's masked values are revealed).
+    direct: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=sql_text("false"))
+    conversation_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

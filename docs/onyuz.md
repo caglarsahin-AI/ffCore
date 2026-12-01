@@ -503,13 +503,15 @@ seed reports `created 0, uploaded 0, runs 0`); its chat model is fake-llm's `mkt
 so the normal suite and the gate never list it. It needs the memory NER weights (copy them as
 in "Memory tests" above, with `NER_MODEL`/`NER_REVISION` exported) and the payments upstream's
 name in `ALLOWED_INTERNAL_HOSTS`. `MKT_PASSWORD` is any dummy value from the shell. The 20
-images go to `assets/ffcore-sunum/img` and are not committed.
+images go to a directory outside the repository (FOLLOWUP-254: marketing material is not kept in
+the repo): `MKT_SCREENS_HOST_DIR` names it on the host, the `e2e` run mounts it at `/screens` and
+`E2E_SCREENSHOT_DIR` points there.
 
 ```bash
-export ALLOWED_INTERNAL_HOSTS=litellm,langfuse-web,mcp-search,mcp-sql,ticket-desk,fake-oidc,fake-llm,erp.ornek.local FAKE_EMBED=1 FFCORE_VERSION=0.0.0-main BACKEND_PORT=18180 FRONTEND_PORT=13180 MKT_PASSWORD=dummy-not-secret-mkt E2E_SCREENSHOT_DIR=../assets/ffcore-sunum/img
+export ALLOWED_INTERNAL_HOSTS=litellm,langfuse-web,mcp-search,mcp-sql,ticket-desk,fake-oidc,fake-llm,erp.ornek.local FAKE_EMBED=1 FFCORE_VERSION=0.0.0-main BACKEND_PORT=18180 FRONTEND_PORT=13180 MKT_PASSWORD=dummy-not-secret-mkt MKT_SCREENS_HOST_DIR=/a/directory/outside/the/repo
 docker compose -p ffcore-mkt --env-file .env.test --profile test up -d --wait --pull never
 docker compose -p ffcore-mkt --env-file .env.test --profile test --profile tools run --rm -e MKT_PASSWORD tools make seed-mkt
-docker compose -p ffcore-mkt --env-file .env.test --profile test --profile e2e run --rm --name erp.ornek.local -e MKT_PASSWORD e2e npx playwright test -c playwright.mkt.config.ts
+docker compose -p ffcore-mkt --env-file .env.test --profile test --profile e2e run --rm --name erp.ornek.local -e MKT_PASSWORD -v "$MKT_SCREENS_HOST_DIR":/screens -e E2E_SCREENSHOT_DIR=/screens e2e npx playwright test -c playwright.mkt.config.ts
 docker compose -p ffcore-mkt --env-file .env.test --profile test --profile e2e --profile tools down -v
 ```
 

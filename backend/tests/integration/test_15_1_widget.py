@@ -163,7 +163,7 @@ def test_15_1_channels_admin_only_to_change(widget):
     ("body", "code"),
     [
         ({"kind": "slack"}, "channel_kind_not_available"),
-        ({"kind": "mattermost"}, "channel_kind_not_available"),
+        ({"kind": "teams"}, "channel_kind_not_available"),
         ({"allowed_origins": []}, "channel_origins_required"),
         ({"allowed_origins": ["https://*.kurum.local"]}, "channel_origin_invalid"),
         ({"allowed_origins": ["http://intranet.kurum.local"]}, "channel_origin_http_refused"),

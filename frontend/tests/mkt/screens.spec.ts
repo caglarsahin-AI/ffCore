@@ -7,9 +7,10 @@ import type { Theme } from "../e2e/support";
 import { ADMIN, ASKER, api, login, mktData, password, startPaymentsUpstream, trText } from "./data";
 
 // mkt-ekran: the 10 marketing screens in Turkish, light and dark, 1280x800, with the fictional
-// data of `make seed-mkt`. File names are the deck's (assets/ffcore-sunum/img). Each screen
-// waits for its seeded content before the picture, so an empty screen fails instead of being
-// saved. Accessibility is the normal suite's job (axe there), not repeated here.
+// data of `make seed-mkt`. File names are the deck's, written to E2E_SCREENSHOT_DIR (outside the
+// repository). Each screen waits for its seeded content before the picture, so an empty screen
+// fails instead of being saved. Accessibility is the normal suite's job (axe there), not
+// repeated here.
 
 type Screen = { name: string; as: string; open: (page: Page) => Promise<unknown>; target?: (page: Page) => Locator };
 

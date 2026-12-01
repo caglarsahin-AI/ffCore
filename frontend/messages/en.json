@@ -999,7 +999,8 @@
         "output": "Output",
         "versions": "Publish",
         "portal": "Portal",
-        "memory": "Memory"
+        "memory": "Memory",
+        "channels": "Channels"
       },
       "editingVersion": "Version {version}",
       "publishedReadOnly": "This version is published and cannot be changed. Open a new draft on the Publish tab.",
@@ -1116,6 +1117,13 @@
         "save": "Save portal settings",
         "saved": "Portal settings saved.",
         "accentPlaceholder": "#0F766E"
+      },
+      "channels": {
+        "title": "Channels",
+        "intro": "Where this agent answers outside the console. Channels are added and changed on the Channels screen.",
+        "emptyTitle": "No channels yet",
+        "emptyBody": "This agent does not answer in any channel.",
+        "manage": "Open the Channels screen"
       }
     }
   },
@@ -1788,7 +1796,8 @@
       "disk_memory": "Disk or memory",
       "checkpoint_purge_overdue": "Checkpoint purge overdue",
       "identity_sync_refused": "Directory sync refused",
-      "channel_identity_unmatched": "Channel user without an account"
+      "channel_identity_unmatched": "Channel user without an account",
+      "channel_listener_failed": "Channel listener failing"
     },
     "ackedBy": "{who}, {when}",
     "ack": "Acknowledge",
@@ -2632,10 +2641,10 @@
   },
   "Channels": {
     "title": "Channels",
-    "description": "Where people reach your agents outside the console: the web widget on an intranet page today; Mattermost, Slack and Teams follow.",
+    "description": "Where people reach your agents outside the console: the web widget on an intranet page and Mattermost; Slack and Teams follow.",
     "add": "Add channel",
     "emptyTitle": "No channels yet",
-    "emptyBody": "Add a web widget to put an agent on an intranet page.",
+    "emptyBody": "Add a web widget to put an agent on an intranet page, or connect your Mattermost.",
     "needsAdmin": "Only a project admin can add, change or delete channels.",
     "kind": "Kind",
     "kinds": {
@@ -2695,7 +2704,27 @@
     "rotate": "Rotate key",
     "rotateConfirm": "Make a new signing key? The current key stops working at once.",
     "delete": "Delete",
-    "deleteConfirm": "Delete the channel {name}? Open widget sessions end."
+    "deleteConfirm": "Delete the channel {name}? Open widget sessions end.",
+    "serverUrl": "Mattermost address",
+    "serverUrlHint": "The address of your Mattermost server (https://mattermost.example.com). Its host must be in ALLOWED_INTERNAL_HOSTS when it is on the internal network.",
+    "botToken": "Bot access token",
+    "botTokenHint": "The access token of the bot account that answers (System Console > Integrations > Bot Accounts). Stored encrypted; never shown again.",
+    "callbackUrl": "FFCore address for Mattermost",
+    "callbackUrlHint": "The address at which the Mattermost server reaches FFCore when someone presses an approval button.",
+    "language": "Language in the channel",
+    "languageHint": "The language of the lines FFCore itself writes in the channel (sources, approvals, refusals). Answers follow the agent.",
+    "trustEmail": "Accept e-mail/password accounts",
+    "trustEmailHint": "Off: only accounts that sign in through your directory (SSO, LDAP) are matched. A Mattermost e-mail/password user can change their e-mail address and so claim another person's platform account; turn this on only if your server stops that.",
+    "languages": {
+      "en": "English",
+      "tr": "Turkish"
+    },
+    "connectionTitle": "Connection",
+    "connectionBody": "Checks that FFCore reaches the Mattermost server and that the bot token is valid.",
+    "testConnection": "Test the connection",
+    "testOk": "Connected as @{bot}.",
+    "testFailed": "Connection failed ({code}).",
+    "rotated": "A new key was made; earlier approval buttons stop working."
   },
   "Widget": {
     "open": "Open chat",

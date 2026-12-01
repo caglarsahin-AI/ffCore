@@ -57,6 +57,8 @@ CHILD_TABLES = {
     # 15: who answers in a channel and who talks there (CONTRACTS C3 `channel_*`).
     "channel_bindings": "channel_id",
     "channel_identities": "channel_id",
+    # 15-2: a channel thread and the conversation its runs share.
+    "channel_threads": "channel_id",
 }
 C3_EXCEPTIONS |= {name: f"child via {column}" for name, column in CHILD_TABLES.items()}
 

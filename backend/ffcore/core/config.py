@@ -284,6 +284,15 @@ class Settings(BaseSettings):
     default_project_for_new_users: str | None = None
     # Channel users (15) without an account get one from the directory only when true.
     auto_provision_from_channels: bool = False
+    # 15-2: a chat channel (Mattermost) answers once; past this many seconds without an outcome
+    # it says "preparing your answer" once (a CPU model can take minutes).
+    channel_interim_after_s: float = Field(default=15, gt=0)
+    # 15-2: sources listed under a channel answer (brief 15: at most 3).
+    channel_max_sources: int = Field(default=3, ge=1, le=10)
+    # 15-2b: the channel listener holds one Redis lease per Mattermost channel (one socket per
+    # channel across replicas) and renews it every third of this; an answer whose heartbeat is
+    # older than twice this is recovered by the channel's listener.
+    channel_listener_lease_s: int = Field(default=30, ge=5, le=300)
     # OIDC accounts with no sign-in for this many days are deactivated by identity_sync.
     oidc_inactive_after_days: int = Field(default=90, gt=0)
     # identity_sync refuses to deactivate when more than this share of the checked directory

@@ -42,6 +42,8 @@ ALERT_KINDS = (
     "identity_sync_refused",
     # 15-1 (K-15-0004 A): a widget user with no platform account was refused.
     "channel_identity_unmatched",
+    # 15-2 r2 MINOR-3: a Mattermost listener failed ALERT_AFTER times in a row.
+    "channel_listener_failed",
 )
 ALERT_CHANNELS = ("email", "webhook", "ui")
 SEVERITIES = ("info", "warning", "critical")

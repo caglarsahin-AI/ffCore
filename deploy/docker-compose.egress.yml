@@ -71,6 +71,16 @@ services:
       egress-proxy:
         condition: service_healthy
 
+  # 15-2b: Mattermost REST calls to an external host go through the proxy; the bot WebSocket
+  # does not (CONNECT tunnel not used): an external Mattermost behind this overlay is refused
+  # with mattermost_ws_via_proxy. An internal server is ALLOWED_INTERNAL_HOSTS and stays direct.
+  channel-listener:
+    environment:
+      EGRESS_PROXY_URL: http://egress-proxy:3128
+    depends_on:
+      egress-proxy:
+        condition: service_healthy
+
   litellm:
     environment:
       HTTP_PROXY: http://egress-proxy:3128

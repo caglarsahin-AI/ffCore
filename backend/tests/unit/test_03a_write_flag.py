@@ -14,6 +14,9 @@ WRITE_EXEMPT = {"login", "logout", "change_password"}
 WRITE_EXEMPT |= {"oidc_callback"}
 # 15: the widget's token exchange is signing in (an intranet token, no session yet), like login.
 WRITE_EXEMPT |= {"exchange"}
+# 15-2: a pressed Mattermost button comes from the Mattermost server, not a session: the signed
+# button and 07's decide (role and access=edit of the verified channel user) are its gate.
+WRITE_EXEMPT |= {"mattermost_action"}
 # 08: the guardrail test panel is a POST dry run (nothing stored, open in read-only mode),
 # and the service-account-only internal evaluation endpoint (no user role applies there).
 WRITE_EXEMPT |= {"test_guardrails", "evaluate_guardrails"}
