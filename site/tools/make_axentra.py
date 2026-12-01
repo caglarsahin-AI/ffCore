@@ -104,8 +104,9 @@ def mark_svg(pal, uid, on_dark=False, mono=None):
 
 
 # ---------------------------------------------------------------- lockups
-# Mark 160 high at x=40; "Axentra" 112px/800; "TECHNOLOGIES" 30px/400, 0.35em tracking.
-# Widths measured with Segoe UI (PIL): Axentra 419, TECHNOLOGIES 213 + 11*10.5 = 329.
+# Mark 160 high at x=40; "Axentra" 112px/800; "TECHNOLOGY" 33px/400, 23px tracking (user decision 1 Dec 2026:
+# company name "Axentra TECHNOLOGY"; the subtitle spans the wordmark width).
+# Widths measured with Segoe UI (PIL): Axentra 419, TECHNOLOGY 209 + 9*23 = 416.
 MARK_X, MARK_Y, MARK_S = 40, 36, 168
 TXT_X = MARK_X + MARK_S + 44
 LOCK_W = TXT_X + 419 + 48           # 719 -> round
@@ -120,12 +121,12 @@ def lockup_svg(pal, uid, on_dark, tech, mono=None):
         word_y, sub_y = 142, 196
     else:
         word_y, sub_y = 164, None
-    s = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {LOCK_W} {LOCK_H}" width="{LOCK_W}" height="{LOCK_H}" role="img" aria-label="Axentra Technologies">'
+    s = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {LOCK_W} {LOCK_H}" width="{LOCK_W}" height="{LOCK_H}" role="img" aria-label="Axentra Technology">'
          f'<g transform="translate({MARK_X} {MARK_Y}) scale({MARK_S / 100})">{body}</g>'
          f'<text x="{TXT_X}" y="{word_y}" fill="{text}" font-family="{FONT}" font-weight="800" font-size="112" letter-spacing="-1">Axentra</text>')
     if tech:
-        s += (f'<text x="{TXT_X + 4}" y="{sub_y}" fill="{text}" fill-opacity=".86" font-family="{FONT}" font-weight="400" '
-              f'font-size="33" letter-spacing="12">TECHNOLOGIES</text>')
+        s += (f'<text x="{TXT_X + 2}" y="{sub_y}" fill="{text}" fill-opacity=".86" font-family="{FONT}" font-weight="400" '
+              f'font-size="33" letter-spacing="23">TECHNOLOGY</text>')
     return s + "</svg>"
 
 

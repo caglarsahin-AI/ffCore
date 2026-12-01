@@ -13,7 +13,7 @@ yapay zekâ görsel üretimi ve dış servis yok. Üretici: `site/tools/make_axe
   koyu gradyan), sağ bacağın alt-dış köşesinden kesilen vurgu üçgeni. Tepe yatay kat çizgisi (y=8);
   katın altında sağ bacağa düşen yumuşak gölge (siyah %35 → 0) kat izini verir. Yatay çubuk yok.
 - Mono (P5) sürümde katlar maskeyle açılmış ince saydam boşluklarla okunur.
-- Wordmark: "Axentra" 112 px / 800, "TECHNOLOGIES" 33 px / 400, harf aralığı ~0.35em, büyük harf.
+- Wordmark: "Axentra" 112 px / 800, "TECHNOLOGY" 33 px / 400, harf aralığı 23 px (altyazı üst sözcüğün genişliğine oturur; kullanıcı kararı 1 Aralık 2026, firma adı "Axentra TECHNOLOGY"), büyük harf.
   **Wordmark font'a bağlıdır** (`Inter, 'Segoe UI'`; bu makinede Inter yok, Segoe UI Bold kullanıldı);
   **seçim sonrası outline'a çevrilecek.**
 - PNG'ler Playwright chrome-headless-shell ile `--default-background-color=00000000` (şeffaf) render edildi.
