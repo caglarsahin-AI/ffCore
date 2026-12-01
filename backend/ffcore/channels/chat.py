@@ -1,13 +1,21 @@
 """A question asked in a chat channel, answered in its thread (15-2; Mattermost first, 15-3 next).
 
-incoming post -> per-channel limit -> the person behind it (e-mail -> 17 resolver -> project
-member) -> the thread's conversation (channel_threads) -> 06a `start_run` (channel=mattermost,
-the channel's agent, published version) -> the reply collector over the run's own event stream
--> one formatted answer in the thread. Every refusal is told to the person in the channel's
+incoming post -> per-channel limit -> the person behind it (a directory account's e-mail -> 17
+resolver -> project member) -> the person's conversation in the thread (channel_threads) -> the
+answer to their waiting question (`resume_run`), or 06a `start_run` (channel=mattermost, the
+channel's agent, published version) -> the reply collector over the run's own event stream ->
+one formatted answer in the thread. Every refusal is told to the person in the channel's
 language and written to the audit trail with its code (fail-loud); nothing is dropped silently.
 
-The run is the person's own: their role, access and memory, their read-time reveal of masked
-values (`exit_mode`), exactly as in the console chat (11).
+The run is the person's own: their role, access and memory, as in the console chat (11). Its
+answer is read with the eyes of whoever sees the thread (r2 MAJOR-2): in a direct message the
+owner's reveal of masked values (`exit_mode`), in a room or group message the placeholders as
+stored, because the room's members read it too. The documents the asker may read are still the
+asker's (docs/kanallar.md: known limits).
+
+An e-mail/password Mattermost account is not matched (r2 MAJOR-3 b): its owner can change the
+address and claim someone else's account. A channel accepts them only with its explicit
+`trust_email_accounts` (off by default).
 """
 
 import logging
@@ -32,6 +40,7 @@ from ffcore.channels.mattermost import IncomingPost, MattermostApi, MattermostEr
 from ffcore.channels.replies import ChannelReply
 from ffcore.core import db
 from ffcore.core.audit import AuditEntry, write_event
+from ffcore.core.auth import Actor
 from ffcore.core.config import Settings
 from ffcore.core.errors import ApiError
 from ffcore.core.identity import LoginRefused, resolve_external_identity
@@ -40,7 +49,8 @@ from ffcore.models.channels import ChannelIdentity, ChannelRow
 from ffcore.models.identity import ProjectMember, User
 from ffcore.models.runs import Run
 from ffcore.runtime import events as run_events
-from ffcore.runtime.contracts import Channel
+from ffcore.runtime import resume
+from ffcore.runtime.contracts import Channel, RunStatus
 from ffcore.runtime.queue import RunQueue
 from ffcore.services.runs_start import start_run
 
@@ -109,14 +119,21 @@ class _Sink:
 
 
 async def run_chunks(
-    settings: Settings, project_id: uuid.UUID, run_id: uuid.UUID, user_id: uuid.UUID, after
+    settings: Settings,
+    project_id: uuid.UUID,
+    run_id: uuid.UUID,
+    user_id: uuid.UUID,
+    after,
+    *,
+    direct: bool = False,
 ) -> AsyncIterator[str]:
-    """The run's SSE text as the console chat reads it: same stream, same masks, same reveal."""
+    """The run's SSE text as the console chat reads it: same stream, same masks. The owner's
+    reveal only in a direct message; a room reads the placeholders as any other reader."""
     client = run_events.redis_client(settings)
     try:
         async with db.session_scope() as session:
             run = await session.get(Run, run_id)
-            mode = await exit_mode(session, run, str(user_id))
+            mode = await exit_mode(session, run, str(user_id) if direct else None)
         reveal = exit_hook(client, run_id, mode, after=after)
         async for chunk in run_events.follow(
             client,
@@ -144,6 +161,7 @@ async def deliver(
     after: str | None = None,
     chunks: Callable[..., AsyncIterator[str]] = run_chunks,
     register: bool = True,
+    direct: bool = False,
 ) -> ChannelReply:
     """One segment of the run, answered in the thread (an approval ends it with buttons).
 
@@ -160,6 +178,7 @@ async def deliver(
         thread_id=target.thread_id,
         after=after,
         seen=_now(),
+        direct=direct,
     )
     try:
         heartbeat = None
@@ -170,7 +189,7 @@ async def deliver(
                 await pending.touch(client, channel.id, run_id, _now())
 
         reply = await aggregator.collect(
-            chunks(settings, channel.project_id, run_id, user_id, after),
+            chunks(settings, channel.project_id, run_id, user_id, after, direct=direct),
             _Sink(api, target, locale, heartbeat),
             interim_after_s=settings.channel_interim_after_s,
         )
@@ -194,15 +213,15 @@ async def expect(
     run_id: uuid.UUID,
     user_id: uuid.UUID,
     after: str | None,
+    direct: bool = False,
 ) -> None:
     """Put a segment in the pending registry before it is handed to a background task."""
     client = run_events.redis_client(settings)
     try:
-        await pending.add(
-            client,
-            channel.id,
-            pending.Pending(run_id, user_id, target.channel_id, target.thread_id, after, _now()),
+        entry = pending.Pending(
+            run_id, user_id, target.channel_id, target.thread_id, after, _now(), direct
         )
+        await pending.add(client, channel.id, entry)
     finally:
         await client.aclose()
 
@@ -264,6 +283,12 @@ async def _person(session, channel, api, target, post, settings) -> User | None:
         # The server's privacy settings hide e-mails from the bot: no mapping is possible, and
         # saying so beats an answer to nobody (docs/kanallar.md: ShowEmailAddress).
         await _refuse(api, target, channel, "email_hidden", "email_hidden")
+        return None
+    if not person.auth_service and not (channel.config or {}).get("trust_email_accounts"):
+        # r2 MAJOR-3 b: Mattermost's own e-mail/password account; its owner sets the address.
+        await _refuse(
+            api, target, channel, "channel_identity_unverifiable", "identity_unverifiable"
+        )
         return None
     try:
         user = await resolve_external_identity(session, email=person.email, settings=settings)
@@ -346,60 +371,139 @@ async def handle_post(
                 code="agent_not_published",
             )
             return None
-        conversation_id = await threads.conversation_for(session, channel.id, post.thread_id)
-
-        async def audit(session, run: Run, version: AgentVersion) -> None:
-            await write_event(
-                session,
-                AuditEntry(
-                    action="start_run",
-                    resource_type="run",
-                    outcome="success",
-                    actor_type="user",
+        conversation_id = await threads.conversation_for(
+            session, channel.id, post.thread_id, user_id=user.id, agent_id=agent.id
+        )
+        waiting = await _waiting_question(session, conversation_id, user.id)
+        if waiting is not None:
+            # r2 MINOR-2: the run asked this person a question here; this post is the answer.
+            try:
+                after = await resume.resume_run(
+                    session,
+                    queue,
+                    settings,
+                    project_id=channel.project_id,
+                    run_id=waiting,
+                    actor=Actor(actor_type="user", actor_id=str(user.id)),
+                    answer=post.text,
+                )
+            except ApiError as exc:
+                await session.rollback()
+                await _refuse(
+                    api,
+                    target,
+                    channel,
+                    exc.code,
+                    "unavailable",
                     actor_id=str(user.id),
-                    project_id=str(channel.project_id),
-                    resource_id=str(run.id),
-                    after={
-                        "agent_id": str(agent.id),
-                        "version": version.version,
-                        "channel": Channel.mattermost.value,
-                        "channel_id": str(channel.id),
-                    },
-                ),
-            )
-
-        try:
-            run = await start_run(
+                    code=exc.code,
+                )
+                return None
+            run_id, user_id = waiting, user.id
+        else:
+            after = None
+            run_id = await _start(
                 session,
+                channel,
+                api,
+                target,
+                post,
                 settings,
                 queue,
-                project_id=channel.project_id,
-                agent=agent,
-                version=version,
-                user_id=user.id,
-                created_by=str(user.id),
-                input=post.text,
-                variables={},
-                channel=Channel.mattermost.value,
-                conversation_id=conversation_id,
-                audit=audit,
-                queued_event=_queued_event,
+                user,
+                agent,
+                version,
+                conversation_id,
             )
-        except ApiError as exc:
-            await _refuse(
-                api, target, channel, exc.code, "unavailable", actor_id=str(user.id), code=exc.code
-            )
-            return None
-        if conversation_id is None and run.conversation_id is not None:
-            await threads.remember(
-                session,
-                channel.id,
-                external_channel_id=post.channel_id,
-                external_thread_id=post.thread_id,
-                conversation_id=run.conversation_id,
-            )
-            await session.commit()
-        run_id, user_id = run.id, user.id
+            if run_id is None:
+                return None
+            user_id = user.id
     return await deliver(
-        channel, api, settings, target, run_id=run_id, user_id=user_id, chunks=chunks
+        channel,
+        api,
+        settings,
+        target,
+        run_id=run_id,
+        user_id=user_id,
+        after=after,
+        chunks=chunks,
+        direct=post.direct,
     )
+
+
+async def _waiting_question(session, conversation_id, user_id) -> uuid.UUID | None:
+    """The person's run in this conversation that waits for their answer (ask_user)."""
+    if conversation_id is None:
+        return None
+    return await session.scalar(
+        select(Run.id)
+        .where(
+            Run.conversation_id == conversation_id,
+            Run.user_id == user_id,
+            Run.status == RunStatus.waiting_user,
+            Run.deleted_at.is_(None),
+        )
+        .order_by(Run.created_at.desc())
+        .limit(1)
+    )
+
+
+async def _start(
+    session, channel, api, target, post, settings, queue, user, agent, version, conversation_id
+) -> uuid.UUID | None:
+    """06a's run for the question; the thread remembers a new conversation for this person."""
+
+    async def audit(session, run: Run, version: AgentVersion) -> None:
+        await write_event(
+            session,
+            AuditEntry(
+                action="start_run",
+                resource_type="run",
+                outcome="success",
+                actor_type="user",
+                actor_id=str(user.id),
+                project_id=str(channel.project_id),
+                resource_id=str(run.id),
+                after={
+                    "agent_id": str(agent.id),
+                    "version": version.version,
+                    "channel": Channel.mattermost.value,
+                    "channel_id": str(channel.id),
+                },
+            ),
+        )
+
+    try:
+        run = await start_run(
+            session,
+            settings,
+            queue,
+            project_id=channel.project_id,
+            agent=agent,
+            version=version,
+            user_id=user.id,
+            created_by=str(user.id),
+            input=post.text,
+            variables={},
+            channel=Channel.mattermost.value,
+            conversation_id=conversation_id,
+            audit=audit,
+            queued_event=_queued_event,
+        )
+    except ApiError as exc:
+        await _refuse(
+            api, target, channel, exc.code, "unavailable", actor_id=str(user.id), code=exc.code
+        )
+        return None
+    if conversation_id is None and run.conversation_id is not None:
+        await threads.remember(
+            session,
+            channel.id,
+            external_channel_id=post.channel_id,
+            external_thread_id=post.thread_id,
+            user_id=user.id,
+            conversation_id=run.conversation_id,
+            direct=post.direct,
+        )
+        await session.commit()
+    return run.id

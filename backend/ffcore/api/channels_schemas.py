@@ -65,6 +65,12 @@ class ChannelCreate(Strict):
     locale: ChannelLocale = Field(
         default=ChannelLocale.en, description="The language the platform writes in the channel."
     )
+    trust_email_accounts: bool | None = Field(
+        default=None,
+        description="Mattermost: also match accounts that sign in with Mattermost's own e-mail and "
+        "password (their owner can change the e-mail address and claim another person's "
+        "platform account). Off by default: only directory accounts (SSO, LDAP) are matched.",
+    )
 
 
 class ChannelUpdate(Strict):
@@ -80,6 +86,7 @@ class ChannelUpdate(Strict):
     )
     callback_base_url: str | None = Field(default=None, max_length=URL_MAX)
     locale: ChannelLocale | None = None
+    trust_email_accounts: bool | None = Field(default=None, description="Mattermost only.")
 
 
 class ChannelOut(Strict):
@@ -97,6 +104,9 @@ class ChannelOut(Strict):
     server_url: str | None = Field(default=None, description="Mattermost only.")
     callback_base_url: str | None = Field(default=None, description="Mattermost only.")
     locale: ChannelLocale = ChannelLocale.en
+    trust_email_accounts: bool = Field(
+        default=False, description="Mattermost only: e-mail/password accounts are matched too."
+    )
     created_by: str
     created_at: datetime
     updated_at: datetime

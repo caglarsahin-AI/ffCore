@@ -262,10 +262,24 @@ async def _decide(
     target = chat.Target(channel_id=thread.external_channel_id, thread_id=thread.external_thread_id)
     # Registered before the hand-off: if this process stops before the segment even starts, the
     # channel's listener still finds it (15-2b, channels/pending.py).
+    # r2 MAJOR-2: the thread decides whose eyes read the rest of the answer (room: placeholders).
     await chat.expect(
-        settings, channel, target, run_id=row.run_id, user_id=run.user_id, after=after
+        settings,
+        channel,
+        target,
+        run_id=row.run_id,
+        user_id=run.user_id,
+        after=after,
+        direct=thread.direct,
     )
     work = chat.deliver(
-        channel, api, settings, target, run_id=row.run_id, user_id=run.user_id, after=after
+        channel,
+        api,
+        settings,
+        target,
+        run_id=row.run_id,
+        user_id=run.user_id,
+        after=after,
+        direct=thread.direct,
     )
     return work, answer

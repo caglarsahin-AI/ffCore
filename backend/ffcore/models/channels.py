@@ -14,7 +14,16 @@ in `secret_encrypted`, shown once at creation or rotation, never returned again.
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, LargeBinary, Text, func
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    LargeBinary,
+    Text,
+    func,
+)
 from sqlalchemy import text as sql_text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -115,7 +124,14 @@ class ChannelIdentity(Base):
 class ChannelThread(Base):
     __tablename__ = "channel_threads"
     __table_args__ = (
-        Index("uq_channel_threads_thread", "channel_id", "external_thread_id", unique=True),
+        # r2 MINOR-1: one row per person in a thread (each keeps their own conversation).
+        Index(
+            "uq_channel_threads_thread",
+            "channel_id",
+            "external_thread_id",
+            "user_id",
+            unique=True,
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -124,6 +140,11 @@ class ChannelThread(Base):
     )
     external_channel_id: Mapped[str] = mapped_column(Text, nullable=False)
     external_thread_id: Mapped[str] = mapped_column(Text, nullable=False)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    # r2 MAJOR-2: a direct message (only there the owner's masked values are revealed).
+    direct: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=sql_text("false"))
     conversation_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False
     )

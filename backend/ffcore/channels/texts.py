@@ -27,6 +27,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "not_member": "You are not a member of this assistant's project.",
         "email_hidden": "Your e-mail address is not visible to the assistant, so you cannot be "
         "matched to a platform account; ask your administrator.",
+        "identity_unverifiable": "Your Mattermost account signs in with an e-mail address and "
+        "password, so the assistant cannot be sure the address is yours; ask your administrator.",
         "forbidden": "You are not allowed to decide this approval ({code}).",
         "approval_gone": "This approval is no longer open ({code}).",
         "rate_limited": "Too many messages right now; try again in a minute.",
@@ -50,6 +52,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "not_member": "Bu asistanın projesinin üyesi değilsiniz.",
         "email_hidden": "E-posta adresiniz asistana görünmüyor, bu yüzden platform hesabıyla "
         "eşlenemiyorsunuz; yöneticinize başvurun.",
+        "identity_unverifiable": "Mattermost hesabınız e-posta ve parolayla giriyor; asistan "
+        "adresin size ait olduğundan emin olamıyor. Yöneticinize başvurun.",
         "forbidden": "Bu onaya karar verme yetkiniz yok ({code}).",
         "approval_gone": "Bu onay artık açık değil ({code}).",
         "rate_limited": "Şu an çok fazla mesaj var; bir dakika sonra yeniden deneyin.",

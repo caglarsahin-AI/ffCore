@@ -1796,7 +1796,8 @@
       "disk_memory": "Disk ya da bellek",
       "checkpoint_purge_overdue": "Checkpoint temizliği gecikti",
       "identity_sync_refused": "Dizin eşitlemesi reddedildi",
-      "channel_identity_unmatched": "Hesabı olmayan kanal kullanıcısı"
+      "channel_identity_unmatched": "Hesabı olmayan kanal kullanıcısı",
+      "channel_listener_failed": "Kanal dinleyicisi hata veriyor"
     },
     "ackedBy": "{who}, {when}",
     "ack": "Onayla",
@@ -2712,6 +2713,8 @@
     "callbackUrlHint": "Biri onay düğmesine bastığında Mattermost sunucusunun FFCore'a ulaştığı adres.",
     "language": "Kanaldaki dil",
     "languageHint": "FFCore'un kanala kendisinin yazdığı satırların dili (kaynaklar, onaylar, retler). Cevaplar agent'a göredir.",
+    "trustEmail": "E-posta/parola hesaplarını kabul et",
+    "trustEmailHint": "Kapalı: yalnız dizininizden (SSO, LDAP) giriş yapan hesaplar eşlenir. Mattermost'ta e-posta/parolayla giren kullanıcı e-posta adresini değiştirip başka birinin platform hesabını üstlenebilir; bunu yalnız sunucunuz engelliyorsa açın.",
     "languages": {
       "en": "İngilizce",
       "tr": "Türkçe"

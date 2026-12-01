@@ -856,6 +856,14 @@ components:
           $ref: '#/components/schemas/ChannelLocale'
           description: The language the platform writes in the channel.
           default: en
+        trust_email_accounts:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Trust Email Accounts
+          description: 'Mattermost: also match accounts that sign in with Mattermost''s own e-mail and
+            password (their owner can change the e-mail address and claim another person''s platform account).
+            Off by default: only directory accounts (SSO, LDAP) are matched.'
       additionalProperties: false
       type: object
       required:
@@ -921,6 +929,11 @@ components:
         locale:
           $ref: '#/components/schemas/ChannelLocale'
           default: en
+        trust_email_accounts:
+          type: boolean
+          title: Trust Email Accounts
+          description: 'Mattermost only: e-mail/password accounts are matched too.'
+          default: false
         created_by:
           type: string
           title: Created By
@@ -1135,6 +1148,11 @@ components:
         locale:
           $ref: '#/components/schemas/ChannelLocale'
           default: en
+        trust_email_accounts:
+          type: boolean
+          title: Trust Email Accounts
+          description: 'Mattermost only: e-mail/password accounts are matched too.'
+          default: false
         created_by:
           type: string
           title: Created By
@@ -1277,6 +1295,12 @@ components:
           anyOf:
           - $ref: '#/components/schemas/ChannelLocale'
           - type: 'null'
+        trust_email_accounts:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Trust Email Accounts
+          description: Mattermost only.
       additionalProperties: false
       type: object
       title: ChannelUpdate

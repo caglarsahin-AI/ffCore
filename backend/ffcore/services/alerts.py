@@ -41,6 +41,8 @@ EMITTED_KINDS = (
     "identity_sync_refused",
     # 15-1 (K-15-0004 A): a channel user with no platform account (channel name and count only).
     "channel_identity_unmatched",
+    # 15-2 r2 MINOR-3: a channel's listener keeps failing (channel name and code only).
+    "channel_listener_failed",
 )
 SEVERITY = {"service_down": "critical", "budget_threshold": "warning"}
 DEFAULT_THRESHOLDS = (50, 80, 100)

@@ -33,7 +33,7 @@ from ffcore.api.common import ERROR_RESPONSES, SessionDep, conflict, invalid, no
 from ffcore.channels import kinds, service
 from ffcore.channels.mattermost import MattermostError, RestApi
 from ffcore.channels.origins import OriginRefused, normalize_origins
-from ffcore.core.audit import audited
+from ffcore.core.audit import AuditEntry, audited, request_context, write_event
 from ffcore.core.auth import Actor, require_role
 from ffcore.core.config import Settings, get_settings
 from ffcore.models.agents import Agent
@@ -118,6 +118,20 @@ def _mattermost_config(body, settings: Settings, config: dict) -> dict:
     return out
 
 
+WIDGET_ONLY = ("allowed_origins", "greeting")
+MATTERMOST_ONLY = ("server_url", "callback_base_url", "bot_token", "trust_email_accounts")
+
+
+def _not_for_kind(body, kind: str) -> None:
+    """r2 NOTE-3: another kind's field is refused (creation as update), never dropped."""
+    foreign = WIDGET_ONLY if kind == "mattermost" else MATTERMOST_ONLY
+    if any(getattr(body, name) not in (None, []) for name in foreign):
+        raise invalid(
+            "channel_field_not_for_kind",
+            f"These fields are not for {kind} channels: {', '.join(foreign)}.",
+        )
+
+
 def _require_mattermost(config: dict, token: str | None) -> None:
     missing = [k for k in ("server_url", "callback_base_url") if not config.get(k)]
     if not token:
@@ -164,6 +178,7 @@ async def _out(session, row: ChannelRow) -> ChannelOut:
         server_url=config.get("server_url"),
         callback_base_url=config.get("callback_base_url"),
         locale=config.get("locale") or "en",
+        trust_email_accounts=bool(config.get("trust_email_accounts", False)),
         created_by=row.created_by,
         created_at=row.created_at,
         updated_at=row.updated_at,
@@ -196,11 +211,13 @@ async def create_channel(
             "channel_kind_not_available",
             f"{body.kind.value} channels cannot be added in this installation yet.",
         )
+    _not_for_kind(body, body.kind.value)
     agent = await _agent(session, project_id, body.agent_key)
     key = service.new_signing_key()
     config: dict = {"rate_limit_per_min": body.rate_limit_per_min, "locale": body.locale.value}
     if body.kind.value == "mattermost":
         config = _mattermost_config(body, settings, config)
+        config["trust_email_accounts"] = bool(body.trust_email_accounts)
         _require_mattermost(config, body.bot_token)
         secret = service.seal_secret({"signing_key": key, "bot_token": body.bot_token}, settings)
     else:
@@ -265,14 +282,22 @@ async def update_channel(
         row.status = body.status.value
     if body.locale is not None:
         config["locale"] = body.locale.value
-    mattermost_fields = (body.server_url, body.callback_base_url, body.bot_token)
+    mattermost_fields = (
+        body.server_url,
+        body.callback_base_url,
+        body.bot_token,
+        body.trust_email_accounts,
+    )
     if row.kind == "mattermost":
         config = _mattermost_config(body, settings, config)
+        if body.trust_email_accounts is not None:
+            config["trust_email_accounts"] = body.trust_email_accounts
         if body.bot_token is not None:
             secret = service.channel_secret(row, settings)
             row.secret_encrypted = service.seal_secret(
                 {**secret, "bot_token": body.bot_token}, settings
             )
+            await _token_replaced(session, request, actor, project_id, row.id)
     elif any(v is not None for v in mattermost_fields):
         raise invalid("channel_field_not_for_kind", "These fields are for Mattermost channels.")
     if body.agent_key is not None:
@@ -293,6 +318,28 @@ async def update_channel(
     await session.flush()
     await session.refresh(row)
     return await _out(session, row)
+
+
+async def _token_replaced(session, request: Request, actor, project_id, channel_id) -> None:
+    """r2 NOTE-5: the update's own row shows the config only (the token is in the encrypted
+    secret), so a replaced bot token is its own row, in the same transaction, without the token."""
+    request_id, ip = request_context(request)
+    await write_event(
+        session,
+        AuditEntry(
+            action="replace_channel_bot_token",
+            resource_type="channel",
+            outcome="success",
+            actor_type=actor.actor_type,
+            actor_id=actor.actor_id,
+            project_id=str(project_id),
+            resource_id=str(channel_id),
+            after={"bot_token_replaced": True},
+            request_id=request_id,
+            ip=ip,
+            via_key_id=getattr(actor, "via_key_id", None),
+        ),
+    )
 
 
 @router.post(

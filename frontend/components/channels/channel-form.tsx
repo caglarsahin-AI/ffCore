@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { FieldShell, SELECT, TextField } from "@/components/form-parts";
+import { CheckField, FieldShell, SELECT, TextField } from "@/components/form-parts";
 import { Button } from "@/components/ui/button";
 import { useReportError } from "@/components/use-report-error";
 import { useAgents } from "@/lib/api/agents-queries";
@@ -52,6 +52,8 @@ export function ChannelForm({ projectId, onCreated, onCancel }: { projectId: str
   const [botToken, setBotToken] = useState("");
   const [callbackUrl, setCallbackUrl] = useState(typeof window === "undefined" ? "" : window.location.origin);
   const [language, setLanguage] = useState<ChannelLocale>("en");
+  // 15-2 r2 MAJOR-3: off by default; only directory accounts are matched unless the admin says so.
+  const [trustEmail, setTrustEmail] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const info = new Map((kinds.data ?? []).map((k) => [k.kind, k]));
   const runnable = (agents.data ?? []).filter((a) => a.kind !== "external");
@@ -91,7 +93,7 @@ export function ChannelForm({ projectId, onCreated, onCancel }: { projectId: str
     // The language field is shown for Mattermost only; a widget writes no platform lines.
     const common = { kind, name: name.trim(), agent_key: agentKey, rate_limit_per_min: rate, locale: mattermost ? language : "en" } as const;
     const body: ChannelCreate = mattermost
-      ? { ...common, server_url: serverUrl.trim(), bot_token: botToken.trim(), callback_base_url: callbackUrl.trim() }
+      ? { ...common, server_url: serverUrl.trim(), bot_token: botToken.trim(), callback_base_url: callbackUrl.trim(), trust_email_accounts: trustEmail }
       : { ...common, allowed_origins: list, greeting: greeting.trim() || null };
     try {
       const created = await create.mutateAsync(body);
@@ -148,6 +150,10 @@ export function ChannelForm({ projectId, onCreated, onCancel }: { projectId: str
               </select>
             )}
           </FieldShell>
+          <div className="flex flex-col gap-1">
+            <CheckField id="channel-trust-email" label={t("trustEmail")} checked={trustEmail} onChange={setTrustEmail} />
+            <p className="text-xs text-muted-foreground">{t("trustEmailHint")}</p>
+          </div>
         </>
       ) : (
         <>

@@ -43,6 +43,7 @@ log = logging.getLogger(__name__)
 LEASE_PREFIX = "ffcore:channels:listener"
 RECONNECT_S = (1.0, 2.0, 5.0, 10.0, 30.0)
 ANSWERS_AT_ONCE = 16  # per channel; the channel's rate limit and LLM_SLOTS bound the rest
+ALERT_AFTER = 5  # failures in a row before the admins hear of it (r2 MINOR-3)
 
 _RENEW = """
 if redis.call('get', KEYS[1]) == ARGV[1] then
@@ -146,6 +147,7 @@ async def recover(
                 after=entry.after,
                 chunks=wiring.chunks,
                 register=False,
+                direct=entry.direct,
             )
             delivered += 1
         except Exception:  # noqa: BLE001 - tried once; logged with the run, never retried forever
@@ -163,8 +165,24 @@ async def _answer(channel, post, api, settings, wiring, limiter) -> None:
             log.exception("channel_answer_failed channel=%s post=%s", channel.id, post.post_id)
 
 
+async def _alert(channel, settings: Settings, code: str) -> None:
+    """r2 MINOR-3: the project's admins hear that nobody is answering (03c alert, once per
+    channel and hour; channel name and code only)."""
+    from ffcore.services import alerts
+
+    hour = datetime.now(UTC).strftime("%Y-%m-%dT%H")
+    await alerts.emit(
+        settings,
+        "channel_listener_failed",
+        {"channel_id": str(channel.id), "channel": channel.name, "code": code},
+        project_id=channel.project_id,
+        dedupe_key=f"channel_listener_failed:{channel.id}:{hour}",
+    )
+
+
 async def _listen(channel, api, events, settings, wiring, tg) -> None:
-    """The socket, reopened with a growing pause after each failure, until cancelled."""
+    """The socket, reopened with a growing pause after each failure, until cancelled. From the
+    ALERT_AFTER-th failure in a row (a revoked token, a server gone) the admins are alerted."""
     limiter = anyio.CapacityLimiter(ANSWERS_AT_ONCE)
     failures = 0
     while True:
@@ -178,9 +196,23 @@ async def _listen(channel, api, events, settings, wiring, tg) -> None:
             log.warning("channel_socket_closed channel=%s", channel.id)
         except MattermostError as exc:
             log.warning("channel_socket_failed channel=%s code=%s", channel.id, exc.code)
+            if failures + 1 >= ALERT_AFTER:
+                try:
+                    await _alert(channel, settings, exc.code)
+                except Exception:  # noqa: BLE001 - the alert store down must not stop the socket
+                    log.exception("channel_listener_alert_failed channel=%s", channel.id)
         pause = wiring.reconnect_s[min(failures, len(wiring.reconnect_s) - 1)]
         failures += 1
         await anyio.sleep(pause)
+
+
+async def report_left(client, channel_id) -> int:
+    """r2 NOTE-4: a channel let go for good (disabled, deleted) may leave answers on their way;
+    nobody delivers them now, so they are logged (the registry expires them, pending.TTL_S)."""
+    left = int(await client.hlen(pending.key(channel_id)))
+    if left:
+        log.warning("channel_pending_left channel=%s count=%d", channel_id, left)
+    return left
 
 
 async def _keep_lease(lease: Lease, scope: anyio.CancelScope, every_s: float) -> None:
@@ -246,6 +278,8 @@ async def run(settings: Settings, wiring: Wiring, *, stop: anyio.Event | None = 
                     if current is None or fingerprint(current) != mark:
                         scope.cancel()  # let go: disabled, deleted or changed (taken next poll)
                         running.pop(channel_id, None)
+                        if current is None:
+                            await report_left(client, channel_id)
                 for channel_id, channel in channels.items():
                     if channel_id in running:
                         continue

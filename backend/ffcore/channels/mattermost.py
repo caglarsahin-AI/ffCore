@@ -62,6 +62,9 @@ class MattermostUser:
     user_id: str
     username: str
     email: str  # empty when the server's privacy settings hide it from the bot
+    # How the account signs in: "" for Mattermost's own e-mail/password (its owner can change
+    # the e-mail), else the directory ("ldap", "saml", "gitlab", "office365", ...).
+    auth_service: str = ""
 
 
 class MattermostError(Exception):
@@ -87,6 +90,26 @@ class MattermostEvents(Protocol):
     def events(self) -> AsyncIterator[dict]: ...
 
 
+# A post that is not its user's own typing (15-2 r2 MAJOR-3 a): an incoming webhook posts under
+# its creator's user id (anyone with the URL writes as them), a bot or integration likewise, and
+# `override_username` shows another name. None of them asks a question in anyone's name.
+NOT_A_PERSON = (
+    ("from_webhook", "channel_post_from_webhook"),
+    ("from_bot", "channel_post_from_bot"),
+    ("override_username", "channel_post_overridden_name"),
+)
+
+
+def _not_a_person(props: dict) -> str | None:
+    for prop, code in NOT_A_PERSON:
+        value = props.get(prop)
+        if prop == "override_username" and value:
+            return code
+        if str(value).lower() == "true":
+            return code
+    return None
+
+
 def read_post(event: dict, bot: BotIdentity) -> IncomingPost | None:
     """The question in a `posted` event, or None when the bot is not being asked anything."""
     if event.get("event") != "posted":
@@ -97,6 +120,11 @@ def read_post(event: dict, bot: BotIdentity) -> IncomingPost | None:
     except (TypeError, ValueError):
         return None
     if not post.get("id") or post.get("type") or post.get("user_id") == bot.user_id:
+        return None
+    props = post.get("props") if isinstance(post.get("props"), dict) else {}
+    refused = _not_a_person(props)
+    if refused is not None:
+        log.info("channel_post_ignored code=%s post=%s", refused, post["id"])
         return None
     text = str(post.get("message") or "").strip()
     direct = data.get("channel_type") == "D"
@@ -160,6 +188,7 @@ class RestApi:
             user_id=str(data["id"]),
             username=str(data.get("username", "")),
             email=str(data.get("email") or ""),
+            auth_service=str(data.get("auth_service") or ""),
         )
 
     async def create_post(self, payload: dict[str, Any]) -> str:

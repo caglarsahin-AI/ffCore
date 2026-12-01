@@ -1796,7 +1796,8 @@
       "disk_memory": "Disk or memory",
       "checkpoint_purge_overdue": "Checkpoint purge overdue",
       "identity_sync_refused": "Directory sync refused",
-      "channel_identity_unmatched": "Channel user without an account"
+      "channel_identity_unmatched": "Channel user without an account",
+      "channel_listener_failed": "Channel listener failing"
     },
     "ackedBy": "{who}, {when}",
     "ack": "Acknowledge",
@@ -2712,6 +2713,8 @@
     "callbackUrlHint": "The address at which the Mattermost server reaches FFCore when someone presses an approval button.",
     "language": "Language in the channel",
     "languageHint": "The language of the lines FFCore itself writes in the channel (sources, approvals, refusals). Answers follow the agent.",
+    "trustEmail": "Accept e-mail/password accounts",
+    "trustEmailHint": "Off: only accounts that sign in through your directory (SSO, LDAP) are matched. A Mattermost e-mail/password user can change their e-mail address and so claim another person's platform account; turn this on only if your server stops that.",
     "languages": {
       "en": "English",
       "tr": "Turkish"

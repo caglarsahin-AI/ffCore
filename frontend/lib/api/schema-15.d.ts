@@ -253,6 +253,11 @@ export interface components {
              * @default en
              */
             locale: components["schemas"]["ChannelLocale"];
+            /**
+             * Trust Email Accounts
+             * @description Mattermost: also match accounts that sign in with Mattermost's own e-mail and password (their owner can change the e-mail address and claim another person's platform account). Off by default: only directory accounts (SSO, LDAP) are matched.
+             */
+            trust_email_accounts?: boolean | null;
         };
         /** ChannelCreated */
         ChannelCreated: {
@@ -294,6 +299,12 @@ export interface components {
             callback_base_url?: string | null;
             /** @default en */
             locale: components["schemas"]["ChannelLocale"];
+            /**
+             * Trust Email Accounts
+             * @description Mattermost only: e-mail/password accounts are matched too.
+             * @default false
+             */
+            trust_email_accounts: boolean;
             /** Created By */
             created_by: string;
             /**
@@ -423,6 +434,12 @@ export interface components {
             callback_base_url?: string | null;
             /** @default en */
             locale: components["schemas"]["ChannelLocale"];
+            /**
+             * Trust Email Accounts
+             * @description Mattermost only: e-mail/password accounts are matched too.
+             * @default false
+             */
+            trust_email_accounts: boolean;
             /** Created By */
             created_by: string;
             /**
@@ -488,6 +505,11 @@ export interface components {
             /** Callback Base Url */
             callback_base_url?: string | null;
             locale?: components["schemas"]["ChannelLocale"] | null;
+            /**
+             * Trust Email Accounts
+             * @description Mattermost only.
+             */
+            trust_email_accounts?: boolean | null;
         };
         /** CurrentUser */
         CurrentUser: {
