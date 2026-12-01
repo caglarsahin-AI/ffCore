@@ -94,7 +94,7 @@ def r_hero(sec, lang, rel, page):
             img(rel, prod["logo"]["dark"]), prod["name"], img(rel, prod["logo"]["light"]), prod["name"])
     elif prod and prod.get("icon"):
         plogo = '<img class="prod-logo" src="%s" alt="%s" width="56" height="56">' % (img(rel, prod["icon"]), prod["name"])
-    left = (plogo + '<p class="kicker">%s</p><h1>%s</h1><p class="lead">%s</p>' % (t(sec.get("kicker"), lang, "kicker"), t(sec["h1"], lang, "h1"), t(sec.get("lead"), lang, "lead"))
+    left = (('<div class="plogo plogo-l">%s</div>' % plogo if plogo else '') + '<p class="kicker">%s</p><h1>%s</h1><p class="lead">%s</p>' % (t(sec.get("kicker"), lang, "kicker"), t(sec["h1"], lang, "h1"), t(sec.get("lead"), lang, "lead"))
             + ('<div class="actions">%s</div>' % acts if acts else "") + ('<div class="badges">%s</div>' % badges if badges else ""))
     right = ""
     if sec.get("logo"):
@@ -107,6 +107,7 @@ def r_hero(sec, lang, rel, page):
         else:
             pic = '<img src="%s" alt="%s" loading="lazy">' % (img(rel, im["src"]), alt)
         right = '<div class="frame"><div class="bar"><i></i><i></i><i></i><span>%s</span></div><div class="in">%s</div></div>' % (t(im.get("bar"), lang, "img bar"), pic)
+        if plogo: right = '<div class="hero-side"><div class="plogo plogo-r">%s</div>%s</div>' % (plogo, right)
     if sec.get("compact"):
         return '<section class="hero" style="padding:48px 0 24px"><div class="wrap">%s</div></section>' % left
     return '<section class="hero"><div class="wrap hero-grid"><div>%s</div>%s</div></section>' % (left, right)

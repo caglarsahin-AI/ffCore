@@ -63,6 +63,7 @@ img,svg{max-width:100%;height:auto}
 .badge.b-grey{color:var(--muted)}
 .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
 @media (max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.plogo-r{display:none}.hero-side .plogo-r{margin:0 0 18px}@media (min-width:901px){.hero-side .plogo-r{display:block}.hero-grid:has(.hero-side) .plogo-l{display:none}}
 .hero-logo{display:flex;justify-content:center}.hero-mark{display:flex;align-items:center;gap:22px;padding:28px 32px;border:1px solid var(--border);border-radius:20px;background:var(--panel);box-shadow:var(--shadow)}
 .hero-mark img{width:120px;height:120px;border-radius:24px;filter:drop-shadow(0 12px 30px rgba(255,138,61,.3))}
 .hero-cat{color:var(--text);font-weight:700;font-size:1.25rem;letter-spacing:-.2px;line-height:1.2;margin:0 0 12px}
