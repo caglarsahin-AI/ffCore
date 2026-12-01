@@ -1,0 +1,119 @@
+page:
+  id: core
+  path: core/
+  product: ffcore
+  seo:
+    title: {en: "FFCore — Enterprise AI Agent Platform", tr: "FFCore — Kurumsal Yapay Zekâ Platformu"}
+    description:
+      en: "AI assistants integrated with your systems, you stay in control: cited answers, approved transactions, masked personal data, every step logged. Runs in an EU region or on your own servers."
+      tr: "Sistemlerinize entegre YZ asistanları, kontrol sizde: kaynaklı cevap, onaylı işlem, maskelenmiş kişisel veri, her adım kayıtlı. AB bölgesinde ya da kendi sunucunuzda çalışır."
+    og_image: assets/img/og/og-ffcore.png
+
+sections:
+  - hero:
+      kicker: {en: "FFCore · Enterprise AI Agent Platform", tr: "FFCore · Kurumsal Yapay Zekâ Platformu"}
+      h1: {en: 'AI assistants integrated with your systems, <span class="accent">you stay in control</span>', tr: 'Sistemlerinize entegre YZ asistanları, <span class="accent">kontrol sizde</span>'}
+      lead:
+        en: "FFCore is an enterprise AI platform that lets companies use AI without losing control. You build AI assistants integrated with your business systems and documents; each one sees only what the user is permitted to see. Every assistant answers from your organisation's knowledge and cites its source; when it doesn't know, it says so. It never moves money or data on its own: it prepares, an authorised person approves. Personal data is masked, and every step is logged."
+        tr: "FFCore, şirketlerin yapay zekâyı kontrolü kaybetmeden kullanmasını sağlayan kurumsal yapay zekâ platformu. İş sistemlerinize ve belgelerinize entegre YZ asistanları kurarsınız; her biri yalnız kullanıcının yetkisinin gördüğü veriyle çalışır. Her asistan kurumun bilgisiyle cevap verir ve kaynağını gösterir; bilmediğinde \"bilmiyorum\" der. Para ve veri hareketini kendisi yapmaz: hazırlar, yetkili onaylar. Kişisel veri maskelenir, her adım kayıtlı kalır."
+      badges:
+        - {text: {en: Personal data protection, tr: Kişisel veri koruması}, cls: b-blue}
+        - {text: {en: Every step logged, tr: Her adım kayıtlı}, cls: b-violet}
+        - {text: {en: Cited answers, tr: Kaynaklı cevap}, cls: b-orange}
+        - {text: {en: Approved transactions, tr: Onaylı işlem}, cls: b-green}
+      actions:
+        - {label: {en: Discuss an AI pilot, tr: YZ pilotunu görüşelim}, href: "contact/?product=ffcore", primary: true}
+      image: {src: assets/img/core/approval, theme: true, alt: {en: "Approval screen: the assistant stopped before an action; an authorised person decides", tr: "Onay ekranı: asistan eylemden önce durdu; yetkili karar verir"}, bar: {en: "Console · approval queue (real screen, test data)", tr: "Konsol · onay kuyruğu (gerçek ekran, test verisi)"}}
+
+  - audiences:
+      h2: {en: "Two readers, one platform", tr: "İki okuyucu, tek platform"}
+      items:
+        - who: {en: "Business leaders · CEO, CFO, board", tr: "İş yöneticileri · CEO, CFO, icra kurulu"}
+          t: {en: "Answers you can act on", tr: "Üzerine karar verebileceğiniz cevaplar"}
+          list:
+            - {en: "Every answer shows its source, section and date; no source, no claim.", tr: "Her cevap kaynağını, bölümünü ve tarihini gösterir; kaynak yoksa iddia yok."}
+            - {en: "Money and data never move without an authorised approval; who approved what is on record.", tr: "Para ve veri yetkili onayı olmadan hareket etmez; kim neyi onayladı kayıtlı."}
+            - {en: "A weekly management summary and a \"why\" analysis, built from your own data layer.", tr: "Kendi veri katmanınızdan haftalık yönetim özeti ve \"neden\" analizi."}
+          cls: warm
+        - who: {en: "Technology leaders · CIO, CTO, IT", tr: "Teknoloji yöneticileri · CIO, CTO, BT"}
+          t: {en: "Control you can audit", tr: "Denetleyebileceğiniz kontrol"}
+          list:
+            - {en: "Enterprise sign-in (AD/LDAP, OIDC); assistants see what the user's role sees.", tr: "Kurumsal giriş (AD/LDAP, OIDC); asistanlar kullanıcının rolünün gördüğünü görür."}
+            - {en: "Model choice is yours: a provider in an EU region or an open model on your own servers.", tr: "Model seçimi sizin: AB bölgesinde bir sağlayıcı ya da kendi sunucunuzda açık model."}
+            - {en: "Tools through OpenAPI, read-only SQL, document sources; evaluation sets prove each change.", tr: "OpenAPI araçları, salt okunur SQL, belge kaynakları; sınav setleri her değişikliği kanıtlar."}
+          cls: cyan
+
+  - pains:
+      h2: {en: "Four everyday problems, FFCore's answer", tr: "Dört gündelik dert, FFCore'un cevabı"}
+      items:
+        - today: {en: "Information is scattered and answers can be slow: people check files and records one by one.", tr: "Bilgi dağınık, cevap gecikebiliyor: ilgili dosyalara ve kayıtlara tek tek bakılır."}
+          with: {en: "Ask the assistant; it answers from integrated systems and documents, with sources, within the user's permissions.", tr: "Asistana sorulur; entegre sistemlerden ve belgelerden, kaynaklı ve yetkiye göre cevap verir."}
+          status: available
+        - today: {en: "Tasks can be forgotten.", tr: "İşler unutulabiliyor."}
+          with: {en: "A task-list assistant prepares a personal morning and evening summary.", tr: "İş listesi asistanı kişiye özel sabah ve akşam özeti hazırlar."}
+          status: pilot
+        - today: {en: "Personal data can leak to outside AI tools.", tr: "Kişisel veri dışarıdaki YZ araçlarına gidebiliyor."}
+          with: {en: "Documents are masked on ingestion; even a cloud model receives placeholders, not names.", tr: "Belgeler içeri alınırken maskelenir; bulut modeline bile isim değil yer tutucu gider."}
+          status: available
+        - today: {en: "Competitors speed up while internal processes stay slow: late information delays decisions.", tr: "Rakipler hızlanırken şirket içi süreçler yavaş kalabiliyor: bilgi geç gelince karar gecikir."}
+          with: {en: "The assistant brings the information, prepares the work and triggers your own process through your API; the critical step stays with the authorised person.", tr: "Asistan bilgiyi getirir, işi hazırlar, kendi programınızdaki süreci API'nizle başlatır; kritik adım yetkilinin."}
+          status: available
+
+  - features:
+      h2: {en: "Control and trust, in that order", tr: "Önce kontrol, sonra güven"}
+      cols: 3
+      items:
+        - {icon: lock, t: {en: Your data stays with you, tr: Veri sizde kalır}, p: {en: "Data, rules and records stay in your company; the model runs in the cloud or on your own servers.", tr: "Veri, kurallar, kayıtlar kurumda; model bulutta ya da kendi sunucunuzda."}}
+        - {icon: user, t: {en: Access by permission, tr: Yetkiye göre erişim}, p: {en: "Enterprise sign-in; the assistant works only with data the user's role can see.", tr: "Kurumsal giriş; asistan kullanıcının yetkisinin gördüğü veriyle çalışır."}}
+        - {icon: mask, t: {en: Personal data protection, tr: Kişisel veri koruması}, p: {en: "Masked on ingestion and in every request to a provider; it cannot be switched off.", tr: "İçeri alınırken ve sağlayıcıya giden her istekte maskelenir; kapatılamaz."}}
+        - {icon: chart, cls: violet, t: {en: Every step logged, tr: Her adım kayıtlı}, p: {en: "Every request, tool call and approval is traced; cost is visible per answer.", tr: "Her istek, araç çağrısı ve onay izlenir; maliyet cevap başına görünür."}}
+        - {icon: cite, cls: warm, t: {en: Cited answers, tr: Kaynaklı cevap}, p: {en: "Document, section and date; if there is no source, the assistant says it does not know.", tr: "Belge, bölüm ve tarih; kaynak yoksa asistan bilmediğini söyler."}}
+        - {icon: check, cls: green, t: {en: Approved transactions, tr: Onaylı işlem}, p: {en: "Money and data movements wait for an authorised person; the decision and its time are on record.", tr: "Para ve veri hareketi yetkiliyi bekler; karar ve zamanı kayıtlı."}}
+
+  - use_cases:
+      h2: {en: "Examples", tr: "Örnekler"}
+      intro: {en: "Three assistant types we build first. Each is defined per role or department and tested with its own evaluation set.", tr: "İlk kurduğumuz üç asistan türü. Her biri role ya da birime göre tanımlanır ve kendi sınav setiyle test edilir."}
+      items:
+        - {t: {en: Employee assistant, tr: Çalışan asistanı}, d: {en: "Policies, contracts and system lookups with sources; unknowns are logged and routed.", tr: "Politika, sözleşme ve sistem sorguları kaynaklı; bilinmeyen kayıtlanır ve yönlendirilir."}, status: available}
+        - {t: {en: Approved transaction, tr: Onaylı işlem}, d: {en: "The assistant matches invoice, order and receipt and prepares the payment; finance approves.", tr: "Asistan fatura, sipariş ve teslimatı eşleştirir, ödemeyi hazırlar; finans onaylar."}, status: available}
+        - {t: {en: Management summary and \"why\", tr: Yönetim özeti ve \"neden\"}, d: {en: "Weekly summary from the reporting layer; root-cause hypotheses with evidence; actions go to approval.", tr: "Raporlama katmanından haftalık özet; kanıtlı kök neden hipotezleri; aksiyonlar onaya gider."}, status: pilot}
+
+  - diagram:
+      h2: {en: "One platform: knowledge, tools, rules, models", tr: "Tek platform: bilgi, araçlar, kurallar, modeller"}
+      part: katmanlar
+      bar: {en: "FFCore layers", tr: "FFCore katmanları"}
+      points:
+        - en: "<b>Knowledge base:</b> documents, FAQs, policies; document-level access; scheduled sync from Confluence, Jira, SharePoint and network folders."
+          tr: "<b>Bilgi tabanı:</b> belgeler, SSS, politikalar; belge düzeyinde erişim; Confluence, Jira, SharePoint ve ağ klasöründen düzenli senkron."
+        - en: "<b>Tools:</b> your systems through OpenAPI, read-only SQL on your reporting data; approval rules per action."
+          tr: "<b>Araçlar:</b> sistemleriniz OpenAPI ile, raporlama verinizde salt okunur SQL; eylem başına onay kuralı."
+        - en: "<b>Model gateway:</b> provider-independent, with quotas, spending caps and evaluation sets."
+          tr: "<b>Model geçidi:</b> sağlayıcı bağımsız; kota, harcama tavanı ve sınav setleriyle."
+
+  - diagram:
+      h2: {en: "Where your data goes, and where it does not", tr: "Veriniz nereye gider, nereye gitmez"}
+      part: veri-siniri
+      bar: {en: "Data boundary · your dedicated installation", tr: "Veri sınırı · size ayrılmış kurulum"}
+      points:
+        - en: "Structured data arrives through FFEngine (bronze → silver → gold) or any reporting database you already have; documents pass raw → silver → gold through three quality gates."
+          tr: "Yapısal veri FFEngine ile (bronz → silver → gold) ya da elinizdeki raporlama veritabanından gelir; belgeler üç kalite kapısından ham → silver → gold geçer."
+        - en: "Only masked text leaves for the model; outbound calls pass an allow-list; everything else stays inside."
+          tr: "Modele yalnız maskeli metin gider; dış çağrılar izin listesinden geçer; gerisi içeride kalır."
+
+  - deployment:
+      h2: {en: "Deployment: your choice, same product", tr: "Dağıtım: tercih sizin, ürün aynı"}
+      items:
+        - {icon: cloud, t: {en: Model from a provider, tr: Sağlayıcıdan model}, p: {en: "Azure OpenAI, AWS Bedrock or Anthropic in an EU region; data is not used for training under enterprise terms.", tr: "AB bölgesinde Azure OpenAI, AWS Bedrock ya da Anthropic; kurumsal sözleşmeyle veri eğitimde kullanılmaz."}}
+        - {icon: server, cls: green, t: {en: Your own servers or cloud account, tr: Kendi sunucunuz ya da bulut hesabınız}, p: {en: "Open models on your infrastructure, including closed networks; same assistants, same console.", tr: "Kendi altyapınızda açık modeller, kapalı ağ dâhil; aynı asistanlar, aynı konsol."}}
+        - {icon: shield, cls: violet, t: {en: Operated for you, tr: Sizin için işletilen}, p: {en: "A dedicated installation in an EU region, run by us; no shared tenancy; portable when you want to move.", tr: "AB bölgesinde size ayrılmış kurulum, bizim işlettiğimiz; paylaşımlı kiracılık yok; istediğinizde taşınır."}}
+
+  - callout:
+      logo: true
+      text:
+        en: "<b>Pilot:</b> six weeks, two scenarios, measured results. Scope and acceptance criteria are agreed up front; the decision at week six is continue, extend or stop."
+        tr: "<b>Pilot:</b> altı hafta, iki senaryo, sayılarla sonuç. Kapsam ve kabul kriterleri baştan birlikte yazılır; altıncı haftada karar devam, genişlet ya da dur."
+
+  - cta:
+      h2: {en: "Discuss an AI pilot", tr: "YZ pilotunu görüşelim"}
+      p: {en: "Bring one process and the documents around it. We come back with two scenarios and exit criteria.", tr: "Bir süreç ve etrafındaki belgeleri getirin. İki senaryo ve çıkış kriteriyle döneriz."}
+      button: {label: {en: Contact sales, tr: İletişime geçin}, href: "contact/?product=ffcore"}

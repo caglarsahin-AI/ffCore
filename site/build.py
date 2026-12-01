@@ -1,0 +1,336 @@
+# -*- coding: utf-8 -*-
+"""Axentra · FF ürün ailesi sitesinin üreticisi.
+
+Kullanım:  py -3.12 -X utf8 site/build.py [--release]
+Girdi:     content/site.yaml, content/products.yaml, content/pages/*.yaml, src/{site.css,site.js,img,parts}
+Çıktı:     dist/ (yayın kökü; file:// ile de açılır)
+Kurallar:  metinler {en, tr}; eksik çeviri geliştirmede uyarı, --release'te hata. Yasaklı sözler (TR, görünen metin) her zaman hata.
+           status: roadmap | verification_required olan bölümler yayınlanmaz.
+"""
+import io, os, re, sys, json, shutil, html as H
+HERE = os.path.dirname(os.path.abspath(__file__))
+ASSETS = os.path.normpath(os.path.join(HERE, ".."))
+sys.path.insert(0, os.path.join(ASSETS, "deckkit"))
+import yaml
+from deckkit import ICONS
+
+RELEASE = "--release" in sys.argv
+WARN = []
+def warn(msg): WARN.append(msg)
+def die(msg): print("HATA:", msg); sys.exit(1)
+
+def load(p): return yaml.safe_load(io.open(p, encoding="utf-8"))
+SITE = load(os.path.join(HERE, "content", "site.yaml"))
+PRODUCTS = load(os.path.join(HERE, "content", "products.yaml"))
+PAGES = [load(os.path.join(HERE, "content", "pages", n + ".yaml")) for n in ["home", "engine", "governance", "core", "contact", "privacy"]]
+S = SITE["site"]; LANGS = S["langs"]; DEFAULT = S["default_lang"]
+PROD = {p["id"]: p for p in PRODUCTS["products"]}
+BANNED_TR = ["ajan", "sohbet botu", "çağrı merkezi", "dijital çalışan", "kiralayın", "devrim", "sorunsuz"]
+OLD_DOMAIN = "fastflowsuit.com"
+BANNED_BRAND = ["FastFlow", "FASTFLOW", "Fastflow", "fastflowtech"]   # eski çatı adı görünen metinde kalmaz (karar 30 Kasım 2026); alan adı/e-posta küçük harf geçer
+
+# ---------- i18n ----------
+def T(v, lang, ctx=""):
+    """{en,tr} sözlüğünü dile çözer; düz metni olduğu gibi verir."""
+    if isinstance(v, dict) and ("en" in v or "tr" in v):
+        if lang in v and v[lang] is not None: return str(v[lang])
+        warn("eksik çeviri [%s] %s: %r" % (lang, ctx, v.get("en") or v.get("tr")))
+        return str(v.get("en") or v.get("tr") or "")
+    return "" if v is None else str(v)
+
+def lint_text(txt, lang, ctx):
+    low = txt.lower()
+    if OLD_DOMAIN in low: die("eski alan adı: %s (%s)" % (OLD_DOMAIN, ctx))
+    for w in BANNED_BRAND:
+        if w in txt: die("eski çatı adı '%s' görünen metinde (%s): %s" % (w, ctx, txt[:80]))
+    if lang == "tr":
+        plain = re.sub(r"<[^>]+>", " ", low)
+        for w in BANNED_TR:
+            if re.search(r"(?<![a-zçğıöşü])%s" % re.escape(w), plain):
+                if w == "ajan" and "ajans" in plain: continue
+                die("yasaklı söz '%s' (%s): %s" % (w, ctx, txt[:80]))
+        if re.search(r"(?<![a-zçğıöşü])bağlı(?![a-zçğıöşü])", plain) and "entegre" not in plain:
+            warn("'bağlı' kullanımı (%s): %s" % (ctx, txt[:80]))
+    if RELEASE and re.search(r"\[[A-ZÇĞİÖŞÜ][^\]]{2,}\]", txt): die("yer tutucu kaldı (%s): %s" % (ctx, txt[:80]))
+    return txt
+
+def t(v, lang, ctx=""):
+    return lint_text(T(v, lang, ctx), lang, ctx)
+
+# ---------- parçalar ----------
+PART_DIRS = [os.path.join(HERE, "src", "parts"), os.path.join(ASSETS, "ffcore-sunum", "parts"), os.path.join(ASSETS, "deckkit", "parts")]
+def part(name):
+    for d in PART_DIRS:
+        p = os.path.join(d, name + ".svg")
+        if os.path.exists(p): return themeize(io.open(p, encoding="utf-8").read())
+    die("çizim yok: " + name)
+def themeize(svg):
+    return (svg.replace("#9db0c2", "var(--line-2)").replace("#0d0e12", "var(--bg)").replace("#22d3ee", "var(--cyan)")
+               .replace('fill="#fff"', 'fill="var(--bg)"'))
+def ic(name, cls="icon"):
+    return '<span class="%s" aria-hidden="true"><svg viewBox="0 0 24 24">%s</svg></span>' % (cls, ICONS.get(name, ICONS["check"]))
+
+# ---------- yol yardımcıları ----------
+def page_rel(page, lang):
+    depth = (1 if lang != DEFAULT else 0) + (1 if page["page"]["path"] else 0)
+    return "../" * depth
+def page_url(page, lang):
+    return S["base_url"] + "/" + ("" if lang == DEFAULT else lang + "/") + page["page"]["path"]
+CUR = {"lang": DEFAULT}
+def href(rel, path):  # path site köküne göre ("engine/", "contact/?product=x", "#products"); TR sayfalarda tr/ öneki eklenir
+    if path.startswith("#") or path.startswith("http") or path.startswith("mailto:"): return path
+    return rel + ("" if CUR["lang"] == DEFAULT else CUR["lang"] + "/") + path
+def img(rel, src): return rel + src
+
+# ---------- bölüm render ----------
+def r_hero(sec, lang, rel, page):
+    pid = page["page"].get("product")
+    badges = "".join('<span class="badge %s">%s</span>' % (b.get("cls", "b-blue"), t(b["text"], lang, "badge")) for b in sec.get("badges", []))
+    acts = "".join('<a class="btn %s" href="%s">%s</a>' % ("p" if a.get("primary") else "", href(rel, a["href"]), t(a["label"], lang, "cta")) for a in sec.get("actions", []))
+    prod = next((p for p in PRODUCTS["products"] if p["id"] == pid), None)
+    plogo = ""
+    if prod and prod.get("logo"):   # tema başına lockup: koyu temada dark, açık temada light (CSS .t-dark/.t-light)
+        plogo = '<img class="prod-logo t-dark" src="%s" alt="%s" height="64"><img class="prod-logo t-light" src="%s" alt="%s" height="64">' % (
+            img(rel, prod["logo"]["dark"]), prod["name"], img(rel, prod["logo"]["light"]), prod["name"])
+    elif prod and prod.get("icon"):
+        plogo = '<img class="prod-logo" src="%s" alt="%s" width="56" height="56">' % (img(rel, prod["icon"]), prod["name"])
+    left = (plogo + '<p class="kicker">%s</p><h1>%s</h1><p class="lead">%s</p>' % (t(sec.get("kicker"), lang, "kicker"), t(sec["h1"], lang, "h1"), t(sec.get("lead"), lang, "lead"))
+            + ('<div class="actions">%s</div>' % acts if acts else "") + ('<div class="badges">%s</div>' % badges if badges else ""))
+    right = ""
+    if sec.get("logo"):
+        right = ('<div class="hero-logo"><div class="hero-mark"><img src="%s" alt="" width="160" height="160"><div><div class="hero-cat">%s</div>'
+                 '<div class="hero-prod">%s</div></div></div></div>') % (img(rel, S.get("family_icon", S["logo_icon"])), t(S["category"], lang, "category"), "".join('<span class="%s">%s</span>' % (p["accent"], p["name"]) for p in PRODUCTS["products"]))
+    elif sec.get("image"):
+        im = sec["image"]; alt = H.escape(t(im.get("alt"), lang, "img alt"))
+        if im.get("theme"):
+            pic = '<picture><source srcset="%s-dark.png" media="(prefers-color-scheme: dark)"><img src="%s-light.png" alt="%s" loading="lazy"></picture>' % (img(rel, im["src"]), img(rel, im["src"]), alt)
+        else:
+            pic = '<img src="%s" alt="%s" loading="lazy">' % (img(rel, im["src"]), alt)
+        right = '<div class="frame"><div class="bar"><i></i><i></i><i></i><span>%s</span></div><div class="in">%s</div></div>' % (t(im.get("bar"), lang, "img bar"), pic)
+    if sec.get("compact"):
+        return '<section class="hero" style="padding:48px 0 24px"><div class="wrap">%s</div></section>' % left
+    return '<section class="hero"><div class="wrap hero-grid"><div>%s</div>%s</div></section>' % (left, right)
+
+def r_products(sec, lang, rel, page):
+    cards = []
+    for p in PRODUCTS["products"]:
+        cards.append('<article class="card product %s"><div class="cat">%s</div><h3>%s</h3><p>%s</p><p style="font-size:.85rem"><b>%s:</b> %s</p>'
+                     '<div class="foot"><span class="badge b-grey">%s</span><a class="more" href="%s">%s →</a></div></article>' % (
+            p["accent"], t(p["category"], lang, "cat"), p["name"], t(p["one_liner"], lang, "one_liner"), {"en": "For", "tr": "Kimin için"}[lang], t(p["audience"], lang, "aud"),
+            t(SITE["ui"]["independent"], lang), href(rel, p["slug"] + "/"), t(p["verb"], lang)))
+    return '<section class="sec" id="%s"><div class="wrap"><h2>%s</h2><p class="intro">%s</p><div class="grid g3">%s</div></div></section>' % (
+        sec.get("anchor", "products"), t(sec["h2"], lang, "h2"), t(sec.get("intro"), lang, "intro"), "".join(cards))
+
+def r_diagram(sec, lang, rel, page):
+    pts = "".join("<li>%s</li>" % t(p, lang, "point") for p in sec.get("points", []))
+    return ('<section class="sec alt"><div class="wrap"><h2>%s</h2><div class="diagram"><div class="frame"><div class="bar"><i></i><i></i><i></i><span>%s</span></div><div class="in">%s</div></div>'
+            '<div class="card plain"><ul>%s</ul></div></div></div></section>') % (t(sec["h2"], lang, "h2"), t(sec.get("bar"), lang, "bar"), part(sec["part"]), pts)
+
+def r_use_cases(sec, lang, rel, page):
+    cards = []
+    for it in sec["items"]:
+        status = it.get("status"); tag = '<span class="tag %s">%s</span>' % (status, t(SITE["ui"]["status"][status], lang)) if status else ""
+        link = ""
+        if it.get("product"):
+            p = PROD[it["product"]]; link = '<a class="more" href="%s">%s →</a>' % (href(rel, p["slug"] + "/"), p["name"])
+        cards.append('<article class="card %s"><h3>%s%s</h3><p>%s</p>%s</article>' % (PROD[it["product"]]["accent"] if it.get("product") else "", t(it["t"], lang, "uc"), tag, t(it["d"], lang, "uc"), link))
+    return '<section class="sec"><div class="wrap"><h2>%s</h2>%s<div class="grid g3">%s</div></div></section>' % (
+        t(sec["h2"], lang, "h2"), '<p class="intro">%s</p>' % t(sec["intro"], lang) if sec.get("intro") else "", "".join(cards))
+
+def r_features(sec, lang, rel, page):
+    cols = sec.get("cols", 3); cards = []
+    for it in sec["items"]:
+        body = ""
+        if it.get("p"): body += "<p>%s</p>" % t(it["p"], lang, "feat")
+        if it.get("ol"): body += "<ol>%s</ol>" % "".join("<li>%s</li>" % t(x, lang, "ol") for x in it["ol"])
+        if it.get("list"): body += "<ul>%s</ul>" % "".join("<li>%s</li>" % t(x, lang, "li") for x in it["list"])
+        cards.append('<article class="card %s"><h3>%s%s</h3>%s</article>' % (it.get("cls", ""), ic(it.get("icon", "check")), t(it["t"], lang, "feat"), body))
+    return '<section class="sec"><div class="wrap"><h2>%s</h2>%s<div class="grid g%d">%s</div></div></section>' % (
+        t(sec["h2"], lang, "h2"), '<p class="intro">%s</p>' % t(sec["intro"], lang) if sec.get("intro") else "", cols, "".join(cards))
+r_principles = r_features
+
+def r_pains(sec, lang, rel, page):
+    rows = []
+    for it in sec["items"]:
+        status = it.get("status"); tag = ' <span class="tag %s">%s</span>' % (status, t(SITE["ui"]["status"][status], lang)) if status else ""
+        rows.append('<div class="pain"><div class="today"><div class="lbl">%s</div><p>%s</p></div><div class="with"><div class="lbl">%s%s</div><p>%s</p></div></div>' % (
+            {"en": "Today", "tr": "Bugün"}[lang], t(it["today"], lang, "pain"), {"en": "With %s" % (PROD[page["page"]["product"]]["name"] if page["page"].get("product") else S["name"]), "tr": "%s ile" % (PROD[page["page"]["product"]]["name"] if page["page"].get("product") else S["name"])}[lang], tag, t(it["with"], lang, "pain")))
+    return '<section class="sec alt"><div class="wrap"><h2>%s</h2><div class="grid" style="gap:14px">%s</div></div></section>' % (t(sec["h2"], lang, "h2"), "".join(rows))
+
+def r_steps(sec, lang, rel, page):
+    steps = "".join('<div class="step"><div class="n">%d</div><h4>%s</h4><p>%s</p></div>' % (i + 1, t(s["t"], lang, "step"), t(s.get("d"), lang, "step")) for i, s in enumerate(sec["items"]))
+    dia = '<div class="frame" style="margin-top:22px"><div class="in">%s</div></div>' % part(sec["part"]) if sec.get("part") else ""
+    return '<section class="sec"><div class="wrap"><h2>%s</h2>%s<div class="steps">%s</div>%s</div></section>' % (
+        t(sec["h2"], lang, "h2"), '<p class="intro">%s</p>' % t(sec["intro"], lang) if sec.get("intro") else "", steps, dia)
+
+def r_shots(sec, lang, rel, page):
+    items = "".join('<figure style="margin:0"><div class="frame"><div class="bar"><i></i><i></i><i></i><span>%s</span></div><div class="in"><img src="%s" alt="%s" loading="lazy"></div></div></figure>' % (
+        t(s.get("bar"), lang, "shot"), img(rel, s["src"]), H.escape(t(s.get("alt"), lang, "shot alt"))) for s in sec["items"])
+    return '<section class="sec alt"><div class="wrap"><h2>%s</h2><div class="grid g2">%s</div></div></section>' % (t(sec["h2"], lang, "h2"), items)
+
+def r_table(sec, lang, rel, page):
+    head = "".join("<th>%s</th>" % t(h, lang, "th") for h in sec["head"])
+    rows = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % t(c, lang, "td") for c in r) for r in sec["rows"])
+    return '<section class="sec"><div class="wrap"><h2>%s</h2><div class="tbl"><table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div></div></section>' % (t(sec["h2"], lang, "h2"), head, rows)
+
+def r_audiences(sec, lang, rel, page):
+    cards = "".join('<article class="card %s"><div class="who">%s</div><h3>%s</h3><ul>%s</ul></article>' % (
+        a.get("cls", ""), t(a["who"], lang, "who"), t(a["t"], lang, "aud"), "".join("<li>%s</li>" % t(x, lang, "aud li") for x in a["list"])) for a in sec["items"])
+    return '<section class="sec"><div class="wrap"><h2>%s</h2><div class="aud">%s</div></div></section>' % (t(sec["h2"], lang, "h2"), cards)
+
+def r_deployment(sec, lang, rel, page):
+    return r_features({"h2": sec["h2"], "cols": 3, "items": sec["items"]}, lang, rel, page)
+
+def r_callout(sec, lang, rel, page):
+    inner = '<img src="%s" alt="">' % img(rel, S.get("family_icon", S["logo_icon"])) if sec.get("logo") else ic("check", "")
+    link = ' <a href="%s">%s</a>' % (href(rel, sec["link"]["href"]), t(sec["link"]["label"], lang, "link")) if sec.get("link") else ""
+    return '<section class="sec" style="padding-top:0"><div class="wrap"><div class="callout"><div class="ci">%s</div><p>%s%s</p></div></div></section>' % (inner, t(sec["text"], lang, "callout"), link)
+
+def r_cta(sec, lang, rel, page):
+    return '<section class="cta-band"><div class="wrap"><h2>%s</h2><p>%s</p><a class="btn p" href="%s">%s</a></div></section>' % (
+        t(sec["h2"], lang, "h2"), t(sec.get("p"), lang, "p"), href(rel, sec["button"]["href"]), t(sec["button"]["label"], lang, "cta"))
+
+def r_form(sec, lang, rel, page):
+    f = sec["fields"]; ep = S["form"].get("endpoint") or ""
+    sent = '<div id="sent" class="notice ok" hidden>%s</div>' % t(sec["sent"], lang, "sent")
+    if not ep:
+        if RELEASE: die("form uç noktası boş (--release)")
+        warn("form uç noktası boş: yalnız e-posta gösteriliyor")
+        return '<section class="sec"><div class="wrap"><h2>%s</h2><div class="notice">%s</div></div></section>' % (t(sec["h2"], lang, "h2"), t(sec["no_form"], lang, "no_form"))
+    opts = "".join('<option value="%s">%s</option>' % (o["value"], t(o["label"], lang, "opt")) for o in PRODUCTS["contact_options"])
+    next_url = page_url(page, lang) + "?sent=1"
+    form = ('<form id="contact-form" class="form" method="POST" action="%s" accept-charset="UTF-8">'
+            '<input type="hidden" name="_language" value="%s"><input type="hidden" name="_next" value="%s"><input type="hidden" name="source_page" id="source_page" value="">'
+            '<input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">'
+            '<label>%s<input name="name" required autocomplete="name"></label>'
+            '<label>%s<input name="company" required autocomplete="organization"></label>'
+            '<label>%s<input name="email" type="email" required autocomplete="email"></label>'
+            '<label>%s<select id="product" name="product">%s</select></label>'
+            '<label>%s<textarea name="message" required placeholder="%s"></textarea></label>'
+            '<label class="check"><input type="checkbox" name="consent" required><span>%s</span></label>'
+            '<div><button class="btn p" type="submit">%s</button></div></form>') % (
+        H.escape(ep), lang, H.escape(next_url), t(f["name"], lang), t(f["company"], lang), t(f["email"], lang), t(f["product"], lang), opts,
+        t(f["message"], lang), H.escape(t(f["message_ph"], lang)), t(f["consent"], lang, "consent").replace('href="privacy/"', 'href="%s"' % href(rel, "privacy/")), t(f["submit"], lang))
+    return '<section class="sec"><div class="wrap"><h2>%s</h2>%s%s<p class="cap" style="margin-top:14px">%s</p></div></section>' % (
+        t(sec["h2"], lang, "h2"), sent, form, t(sec["no_form"], lang, "no_form"))
+
+def r_prose(sec, lang, rel, page):
+    blocks = "".join("<h2>%s</h2><p>%s</p>" % (t(b["h"], lang, "h"), t(b["p"], lang, "p")) for b in sec["blocks"])
+    return '<section class="sec" style="padding-top:8px"><div class="wrap prose">%s</div></section>' % blocks
+
+RENDER = {k[2:]: v for k, v in globals().items() if k.startswith("r_") and callable(v)}
+
+# ---------- sayfa iskeleti ----------
+def head(page, lang, rel):
+    seo = page["page"]["seo"]; title = t(seo["title"], lang, "title"); desc = H.escape(t(seo["description"], lang, "description"))
+    alts = "".join('<link rel="alternate" hreflang="%s" href="%s">' % (l, page_url(page, l)) for l in LANGS) + '<link rel="alternate" hreflang="x-default" href="%s">' % page_url(page, DEFAULT)
+    og = S["base_url"] + "/" + seo.get("og_image", S["og_default"])
+    robots = '<meta name="robots" content="noindex">' if seo.get("noindex") else ""
+    ld = {"@context": "https://schema.org", "@type": "Organization", "name": S["name"], "url": S["base_url"], "email": S["email"], "logo": S["base_url"] + "/" + S["logo_icon"], "legalName": S.get("legal_name", S["name"])}
+    pid = page["page"].get("product")
+    if pid:
+        p = PROD[pid]
+        ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": p["name"], "applicationCategory": "BusinessApplication",
+              "operatingSystem": "Linux, Kubernetes, Docker", "description": T(p["one_liner"], lang), "url": page_url(page, lang), "publisher": {"@type": "Organization", "name": S["name"], "url": S["base_url"]}}
+    return ('<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><meta name="description" content="%s">%s'
+            '<link rel="canonical" href="%s">%s<meta property="og:type" content="website"><meta property="og:site_name" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:locale" content="%s">'
+            '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s">'
+            '<link rel="icon" href="%s"><link rel="apple-touch-icon" href="%s"><link rel="stylesheet" href="%sassets/site.css">'
+            '<script type="application/ld+json">%s</script>') % (
+        H.escape(title), desc, robots, page_url(page, lang), alts, S["name"], H.escape(title), desc, page_url(page, lang), og, {"en": "en_US", "tr": "tr_TR"}[lang],
+        H.escape(title), desc, og, rel + S["favicon"], rel + S.get("apple_icon", S["favicon"]), rel, json.dumps(ld, ensure_ascii=False))
+
+def topbar(page, lang, rel):
+    links = []
+    for n in SITE["nav"]:
+        cur = ' aria-current="page"' if n["id"] == page["page"]["id"] else ""
+        cls = ' class="cta"' if n.get("cta") else ""
+        links.append('<a href="%s"%s%s>%s</a>' % (href(rel, n["path"] or ("" if lang == DEFAULT else "")), cur, cls, t(n["label"], lang, "nav")))
+    other = [l for l in LANGS if l != lang][0]
+    other_rel = ("../" * (1 if page["page"]["path"] else 0)) if other == DEFAULT else ("../" * (1 if page["page"]["path"] else 0) + other + "/")
+    if lang != DEFAULT: other_rel = "../" + other_rel  # tr/x/ -> ../../x/
+    sw = '<a href="%s%s" title="%s" hreflang="%s">%s</a>' % (other_rel, page["page"]["path"], t(SITE["ui"]["switch_lang_title"], lang), other, t(SITE["ui"]["switch_lang"], lang))
+    home = rel if lang == DEFAULT else rel + lang + "/"
+    return ('<header class="top"><div class="wrap"><a class="brand" href="%s"><img src="%s" alt="">%s</a>'
+            '<button class="menu-btn tools" id="menu-btn" aria-expanded="false" aria-controls="nav">%s</button>'
+            '<nav class="nav" id="nav" aria-label="Main">%s</nav><div class="tools">%s<button id="theme-btn" type="button" aria-label="%s">◐</button></div></div></header>') % (
+        home, rel + S["logo_icon"], S["name"], t(SITE["ui"]["menu"], lang), "".join(links), sw, t(SITE["ui"]["theme"], lang))
+
+def footer(page, lang, rel):
+    F = SITE["footer"]; cols = []
+    for c in F["columns"]:
+        ls = "".join('<a href="%s">%s</a>' % (c2.get("href") or href(rel, c2["path"]), t(c2["label"], lang, "footer")) for c2 in c["links"])
+        cols.append("<div><h4>%s</h4>%s</div>" % (t(c["title"], lang), ls))
+    return ('<footer><div class="wrap"><div class="cols"><div><div class="brand"><img src="%s" alt="">%s</div><p style="margin-top:10px">%s</p><p>%s</p></div>%s</div>'
+            '<div class="legal"><span>%s</span><span>%s</span></div></div></footer>') % (
+        rel + S["logo_icon"], S["name"], t(F["about"], lang, "about"), t(S["category"], lang), "".join(cols), t(F["legal"]["copyright"], lang, "legal"),
+        " · ".join([t(F["legal"]["company"], lang, "legal")] + ([t(F["legal"]["address"], lang, "legal")] if F["legal"].get("address") else [])))
+
+def render_page(page, lang):
+    CUR["lang"] = lang; rel = page_rel(page, lang); body = []
+    for sec in page["sections"]:
+        (kind, v), = sec.items()
+        if isinstance(v, dict) and v.get("status") in ("roadmap", "verification_required"):
+            warn("yayınlanmayan bölüm (%s): %s · %s" % (v["status"], page["page"]["id"], T(v.get("h2", ""), lang))); continue
+        body.append(RENDER[kind](v, lang, rel, page))
+    return ('<!doctype html><!-- ÜRETİLMİŞ DOSYA: elle düzenlemeyin. Kaynak: site/content · Üretim: py -3.12 -X utf8 site/build.py -->\n'
+            '<html lang="%s"><head>%s</head><body>%s<main>%s</main>%s<script src="%sassets/site.js" defer></script></body></html>') % (
+        lang, head(page, lang, rel), topbar(page, lang, rel), "".join(body), footer(page, lang, rel), rel)
+
+def render_404(lang):
+    rel = "" if lang == DEFAULT else "../"
+    return ('<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>404 · %s</title><meta name="robots" content="noindex"><link rel="stylesheet" href="%sassets/site.css"></head>'
+            '<body><section class="cta-band"><div class="wrap"><h2>404 · %s</h2><p><a class="btn" href="%s">%s</a></p></div></section></body></html>') % (
+        lang, S["name"], rel, t(SITE["ui"]["not_found"], lang), rel if lang == DEFAULT else rel + lang + "/", t(SITE["ui"]["back_home"], lang))
+
+# ---------- dist ----------
+def main():
+    dist = os.path.join(HERE, "dist")
+    if os.path.isdir(dist): shutil.rmtree(dist)
+    os.makedirs(os.path.join(dist, "assets"))
+    shutil.copy(os.path.join(HERE, "src", "site.css"), os.path.join(dist, "assets", "site.css"))
+    shutil.copy(os.path.join(HERE, "src", "site.js"), os.path.join(dist, "assets", "site.js"))
+    shutil.copytree(os.path.join(HERE, "src", "img"), os.path.join(dist, "assets", "img"))
+    urls = []
+    for page in PAGES:
+        for lang in LANGS:
+            d = os.path.join(dist, "" if lang == DEFAULT else lang, page["page"]["path"]); os.makedirs(d, exist_ok=True)
+            io.open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="").write(render_page(page, lang))
+            if not page["page"]["seo"].get("noindex"): urls.append((page, lang))
+    io.open(os.path.join(dist, "404.html"), "w", encoding="utf-8", newline="").write(render_404(DEFAULT))
+    os.makedirs(os.path.join(dist, "tr"), exist_ok=True)
+    io.open(os.path.join(dist, "tr", "404.html"), "w", encoding="utf-8", newline="").write(render_404("tr"))
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    for page, lang in urls:
+        alts = "".join('<xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (l, page_url(page, l)) for l in LANGS)
+        sm.append("<url><loc>%s</loc>%s</url>" % (page_url(page, lang), alts))
+    sm.append("</urlset>")
+    io.open(os.path.join(dist, "sitemap.xml"), "w", encoding="utf-8", newline="").write("\n".join(sm))
+    io.open(os.path.join(dist, "robots.txt"), "w", encoding="utf-8", newline="").write("User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % S["base_url"])
+    # dist doğrulama: iç bağlantılar ve varlıklar
+    broken = []
+    for root, _, files in os.walk(dist):
+        for fn in files:
+            if not fn.endswith(".html"): continue
+            p = os.path.join(root, fn); txt = io.open(p, encoding="utf-8").read()
+            if OLD_DOMAIN in txt: die("dist içinde eski alan adı: " + p)
+            for m in re.finditer(r'(?:href|src|srcset)="([^"#?]+)', txt):
+                u = m.group(1)
+                if u.startswith(("http", "mailto:", "data:")) or u.startswith("#"): continue
+                target = os.path.normpath(os.path.join(root, u.split()[0]))
+                if os.path.isdir(target): target = os.path.join(target, "index.html")
+                if not os.path.exists(target): broken.append((os.path.relpath(p, dist), u))
+    if broken: die("bozuk bağlantılar: %s" % broken[:10])
+    n = sum(len(f) for _, _, f in os.walk(dist))
+    if "--pages" in sys.argv:  # GitHub Pages: dal kökündeki docs/ (yalnız / ya da /docs servis edilir)
+        docs = os.path.normpath(os.path.join(ASSETS, "docs"))
+        if os.path.isdir(docs): shutil.rmtree(docs)
+        shutil.copytree(dist, docs); open(os.path.join(docs, ".nojekyll"), "w").close()
+        print("docs/ güncellendi (GitHub Pages)")
+    print("dist hazır: %d sayfa (%d dil), %d dosya" % (len(PAGES) * len(LANGS), len(LANGS), n))
+    if WARN:
+        print("UYARI (%d):" % len(WARN)); [print(" -", w) for w in sorted(set(WARN))]
+        if RELEASE: die("release kipinde uyarı kabul edilmez")
+
+if __name__ == "__main__":
+    main()

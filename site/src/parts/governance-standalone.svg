@@ -1,0 +1,18 @@
+<svg class="d" viewBox="0 0 760 200" role="img" aria-label="FF Governance standalone (verification required)">
+  <defs><marker id="gs-ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line-2)"/></marker></defs>
+  <g font-size="12">
+    <rect x="20" y="40" width="200" height="110" rx="14" class="fp2 ln" stroke-width="1.5"/>
+    <text x="120" y="70" text-anchor="middle" font-weight="700" font-size="14">Airflow · dbt</text>
+    <text x="120" y="92" text-anchor="middle" font-size="11" class="m">OpenLineage events</text>
+    <text x="120" y="110" text-anchor="middle" font-size="11" class="m">supported metadata</text>
+    <line x1="220" y1="95" x2="276" y2="95" stroke="var(--line-2)" stroke-width="2" marker-end="url(#gs-ar)"/>
+    <rect x="280" y="20" width="220" height="150" rx="14" class="fp2" stroke="var(--violet)" stroke-width="2"/>
+    <text x="390" y="50" text-anchor="middle" font-weight="700" font-size="15">FF Governance</text>
+    <text x="390" y="80" text-anchor="middle" font-size="11" class="m">lineage · schema drift · status</text>
+    <text x="390" y="104" text-anchor="middle" font-size="11" class="m">without FFEngine</text>
+    <line x1="500" y1="95" x2="556" y2="95" stroke="var(--line-2)" stroke-width="2" marker-end="url(#gs-ar)"/>
+    <rect x="560" y="40" width="180" height="110" rx="14" class="fp2 ln" stroke-width="1.5"/>
+    <text x="650" y="90" text-anchor="middle" font-weight="700">OpenMetadata</text>
+    <text x="650" y="112" text-anchor="middle" font-size="11" class="m">file-drop</text>
+  </g>
+</svg>

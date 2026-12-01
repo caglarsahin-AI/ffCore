@@ -1,0 +1,54 @@
+# Üç ürün: tek kaynak (ana sayfa kartları, nav, altbilgi, iletişim formu seçenekleri, ürün sayfası başlıkları).
+products:
+  - id: ffcore
+    name: FFCore
+    slug: core
+    accent: warm
+    logo: {dark: assets/img/brand/ffcore-lockup-dark.png, light: assets/img/brand/ffcore-lockup-light.png}       # FFEngine/FFGov ile aynı düzen; 'Core' harfleri o lockup'lardan türetildi (1 Aralık 2026)
+    icon: assets/img/brand/ffcore-icon-192.png     # kare aile rozeti (1 Aralık 2026; eski 3B ikon brand/arsiv), JSON-LD/yedek
+    verb: {en: Empower, tr: Güçlendirin}
+    category: {en: Enterprise AI Agent Platform, tr: Kurumsal Yapay Zekâ Platformu}
+    one_liner:
+      en: "AI assistants integrated with your systems and documents; every answer cited, every transaction approved, every step logged."
+      tr: "Sistemlerinize ve belgelerinize entegre YZ asistanları; her cevap kaynaklı, her işlem onaylı, her adım kayıtlı."
+    audience: {en: "CEOs, CFOs, CIOs, CTOs", tr: "CEO, CFO, CIO, CTO"}
+    standalone: true
+    cta: {en: Discuss an AI pilot, tr: YZ pilotunu görüşelim}
+
+
+  - id: ffengine
+    name: FFEngine
+    slug: engine
+    logo: {dark: assets/img/brand/ffengine-lockup-dark.png, light: assets/img/brand/ffengine-lockup-light.png}   # kullanıcının verdiği lockup (1 Aralık 2026); kaynak brand/ff-products-final
+    accent: cyan            # kart şeridi rengi (site.css: .card.cyan)
+    verb: {en: Integrate, tr: Entegre edin}
+    category: {en: Data integration, tr: Veri entegrasyonu}
+    one_liner:
+      en: "Airflow-native enterprise data integration: pipelines defined in a form, versioned as YAML, moved as a stream."
+      tr: "Apache Airflow üzerinde kurumsal veri entegrasyonu: akışlar formla tanımlanır, YAML olarak sürümlenir, akışla taşınır."
+    audience: {en: "Data engineering leads, DWH architects, CTOs", tr: "Veri mühendisliği liderleri, DWH mimarları, CTO'lar"}
+    standalone: true
+    cta: {en: Request an FFEngine demo, tr: FFEngine demosu isteyin}
+
+  - id: ffgovernance
+    name: FF Governance
+    short_name: FFGov
+    slug: governance
+    logo: {dark: assets/img/brand/ffgov-lockup-dark.png, light: assets/img/brand/ffgov-lockup-light.png}         # kullanıcının verdiği lockup (1 Aralık 2026)
+    accent: violet
+    verb: {en: Govern, tr: Yönetin}
+    category: {en: Operational data governance, tr: Operasyonel veri yönetişimi}
+    one_liner:
+      en: "Operational visibility and governance for Airflow-based data integration: lineage, schema drift and run status in one place."
+      tr: "Airflow tabanlı veri entegrasyonu için operasyonel görünürlük ve yönetişim: soyağacı, şema sapması ve çalışma durumu tek yerde."
+    audience: {en: "Data governance leads, data platform managers", tr: "Veri yönetişimi liderleri, veri platformu yöneticileri"}
+    standalone: true
+    deep_integration: [ffengine]
+    cta: {en: Request a governance demo, tr: Yönetişim demosu isteyin}
+
+contact_options:   # iletişim formundaki "ilgilenilen ürün" seçenekleri (value, etiket)
+  - {value: ffcore, label: {en: FFCore, tr: FFCore}}
+  - {value: ffengine, label: {en: FFEngine, tr: FFEngine}}
+  - {value: ffgovernance, label: {en: FF Governance, tr: FF Governance}}
+  - {value: suite, label: {en: Multiple products, tr: Birden fazla ürün}}
+  - {value: unsure, label: {en: Not sure yet, tr: Henüz emin değilim}}

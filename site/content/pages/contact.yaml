@@ -1,0 +1,48 @@
+page:
+  id: contact
+  path: contact/
+  seo:
+    title: {en: "Contact Axentra — demo and discovery", tr: "Axentra ile iletişim — demo ve keşif"}
+    description:
+      en: "Request a discovery call for an FFCore AI pilot, or a demo of FFEngine or FF Governance."
+      tr: "FFCore YZ pilotu için keşif görüşmesi, ya da FFEngine veya FF Governance demosu isteyin."
+    og_image: assets/img/og/og-axentra.png
+
+sections:
+  - hero:
+      kicker: {en: "Contact", tr: "İletişim"}
+      h1: {en: "Let's discuss <span class=\"accent\">your business needs</span>", tr: "<span class=\"accent\">İhtiyacınızı</span> konuşalım"}
+      lead:
+        en: "Tell us about your data, governance or enterprise AI requirements. We reply within two business days with a proposed next step."
+        tr: "Veri, yönetişim ya da kurumsal YZ ihtiyacınızı anlatın. İki iş günü içinde önerilen sonraki adımla dönüyoruz."
+      compact: true
+
+  - form:
+      h2: {en: "Request a demo or a discovery call", tr: "Demo ya da keşif görüşmesi isteyin"}
+      fields:
+        name: {en: Full name, tr: Ad soyad}
+        company: {en: Company, tr: Şirket}
+        email: {en: Business email, tr: İş e-postası}
+        product: {en: Product of interest, tr: İlgilendiğiniz ürün}
+        message: {en: "How can we help?", tr: "Nasıl yardımcı olabiliriz?"}
+        message_ph: {en: "Describe your requirements, systems involved and timing.", tr: "İhtiyacınızı, ilgili sistemleri ve zamanlamayı anlatın."}
+        consent: {en: 'I have read the <a href="privacy/">privacy notice</a> and agree to be contacted about my request.', tr: '<a href="privacy/">Gizlilik bildirimini</a> okudum; talebimle ilgili benimle iletişime geçilmesini kabul ediyorum.'}
+        submit: {en: Send request, tr: Talebi gönder}
+      sent: {en: "Thank you. Your request has been received; we will reply within two business days.", tr: "Teşekkürler. Talebiniz alındı; iki iş günü içinde dönüş yapacağız."}
+      no_form:
+        en: "Write to us at <a href=\"mailto:contact@fastflowsuite.com\">contact@fastflowsuite.com</a> with your company, the product you are interested in and a few lines about your requirement."
+        tr: "<a href=\"mailto:contact@fastflowsuite.com\">contact@fastflowsuite.com</a> adresine şirketinizi, ilgilendiğiniz ürünü ve ihtiyacınızı birkaç satırla yazın."
+
+  - features:
+      h2: {en: "What a discovery call covers", tr: "Keşif görüşmesinde ne konuşulur"}
+      intro: {en: "Sixty minutes with the people who own the process. Five questions, one date.", tr: "Süreci yöneten kişilerle altmış dakika. Beş soru, bir tarih."}
+      cols: 1
+      items:
+        - icon: cite
+          t: {en: Five questions, tr: Beş soru}
+          ol:
+            - {en: "Where do people find information today, and which question keeps coming back?", tr: "Çalışanlar bilgiyi bugün nereden buluyor; en çok hangi soru tekrar ediyor?"}
+            - {en: "Which transactions run without approval, and what will an audit ask?", tr: "Hangi işlemler onaysız yürüyor; denetimde ne sorulur?"}
+            - {en: "How is AI spending and output measured today?", tr: "Yapay zekâ harcaması ve çıktısı bugün nasıl ölçülüyor?"}
+            - {en: "Which systems are involved (CRM, ERP, support, HR), and who pulls the reports?", tr: "Hangi sistemler var (CRM, ERP, destek, İK); raporu kim çekiyor?"}
+            - {en: "Which department should the first two scenarios start in?", tr: "İlk iki senaryo hangi birimden başlasın?"}

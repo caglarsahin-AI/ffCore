@@ -1,0 +1,65 @@
+page:
+  id: home
+  path: ""
+  seo:
+    title: {en: "Axentra — Enterprise Data & AI Solutions", tr: "Axentra — Kurumsal Veri ve Yapay Zekâ Çözümleri"}
+    description:
+      en: "FFCore, FFEngine and FF Governance: three enterprise products for AI assistants under your control, data integration and operational governance. Independent by design, connected by architecture."
+      tr: "FFCore, FFEngine ve FF Governance: kontrolü sizde kalan YZ asistanları, veri entegrasyonu ve operasyonel yönetişim için üç kurumsal ürün. Tasarımda bağımsız, mimaride bütünleşik."
+    og_image: assets/img/og/og-axentra.png
+
+sections:
+  - hero:
+      kicker: {en: "Axentra · FF product family", tr: "Axentra · FF ürün ailesi"}
+      h1: {en: 'Integrate. Govern. <span class="accent">Empower.</span>', tr: 'Entegre Edin. Yönetin. <span class="accent">Güçlendirin.</span>'}
+      lead:
+        en: "Your data moving, your AI working inside your rules. FFCore and FFEngine each stand on their own; together they share data and metadata through open standards, so what you build today still fits tomorrow."
+        tr: "Veriniz akar, yapay zekânız sizin kurallarınızla çalışır. FFCore ve FFEngine tek başına kurulur; birlikte açık standartlarla veri ve metadata paylaşır, bugün kurduğunuz yarın da yerine oturur."
+      actions:
+        - {label: {en: Discuss an AI pilot, tr: YZ pilotunu görüşelim}, href: "contact/?product=ffcore", primary: true}
+        - {label: {en: Explore the products, tr: Ürünleri inceleyin}, href: "#products"}
+      logo: true
+
+  - products:
+      anchor: products
+      h2: {en: "Three products. One family.", tr: "Üç ürün. Tek aile."}
+      intro:
+        en: "Start with the product that solves your problem today. Add the others when they earn their place."
+        tr: "Bugünkü sorununuzu çözen üründen başlayın. Diğerlerini yerlerini hak ettiklerinde ekleyin."
+
+  - diagram:
+      h2: {en: "Independent by design. Connected by architecture.", tr: "Tasarımda bağımsız, mimaride bütünleşik."}
+      part: suite-architecture
+      bar: {en: "How the products relate · positioning view, not a deployment diagram", tr: "Ürünlerin ilişkisi · konumlandırma görünümü, dağıtım şeması değil"}
+      points:
+        - en: "<b>FFCore works without FFEngine.</b> It connects to your systems through OpenAPI tools, read-only SQL and document sources."
+          tr: "<b>FFCore, FFEngine olmadan da çalışır.</b> Sistemlerinize OpenAPI araçları, salt okunur SQL ve belge kaynaklarıyla bağlanır."
+        - en: "<b>FF Governance runs with or without FFEngine.</b> It speaks OpenLineage, OpenMetadata and dbt, so it fits the tools you already run."
+          tr: "<b>FF Governance, FFEngine ile de onsuz da çalışır.</b> OpenLineage, OpenMetadata ve dbt konuşur, kullandığınız araçlara uyar."
+        - en: "<b>Together they add visibility:</b> the data FFEngine prepares and FF Governance traces becomes the ground truth FFCore's assistants answer from."
+          tr: "<b>Birlikte görünürlük artar:</b> FFEngine'in hazırladığı ve FF Governance'ın izlediği veri, FFCore asistanlarının cevap verdiği tek doğru olur."
+
+  - use_cases:
+      h2: {en: "Where to start", tr: "Nereden başlamalı"}
+      items:
+        - t: {en: "Your teams use AI, but outside your control", tr: "Ekipleriniz yapay zekâ kullanıyor, ama sizin kontrolünüz dışında"}
+          d: {en: "Answers without sources, documents uploaded elsewhere, spending nobody measures.", tr: "Kaynaksız cevaplar, başka yerlere yüklenen belgeler, kimsenin ölçmediği harcama."}
+          product: ffcore
+        - t: {en: "You move data between systems by hand or with ageing tools", tr: "Veriyi sistemler arasında elle ya da eski araçlarla taşıyorsunuz"}
+          d: {en: "Pipelines take days to build, break silently and depend on one or two engineers.", tr: "Akışlar günler sürüyor, sessizce bozuluyor ve bir iki mühendise bağımlı."}
+          product: ffengine
+        - t: {en: "You cannot say where a number came from", tr: "Bir rakamın nereden geldiğini söyleyemiyorsunuz"}
+          d: {en: "Schema changes surprise you; lineage lives in people's heads.", tr: "Şema değişiklikleri sürpriz oluyor; soyağacı insanların aklında yaşıyor."}
+          product: ffgovernance
+
+  - principles:
+      h2: {en: "What all three share", tr: "Üçünün ortak noktası"}
+      items:
+        - {icon: lock, t: {en: Enterprise control, tr: Kurum kontrolü}, p: {en: "Your data, rules and records stay in your company. Access follows your roles; every step is logged.", tr: "Veriniz, kurallarınız ve kayıtlarınız şirketinizde kalır. Erişim rollerinize göre; her adım kayıtlı."}}
+        - {icon: server, t: {en: Open architecture, tr: Açık mimari}, p: {en: "Apache Airflow, OpenLineage, OpenMetadata, OpenAPI. No proprietary formats, no vendor lock-in.", tr: "Apache Airflow, OpenLineage, OpenMetadata, OpenAPI. Kapalı biçim yok, tedarikçi kilidi yok."}, cls: cyan}
+        - {icon: cloud, t: {en: Flexible deployment, tr: Esnek dağıtım}, p: {en: "On your own servers, in your own cloud account, or operated for you in an EU region. Same products either way.", tr: "Kendi sunucularınızda, kendi bulut hesabınızda ya da AB bölgesinde sizin için işletilen kurulumda. Her durumda aynı ürünler."}, cls: green}
+
+  - cta:
+      h2: {en: "Let's discuss your use case", tr: "Kullanım senaryonuzu konuşalım"}
+      p: {en: "A discovery call takes an hour. We leave with two scenarios and a date.", tr: "Keşif görüşmesi bir saat sürer. İki senaryo ve bir tarihle ayrılırız."}
+      button: {label: {en: Contact sales, tr: İletişime geçin}, href: "contact/?product=suite"}

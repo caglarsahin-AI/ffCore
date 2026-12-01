@@ -1,0 +1,8 @@
+<svg class="d" viewBox="0 0 1180 90" role="img" aria-label="Zaman çizgisi">
+    <line x1="30" y1="40" x2="1150" y2="40" class="ln" stroke-width="3"/>
+    <line x1="30" y1="40" x2="400" y2="40" class="ac" stroke-width="3"/>
+    <line x1="400" y1="40" x2="780" y2="40" class="ac2" stroke-width="3"/>
+    <circle cx="30" cy="40" r="9" class="fa"/><circle cx="400" cy="40" r="9" class="fa"/><circle cx="780" cy="40" r="9" class="fa2"/><circle cx="1150" cy="40" r="9" class="fl"/>
+    <g font-size="12" font-weight="600"><text x="30" y="20">Başlangıç</text><text x="400" y="20" text-anchor="middle">6. hafta · karar</text><text x="780" y="20" text-anchor="middle">3. ay</text><text x="1150" y="20" text-anchor="end">Sonrası</text></g>
+    <g font-size="11" class="m"><text x="215" y="72" text-anchor="middle">Pilot</text><text x="590" y="72" text-anchor="middle">Genişleme</text><text x="965" y="72" text-anchor="middle">Yol haritası</text></g>
+  </svg>

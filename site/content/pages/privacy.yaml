@@ -1,0 +1,44 @@
+# Gizlilik bildirimi. [KÖŞELİ PARANTEZ] içindekiler yer tutucudur; release kipinde derleme durur.
+page:
+  id: privacy
+  path: privacy/
+  nav: false
+  seo:
+    title: {en: "Privacy notice — Axentra", tr: "Gizlilik bildirimi — Axentra"}
+    description: {en: "How Axentra processes personal data submitted through this website.", tr: "Axentra'nın bu web sitesi üzerinden iletilen kişisel verileri nasıl işlediği."}
+    og_image: assets/img/og/og-axentra.png
+    noindex: true
+
+sections:
+  - hero:
+      kicker: {en: "Legal", tr: "Yasal"}
+      h1: {en: "Privacy notice", tr: "Gizlilik bildirimi"}
+      lead: {en: "Last updated: [DATE]", tr: "Son güncelleme: [TARİH]"}
+      compact: true
+
+  - prose:
+      blocks:
+        - h: {en: "Data controller", tr: "Veri sorumlusu"}
+          p:
+            en: "This website is operated by Axentra Teknoloji A.Ş. Questions about this notice: contact@fastflowsuite.com."
+            tr: "Bu web sitesi Axentra Teknoloji A.Ş. tarafından işletilmektedir. Bu bildirimle ilgili sorular: contact@fastflowsuite.com."
+        - h: {en: "What we collect", tr: "Hangi verileri topluyoruz"}
+          p:
+            en: "When you submit the contact form we receive the name, company, business email, product of interest and message you provide, together with the page you came from. The site sets no analytics or advertising cookies; a theme preference may be stored in your browser only."
+            tr: "İletişim formunu gönderdiğinizde verdiğiniz ad, şirket, iş e-postası, ilgilendiğiniz ürün ve mesaj ile geldiğiniz sayfa bilgisi bize ulaşır. Site analitik ya da reklam çerezi kullanmaz; yalnızca tema tercihi tarayıcınızda saklanabilir."
+        - h: {en: "Why and on what basis", tr: "Neden ve hangi dayanakla"}
+          p:
+            en: "To answer your request and arrange a demo or discovery call (legitimate interest and pre-contractual steps). We do not sell personal data and do not use it for profiling."
+            tr: "Talebinizi yanıtlamak, demo ya da keşif görüşmesi düzenlemek için (meşru menfaat ve sözleşme öncesi adımlar). Kişisel veri satmayız, profilleme yapmayız."
+        - h: {en: "Processors and transfers", tr: "İşleyenler ve aktarımlar"}
+          p:
+            en: "Form submissions are delivered through <span class=\"ph\">[form service provider]</span> and stored in our mailbox at <span class=\"ph\">[email provider]</span>. <span class=\"ph\">[State regions and safeguards for any transfer outside the EU/Türkiye.]</span>"
+            tr: "Form gönderimleri <span class=\"ph\">[form hizmeti sağlayıcısı]</span> üzerinden iletilir ve <span class=\"ph\">[e-posta sağlayıcısı]</span> posta kutumuzda saklanır. <span class=\"ph\">[AB/Türkiye dışına aktarım varsa bölge ve güvenceleri yazın.]</span>"
+        - h: {en: "Retention", tr: "Saklama"}
+          p:
+            en: "Requests are kept for <span class=\"ph\">[period]</span> after the last contact, then deleted unless a contract follows."
+            tr: "Talepler son temastan sonra <span class=\"ph\">[süre]</span> boyunca saklanır; sözleşme kurulmazsa silinir."
+        - h: {en: "Your rights", tr: "Haklarınız"}
+          p:
+            en: "You may ask for access, correction, deletion or restriction, and object to processing, by writing to contact@fastflowsuite.com. Under KVKK (Türkiye) and GDPR (EU) you may also complain to the competent authority."
+            tr: "contact@fastflowsuite.com adresine yazarak erişim, düzeltme, silme, kısıtlama isteyebilir ve işlemeye itiraz edebilirsiniz. KVKK (Türkiye) ve GDPR (AB) kapsamında yetkili kuruma da başvurabilirsiniz."

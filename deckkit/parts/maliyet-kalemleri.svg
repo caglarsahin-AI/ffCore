@@ -1,0 +1,12 @@
+<svg class="d" viewBox="0 0 560 300" role="img" aria-label="Maliyet kalemleri (temsili oranlar)">
+        <text x="14" y="22" font-size="13" font-weight="600">Aylık maliyet kalemleri ve karşılaştırma (temsili oranlar, rakam yok)</text>
+        <g font-size="12">
+          <text x="14" y="70">Platform aboneliği</text><rect x="200" y="56" width="180" height="22" rx="6" class="fa"/>
+          <text x="14" y="110">Model kullanımı</text><rect x="200" y="96" width="120" height="22" rx="6" class="fa2"/><text x="328" y="112" font-size="11" class="m">Tavanla sınırlı</text>
+          <text x="14" y="150">Kurulum (6 aya yayılmış)</text><rect x="200" y="136" width="70" height="22" rx="6" class="fl"/>
+          <line x1="14" y1="180" x2="546" y2="180" class="ln" stroke-dasharray="4 4"/>
+          <text x="14" y="212" font-weight="600">Bugünkü karşılık</text>
+          <text x="14" y="240">Gece vardiyası + çok dilli temsilci</text><rect x="200" y="226" width="300" height="22" rx="6" fill="var(--warn)" opacity=".8"/>
+          <text x="14" y="276">İade / gümrük kaynaklı kayıp</text><rect x="200" y="262" width="220" height="22" rx="6" fill="var(--warn)" opacity=".55"/>
+        </g>
+      </svg>

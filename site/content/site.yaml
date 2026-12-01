@@ -1,0 +1,73 @@
+# Axentra · FF ürün ailesi sitesi · site geneli. Metinler {en, tr}. Üretim: py -3.12 -X utf8 site/build.py
+site:
+  # Alan adı ve e-posta GEÇİCİ: Axentra alan adı alınınca üçü birden değişir, fastflowsuite.com 301 ile yeni adrese yönlenir (README Yayın).
+  domain: fastflowsuite.com
+  base_url: https://fastflowsuite.com
+  email: contact@fastflowsuite.com
+  legal_name: Axentra Teknoloji A.Ş.      # kullanıcı teyidi 30 Kasım 2026; MERSİS kontrolü yapılmadı
+  redirect_domains: []                      # eski adresler buraya; fastflowtech.com.tr kararı FastFlow ile birlikte düştü (30 Kasım 2026)
+  default_lang: en
+  langs: [en, tr]
+  name: Axentra
+  family: FF              # ürün ailesi rozeti; açılımı yazılmaz, logo olarak tescil edilir
+  category:
+    en: Enterprise Data & AI Solutions
+    tr: Kurumsal Veri ve Yapay Zekâ Çözümleri
+  tagline:
+    en: Integrate. Govern. Empower.
+    tr: Entegre Edin. Yönetin. Güçlendirin.
+  differentiator:
+    en: Independent by design. Connected by architecture.
+    tr: Tasarımda bağımsız, mimaride bütünleşik.
+  logo_full: assets/img/brand/axentra/lockup-p2-dark-tech-900.png   # şirket lockup'ı, palet P2 (kullanıcı kararı 30 Kasım 2026)
+  logo_icon: assets/img/brand/axentra/mark-p2-192.png            # şirket işareti: üst çubuk, altbilgi, JSON-LD
+  family_icon: assets/img/brand/ff-mark.png                        # FF ürün ailesi rozeti: hero kartı, özellik rozeti
+  favicon: assets/img/brand/axentra/favicon-p2-32.png
+  apple_icon: assets/img/brand/axentra/favicon-p2-180.png
+  og_default: assets/img/og/og-axentra.png
+  form:
+    provider: formspree
+    endpoint: ""          # ör. https://formspree.io/f/xxxxxxxx ; boşsa form gizlenir, yalnız e-posta görünür
+  theme_default: system   # system | light | dark
+
+nav:
+  - {id: home, path: "", label: {en: Home, tr: Ana sayfa}}
+  - {id: core, path: core/, label: {en: FFCore, tr: FFCore}}
+  - {id: engine, path: engine/, label: {en: FFEngine, tr: FFEngine}}
+  - {id: governance, path: governance/, label: {en: FF Governance, tr: FF Governance}}
+  - {id: contact, path: contact/, label: {en: Contact sales, tr: İletişim}, cta: true}
+
+footer:
+  about:
+    en: "Axentra builds the FF product family: three enterprise products that work independently and, when used together, share data and metadata through open standards."
+    tr: "Axentra, FF ürün ailesini geliştirir: bağımsız çalışan ve birlikte kullanıldığında açık standartlarla veri ve metadata paylaşan üç kurumsal ürün."
+  columns:
+    - title: {en: Products, tr: Ürünler}
+      links:
+        - {label: {en: FFCore, tr: FFCore}, path: core/}
+        - {label: {en: FFEngine, tr: FFEngine}, path: engine/}
+        - {label: {en: FF Governance, tr: FF Governance}, path: governance/}
+    - title: {en: Company, tr: Şirket}
+      links:
+        - {label: {en: Contact, tr: İletişim}, path: contact/}
+        - {label: {en: Privacy notice, tr: Gizlilik bildirimi}, path: privacy/}
+    - title: {en: Contact, tr: İletişim}
+      links:
+        - {label: {en: contact@fastflowsuite.com, tr: contact@fastflowsuite.com}, href: "mailto:contact@fastflowsuite.com"}
+  legal:
+    company: {en: "Axentra Teknoloji A.Ş.", tr: "Axentra Teknoloji A.Ş."}   # kullanıcı teyidi 30 Kasım 2026; MERSİS'te doğrulanmadı
+    address: {}   # boş: altbilgide adres gösterilmez (kullanıcı kararı 30 Kasım 2026); dolunca "Şirket · adres" biçiminde çıkar
+    copyright: {en: "© 2026 Axentra Teknoloji A.Ş. All rights reserved.", tr: "© 2026 Axentra Teknoloji A.Ş. Tüm hakları saklıdır."}
+
+ui:
+  switch_lang: {en: "TR", tr: "EN"}
+  switch_lang_title: {en: "Türkçe sürüm", tr: "English version"}
+  theme: {en: "Theme", tr: "Tema"}
+  menu: {en: "Menu", tr: "Menü"}
+  independent: {en: "Independent product", tr: "Bağımsız ürün"}
+  status:
+    available: {en: "Available today", tr: "Bugün var"}
+    pilot: {en: "Built in the pilot", tr: "Pilotta kurulur"}
+    target: {en: "Target use case", tr: "Hedeflenen kullanım"}
+  back_home: {en: "Back to home", tr: "Ana sayfaya dön"}
+  not_found: {en: "Page not found", tr: "Sayfa bulunamadı"}
