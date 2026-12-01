@@ -22,6 +22,12 @@ services:
       - ${VLLM_MAX_MODEL_LEN:?VLLM_MAX_MODEL_LEN is not set (context length, docs/donanim.md)}
       - --gpu-memory-utilization
       - ${VLLM_GPU_MEMORY_UTILIZATION:-0.90}
+      # Tool calls (approvals, ask_user, every agent tool): without both flags vLLM refuses a
+      # request that carries tools. The parser follows the model family (Qwen: hermes); no
+      # default (FOLLOWUP-243). Not yet run on a GPU server (docs/donanim.md).
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - ${VLLM_TOOL_CALL_PARSER:?VLLM_TOOL_CALL_PARSER is not set (tool-call parser of the model family, docs/donanim.md)}
       - --host
       - 0.0.0.0
       - --port

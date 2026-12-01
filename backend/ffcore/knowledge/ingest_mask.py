@@ -89,7 +89,9 @@ TextFilter = PiiRegexFilter | PiiNerFilter
 _FILTERS = {"pii_regex": PiiRegexFilter(), "pii_ner": PiiNerFilter()}
 
 # Metadata keys that are identifiers or bookkeeping, not text a person wrote: left as given.
-UNMASKED_KEYS = frozenset({"source", "source_item_id", "text_filter"})
+# `kb_id` is the knowledge base's random UUID: about 1 in 430 has hex groups that read as a
+# Luhn-valid card number, which stopped the ingest and rewrote the id (FOLLOWUP-248).
+UNMASKED_KEYS = frozenset({"kb_id", "source", "source_item_id", "text_filter"})
 
 
 async def mask_metadata(f: TextFilter, metadata: dict) -> tuple[dict, Counter]:

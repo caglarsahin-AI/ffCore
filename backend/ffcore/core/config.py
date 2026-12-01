@@ -73,6 +73,11 @@ class Settings(BaseSettings):
     egress_allowlist: CommaList = []
     # Hosts or CIDRs that may resolve to private addresses (compose service names, internal APIs).
     allowed_internal_hosts: CommaList = []
+    # FOLLOWUP-252: reverse proxies (IP addresses or CIDRs) whose X-Forwarded-For names the
+    # client (uvicorn's ProxyHeadersMiddleware, core/proxies.py). Empty: the peer is the client.
+    # Only a proxy that appends the address it saw (the tls profile's nginx); never Next.js,
+    # which passes a client's own header through unchanged (docs/kurulum.md).
+    trusted_proxies: CommaList = []
     # FOLLOWUP-208: forward proxy for external hosts (http://host:port; the egress profile sets
     # http://egress-proxy:3128). Empty: the backend dials external hosts itself (pinned).
     egress_proxy_url: EgressProxyUrl = ""
@@ -327,6 +332,33 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [item.strip().lower() for item in value.split(",") if item.strip()]
         return value
+
+    @field_validator("trusted_proxies", mode="before")
+    @classmethod
+    def _trusted_proxies(cls, value: object) -> object:
+        """Each entry an IP address or a network (host bits clear); `*` and names stop the
+        start: uvicorn would read them as literals without a word (fail-loud)."""
+        import ipaddress
+
+        items = value.split(",") if isinstance(value, str) else list(value or [])
+        parsed = []
+        for item in (str(i).strip() for i in items):
+            if not item:
+                continue
+            try:
+                entry = ipaddress.ip_network(item) if "/" in item else ipaddress.ip_address(item)
+            except ValueError:
+                raise ValueError(
+                    f"TRUSTED_PROXIES entry {item!r} is not an IP address or a network (CIDR)"
+                ) from None
+            # A /0 network trusts every peer: anyone could choose the client address (K-TR3-0009).
+            if "/" in item and entry.prefixlen == 0:
+                raise ValueError(
+                    f"TRUSTED_PROXIES entry {item!r} covers every address; list the proxy's own"
+                    " address or network"
+                )
+            parsed.append(str(entry))
+        return parsed
 
     @field_validator("ldap_user_filter", mode="before")
     @classmethod

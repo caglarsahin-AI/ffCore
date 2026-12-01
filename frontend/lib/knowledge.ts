@@ -58,6 +58,7 @@ const GATE_REASONS = {
   embedding_truncated: "embeddingTruncated",
   duplicate_of: "duplicateOf",
   data_dump: "dataDump",
+  name_secret: "nameSecret",
 } as const;
 export type GateReasonKey = (typeof GATE_REASONS)[keyof typeof GATE_REASONS];
 export const GATE_REASON_KEYS = Object.values(GATE_REASONS);

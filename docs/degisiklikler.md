@@ -4,6 +4,30 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-01 · triage-3 · Wave 10 follow-ups (FOLLOWUP-243, 248-253)
+
+- **Client address behind the proxy (252):** new setting `TRUSTED_PROXIES` (IP addresses or
+  networks, empty by default = unchanged). With the `tls` profile, set it to the proxy's address:
+  the audit log, the widget sign-in's per-address limit and API keys' `allowed_cidrs` then use the
+  client's address from `X-Forwarded-For` (uvicorn's proxy-header middleware; the rightmost
+  address no trusted proxy added). A host name, `*`, `0.0.0.0/0` or `::/0`, or a malformed entry stops the start.
+  **Behaviour change:** the backend image starts uvicorn with `--no-proxy-headers`, so its
+  implicit trust of `127.0.0.1` is gone; the setting is the only source. The `tls` proxy now
+  sends `/api/` straight to the backend (before: through the console's rewrite, which never
+  adds the client's address). Guide: `docs/kurulum.md`, "TLS reverse proxy".
+- **vLLM tool calls (243):** the vLLM overlay starts with `--enable-auto-tool-choice` and
+  `--tool-call-parser`; new required `VLLM_TOOL_CALL_PARSER` (Qwen: `hermes`). Preflight stops
+  with `vllm_tool_call_parser_missing` when it is empty. Not verified on a GPU server.
+- **`secrets` rule:** a `*_FILE`/`*_PATH`/`*_DIR` setting's absolute path is no longer a token
+  (253); the part of an overlapping weaker secret outside the stronger one is now masked too
+  under `redact`/`mask` (251); the search tool's result keeps its document-name exemption at
+  `tool.post` (249). The entropy threshold is unchanged. Guide: `docs/guardrail.md`.
+- **Raw ingest (248):** the knowledge base id is no longer scanned or masked as metadata; a
+  random id could read as a card number and stop a PRSIM ingest with `customer_data_suspected`.
+- **Console (250):** a document skipped with `name_secret` shows its reason.
+- **To do:** vLLM installations set `VLLM_TOOL_CALL_PARSER` before the next `up`. `tls`
+  installations may set `TRUSTED_PROXIES` (docs/kurulum.md); nothing else.
+
 ## 2026-11-30 · 15-1 · Channels: the web widget
 
 - **What:** a project admin adds a **web widget** channel (**Operate → Channels**): an agent on

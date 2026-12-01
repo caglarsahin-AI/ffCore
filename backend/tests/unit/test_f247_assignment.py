@@ -137,7 +137,8 @@ API_TOKENS_BEFORE = [
     ("Şifre-Zx9qT2mK7vB4nR8wL1pY6sD3h.docx", [(1, 31)]),
     ("password Zx9qT2mK7vB4nR8wL1pY6sD3h.txt", [(9, 34)]),
     ("it/password-policy/Zx9qT2mK7vB4nR8wL1pY6sD3h.md", [(0, 44)]),
-    ("DB_PASSWORD_FILE=/run/secrets/db", [(0, 32)]),
+    # FOLLOWUP-253 (triage-3): a `*_FILE` setting's absolute path is a path, no longer a token.
+    ("DB_PASSWORD_FILE=/run/secrets/db", []),
     ("export DB_PASSWORD=Zx9qT2mK", []),
     ("şifre: Abc12345!", []),
     (SSS, []),

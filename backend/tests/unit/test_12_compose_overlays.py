@@ -207,3 +207,20 @@ def test_12_r2_squid_start_opens_both_log_pipes_without_hiding_errors():
     line = next(row for row in start.splitlines() if row.startswith("chmod "))
     assert "/proc/self/fd/1" in line and "/proc/self/fd/2" in line
     assert "2>/dev/null" not in line and "|| fail" in line
+
+
+def test_tr3_252_nginx_sends_the_api_straight_to_the_backend():
+    """FOLLOWUP-252 (K-TR3-0003 B): Next's rewrite neither adds the client's address nor drops a
+    client's own X-Forwarded-For, so the API must not pass through it when TRUSTED_PROXIES is
+    set. nginx sends `/api/` to the backend itself: one proxy that appends the address it saw,
+    with the same buffering and timeout as the other backend paths (SSE streams). Host and
+    Origin pass as the browser sent them (C6 `check_same_origin` reads Origin)."""
+    conf = (DEPLOY / "tls" / "nginx.conf").read_text(encoding="utf-8")
+    internal = next(b for b in _server_blocks(conf) if "listen 8443" in b)
+    api = internal.split("location /api/ {")[1].split("}")[0]
+    assert "proxy_pass http://backend:8000;" in api and "proxy_buffering off;" in api
+    assert "proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;" in conf
+    assert "proxy_set_header Host $host;" in conf
+    assert "proxy_read_timeout 600s;" in conf
+    # No location may rewrite or drop the forwarded headers on its own.
+    assert "proxy_set_header" not in internal

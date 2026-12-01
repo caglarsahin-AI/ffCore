@@ -1,6 +1,7 @@
 """Rule types of 08-lite: `secrets` (vendor patterns + entropy) and `tool_args` (regex on tool
 arguments). `pii` lives in the engine because it combines recognizers with a PII policy."""
 
+import bisect
 import fnmatch
 import json
 import math
@@ -81,6 +82,21 @@ _SHORT_TOKEN = re.compile(
     + r"})(?![A-Za-z0-9_\-+/=])"
 )
 _UUID = re.compile(r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}")
+# An absolute path assigned to an upper-case setting named `*_FILE`, `*_PATH` or `*_DIR`
+# (`DB_PASSWORD_FILE=/run/secrets/db`, a compose or `.env` line): a path, not a secret
+# (FOLLOWUP-253). Only a path whose every segment is shorter than a token; a long random
+# segment is still under the entropy check, and so is any path without such a setting name.
+_SETTING_PATH = re.compile(
+    r"(?<![\w])[A-Z][A-Z0-9_]*_(?:FILE|PATH|DIR)[ \t]*[:=][ \t]*(?P<path>/[\w.\-/]+)"
+)
+
+
+def _setting_path_spans(text: str) -> list[tuple[int, int]]:
+    return [
+        m.span()
+        for m in _SETTING_PATH.finditer(text)
+        if all(len(part) < ENTROPY_MIN_CHARS for part in m.group("path").split("/"))
+    ]
 
 
 # `/` too: a data-source document name is `<source_key>/<folder>/<file>` (BUG-246).
@@ -165,14 +181,86 @@ def shannon_bits(value: str) -> float:
 
 
 def find_secrets(text: str) -> list[Finding]:
-    return resolve_overlaps(_secret_hits(text, passwords=True))
+    return _resolve_keeping_residue(text, _secret_hits(text, passwords=True))
 
 
 def find_api_tokens(text: str) -> list[Finding]:
     """API_TOKEN findings alone, with overlaps resolved among them (Kapı 0 document names,
     BUG-246). Without the password rules, so a password keyword before a key (its PASSWORD
     finding outscores the token's) does not hide the key (r1 MAJOR-1)."""
-    return resolve_overlaps(_secret_hits(text, passwords=False))
+    return _resolve_keeping_residue(text, _secret_hits(text, passwords=False))
+
+
+def _resolve_keeping_residue(text: str, hits: list[Finding]) -> list[Finding]:
+    """`resolve_overlaps`, then the part of each losing hit outside every kept finding becomes a
+    finding of its own (same category and score): a token that starts left of a password keyword
+    (`Ab…_pwd=<value>`) no longer shows its left part under `redact` or `mask` (FOLLOWUP-251).
+    A part that is only a name or a number once its edge separators are dropped (`DB_PASSWORD=`
+    before the PASSWORD value) is not a secret and stays as it is. Rounds repeat until no new part
+    is found; each round covers at least one more character, and kept findings never overlap."""
+    kept = resolve_overlaps(hits)
+    while True:
+        spans = sorted((f.start, f.end) for f in kept)
+        residue = [
+            Finding(
+                hit.category,
+                start,
+                end,
+                hit.score,
+                f"{hit.evidence} (outside an overlapping finding)",
+                text[start:end],
+            )
+            for hit in hits
+            for start, end in _outside(hit.start, hit.end, spans)
+            if not _is_inert(text[start:end])
+        ]
+        if not residue:
+            return kept
+        kept = sorted([*kept, *resolve_overlaps(residue)], key=lambda f: f.start)
+
+
+_RESIDUE_EDGE = "=:+/-_ "
+# An environment variable name (`DB_PASSWORD`, `POSTGRES_PASSWORD`): upper-case letters, digits
+# and `_`. Known limit: an upper-case-only fragment of a token reads as a name.
+_ENV_NAME = re.compile(r"[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*")
+_KEY_WORD = re.compile(
+    r"(?i)password|passwd|pwd|şifre(?:m|si|niz)?|parola(?:m|sı)?"
+    r"|api|key|token|secret|access|client|bearer|auth"
+)
+
+
+def _is_inert(part: str) -> bool:
+    """A leftover part that carries no secret: separators only, a number, an environment variable
+    name, or `-`/`_`/`/` segments that are each digits, a word, a short tag or a credential
+    keyword (`api_key`, `db-password`)."""
+    core = part.strip(_RESIDUE_EDGE)
+    if not core or core.isdigit() or _ENV_NAME.fullmatch(core):
+        return True
+    return all(
+        seg.isdigit()
+        or _is_word(seg)
+        or _KEY_WORD.fullmatch(seg)
+        or (_TAG.fullmatch(seg.lower()) and (seg.islower() or seg.isupper()))
+        for seg in _SEGMENTS.split(core)
+        if seg
+    )
+
+
+def _outside(start: int, end: int, spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """The parts of [start, end) outside the sorted, non-overlapping `spans`."""
+    parts = []
+    i = bisect.bisect_left(spans, (start, start))
+    if i > 0 and spans[i - 1][1] > start:
+        i -= 1
+    cursor = start
+    while i < len(spans) and spans[i][0] < end:
+        if spans[i][0] > cursor:
+            parts.append((cursor, spans[i][0]))
+        cursor = max(cursor, spans[i][1])
+        i += 1
+    if cursor < end:
+        parts.append((cursor, end))
+    return parts
 
 
 def _secret_hits(text: str, *, passwords: bool) -> list[Finding]:
@@ -189,10 +277,16 @@ def _secret_hits(text: str, *, passwords: bool) -> list[Finding]:
                 continue
             start, end = m.span("value")
             hits.append(Finding("PASSWORD", start, end, 0.9, "password keyword", m.group("value")))
+    paths = _setting_path_spans(text)
+
+    def in_path(start: int, end: int) -> bool:
+        return any(p_start <= start and end <= p_end for p_start, p_end in paths)
+
     for m in _TOKEN.finditer(text):
         value = m.group(0)
         if (
-            _UUID.fullmatch(value)
+            in_path(*m.span())
+            or _UUID.fullmatch(value)
             or value.isdigit()
             or value.isalpha()
             or is_plain_identifier(value)
@@ -213,7 +307,8 @@ def _secret_hits(text: str, *, passwords: bool) -> list[Finding]:
     for m in _SHORT_TOKEN.finditer(text):
         value = m.group("value")
         if (
-            value.isdigit()
+            in_path(*m.span("value"))
+            or value.isdigit()
             or _is_word(value)
             or is_plain_identifier(value)
             or _CODE_NAME.fullmatch(value)

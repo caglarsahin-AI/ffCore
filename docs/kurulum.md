@@ -263,7 +263,7 @@ listeners:
 
 | Listener | Host port | Serves |
 |---|---|---|
-| internal | `TLS_PORT` (443) | the console (`/`), the OpenAI-compatible API (`/v1/`), MCP servers (`/mcp/`) |
+| internal | `TLS_PORT` (443) | the console (`/`), the console and widget API (`/api/`, straight to the backend), the OpenAI-compatible API (`/v1/`), MCP servers (`/mcp/`) |
 | public | `TLS_PUBLIC_BIND`:`TLS_PUBLIC_PORT` (127.0.0.1:8444) | only `/channels/teams/messages` (Teams, package 15), sent to the backend as that fixed path whatever the client wrote (`/x/../channels/teams/messages` arrives normalised); every other path is the proxy's own 404 |
 
 Steps:
@@ -279,9 +279,36 @@ Steps:
 5. Open the public listener only when Teams is set up: `TLS_PUBLIC_BIND=0.0.0.0` and route only
    that port from the network the Bot Framework traffic arrives from.
 
-TLS 1.2 and 1.3 only; HSTS on both listeners; `server_tokens off`. Requests through the proxy
-reach the backend from the proxy's address; the audit log records that address for them (the
-same as for console requests through the frontend today).
+TLS 1.2 and 1.3 only; HSTS on both listeners; `server_tokens off`.
+
+### The client's address (`TRUSTED_PROXIES`, FOLLOWUP-252)
+
+Requests through the proxy reach the backend from the proxy's address. The proxy appends the
+address it saw to `X-Forwarded-For`; set `TRUSTED_PROXIES` to the proxy's address so the
+backend takes the client from that header for the audit log, the widget sign-in's
+per-address limit and API keys' allowed networks (`allowed_cidrs`):
+
+```bash
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' \
+  "$(docker compose ps -q tls-proxy)"
+```
+
+- `TRUSTED_PROXIES` takes IP addresses and networks (`10.0.0.5,10.0.1.0/24`); a host name,
+  `*`, a network covering every address (`0.0.0.0/0`, `::/0`) or a malformed entry stops the
+  backend at start. Empty (the default): the header is ignored and the peer is the client, as
+  before.
+- The backend takes the rightmost address that no trusted proxy added, so an
+  `X-Forwarded-For` a client sends itself is not believed.
+- List only the proxy. Do not list the frontend or the whole compose network: the console's
+  `/api/v1` rewrite (Next.js) neither adds the client's address nor drops a client's own
+  header, so trusting it lets anyone who reaches the frontend choose an address. That is why
+  the proxy sends `/api/` straight to the backend.
+- The proxy's address can change when its container is re-created; check it after
+  `docker compose up` and update `TRUSTED_PROXIES` (known limit).
+- The backend no longer trusts `127.0.0.1` implicitly (uvicorn `--no-proxy-headers`): the
+  setting is the only source.
+- Without the `tls` profile, leave `TRUSTED_PROXIES` empty: requests through the console
+  count as the frontend's address (docs/kanallar.md, known limits).
 
 ## Troubleshooting
 

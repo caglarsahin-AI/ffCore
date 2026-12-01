@@ -94,7 +94,8 @@ python -m ffcore.cli ingest-raw --project <p> --kb <kb> --raw-dir <tree, read-on
   tree), `too_large` (Kapı 0 limits), `meta_missing`, `meta_invalid`, `source_not_selected`,
   `prsim_requires_ner` (PRSIM while names cannot be masked). In a personnel-data source (PRSIM,
   with `pii_ner` or in the M3 mode) a card number, IBAN or national id stops the run
-  (`customer_data_suspected`).
+  (`customer_data_suspected`). The file's text and its meta fields are checked; the knowledge
+  base id is not (about 1 in 430 random ids read as a valid card number, FOLLOWUP-248).
 - The output is counts only. The manifest (`--manifest-out`, never under the tree) holds stage
   (`full` or `stage0-pipeline-evidence` with `--limit`), per-source documents and chunks, current
   statuses, `failed`/`timeout`, refusals, `text_filter` (the run's), `text_filters` (documents

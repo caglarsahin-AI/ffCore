@@ -12,6 +12,7 @@ from ffcore.core.auth import register_credential_resolver
 from ffcore.core.config import get_settings
 from ffcore.core.errors import install_error_handlers
 from ffcore.core.logging import AccessLogMiddleware, configure_logging
+from ffcore.core.proxies import TrustedProxyHeaders
 from ffcore.core.readiness import router as readiness_router
 from ffcore.core.readiness import warmup
 from ffcore.core.session import session_resolver
@@ -85,6 +86,11 @@ install_error_handlers(app)
 app.add_middleware(UploadSizeLimit)
 # 02 r1: the access line, outermost (method, path, status, duration; no query string).
 app.add_middleware(AccessLogMiddleware)
+# FOLLOWUP-252: the client's address from a trusted proxy's X-Forwarded-For, outermost.
+app.add_middleware(
+    TrustedProxyHeaders,
+    settings=lambda: app.dependency_overrides.get(get_settings, get_settings)(),
+)
 app.include_router(api_router)
 app.include_router(internal.router)
 # 06b: the OpenAI-compatible facade at /v1 (C11), outside /api/v1 like OpenAI's own paths.
