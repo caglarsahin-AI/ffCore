@@ -1,0 +1,13 @@
+
+==================================== ERRORS ====================================
+____________ ERROR collecting tests/unit/test_15_2_channel_core.py _____________
+tests/unit/test_15_2_channel_core.py:13: in <module>
+    from ffcore.channels import actions, aggregator, formatting, mattermost, texts
+ffcore/channels/mattermost.py:22: in <module>
+    TIMEOUT = EgressTimeout(connect=5.0, read=15.0)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: EgressTimeout.__init__() missing 1 required positional argument: 'total'
+=========================== short test summary info ============================
+ERROR tests/unit/test_15_2_channel_core.py - TypeError: EgressTimeout.__init_...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.57s

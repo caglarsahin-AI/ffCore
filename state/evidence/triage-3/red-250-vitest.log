@@ -1,0 +1,44 @@
+HEAD=69ef8afbda8da7eed2c246f714d3f5abcf369bbf dirty_files=1
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/src/frontend[39m
+
+ [31m❯[39m tests/unit/test_10bp1_14_knowledge_status.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 45[2mms[22m[39m
+     [32m✓[39m copies the document, gate and readiness enums from the 04a contract[32m 21[2mms[22m[39m
+     [32m✓[39m treats only the in-flight statuses as active[32m 0[2mms[22m[39m
+     [32m✓[39m shows the highest layer a document reached[32m 1[2mms[22m[39m
+[31m     [31m×[31m maps gate reasons to messages, keeps the argument of prefixed ones and never guesses[39m[32m 17[2mms[22m[39m
+     [32m✓[39m splits a document error into its code and text[32m 1[2mms[22m[39m
+     [32m✓[39m maps readiness codes and leaves unknown ones unmapped[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bp1_15_messages.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/unit/test_10bp1_14_knowledge_status.test.ts[2m > [22mtest_10bp1_14_knowledge_status[2m > [22mmaps gate reasons to messages, keeps the argument of prefixed ones and never guesses
+[31m[1mAssertionError[22m: expected { key: null, code: 'name_secret' } to deeply equal { key: 'nameSecret', …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "code": "name_secret",[22m
+[32m-   "key": "nameSecret",[39m
+[31m+   "key": null,[39m
+[2m  }[22m
+
+[36m [2m❯[22m tests/unit/test_10bp1_14_knowledge_status.test.ts:[2m63:39[22m[39m
+    [90m 61|[39m     expect(gateReason("data_dump:csv")).toEqual({ key: "dataDump", cod…
+    [90m 62|[39m     // FOLLOWUP-250: Kapı 0 refuses a file whose name looks like a key…
+    [90m 63|[39m     expect(gateReason("name_secret")).toEqual({ key: "nameSecret", cod…
+    [90m   |[39m                                       [31m^[39m
+    [90m 64|[39m     [90m// Unknown codes are shown as they are, not mapped to a near match.[39m
+    [90m 65|[39m     expect(gateReason("brand_new_reason")).toEqual({ key: null, code: …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m8 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 15:46:14
+[2m   Duration [22m 951ms[2m (transform 644ms, setup 0ms, import 909ms, tests 62ms, environment 0ms)[22m
+
+EXIT=1

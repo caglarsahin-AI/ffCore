@@ -1,0 +1,64 @@
+HEAD=f5b5cfb62111fa6dbbc21df4ac128d69a5fffe9e (git archive)
+PROFILE=llmaas
+ARGS=tests/unit/test_tr3_251_overlap_residue.py
+FF...F                                                                   [100%]
+=================================== FAILURES ===================================
+_______________ test_tr3_251_left_part_of_the_token_is_a_finding _______________
+
+    def test_tr3_251_left_part_of_the_token_is_a_finding():
+        found = find_secrets(f"x {EMBEDDED} y")
+        spans = [(f.category, f.start, f.end) for f in found]
+>       assert spans == [("API_TOKEN", 2, 2 + len(LEFT)), ("PASSWORD", 2 + len(LEFT), 2 + len(EMBEDDED))]
+E       AssertionError: assert [('PASSWORD', 19, 33)] == [('API_TOKEN'...ORD', 19, 33)]
+E         
+E         At index 0 diff: ('PASSWORD', 19, 33) != ('API_TOKEN', 2, 19)
+E         Right contains one more item: ('PASSWORD', 19, 33)
+E         Use -v to get more diff
+
+tests/unit/test_tr3_251_overlap_residue.py:47: AssertionError
+_______________ test_tr3_251_redact_leaves_no_part_of_the_token ________________
+
+    def test_tr3_251_redact_leaves_no_part_of_the_token():
+        decision = _decide(f"config {EMBEDDED} end", "redact")
+        assert decision.action == "redact"
+>       assert "AbCdEf" not in decision.text_out and "Zx9qW3" not in decision.text_out
+E       AssertionError: assert ('AbCdEf' not in 'config AbCd...ASSWORD] end'
+E         
+E         'AbCdEf' is contained here:
+E           config AbCdEfGhIjKl_pwd=[PASSWORD] end
+E         ?        ++++++)
+
+tests/unit/test_tr3_251_overlap_residue.py:53: AssertionError
+______________ test_tr3_251_every_raw_hit_character_stays_covered ______________
+
+    def test_tr3_251_every_raw_hit_character_stays_covered():
+        """Property: every character of every raw secret hit lies in some returned finding, except
+        parts that are only a name or a number once edge separators are dropped."""
+        rnd = random.Random(251)
+        alphabet = string.ascii_letters + string.digits + "_-/=+"
+        words = ["password=", "_pwd=", "şifre: ", "token=", "api_key=", " ", "\n", "x"]
+        for _ in range(3000):
+            text = "".join(
+                rnd.choice(words) if rnd.random() < 0.2 else rnd.choice(alphabet)
+                for _ in range(rnd.randint(10, 90))
+            )
+            found = find_secrets(text)
+            covered = {i for f in found for i in range(f.start, f.end)}
+            for hit in _secret_hits(text, passwords=True):
+                missing = sorted(set(range(hit.start, hit.end)) - covered)
+                for part in _runs(text, missing):
+                    # Before the fix there is no `_is_inert`: every missing part counts.
+>                   assert getattr(rules, "_is_inert", lambda _: False)(part), (text, hit, part)
+E                   AssertionError: ('hiwMrztoken=oa/uw
+E                     cBHfezCledqfktoken=i/HVYWfjk =xjH05Jgapi_key=Stoken=-=aGtoken=epassword=Y51token=_pwd=Ln-unvQ6x5\...key=Stoken=-=aGtoken=epassword=Y51token=_pwd=Ln-unvQ6x5'), '=xjH05Jgapi_key=Stoken=-=aGtoken=epassword=Y51token=_pwd=')
+E                   assert False
+E                    +  where False = <function test_tr3_251_every_raw_hit_character_stays_covered.<locals>.<lambda> at 0x7f7cc4be31a0>('=xjH05Jgapi_key=Stoken=-=aGtoken=epassword=Y51token=_pwd=')
+E                    +    where <function test_tr3_251_every_raw_hit_character_stays_covered.<locals>.<lambda> at 0x7f7cc4be31a0> = getattr(rules, '_is_inert', <function test_tr3_251_every_raw_hit_character_stays_covered.<locals>.<lambda> at 0x7f7cc4be31a0>)
+
+tests/unit/test_tr3_251_overlap_residue.py:96: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_tr3_251_overlap_residue.py::test_tr3_251_left_part_of_the_token_is_a_finding
+FAILED tests/unit/test_tr3_251_overlap_residue.py::test_tr3_251_redact_leaves_no_part_of_the_token
+FAILED tests/unit/test_tr3_251_overlap_residue.py::test_tr3_251_every_raw_hit_character_stays_covered
+3 failed, 3 passed in 1.49s
+EXIT=1

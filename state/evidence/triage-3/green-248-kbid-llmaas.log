@@ -1,0 +1,7 @@
+HEAD=841cae2208c96f2430cce7121443a16400a12095 (git archive)
+PROFILE=llmaas
+ENVFILE=.env.test
+ARGS=tests/unit/test_tr3_248_kb_id_not_scanned.py tests/unit/test_08t1c_6_ingest_raw_text_filter.py tests/unit/test_08t_15_pii_ner.py tests/unit/test_08t_20_http_ner_windows.py tests/unit/test_08t_24_ner_transport_errors.py tests/unit/test_08t_27_ner_span_trim.py tests/unit/test_08t_29_manifest_filter_buckets.py tests/unit/test_19r_cli_exit.py tests/unit/test_19_raw_staging.py tests/unit/test_tr3_248_kb_id_not_scanned.py
+............................................................             [100%]
+60 passed in 9.23s
+EXIT=0

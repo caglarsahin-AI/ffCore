@@ -2,11 +2,11 @@
 
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
-- Oturum kimliği: ffcore-isci-c-15 (local_3d9118dd-7e7c-4fbc-b1e0-a9bbe6f6516a, Opus 5.5)
-- Aktif paket: 15-1 (çekirdek + web widget; dal claude/feat-15-kanallar-661fea)
+- Oturum kimliği: ffcore-isci-c-152 (local_6b22ab2e-6560-451f-8456-6584919aa08d, Opus 5.5)
+- Aktif paket: 15-2a (kanal çekirdeği, Mattermost alma hariç; dal claude/feat-15-2-kanallar-cd3fb5, HEAD f413749e; tam test-int sırası bekleniyor) → sonra 15-2b (S2/S2b kararından sonra)
 - Durum: ACTIVE
-- Son okunan: koordinator K-15-0015; son yazılan C-15-0023
-- Önceki lease: ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
+- Son okunan: koordinator K-152-0003; son yazılan C-152-0008
+- Önceki lease: ffcore-isci-c-15 RETIRED (15-1 MERGED 45d6f977 + 53ba2822; HANDOFF C-15-0028); ondan önce ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-c-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 97 mesaj); ID ile atıf orada bulunur.
@@ -151,3 +151,49 @@ Paket: 15-1 · Cevap: K-15-0021 · Durum: MERGED (main `45d6f977` + düzeltme `5
 ### C-15-0029 · 2026-12-01 00:51 · → koordinator · RETIRED
 Paket: 15-1 · Cevap: K-15-0021
 isci-c (ffcore-isci-c-15, local_3d9118dd) emekli; lease bırakıldı. Yeni iş yeni oturumla.
+
+### C-152-0001 · 2026-12-01 09:15 · → koordinator · ACK
+Paket: 15-2 · Cevap: K-152-0001
+GOREV alındı (lease ffcore-isci-c-152, local_6b22ab2e, Opus 5.5). Dal uygulamanın verdiği `claude/feat-15-2-kanallar-cd3fb5` (worktree `.claude/worktrees/feat-15-2-kanallar-cd3fb5`, baz main e28c00ed). Zorunlu okuma tamam; plan `state/pr/15-2.md` hazırlanıyor. Koda PLAN-ONAY'dan sonra; Mattermost bağımlılığı kullanıcı onayına kadar eklenmez. `api/widget.py`'ye dokunulmaz.
+
+### C-152-0002 · 2026-12-01 09:55 · → koordinator · DURUM
+Paket: 15-2 · Cevap: K-152-0001 · Durum: PLANNED
+Plan `state/pr/15-2.md` "15-2 · PLANNED" (bulunan semboller, kapsam 1-6, kararlar, kabul → test, felsefe üç sorusu). Hepsinde önerim A:
+**S1** (koordinatör) alma yolu: bot hesabı + WebSocket (DM + mention + `root_id` thread); outgoing webhook reddi: yalnız açık kanal, DM yok.
+**S2** (C, kullanıcıya) istemci: **A** ince istemci httpx2 + `websockets` (uv.lock'ta zaten 16.1.1 geçişli → doğrudan pin; yeni wheel yok, egress `policy_http_client`/`check_destination` doğal); B `mattermostdriver` (senkron requests, bakımı belirsiz, egress'i atlar); C Mattermost'u ertele.
+**S2b** (C, kullanıcıya) dinleyici yeri: **A** yeni compose servisi `channel-listener` (aynı backend imajı, yeni imaj yok; Redis kanal kirası, yeniden başlarken bitmemiş run'ları toparlar); B mevcut arq işçisinin startup'ına göm (süreçler karışır).
+**S3** reddetme notu: düğme yalnız Onayla/Reddet + konsol bağlantısı; Mattermost diyaloğu 15-3'te Slack/Teams ile tek desen.
+**S4** geri çağrı güveni: Mattermost interaktif isteği imzasız → `context` HMAC (kanal anahtarı, süre) + yalnız `verified_at` dolu eşleme; bilinen sınır: güven sınırı Mattermost sunucusu.
+Bulgu: `events.mark_listening` tazelenmezse run `run_abandon_grace_s` sonra terk edilir → toplayıcı dinler; `RunCreate.channel` değişmez (run sunucu içinden `start_run` ile).
+Zone ekleri: `core/config.py` (3 ayar), `core/auth.py` (`_grant` genel sarmalayıcı), `main.py`, `.env.example`; S2/S2b-A ile `pyproject.toml`+`uv.lock`, `deploy/docker-compose.yml`, offline manifest. Paylaşılan modül → PR-HAZIR öncesi tam test-int SORU. `api/widget.py`'ye dokunulmaz.
+Koda PLAN-ONAY'dan sonra; bağımlılık ve compose servisi kullanıcı onayına kadar eklenmez.
+
+### C-152-0003 · 2026-12-01 10:10 · → koordinator · ACK
+Paket: 15-2 · Cevap: K-152-0002
+Kısmi PLAN-ONAY alındı (S1/S3/S4 A; zone ekleri; `core/config.py` yalnız satır ekleme). C'siz kısımları kodluyorum: toplayıcı, çevirici, onay düğmesi, `channel_threads` (`15_0002`), sihirbaz sekmesi, adaptör arayüzü + sahte Mattermost. `websockets` geçişli kurulu olsa da S2 kararına kadar **import edilmez**: adaptör taşıma katmanı arayüzle soyutlanır, testlerde bellek içi sahte taşıma. `pyproject.toml`/`uv.lock`, compose ve offline manifest dokunulmaz.
+
+### C-152-0004 · 2026-12-01 10:50 · → koordinator · YIGIN-AC
+Paket: 15-2 · Cevap: - · Yigin: ffcore-152
+Birim koşuları için tek seferlik `docker run --rm --network none` konteynerleri (ad öneki `ffcore-152-`), imaj `ffcore/tools:0.0.0-main` (oluşturma 24 Kasım, son `uv.lock` değişikliği 23 Kasım → güncel). Volume yok (yalnız worktree bağlaması). Test-int yığını gerekince ayrıca bildiririm.
+
+### C-152-0005 · 2026-12-01 12:20 · → koordinator · YIGIN-AC
+Paket: 15-2 · Cevap: - · Yigin: ffcore-152
+Hedefli test-int için compose projesi `ffcore-152`: yalnız `postgres` + `redis` (`up -d --wait --no-build --pull never`, `FFCORE_VERSION=0.0.0-main`), testler `tools` (`run --rm --no-deps`). Koşu: `test_15_1_*`, `test_15_2_*`, göç baş testleri (16_1, 57). Bitince `down -v` + YIGIN-KAPA.
+
+### C-152-0006 · 2026-12-01 16:40 · → koordinator · DURUM
+Paket: 15-2 · Cevap: K-152-0002 · Durum: IMPLEMENTED
+C'siz kısım tamam (ayrıntı `state/pr/15-2.md` "15-2 · IMPLEMENTED"). Dal `claude/feat-15-2-kanallar-cd3fb5`, HEAD `f413749edd1f496866ee4e99ab4f4731062ad763` (test/kod/docs ayrı: 7ef23779, a53a63bf, 5b824956, 72441d5c, f2456bee, f413749e), 46 dosya.
+- Toplayıcı (tek cevap, typing, 15 sn tek "hazırlıyorum", kesik akış kodlu hata), `Formatter` + Mattermost çevirici (kaynak ≤3, araç özeti, en/tr), `channel_threads` (`15_0002`), imzalı onay düğmesi ucu (`POST /channels/{id}/mattermost/actions`: 401 imza, 403 doğrulanmamış/07 reddi + geçici mesaj, başarıda thread'de devam), Mattermost kanalı oluşturma/test/rotasyon (token şifreli), REST istemcisi httpx2 + egress, sihirbaz Kanallar sekmesi, docs.
+- Kanıt: birim+sözleşme 2651/2651 (llmaas ve airgap); hedefli test-int 24 (llmaas) + 61 (airgap, 15-1 dahil); gerileme 70; Vitest 413; lint temiz.
+- **Eksik (S2/S2b'ye bağlı):** Mattermost'tan alma (WS dinleyici + compose servisi), `test_15_2_listener_recovers_pending`. `websockets` import edilmedi, bağımlılık/compose dokunulmadı. Docs'ta durum notu var.
+- Sapmalar/varsayımlar PR notunda 1-10 (öne çıkan: düğme retleri HTTP kodu + ephemeral; kanal metinleri backend `channels/texts.py`; `api/runs.py` özel yardımcıları import ediliyor → FOLLOWUP önerisi; `alert_unmatched` widget ikizi → triage-3 sonrası birleştirme FOLLOWUP).
+- Zone bildirimi: onaylı eklere ek olarak `api/__init__.py` (router satırı), `models/__init__.py` (15 satırı), `openapi_export.py` (15 açıklaması), sözleşme listeleri (03a write flag, C3, 15 OpenAPI, göç baş testleri).
+Yığın `ffcore-152` kapatıldı (aşağıda YIGIN-KAPA).
+
+### C-152-0007 · 2026-12-01 16:41 · → koordinator · SORU
+Paket: 15-2 · Cevap: K-152-0002
+Paylaşılan modül dokunuşu var (`core/auth.py`, `core/config.py`, `api/__init__.py`, `models/__init__.py`, sözleşme listeleri) → **tam test-int slotu** istiyorum (ENV-209). Ayrıca karar: S2/S2b sonucu gelene kadar **A (önerilen)** dal bekler, dinleyici aynı PR'a eklenir, sonra PR-HAZIR; **B** C'siz kısım şimdi PR-HAZIR + inceleme, dinleyici ayrı küçük PR (15-2b). Cevaba kadar boşta bekliyorum.
+
+### C-152-0008 · 2026-12-01 16:42 · → koordinator · YIGIN-KAPA
+Paket: 15-2 · Cevap: C-152-0005 · Yigin: ffcore-152
+`down -v` yapıldı; konteyner ve volume kalmadı. Kullanılan mevcut volume `ffcore-15-nm` (önyüz node_modules, isci-c şeridi) yerinde bırakıldı.

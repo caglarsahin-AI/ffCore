@@ -1,0 +1,25 @@
+HEAD=49c2f1cbccbd005a17403bc433d79582ffe1b5ef (git archive)
+PROFILE=llmaas
+ENVFILE=-
+ARGS=tests/unit/test_12_compose_overlays.py
+.......................F                                                 [100%]
+=================================== FAILURES ===================================
+___________ test_tr3_252_nginx_sends_the_api_straight_to_the_backend ___________
+
+    def test_tr3_252_nginx_sends_the_api_straight_to_the_backend():
+        """FOLLOWUP-252 (K-TR3-0003 B): Next's rewrite neither adds the client's address nor drops a
+        client's own X-Forwarded-For, so the API must not pass through it when TRUSTED_PROXIES is
+        set. nginx sends `/api/` to the backend itself: one proxy that appends the address it saw,
+        with the same buffering and timeout as the other backend paths (SSE streams). Host and
+        Origin pass as the browser sent them (C6 `check_same_origin` reads Origin)."""
+        conf = (DEPLOY / "tls" / "nginx.conf").read_text(encoding="utf-8")
+        internal = next(b for b in _server_blocks(conf) if "listen 8443" in b)
+>       api = internal.split("location /api/ {")[1].split("}")[0]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/unit/test_12_compose_overlays.py:220: IndexError
+=========================== short test summary info ============================
+FAILED tests/unit/test_12_compose_overlays.py::test_tr3_252_nginx_sends_the_api_straight_to_the_backend
+1 failed, 23 passed in 1.72s
+EXIT=1

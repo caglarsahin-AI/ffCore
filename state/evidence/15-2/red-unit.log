@@ -1,0 +1,15 @@
+==================================== ERRORS ====================================
+____________ ERROR collecting tests/unit/test_15_2_channel_core.py _____________
+ImportError while importing test module '/work/backend/tests/unit/test_15_2_channel_core.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_15_2_channel_core.py:13: in <module>
+    from ffcore.channels import actions, aggregator, formatting, mattermost, texts
+E   ImportError: cannot import name 'actions' from 'ffcore.channels' (/work/backend/ffcore/channels/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/unit/test_15_2_channel_core.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.26s

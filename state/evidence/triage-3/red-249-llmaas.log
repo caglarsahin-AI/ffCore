@@ -1,0 +1,24 @@
+HEAD=6591b0e74e02448cc9241ae90bb7f490cfa8bad2 (git archive)
+PROFILE=llmaas
+ENVFILE=.env.test
+ARGS=tests/unit/test_tr3_249_tool_post_names.py
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_tr3_249_search_result_with_a_connector_name_passes_tool_post _______
+
+    def test_tr3_249_search_result_with_a_connector_name_passes_tool_post():
+        guard = StagesSecretsGuard()
+        content = _search(guard, [_source(1, CONFLUENCE)])
+>       assert BLOCKED_TOOL_TEXT not in content and CONFLUENCE in content and PLAIN in content
+E       assert ('The platfor...s tool call.' not in '<tool_resul...tool_result>'
+E         
+E         "The platform's gua...ked this tool call." is contained here:
+E           <tool_result name="search_documents">
+E           The platform's guardrail blocked this tool call.
+E           </tool_result>)
+
+tests/unit/test_tr3_249_tool_post_names.py:63: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_tr3_249_tool_post_names.py::test_tr3_249_search_result_with_a_connector_name_passes_tool_post
+1 failed, 2 passed in 6.84s
+EXIT=1

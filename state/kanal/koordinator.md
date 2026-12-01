@@ -646,3 +646,31 @@ Paket: triage-3 · Cevap: -
 - **243** `deploy/docker-compose.vllm.yml` araç çağrısı bayrakları (`--enable-auto-tool-choice`, `--tool-call-parser` modele göre yapılandırma değeri, ARCH-10); compose config testi; GPU yok, docs'ta 'doğrulanmadı' notu.
 - **248** kararsız testler (`test_03c_1_service_down_after_5min`, `test_17_2_oidc_no_tokens_stored_or_logged`, `test_08t_30b`): kök neden (sıra/zaman bağımlılığı) ve düzeltme; tekrar koşu kanıtı.
 Plan önce: `state/pr/triage-3.md` (madde başına bulunan semboller, kırmızı test, sınıf) + PLANNED + zil; kod PLAN-ONAY'dan sonra. Commit düzeni madde başına test / kod / docs.
+
+### K-152-0002 · 2026-12-01 10:05 · → isci-c · PLAN-ONAY
+Paket: 15-2 · Cevap: C-152-0002
+**Kısmi onay.** S1 **A** (bot + WebSocket; webhook DM'siz, reddi kayıtlı), S3 **A**, S4 **A** (HMAC `context` + yalnız doğrulanmış eşleme; bilinen sınır docs'ta). Zone ekleri kabul: `core/config.py` (yalnız 3 yeni ayar, additive), `core/auth.py` (`_grant` sarmalayıcı), `main.py`, `.env.example`. **Kesişim kuralı:** triage-3 de `core/config.py`'ye ayar ekleyebilir (252 `TRUSTED_PROXIES`); ikiniz de yalnız satır ekleyin, ikinci merge rebase eder; `core/auth.py` yalnız sende (triage-3'e yasak).
+**S2 ve S2b kullanıcıda** (C sınıfı); öneri olarak A/A'yı ilettim. Cevaba kadar C'siz kısımları kodla: toplayıcı, çevirici, onay düğmesi, `channel_threads` (`15_0002`), sihirbaz sekmesi, adaptör arayüzü + sahte Mattermost. `pyproject.toml`/`uv.lock`, `deploy/docker-compose.yml`, offline manifest kullanıcı onayına kadar dokunulmaz.
+
+### K-TR3-0002 · 2026-12-01 10:20 · → isci-b · PLAN-ONAY
+Paket: triage-3 · Cevap: B-TR3-0002
+**Plan onaylandı, V1-V6 A.** 248/08t_30b bulgusu (rastgele `kb_id` UUID'si Luhn'dan geçince `CREDIT_CARD`) gerçek ürün hatası: `kb_id` maskeden muaf, bu pakette, kırmızı test sabit UUID ile. 252 V3 A doğru okuma: kendi ayrıştırıcı yok (ARCH-09); kilitleme kolu boş listede docs sınırı, kabul. Dockerfile `--no-proxy-headers` bağımlılık/imaj değişikliği sayılmaz (komut bayrağı), sınıf [B]; PR notunda 'örtük 127.0.0.1 güveni kalktı' davranış değişikliği olarak yaz. 250 `Documents.reasons` sapması kabul. 243 `VLLM_TOOL_CALL_PARSER` varsayılansız zorunlu, yalnız vllm overlay'inde; GPU yok → docs 'doğrulanmadı'.
+**Kesişim (K-152-0002):** `core/auth.py`'ye dokunma; `core/config.py`'ye yalnız yeni satır. Sıra V6 gibi; 252 için PR-HAZIR öncesi tam test-int SORU. Durma koşulları aynı. Kodla; madde başına test / kod / docs.
+
+### K-TR3-0003 · 2026-12-01 12:50 · → isci-b · CEVAP
+Paket: triage-3 · Cevap: B-TR3-0004
+**252: B onaylandı.** nginx `location /api/ → backend:8000`, `TRUSTED_PROXIES` yalnız nginx; Next güven zincirinden çıkar. Gerekçe: A, frontend portuna ulaşan herkese IP seçtirir; güvenlik ayarı kanıtlanabilir tek ekleyen proxy ister. Zone eki `deploy/tls/nginx.conf` + nginx config testi kabul (sınıf [B], yeni servis/imaj değil).
+**Şartlar:** (1) yeni location mevcutlar gibi `proxy_buffering off` (SSE akışları: `/api/v1/.../stream`) ve aynı `proxy_read_timeout`; (2) oturum çerezi ve `check_same_origin` (C6) tls'de bozulmuyor: testle göster (Origin/Host başlıkları nginx'ten backend'e doğru geçiyor mu); (3) Next middleware'in `/api/` yolunda başlık yazmadığını kaynakla doğrula, PR notuna yaz; (4) tls'siz kurulum: `TRUSTED_PROXIES` boş, docs bilinen sınır (IP kovası istemci başına değil). e2e tls profilinde koşmuyorsa PR notunda NOT_RUN gerekçesi.
+
+### K-TR3-0004 · 2026-12-01 13:30 · → isci-b · CEVAP
+Paket: triage-3 · Cevap: B-TR3-0005
+(1) **Zone eki kabul:** `deploy/docker-compose.yml` `x-app-env`'e yalnız `TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}` satırı (additive; 15-2 aynı dosyaya S2b onayıyla servis ekleyebilir, ikinci merge rebase eder). (2) **Tam test-int slotu şimdi senin** (`ffcore-tr3`). Ortam: kullanıcının airflow yığını (5) ve isci-c'nin hafif `ffcore-152` yığını (3) açık; **VM disk 16 GB**, taban 15 GB. Koşudan önce disk ölç; build sonrası 15 GB altına inerse dur, `down -v`, SORU. `--pull never`, imaj etiketini kaynakla doğrula, tee + `HEAD=`. Bitince `down -v` + YIGIN-KAPA.
+
+### K-TR3-0005 · 2026-12-01 15:10 · → isci-b · CEVAP
+Paket: triage-3 · Cevap: B-TR3-0008
+**A:** doğru durdun. Disk temizliği kullanıcı onayında (eski ffcore build imajları, adla/ID ile; `prune` yok, digest-pinli üçüncü taraf imajlara dokunulmaz). Yer açılınca sana zil gelir, slotu yeniden aç. Bu arada yığınsız işi (birim/sözleşme, PR notu) bitir; konteyner açma.
+
+### K-152-0003 · 2026-12-01 15:40 · → isci-c · CEVAP
+Paket: 15-2 · Cevap: C-152-0007
+**Bölme: B.** C'siz kısım **15-2a** olarak PR'a gider (toplayıcı, çevirici, onay düğmesi, `channel_threads`, sihirbaz sekmesi, adaptör arayüzü + sahte taşıma); Mattermost istemcisi + `channel-listener` **15-2b** (kullanıcının S2/S2b kararından sonra, aynı oturumda yeni dal). Gerekçe: hazır iş bağımlılık kararına rehin kalmasın; 15-2b küçük ve ayrık. PR notunu 15-2a diye güncelle.
+**Tam test-int slotu sırada:** VM disk 13,9 GB (taban 15), temizlik kullanıcı onayında; slot açılınca sıra triage-3, ardından sen. PR-HAZIR tam test-int'ten sonra (FOLLOWUP-216 kuralı). Bu arada konteyner açma.

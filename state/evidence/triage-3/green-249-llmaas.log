@@ -1,0 +1,7 @@
+HEAD=778b00607630933181e0719b0bd4da4437028ecd (git archive)
+PROFILE=llmaas
+ENVFILE=.env.test
+ARGS=tests/unit/test_tr3_249_tool_post_names.py tests/unit/test_fsp_4_egress_names.py tests/unit/test_08t_source_egress.py
+........................                                                 [100%]
+24 passed in 7.52s
+EXIT=0

@@ -1,0 +1,40 @@
+HEAD=98b7a5e7758ee98a85097482543ba416b5d0affa (git archive)
+PROFILE=llmaas
+ENVFILE=-
+ARGS=tests/unit/test_tr3_252_trusted_proxies.py
+.............F                                                           [100%]
+=================================== FAILURES ===================================
+___________ test_tr3_252_a_changed_list_applies_to_the_next_request ____________
+
+    def test_tr3_252_a_changed_list_applies_to_the_next_request():
+        """The middleware follows the settings the request dependency returns (an override)."""
+        from ffcore.core.proxies import TrustedProxyHeaders
+    
+        app = FastAPI()
+    
+        @app.get("/who")
+        async def who(request: Request):
+            return {"host": request.client.host}
+    
+        current = {"value": ""}
+        wrapped = TrustedProxyHeaders(app, settings=lambda: _settings(trusted_proxies=current["value"]))
+    
+        async def call():
+            transport = httpx.ASGITransport(app=wrapped, client=("172.18.0.9", 40000))
+            async with httpx.AsyncClient(transport=transport, base_url="http://backend") as client:
+                headers = {"x-forwarded-for": "203.0.113.7"}
+                return (await client.get("/who", headers=headers)).json()["host"]
+    
+        assert asyncio.run(call()) == "172.18.0.9"
+        current["value"] = "172.18.0.9"
+>       assert asyncio.run(call()) == "203.0.113.7"
+E       AssertionError: assert '172.18.0.9' == '203.0.113.7'
+E         
+E         - 203.0.113.7
+E         + 172.18.0.9
+
+tests/unit/test_tr3_252_trusted_proxies.py:127: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_a_changed_list_applies_to_the_next_request
+1 failed, 13 passed in 13.02s
+EXIT=1

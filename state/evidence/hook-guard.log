@@ -122,3 +122,4 @@
 2026-11-30T15:25:31	block	-	Bash	PUSH	git status --short | grep -v "docs/images" ; git log --oneline origin/main..HEAD 2>/dev/null | head; git push origin main 2>&1 | tail -3
 2026-11-30T15:25:39	block	-	Bash	PUSH	git status --short | grep -v "docs/images"; echo "--- bekleyen commit"; git log --oneline origin/main..HEAD | head; echo "--- push"; FFCORE_PUSH_OK=1 git push origin main 2>&1 | tail -3
 2026-11-30T15:26:53	block	-	Bash	PUSH	FFCORE_ROL=koordinator FFCORE_PUSH_OK=1 git push origin main 2>&1 | tail -4; git status -sb | head -1
+2026-11-30T18:21:13	block	isci-b	Bash	KAPI	cd /c/ai_paycore/ffcore/.claude/worktrees/fix-followup-triage-3-fc32d7/backend; py -3.12 -m pytest -q -p no:cacheprovider tests/unit/test_tr3_253_file_paths.py 2>&1 | tail -15

@@ -1,0 +1,8 @@
+HEAD=b27088b06df78e4518efaed8e32a7eaa733757e2
+DIRTY_FILES=3
+PROFILE=airgap
+ENVFILE=.env.test
+ARGS=tests/unit/test_12_95_vllm.py tests/unit/test_12_compose_preflight.py
+................................................                         [100%]
+48 passed in 2.00s
+EXIT=0

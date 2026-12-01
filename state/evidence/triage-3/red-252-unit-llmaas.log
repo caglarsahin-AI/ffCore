@@ -1,0 +1,245 @@
+HEAD=96d3bf99a651b363f1b6f50f668435cae1c0b1db (git archive)
+PROFILE=llmaas
+ENVFILE=-
+ARGS=tests/unit/test_tr3_252_trusted_proxies.py
+FFFFFFFFFFFFF                                                            [100%]
+=================================== FAILURES ===================================
+________________________ test_tr3_252_default_is_empty _________________________
+
+    def test_tr3_252_default_is_empty():
+>       assert _settings().trusted_proxies == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_tr3_252_trusted_proxies.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+item = 'trusted_proxies'
+
+    def __getattr__(self, item: str) -> Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'Settings' object has no attribute 'trusted_proxies'
+
+/opt/venv/lib/python3.12/site-packages/pydantic/main.py:1105: AttributeError
+____________ test_tr3_252_addresses_and_networks_from_a_comma_list _____________
+
+    def test_tr3_252_addresses_and_networks_from_a_comma_list():
+        settings = _settings(trusted_proxies=" 10.0.0.5, 172.18.0.0/16 ,fd00::/8")
+>       assert settings.trusted_proxies == ["10.0.0.5", "172.18.0.0/16", "fd00::/8"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_tr3_252_trusted_proxies.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+item = 'trusted_proxies'
+
+    def __getattr__(self, item: str) -> Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'Settings' object has no attribute 'trusted_proxies'
+
+/opt/venv/lib/python3.12/site-packages/pydantic/main.py:1105: AttributeError
+_____ test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[*] ______
+
+value = '*'
+
+    @pytest.mark.parametrize("value", ["*", "nginx", "10.0.0.0/33", "10.0.0.1/8", "10.0.0.5,*"])
+    def test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start(value):
+>       with pytest.raises(ValidationError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_tr3_252_trusted_proxies.py:50: Failed
+___ test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[nginx] ____
+
+value = 'nginx'
+
+    @pytest.mark.parametrize("value", ["*", "nginx", "10.0.0.0/33", "10.0.0.1/8", "10.0.0.5,*"])
+    def test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start(value):
+>       with pytest.raises(ValidationError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_tr3_252_trusted_proxies.py:50: Failed
+_ test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[10.0.0.0/33] _
+
+value = '10.0.0.0/33'
+
+    @pytest.mark.parametrize("value", ["*", "nginx", "10.0.0.0/33", "10.0.0.1/8", "10.0.0.5,*"])
+    def test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start(value):
+>       with pytest.raises(ValidationError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_tr3_252_trusted_proxies.py:50: Failed
+_ test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[10.0.0.1/8] _
+
+value = '10.0.0.1/8'
+
+    @pytest.mark.parametrize("value", ["*", "nginx", "10.0.0.0/33", "10.0.0.1/8", "10.0.0.5,*"])
+    def test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start(value):
+>       with pytest.raises(ValidationError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_tr3_252_trusted_proxies.py:50: Failed
+_ test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[10.0.0.5,*] _
+
+value = '10.0.0.5,*'
+
+    @pytest.mark.parametrize("value", ["*", "nginx", "10.0.0.0/33", "10.0.0.1/8", "10.0.0.5,*"])
+    def test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start(value):
+>       with pytest.raises(ValidationError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_tr3_252_trusted_proxies.py:50: Failed
+__________________ test_tr3_252_empty_list_ignores_the_header __________________
+
+    def test_tr3_252_empty_list_ignores_the_header():
+>       assert _client_of("", "172.18.0.9", "203.0.113.7") == "172.18.0.9"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_tr3_252_trusted_proxies.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+trusted = '', peer = '172.18.0.9', forwarded = '203.0.113.7'
+
+    def _client_of(trusted, peer, forwarded=None):
+>       from ffcore.core.proxies import TrustedProxyHeaders
+E       ModuleNotFoundError: No module named 'ffcore.core.proxies'
+
+tests/unit/test_tr3_252_trusted_proxies.py:56: ModuleNotFoundError
+_________________ test_tr3_252_trusted_proxy_gives_the_client __________________
+
+    def test_tr3_252_trusted_proxy_gives_the_client():
+>       assert _client_of("172.18.0.9", "172.18.0.9", "203.0.113.7") == "203.0.113.7"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_tr3_252_trusted_proxies.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+trusted = '172.18.0.9', peer = '172.18.0.9', forwarded = '203.0.113.7'
+
+    def _client_of(trusted, peer, forwarded=None):
+>       from ffcore.core.proxies import TrustedProxyHeaders
+E       ModuleNotFoundError: No module named 'ffcore.core.proxies'
+
+tests/unit/test_tr3_252_trusted_proxies.py:56: ModuleNotFoundError
+______________ test_tr3_252_forged_left_entries_are_not_believed _______________
+
+    def test_tr3_252_forged_left_entries_are_not_believed():
+        """A client that sends its own header ends left of the address the proxy appended."""
+>       assert _client_of("172.18.0.9", "172.18.0.9", "10.9.9.9, 203.0.113.7") == "203.0.113.7"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_tr3_252_trusted_proxies.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+trusted = '172.18.0.9', peer = '172.18.0.9', forwarded = '10.9.9.9, 203.0.113.7'
+
+    def _client_of(trusted, peer, forwarded=None):
+>       from ffcore.core.proxies import TrustedProxyHeaders
+E       ModuleNotFoundError: No module named 'ffcore.core.proxies'
+
+tests/unit/test_tr3_252_trusted_proxies.py:56: ModuleNotFoundError
+________________ test_tr3_252_untrusted_peer_header_is_ignored _________________
+
+    def test_tr3_252_untrusted_peer_header_is_ignored():
+>       assert _client_of("172.18.0.9", "198.51.100.4", "10.0.0.1") == "198.51.100.4"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_tr3_252_trusted_proxies.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+trusted = '172.18.0.9', peer = '198.51.100.4', forwarded = '10.0.0.1'
+
+    def _client_of(trusted, peer, forwarded=None):
+>       from ffcore.core.proxies import TrustedProxyHeaders
+E       ModuleNotFoundError: No module named 'ffcore.core.proxies'
+
+tests/unit/test_tr3_252_trusted_proxies.py:56: ModuleNotFoundError
+__________________ test_tr3_252_the_application_wraps_itself ___________________
+
+    def test_tr3_252_the_application_wraps_itself():
+>       from ffcore.core.proxies import TrustedProxyHeaders
+E       ModuleNotFoundError: No module named 'ffcore.core.proxies'
+
+tests/unit/test_tr3_252_trusted_proxies.py:94: ModuleNotFoundError
+__________________ test_tr3_252_uvicorn_implicit_trust_is_off __________________
+
+    def test_tr3_252_uvicorn_implicit_trust_is_off():
+        dockerfile = (REPO / "backend" / "Dockerfile").read_text(encoding="utf-8")
+        cmd = [line for line in dockerfile.splitlines() if line.startswith("CMD ")]
+>       assert cmd and '"--no-proxy-headers"' in cmd[-1]
+E       assert (['CMD ["uvicorn", "ffcore.main:app", "--host", "0.0.0.0", "--port", "8000"]'] and '"--no-proxy-headers"' in 'CMD ["uvicorn", "ffcore.main:app", "--host", "0.0.0.0", "--port", "8000"]')
+
+tests/unit/test_tr3_252_trusted_proxies.py:103: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_default_is_empty
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_addresses_and_networks_from_a_comma_list
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[*]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[nginx]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[10.0.0.0/33]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[10.0.0.1/8]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[10.0.0.5,*]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_empty_list_ignores_the_header
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_trusted_proxy_gives_the_client
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_forged_left_entries_are_not_believed
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_untrusted_peer_header_is_ignored
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_the_application_wraps_itself
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_uvicorn_implicit_trust_is_off
+13 failed in 2.12s
+EXIT=1

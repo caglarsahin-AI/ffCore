@@ -1,0 +1,227 @@
+HEAD=71d38f7ffcbb558920210297150bc6a5cd3dde20 (git archive)
+PROFILE=llmaas
+ARGS=tests/unit/test_tr3_253_file_paths.py
+FFFFFFFF.......F.                                                        [100%]
+=================================== FAILURES ===================================
+_ test_tr3_253_setting_file_path_is_not_a_secret[DB_PASSWORD_FILE=/run/secrets/db] _
+
+text = 'DB_PASSWORD_FILE=/run/secrets/db'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "DB_PASSWORD_FILE=/run/secrets/db",
+            "POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password",
+            "API_KEY_FILE=/etc/ffcore/keys/api",
+            "TLS_CERT_PATH=/etc/ssl/ffcore/server.crt",
+            "LITELLM_CONFIG_PATH=/app/config/litellm_config.yaml",
+            "VLLM_MODELS_DIR=/srv/models/qwen3-35b",
+            "environment:\n  DB_PASSWORD_FILE: /run/secrets/postgres_password\n",
+            "export SECRET_KEY_FILE=/run/secrets/fernet_key",
+        ],
+    )
+    def test_tr3_253_setting_file_path_is_not_a_secret(text):
+>       assert find_secrets(text) == []
+E       AssertionError: assert [Finding(cate.../secrets/db')] == []
+E         
+E         Left contains one more item: Finding(category='API_TOKEN', start=0, end=32, score=0.8, evidence='high entropy 4.5 bits/char', value='DB_PASSWORD_FILE=/run/secrets/db')
+E         Use -v to get more diff
+
+tests/unit/test_tr3_253_file_paths.py:32: AssertionError
+_ test_tr3_253_setting_file_path_is_not_a_secret[POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password] _
+
+text = 'POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "DB_PASSWORD_FILE=/run/secrets/db",
+            "POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password",
+            "API_KEY_FILE=/etc/ffcore/keys/api",
+            "TLS_CERT_PATH=/etc/ssl/ffcore/server.crt",
+            "LITELLM_CONFIG_PATH=/app/config/litellm_config.yaml",
+            "VLLM_MODELS_DIR=/srv/models/qwen3-35b",
+            "environment:\n  DB_PASSWORD_FILE: /run/secrets/postgres_password\n",
+            "export SECRET_KEY_FILE=/run/secrets/fernet_key",
+        ],
+    )
+    def test_tr3_253_setting_file_path_is_not_a_secret(text):
+>       assert find_secrets(text) == []
+E       AssertionError: assert [Finding(cate...es_password')] == []
+E         
+E         Left contains one more item: Finding(category='API_TOKEN', start=24, end=54, score=0.8, evidence='high entropy 3.6 bits/char', value='/run/secrets/postgres_password')
+E         Use -v to get more diff
+
+tests/unit/test_tr3_253_file_paths.py:32: AssertionError
+_ test_tr3_253_setting_file_path_is_not_a_secret[API_KEY_FILE=/etc/ffcore/keys/api] _
+
+text = 'API_KEY_FILE=/etc/ffcore/keys/api'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "DB_PASSWORD_FILE=/run/secrets/db",
+            "POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password",
+            "API_KEY_FILE=/etc/ffcore/keys/api",
+            "TLS_CERT_PATH=/etc/ssl/ffcore/server.crt",
+            "LITELLM_CONFIG_PATH=/app/config/litellm_config.yaml",
+            "VLLM_MODELS_DIR=/srv/models/qwen3-35b",
+            "environment:\n  DB_PASSWORD_FILE: /run/secrets/postgres_password\n",
+            "export SECRET_KEY_FILE=/run/secrets/fernet_key",
+        ],
+    )
+    def test_tr3_253_setting_file_path_is_not_a_secret(text):
+>       assert find_secrets(text) == []
+E       AssertionError: assert [Finding(cate...re/keys/api')] == []
+E         
+E         Left contains one more item: Finding(category='API_TOKEN', start=0, end=33, score=0.8, evidence='high entropy 4.4 bits/char', value='API_KEY_FILE=/etc/ffcore/keys/api')
+E         Use -v to get more diff
+
+tests/unit/test_tr3_253_file_paths.py:32: AssertionError
+_ test_tr3_253_setting_file_path_is_not_a_secret[TLS_CERT_PATH=/etc/ssl/ffcore/server.crt] _
+
+text = 'TLS_CERT_PATH=/etc/ssl/ffcore/server.crt'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "DB_PASSWORD_FILE=/run/secrets/db",
+            "POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password",
+            "API_KEY_FILE=/etc/ffcore/keys/api",
+            "TLS_CERT_PATH=/etc/ssl/ffcore/server.crt",
+            "LITELLM_CONFIG_PATH=/app/config/litellm_config.yaml",
+            "VLLM_MODELS_DIR=/srv/models/qwen3-35b",
+            "environment:\n  DB_PASSWORD_FILE: /run/secrets/postgres_password\n",
+            "export SECRET_KEY_FILE=/run/secrets/fernet_key",
+        ],
+    )
+    def test_tr3_253_setting_file_path_is_not_a_secret(text):
+>       assert find_secrets(text) == []
+E       AssertionError: assert [Finding(cate...core/server')] == []
+E         
+E         Left contains one more item: Finding(category='API_TOKEN', start=0, end=36, score=0.8, evidence='high entropy 4.2 bits/char', value='TLS_CERT_PATH=/etc/ssl/ffcore/server')
+E         Use -v to get more diff
+
+tests/unit/test_tr3_253_file_paths.py:32: AssertionError
+_ test_tr3_253_setting_file_path_is_not_a_secret[LITELLM_CONFIG_PATH=/app/config/litellm_config.yaml] _
+
+text = 'LITELLM_CONFIG_PATH=/app/config/litellm_config.yaml'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "DB_PASSWORD_FILE=/run/secrets/db",
+            "POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password",
+            "API_KEY_FILE=/etc/ffcore/keys/api",
+            "TLS_CERT_PATH=/etc/ssl/ffcore/server.crt",
+            "LITELLM_CONFIG_PATH=/app/config/litellm_config.yaml",
+            "VLLM_MODELS_DIR=/srv/models/qwen3-35b",
+            "environment:\n  DB_PASSWORD_FILE: /run/secrets/postgres_password\n",
+            "export SECRET_KEY_FILE=/run/secrets/fernet_key",
+        ],
+    )
+    def test_tr3_253_setting_file_path_is_not_a_secret(text):
+>       assert find_secrets(text) == []
+E       AssertionError: assert [Finding(cate...ellm_config')] == []
+E         
+E         Left contains one more item: Finding(category='API_TOKEN', start=0, end=46, score=0.8, evidence='high entropy 4.7 bits/char', value='LITELLM_CONFIG_PATH=/app/config/litellm_config')
+E         Use -v to get more diff
+
+tests/unit/test_tr3_253_file_paths.py:32: AssertionError
+_ test_tr3_253_setting_file_path_is_not_a_secret[VLLM_MODELS_DIR=/srv/models/qwen3-35b] _
+
+text = 'VLLM_MODELS_DIR=/srv/models/qwen3-35b'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "DB_PASSWORD_FILE=/run/secrets/db",
+            "POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password",
+            "API_KEY_FILE=/etc/ffcore/keys/api",
+            "TLS_CERT_PATH=/etc/ssl/ffcore/server.crt",
+            "LITELLM_CONFIG_PATH=/app/config/litellm_config.yaml",
+            "VLLM_MODELS_DIR=/srv/models/qwen3-35b",
+            "environment:\n  DB_PASSWORD_FILE: /run/secrets/postgres_password\n",
+            "export SECRET_KEY_FILE=/run/secrets/fernet_key",
+        ],
+    )
+    def test_tr3_253_setting_file_path_is_not_a_secret(text):
+>       assert find_secrets(text) == []
+E       AssertionError: assert [Finding(cate...s/qwen3-35b')] == []
+E         
+E         Left contains one more item: Finding(category='API_TOKEN', start=0, end=37, score=0.8, evidence='high entropy 4.6 bits/char', value='VLLM_MODELS_DIR=/srv/models/qwen3-35b')
+E         Use -v to get more diff
+
+tests/unit/test_tr3_253_file_paths.py:32: AssertionError
+_ test_tr3_253_setting_file_path_is_not_a_secret[environment:\n  DB_PASSWORD_FILE: /run/secrets/postgres_password\n] _
+
+text = 'environment:\n  DB_PASSWORD_FILE: /run/secrets/postgres_password\n'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "DB_PASSWORD_FILE=/run/secrets/db",
+            "POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password",
+            "API_KEY_FILE=/etc/ffcore/keys/api",
+            "TLS_CERT_PATH=/etc/ssl/ffcore/server.crt",
+            "LITELLM_CONFIG_PATH=/app/config/litellm_config.yaml",
+            "VLLM_MODELS_DIR=/srv/models/qwen3-35b",
+            "environment:\n  DB_PASSWORD_FILE: /run/secrets/postgres_password\n",
+            "export SECRET_KEY_FILE=/run/secrets/fernet_key",
+        ],
+    )
+    def test_tr3_253_setting_file_path_is_not_a_secret(text):
+>       assert find_secrets(text) == []
+E       AssertionError: assert [Finding(cate...es_password')] == []
+E         
+E         Left contains one more item: Finding(category='API_TOKEN', start=33, end=63, score=0.8, evidence='high entropy 3.6 bits/char', value='/run/secrets/postgres_password')
+E         Use -v to get more diff
+
+tests/unit/test_tr3_253_file_paths.py:32: AssertionError
+_ test_tr3_253_setting_file_path_is_not_a_secret[export SECRET_KEY_FILE=/run/secrets/fernet_key] _
+
+text = 'export SECRET_KEY_FILE=/run/secrets/fernet_key'
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "DB_PASSWORD_FILE=/run/secrets/db",
+            "POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password",
+            "API_KEY_FILE=/etc/ffcore/keys/api",
+            "TLS_CERT_PATH=/etc/ssl/ffcore/server.crt",
+            "LITELLM_CONFIG_PATH=/app/config/litellm_config.yaml",
+            "VLLM_MODELS_DIR=/srv/models/qwen3-35b",
+            "environment:\n  DB_PASSWORD_FILE: /run/secrets/postgres_password\n",
+            "export SECRET_KEY_FILE=/run/secrets/fernet_key",
+        ],
+    )
+    def test_tr3_253_setting_file_path_is_not_a_secret(text):
+>       assert find_secrets(text) == []
+E       AssertionError: assert [Finding(cate.../fernet_key')] == []
+E         
+E         Left contains one more item: Finding(category='API_TOKEN', start=7, end=46, score=0.8, evidence='high entropy 4.3 bits/char', value='SECRET_KEY_FILE=/run/secrets/fernet_key')
+E         Use -v to get more diff
+
+tests/unit/test_tr3_253_file_paths.py:32: AssertionError
+________ test_tr3_253_key_after_the_path_on_the_same_line_is_a_finding _________
+
+    def test_tr3_253_key_after_the_path_on_the_same_line_is_a_finding():
+        text = f"DB_PASSWORD_FILE=/run/secrets/db token={RANDOM}"
+        found = find_secrets(text)
+>       assert len(found) == 1 and RANDOM in found[0].value
+E       AssertionError: assert (2 == 1)
+E        +  where 2 = len([Finding(category='API_TOKEN', start=0, end=32, score=0.8, evidence='high entropy 4.5 bits/char', value='DB_PASSWORD_F...EN', start=33, end=69, score=0.8, evidence='high entropy 4.9 bits/char', value='token=xK9mQ2vL8pR4tZ7wqAikkhyecgYbN3')])
+
+tests/unit/test_tr3_253_file_paths.py:64: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[DB_PASSWORD_FILE=/run/secrets/db]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[API_KEY_FILE=/etc/ffcore/keys/api]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[TLS_CERT_PATH=/etc/ssl/ffcore/server.crt]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[LITELLM_CONFIG_PATH=/app/config/litellm_config.yaml]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[VLLM_MODELS_DIR=/srv/models/qwen3-35b]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[environment:\n  DB_PASSWORD_FILE: /run/secrets/postgres_password\n]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[export SECRET_KEY_FILE=/run/secrets/fernet_key]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_key_after_the_path_on_the_same_line_is_a_finding
+9 failed, 8 passed in 1.20s
+EXIT=1

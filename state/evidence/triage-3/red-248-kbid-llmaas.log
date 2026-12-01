@@ -1,0 +1,49 @@
+HEAD=a33f22c6df29a670f5ebafe481775d6bfccc6b41 (git archive)
+PROFILE=llmaas
+ENVFILE=.env.test
+ARGS=tests/unit/test_tr3_248_kb_id_not_scanned.py
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+______________ test_tr3_248_kb_id_is_not_counted_as_customer_data ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tr3_248_kb_id_is_not_coun0')
+
+    def test_tr3_248_kb_id_is_not_counted_as_customer_data(tmp_path):
+        path = tmp_path / "PRSIM-1.md"
+        path.write_text(BODY, encoding="utf-8")
+        counts = asyncio.run(raw_ingest._text_findings(path, _metadata(CARD_LIKE_UUID)))
+>       assert not counts.get("CREDIT_CARD"), counts
+E       AssertionError: {'CREDIT_CARD': 1}
+E       assert not 1
+E        +  where 1 = <built-in method get of dict object at 0x7fe30b7029c0>('CREDIT_CARD')
+E        +    where <built-in method get of dict object at 0x7fe30b7029c0> = {'CREDIT_CARD': 1}.get
+
+tests/unit/test_tr3_248_kb_id_not_scanned.py:35: AssertionError
+_______________________ test_tr3_248_kb_id_is_not_masked _______________________
+
+    def test_tr3_248_kb_id_is_not_masked():
+        f = ingest_mask.resolve("pii_regex")
+        masked, counts = asyncio.run(ingest_mask.mask_metadata(f, _metadata(CARD_LIKE_UUID)))
+>       assert masked["kb_id"] == CARD_LIKE_UUID and not counts.get("CREDIT_CARD")
+E       AssertionError: assert ('5d3c2b1a-0f9...[CREDIT_CARD]' == '5d3c2b1a-0f9...-111111111111'
+E         
+E         - 5d3c2b1a-0f9e-4e8d-4111-111111111111
+E         + 5d3c2b1a-0f9e-4e8d-[CREDIT_CARD])
+
+tests/unit/test_tr3_248_kb_id_not_scanned.py:42: AssertionError
+_________________ test_tr3_248_a_card_in_the_title_still_stops _________________
+
+    def test_tr3_248_a_card_in_the_title_still_stops():
+        f = ingest_mask.resolve("pii_regex")
+        meta = _metadata(CARD_LIKE_UUID) | {"title": "Kart 4111 1111 1111 1111"}
+        masked, counts = asyncio.run(ingest_mask.mask_metadata(f, meta))
+>       assert counts["CREDIT_CARD"] == 1 and "4111 1111" not in masked["title"]
+E       assert (2 == 1)
+
+tests/unit/test_tr3_248_kb_id_not_scanned.py:49: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_tr3_248_kb_id_not_scanned.py::test_tr3_248_kb_id_is_not_counted_as_customer_data
+FAILED tests/unit/test_tr3_248_kb_id_not_scanned.py::test_tr3_248_kb_id_is_not_masked
+FAILED tests/unit/test_tr3_248_kb_id_not_scanned.py::test_tr3_248_a_card_in_the_title_still_stops
+3 failed in 3.97s
+EXIT=1

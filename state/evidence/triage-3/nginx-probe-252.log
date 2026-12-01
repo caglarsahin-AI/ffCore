@@ -1,0 +1,21 @@
+HEAD=290fe54ececeb1a80624755872b82fde859deee0 dirty_files=0
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+--- POST /api/v1/auth/exchange (client sends its own X-Forwarded-For: 10.9.9.9)
+set-cookie: ffcore_session=probe; Path=/; HttpOnly; Secure
+{"who": "backend", "path": "/api/v1/auth/exchange", "peer": "172.31.0.4", "headers": {"host": "ffcore.probe.test", "x-forwarded-for": "10.9.9.9, 127.0.0.1", "x-forwarded-proto": "https", "connection": "close", "content-length": "2", "user-agent": "curl/8.14.1", "accept": "*/*", "origin": "https://ffcore.probe.test", "content-type": "application/x-www-form-urlencoded", "cookie": "ffcore_session=abc"}}
+--- POST /api/v1/runs/x/stream (client sends its own X-Forwarded-For: 10.9.9.9)
+set-cookie: ffcore_session=probe; Path=/; HttpOnly; Secure
+{"who": "backend", "path": "/api/v1/runs/x/stream", "peer": "172.31.0.4", "headers": {"host": "ffcore.probe.test", "x-forwarded-for": "10.9.9.9, 127.0.0.1", "x-forwarded-proto": "https", "connection": "close", "content-length": "2", "user-agent": "curl/8.14.1", "accept": "*/*", "origin": "https://ffcore.probe.test", "content-type": "application/x-www-form-urlencoded", "cookie": "ffcore_session=abc"}}
+--- POST /v1/chat/completions (client sends its own X-Forwarded-For: 10.9.9.9)
+set-cookie: ffcore_session=probe; Path=/; HttpOnly; Secure
+{"who": "backend", "path": "/v1/chat/completions", "peer": "172.31.0.4", "headers": {"host": "ffcore.probe.test", "x-forwarded-for": "10.9.9.9, 127.0.0.1", "x-forwarded-proto": "https", "connection": "close", "content-length": "2", "user-agent": "curl/8.14.1", "accept": "*/*", "origin": "https://ffcore.probe.test", "content-type": "application/x-www-form-urlencoded", "cookie": "ffcore_session=abc"}}
+--- POST /mcp/x (client sends its own X-Forwarded-For: 10.9.9.9)
+set-cookie: ffcore_session=probe; Path=/; HttpOnly; Secure
+{"who": "backend", "path": "/mcp/x", "peer": "172.31.0.4", "headers": {"host": "ffcore.probe.test", "x-forwarded-for": "10.9.9.9, 127.0.0.1", "x-forwarded-proto": "https", "connection": "close", "content-length": "2", "user-agent": "curl/8.14.1", "accept": "*/*", "origin": "https://ffcore.probe.test", "content-type": "application/x-www-form-urlencoded", "cookie": "ffcore_session=abc"}}
+--- POST /agents (client sends its own X-Forwarded-For: 10.9.9.9)
+set-cookie: ffcore_session=probe; Path=/; HttpOnly; Secure
+{"who": "frontend", "path": "/agents", "peer": "172.31.0.4", "headers": {"host": "ffcore.probe.test", "x-forwarded-for": "10.9.9.9, 127.0.0.1", "x-forwarded-proto": "https", "connection": "close", "content-length": "2", "user-agent": "curl/8.14.1", "accept": "*/*", "origin": "https://ffcore.probe.test", "content-type": "application/x-www-form-urlencoded", "cookie": "ffcore_session=abc"}}
+--- peer address of the nginx container (what TRUSTED_PROXIES lists)
+172.31.0.4
+EXIT=0

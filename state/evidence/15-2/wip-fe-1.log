@@ -1,0 +1,10 @@
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+components/channels/channel-form.tsx(92,11): error TS2322: Type '{ server_url: string; bot_token: string; callback_base_url: string; locale: "en" | "tr"; kind: "slack" | "teams" | "mattermost" | "widget"; name: string; agent_key: string; rate_limit_per_min: number; } | { ...; }' is not assignable to type '{ kind: "slack" | "teams" | "mattermost" | "widget"; name: string; agent_key: string; allowed_origins?: string[] | undefined; greeting?: string | null | undefined; rate_limit_per_min: number; server_url?: string | ... 1 more ... | undefined; bot_token?: string | ... 1 more ... | undefined; callback_base_url?: string...'.
+  Property 'locale' is missing in type '{ allowed_origins: string[]; greeting: string | null; kind: "slack" | "teams" | "mattermost" | "widget"; name: string; agent_key: string; rate_limit_per_min: number; }' but required in type '{ kind: "slack" | "teams" | "mattermost" | "widget"; name: string; agent_key: string; allowed_origins?: string[] | undefined; greeting?: string | null | undefined; rate_limit_per_min: number; server_url?: string | ... 1 more ... | undefined; bot_token?: string | ... 1 more ... | undefined; callback_base_url?: string...'.

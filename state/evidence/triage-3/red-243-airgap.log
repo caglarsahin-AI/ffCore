@@ -1,0 +1,81 @@
+HEAD=b27088b06df78e4518efaed8e32a7eaa733757e2
+DIRTY_FILES=0
+PROFILE=airgap
+ENVFILE=.env.test
+ARGS=tests/unit/test_12_95_vllm.py tests/unit/test_12_compose_preflight.py
+....F.............................FF............                         [100%]
+=================================== FAILURES ===================================
+_______________________ test_12_5c_vllm_overlay_service ________________________
+
+    def test_12_5c_vllm_overlay_service():
+        service = yaml.safe_load(VLLM.read_text(encoding="utf-8"))["services"]["vllm"]
+        image = service["image"]
+        assert image.startswith("${REGISTRY_PREFIX}vllm/vllm-openai:v") and "latest" not in image
+        assert service["profiles"] == ["vllm"]
+        assert "ports" not in service  # internal network only; LiteLLM calls it
+        assert service["mem_limit"].startswith("${VLLM_MEM_LIMIT:?")
+        devices = service["deploy"]["resources"]["reservations"]["devices"]
+        assert devices[0]["driver"] == "nvidia" and devices[0]["capabilities"] == ["gpu"]
+        env = service["environment"]
+        assert env["HF_HUB_OFFLINE"] == "1" and env["TRANSFORMERS_OFFLINE"] == "1"
+        command = " ".join(service["command"])
+        assert "--port 8000" in command
+        # One name: what vLLM serves is what the seed registers (deploy/seed/models.airgap.yaml).
+        assert "--served-model-name ${SEED_VLLM_MODEL:?" in command
+        assert "--max-model-len ${VLLM_MAX_MODEL_LEN:?" in command
+        # FOLLOWUP-243: tool calls (approvals, ask_user) need both flags; the parser has no default.
+>       assert "--enable-auto-tool-choice" in service["command"]
+E       AssertionError: assert '--enable-auto-tool-choice' in ['--model', '/models/${VLLM_MODEL:?VLLM_MODEL is not set (directory under VLLM_MODELS_DIR)}', '--served-model-name', '...s)}', '--max-model-len', '${VLLM_MAX_MODEL_LEN:?VLLM_MAX_MODEL_LEN is not set (context length, docs/donanim.md)}', ...]
+
+tests/unit/test_12_95_vllm.py:66: AssertionError
+________________________ test_12_2_vllm_coherent_passes ________________________
+
+    def test_12_2_vllm_coherent_passes():
+        lines = preflight.check(
+            env(
+                DEPLOY_PROFILE="airgap",
+                INFERENCE_BACKEND="vllm",
+                COMPOSE_PROFILES="vllm",
+                COMPOSE_PATH_SEPARATOR=",",
+                COMPOSE_FILE=VLLM_FILES,
+                VLLM_TOOL_CALL_PARSER="hermes",
+            )
+        )
+>       assert any(line.startswith("vllm:") and "VLLM_TOOL_CALL_PARSER=hermes" in line for line in lines)
+E       assert False
+E        +  where False = any(<generator object test_12_2_vllm_coherent_passes.<locals>.<genexpr> at 0x7f7d045fec20>)
+
+tests/unit/test_12_compose_preflight.py:283: AssertionError
+___________ test_tr3_243_vllm_without_a_tool_call_parser_is_refused ____________
+
+    def test_tr3_243_vllm_without_a_tool_call_parser_is_refused():
+        """FOLLOWUP-243: without `--enable-auto-tool-choice` and a parser vLLM refuses requests that
+        carry tools, so approvals and ask_user would not work; the parser is the model family's,
+        chosen explicitly (no default, ARCH-10)."""
+>       code, message = error_code(
+            env(
+                DEPLOY_PROFILE="airgap",
+                INFERENCE_BACKEND="vllm",
+                COMPOSE_PROFILES="vllm",
+                COMPOSE_PATH_SEPARATOR=",",
+                COMPOSE_FILE=VLLM_FILES,
+            )
+        )
+
+tests/unit/test_12_compose_preflight.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+values = {'DEPLOY_PROFILE': 'airgap', 'INFERENCE_BACKEND': 'vllm', 'COMPOSE_PROFILES': 'vllm', 'COMPOSE_FILE': 'compose.yaml,deploy/docker-compose.vllm.yml', ...}
+
+    def error_code(values):
+>       with pytest.raises(preflight.PreflightError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PreflightError
+
+tests/unit/test_12_compose_preflight.py:40: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_12_95_vllm.py::test_12_5c_vllm_overlay_service - Asser...
+FAILED tests/unit/test_12_compose_preflight.py::test_12_2_vllm_coherent_passes
+FAILED tests/unit/test_12_compose_preflight.py::test_tr3_243_vllm_without_a_tool_call_parser_is_refused
+3 failed, 45 passed in 1.41s
+EXIT=1

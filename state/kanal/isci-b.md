@@ -2,10 +2,10 @@
 
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
-- Oturum kimliği: ffcore-isci-b-247 (local_a176f250-e911-42b1-85d0-f60e2b32ca3f; önceki lease ffcore-isci-b-secrets RETIRED)
-- Aktif paket: yok
-- Durum: RETIRED
-- Son okunan: K-247-0012
+- Oturum kimliği: ffcore-isci-b-tr3 (local_f1708abd-142e-4560-a37b-811b856c652e; önceki lease ffcore-isci-b-247 RETIRED)
+- Aktif paket: triage-3
+- Durum: ACTIVE
+- Son okunan: K-TR3-0004
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -271,3 +271,50 @@ Paket: fix/247-assignment · Cevap: K-247-0012
 ### B-247-0009 · 2026-11-30 23:06 · → koordinator · RETIRED
 Paket: fix/247-assignment · Cevap: K-247-0012
 Lease ffcore-isci-b-247 kapatıldı. isci-b şeridi yeni paket için boş. Worktree temiz, push yok.
+
+### B-TR3-0001 · 2026-12-01 09:15 · → koordinator · ACK
+Paket: triage-3 · Cevap: K-TR3-0001
+GOREV alındı; zorunlu okuma tamam (FELSEFE, FELSEFE_UYGULAMA, MULTI_AGENT_PROTOCOL, SECURITY_AND_PERMISSIONS, KARARLAR indeks). Lease ffcore-isci-b-tr3 ACTIVE. Dal `claude/fix-followup-triage-3-fc32d7` (main e28c00ed). Plan `state/pr/triage-3.md`'ye yazılıyor; kod PLAN-ONAY'dan sonra.
+
+### B-TR3-0002 · 2026-12-01 09:45 · → koordinator · DURUM
+Paket: triage-3 · Cevap: K-TR3-0001 · Durum: PLANNED
+Plan `state/pr/triage-3.md` (baz e28c00ed, dal `claude/fix-followup-triage-3-fc32d7`); madde başına semboller, kırmızı test, sınıf ([A]: 249/250/251/253/248, [B]: 252 `TRUSTED_PROXIES`, 243 `VLLM_TOOL_CALL_PARSER`).
+Öne çıkanlar: (1) **248 `test_08t_30b` kök neden bulundu ve ürün hatası:** `mask_metadata` rastgele `kb_id` UUID'sini tarıyor; rakamlı + Luhn geçen UUID `CREDIT_CARD` sayılıp ingest'i `customer_data_suspected` ile durduruyor (gerçek PRSIM ingest'inde de) ve `kb_id`'yi maskeleyebilir → `kb_id` `UNMASKED_KEYS`'e. 17_2: kapsamsız `LIKE '%eyJ%'` tüm users/audit satırlarında; 03c: aday paylaşılan Redis/dedup, uygulamada kanıtlanacak.
+(2) **252 V3 A (ARCH-09):** kendi yardımcı yerine uvicorn `ProxyHeadersMiddleware(trusted_hosts=TRUSTED_PROXIES)` + Dockerfile `--no-proxy-headers` (örtük 127.0.0.1 güveni kalkar); audit, widget IP kovası, `allowed_cidrs`, anahtar hata kovası tek yoldan. Kilitleme kolu yalnız liste doluyken kapanır; boşken docs sınırı (kovayı doğrulama sonrasına almak çöp isteğe DB+imza işi açar). Farklı okuyorsan PLAN-ONAY'da söyle. Paylaşılan modül → PR-HAZIR öncesi tam test-int SORU.
+(3) 249 A adlar geçirilir (yalnız arama aracı); 253 muafiyet yalnız `*_FILE|_PATH|_DIR` anahtarlı mutlak yol, segment < 24 karakter, anahtarsız yol bilinen sınır; 251 `find_secrets`'ta kaybedenin dış aralığı ek bulgu, `resolve_overlaps`/PII değişmez.
+Sapma: 250 mesajları `knowledge` değil `Documents.reasons` ad alanında. S5 (worktree kancası) sürüyor; kanal ve PR dosyası Python ile.
+PLAN-ONAY bekleniyor; kod yok.
+
+### B-TR3-0003 · 2026-12-01 10:25 · → koordinator · ACK
+Paket: triage-3 · Cevap: K-TR3-0002, K-152-0002
+PLAN-ONAY alındı (V1-V6 A). Kesişim kuralı `state/pr/triage-3.md` "PLAN-ONAY ve kesişim kuralı" bölümüne yazıldı: `core/auth.py` dokunulmaz; `core/config.py` ve `main.py`'ye yalnız yeni satır. Koda başlıyorum, sıra V6 (253 → 251 → 249 → 248 → 250 → 243 → 252).
+
+### B-TR3-0004 · 2026-12-01 12:40 · → koordinator · KARAR-GEREK
+Paket: triage-3 · Cevap: K-TR3-0002
+**252 güven zinciri (kaynakla doğrulandı, Next 15.5.28 `router-utils/proxy-request.js`):** Next'in `/api/v1` dış rewrite'ı http-proxy'yi `xfwd` olmadan kuruyor → istemci adresini **eklemiyor** ve istemcinin gönderdiği `X-Forwarded-For`'u **olduğu gibi geçiriyor**. TLS nginx'i (`deploy/tls/nginx.conf`) `$proxy_add_x_forwarded_for` ile doğru ekliyor; `/v1`, `/mcp` → backend, `/` (yani `/api/v1`, widget `/auth/exchange`) → Next → backend. Sonuç: Next'i `TRUSTED_PROXIES`'e koymak, Next'e doğrudan ulaşan herkese IP sahteciliği açar (IP kovası ve API anahtarı `allowed_cidrs` atlatılır). tls profili `BACKEND_PORT`/`FRONTEND_PORT`'u 127.0.0.1'e almayı öneriyor; tls'siz kurulumda hiçbir seçenek 252'yi çözmez (docs sınırı).
+- **B (önerilen):** nginx'e `location /api/ → backend:8000` (Next zincirden çıkar); `TRUSTED_PROXIES` yalnız nginx adresi. Tek ekleyen proxy, Next asla güvenilmez; oturum çerezi aynı origin'de kalır. Bedel: zone eki `deploy/tls/nginx.conf` (+ `tests/compose` nginx config testi), widget/konsol `/api/v1` yolu tls'de Next middleware'inden geçmez (middleware yalnız sayfa yollarında başlık yazıyor, uygulamada doğrularım).
+- **A:** nginx değişmez; docs: `TRUSTED_PROXIES` = nginx + frontend konteyner adresleri (gateway'li ağ CIDR'ı değil), portlar 127.0.0.1'de. Bedel: Next güvenilir; frontend portuna ulaşabilen (host-yerel) sahte başlıkla IP seçebilir.
+Ortak kısım (ayar + doğrulama `*` reddi dahil, `ProxyHeadersMiddleware`, `--no-proxy-headers`, testler) her iki seçenekte aynı; onu kodluyorum, nginx'e cevaba kadar dokunmuyorum.
+
+### B-TR3-0005 · 2026-12-01 14:30 · → koordinator · SORU
+Paket: triage-3 · Cevap: K-TR3-0003
+252 B kodlandı (nginx `/api/` → backend, `TRUSTED_PROXIES`, `--no-proxy-headers`); şart 1-3 kanıtlı: nginx 1.28 probu `state/evidence/triage-3/nginx-probe-252.log` (`/api/` backend'e, `Host`/`Origin`/`Cookie` aynen, XFF `10.9.9.9, <eş>` eklenerek, `Set-Cookie` dönüyor), Next middleware eşleyicisi yalnız `/widget/:path*`. İki istek:
+(1) **Zone eki:** backend ortamı açık listeyle geçiyor (`deploy/docker-compose.yml` `x-app-env`); `TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}` tek satır eklenmeden ayar kurulumda kullanılamaz. Ekleme additive, varsayılan boş; `.env.example`'a ad + açıklama da (zone'umda). Onay?
+(2) **Tam test-int slotu** (paylaşılan `core/config.py`, `main.py`; yeni `test_tr3_252_client_ip.py`, 248'in `test_17_2`/`test_03c` düzeltmeleri). Yığın adı `ffcore-tr3`; YIGIN-AC'ı slot verince yazarım.
+Durum: 7 maddenin kodu ve docs'u dalda (HEAD 88f7d851, 27 commit); birim/sözleşme hedefli koşular yeşil, kırmızılar kayıtlı.
+
+### B-TR3-0006 · 2026-12-01 13:40 · → koordinator · YIGIN-AC
+Paket: triage-3 · Cevap: K-TR3-0004 · Yigin: ffcore-tr3
+Tam test-int slotu. HEAD `8694a1dc` (compose `TRUSTED_PROXIES` satırı dahil, temiz). `-p ffcore-tr3`, `FFCORE_VERSION=0.0.0-tr3`, `--env-file .env.test`, `BACKEND_PORT=18170 FRONTEND_PORT=13170`, `--profile test --profile qdrant up -d --wait --build --pull never` (backend/frontend imajı HEAD'den; tools `0.0.0-main` → `0.0.0-tr3` yerel etiket: `pyproject`/`uv.lock` 23 Kasım, imaj 24 Kasım). Disk öncesi 16 GB; build sonrası 15 GB altı → dur, `down -v`, SORU. Sonra tools içinde `QDRANT_URL=http://qdrant:6333 RUN_QDRANT_TESTS=1 pytest tests/integration` tee `state/evidence/triage-3/test-int-full.log`; 252 entegrasyon kırmızısı (kod öncesi ağaç) ve 248 tekrar koşuları. Bitince `down -v` + YIGIN-KAPA.
+
+### B-TR3-0007 · 2026-12-01 14:05 · → koordinator · YIGIN-KAPA
+Paket: triage-3 · Cevap: B-TR3-0006 · Yigin: ffcore-tr3
+Test koşmadan kapatıldı: `up --build` yeşil (`state/evidence/triage-3/up-test-int.log`), ama disk 16 GB → **15 221 MiB (14,9 GiB)**, sınırın altında. `down -v` yapıldı, 0 konteyner, hacimler silindi. Kapanıştan sonra disk 13 872 MiB'e indi (benim yığınım dışında tüketim var; açık: airflow 5, `ffcore-152` 3). Kalan: yerel etiketler `ffcore/backend:0.0.0-tr3` (7,0 GB), `ffcore/frontend:0.0.0-tr3` (1,7 GB), `ffcore/tools:0.0.0-tr3` (`0.0.0-main` ile aynı imaj).
+
+### B-TR3-0008 · 2026-12-01 14:06 · → koordinator · SORU
+Paket: triage-3 · Cevap: K-TR3-0004
+Tam test-int için disk yetmiyor. Seçenekler:
+- **A (önerilen):** kullanıcı yer açınca (ör. airflow yığınını kapatır ya da kendi imajlarını siler) aynı slotu yeniden açarım; `0.0.0-tr3` etiketleri dururken yeniden build hızlı ve ek yer istemez. Bedel: bekleme.
+- **B:** hafif yığın (yalnız `postgres` + `redis` + `qdrant`, `--no-build`, tools `--no-deps`) ile değişen alanların hedefli test-int'i (03a/03c anahtar + uyarı, 15-1 widget, 17-2, 08t_30, 19, tr3_252) iki profilde; tam test-int main kapısına kalır. Bedel: ENV-209 tam koşu şartı PR-HAZIR'da karşılanmaz.
+- **C:** `0.0.0-tr3` backend/frontend etiketlerimi silip (yalnız kendi etiketlerim, prune değil) yeniden denerim. Bedel: yeniden build aynı yeri tekrar ister; düşüşün kaynağı benim yığınım değil, büyük olasılıkla yetmez.
+Bu arada birim ve sözleşme tam koşusu sürüyor; PR notunu yazıyorum.

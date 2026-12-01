@@ -1,0 +1,30 @@
+HEAD=b27088b06df78e4518efaed8e32a7eaa733757e2 dirty_files=3
+--- with VLLM_TOOL_CALL_PARSER=hermes
+    command:
+      - --model
+      - /models/m
+      - --served-model-name
+      - s
+      - --max-model-len
+      - "32768"
+      - --gpu-memory-utilization
+      - "0.90"
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - hermes
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities:
+                - gpu
+              driver: nvidia
+              count: 1
+    environment:
+--- without
+parsing C:\ai_paycore\ffcore\.claude\worktrees\fix-followup-triage-3-fc32d7\deploy\docker-compose.vllm.yml: error while interpolating services.vllm.command.[]: required variable VLLM_TOOL_CALL_PARSER is missing a value: VLLM_TOOL_CALL_PARSER is not set (tool-call parser of the model family, docs/donanim.md)
+EXIT=0

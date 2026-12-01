@@ -1,0 +1,27 @@
+.......................................F.............................    [100%]
+=================================== FAILURES ===================================
+________________________ test_16_1_migration_round_trip ________________________
+
+scratch_db = <tests.integration.conftest.ScratchDatabase object at 0x7f8ca1d7ff20>
+
+    def test_16_1_migration_round_trip(scratch_db):
+        db = scratch_db
+        heads = [line for line in db.run("heads").splitlines() if line.strip()]
+        # 17_0001 sits above 16_0001 (17-1 rebase), 15_0001 above 17_0001 (15-1) and 15_0002 above
+        # 15_0001 (15-2): one head, and their tables go down with it.
+        assert len(heads) == 1 and heads[0].startswith("15_0002")
+        schema = db.tables()
+        assert TABLES <= schema
+        db.run("downgrade", "14_0001")
+        above = {"identity_group_mappings", "channels", "channel_bindings", "channel_identities"}
+>       assert db.tables() == schema - TABLES - above
+E       AssertionError: assert {'agent_versi...pi_keys', ...} == {'agent_versi...pi_keys', ...}
+E         
+E         Extra items in the right set:
+E         'channel_threads'
+E         Use -v to get more diff
+
+tests/integration/test_16_1_migration.py:58: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_16_1_migration.py::test_16_1_migration_round_trip
+1 failed, 68 passed in 585.02s (0:09:45)
