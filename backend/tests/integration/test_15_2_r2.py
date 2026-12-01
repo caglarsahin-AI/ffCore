@@ -20,6 +20,7 @@ from ffcore.channels import chat
 from ffcore.core import db
 from ffcore.guardrails.masking import RedisTokenStore
 from tests.integration.conftest import audit_rows
+from tests.integration.runs_fixtures import *  # noqa: F403 - fixtures
 from tests.integration.runs_fixtures import InlineQueue, publish
 from tests.integration.runtime_support import (
     Ports,
@@ -76,9 +77,9 @@ def _read(m, run_id, *, direct):
         with anyio.fail_after(20):
             async for chunk in chat.run_chunks(
                 m["settings"],
-                uuid.UUID(m["project_id"]),
+                uuid.UUID(str(m["project_id"])),
                 run_id,
-                uuid.UUID(m["asker_id"]),
+                uuid.UUID(str(m["asker_id"])),
                 None,
                 direct=direct,
             ):
