@@ -13,7 +13,15 @@ EGRESS = yaml.safe_load((REPO / "deploy" / "docker-compose.egress.yml").read_tex
 PROXY_URL = "http://egress-proxy:3128"
 # Every service that runs ffcore with SafeOutboundClient for external hosts.
 # 16-2: the sync worker reads Confluence/Jira Cloud through the same proxy (K-16-0009 S5).
-APP_SERVICES = ["backend", "worker", "agent-worker", "agent-worker-bg", "sync-worker"]
+# 15-2b: the channel listener's Mattermost REST client (its WebSocket refuses the proxy).
+APP_SERVICES = [
+    "backend",
+    "worker",
+    "agent-worker",
+    "agent-worker-bg",
+    "sync-worker",
+    "channel-listener",
+]
 
 
 @pytest.mark.parametrize("service", APP_SERVICES)

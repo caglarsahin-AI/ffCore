@@ -25,7 +25,7 @@ def test_12_46_application_services_connect_as_the_app_role():
         "postgresql+psycopg://${APP_DB_USER:-${POSTGRES_USER}}:"
         "${APP_DB_PASSWORD:-${POSTGRES_PASSWORD}}@postgres:5432/${POSTGRES_DB}"
     )
-    for name in ("worker", "agent-worker", "agent-worker-bg"):
+    for name in ("worker", "agent-worker", "agent-worker-bg", "channel-listener"):
         assert SERVICES[name]["environment"]["DATABASE_URL"] == url, name
 
 
