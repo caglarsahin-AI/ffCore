@@ -38,6 +38,7 @@ function channel(over: Record<string, unknown> = {}) {
     server_url: "https://mm.kurum.local",
     callback_base_url: "https://ffcore.kurum.local",
     locale: "tr",
+    trust_email_accounts: false,
     created_by: "u1",
     created_at: "2026-12-01T08:00:00Z",
     updated_at: "2026-12-01T08:00:00Z",
@@ -92,9 +93,39 @@ describe("test_15_2_mattermost_form", () => {
       server_url: "https://mm.kurum.local",
       bot_token: "dummy-bot-token",
       callback_base_url: "https://ffcore.kurum.local",
+      trust_email_accounts: false,
     });
     await waitFor(() => expect(screen.queryByTestId("channel-form")).toBeNull());
     expect(screen.queryByTestId("channel-key-once")).toBeNull();
+  });
+
+  // 15-2 r2 MAJOR-3: an e-mail/password Mattermost account is matched only when the admin
+  // says so, with the risk written next to the box; off by default.
+  it("trusts e-mail/password accounts only when the box is ticked", async () => {
+    const calls = stubApi({
+      [`GET ${C}`]: { items: [] },
+      "GET /api/v1/channel-kinds": KINDS,
+      "GET /api/v1/projects/p1/agents": AGENTS,
+      [`POST ${C}`]: { ...channel({ trust_email_accounts: true }), signing_key: "dummy-internal-key" },
+    });
+    renderGov("admin", "edit", <ChannelsPage />);
+    fireEvent.click(await screen.findByTestId("primary-action"));
+    const form = await screen.findByTestId("channel-form");
+    await waitFor(() => expect((within(form).getByTestId("channel-kind-mattermost") as HTMLOptionElement).disabled).toBe(false));
+    fireEvent.change(within(form).getByTestId("channel-kind"), { target: { value: "mattermost" } });
+    const box = within(form).getByLabelText("Accept e-mail/password accounts") as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    expect(within(form).getByText(/can change their e-mail address/)).toBeTruthy();
+    fireEvent.change(within(form).getByLabelText("Name"), { target: { value: "M" } });
+    await waitFor(() => expect(within(form).getByTestId("channel-agent").querySelectorAll("option").length).toBe(2));
+    fireEvent.change(within(form).getByTestId("channel-agent"), { target: { value: "asistan" } });
+    fireEvent.change(within(form).getByLabelText("Mattermost address"), { target: { value: "https://mm.kurum.local" } });
+    fireEvent.change(within(form).getByLabelText("Bot access token"), { target: { value: "t" } });
+    fireEvent.change(within(form).getByLabelText("FFCore address for Mattermost"), { target: { value: "https://ffcore.kurum.local" } });
+    fireEvent.click(box);
+    fireEvent.click(within(form).getByTestId("channel-submit"));
+    await waitFor(() => expect(calls.some((c) => c.method === "POST")).toBe(true));
+    expect((calls.find((c) => c.method === "POST")?.body as Record<string, unknown>).trust_email_accounts).toBe(true);
   });
 
   it("puts an address refusal on the server field", async () => {

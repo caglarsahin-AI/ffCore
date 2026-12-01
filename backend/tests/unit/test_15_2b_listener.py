@@ -128,7 +128,7 @@ def test_15_2b_socket_unreachable_is_coded(settings):
 
 
 class Hash:
-    """The four Redis hash calls the registry uses."""
+    """The Redis hash calls the registry uses."""
 
     def __init__(self):
         self.data: dict[str, dict[str, str]] = {}
@@ -144,6 +144,9 @@ class Hash:
 
     async def hdel(self, key, field):
         return 1 if self.data.get(key, {}).pop(field, None) is not None else 0
+
+    async def expire(self, key, seconds):  # r2 NOTE-4: the registry's expiry
+        return True
 
 
 def test_15_2b_pending_registry_stale_and_one_claimant():

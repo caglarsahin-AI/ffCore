@@ -57,8 +57,11 @@ class FakeMattermost:
         self.ephemerals: list[tuple[str, str, str]] = []
         self.typing_calls = 0
 
-    def add(self, mm_id: str, email: str) -> str:
-        self.users[mm_id] = MattermostUser(user_id=mm_id, username=mm_id, email=email)
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+        self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
         return mm_id
 
     async def me(self):
