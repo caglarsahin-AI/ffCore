@@ -346,13 +346,18 @@ class Settings(BaseSettings):
             if not item:
                 continue
             try:
-                parsed.append(
-                    str(ipaddress.ip_network(item) if "/" in item else ipaddress.ip_address(item))
-                )
+                entry = ipaddress.ip_network(item) if "/" in item else ipaddress.ip_address(item)
             except ValueError:
                 raise ValueError(
                     f"TRUSTED_PROXIES entry {item!r} is not an IP address or a network (CIDR)"
                 ) from None
+            # A /0 network trusts every peer: anyone could choose the client address (K-TR3-0009).
+            if "/" in item and entry.prefixlen == 0:
+                raise ValueError(
+                    f"TRUSTED_PROXIES entry {item!r} covers every address; list the proxy's own"
+                    " address or network"
+                )
+            parsed.append(str(entry))
         return parsed
 
     @field_validator("ldap_user_filter", mode="before")
