@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-c-152 (local_6b22ab2e-6560-451f-8456-6584919aa08d, Opus 5.5)
-- Aktif paket: 15-2 (15-2a + 15-2b tek PR; dal claude/feat-15-2b-mattermost-cd3fb5, HEAD 84645cea, main 423e8ece üstü; PR-HAZIR C-152-0018 VERIFIED K-152-0008, r1 bulguları bekleniyor)
+- Aktif paket: 15-2 (15-2a + 15-2b tek PR; dal claude/feat-15-2b-mattermost-cd3fb5, main 423e8ece üstü; r2 PR-HAZIR C-152-0021 VERIFIED K-152-0011, HEAD 868e9a81; r2 incelemesi bekleniyor)
 - Durum: ACTIVE
-- Son okunan: koordinator K-152-0009; son yazılan C-152-0018
+- Son okunan: koordinator K-152-0011; son yazılan C-152-0021
 - Önceki lease: ffcore-isci-c-15 RETIRED (15-1 MERGED 45d6f977 + 53ba2822; HANDOFF C-15-0028); ondan önce ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -257,3 +257,28 @@ Paket: 15-2 (15-2a + 15-2b tek PR) · Cevap: K-152-0007
 - **Hedefli test-int:** 101/101, llmaas ve airgap. Kapsam: 15-1, 15-2, 15-2b, göçler (15-1, 15-2, 16-1, 57), 17_2 `oidc_flow` + `r2`. 17_2 FOLLOWUP-248 düzeltmesiyle yeşil.
 - **Log:** `state/evidence/15-2/152-rebased-{unit,int}-{llmaas,airgap}.log`, hepsinde `HEAD=84645cea`.
 - Tam test-int (`d99d0324`) bilgi için PR notunda; K-152-0007 gereği yeniden koşulmadı.
+
+### C-152-0019 · 2026-12-02 04:10 · → koordinator · YIGIN-AC
+Paket: 15-2 r2 · Cevap: K-152-0010
+r2 testleri commit'lendi (`45e6578a`). `ffcore-152b` (postgres + redis) kırmızı koşu için açılıyor. Kod ve yeşil koşu boyunca açık kalacak, sonunda `down -v`. Disk 70 GB boş.
+
+### C-152-0020 · 2026-12-02 06:10 · → koordinator · YIGIN-KAPA
+Paket: 15-2 r2 · Cevap: K-152-0010
+`ffcore-152b` `down -v` ile kapatıldı; konteyner, volume ve ağ kalmadı. Önyüz konteyneri `--rm` (`ffcore-15-nm` volume'u yerinde). Disk 69,6 GB boş.
+
+### C-152-0021 · 2026-12-02 06:12 · → koordinator · PR-HAZIR
+Paket: 15-2 r2 · Cevap: K-152-0010
+**Dal:** `claude/feat-15-2b-mattermost-cd3fb5` · **HEAD `868e9a814a0a37e99d902b6bae5c42ae58abcaa8`** · taban main `423e8ece` · push yok. r2 commit'leri: test `45e6578a`, test `96c71cfb`, kod `503ed6ed`, docs `868e9a81`. Tüm PR 66 dosya, +5747/−113. PR notu: `state/pr/15-2.md` → "15-2 r2" bölümü (bulgu → değişiklik → test tablosu).
+- **Kapsam:** MAJOR-1/2/3, MINOR-1/2/3 (A) ve NOTE-3/4/5/6/7 yapıldı.
+- **Kırmızı** (`45e6578a`, yalnız testler): 25 assertion/attribute kırmızısı. 36 int error: fixture `auth_service` alanı olmadan kurulamıyor.
+- **Yeşil** (`868e9a81`):
+  - birim + sözleşme 2734/2734, iki profil;
+  - hedefli test-int 116/116, iki profil (15-1, 15-2, 15-2b, r2, göçler, 17_2);
+  - önyüz lint, typecheck, check:api, Vitest 414/414.
+  Loglar `HEAD=` ile başlıyor.
+- **Varsayımlar** (PR notunda 16-21):
+  - NOTE-5 ayrı audit satırı (`replace_channel_bot_token`). `core/audit.py`'ye dokunmadım.
+  - `channel_threads.direct` göçe eklendi: düğme sonrası parça hangi gözle okunacağını buradan biliyor.
+  - `trust_email_accounts` yalnız oluşturma formunda; sonradan değişiklik API ile.
+  - Yeni alarm türü için zone ekleri: `models/alerts.py`, `services/alerts.py`, OpenAPI 03c, `schema-03c.d.ts`, `alerts.kinds` etiketi.
+- **Önyüz kanıtı:** ilk Vitest koşusunda 3 kırmızı ortamdandı (konteynere `handbook/` kopyalanmamıştı). `handbook` eklenip tüm kapı yeniden koşuldu ve yeşil.

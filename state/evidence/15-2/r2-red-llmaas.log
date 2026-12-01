@@ -1,0 +1,2715 @@
+HEAD=45e6578a
+FFFFF.FFFFFFFFFFF.FFFFFFF........EEEEEEEEEEEEE.FFEEEEEEEEEEEEEEEEEEEEEEE [100%]
+==================================== ERRORS ====================================
+________ ERROR at setup of test_15_2_r2_room_answer_keeps_placeholders _________
+file /work/backend/tests/integration/test_15_2_r2.py, line 91
+  def test_15_2_r2_room_answer_keeps_placeholders(mm):  # noqa: F811
+file /work/backend/tests/integration/test_15_2_mattermost.py, line 98
+  @pytest.fixture
+  def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+E       fixture 'harness' not found
+>       available fixtures: _session_faker, anyio_backend, anyio_backend_name, anyio_backend_options, app, app_settings, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, catalog, clean_litellm, client_factory, database_url, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, litellm_db, llm_settings, make_project, make_user, mm, monkeypatch, pg, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, scratch_db, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/backend/tests/integration/test_15_2_mattermost.py:98
+______ ERROR at setup of test_15_2_r2_direct_answer_reveals_to_its_owner _______
+file /work/backend/tests/integration/test_15_2_r2.py, line 96
+  def test_15_2_r2_direct_answer_reveals_to_its_owner(mm):  # noqa: F811
+file /work/backend/tests/integration/test_15_2_mattermost.py, line 98
+  @pytest.fixture
+  def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+E       fixture 'harness' not found
+>       available fixtures: _session_faker, anyio_backend, anyio_backend_name, anyio_backend_options, app, app_settings, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, catalog, clean_litellm, client_factory, database_url, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, litellm_db, llm_settings, make_project, make_user, mm, monkeypatch, pg, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, scratch_db, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/backend/tests/integration/test_15_2_mattermost.py:98
+__________ ERROR at setup of test_15_2_r2_room_post_is_read_as_a_room __________
+file /work/backend/tests/integration/test_15_2_r2.py, line 101
+  def test_15_2_r2_room_post_is_read_as_a_room(mm):  # noqa: F811
+file /work/backend/tests/integration/test_15_2_mattermost.py, line 98
+  @pytest.fixture
+  def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+E       fixture 'harness' not found
+>       available fixtures: _session_faker, anyio_backend, anyio_backend_name, anyio_backend_options, app, app_settings, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, catalog, clean_litellm, client_factory, database_url, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, litellm_db, llm_settings, make_project, make_user, mm, monkeypatch, pg, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, scratch_db, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/backend/tests/integration/test_15_2_mattermost.py:98
+__ ERROR at setup of test_15_2_r2_email_account_is_not_matched_unless_trusted __
+file /work/backend/tests/integration/test_15_2_r2.py, line 141
+  def test_15_2_r2_email_account_is_not_matched_unless_trusted(mm):  # noqa: F811
+file /work/backend/tests/integration/test_15_2_mattermost.py, line 98
+  @pytest.fixture
+  def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+E       fixture 'harness' not found
+>       available fixtures: _session_faker, anyio_backend, anyio_backend_name, anyio_backend_options, app, app_settings, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, catalog, clean_litellm, client_factory, database_url, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, litellm_db, llm_settings, make_project, make_user, mm, monkeypatch, pg, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, scratch_db, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/backend/tests/integration/test_15_2_mattermost.py:98
+_ ERROR at setup of test_15_2_r2_second_person_in_a_thread_gets_their_own_conversation _
+file /work/backend/tests/integration/test_15_2_r2.py, line 178
+  def test_15_2_r2_second_person_in_a_thread_gets_their_own_conversation(mm):  # noqa: F811
+file /work/backend/tests/integration/test_15_2_mattermost.py, line 98
+  @pytest.fixture
+  def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+E       fixture 'harness' not found
+>       available fixtures: _session_faker, anyio_backend, anyio_backend_name, anyio_backend_options, app, app_settings, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, catalog, clean_litellm, client_factory, database_url, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, litellm_db, llm_settings, make_project, make_user, mm, monkeypatch, pg, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, scratch_db, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/backend/tests/integration/test_15_2_mattermost.py:98
+___ ERROR at setup of test_15_2_r2_thread_after_an_agent_change_starts_anew ____
+file /work/backend/tests/integration/test_15_2_r2.py, line 200
+  def test_15_2_r2_thread_after_an_agent_change_starts_anew(mm):  # noqa: F811
+file /work/backend/tests/integration/test_15_2_mattermost.py, line 98
+  @pytest.fixture
+  def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+E       fixture 'harness' not found
+>       available fixtures: _session_faker, anyio_backend, anyio_backend_name, anyio_backend_options, app, app_settings, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, catalog, clean_litellm, client_factory, database_url, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, litellm_db, llm_settings, make_project, make_user, mm, monkeypatch, pg, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, scratch_db, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/backend/tests/integration/test_15_2_mattermost.py:98
+______ ERROR at setup of test_15_2_r2_question_is_answered_in_the_thread _______
+file /work/backend/tests/integration/test_15_2_r2.py, line 228
+  def test_15_2_r2_question_is_answered_in_the_thread(mm):  # noqa: F811
+file /work/backend/tests/integration/test_15_2_mattermost.py, line 98
+  @pytest.fixture
+  def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+E       fixture 'harness' not found
+>       available fixtures: _session_faker, anyio_backend, anyio_backend_name, anyio_backend_options, app, app_settings, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, catalog, clean_litellm, client_factory, database_url, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, litellm_db, llm_settings, make_project, make_user, mm, monkeypatch, pg, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, scratch_db, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/backend/tests/integration/test_15_2_mattermost.py:98
+_ ERROR at setup of test_15_2_r2_create_refuses_another_kinds_fields[widget-extra0] _
+file /work/backend/tests/integration/test_15_2_r2.py, line 253
+  @pytest.mark.parametrize(
+      ("kind", "extra"),
+      [
+          ("widget", {"bot_token": "x"}),
+          ("widget", {"server_url": SERVER}),
+          ("widget", {"trust_email_accounts": True}),
+          ("mattermost", {"allowed_origins": ["https://intranet.kurum.local"]}),
+          ("mattermost", {"greeting": "Merhaba"}),
+      ],
+  )
+  def test_15_2_r2_create_refuses_another_kinds_fields(mm, kind, extra):  # noqa: F811
+file /work/backend/tests/integration/test_15_2_mattermost.py, line 98
+  @pytest.fixture
+  def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+E       fixture 'harness' not found
+>       available fixtures: _session_faker, anyio_backend, anyio_backend_name, anyio_backend_options, app, app_settings, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, catalog, clean_litellm, client_factory, database_url, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, litellm_db, llm_settings, make_project, make_user, mm, monkeypatch, pg, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, scratch_db, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/backend/tests/integration/test_15_2_mattermost.py:98
+_ ERROR at setup of test_15_2_r2_create_refuses_another_kinds_fields[widget-extra1] _
+file /work/backend/tests/integration/test_15_2_r2.py, line 253
+  @pytest.mark.parametrize(
+      ("kind", "extra"),
+      [
+          ("widget", {"bot_token": "x"}),
+          ("widget", {"server_url": SERVER}),
+          ("widget", {"trust_email_accounts": True}),
+          ("mattermost", {"allowed_origins": ["https://intranet.kurum.local"]}),
+          ("mattermost", {"greeting": "Merhaba"}),
+      ],
+  )
+  def test_15_2_r2_create_refuses_another_kinds_fields(mm, kind, extra):  # noqa: F811
+file /work/backend/tests/integration/test_15_2_mattermost.py, line 98
+  @pytest.fixture
+  def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+E       fixture 'harness' not found
+>       available fixtures: _session_faker, anyio_backend, anyio_backend_name, anyio_backend_options, app, app_settings, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, catalog, clean_litellm, client_factory, database_url, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, litellm_db, llm_settings, make_project, make_user, mm, monkeypatch, pg, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, scratch_db, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/backend/tests/integration/test_15_2_mattermost.py:98
+_ ERROR at setup of test_15_2_r2_create_refuses_another_kinds_fields[widget-extra2] _
+file /work/backend/tests/integration/test_15_2_r2.py, line 253
+  @pytest.mark.parametrize(
+      ("kind", "extra"),
+      [
+          ("widget", {"bot_token": "x"}),
+          ("widget", {"server_url": SERVER}),
+          ("widget", {"trust_email_accounts": True}),
+          ("mattermost", {"allowed_origins": ["https://intranet.kurum.local"]}),
+          ("mattermost", {"greeting": "Merhaba"}),
+      ],
+  )
+  def test_15_2_r2_create_refuses_another_kinds_fields(mm, kind, extra):  # noqa: F811
+file /work/backend/tests/integration/test_15_2_mattermost.py, line 98
+  @pytest.fixture
+  def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+E       fixture 'harness' not found
+>       available fixtures: _session_faker, anyio_backend, anyio_backend_name, anyio_backend_options, app, app_settings, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, catalog, clean_litellm, client_factory, database_url, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, litellm_db, llm_settings, make_project, make_user, mm, monkeypatch, pg, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, scratch_db, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/backend/tests/integration/test_15_2_mattermost.py:98
+_ ERROR at setup of test_15_2_r2_create_refuses_another_kinds_fields[mattermost-extra3] _
+file /work/backend/tests/integration/test_15_2_r2.py, line 253
+  @pytest.mark.parametrize(
+      ("kind", "extra"),
+      [
+          ("widget", {"bot_token": "x"}),
+          ("widget", {"server_url": SERVER}),
+          ("widget", {"trust_email_accounts": True}),
+          ("mattermost", {"allowed_origins": ["https://intranet.kurum.local"]}),
+          ("mattermost", {"greeting": "Merhaba"}),
+      ],
+  )
+  def test_15_2_r2_create_refuses_another_kinds_fields(mm, kind, extra):  # noqa: F811
+file /work/backend/tests/integration/test_15_2_mattermost.py, line 98
+  @pytest.fixture
+  def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+E       fixture 'harness' not found
+>       available fixtures: _session_faker, anyio_backend, anyio_backend_name, anyio_backend_options, app, app_settings, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, catalog, clean_litellm, client_factory, database_url, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, litellm_db, llm_settings, make_project, make_user, mm, monkeypatch, pg, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, scratch_db, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/backend/tests/integration/test_15_2_mattermost.py:98
+_ ERROR at setup of test_15_2_r2_create_refuses_another_kinds_fields[mattermost-extra4] _
+file /work/backend/tests/integration/test_15_2_r2.py, line 253
+  @pytest.mark.parametrize(
+      ("kind", "extra"),
+      [
+          ("widget", {"bot_token": "x"}),
+          ("widget", {"server_url": SERVER}),
+          ("widget", {"trust_email_accounts": True}),
+          ("mattermost", {"allowed_origins": ["https://intranet.kurum.local"]}),
+          ("mattermost", {"greeting": "Merhaba"}),
+      ],
+  )
+  def test_15_2_r2_create_refuses_another_kinds_fields(mm, kind, extra):  # noqa: F811
+file /work/backend/tests/integration/test_15_2_mattermost.py, line 98
+  @pytest.fixture
+  def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+E       fixture 'harness' not found
+>       available fixtures: _session_faker, anyio_backend, anyio_backend_name, anyio_backend_options, app, app_settings, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, catalog, clean_litellm, client_factory, database_url, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, litellm_db, llm_settings, make_project, make_user, mm, monkeypatch, pg, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, scratch_db, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/backend/tests/integration/test_15_2_mattermost.py:98
+_________ ERROR at setup of test_15_2_r2_replaced_bot_token_is_audited _________
+file /work/backend/tests/integration/test_15_2_r2.py, line 274
+  def test_15_2_r2_replaced_bot_token_is_audited(mm):  # noqa: F811
+file /work/backend/tests/integration/test_15_2_mattermost.py, line 98
+  @pytest.fixture
+  def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+E       fixture 'harness' not found
+>       available fixtures: _session_faker, anyio_backend, anyio_backend_name, anyio_backend_options, app, app_settings, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, catalog, clean_litellm, client_factory, database_url, doctest_namespace, faker, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, litellm_db, llm_settings, make_project, make_user, mm, monkeypatch, pg, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, scratch_db, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/backend/tests/integration/test_15_2_mattermost.py:98
+_ ERROR at setup of test_15_2_create_keeps_the_token_secret_and_rotation_keeps_it _
+
+make_project = <function make_project.<locals>.make at 0x7f2a582d2c00>
+make_user = <function make_user.<locals>.make at 0x7f2a582d2e80>
+client_factory = <function client_factory.<locals>.make at 0x7f2a582d2200>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f2a582b9880>
+harness = <tests.integration.runtime_support.Harness object at 0x7f2a5823aff0>
+use_queue = <function use_queue.<locals>.install at 0x7f2a582d13a0>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f2a06a57200>
+mm_id = 'mm-asker', email = 'user-44d34ea4@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:09:28,844 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=655
+2026-12-01 08:09:29,818 INFO ffcore.access access method=POST path=/api/v1/projects/9b735056-2a03-4168-a8c6-99350ce5e21c/channels status=201 ms=969
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=655
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9b735056-2a03-4168-a8c6-99350ce5e21c/channels status=201 ms=969
+_ ERROR at setup of test_15_2_create_refusals[body0-channel_mattermost_config_missing] _
+
+make_project = <function make_project.<locals>.make at 0x7f2a582d19e0>
+make_user = <function make_user.<locals>.make at 0x7f2a582d1a80>
+client_factory = <function client_factory.<locals>.make at 0x7f2a5417d800>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f2a582b90a0>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29d19ba4b0>
+use_queue = <function use_queue.<locals>.install at 0x7f29d17a5ee0>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29d0e00650>
+mm_id = 'mm-asker', email = 'user-33d8de02@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:09:39,021 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:09:39,161 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=136
+2026-12-01 08:09:39,217 INFO ffcore.access access method=POST path=/api/v1/projects/36b001dc-c6df-4447-bf35-5cd0c20ad02c/channels status=201 ms=53
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=136
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/36b001dc-c6df-4447-bf35-5cd0c20ad02c/channels status=201 ms=53
+_ ERROR at setup of test_15_2_create_refusals[body1-channel_mattermost_config_missing] _
+
+make_project = <function make_project.<locals>.make at 0x7f2a041416c0>
+make_user = <function make_user.<locals>.make at 0x7f2a54161f80>
+client_factory = <function client_factory.<locals>.make at 0x7f29d17a6fc0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f2a582b8560>
+harness = <tests.integration.runtime_support.Harness object at 0x7f2a582b81a0>
+use_queue = <function use_queue.<locals>.install at 0x7f29d17fc400>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29d196e180>
+mm_id = 'mm-asker', email = 'user-48ed354d@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:09:43,037 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:09:43,171 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=130
+2026-12-01 08:09:43,233 INFO ffcore.access access method=POST path=/api/v1/projects/52499032-8054-4bc3-8985-7404eefe44db/channels status=201 ms=59
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=130
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/52499032-8054-4bc3-8985-7404eefe44db/channels status=201 ms=59
+_ ERROR at setup of test_15_2_create_refusals[body2-channel_mattermost_config_missing] _
+
+make_project = <function make_project.<locals>.make at 0x7f2a582758a0>
+make_user = <function make_user.<locals>.make at 0x7f2a5417ea20>
+client_factory = <function client_factory.<locals>.make at 0x7f29d17fd120>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29d0e88590>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29d17577a0>
+use_queue = <function use_queue.<locals>.install at 0x7f29d17fd8a0>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29d0e351c0>
+mm_id = 'mm-asker', email = 'user-ae123886@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:09:46,010 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:09:46,134 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=121
+2026-12-01 08:09:46,219 INFO ffcore.access access method=POST path=/api/v1/projects/69150dc1-b4ae-4a1c-818a-c003d4033eb1/channels status=201 ms=81
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=121
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/69150dc1-b4ae-4a1c-818a-c003d4033eb1/channels status=201 ms=81
+_ ERROR at setup of test_15_2_create_refusals[body3-channel_origin_http_refused] _
+
+make_project = <function make_project.<locals>.make at 0x7f29d0e80720>
+make_user = <function make_user.<locals>.make at 0x7f29d0e83ce0>
+client_factory = <function client_factory.<locals>.make at 0x7f29d0eb36a0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29d0e914c0>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29d0e91580>
+use_queue = <function use_queue.<locals>.install at 0x7f29d0ea0cc0>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29d0e6ac90>
+mm_id = 'mm-asker', email = 'user-292db958@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:09:54,223 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:09:54,345 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=118
+2026-12-01 08:09:54,405 INFO ffcore.access access method=POST path=/api/v1/projects/5fc0eb90-b17d-443b-b1ea-5726cdc5735e/channels status=201 ms=58
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=118
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/5fc0eb90-b17d-443b-b1ea-5726cdc5735e/channels status=201 ms=58
+_ ERROR at setup of test_15_2_widget_refuses_mattermost_fields_and_test_route __
+
+make_project = <function make_project.<locals>.make at 0x7f29d17fc9a0>
+make_user = <function make_user.<locals>.make at 0x7f29d17fc400>
+client_factory = <function client_factory.<locals>.make at 0x7f29d0ea0680>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29d0e96c60>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29d0e6bce0>
+use_queue = <function use_queue.<locals>.install at 0x7f29d0e80a40>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29d0e69ee0>
+mm_id = 'mm-asker', email = 'user-62b42d7e@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:10:02,184 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:10:02,376 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=189
+2026-12-01 08:10:02,433 INFO ffcore.access access method=POST path=/api/v1/projects/1b81a1d4-6200-486d-a19e-612011f32977/channels status=201 ms=55
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=189
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/1b81a1d4-6200-486d-a19e-612011f32977/channels status=201 ms=55
+_________ ERROR at setup of test_15_2_connection_test_reports_its_code _________
+
+make_project = <function make_project.<locals>.make at 0x7f29cdd179c0>
+make_user = <function make_user.<locals>.make at 0x7f29cdd17a60>
+client_factory = <function client_factory.<locals>.make at 0x7f29d0e82020>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29d0e37b30>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29d0e97c50>
+use_queue = <function use_queue.<locals>.install at 0x7f29cddb4f40>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29cdda2c90>
+mm_id = 'mm-asker', email = 'user-95e3d791@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:10:05,461 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:10:05,616 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=152
+2026-12-01 08:10:05,674 INFO ffcore.access access method=POST path=/api/v1/projects/bf4e16d1-45b3-4895-8c7d-ed2482f0156b/channels status=201 ms=55
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=152
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/bf4e16d1-45b3-4895-8c7d-ed2482f0156b/channels status=201 ms=55
+_________ ERROR at setup of test_15_2_kinds_list_mattermost_creatable __________
+
+make_project = <function make_project.<locals>.make at 0x7f29cdd16e80>
+make_user = <function make_user.<locals>.make at 0x7f2a647e89a0>
+client_factory = <function client_factory.<locals>.make at 0x7f29cdd04540>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29cdd193d0>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29cddc24e0>
+use_queue = <function use_queue.<locals>.install at 0x7f29cc440180>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29cc44d250>
+mm_id = 'mm-asker', email = 'user-d491e9fe@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:10:09,693 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:10:09,924 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=228
+2026-12-01 08:10:10,011 INFO ffcore.access access method=POST path=/api/v1/projects/ac35f8c7-b3c0-429f-af06-df09652fc2b8/channels status=201 ms=85
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=228
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/ac35f8c7-b3c0-429f-af06-df09652fc2b8/channels status=201 ms=85
+_______________ ERROR at setup of test_15_2_mattermost_dm_reply ________________
+
+make_project = <function make_project.<locals>.make at 0x7f29cddb4400>
+make_user = <function make_user.<locals>.make at 0x7f29d17fd260>
+client_factory = <function client_factory.<locals>.make at 0x7f29cc4171a0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29cdda0680>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29cc410a40>
+use_queue = <function use_queue.<locals>.install at 0x7f29cc441760>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29d0e97b00>
+mm_id = 'mm-asker', email = 'user-b0641cb2@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:10:12,616 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:10:12,736 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=117
+2026-12-01 08:10:12,797 INFO ffcore.access access method=POST path=/api/v1/projects/235ce563-bffb-4dca-841a-4279b9c9e84e/channels status=201 ms=58
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=117
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/235ce563-bffb-4dca-841a-4279b9c9e84e/channels status=201 ms=58
+____________ ERROR at setup of test_15_2_thread_keeps_conversation _____________
+
+make_project = <function make_project.<locals>.make at 0x7f29cc4279c0>
+make_user = <function make_user.<locals>.make at 0x7f29cc4258a0>
+client_factory = <function client_factory.<locals>.make at 0x7f29cc4cc4a0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29cc44fcb0>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29d0e37b00>
+use_queue = <function use_queue.<locals>.install at 0x7f29cc4f0e00>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29cdd51dc0>
+mm_id = 'mm-asker', email = 'user-ae8e1250@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:10:16,570 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:10:16,709 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=137
+2026-12-01 08:10:16,774 INFO ffcore.access access method=POST path=/api/v1/projects/43364eb1-33c6-4555-93eb-8e1b94bf5f1d/channels status=201 ms=62
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=137
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/43364eb1-33c6-4555-93eb-8e1b94bf5f1d/channels status=201 ms=62
+_ ERROR at setup of test_15_2_refused_people_are_told_and_audited[mm_stranger-no_account-channel_identity_unmatched] _
+
+make_project = <function make_project.<locals>.make at 0x7f29cc4d3b00>
+make_user = <function make_user.<locals>.make at 0x7f29d0ea3380>
+client_factory = <function client_factory.<locals>.make at 0x7f29d0e81760>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29cc4e27b0>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29ccc70320>
+use_queue = <function use_queue.<locals>.install at 0x7f29cc4f3380>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29cc445ee0>
+mm_id = 'mm-asker', email = 'user-b7381476@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:10:19,529 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:10:19,658 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=125
+2026-12-01 08:10:19,724 INFO ffcore.access access method=POST path=/api/v1/projects/a12e7fc8-2a07-40e7-9954-dd2dd1a35ccc/channels status=201 ms=63
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=125
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/a12e7fc8-2a07-40e7-9954-dd2dd1a35ccc/channels status=201 ms=63
+_ ERROR at setup of test_15_2_refused_people_are_told_and_audited[mm_outsider-not_member-channel_not_member] _
+
+make_project = <function make_project.<locals>.make at 0x7f29cdd17b00>
+make_user = <function make_user.<locals>.make at 0x7f29d17fd6c0>
+client_factory = <function client_factory.<locals>.make at 0x7f29cc4db920>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29ccc33ef0>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29ccc33530>
+use_queue = <function use_queue.<locals>.install at 0x7f29cc4f04a0>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29ccc5d130>
+mm_id = 'mm-asker', email = 'user-9bd2af4e@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:10:23,484 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:10:23,615 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=128
+2026-12-01 08:10:23,673 INFO ffcore.access access method=POST path=/api/v1/projects/6c7a1957-9b40-45a6-b560-b2cb218f24ef/channels status=201 ms=55
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=128
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/6c7a1957-9b40-45a6-b560-b2cb218f24ef/channels status=201 ms=55
+_ ERROR at setup of test_15_2_refused_people_are_told_and_audited[mm_hidden-email_hidden-email_hidden] _
+
+make_project = <function make_project.<locals>.make at 0x7f29cc4d8fe0>
+make_user = <function make_user.<locals>.make at 0x7f29cc4d9260>
+client_factory = <function client_factory.<locals>.make at 0x7f29ccce3a60>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29ccca6690>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29ccca7920>
+use_queue = <function use_queue.<locals>.install at 0x7f29cccc0ea0>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29cccdd220>
+mm_id = 'mm-asker', email = 'user-a3ae63b7@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:10:26,494 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:10:26,623 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=125
+2026-12-01 08:10:26,689 INFO ffcore.access access method=POST path=/api/v1/projects/ad593201-e4a5-4eaf-9cd9-2597d8f5dde8/channels status=201 ms=63
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=125
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/ad593201-e4a5-4eaf-9cd9-2597d8f5dde8/channels status=201 ms=63
+___________________ ERROR at setup of test_15_2_rate_limited ___________________
+
+make_project = <function make_project.<locals>.make at 0x7f29ccce3d80>
+make_user = <function make_user.<locals>.make at 0x7f29cddb7380>
+client_factory = <function client_factory.<locals>.make at 0x7f29ced82a20>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29cc4e2cf0>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29ccc5c650>
+use_queue = <function use_queue.<locals>.install at 0x7f29ced81bc0>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29ced47800>
+mm_id = 'mm-asker', email = 'user-0d1ab789@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:10:34,740 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:10:34,871 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=128
+2026-12-01 08:10:34,946 INFO ffcore.access access method=POST path=/api/v1/projects/c9de332b-64bb-410b-ae33-6225678a71c9/channels status=201 ms=71
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=128
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/c9de332b-64bb-410b-ae33-6225678a71c9/channels status=201 ms=71
+_____________ ERROR at setup of test_15_2_disabled_channel_is_told _____________
+
+make_project = <function make_project.<locals>.make at 0x7f29ced63ec0>
+make_user = <function make_user.<locals>.make at 0x7f29ced637e0>
+client_factory = <function client_factory.<locals>.make at 0x7f29ced82340>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29ccc71d60>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29ccc73020>
+use_queue = <function use_queue.<locals>.install at 0x7f29ccc0f4c0>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29d1aba390>
+mm_id = 'mm-asker', email = 'user-63e34716@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:10:42,696 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:10:42,860 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=161
+2026-12-01 08:10:42,941 INFO ffcore.access access method=POST path=/api/v1/projects/f9108b9c-9ddc-47b8-8d68-8390887211dc/channels status=201 ms=76
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=161
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f9108b9c-9ddc-47b8-8d68-8390887211dc/channels status=201 ms=76
+_____________ ERROR at setup of test_15_2_approval_button_approves _____________
+
+make_project = <function make_project.<locals>.make at 0x7f29ced61e40>
+make_user = <function make_user.<locals>.make at 0x7f29ced63b00>
+client_factory = <function client_factory.<locals>.make at 0x7f29ccc0db20>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29cc4129f0>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29cddc3200>
+use_queue = <function use_queue.<locals>.install at 0x7f29ccc43d80>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29cc4e3bc0>
+mm_id = 'mm-asker', email = 'user-14dcb2a0@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:10:45,722 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:10:45,850 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=125
+2026-12-01 08:10:45,907 INFO ffcore.access access method=POST path=/api/v1/projects/e9247ac9-74fa-409f-baf4-d6c53bfd9328/channels status=201 ms=54
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=125
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/e9247ac9-74fa-409f-baf4-d6c53bfd9328/channels status=201 ms=54
+____________ ERROR at setup of test_15_2_approval_button_forbidden _____________
+
+make_project = <function make_project.<locals>.make at 0x7f29cc4bc540>
+make_user = <function make_user.<locals>.make at 0x7f29cc4174c0>
+client_factory = <function client_factory.<locals>.make at 0x7f29ccc40ea0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29ccc716a0>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29cc4111f0>
+use_queue = <function use_queue.<locals>.install at 0x7f29ccc42480>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29d1ed2a50>
+mm_id = 'mm-asker', email = 'user-94a7b018@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:10:49,706 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:10:49,938 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=228
+2026-12-01 08:10:50,041 INFO ffcore.access access method=POST path=/api/v1/projects/c10e4cb9-4aa7-449a-811b-0e320effd136/channels status=201 ms=99
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=228
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/c10e4cb9-4aa7-449a-811b-0e320effd136/channels status=201 ms=99
+_____________ ERROR at setup of test_15_2_approval_unverified_403 ______________
+
+make_project = <function make_project.<locals>.make at 0x7f2a582758a0>
+make_user = <function make_user.<locals>.make at 0x7f29cdd3f1a0>
+client_factory = <function client_factory.<locals>.make at 0x7f29d0e30f40>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29d0e6a1e0>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29d0e68d40>
+use_queue = <function use_queue.<locals>.install at 0x7f29d0eb2660>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f2a542edc10>
+mm_id = 'mm-asker', email = 'user-15296fd6@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:10:52,640 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:10:52,785 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=141
+2026-12-01 08:10:52,849 INFO ffcore.access access method=POST path=/api/v1/projects/1b23dbf0-4f0a-4774-9751-6e91b7b8fd42/channels status=201 ms=60
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=141
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/1b23dbf0-4f0a-4774-9751-6e91b7b8fd42/channels status=201 ms=60
+_______ ERROR at setup of test_15_2_action_signature_refused[<lambda>0] ________
+
+make_project = <function make_project.<locals>.make at 0x7f29cc4d3880>
+make_user = <function make_user.<locals>.make at 0x7f29ced83c40>
+client_factory = <function client_factory.<locals>.make at 0x7f29d0e32340>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29d0e969c0>
+harness = <tests.integration.runtime_support.Harness object at 0x7f2a06714d10>
+use_queue = <function use_queue.<locals>.install at 0x7f29cedd99e0>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29cddc3e00>
+mm_id = 'mm-asker', email = 'user-c3199194@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:11:00,861 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:11:00,998 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=133
+2026-12-01 08:11:01,057 INFO ffcore.access access method=POST path=/api/v1/projects/a4a7e540-a602-45c7-be54-738bb2b78e02/channels status=201 ms=56
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=133
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/a4a7e540-a602-45c7-be54-738bb2b78e02/channels status=201 ms=56
+_______ ERROR at setup of test_15_2_action_signature_refused[<lambda>1] ________
+
+make_project = <function make_project.<locals>.make at 0x7f29d0e5e660>
+make_user = <function make_user.<locals>.make at 0x7f29ced60400>
+client_factory = <function client_factory.<locals>.make at 0x7f29ccc4f100>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29cc411e50>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29ccc73da0>
+use_queue = <function use_queue.<locals>.install at 0x7f29cedda020>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29d0e022a0>
+mm_id = 'mm-asker', email = 'user-ec675cf5@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:11:08,850 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:11:08,987 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=133
+2026-12-01 08:11:09,063 INFO ffcore.access access method=POST path=/api/v1/projects/44b23582-7978-4318-867c-1159c6db8767/channels status=201 ms=73
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=133
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/44b23582-7978-4318-867c-1159c6db8767/channels status=201 ms=73
+_______ ERROR at setup of test_15_2_action_signature_refused[<lambda>2] ________
+
+make_project = <function make_project.<locals>.make at 0x7f29cdd05b20>
+make_user = <function make_user.<locals>.make at 0x7f29d0eb3d80>
+client_factory = <function client_factory.<locals>.make at 0x7f29d0ece160>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29ced44770>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29ced468a0>
+use_queue = <function use_queue.<locals>.install at 0x7f29cedd0f40>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29ccca7650>
+mm_id = 'mm-asker', email = 'user-6cf2372c@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:11:11,767 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:11:11,888 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=118
+2026-12-01 08:11:11,952 INFO ffcore.access access method=POST path=/api/v1/projects/0fbb22b6-b4b1-4032-996a-7ff6a452b0f6/channels status=201 ms=61
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=118
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/0fbb22b6-b4b1-4032-996a-7ff6a452b0f6/channels status=201 ms=61
+_______ ERROR at setup of test_15_2_action_signature_refused[<lambda>3] ________
+
+make_project = <function make_project.<locals>.make at 0x7f29cc416ca0>
+make_user = <function make_user.<locals>.make at 0x7f29cedb7d80>
+client_factory = <function client_factory.<locals>.make at 0x7f2a541ecea0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29d0e031a0>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29ced46870>
+use_queue = <function use_queue.<locals>.install at 0x7f29ccc40ea0>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29ccc31220>
+mm_id = 'mm-asker', email = 'user-6d1aa4b5@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:11:15,749 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:11:15,905 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=152
+2026-12-01 08:11:15,977 INFO ffcore.access access method=POST path=/api/v1/projects/48307b7d-024f-44c8-b6e0-4aa22d62466e/channels status=201 ms=69
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=152
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/48307b7d-024f-44c8-b6e0-4aa22d62466e/channels status=201 ms=69
+_______ ERROR at setup of test_15_2_button_of_another_channel_is_refused _______
+
+make_project = <function make_project.<locals>.make at 0x7f2a582d1940>
+make_user = <function make_user.<locals>.make at 0x7f2a582d34c0>
+client_factory = <function client_factory.<locals>.make at 0x7f2a541ecd60>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_cab1cf853126) at 0x7f29ccc5dd30>
+harness = <tests.integration.runtime_support.Harness object at 0x7f29cc44cb90>
+use_queue = <function use_queue.<locals>.install at 0x7f29cedd3a60>
+app = <fastapi.applications.FastAPI object at 0x7f2a58e84d10>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def mm(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+        project_id = make_project()
+        _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
+        asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})
+        _, analyst_email = make_user(memberships={project_id: ("analyst", "edit")})
+        _, reader_email = make_user(memberships={project_id: ("analyst", "read")})
+        _, outsider_email = make_user()
+        publish(pg, project_id, definition())
+        admin = client_factory(admin_email)
+        created = admin.post(
+            _p(project_id, "/channels"),
+            json={
+                "kind": "mattermost",
+                "name": "Mattermost",
+                "agent_key": "asistan",
+                "server_url": SERVER,
+                "callback_base_url": CALLBACK,
+                "bot_token": BOT_TOKEN,
+                "locale": "tr",
+            },
+        )
+        assert created.status_code == 201, created.text
+        fake = FakeMattermost()
+        spawned: list = []
+        app.dependency_overrides[channel_actions.mattermost_api_dependency] = lambda: (
+            lambda channel, settings: fake
+        )
+        app.dependency_overrides[channel_actions.spawn_dependency] = lambda: spawned.append
+        return {
+            "project_id": project_id,
+            "channel_id": created.json()["id"],
+            "created": created.json(),
+            "admin": admin,
+            "asker_id": asker_id,
+            "fake": fake,
+            "spawned": spawned,
+>           "mm_asker": fake.add("mm-asker", asker_email),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "mm_analyst": fake.add("mm-analyst", analyst_email),
+            "mm_reader": fake.add("mm-reader", reader_email),
+            "mm_outsider": fake.add("mm-outsider", outsider_email),
+            "mm_stranger": fake.add("mm-stranger", "nobody@elsewhere.test"),
+            "mm_hidden": fake.add("mm-hidden", ""),
+            "pg": pg,
+            "harness": harness,
+            "use_queue": use_queue,
+            "settings": app_settings,
+            "client_factory": client_factory,
+        }
+
+tests/integration/test_15_2_mattermost.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.integration.test_15_2_mattermost.FakeMattermost object at 0x7f29cdda0b90>
+mm_id = 'mm-asker', email = 'user-03de8d4e@example.test', auth_service = 'ldap'
+
+    def add(self, mm_id: str, email: str, auth_service: str = "ldap") -> str:
+        # 15-2 r2 MAJOR-3: a directory (SSO/LDAP) account by default; "" is e-mail/password.
+>       self.users[mm_id] = MattermostUser(
+            user_id=mm_id, username=mm_id, email=email, auth_service=auth_service
+        )
+E       TypeError: MattermostUser.__init__() got an unexpected keyword argument 'auth_service'
+
+tests/integration/test_15_2_mattermost.py:62: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:11:18,849 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:11:19,044 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=191
+2026-12-01 08:11:19,153 INFO ffcore.access access method=POST path=/api/v1/projects/4678201f-0076-4ef6-b60d-c672cc1ee260/channels status=201 ms=105
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=191
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/4678201f-0076-4ef6-b60d-c672cc1ee260/channels status=201 ms=105
+=================================== FAILURES ===================================
+________ test_15_2_r2_formatter_defuses_channel_wide_mentions[@channel] ________
+
+mention = '@channel'
+
+    @pytest.mark.parametrize("mention", ["@channel", "@all", "@here", "@Channel", "@HERE"])
+    def test_15_2_r2_formatter_defuses_channel_wide_mentions(mention):
+        message = _render(ChannelReply(status="done", text=f"Duyuru {mention}: toplantı"))["message"]
+>       assert mention not in message
+E       AssertionError: assert '@channel' not in 'Duyuru @channel: toplantı'
+E         
+E         '@channel' is contained here:
+E           Duyuru @channel: toplantı
+E         ?        ++++++++
+
+tests/unit/test_15_2_r2.py:33: AssertionError
+__________ test_15_2_r2_formatter_defuses_channel_wide_mentions[@all] __________
+
+mention = '@all'
+
+    @pytest.mark.parametrize("mention", ["@channel", "@all", "@here", "@Channel", "@HERE"])
+    def test_15_2_r2_formatter_defuses_channel_wide_mentions(mention):
+        message = _render(ChannelReply(status="done", text=f"Duyuru {mention}: toplantı"))["message"]
+>       assert mention not in message
+E       AssertionError: assert '@all' not in 'Duyuru @all: toplantı'
+E         
+E         '@all' is contained here:
+E           Duyuru @all: toplantı
+E         ?        ++++
+
+tests/unit/test_15_2_r2.py:33: AssertionError
+_________ test_15_2_r2_formatter_defuses_channel_wide_mentions[@here] __________
+
+mention = '@here'
+
+    @pytest.mark.parametrize("mention", ["@channel", "@all", "@here", "@Channel", "@HERE"])
+    def test_15_2_r2_formatter_defuses_channel_wide_mentions(mention):
+        message = _render(ChannelReply(status="done", text=f"Duyuru {mention}: toplantı"))["message"]
+>       assert mention not in message
+E       AssertionError: assert '@here' not in 'Duyuru @here: toplantı'
+E         
+E         '@here' is contained here:
+E           Duyuru @here: toplantı
+E         ?        +++++
+
+tests/unit/test_15_2_r2.py:33: AssertionError
+________ test_15_2_r2_formatter_defuses_channel_wide_mentions[@Channel] ________
+
+mention = '@Channel'
+
+    @pytest.mark.parametrize("mention", ["@channel", "@all", "@here", "@Channel", "@HERE"])
+    def test_15_2_r2_formatter_defuses_channel_wide_mentions(mention):
+        message = _render(ChannelReply(status="done", text=f"Duyuru {mention}: toplantı"))["message"]
+>       assert mention not in message
+E       AssertionError: assert '@Channel' not in 'Duyuru @Channel: toplantı'
+E         
+E         '@Channel' is contained here:
+E           Duyuru @Channel: toplantı
+E         ?        ++++++++
+
+tests/unit/test_15_2_r2.py:33: AssertionError
+_________ test_15_2_r2_formatter_defuses_channel_wide_mentions[@HERE] __________
+
+mention = '@HERE'
+
+    @pytest.mark.parametrize("mention", ["@channel", "@all", "@here", "@Channel", "@HERE"])
+    def test_15_2_r2_formatter_defuses_channel_wide_mentions(mention):
+        message = _render(ChannelReply(status="done", text=f"Duyuru {mention}: toplantı"))["message"]
+>       assert mention not in message
+E       AssertionError: assert '@HERE' not in 'Duyuru @HERE: toplantı'
+E         
+E         '@HERE' is contained here:
+E           Duyuru @HERE: toplantı
+E         ?        +++++
+
+tests/unit/test_15_2_r2.py:33: AssertionError
+________________ test_15_2_r2_formatter_turns_images_into_text _________________
+
+    def test_15_2_r2_formatter_turns_images_into_text():
+        text = "Sonuç ![x](https://attacker.example/p.png?d=SECRET-ROW) ve ![](http://a.example/b)"
+        message = _render(ChannelReply(status="done", text=text))["message"]
+>       assert "![" not in message
+E       AssertionError: assert '![' not in 'Sonuç ![x](...a.example/b)'
+E         
+E         '![' is contained here:
+E           Sonuç ![x](https://attacker.example/p.png?d=SECRET-ROW) ve ![](http://a.example/b)
+E         ?       ++
+
+tests/unit/test_15_2_r2.py:45: AssertionError
+_________________ test_15_2_r2_formatter_escapes_a_source_name _________________
+
+    def test_15_2_r2_formatter_escapes_a_source_name():
+        reply = ChannelReply(
+            status="done",
+            text="Cevap [1]",
+            sources=[
+                SourceLink(
+                    n=1,
+                    title="Doc](https://attacker.example) x [",
+                    url="https://kb.local/d/1",
+                    page=None,
+                )
+            ],
+        )
+        message = _render(reply)["message"]
+>       assert "[Doc](https://attacker.example)" not in message
+E       AssertionError: assert '[Doc](https...ker.example)' not in 'Cevap [1]\n...b.local/d/1)'
+E         
+E         '[Doc](https://attacker.example)' is contained here:
+E           Cevap [1]
+E           
+E           **Sources**
+E           1. [Doc](https://attacker.example) x [](https://kb.local/d/1)
+
+tests/unit/test_15_2_r2.py:64: AssertionError
+______________ test_15_2_r2_formatter_source_url_cannot_break_out ______________
+
+    def test_15_2_r2_formatter_source_url_cannot_break_out():
+        reply = ChannelReply(
+            status="done",
+            sources=[SourceLink(n=1, title="A", url="https://kb.local/a b)(x", page=None)],
+        )
+        line = _render(reply)["message"].splitlines()[-1]
+>       assert line == "1. [A](https://kb.local/a%20b%29%28x)"
+E       AssertionError: assert '1. [A](https...local/a b)(x)' == '1. [A](https...a%20b%29%28x)'
+E         
+E         - 1. [A](https://kb.local/a%20b%29%28x)
+E         ?                          ^^^ ^^^^^^
+E         + 1. [A](https://kb.local/a b)(x)
+E         ?                          ^ ^^
+
+tests/unit/test_15_2_r2.py:76: AssertionError
+_______ test_15_2_r2_formatter_question_and_approval_take_the_same_path ________
+
+    def test_15_2_r2_formatter_question_and_approval_take_the_same_path():
+        question = _render(
+            ChannelReply(status="question", question="@all ![q](https://x.example/q.png) hangisi?")
+        )["message"]
+>       assert "@all" not in question and "![" not in question
+E       AssertionError: assert ('@all' not in 'The assista...ng) hangisi?'
+E         
+E         '@all' is contained here:
+E           The assistant asks: @all ![q](https://x.example/q.png) hangisi?
+E         ?                     ++++)
+
+tests/unit/test_15_2_r2.py:83: AssertionError
+________________ test_15_2_r2_formatter_tool_names_are_defused _________________
+
+    def test_15_2_r2_formatter_tool_names_are_defused():
+        message = _render(ChannelReply(status="done", text="x", tools=["@channel"]))["message"]
+>       assert "@channel" not in message
+E       AssertionError: assert '@channel' not in 'x\n\n_Tools...d: @channel_'
+E         
+E         '@channel' is contained here:
+E           x
+E           
+E           _Tools used: @channel_
+E         ?              ++++++++
+
+tests/unit/test_15_2_r2.py:96: AssertionError
+_ test_15_2_r2_webhook_and_bot_posts_are_not_questions[O-props0-channel_post_from_webhook] _
+
+props = {'from_webhook': 'true'}, code = 'channel_post_from_webhook'
+channel_type = 'O'
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7f2a58cbd5b0>
+
+    @pytest.mark.parametrize(
+        ("props", "code"),
+        [
+            ({"from_webhook": "true"}, "channel_post_from_webhook"),
+            ({"from_bot": "true"}, "channel_post_from_bot"),
+            ({"override_username": "ayse"}, "channel_post_overridden_name"),
+        ],
+    )
+    @pytest.mark.parametrize("channel_type", ["O", "D"])
+    def test_15_2_r2_webhook_and_bot_posts_are_not_questions(props, code, channel_type, caplog):
+        caplog.set_level(logging.INFO, logger="ffcore.channels.mattermost")
+>       assert mattermost.read_post(_event(props, channel_type=channel_type), BOT) is None
+E       assert IncomingPost(post_id='p1', user_id='u1', channel_id='mmchan', thread_id='p1', text='fesih süresi nedir', direct=False) is None
+E        +  where IncomingPost(post_id='p1', user_id='u1', channel_id='mmchan', thread_id='p1', text='fesih süresi nedir', direct=False) = <function read_post at 0x7f2a5b690360>({'event': 'posted', 'data': {'channel_type': 'O', 'post': '{"id": "p1", "user_id": "u1", "channel_id": "mmchan", "root_id": "", "message": "@asistan fesih s\\u00fcresi nedir", "type": "", "props": {"from_webhook": "true"}}'}}, BotIdentity(user_id='bot1', username='asistan'))
+E        +    where <function read_post at 0x7f2a5b690360> = mattermost.read_post
+E        +    and   {'event': 'posted', 'data': {'channel_type': 'O', 'post': '{"id": "p1", "user_id": "u1", "channel_id": "mmchan", "root_id": "", "message": "@asistan fesih s\\u00fcresi nedir", "type": "", "props": {"from_webhook": "true"}}'}} = _event({'from_webhook': 'true'}, channel_type='O')
+
+tests/unit/test_15_2_r2.py:129: AssertionError
+_ test_15_2_r2_webhook_and_bot_posts_are_not_questions[O-props1-channel_post_from_bot] _
+
+props = {'from_bot': 'true'}, code = 'channel_post_from_bot', channel_type = 'O'
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7f2a58cbc4a0>
+
+    @pytest.mark.parametrize(
+        ("props", "code"),
+        [
+            ({"from_webhook": "true"}, "channel_post_from_webhook"),
+            ({"from_bot": "true"}, "channel_post_from_bot"),
+            ({"override_username": "ayse"}, "channel_post_overridden_name"),
+        ],
+    )
+    @pytest.mark.parametrize("channel_type", ["O", "D"])
+    def test_15_2_r2_webhook_and_bot_posts_are_not_questions(props, code, channel_type, caplog):
+        caplog.set_level(logging.INFO, logger="ffcore.channels.mattermost")
+>       assert mattermost.read_post(_event(props, channel_type=channel_type), BOT) is None
+E       assert IncomingPost(post_id='p1', user_id='u1', channel_id='mmchan', thread_id='p1', text='fesih süresi nedir', direct=False) is None
+E        +  where IncomingPost(post_id='p1', user_id='u1', channel_id='mmchan', thread_id='p1', text='fesih süresi nedir', direct=False) = <function read_post at 0x7f2a5b690360>({'event': 'posted', 'data': {'channel_type': 'O', 'post': '{"id": "p1", "user_id": "u1", "channel_id": "mmchan", "root_id": "", "message": "@asistan fesih s\\u00fcresi nedir", "type": "", "props": {"from_bot": "true"}}'}}, BotIdentity(user_id='bot1', username='asistan'))
+E        +    where <function read_post at 0x7f2a5b690360> = mattermost.read_post
+E        +    and   {'event': 'posted', 'data': {'channel_type': 'O', 'post': '{"id": "p1", "user_id": "u1", "channel_id": "mmchan", "root_id": "", "message": "@asistan fesih s\\u00fcresi nedir", "type": "", "props": {"from_bot": "true"}}'}} = _event({'from_bot': 'true'}, channel_type='O')
+
+tests/unit/test_15_2_r2.py:129: AssertionError
+_ test_15_2_r2_webhook_and_bot_posts_are_not_questions[O-props2-channel_post_overridden_name] _
+
+props = {'override_username': 'ayse'}, code = 'channel_post_overridden_name'
+channel_type = 'O'
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7f2a58ce2840>
+
+    @pytest.mark.parametrize(
+        ("props", "code"),
+        [
+            ({"from_webhook": "true"}, "channel_post_from_webhook"),
+            ({"from_bot": "true"}, "channel_post_from_bot"),
+            ({"override_username": "ayse"}, "channel_post_overridden_name"),
+        ],
+    )
+    @pytest.mark.parametrize("channel_type", ["O", "D"])
+    def test_15_2_r2_webhook_and_bot_posts_are_not_questions(props, code, channel_type, caplog):
+        caplog.set_level(logging.INFO, logger="ffcore.channels.mattermost")
+>       assert mattermost.read_post(_event(props, channel_type=channel_type), BOT) is None
+E       assert IncomingPost(post_id='p1', user_id='u1', channel_id='mmchan', thread_id='p1', text='fesih süresi nedir', direct=False) is None
+E        +  where IncomingPost(post_id='p1', user_id='u1', channel_id='mmchan', thread_id='p1', text='fesih süresi nedir', direct=False) = <function read_post at 0x7f2a5b690360>({'event': 'posted', 'data': {'channel_type': 'O', 'post': '{"id": "p1", "user_id": "u1", "channel_id": "mmchan", "root_id": "", "message": "@asistan fesih s\\u00fcresi nedir", "type": "", "props": {"override_username": "ayse"}}'}}, BotIdentity(user_id='bot1', username='asistan'))
+E        +    where <function read_post at 0x7f2a5b690360> = mattermost.read_post
+E        +    and   {'event': 'posted', 'data': {'channel_type': 'O', 'post': '{"id": "p1", "user_id": "u1", "channel_id": "mmchan", "root_id": "", "message": "@asistan fesih s\\u00fcresi nedir", "type": "", "props": {"override_username": "ayse"}}'}} = _event({'override_username': 'ayse'}, channel_type='O')
+
+tests/unit/test_15_2_r2.py:129: AssertionError
+_ test_15_2_r2_webhook_and_bot_posts_are_not_questions[D-props0-channel_post_from_webhook] _
+
+props = {'from_webhook': 'true'}, code = 'channel_post_from_webhook'
+channel_type = 'D'
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7f2a62147dd0>
+
+    @pytest.mark.parametrize(
+        ("props", "code"),
+        [
+            ({"from_webhook": "true"}, "channel_post_from_webhook"),
+            ({"from_bot": "true"}, "channel_post_from_bot"),
+            ({"override_username": "ayse"}, "channel_post_overridden_name"),
+        ],
+    )
+    @pytest.mark.parametrize("channel_type", ["O", "D"])
+    def test_15_2_r2_webhook_and_bot_posts_are_not_questions(props, code, channel_type, caplog):
+        caplog.set_level(logging.INFO, logger="ffcore.channels.mattermost")
+>       assert mattermost.read_post(_event(props, channel_type=channel_type), BOT) is None
+E       assert IncomingPost(post_id='p1', user_id='u1', channel_id='mmchan', thread_id='p1', text='@asistan fesih süresi nedir', direct=True) is None
+E        +  where IncomingPost(post_id='p1', user_id='u1', channel_id='mmchan', thread_id='p1', text='@asistan fesih süresi nedir', direct=True) = <function read_post at 0x7f2a5b690360>({'event': 'posted', 'data': {'channel_type': 'D', 'post': '{"id": "p1", "user_id": "u1", "channel_id": "mmchan", "root_id": "", "message": "@asistan fesih s\\u00fcresi nedir", "type": "", "props": {"from_webhook": "true"}}'}}, BotIdentity(user_id='bot1', username='asistan'))
+E        +    where <function read_post at 0x7f2a5b690360> = mattermost.read_post
+E        +    and   {'event': 'posted', 'data': {'channel_type': 'D', 'post': '{"id": "p1", "user_id": "u1", "channel_id": "mmchan", "root_id": "", "message": "@asistan fesih s\\u00fcresi nedir", "type": "", "props": {"from_webhook": "true"}}'}} = _event({'from_webhook': 'true'}, channel_type='D')
+
+tests/unit/test_15_2_r2.py:129: AssertionError
+_ test_15_2_r2_webhook_and_bot_posts_are_not_questions[D-props1-channel_post_from_bot] _
+
+props = {'from_bot': 'true'}, code = 'channel_post_from_bot', channel_type = 'D'
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7f2a621483b0>
+
+    @pytest.mark.parametrize(
+        ("props", "code"),
+        [
+            ({"from_webhook": "true"}, "channel_post_from_webhook"),
+            ({"from_bot": "true"}, "channel_post_from_bot"),
+            ({"override_username": "ayse"}, "channel_post_overridden_name"),
+        ],
+    )
+    @pytest.mark.parametrize("channel_type", ["O", "D"])
+    def test_15_2_r2_webhook_and_bot_posts_are_not_questions(props, code, channel_type, caplog):
+        caplog.set_level(logging.INFO, logger="ffcore.channels.mattermost")
+>       assert mattermost.read_post(_event(props, channel_type=channel_type), BOT) is None
+E       assert IncomingPost(post_id='p1', user_id='u1', channel_id='mmchan', thread_id='p1', text='@asistan fesih süresi nedir', direct=True) is None
+E        +  where IncomingPost(post_id='p1', user_id='u1', channel_id='mmchan', thread_id='p1', text='@asistan fesih süresi nedir', direct=True) = <function read_post at 0x7f2a5b690360>({'event': 'posted', 'data': {'channel_type': 'D', 'post': '{"id": "p1", "user_id": "u1", "channel_id": "mmchan", "root_id": "", "message": "@asistan fesih s\\u00fcresi nedir", "type": "", "props": {"from_bot": "true"}}'}}, BotIdentity(user_id='bot1', username='asistan'))
+E        +    where <function read_post at 0x7f2a5b690360> = mattermost.read_post
+E        +    and   {'event': 'posted', 'data': {'channel_type': 'D', 'post': '{"id": "p1", "user_id": "u1", "channel_id": "mmchan", "root_id": "", "message": "@asistan fesih s\\u00fcresi nedir", "type": "", "props": {"from_bot": "true"}}'}} = _event({'from_bot': 'true'}, channel_type='D')
+
+tests/unit/test_15_2_r2.py:129: AssertionError
+_ test_15_2_r2_webhook_and_bot_posts_are_not_questions[D-props2-channel_post_overridden_name] _
+
+props = {'override_username': 'ayse'}, code = 'channel_post_overridden_name'
+channel_type = 'D'
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7f2a62149130>
+
+    @pytest.mark.parametrize(
+        ("props", "code"),
+        [
+            ({"from_webhook": "true"}, "channel_post_from_webhook"),
+            ({"from_bot": "true"}, "channel_post_from_bot"),
+            ({"override_username": "ayse"}, "channel_post_overridden_name"),
+        ],
+    )
+    @pytest.mark.parametrize("channel_type", ["O", "D"])
+    def test_15_2_r2_webhook_and_bot_posts_are_not_questions(props, code, channel_type, caplog):
+        caplog.set_level(logging.INFO, logger="ffcore.channels.mattermost")
+>       assert mattermost.read_post(_event(props, channel_type=channel_type), BOT) is None
+E       assert IncomingPost(post_id='p1', user_id='u1', channel_id='mmchan', thread_id='p1', text='@asistan fesih süresi nedir', direct=True) is None
+E        +  where IncomingPost(post_id='p1', user_id='u1', channel_id='mmchan', thread_id='p1', text='@asistan fesih süresi nedir', direct=True) = <function read_post at 0x7f2a5b690360>({'event': 'posted', 'data': {'channel_type': 'D', 'post': '{"id": "p1", "user_id": "u1", "channel_id": "mmchan", "root_id": "", "message": "@asistan fesih s\\u00fcresi nedir", "type": "", "props": {"override_username": "ayse"}}'}}, BotIdentity(user_id='bot1', username='asistan'))
+E        +    where <function read_post at 0x7f2a5b690360> = mattermost.read_post
+E        +    and   {'event': 'posted', 'data': {'channel_type': 'D', 'post': '{"id": "p1", "user_id": "u1", "channel_id": "mmchan", "root_id": "", "message": "@asistan fesih s\\u00fcresi nedir", "type": "", "props": {"override_username": "ayse"}}'}} = _event({'override_username': 'ayse'}, channel_type='D')
+
+tests/unit/test_15_2_r2.py:129: AssertionError
+______________ test_15_2_r2_user_carries_auth_service[ldap-ldap] _______________
+
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+auth = 'ldap', expected = 'ldap'
+
+    @pytest.mark.parametrize(("auth", "expected"), [("ldap", "ldap"), ("", ""), (None, "")])
+    def test_15_2_r2_user_carries_auth_service(settings, auth, expected):
+        body = {"id": "u1", "username": "ayse", "email": "a@kurum.local", "auth_service": auth}
+        api = mattermost.RestApi("https://mm", "t", settings, client=_Client(body))
+        user = anyio.run(api.user, "u1")
+>       assert user.auth_service == expected
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'MattermostUser' object has no attribute 'auth_service'
+
+tests/unit/test_15_2_r2.py:166: AttributeError
+__________________ test_15_2_r2_user_carries_auth_service[-] ___________________
+
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+auth = '', expected = ''
+
+    @pytest.mark.parametrize(("auth", "expected"), [("ldap", "ldap"), ("", ""), (None, "")])
+    def test_15_2_r2_user_carries_auth_service(settings, auth, expected):
+        body = {"id": "u1", "username": "ayse", "email": "a@kurum.local", "auth_service": auth}
+        api = mattermost.RestApi("https://mm", "t", settings, client=_Client(body))
+        user = anyio.run(api.user, "u1")
+>       assert user.auth_service == expected
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'MattermostUser' object has no attribute 'auth_service'
+
+tests/unit/test_15_2_r2.py:166: AttributeError
+________________ test_15_2_r2_user_carries_auth_service[None-] _________________
+
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+auth = None, expected = ''
+
+    @pytest.mark.parametrize(("auth", "expected"), [("ldap", "ldap"), ("", ""), (None, "")])
+    def test_15_2_r2_user_carries_auth_service(settings, auth, expected):
+        body = {"id": "u1", "username": "ayse", "email": "a@kurum.local", "auth_service": auth}
+        api = mattermost.RestApi("https://mm", "t", settings, client=_Client(body))
+        user = anyio.run(api.user, "u1")
+>       assert user.auth_service == expected
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'MattermostUser' object has no attribute 'auth_service'
+
+tests/unit/test_15_2_r2.py:166: AttributeError
+________________ test_15_2_r2_pending_keeps_direct_and_expires _________________
+
+    def test_15_2_r2_pending_keeps_direct_and_expires():
+        client, channel = Hash(), uuid.uuid4()
+        dm, room = uuid.uuid4(), uuid.uuid4()
+    
+        async def go():
+            await pending.add(
+                client, channel, pending.Pending(dm, uuid.uuid4(), "c", "t", None, 1.0, True)
+            )
+            await pending.add(client, channel, pending.Pending(room, uuid.uuid4(), "c", "t", None, 1.0))
+            assert client.ttl[pending.key(channel)] == pending.TTL_S
+            found = {
+                e.run_id: e.direct
+                for e in await pending.stale(client, channel, older_than_s=0, now=9.0)
+            }
+            assert found == {dm: True, room: False}
+            client.ttl.clear()
+            await pending.touch(client, channel, dm, 5.0)
+            assert client.ttl[pending.key(channel)] == pending.TTL_S  # a heartbeat keeps it alive
+    
+>       anyio.run(go)
+
+tests/unit/test_15_2_r2.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.12/site-packages/anyio/_core/_eventloop.py:83: in run
+    return async_backend.run(func, args, {}, backend_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2548: in run
+    return runner.run(wrapper())
+           ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2531: in wrapper
+    return await func(*args)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def go():
+        await pending.add(
+>           client, channel, pending.Pending(dm, uuid.uuid4(), "c", "t", None, 1.0, True)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+E       TypeError: Pending.__init__() takes 7 positional arguments but 8 were given
+
+tests/unit/test_15_2_r2.py:205: TypeError
+___________ test_15_2_r2_pending_entry_without_direct_is_not_direct ____________
+
+    def test_15_2_r2_pending_entry_without_direct_is_not_direct():
+        # An entry written before r2 has no `direct`: read as a room (placeholders kept).
+        client, channel, run_id = Hash(), uuid.uuid4(), uuid.uuid4()
+        client.data[pending.key(channel)] = {
+            str(run_id): json.dumps(
+                {
+                    "user_id": str(uuid.uuid4()),
+                    "channel_id": "c",
+                    "thread_id": "t",
+                    "after": None,
+                    "seen": 1,
+                }
+            )
+        }
+        (entry,) = anyio.run(lambda: pending.stale(client, channel, older_than_s=0, now=9.0))
+>       assert entry.direct is False
+               ^^^^^^^^^^^^
+E       AttributeError: 'Pending' object has no attribute 'direct'
+
+tests/unit/test_15_2_r2.py:236: AttributeError
+_______________ test_15_2_r2_closed_channel_leftovers_are_logged _______________
+
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7f2a6214c6e0>
+
+    def test_15_2_r2_closed_channel_leftovers_are_logged(caplog):
+        client, channel = Hash(), uuid.uuid4()
+        caplog.set_level(logging.WARNING, logger="ffcore.channels.listener")
+    
+        async def go():
+            assert await listener.report_left(client, channel) == 0
+            await pending.add(
+                client, channel, pending.Pending(uuid.uuid4(), uuid.uuid4(), "c", "t", None, 1.0)
+            )
+            return await listener.report_left(client, channel)
+    
+>       assert anyio.run(go) == 1
+               ^^^^^^^^^^^^^
+
+tests/unit/test_15_2_r2.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.12/site-packages/anyio/_core/_eventloop.py:83: in run
+    return async_backend.run(func, args, {}, backend_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2548: in run
+    return runner.run(wrapper())
+           ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2531: in wrapper
+    return await func(*args)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def go():
+>       assert await listener.report_left(client, channel) == 0
+                     ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'ffcore.channels.listener' has no attribute 'report_left'
+
+tests/unit/test_15_2_r2.py:244: AttributeError
+___________ test_15_2_r2_listener_alerts_after_consecutive_failures ____________
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/backend/tests/unit/test_15_2_r2.py", line 297, in test_15_2_r2_listener_alerts_after_consecutive_failures
+  |     anyio.run(go)
+  |   File "/opt/venv/lib/python3.12/site-packages/anyio/_core/_eventloop.py", line 83, in run
+  |     return async_backend.run(func, args, {}, backend_options)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 2548, in run
+  |     return runner.run(wrapper())
+  |            ^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 2531, in wrapper
+  |     return await func(*args)
+  |            ^^^^^^^^^^^^^^^^^
+  |   File "/work/backend/tests/unit/test_15_2_r2.py", line 291, in go
+  |     async with anyio.create_task_group() as tg:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/backend/tests/unit/test_15_2_r2.py", line 293, in go
+    |     while events.calls < listener.ALERT_AFTER + 2:
+    |                          ^^^^^^^^^^^^^^^^^^^^
+    | AttributeError: module 'ffcore.channels.listener' has no attribute 'ALERT_AFTER'
+    +------------------------------------
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.channels.listener:listener.py:180 channel_socket_failed channel=dc0321cc-54de-4513-8678-d4d0341af9d9 code=mattermost_token_invalid
+_________ test_15_2_r2_migration_thread_per_person_and_listener_alert __________
+
+scratch_db = <tests.integration.conftest.ScratchDatabase object at 0x7f2a58c48950>
+
+    def test_15_2_r2_migration_thread_per_person_and_listener_alert(scratch_db):
+        """r2 MINOR-1: a thread row per person (and whether it is a direct message); MINOR-3: the
+        `channel_listener_failed` alert kind, every earlier kind kept, gone again on downgrade."""
+        db = scratch_db
+        columns = {
+            r[0]: r[1]
+            for r in db.conn.execute(
+                "SELECT column_name, is_nullable FROM information_schema.columns"
+                " WHERE table_name = 'channel_threads'"
+            ).fetchall()
+        }
+>       assert columns["user_id"] == "NO" and columns["direct"] == "NO"
+               ^^^^^^^^^^^^^^^^^^
+E       KeyError: 'user_id'
+
+tests/integration/test_15_2_migration.py:40: KeyError
+_____________ test_15_2_r2_migration_downgrade_refuses_with_rules ______________
+
+scratch_db = <tests.integration.conftest.ScratchDatabase object at 0x7f2a58283560>
+
+    def test_15_2_r2_migration_downgrade_refuses_with_rules(scratch_db):
+        db = scratch_db
+>       db.conn.execute(
+            "INSERT INTO alert_rules (id, kind, channel, is_active, created_by)"
+            " VALUES (gen_random_uuid(), 'channel_listener_failed', 'ui', true, 'test')"
+        )
+
+tests/integration/test_15_2_migration.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_scratch_b10b7f7d4275) at 0x7f2a58283950>
+query = "INSERT INTO alert_rules (id, kind, channel, is_active, created_by) VALUES (gen_random_uuid(), 'channel_listener_failed', 'ui', true, 'test')"
+params = None, prepare = None, binary = False
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool = False,
+    ) -> Cursor[Row]:
+        """Execute a query and return a cursor to read its results."""
+        try:
+            cur = self.cursor()
+            if binary:
+                cur.format = BINARY
+    
+            if isinstance(query, Template):
+                if params is not None:
+                    raise TypeError(
+                        "'execute()' with string template query doesn't support parameters"
+                    )
+                return cur.execute(query, prepare=prepare)
+            else:
+                return cur.execute(query, params, prepare=prepare)
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.CheckViolation: new row for relation "alert_rules" violates check constraint "ck_alert_rules_kind"
+E           DETAIL:  Failing row contains (5ad33c94-45b4-4e80-a3e5-278522bb5aaa, null, channel_listener_failed, {}, ui, {}, t, test, 2026-12-01 08:09:27.30521+00, 2026-12-01 08:09:27.30521+00, null).
+
+/opt/venv/lib/python3.12/site-packages/psycopg/connection.py:304: CheckViolation
+=========================== short test summary info ============================
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_formatter_defuses_channel_wide_mentions[@channel]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_formatter_defuses_channel_wide_mentions[@all]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_formatter_defuses_channel_wide_mentions[@here]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_formatter_defuses_channel_wide_mentions[@Channel]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_formatter_defuses_channel_wide_mentions[@HERE]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_formatter_turns_images_into_text
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_formatter_escapes_a_source_name
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_formatter_source_url_cannot_break_out
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_formatter_question_and_approval_take_the_same_path
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_formatter_tool_names_are_defused
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_webhook_and_bot_posts_are_not_questions[O-props0-channel_post_from_webhook]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_webhook_and_bot_posts_are_not_questions[O-props1-channel_post_from_bot]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_webhook_and_bot_posts_are_not_questions[O-props2-channel_post_overridden_name]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_webhook_and_bot_posts_are_not_questions[D-props0-channel_post_from_webhook]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_webhook_and_bot_posts_are_not_questions[D-props1-channel_post_from_bot]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_webhook_and_bot_posts_are_not_questions[D-props2-channel_post_overridden_name]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_user_carries_auth_service[ldap-ldap]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_user_carries_auth_service[-]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_user_carries_auth_service[None-]
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_pending_keeps_direct_and_expires
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_pending_entry_without_direct_is_not_direct
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_closed_channel_leftovers_are_logged
+FAILED tests/unit/test_15_2_r2.py::test_15_2_r2_listener_alerts_after_consecutive_failures
+FAILED tests/integration/test_15_2_migration.py::test_15_2_r2_migration_thread_per_person_and_listener_alert
+FAILED tests/integration/test_15_2_migration.py::test_15_2_r2_migration_downgrade_refuses_with_rules
+25 failed, 11 passed, 36 errors in 141.77s (0:02:21)

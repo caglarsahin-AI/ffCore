@@ -42,3 +42,26 @@ W   and the WebSocket server: ``ssl``, ``server_hostname``,
 W   kwargs.setdefault("server_hostname", ws_uri.host)
 W   if key.startswith("ssl") or key == "server_hostname":
 -- unit/contract 15-2 set DEPLOY_PROFILE=llmaas
+121 passed in 41.16s
+-- unit/contract 15-2 set DEPLOY_PROFILE=airgap
+121 passed in 14.16s
+-- red 15-2a: test commit 34cb6ffa, test_15_2_channel_core.py
+ImportError while importing test module '/work/backend/tests/unit/test_15_2_channel_core.py'.
+E   ImportError: cannot import name 'actions' from 'ffcore.channels' (/work/backend/ffcore/channels/__init__.py)
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.23s
+-- red 15-2b: test commit fbc9c356, test_15_2b_listener.py
+ImportError while importing test module '/work/backend/tests/unit/test_15_2b_listener.py'.
+E   ImportError: cannot import name 'listener' from 'ffcore.channels' (/work/backend/ffcore/channels/__init__.py)
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.50s
+-- ruff (changed backend files)
+fatal: cannot change to '/c/ai_paycore/ffcore': No such file or directory
+[*] 71 fixable with `--fix` (6 unsafe fixes available with `--fix --unsafe-fixes`).
+79 files would be reformatted, 1349 files already formatted
+left: containers=0
+utc now 07:51
+-- ruff rerun (changed backend .py files: 38); first run had an empty file list
+All checks passed!
+38 files already formatted
+left: containers=0

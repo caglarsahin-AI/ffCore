@@ -1,0 +1,167 @@
+FF.........................................                              [100%]
+=================================== FAILURES ===================================
+_________________ test_15_2_r2_room_answer_keeps_placeholders __________________
+
+mm = {'project_id': UUID('add6f04a-3a52-435d-a7c4-034539317621'), 'channel_id': '00764354-cdbb-47db-af86-b08aae3335be', 'cr...d': 'mattermost', 'name': 'Mattermost', ...}, 'admin': <starlette.testclient.TestClient object at 0x7fa397649850>, ...}
+
+    def test_15_2_r2_room_answer_keeps_placeholders(mm):  # noqa: F811
+>       text = _read(mm, _masked_run(mm), direct=False)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_15_2_r2.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_15_2_r2.py:89: in _read
+    return asyncio.run(go())
+           ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/test_15_2_r2.py:80: in go
+    uuid.UUID(m["project_id"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'UUID' object has no attribute 'int'") raised in repr()] UUID object at 0x7fa35e915650>
+hex = UUID('add6f04a-3a52-435d-a7c4-034539317621'), bytes = None
+bytes_le = None, fields = None, int = None, version = None
+is_safe = <SafeUUID.unknown: None>
+
+    def __init__(self, hex=None, bytes=None, bytes_le=None, fields=None,
+                       int=None, version=None,
+                       *, is_safe=SafeUUID.unknown):
+        r"""Create a UUID from either a string of 32 hexadecimal digits,
+        a string of 16 bytes as the 'bytes' argument, a string of 16 bytes
+        in little-endian order as the 'bytes_le' argument, a tuple of six
+        integers (32-bit time_low, 16-bit time_mid, 16-bit time_hi_version,
+        8-bit clock_seq_hi_variant, 8-bit clock_seq_low, 48-bit node) as
+        the 'fields' argument, or a single 128-bit integer as the 'int'
+        argument.  When a string of hex digits is given, curly braces,
+        hyphens, and a URN prefix are all optional.  For example, these
+        expressions all yield the same UUID:
+    
+        UUID('{12345678-1234-5678-1234-567812345678}')
+        UUID('12345678123456781234567812345678')
+        UUID('urn:uuid:12345678-1234-5678-1234-567812345678')
+        UUID(bytes='\x12\x34\x56\x78'*4)
+        UUID(bytes_le='\x78\x56\x34\x12\x34\x12\x78\x56' +
+                      '\x12\x34\x56\x78\x12\x34\x56\x78')
+        UUID(fields=(0x12345678, 0x1234, 0x5678, 0x12, 0x34, 0x567812345678))
+        UUID(int=0x12345678123456781234567812345678)
+    
+        Exactly one of 'hex', 'bytes', 'bytes_le', 'fields', or 'int' must
+        be given.  The 'version' argument is optional; if given, the resulting
+        UUID will have its variant and version set according to RFC 4122,
+        overriding the given 'hex', 'bytes', 'bytes_le', 'fields', or 'int'.
+    
+        is_safe is an enum exposed as an attribute on the instance.  It
+        indicates whether the UUID has been generated in a way that is safe
+        for multiprocessing applications, via uuid_generate_time_safe(3).
+        """
+    
+        if [hex, bytes, bytes_le, fields, int].count(None) != 4:
+            raise TypeError('one of the hex, bytes, bytes_le, fields, '
+                            'or int arguments must be given')
+        if hex is not None:
+>           hex = hex.replace('urn:', '').replace('uuid:', '')
+                  ^^^^^^^^^^^
+E           AttributeError: 'UUID' object has no attribute 'replace'
+
+/usr/local/lib/python3.12/uuid.py:175: AttributeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:28:49,100 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=536
+2026-12-01 08:28:50,214 INFO ffcore.access access method=POST path=/api/v1/projects/add6f04a-3a52-435d-a7c4-034539317621/channels status=201 ms=1105
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=536
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/add6f04a-3a52-435d-a7c4-034539317621/channels status=201 ms=1105
+_______________ test_15_2_r2_direct_answer_reveals_to_its_owner ________________
+
+mm = {'project_id': UUID('0ba2cb43-509a-420c-b773-deb2f3948a83'), 'channel_id': '92141a3a-fe67-4985-af52-23ffb981aa90', 'cr...d': 'mattermost', 'name': 'Mattermost', ...}, 'admin': <starlette.testclient.TestClient object at 0x7fa30cc024b0>, ...}
+
+    def test_15_2_r2_direct_answer_reveals_to_its_owner(mm):  # noqa: F811
+>       text = _read(mm, _masked_run(mm), direct=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_15_2_r2.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_15_2_r2.py:89: in _read
+    return asyncio.run(go())
+           ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/test_15_2_r2.py:80: in go
+    uuid.UUID(m["project_id"]),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'UUID' object has no attribute 'int'") raised in repr()] UUID object at 0x7fa30d8edb50>
+hex = UUID('0ba2cb43-509a-420c-b773-deb2f3948a83'), bytes = None
+bytes_le = None, fields = None, int = None, version = None
+is_safe = <SafeUUID.unknown: None>
+
+    def __init__(self, hex=None, bytes=None, bytes_le=None, fields=None,
+                       int=None, version=None,
+                       *, is_safe=SafeUUID.unknown):
+        r"""Create a UUID from either a string of 32 hexadecimal digits,
+        a string of 16 bytes as the 'bytes' argument, a string of 16 bytes
+        in little-endian order as the 'bytes_le' argument, a tuple of six
+        integers (32-bit time_low, 16-bit time_mid, 16-bit time_hi_version,
+        8-bit clock_seq_hi_variant, 8-bit clock_seq_low, 48-bit node) as
+        the 'fields' argument, or a single 128-bit integer as the 'int'
+        argument.  When a string of hex digits is given, curly braces,
+        hyphens, and a URN prefix are all optional.  For example, these
+        expressions all yield the same UUID:
+    
+        UUID('{12345678-1234-5678-1234-567812345678}')
+        UUID('12345678123456781234567812345678')
+        UUID('urn:uuid:12345678-1234-5678-1234-567812345678')
+        UUID(bytes='\x12\x34\x56\x78'*4)
+        UUID(bytes_le='\x78\x56\x34\x12\x34\x12\x78\x56' +
+                      '\x12\x34\x56\x78\x12\x34\x56\x78')
+        UUID(fields=(0x12345678, 0x1234, 0x5678, 0x12, 0x34, 0x567812345678))
+        UUID(int=0x12345678123456781234567812345678)
+    
+        Exactly one of 'hex', 'bytes', 'bytes_le', 'fields', or 'int' must
+        be given.  The 'version' argument is optional; if given, the resulting
+        UUID will have its variant and version set according to RFC 4122,
+        overriding the given 'hex', 'bytes', 'bytes_le', 'fields', or 'int'.
+    
+        is_safe is an enum exposed as an attribute on the instance.  It
+        indicates whether the UUID has been generated in a way that is safe
+        for multiprocessing applications, via uuid_generate_time_safe(3).
+        """
+    
+        if [hex, bytes, bytes_le, fields, int].count(None) != 4:
+            raise TypeError('one of the hex, bytes, bytes_le, fields, '
+                            'or int arguments must be given')
+        if hex is not None:
+>           hex = hex.replace('urn:', '').replace('uuid:', '')
+                  ^^^^^^^^^^^
+E           AttributeError: 'UUID' object has no attribute 'replace'
+
+/usr/local/lib/python3.12/uuid.py:175: AttributeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 08:28:59,400 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 08:28:59,562 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=159
+2026-12-01 08:28:59,687 INFO ffcore.access access method=POST path=/api/v1/projects/0ba2cb43-509a-420c-b773-deb2f3948a83/channels status=201 ms=120
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=159
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/0ba2cb43-509a-420c-b773-deb2f3948a83/channels status=201 ms=120
+=========================== short test summary info ============================
+FAILED tests/integration/test_15_2_r2.py::test_15_2_r2_room_answer_keeps_placeholders
+FAILED tests/integration/test_15_2_r2.py::test_15_2_r2_direct_answer_reveals_to_its_owner
+2 failed, 41 passed in 342.85s (0:05:42)
+2026-12-01 08:34:21,115 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch due to timeout, max retries or shutdown.
