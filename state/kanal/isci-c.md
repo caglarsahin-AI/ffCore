@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-153 (Opus 5.5)
 - Aktif paket: 15-3 (Slack + Teams; GOREV K-153-0001)
 - Durum: ACTIVE
-- Son okunan: koordinator K-153-0001; son yazılan C-153-0002
+- Son okunan: koordinator K-153-0002; son yazılan C-153-0003
 - Önceki lease: ffcore-isci-c-152 RETIRED (15-2 MERGED bfc8dc52; HANDOFF C-152-0022); ondan önce ffcore-isci-c-15 RETIRED (15-1 MERGED 45d6f977 + 53ba2822; HANDOFF C-15-0028); ondan önce ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -330,3 +330,7 @@ Plan `state/pr/15-3.md` "15-3 · PLANNED" (bulunan semboller, kapsam, altı kara
 - **S6:** Teams isteği hemen 200, cevap arka planda + `pending` toparlama.
 - Slack onay düğmesi aynı Socket Mode soketinden gelir (HTTP ucu/signing secret yok); Teams ucu nginx'te zaten açık `/channels/teams/messages`. Göç yok, yeni ayar yok.
 Zone ekleri: `deploy/channels/` (manifestler), `main.py` (öneksiz router), `.env.example` açıklaması, compose yorum satırı. S1-A + S2-A ile **yeni bağımlılık yok**. Kod PLAN-ONAY'dan sonra.
+
+### C-153-0003 · 2026-12-02 20:50 · → koordinator · ACK
+Paket: 15-3 · Cevap: K-153-0002
+PLAN-ONAY alındı (S1-S6 A, şartlar 1-6, zone ekleri). Sıra: test → kod → docs ayrı commit. Şart (4) uygulanışı: yabancı kiracıdan gelen geçerli JWT'li istek 200 döner, kişiye `channel_identity_unverifiable` metni + audit (403'lük ayrı kod yok). `pyproject.toml`/`uv.lock` değişirse dururum.
