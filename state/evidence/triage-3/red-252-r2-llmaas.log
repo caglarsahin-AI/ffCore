@@ -1,0 +1,65 @@
+HEAD=802eda961b7c6f036493ce5cd4ef0f193d2a5310
+DIRTY_FILES=1
+PROFILE=llmaas
+ENVFILE=-
+ARGS=-q tests/unit/test_tr3_252_trusted_proxies.py
+.......FFFF.......                                                       [100%]
+=================================== FAILURES ===================================
+________ test_tr3_252_every_address_network_stops_the_start[0.0.0.0/0] _________
+
+value = '0.0.0.0/0'
+
+    @pytest.mark.parametrize("value", ["0.0.0.0/0", "::/0", "10.0.0.5,0.0.0.0/0", " ::/0 "])
+    def test_tr3_252_every_address_network_stops_the_start(value):
+        """K-TR3-0009 (r2): a `/0` network trusts every peer, so anyone could choose the address
+        the audit log, the widget limit and `allowed_cidrs` see; it is refused at start."""
+>       with pytest.raises(ValidationError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_tr3_252_trusted_proxies.py:59: Failed
+___________ test_tr3_252_every_address_network_stops_the_start[::/0] ___________
+
+value = '::/0'
+
+    @pytest.mark.parametrize("value", ["0.0.0.0/0", "::/0", "10.0.0.5,0.0.0.0/0", " ::/0 "])
+    def test_tr3_252_every_address_network_stops_the_start(value):
+        """K-TR3-0009 (r2): a `/0` network trusts every peer, so anyone could choose the address
+        the audit log, the widget limit and `allowed_cidrs` see; it is refused at start."""
+>       with pytest.raises(ValidationError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_tr3_252_trusted_proxies.py:59: Failed
+____ test_tr3_252_every_address_network_stops_the_start[10.0.0.5,0.0.0.0/0] ____
+
+value = '10.0.0.5,0.0.0.0/0'
+
+    @pytest.mark.parametrize("value", ["0.0.0.0/0", "::/0", "10.0.0.5,0.0.0.0/0", " ::/0 "])
+    def test_tr3_252_every_address_network_stops_the_start(value):
+        """K-TR3-0009 (r2): a `/0` network trusts every peer, so anyone could choose the address
+        the audit log, the widget limit and `allowed_cidrs` see; it is refused at start."""
+>       with pytest.raises(ValidationError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_tr3_252_trusted_proxies.py:59: Failed
+__________ test_tr3_252_every_address_network_stops_the_start[ ::/0 ] __________
+
+value = ' ::/0 '
+
+    @pytest.mark.parametrize("value", ["0.0.0.0/0", "::/0", "10.0.0.5,0.0.0.0/0", " ::/0 "])
+    def test_tr3_252_every_address_network_stops_the_start(value):
+        """K-TR3-0009 (r2): a `/0` network trusts every peer, so anyone could choose the address
+        the audit log, the widget limit and `allowed_cidrs` see; it is refused at start."""
+>       with pytest.raises(ValidationError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_tr3_252_trusted_proxies.py:59: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_every_address_network_stops_the_start[0.0.0.0/0]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_every_address_network_stops_the_start[::/0]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_every_address_network_stops_the_start[10.0.0.5,0.0.0.0/0]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_every_address_network_stops_the_start[ ::/0 ]
+EXIT=1

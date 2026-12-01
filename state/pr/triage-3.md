@@ -131,7 +131,7 @@ Madde başına commit'ler bağımsız `git revert` edilebilir; `TRUSTED_PROXIES`
 
 ## Uygulama (PLAN-ONAY K-TR3-0002, 252 B K-TR3-0003, zone eki K-TR3-0004)
 
-**Dal:** `claude/fix-followup-triage-3-fc32d7` · baz `e28c00ed` · ara HEAD `8694a1dc` (PR-HAZIR'da son SHA verilecek). Commit düzeni madde başına test → kod; docs tek commit (`88f7d851`); bir stil commit'i (`8c96de74`, ruff).
+**Dal:** `claude/fix-followup-triage-3-fc32d7` · K-GEN-0105 ile `git rebase --onto main e28c00ed` (main `38d159a7`) · **son HEAD `802eda961b7c6f036493ce5cd4ef0f193d2a5310`** (27 commit; önceki uç `8694a1dc`, yedek dal `backup/tr3-pre-rebase-8694a1dc`). Aşağıdaki tablolarda SHA'lar taşıma öncesidir; eşleme bölüm sonunda. Commit düzeni madde başına test → kod; docs tek commit (`88f7d851`); bir stil commit'i (`8c96de74`, ruff).
 
 ### Madde başına sonuç
 
@@ -195,4 +195,38 @@ Madde başına commit'ler bağımsız `git revert` edilebilir; `TRUSTED_PROXIES`
 | ruff check + format --check | temiz, 651 dosya | (stil commit'i `8c96de74`) |
 | tam birim + sözleşme llmaas (env dosyasız) @ `8694a1dc` | 2634 passed, 42 failed: hepsi `Settings` alanı eksik (env dosyasız ortam kümesi) | `full-unit-llmaas.log` |
 | tam birim + sözleşme airgap (env dosyasız) @ `8694a1dc` | 2634 passed, 42 failed; düşen küme llmaas ile birebir aynı | `full-unit-airgap.log` |
-| tam test-int | **NOT_RUN**: yığın kuruldu (`up-test-int.log`) ama disk 14,9 GiB < 15 GB, test koşmadan `down -v` (B-TR3-0007, K-TR3-0005 A: yer açılınca) | - |
+| ilk test-int denemesi | yığın kuruldu ama disk 14,9 GiB < 15 GB, test koşmadan `down -v` (B-TR3-0007, K-TR3-0005 A) | `up-test-int.log` |
+| yığın `ffcore-tr3` (K-TR3-0006, B-TR3-0009) @ `8694a1dc` | `up --wait --build` yeşil; disk build sonrası 16 895 MiB (≥ 15 GB) | `up-test-int-2.log` |
+| **tam test-int llmaas** @ `8694a1dc` | 1495 passed, 42 skipped, **1 failed**: `test_05b_s2_request_quota_blocks_the_call` (aşağıda: bu dalla ilgisiz zaman kararsızlığı) | `test-int-full.log` |
+| **tam test-int airgap** @ `8694a1dc` | 1496 passed, 42 skipped, 0 failed | `test-int-full-airgap.log` |
+| kırmızı 252 entegrasyon @ `96d3bf99` ağacı + `test_tr3_252_client_ip.py` (`ffcore` arşivden yüklendi) | 2 failed (kilit kolu 429, `allowed_cidrs` 403), 1 passed (varsayılan davranış) | `red-252-integration.log` |
+| 248 + 05b + 252 tekrar (17_2, 03c_alerts, 08t_30, 05b, tr3_252) × 3 | 57 passed × 3 | `repeat-248-run{1,2,3}.log` |
+| env dosyasız düşen 42'nin 22 dosyası `--env-file .env.test` | llmaas 249 passed, airgap 249 passed | `env42-envtest-{llmaas,airgap}.log` |
+| **taşınmış SHA** `802eda96` birim (tr3, f247, compose, vllm; `.env.test`) | llmaas 160 passed, airgap 160 passed | `rebased-unit-{llmaas,airgap}.log` |
+| taşınmış SHA birim 252 (env dosyasız) | llmaas 14 passed, airgap 14 passed | `rebased-unit-252-{llmaas,airgap}.log` |
+| taşınmış SHA test-int (17_2, 03c_alerts, 08t_30, tr3_252, 15_1 widget, 03c_keys) llmaas | 110 passed | `rebased-int-llmaas.log` |
+| `down -v` | 0 konteyner, `ffcore-tr3_*` hacimleri silindi; disk 16 968 MiB | - |
+
+**Taşıma (K-GEN-0105):** `git range-diff` 27 commit'in hepsi `=` (yama birebir); main'in getirdiği yalnız `state/`, `assets/` (icons dışı), `KARARLAR.md`, `.gitignore`; `git diff 8694a1dc 802eda96 -- . ':!state' ':!assets' ':!KARARLAR.md' ':!.gitignore'` boş → kod ağacı aynı, tam koşular geçerli. `main..HEAD` yalnız bu paketin 27 commit'i; diff'te `assets/` yok. Önyüz kapısı (Vitest) yeniden koşulmadı: `frontend/` ağacı aynı.
+
+**`test_05b_s2_request_quota_blocks_the_call` (ilgisiz, kararsız):** kota `rpm` UTC takvim dakikası (`api/quotas_schemas.py` "Calls per minute (UTC)", `services/quota.py` `REQUEST_WINDOWS`). Log: birinci çağrı 04:24:59,982, ikinci 04:25:00,111 → dakika sınırını aştı, iki çağrı ayrı pencerede, ikincisi geçti. Bu dal `mcp_publish`/kota koduna dokunmuyor; airgap tam koşuda ve 3 tekrarda geçti. Öneri FOLLOWUP: testi dakika sınırından uzak başlat ya da saati sabitle (`rph` gibi geniş pencere de olur).
+
+**SHA eşlemesi (eski → taşınmış):** 71d38f7f→82e89a95 786ab330→f56f22a2 f5b5cfb6→dbbe4bfb 18071ff5→759b58eb 1353724a→c95050f8 6591b0e7→8ea4051d 778b0060→c731cd97 a33f22c6→be9899f1 841cae22→6c662640 b319e8cb→87f5c233 66694f99→106f0a05 c919f972→735a48a1 69ef8afb→519b96d1 9c46c6e3→8bbd49d6 9f3898bb→5ce4e0da b27088b0→842f3ec2 ef8d2a43→18f9e4ed 96d3bf99→624f5511 238c3818→f0670af9 8c96de74→0a662c9e 49c2f1cb→2f997532 290fe54e→9741f2d1 98b7a5e7→b758c751 466e0db2→0783d361 cb991899→c4fa2654 88f7d851→4c91e908 8694a1dc→802eda96
+
+## r2 (K-TR3-0009 DUZELT): `/0` ağı reddi
+
+**HEAD `30e7c5ba842d93307d022d19d7063a4228308a32`** (taban main `38d159a7`; `main..HEAD` 30 commit = r1'in 27'si + 3).
+
+| Commit | İçerik |
+|---|---|
+| `20cd5b30` test | `test_tr3_252_every_address_network_stops_the_start`: `0.0.0.0/0`, `::/0`, `10.0.0.5,0.0.0.0/0`, ` ::/0 ` açılışı durdurur, mesaj "every address" |
+| `e5fe5c61` kod | `core/config.py` `_trusted_proxies`: `prefixlen == 0` ağ → `ValueError` ("covers every address; list the proxy's own address or network"). Değişen satırlar bu PR'ın eklediği doğrulayıcı (K-152-0002: main'deki satıra dokunulmadı) |
+| `30e7c5ba` docs | `docs/kurulum.md`, `docs/degisiklikler.md`, `.env.example` yorumu |
+
+| Koşu | Sonuç | Kanıt |
+|---|---|---|
+| kırmızı @ `802eda96` + test dosyası (= `20cd5b30` içeriği) | 4 failed (yeni parametreler), 14 passed | `red-252-r2-llmaas.log` |
+| yeşil @ `30e7c5ba` 252 birim + compose preflight, llmaas / airgap | 58 passed / 58 passed | `green-252-r2-{llmaas,airgap}.log` |
+| ruff check + format --check (değişen 2 dosya) | temiz | - |
+
+Kapsam: yalnız `/0`; `/1` gibi geniş ağlar reddedilmez (talimat `/0`; geniş ağ listelemek docs'taki "yalnız proxy'yi listele" kuralının ihlali, kod onu ayırt edemez). Tam test-int koşulmadı (K-TR3-0009: gerekmez).

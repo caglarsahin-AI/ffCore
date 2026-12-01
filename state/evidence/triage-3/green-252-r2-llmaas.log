@@ -1,0 +1,7 @@
+HEAD=30e7c5ba842d93307d022d19d7063a4228308a32
+DIRTY_FILES=0
+PROFILE=llmaas
+ENVFILE=-
+ARGS=-q tests/unit/test_tr3_252_trusted_proxies.py tests/unit/test_12_compose_preflight.py
+..........................................................               [100%]
+EXIT=0

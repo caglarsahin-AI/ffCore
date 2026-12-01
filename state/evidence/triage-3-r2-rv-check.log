@@ -1,0 +1,37 @@
+HEAD=30e7c5ba842d93307d022d19d7063a4228308a32 tools=ffcore/tools:0.0.0-rv --network none, no env file (git archive copy; no stack)
+utc now 2026-12-01 05:57
+-- probe
+V '' -> []
+V '172.18.0.9' -> ['172.18.0.9']
+V '172.18.0.9,10.0.1.0/24' -> ['172.18.0.9', '10.0.1.0/24']
+V 'fd00::/8' -> ['fd00::/8']
+V '172.18.0.9/32' -> ['172.18.0.9/32']
+V '0.0.0.0/0' -> REFUSED Value error, TRUSTED_PROXIES entry '0.0.0.0/0' covers every address; list the proxy's own address or network [type=value_error]
+V '::/0' -> REFUSED Value error, TRUSTED_PROXIES entry '::/0' covers every address; list the proxy's own address or network [type=value_error]
+V '0.0.0.0/0.0.0.0' -> REFUSED Value error, TRUSTED_PROXIES entry '0.0.0.0/0.0.0.0' covers every address; list the proxy's own address or network [type=value_error]
+V '::0/0' -> REFUSED Value error, TRUSTED_PROXIES entry '::0/0' covers every address; list the proxy's own address or network [type=value_error]
+V '0:0:0:0:0:0:0:0/0' -> REFUSED Value error, TRUSTED_PROXIES entry '0:0:0:0:0:0:0:0/0' covers every address; list the proxy's own address or network [type=value_error]
+V ' ::/0 ' -> REFUSED Value error, TRUSTED_PROXIES entry '::/0' covers every address; list the proxy's own address or network [type=value_error]
+V '10.0.0.5, 0.0.0.0/0' -> REFUSED Value error, TRUSTED_PROXIES entry '0.0.0.0/0' covers every address; list the proxy's own address or network [type=value_error]
+V '0/0' -> REFUSED Value error, TRUSTED_PROXIES entry '0/0' is not an IP address or a network (CIDR) [type=value_error]
+V '1.2.3.4/0' -> REFUSED Value error, TRUSTED_PROXIES entry '1.2.3.4/0' is not an IP address or a network (CIDR) [type=value_error]
+V '0.0.0.0' -> ['0.0.0.0']
+V '::' -> ['::']
+V '0.0.0.0/1,128.0.0.0/1' -> ['0.0.0.0/1', '128.0.0.0/1']
+V '::ffff:0:0/96' -> ['::ffff:0:0/96']
+V '10.0.0.0/8' -> ['10.0.0.0/8']
+-- tests/unit/test_tr3_252_trusted_proxies.py tests/unit/test_01_config.py DEPLOY_PROFILE=llmaas
+21 passed in 14.02s
+-- tests/unit/test_tr3_252_trusted_proxies.py tests/unit/test_01_config.py DEPLOY_PROFILE=airgap
+21 passed in 8.14s
+-- red: test commit 20cd5b30, test_tr3_252_trusted_proxies.py, llmaas
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_every_address_network_stops_the_start[0.0.0.0/0]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_every_address_network_stops_the_start[::/0]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_every_address_network_stops_the_start[10.0.0.5,0.0.0.0/0]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_every_address_network_stops_the_start[ ::/0 ]
+4 failed, 14 passed in 10.97s
+-- ruff
+All checks passed!
+2 files already formatted
+left: containers=0
+utc now 05:58

@@ -1,0 +1,9 @@
+HEAD=802eda961b7c6f036493ce5cd4ef0f193d2a5310
+DIRTY_FILES=0
+PROFILE=airgap
+ENVFILE=.env.test
+ARGS=-q tests/unit/test_12_95_vllm.py tests/unit/test_12_compose_overlays.py tests/unit/test_12_compose_preflight.py tests/unit/test_f247_assignment.py tests/unit/test_tr3_248_kb_id_not_scanned.py tests/unit/test_tr3_249_tool_post_names.py tests/unit/test_tr3_251_overlap_residue.py tests/unit/test_tr3_253_file_paths.py
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+................                                                         [100%]
+EXIT=0

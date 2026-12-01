@@ -1,0 +1,182 @@
+HEAD=0b48858c
+..................................................................F..... [ 94%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+___________ test_15_2b_listener_answers_from_the_socket_and_lets_go ____________
+
+mm = {'project_id': UUID('f61e5969-538e-4661-87ae-242c494209c6'), 'channel_id': 'd648e3d3-7d90-45d1-9012-45e0c6c70a4d', 'cr...d': 'mattermost', 'name': 'Mattermost', ...}, 'admin': <starlette.testclient.TestClient object at 0x7fd46841fb60>, ...}
+
+    def test_15_2b_listener_answers_from_the_socket_and_lets_go(mm):  # noqa: F811 - the imported fixture
+        """The listener takes the channel's lease, answers a DM and an @mention in a room, ignores
+        its own posts and other rooms' chatter, and releases the lease when it stops."""
+        m = mm
+        bot = Bot(m["fake"])
+        queue = _answer_queue(m)
+        asked = _posted(m["mm_asker"], "Fesih süresi nedir?", post_id="p-dm")
+        mention = _posted(m["mm_asker"], "@ffcore Fesih süresi?", post_id="p-room", channel_type="O")
+        chatter = _posted(m["mm_asker"], "öğle yemeği?", channel_type="O")
+        own = _posted(BOT.user_id, "kendi cevabım")
+        socket = Socket([{"event": "hello", "data": {}}, chatter, own, asked, mention])
+        wiring = listener.Wiring(
+            queue=queue,
+            api_for=lambda channel, settings: bot,
+            # Channels left by other tests are active too: each gets its own quiet socket, so the
+            # questions reach only this test's channel (one socket per channel, as in a deployment).
+            events_for=lambda channel, settings: (
+                socket if str(channel.id) == m["channel_id"] else Socket([])
+            ),
+            poll_s=0.2,
+        )
+        lease_key = f"{listener.LEASE_PREFIX}:{m['channel_id']}"
+    
+        async def go():
+            stop = anyio.Event()
+            holder = {}
+    
+            async def watch():
+                deadline = time.monotonic() + 60
+                client = run_events.redis_client(m["settings"])
+                try:
+                    while time.monotonic() < deadline:
+                        value = await client.get(lease_key)
+                        if value is not None:
+                            holder["value"] = value
+                        if bot.thread("p-dm") and bot.thread("p-room"):
+                            break
+                        await anyio.sleep(0.1)
+                finally:
+                    await client.aclose()
+                    stop.set()
+    
+            async with anyio.create_task_group() as tg:
+                tg.start_soon(watch)
+                await listener.run(m["settings"], wiring, stop=stop)
+            return holder
+    
+>       holder = asyncio.run(go())
+E       AssertionError: assert (False)
+E        +  where False = <built-in method startswith of str object at 0x7fd522c33d70>('Fesih bildirim süresi 30 gündür [1].')
+E        +    where <built-in method startswith of str object at 0x7fd522c33d70> = 'Bu asistanın projesinin üyesi değilsiniz.'.startswith
+
+tests/integration/test_15_2b_listener.py:245: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 05:23:02,943 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 05:23:03,090 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=144
+2026-12-01 05:23:03,158 INFO ffcore.access access method=POST path=/api/v1/projects/f61e5969-538e-4661-87ae-242c494209c6/channels status=201 ms=65
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=144
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f61e5969-538e-4661-87ae-242c494209c6/channels status=201 ms=65
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 05:23:03,178 INFO ffcore.channels.listener channel_listening channel=6601841a-9710-4a5d-8221-e0b9c1727adf
+2026-12-01 05:23:03,180 INFO ffcore.channels.listener channel_listening channel=b9ff1c66-60e2-4e1d-a7b3-423436a311bc
+2026-12-01 05:23:03,183 INFO ffcore.channels.listener channel_listening channel=2e4992df-7322-4a2a-900e-8875315a7f00
+2026-12-01 05:23:03,189 INFO ffcore.channels.listener channel_listening channel=80d8b150-99a7-49d0-91b4-ee024ff89b3e
+2026-12-01 05:23:03,190 INFO ffcore.channels.listener channel_listening channel=5ed0a503-b8a8-4592-a89e-6b9f8993d016
+2026-12-01 05:23:03,192 INFO ffcore.channels.listener channel_listening channel=d7eab86a-1442-49c8-8420-35a72893ea85
+2026-12-01 05:23:03,193 INFO ffcore.channels.listener channel_listening channel=4af64fb9-9ae1-4a78-9ef8-a4a05789e5f5
+2026-12-01 05:23:03,194 INFO ffcore.channels.listener channel_listening channel=1c4139c1-733c-4145-a657-fcfd876f36e5
+2026-12-01 05:23:03,202 INFO ffcore.channels.listener channel_listening channel=cb714350-ebe4-4bc2-a842-46eef50c64fd
+2026-12-01 05:23:03,204 INFO ffcore.channels.listener channel_listening channel=2a4fcb25-9172-4046-a72e-f8ffed235508
+2026-12-01 05:23:03,209 INFO ffcore.channels.listener channel_listening channel=675cb9e2-efe6-4984-bfff-550bd5277297
+2026-12-01 05:23:03,214 INFO ffcore.channels.listener channel_listening channel=630aa243-4873-4abc-abf7-e0aec2bb86af
+2026-12-01 05:23:03,215 INFO ffcore.channels.listener channel_listening channel=9e8a7819-18d7-4a52-83bd-43180eda8d14
+2026-12-01 05:23:03,216 INFO ffcore.channels.listener channel_listening channel=e70261b7-a15d-4607-8afe-82f5dddd0cc7
+2026-12-01 05:23:03,217 INFO ffcore.channels.listener channel_listening channel=afe56911-58b1-4bee-8131-27f11a8d98d6
+2026-12-01 05:23:03,220 INFO ffcore.channels.listener channel_listening channel=0d8a4450-9032-4e11-8342-64057a2b718f
+2026-12-01 05:23:03,221 INFO ffcore.channels.listener channel_listening channel=5e785651-b277-4fde-8ab6-ebb3062a1cda
+2026-12-01 05:23:03,223 INFO ffcore.channels.listener channel_listening channel=8742664d-1569-49a6-a39f-636de7660365
+2026-12-01 05:23:03,225 INFO ffcore.channels.listener channel_listening channel=7ed690a3-0fd5-4330-9419-f0ab6698ff82
+2026-12-01 05:23:03,230 INFO ffcore.channels.listener channel_listening channel=2f3e9236-2d48-445e-85ea-8f23c96c8331
+2026-12-01 05:23:03,235 INFO ffcore.channels.listener channel_listening channel=54cd43a6-9bef-4023-9bc9-59fc499e4f1f
+2026-12-01 05:23:03,236 INFO ffcore.channels.listener channel_listening channel=279f29f3-06a0-4345-8425-ac79b1facca9
+2026-12-01 05:23:03,237 INFO ffcore.channels.listener channel_listening channel=8f499af3-4680-4bdc-b9e2-f48f97d9d9c0
+2026-12-01 05:23:03,238 INFO ffcore.channels.listener channel_listening channel=a0f45fdb-2169-4165-a34a-3f686d85c5ea
+2026-12-01 05:23:03,239 INFO ffcore.channels.listener channel_listening channel=58b4a432-422f-4e65-b947-91beee22bff3
+2026-12-01 05:23:03,240 INFO ffcore.channels.listener channel_listening channel=9d999068-6da3-4cef-9b95-68d181fea586
+2026-12-01 05:23:03,241 INFO ffcore.channels.listener channel_listening channel=d648e3d3-7d90-45d1-9012-45e0c6c70a4d
+2026-12-01 05:23:03,268 INFO ffcore.channels.listener channel_released channel=675cb9e2-efe6-4984-bfff-550bd5277297
+2026-12-01 05:23:03,268 INFO ffcore.channels.listener channel_released channel=54cd43a6-9bef-4023-9bc9-59fc499e4f1f
+2026-12-01 05:23:03,270 INFO ffcore.channels.listener channel_released channel=2f3e9236-2d48-445e-85ea-8f23c96c8331
+2026-12-01 05:23:03,270 INFO ffcore.channels.listener channel_released channel=4af64fb9-9ae1-4a78-9ef8-a4a05789e5f5
+2026-12-01 05:23:03,270 INFO ffcore.channels.listener channel_released channel=8f499af3-4680-4bdc-b9e2-f48f97d9d9c0
+2026-12-01 05:23:03,271 INFO ffcore.channels.listener channel_released channel=9d999068-6da3-4cef-9b95-68d181fea586
+2026-12-01 05:23:03,271 INFO ffcore.channels.listener channel_released channel=9e8a7819-18d7-4a52-83bd-43180eda8d14
+2026-12-01 05:23:03,271 INFO ffcore.channels.listener channel_released channel=e70261b7-a15d-4607-8afe-82f5dddd0cc7
+2026-12-01 05:23:03,272 INFO ffcore.channels.listener channel_released channel=d7eab86a-1442-49c8-8420-35a72893ea85
+2026-12-01 05:23:03,272 INFO ffcore.channels.listener channel_released channel=80d8b150-99a7-49d0-91b4-ee024ff89b3e
+2026-12-01 05:23:03,272 INFO ffcore.channels.listener channel_released channel=b9ff1c66-60e2-4e1d-a7b3-423436a311bc
+2026-12-01 05:23:03,272 INFO ffcore.channels.listener channel_released channel=1c4139c1-733c-4145-a657-fcfd876f36e5
+2026-12-01 05:23:03,273 INFO ffcore.channels.listener channel_released channel=a0f45fdb-2169-4165-a34a-3f686d85c5ea
+2026-12-01 05:23:03,273 INFO ffcore.channels.listener channel_released channel=8742664d-1569-49a6-a39f-636de7660365
+2026-12-01 05:23:03,273 INFO ffcore.channels.listener channel_released channel=2e4992df-7322-4a2a-900e-8875315a7f00
+2026-12-01 05:23:03,274 INFO ffcore.channels.listener channel_released channel=2a4fcb25-9172-4046-a72e-f8ffed235508
+2026-12-01 05:23:03,274 INFO ffcore.channels.listener channel_released channel=7ed690a3-0fd5-4330-9419-f0ab6698ff82
+2026-12-01 05:23:03,275 INFO ffcore.channels.listener channel_released channel=cb714350-ebe4-4bc2-a842-46eef50c64fd
+2026-12-01 05:23:03,275 INFO ffcore.channels.listener channel_released channel=5e785651-b277-4fde-8ab6-ebb3062a1cda
+2026-12-01 05:23:03,276 INFO ffcore.channels.listener channel_released channel=d648e3d3-7d90-45d1-9012-45e0c6c70a4d
+2026-12-01 05:23:03,276 INFO ffcore.channels.listener channel_released channel=5ed0a503-b8a8-4592-a89e-6b9f8993d016
+2026-12-01 05:23:03,276 INFO ffcore.channels.listener channel_released channel=0d8a4450-9032-4e11-8342-64057a2b718f
+2026-12-01 05:23:03,277 INFO ffcore.channels.listener channel_released channel=58b4a432-422f-4e65-b947-91beee22bff3
+2026-12-01 05:23:03,277 INFO ffcore.channels.listener channel_released channel=630aa243-4873-4abc-abf7-e0aec2bb86af
+2026-12-01 05:23:03,277 INFO ffcore.channels.listener channel_released channel=afe56911-58b1-4bee-8131-27f11a8d98d6
+2026-12-01 05:23:03,277 INFO ffcore.channels.listener channel_released channel=279f29f3-06a0-4345-8425-ac79b1facca9
+2026-12-01 05:23:03,278 INFO ffcore.channels.listener channel_released channel=6601841a-9710-4a5d-8221-e0b9c1727adf
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=6601841a-9710-4a5d-8221-e0b9c1727adf
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=b9ff1c66-60e2-4e1d-a7b3-423436a311bc
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=2e4992df-7322-4a2a-900e-8875315a7f00
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=80d8b150-99a7-49d0-91b4-ee024ff89b3e
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=5ed0a503-b8a8-4592-a89e-6b9f8993d016
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=d7eab86a-1442-49c8-8420-35a72893ea85
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=4af64fb9-9ae1-4a78-9ef8-a4a05789e5f5
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=1c4139c1-733c-4145-a657-fcfd876f36e5
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=cb714350-ebe4-4bc2-a842-46eef50c64fd
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=2a4fcb25-9172-4046-a72e-f8ffed235508
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=675cb9e2-efe6-4984-bfff-550bd5277297
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=630aa243-4873-4abc-abf7-e0aec2bb86af
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=9e8a7819-18d7-4a52-83bd-43180eda8d14
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=e70261b7-a15d-4607-8afe-82f5dddd0cc7
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=afe56911-58b1-4bee-8131-27f11a8d98d6
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=0d8a4450-9032-4e11-8342-64057a2b718f
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=5e785651-b277-4fde-8ab6-ebb3062a1cda
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=8742664d-1569-49a6-a39f-636de7660365
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=7ed690a3-0fd5-4330-9419-f0ab6698ff82
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=2f3e9236-2d48-445e-85ea-8f23c96c8331
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=54cd43a6-9bef-4023-9bc9-59fc499e4f1f
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=279f29f3-06a0-4345-8425-ac79b1facca9
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=8f499af3-4680-4bdc-b9e2-f48f97d9d9c0
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=a0f45fdb-2169-4165-a34a-3f686d85c5ea
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=58b4a432-422f-4e65-b947-91beee22bff3
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=9d999068-6da3-4cef-9b95-68d181fea586
+INFO     ffcore.channels.listener:listener.py:208 channel_listening channel=d648e3d3-7d90-45d1-9012-45e0c6c70a4d
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=675cb9e2-efe6-4984-bfff-550bd5277297
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=54cd43a6-9bef-4023-9bc9-59fc499e4f1f
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=2f3e9236-2d48-445e-85ea-8f23c96c8331
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=4af64fb9-9ae1-4a78-9ef8-a4a05789e5f5
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=8f499af3-4680-4bdc-b9e2-f48f97d9d9c0
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=9d999068-6da3-4cef-9b95-68d181fea586
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=9e8a7819-18d7-4a52-83bd-43180eda8d14
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=e70261b7-a15d-4607-8afe-82f5dddd0cc7
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=d7eab86a-1442-49c8-8420-35a72893ea85
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=80d8b150-99a7-49d0-91b4-ee024ff89b3e
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=b9ff1c66-60e2-4e1d-a7b3-423436a311bc
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=1c4139c1-733c-4145-a657-fcfd876f36e5
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=a0f45fdb-2169-4165-a34a-3f686d85c5ea
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=8742664d-1569-49a6-a39f-636de7660365
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=2e4992df-7322-4a2a-900e-8875315a7f00
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=2a4fcb25-9172-4046-a72e-f8ffed235508
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=7ed690a3-0fd5-4330-9419-f0ab6698ff82
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=cb714350-ebe4-4bc2-a842-46eef50c64fd
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=5e785651-b277-4fde-8ab6-ebb3062a1cda
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=d648e3d3-7d90-45d1-9012-45e0c6c70a4d
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=5ed0a503-b8a8-4592-a89e-6b9f8993d016
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=0d8a4450-9032-4e11-8342-64057a2b718f
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=58b4a432-422f-4e65-b947-91beee22bff3
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=630aa243-4873-4abc-abf7-e0aec2bb86af
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=afe56911-58b1-4bee-8131-27f11a8d98d6
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=279f29f3-06a0-4345-8425-ac79b1facca9
+INFO     ffcore.channels.listener:listener.py:220 channel_released channel=6601841a-9710-4a5d-8221-e0b9c1727adf
+=========================== short test summary info ============================
+FAILED tests/integration/test_15_2b_listener.py::test_15_2b_listener_answers_from_the_socket_and_lets_go
+1 failed, 75 passed in 651.60s (0:10:51)

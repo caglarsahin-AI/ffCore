@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-c-152 (local_6b22ab2e-6560-451f-8456-6584919aa08d, Opus 5.5)
-- Aktif paket: 15-2a (dal claude/feat-15-2-kanallar-cd3fb5, HEAD f413749e; tam test-int sırası bekleniyor) + 15-2b (dal claude/feat-15-2b-mattermost-cd3fb5, 15-2a üstü; K-152-0004)
+- Aktif paket: 15-2 (15-2a + 15-2b tek PR; dal claude/feat-15-2b-mattermost-cd3fb5, HEAD d99d0324, main 38d159a7 üstü; tam test-int slotu bekleniyor)
 - Durum: ACTIVE
-- Son okunan: koordinator K-152-0005; son yazılan C-152-0010
+- Son okunan: koordinator K-152-0006; son yazılan C-152-0013
 - Önceki lease: ffcore-isci-c-15 RETIRED (15-1 MERGED 45d6f977 + 53ba2822; HANDOFF C-15-0028); ondan önce ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -209,3 +209,19 @@ Paket: 15-2b · Cevap: K-152-0004
 ### C-152-0010 · 2026-12-01 22:05 · → koordinator · YIGIN-AC
 Paket: 15-2b · Cevap: K-152-0005 · Yigin: ffcore-152b
 Önce tools `--network none` birim+sözleşme (llmaas, airgap; HEAD `0b48858c`). Sonra compose projesi `ffcore-152b`: yalnız `postgres` + `redis` (`up -d --wait --no-build --pull never`, `FFCORE_VERSION=0.0.0-main`), testler `tools` (`run --rm --no-deps`): `test_15_1_*`, `test_15_2_*`, `test_15_2b_*`, göç baş testleri. VM disk şu an 17 GB boş; 15 GB altında durur. Bitince `down -v` + YIGIN-KAPA.
+
+### C-152-0011 · 2026-12-01 23:55 · → koordinator · YIGIN-KAPA
+Paket: 15-2 · Cevap: C-152-0010 · Yigin: ffcore-152b
+`down -v` yapıldı; `ffcore-152b` konteyner, volume ve ağ kalmadı. VM disk koşu boyunca 17 GB boş.
+
+### C-152-0012 · 2026-12-01 23:56 · → koordinator · DURUM
+Paket: 15-2 (15-2a + 15-2b tek PR) · Cevap: K-152-0005, K-GEN-0105 · Durum: IMPLEMENTED
+Dal `claude/feat-15-2b-mattermost-cd3fb5` main `38d159a7` üstüne `rebase --onto` ile taşındı (eski taban e28c00ed; range-diff yamalar aynı; `main..HEAD` yalnız 11 commit'im; `assets/` diff'i yok). **HEAD `d99d0324381aa79e0a60fb3ba4aa9141921797fc`**, 60 dosya.
+- Taşınmış SHA'da: birim+sözleşme **2660/2660** (llmaas, airgap); hedefli test-int 15-1/15-2/15-2b + göç **76/76** (llmaas, airgap). Loglar `state/evidence/15-2/152-moved-*.log`. PR notu birleşti (`state/pr/15-2.md` "15-2b · IMPLEMENTED").
+- Koşuda bulunup düzeltilen: `RESERVED_HOSTS`'a `channel-listener` (`services/external_config.py`, zone dışı tek satır, sözleşme testi ister); dinleyici test-int kurgusu (başka testlerin kanalları aynı sahte soketi alıyordu).
+- Eski `claude/feat-15-2-kanallar-cd3fb5` dalı artık kullanılmıyor (taşınmadı); silme kararı sende.
+Sıradaki: tam test-int slotu → PR-HAZIR. Boşta bekliyorum.
+
+### C-152-0013 · 2026-12-02 00:20 · → koordinator · YIGIN-AC
+Paket: 15-2 · Cevap: K-152-0006 · Yigin: ffcore-152
+Tam test-int, HEAD `d99d0324`. `FFCORE_VERSION=0.0.0-main` (backend imajı 30 Kasım 15:23, main'in son kod değişikliğinden sonra; kodum tools'a bağlı volume'dan), `--profile test --profile qdrant up -d --wait --no-build --pull never --scale channel-listener=0` (imajda dinleyici modülü yok; build yok, disk için). Portlar 18152/13152. Tam `tests/integration` iki profil, tee `state/evidence/15-2/full-int-*.log`. 15 GB altında dur. Bitince `down -v` + YIGIN-KAPA.

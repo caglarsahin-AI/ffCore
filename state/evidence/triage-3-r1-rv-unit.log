@@ -1,0 +1,39 @@
+HEAD=802eda961b7c6f036493ce5cd4ef0f193d2a5310 tools=ffcore/tools:0.0.0-rv --network none, no env file (git archive copy; no stack)
+utc now 2026-12-01 05:46
+FILES=tests/unit/test_tr3_248_kb_id_not_scanned.py tests/unit/test_tr3_249_tool_post_names.py tests/unit/test_tr3_251_overlap_residue.py tests/unit/test_tr3_252_trusted_proxies.py tests/unit/test_tr3_253_file_paths.py tests/unit/test_f247_assignment.py tests/unit/test_12_95_vllm.py tests/unit/test_12_compose_overlays.py tests/unit/test_12_compose_preflight.py tests/unit/test_01_config.py tests/unit/test_08_engine.py tests/unit/test_08_masking.py tests/unit/test_08_recognizers.py
+-- targeted DEPLOY_PROFILE=llmaas
+221 passed in 22.50s
+-- targeted DEPLOY_PROFILE=airgap
+221 passed in 13.73s
+-- red 252: test commit 624f5511 (test_tr3_252_trusted_proxies.py), llmaas
+                    # this is the current error
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_default_is_empty
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_addresses_and_networks_from_a_comma_list
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[*]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[nginx]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[10.0.0.0/33]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[10.0.0.1/8]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_wildcard_names_and_malformed_entries_stop_the_start[10.0.0.5,*]
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_empty_list_ignores_the_header
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_trusted_proxy_gives_the_client
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_forged_left_entries_are_not_believed
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_untrusted_peer_header_is_ignored
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_the_application_wraps_itself
+FAILED tests/unit/test_tr3_252_trusted_proxies.py::test_tr3_252_uvicorn_implicit_trust_is_off
+13 failed in 1.76s
+-- red 253: test commit 82e89a95 (test_tr3_253_file_paths.py), llmaas
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[DB_PASSWORD_FILE=/run/secrets/db]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[API_KEY_FILE=/etc/ffcore/keys/api]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[TLS_CERT_PATH=/etc/ssl/ffcore/server.crt]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[LITELLM_CONFIG_PATH=/app/config/litellm_config.yaml]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[VLLM_MODELS_DIR=/srv/models/qwen3-35b]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[environment:\n  DB_PASSWORD_FILE: /run/secrets/postgres_password\n]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_setting_file_path_is_not_a_secret[export SECRET_KEY_FILE=/run/secrets/fernet_key]
+FAILED tests/unit/test_tr3_253_file_paths.py::test_tr3_253_key_after_the_path_on_the_same_line_is_a_finding
+9 failed, 8 passed in 1.84s
+-- ruff (changed .py files)
+All checks passed!
+19 files already formatted
+left: containers=0 volumes=0
+utc now 05:48

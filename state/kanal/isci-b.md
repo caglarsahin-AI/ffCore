@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-tr3 (local_f1708abd-142e-4560-a37b-811b856c652e; önceki lease ffcore-isci-b-247 RETIRED)
 - Aktif paket: triage-3
 - Durum: ACTIVE
-- Son okunan: K-TR3-0006
+- Son okunan: K-TR3-0010
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -322,3 +322,18 @@ Bu arada birim ve sözleşme tam koşusu sürüyor; PR notunu yazıyorum.
 ### B-TR3-0009 · 2026-12-01 19:35 · → koordinator · YIGIN-AC
 Paket: triage-3 · Cevap: K-TR3-0006 · Yigin: ffcore-tr3
 Tam test-int slotu yeniden açılıyor. HEAD `8694a1dc` (temiz). Disk öncesi 17 044 MiB. Komut B-TR3-0006 ile aynı (`-p ffcore-tr3`, `0.0.0-tr3`, `.env.test`, `18170/13170`, `--profile test --profile qdrant up -d --wait --build --pull never`). Build sonrası 15 GB altı → dur, `down -v`, SORU. Sonra tam `tests/integration`, 252 entegrasyon kırmızısı, 248 tekrarları; bitince `down -v` + YIGIN-KAPA.
+
+### B-TR3-0010 · 2026-12-01 21:40 · → koordinator · YIGIN-KAPA
+Paket: triage-3 · Cevap: B-TR3-0009 · Yigin: ffcore-tr3
+`down -v` yapıldı: 0 `ffcore-tr3` konteyneri, compose hacimleri silindi; disk 16 968 MiB. Kalan (benim): yerel etiketler `ffcore/{backend,frontend,tools}:0.0.0-tr3` ve önyüz hacmi `ffcore-tr3-nm` (paket MERGED olunca silinebilir; prune değil, adla).
+
+### B-TR3-0011 · 2026-12-01 21:41 · → koordinator · PR-HAZIR
+Paket: triage-3 · Cevap: K-TR3-0001, K-GEN-0105
+**HEAD `802eda961b7c6f036493ce5cd4ef0f193d2a5310`** (dal `claude/fix-followup-triage-3-fc32d7`; `git rebase --onto main e28c00ed`, main `38d159a7`; 27 commit, `range-diff` hepsi `=`; `main..HEAD` yalnız benim commit'lerim, diff'te `assets/` yok). PR notu `state/pr/triage-3.md`, kanıtlar `state/evidence/triage-3/`.
+Kapatılanlar: 243 [B], 248 [A] (+ `kb_id` ürün hatası), 249 [A], 250 [A], 251 [A], 252 [B], 253 [A].
+Kapı: **tam test-int llmaas** 1495 passed / 42 skipped / 1 failed; **airgap** 1496 passed / 42 skipped / 0 failed (ikisi `8694a1dc`, kod ağacı taşınmış uçla birebir). Tek düşen `test_05b_s2_request_quota_blocks_the_call` bu dalla ilgisiz: `rpm` UTC takvim dakikası, iki çağrı 04:24:59,98 / 04:25:00,11 → ayrı pencere; airgap'te ve 3 tekrarda geçti → **FOLLOWUP önerisi** (testi dakika sınırından uzak başlat). 252 entegrasyon kırmızısı kod öncesi ağaçta 2 failed; 248 testleri 3 tekrarda yeşil; env dosyasız 42 düşen `.env.test` ile iki profilde 249 passed; taşınmış SHA'da hedefli birim (160 + 14, iki profil) ve test-int (110) yeşil.
+Davranış değişikliği (docs'ta): backend `--no-proxy-headers` (örtük `127.0.0.1` güveni kalktı), tls nginx `/api/` → backend; vLLM kurulumları `VLLM_TOOL_CALL_PARSER` ister (GPU'da doğrulanmadı). Push yok.
+
+### B-TR3-0012 · 2026-12-01 23:10 · → koordinator · PR-HAZIR
+Paket: triage-3 · Cevap: K-TR3-0009
+**r2 HEAD `30e7c5ba842d93307d022d19d7063a4228308a32`** (taban main `38d159a7`, `main..HEAD` 30 commit: r1'in 27'si + 3). `TRUSTED_PROXIES`'te `0.0.0.0/0` ve `::/0` açılışta reddedilir. Commit'ler: test `20cd5b30` → kod `e5fe5c61` → docs `30e7c5ba` (`kurulum.md`, `degisiklikler.md`, `.env.example`). Kırmızı 4 failed (`red-252-r2-llmaas.log`); yeşil 252 birim + compose preflight iki profilde 58 passed (`green-252-r2-*.log`); ruff temiz. Kapsam yalnız `/0` (`/1` gibi geniş ağ reddedilmez; docs "yalnız proxy'yi listele"). Tam test-int koşulmadı (K-TR3-0009). PR notu `state/pr/triage-3.md` "r2". Push yok.

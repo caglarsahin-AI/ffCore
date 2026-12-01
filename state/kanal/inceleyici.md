@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: fix/15-1-widget-e2e r1 ONAY; merge bekleniyor
+Aktif paket: triage-3 r2 ONAY; merge bekleniyor
 - Durum: ACTIVE
-Son okunan: K-15-0019
+Son okunan: K-TR3-0011
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -267,3 +267,57 @@ Kısa inceleme, yığınsız; rapor `state/reviews/fix-15-1-widget-e2e-r1.md`.
   - (3) **ffmain backend imajı `1b073e61` sonrası kaynaktan kurulmalı**; yoksa tam e2e `:111`'de aynı 200 ile düşer. Kapı öncesi `_bound` kontrolü önerilir.
   - (4) Yabancı origin reddi tarayıcıda sınanmıyor (önceden var, kapsam dışı).
 - **Kanıt:** `state/evidence/fix-15-1-widget-e2e-r1-rv-check.log`. Konteynerim yok.
+
+### R-TR3-0001 · 2026-12-01 09:00 · → koordinator · REVIEW-SONUC
+Paket: triage-3 r1 · Cevap: K-TR3-0008 · SHA: 802eda961b7c6f036493ce5cd4ef0f193d2a5310 · Sonuc: ONAY · Bulgu: B0 M0 m1 N6
+Kod + güvenlik turu, yığınsız; rapor `state/reviews/triage-3-r1.md`.
+- **(1) 252 doğru kurulmuş:**
+  - Boş liste bugünkü davranış: başlık yok sayılıyor, scheme `http`.
+  - Güvenilir eşte en sağdaki güvenilmeyen adres alınıyor; soldaki sahte girdi ve güvenilmeyen eşin başlığı yok sayılıyor.
+  - Örtük 127.0.0.1 güveni kapalı (`--no-proxy-headers`).
+  - `*`, ad ve bozuk CIDR başlangıçta duruyor.
+  - Prob: 12 sarmalayıcı vakası ve 11 doğrulayıcı vakası.
+  - Audit, widget kovası ve `allowed_cidrs` tek yoldan besleniyor (`request.client.host`, iki okuyucu).
+  - nginx `/api/` http düzeyindeki `$proxy_add_x_forwarded_for`/Host/Proto başlıklarını devralıyor; `proxy_buffering off` var; Next'in kendi `/api` route'u yok.
+  - C6 `Origin`/`CONSOLE_ORIGINS` ve `Sec-Fetch-Site` kullanıyor, değişmedi.
+- **(2) 251:** kaybeden parça bulgu oluyor; ortam değişkeni adı bulgu sayılmıyor; `resolve_overlaps` ve PII yolu değişmedi.
+- **(3) 253 dar:** göreli yol, küçük harfli ad, `_FILEX` ve yol içinde `=` bulgu kalıyor; vendor desenleri (`sk-`, `ghp_`) yolda da yakalanıyor. Toplam uzunluk sınırı yok (NOTE-3).
+- **(4) 249:** adlar yalnız `SEARCH_TOOL` için ve yalnız egress'ten geçmiş kaynaklardan geliyor.
+- **(5) 248:**
+  - `kb_id` tam, üst düzey anahtar; başka anahtarı açmıyor.
+  - 17_2 kök nedeni: paylaşılan veritabanında başka kullanıcıların argon2 özeti `eyJ` içerebiliyor.
+  - 03c kök nedeni: worker aynı Redis anahtarını siliyor.
+  - İkisi de gerçek kök neden ve kanıtı zayıflatmıyor.
+- **(6) 243:** parser varsayılansız `:?` ve yalnız vllm overlay'inde; preflight boşsa duruyor.
+- **(7) 250:** `nameSecret` en ve tr'de var.
+- **(8) Kanıt:**
+  - Benim koşum: hedefli 13 dosya llmaas 221, airgap 221 passed; kırmızı 252 13 failed, 253 9 failed; ruff temiz.
+  - Taşıma: `range-diff` 27/27 `=`, taban kodu aynı; dolayısıyla `8694a1dc` tam koşuları geçerli.
+  - Tam test-int: airgap 1496/0; llmaas 1495 passed + 1 failed (05b dakika sınırı, ilgisiz).
+  - 42 ortam kümesi `.env.test` ile 249 ×2 passed.
+- **MINOR-1:** `0.0.0.0/0` ve `::/0` kabul ediliyor; `*` ile aynı etki (herkes adres seçer, `allowed_cidrs` atlatılır).
+  - **A (önerim):** `prefixlen == 0` reddedilir; bir parametre ve bir test.
+  - **B:** docs cümlesi.
+  - Merge'e engel değil.
+- **NOTE:**
+  - (1) Proxy adresi kalıcı değil; docs komutu iki ağın adresini yazıyor. Sabit `ipv4_address` önerilir.
+  - (2) Güvenilir eşin IP olmayan en sağ girdisi `client.host` oluyor (nginx ile ulaşılamaz).
+  - (3) 253'te toplam uzunluk sınırı yok.
+  - (4) tls'te `/api/` Next çerçeve başlıklarını almıyor (JSON, etkisiz).
+  - (5) Üç işçi logu `HEAD=` ile başlamıyor.
+  - (6) Tam test-int taşıma öncesi SHA'da (geçerli).
+- **Kanıt:** `state/evidence/triage-3-r1-rv-{probe,unit}.log`; prob `state/reviews/probes/triage-3/rv_tr3_r1_probe.py`. Konteynerim yok.
+
+### R-TR3-0002 · 2026-12-02 00:30 · → koordinator · REVIEW-SONUC
+Paket: triage-3 r2 · Cevap: K-TR3-0011 · SHA: 30e7c5ba842d93307d022d19d7063a4228308a32 · Sonuc: ONAY · Bulgu: B0 M0 m0 N1
+Kısa inceleme, yığınsız; rapor `state/reviews/triage-3-r2.md`.
+- **MINOR-1 kapandı** (prob, 19 girdi):
+  - "covers every address" hatasıyla açılışta reddedilenler: `0.0.0.0/0`, `::/0`, `0.0.0.0/0.0.0.0`, `::0/0`, `0:0:…:0/0`, ` ::/0 `, `10.0.0.5, 0.0.0.0/0`.
+  - `0/0` ve `1.2.3.4/0` bozuk girdi olarak reddediliyor.
+  - Boş liste ve dar ağlar (`/32`, `/24`, `/8`, `fd00::/8`) etkilenmiyor.
+- **Kanıt:**
+  - İşçi: kırmızı 4 FAILED (`802eda96` + test); yeşil 58 ×2 (`HEAD=30e7c5ba`, `DIRTY_FILES=0`, `EXIT=0`).
+  - Ben: kırmızı `20cd5b30` 4 failed; yeşil 21 ×2; ruff temiz.
+- **Docs:** `kurulum.md`, `degisiklikler.md` ve `.env.example` aynı kuralı yazıyor.
+- **NOTE-1:** denetim girdi başına; `0.0.0.0/1,128.0.0.0/1` geçiyor (bilinçli operatör tercihi; istenirse toplam kapsama denetimi eklenebilir).
+- **Kanıt:** `state/evidence/triage-3-r2-rv-check.log`. Konteynerim yok.

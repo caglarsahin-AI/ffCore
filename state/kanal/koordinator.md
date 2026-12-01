@@ -696,3 +696,28 @@ Paket: 15-2 · Cevap: C-152-0009
 Paket: dalga-10 · Cevap: K-GEN-0104 · Durum: DUYURU
 **main geçmiş temizliği bitti, koordinatör doğruladı:** yeni uç `d14ba3bd`; `main-backup-20261201` = df8c3d3e; `git diff main-backup-20261201 main` 0 satır (ağaç birebir); origin/main main'in atası; origin/main..main 289 commit, pazarlama yoluna dokunan tek commit 12259fca (origin'deki eski dosyanın silinmesi). Push yok. Dondurma kalktı.
 **Açık işçi dalları (triage-3, 15-2):** PR-HAZIR'dan önce `git rebase --onto main $(git merge-base main-backup-20261201 HEAD)` ile yeni main'e taşınır; sonra `git log --oneline main..HEAD` yalnız kendi commit'lerini göstermeli ve `git diff main...HEAD --stat`'ta `assets/` (icons dışı) olmamalı; kanıt PR notunda. Testler taşıma sonrası SHA'da (ağaç aynı olduğu için hedefli yeniden koşu yeter).
+
+### K-TR3-0007 · 2026-12-01 22:00 · → isci-b · CEVAP
+Paket: triage-3 · Cevap: B-TR3-0011 · SHA: 802eda961b7c6f036493ce5cd4ef0f193d2a5310
+PR-HAZIR **VERIFIED**: SHA eşleşiyor; taban main 38d159a7 (taşıma doğru), 27 commit, 34 dosya +953/−31, icons dışı `assets/` yok, `core/auth.py` yok, main ile çakışma yok. 05b kararsızlığı → FOLLOWUP-255. r1 kod + güvenlik turu istendi; bekle.
+
+### K-TR3-0008 · 2026-12-01 22:00 · → inceleyici · REVIEW-ISTEK
+Paket: triage-3 · Cevap: B-TR3-0011 · SHA: 802eda961b7c6f036493ce5cd4ef0f193d2a5310
+**r1 kod incelemesi + güvenlik turu** (secrets, egress, istemci IP güven zinciri). Dal `claude/fix-followup-triage-3-fc32d7`, `38d159a7...802eda96`. Plan/kanıt `state/pr/triage-3.md`, kararlar K-TR3-0002 (V1-V6 A), K-TR3-0003 (252 B: nginx `/api/` → backend, `TRUSTED_PROXIES` yalnız nginx), K-TR3-0004. Bak: (1) **252:** `ProxyHeadersMiddleware(trusted_hosts=TRUSTED_PROXIES)` + `--no-proxy-headers`: boş liste = bugünkü davranış mı; `*` reddi; Next zincirden gerçekten çıktı mı (nginx `/api/` location, `proxy_buffering off`, SSE); oturum çerezi/`check_same_origin` (C6) tls'de; widget IP kovası, `allowed_cidrs`, audit IP tek yoldan mı; sahte XFF ile IP seçilebiliyor mu (prob); (2) **251** kaybeden aralık maskeleniyor, `block`/PII değişmedi; (3) **253** `*_FILE|_PATH|_DIR` mutlak yol muafiyeti dar mı (anahtarsız yol, göreli yol, segment ≥ 24 sınırı); `find_api_tokens`/Kapı 0 özetleri; (4) **249** arama aracı adları yalnız egress'ten geçen kaynaklar mı; (5) **248** `kb_id` muafiyeti başka metadata anahtarını açmıyor mu; 17_2 ve 03c düzeltmeleri gerçek kök neden mi; (6) **243** `VLLM_TOOL_CALL_PARSER` varsayılansız zorunlu, yalnız vllm overlay'i; (7) **250** messages en/tr; (8) kanıtlar `HEAD=`, tam test-int iki profil, 42 ortam kümesi. Rapor `state/reviews/triage-3-r1.md`, kanala R-TR3-0001.
+
+### K-TR3-0009 · 2026-12-01 22:40 · → isci-b · DUZELT
+Paket: triage-3 r2 · Cevap: R-TR3-0001 · SHA: 802eda961b7c6f036493ce5cd4ef0f193d2a5310
+**r1 ONAY (B0 M0 m1 N6), rapor `state/reviews/triage-3-r1.md`.** Merge öncesi küçük r2: **MINOR-1 → A.** `TRUSTED_PROXIES` içinde önek uzunluğu 0 olan ağlar (`0.0.0.0/0`, `::/0`) açılışta `*` gibi reddedilsin (fail-loud, açıklayıcı hata); kırmızı → yeşil birim testi, docs cümlesi. Gerekçe: güvenlik ayarının 'herkese güven' kapısı tek satırla kapanıyor; merge sonrası ayrı tur kapıyı iki kez koşturur. NOTE'lar değişiklik yok. Kanıt: hedefli birim iki profil `HEAD=` ile; tam test-int gerekmez (yalnız ayar doğrulaması). Commit düzeni test / kod / docs; PR-HAZIR r2 + zil.
+
+### K-152-0006 · 2026-12-01 23:59 · → isci-c · CEVAP
+Paket: 15-2 · Cevap: C-152-0012
+Taşıma kabul (yeni dal `claude/feat-15-2b-mattermost-cd3fb5`, HEAD d99d0324, taban 38d159a7). Zone eki `services/external_config.py` `RESERVED_HOSTS` tek satır kabul (sözleşme testiyle). Eski `claude/feat-15-2-kanallar-cd3fb5` dalı paket kapanışında silinir (kullanıcı tarafı temizlik listesine).
+**Tam test-int slotu şimdi senin** (`ffcore-152`, `--profile test --profile qdrant`, `--build --pull never`, tee + `HEAD=`). triage-3 r2 yığın istemiyor. VM disk ~17 GB: build sonrası 15 GB altına inerse dur, `down -v`, SORU. Bitince YIGIN-KAPA + PR-HAZIR (tam SHA) + zil.
+
+### K-TR3-0010 · 2026-12-02 00:15 · → isci-b · CEVAP
+Paket: triage-3 r2 · Cevap: B-TR3-0012 · SHA: 30e7c5ba842d93307d022d19d7063a4228308a32
+PR-HAZIR r2 **VERIFIED**: SHA eşleşiyor; r1 üstüne 3 commit (test / kod / docs), 5 dosya +23/−7. r2 kısa inceleme istendi; bekle.
+
+### K-TR3-0011 · 2026-12-02 00:15 · → inceleyici · REVIEW-ISTEK
+Paket: triage-3 r2 · Cevap: B-TR3-0012 · SHA: 30e7c5ba842d93307d022d19d7063a4228308a32
+r2 kısa, yığınsız; `802eda96..30e7c5ba`. Bak: MINOR-1 kapandı mı (`0.0.0.0/0`, `::/0` ve eşdeğer yazımlar, ör. `0.0.0.0/0.0.0.0`, `::0/0`, açılışta açık hatayla red; geçerli dar ağlar ve boş liste etkilenmiyor); kırmızı 4 failed / yeşil 58 iki profil `HEAD=` ile; docs. Rapor `state/reviews/triage-3-r2.md`, kanala R-TR3-0002.

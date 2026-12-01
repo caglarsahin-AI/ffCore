@@ -1,0 +1,51 @@
+HEAD=802eda961b7c6f036493ce5cd4ef0f193d2a5310 tools=ffcore/tools:0.0.0-rv --network none, no env file (git archive copy; no stack)
+utc now 2026-12-01 05:46
+I uvicorn 0.54.0
+I ENTROPY_MIN_CHARS=24
+V '' -> []
+V ' , ' -> []
+V '172.18.0.9' -> ['172.18.0.9']
+V '172.18.0.9, 10.0.1.0/24' -> ['172.18.0.9', '10.0.1.0/24']
+V '*' -> REFUSED ValidationError:     For further information visit https://errors.pydantic.dev/2.14/v/value_error
+V 'tls-proxy' -> REFUSED ValidationError:     For further information visit https://errors.pydantic.dev/2.14/v/value_error
+V '10.0.0.1/8' -> REFUSED ValidationError:     For further information visit https://errors.pydantic.dev/2.14/v/value_error
+V '::1' -> ['::1']
+V 'fd00::/8' -> ['fd00::/8']
+V '172.18.0.9/32' -> ['172.18.0.9/32']
+V '0.0.0.0/0' -> ['0.0.0.0/0']
+M empty peer=172.18.0.9 -> {"host": "172.18.0.9", "scheme": "http"}
+M trusted_single peer=172.18.0.9 -> {"host": "203.0.113.7", "scheme": "https"}
+M trusted_spoof_left peer=172.18.0.9 -> {"host": "203.0.113.7", "scheme": "http"}
+M trusted_spoof_proxyip peer=172.18.0.9 -> {"host": "203.0.113.7", "scheme": "http"}
+M trusted_no_header peer=172.18.0.9 -> {"host": "172.18.0.9", "scheme": "http"}
+M trusted_garbage_header peer=172.18.0.9 -> {"host": "not-an-ip", "scheme": "http"}
+M trusted_empty_header peer=172.18.0.9 -> {"host": "172.18.0.9", "scheme": "http"}
+M untrusted_peer_spoof peer=172.18.0.5 -> {"host": "172.18.0.5", "scheme": "http"}
+M cidr_trusted peer=172.18.0.5 -> {"host": "203.0.113.7", "scheme": "http"}
+M chain_two_trusted peer=172.18.0.9 -> {"host": "203.0.113.7", "scheme": "http"}
+M loopback_not_implicit peer=127.0.0.1 -> {"host": "127.0.0.1", "scheme": "http"}
+M ipv6_peer_trusted peer=fd00::9 -> {"host": "2001:db8::1", "scheme": "http"}
+M rebuild_on_change trusted=203.0.113.7 then_empty=172.18.0.9
+P bare_r23 -> ([], [])
+P bare_r20 -> ([], [])
+P bare_r16 -> ([], [])
+P token_eq_r20 -> ([('API_TOKEN', 'Zq8Lm3Vx9Tr2Wp7Ks4Nb')], ['API_TOKEN'])
+P file_r23_seg -> ([], [])
+P file_r20_seg -> ([], [])
+P file_r16_seg -> ([], [])
+P file_split_long -> ([], [])
+P path_eq_inside -> ([('API_TOKEN', 'KEY_FILE=/run/x=Zq8Lm3Vx9Tr2Wp7Ks4Nb')], ['API_TOKEN'])
+P path_then_space_token -> ([], [])
+P relative -> ([('API_TOKEN', 'KEY_FILE=run/Zq8Lm3Vx9Tr2Wp7Ks4Nb')], ['API_TOKEN'])
+P lower_name -> ([('API_TOKEN', 'key_file=/Zq8Lm3Vx9Tr2Wp7Ks4Nb')], ['API_TOKEN'])
+P name_only_suffix_FILEX -> ([('API_TOKEN', 'KEY_FILEX=/Zq8Lm3Vx9Tr2Wp7Ks4Nb')], ['API_TOKEN'])
+P yaml_colon -> ([], [])
+P vendor_sk_in_path -> ([('API_TOKEN', 'sk-proj-AbCdEfGhIjKlMnOpQrStUvWx')], ['API_TOKEN'])
+P vendor_ghp_in_path -> ([('API_TOKEN', 'ghp_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789')], ['API_TOKEN'])
+P json_path -> ([], [])
+O embedded -> [('API_TOKEN', 'AbCdEfGhIjKl_pwd='), ('PASSWORD', 'Zx9qW3eR7tY8uI')]
+O env_name_left -> [('PASSWORD', 'Zx9qW3eR7tY8uI')]
+O right_residue -> [('PASSWORD', 'Zx9qW3eR7tY8uI')]
+O token_after_keyword_upper -> [('API_TOKEN', 'AKZXQWERTYUIOPAS_pwd='), ('PASSWORD', 'Zx9qW3eR7tY8uI')]
+K UNMASKED_KEYS=['kb_id', 'source', 'source_item_id', 'text_filter']
+utc now 05:46
