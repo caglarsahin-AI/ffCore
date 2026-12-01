@@ -209,7 +209,11 @@ def test_15_2b_listener_answers_from_the_socket_and_lets_go(mm):  # noqa: F811 -
     wiring = listener.Wiring(
         queue=queue,
         api_for=lambda channel, settings: bot,
-        events_for=lambda channel, settings: socket,
+        # Channels left by other tests are active too: each gets its own quiet socket, so the
+        # questions reach only this test's channel (one socket per channel, as in a deployment).
+        events_for=lambda channel, settings: (
+            socket if str(channel.id) == m["channel_id"] else Socket([])
+        ),
         poll_s=0.2,
     )
     lease_key = f"{listener.LEASE_PREFIX}:{m['channel_id']}"
