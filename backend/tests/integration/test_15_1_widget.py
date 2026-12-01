@@ -162,8 +162,7 @@ def test_15_1_channels_admin_only_to_change(widget):
 @pytest.mark.parametrize(
     ("body", "code"),
     [
-        ({"kind": "slack"}, "channel_kind_not_available"),
-        ({"kind": "teams"}, "channel_kind_not_available"),
+        # Slack and Teams: creatable since 15-3 in llmaas, 422 in airgap (test_15_3_*).
         ({"allowed_origins": []}, "channel_origins_required"),
         ({"allowed_origins": ["https://*.kurum.local"]}, "channel_origin_invalid"),
         ({"allowed_origins": ["http://intranet.kurum.local"]}, "channel_origin_http_refused"),
@@ -182,7 +181,7 @@ def test_15_1_channel_kinds_follow_the_profile(widget, settings):
     assert items["widget"] == {"kind": "widget", "available": True, "creatable": True}
     llmaas = settings.deploy_profile == "llmaas"
     assert items["slack"]["available"] is llmaas and items["teams"]["available"] is llmaas
-    assert not items["slack"]["creatable"] and items["mattermost"]["available"]
+    assert items["slack"]["creatable"] is llmaas and items["mattermost"]["available"]
 
 
 def test_15_1_embed_is_public_and_carries_no_secret(widget):
