@@ -123,3 +123,5 @@
 2026-11-30T15:25:39	block	-	Bash	PUSH	git status --short | grep -v "docs/images"; echo "--- bekleyen commit"; git log --oneline origin/main..HEAD | head; echo "--- push"; FFCORE_PUSH_OK=1 git push origin main 2>&1 | tail -3
 2026-11-30T15:26:53	block	-	Bash	PUSH	FFCORE_ROL=koordinator FFCORE_PUSH_OK=1 git push origin main 2>&1 | tail -4; git status -sb | head -1
 2026-11-30T18:21:13	block	isci-b	Bash	KAPI	cd /c/ai_paycore/ffcore/.claude/worktrees/fix-followup-triage-3-fc32d7/backend; py -3.12 -m pytest -q -p no:cacheprovider tests/unit/test_tr3_253_file_paths.py 2>&1 | tail -15
+2026-12-01T19:36:03	block	-	Bash	PUSH	cd C:/ai_paycore/ffcore-pazarlama/site; git -c core.safecrlf=false add -A && git -c core.safecrlf=false commit -q -m "chore(site): custom-domain CNAME behind a switch, off until DNS points at GitHub With CNAME present GitHub Pages redirects
+2026-12-01T19:36:20	block	-	Bash	PUSH	cd C:/ai_paycore/ffcore-pazarlama/site; FFCORE_PUSH_OK=1 git push origin site 2>&1 | tail -2; cd C:/ai_paycore/ffcore-pazarlama/sunum; FFCORE_PUSH_OK=1 git push origin sunum 2>&1 | tail -2

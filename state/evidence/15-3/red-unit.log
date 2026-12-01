@@ -1,0 +1,26 @@
+HEAD=7829af5a
+ImportError while importing test module '/work/backend/tests/unit/test_15_3_slack.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_15_3_slack.py:20: in <module>
+    from ffcore.channels import adapters, kinds
+E   ImportError: cannot import name 'adapters' from 'ffcore.channels' (/work/backend/ffcore/channels/__init__.py)
+________________ ERROR collecting tests/unit/test_15_3_teams.py ________________
+ImportError while importing test module '/work/backend/tests/unit/test_15_3_teams.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_15_3_teams.py:20: in <module>
+    from ffcore.channels import adapters
+E   ImportError: cannot import name 'adapters' from 'ffcore.channels' (/work/backend/ffcore/channels/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/unit/test_15_3_formatting.py - AttributeError: module 'ffcore.cha...
+ERROR tests/unit/test_15_3_slack.py
+ERROR tests/unit/test_15_3_teams.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 3 errors during collection !!!!!!!!!!!!!!!!!!!!
+3 errors in 1.61s

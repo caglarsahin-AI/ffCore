@@ -240,6 +240,14 @@
       "acildi": "2026-12-02T19:35",
       "model": "claude-opus-5-5",
       "durum": "AKTIF"
+    },
+    "local_300d9e8a-83be-4717-a62a-c12026227ef3": {
+      "rol": "koordinator",
+      "lease": "ffcore-koordinator-20261102",
+      "acildi": "2026-11-25",
+      "model": "claude-fable-5-1",
+      "durum": "AKTIF",
+      "not": "709fab08 cataliu; pazarlama rolu, yalniz site ve sunum dallari (1 Aralik 2026)"
     }
   }
 }
