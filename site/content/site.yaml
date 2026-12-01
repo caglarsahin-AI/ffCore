@@ -20,6 +20,9 @@ site:
     en: Independent by design. Connected by architecture.
     tr: Tasarımda bağımsız, mimaride bütünleşik.
   logo_full: assets/img/brand/axentra/lockup-p2-dark-tech-900.png   # şirket lockup'ı, palet P2 (kullanıcı kararı 30 Kasım 2026)
+  logo_lockup:                                                     # üst çubuk ve altbilgi: iki satırlı lockup "Axentra TECHNOLOGY" (1 Aralık 2026)
+    dark: assets/img/brand/axentra/lockup-p2-dark-tech-900.png
+    light: assets/img/brand/axentra/lockup-p2-light-tech-900.png
   logo_icon: assets/img/brand/axentra/mark-p2-192.png            # şirket işareti: üst çubuk, altbilgi, JSON-LD
   family_icon: assets/img/brand/ff-mark.png                        # FF ürün ailesi rozeti: hero kartı, özellik rozeti
   favicon: assets/img/brand/axentra/favicon-p2-32.png

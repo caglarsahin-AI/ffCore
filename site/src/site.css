@@ -29,7 +29,7 @@ img,svg{max-width:100%;height:auto}
 .top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
 .top .wrap{display:flex;align-items:center;gap:18px;min-height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px;color:var(--text)}
-.brand img{height:32px;width:auto}
+.brand img{height:52px;width:auto;margin-left:-8px}footer .brand img{height:60px}@media (max-width:480px){.top .brand img{height:40px}}
 .nav{display:flex;gap:4px;margin-left:auto;align-items:center}
 .nav a{color:var(--sub);padding:8px 12px;border-radius:8px;font-size:.95rem}
 .nav a:hover,.nav a[aria-current="page"]{color:var(--text);background:var(--panel-2);text-decoration:none}
@@ -45,7 +45,7 @@ img,svg{max-width:100%;height:auto}
 }
 /* hero */
 .hero{padding:72px 0 48px;position:relative;overflow:hidden;background:radial-gradient(ellipse 60% 50% at 85% 0%,rgba(255,138,61,.14) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 10% 100%,rgba(74,143,255,.12) 0%,transparent 60%)}
-.hero .prod-logo{display:block;height:56px;width:auto;margin:0 0 14px;border-radius:12px}.hero img.t-dark,.hero img.t-light{height:64px;border-radius:0}.hero .t-light{display:none}@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .hero .t-dark{display:none}:root:not([data-theme="dark"]) .hero .t-light{display:block}}:root[data-theme="light"] .hero .t-dark{display:none}:root[data-theme="light"] .hero .t-light{display:block}:root[data-theme="dark"] .hero .t-dark{display:block}:root[data-theme="dark"] .hero .t-light{display:none}.hero .kicker{color:var(--accent);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;margin:0 0 12px}
+.hero .prod-logo{display:block;height:56px;width:auto;margin:0 0 14px;border-radius:12px}.hero img.t-dark,.hero img.t-light{height:64px;border-radius:0}.t-light{display:none}@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .t-dark{display:none}:root:not([data-theme="dark"]) .t-light{display:block}}:root[data-theme="light"] .t-dark{display:none}:root[data-theme="light"] .t-light{display:block}:root[data-theme="dark"] .t-dark{display:block}:root[data-theme="dark"] .t-light{display:none}.hero .kicker{color:var(--accent);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;margin:0 0 12px}
 .hero h1{font-size:clamp(2rem,4.6vw,3.3rem);line-height:1.1;letter-spacing:-.5px;margin:0 0 16px;max-width:900px}
 .accent{background:var(--gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .lead{font-size:1.2rem;color:var(--sub);max-width:760px;margin:0 0 24px}

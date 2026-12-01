@@ -241,6 +241,11 @@ def head(page, lang, rel):
         H.escape(title), desc, robots, page_url(page, lang), alts, S["name"], H.escape(title), desc, page_url(page, lang), og, {"en": "en_US", "tr": "tr_TR"}[lang],
         H.escape(title), desc, og, rel + S["favicon"], rel + S.get("apple_icon", S["favicon"]), rel, json.dumps(ld, ensure_ascii=False))
 
+def brand_img(rel):
+    """Şirket lockup'ı (Axentra TECHNOLOGY), tema başına iki PNG; CSS .t-dark/.t-light birini gösterir (kullanıcı kararı 1 Aralık 2026)."""
+    lk = S["logo_lockup"]
+    return '<img class="t-dark" src="%s" alt="%s"><img class="t-light" src="%s" alt="%s">' % (rel + lk["dark"], S["name"], rel + lk["light"], S["name"])
+
 def topbar(page, lang, rel):
     links = []
     for n in SITE["nav"]:
@@ -252,19 +257,19 @@ def topbar(page, lang, rel):
     if lang != DEFAULT: other_rel = "../" + other_rel  # tr/x/ -> ../../x/
     sw = '<a href="%s%s" title="%s" hreflang="%s">%s</a>' % (other_rel, page["page"]["path"], t(SITE["ui"]["switch_lang_title"], lang), other, t(SITE["ui"]["switch_lang"], lang))
     home = rel if lang == DEFAULT else rel + lang + "/"
-    return ('<header class="top"><div class="wrap"><a class="brand" href="%s"><img src="%s" alt="">%s</a>'
+    return ('<header class="top"><div class="wrap"><a class="brand" href="%s">%s</a>'
             '<button class="menu-btn tools" id="menu-btn" aria-expanded="false" aria-controls="nav">%s</button>'
             '<nav class="nav" id="nav" aria-label="Main">%s</nav><div class="tools">%s<button id="theme-btn" type="button" aria-label="%s">◐</button></div></div></header>') % (
-        home, rel + S["logo_icon"], S["name"], t(SITE["ui"]["menu"], lang), "".join(links), sw, t(SITE["ui"]["theme"], lang))
+        home, brand_img(rel), t(SITE["ui"]["menu"], lang), "".join(links), sw, t(SITE["ui"]["theme"], lang))
 
 def footer(page, lang, rel):
     F = SITE["footer"]; cols = []
     for c in F["columns"]:
         ls = "".join('<a href="%s">%s</a>' % (c2.get("href") or href(rel, c2["path"]), t(c2["label"], lang, "footer")) for c2 in c["links"])
         cols.append("<div><h4>%s</h4>%s</div>" % (t(c["title"], lang), ls))
-    return ('<footer><div class="wrap"><div class="cols"><div><div class="brand"><img src="%s" alt="">%s</div><p style="margin-top:10px">%s</p><p>%s</p></div>%s</div>'
+    return ('<footer><div class="wrap"><div class="cols"><div><div class="brand">%s</div><p style="margin-top:10px">%s</p><p>%s</p></div>%s</div>'
             '<div class="legal"><span>%s</span><span>%s</span></div></div></footer>') % (
-        rel + S["logo_icon"], S["name"], t(F["about"], lang, "about"), t(S["category"], lang), "".join(cols), t(F["legal"]["copyright"], lang, "legal"),
+        brand_img(rel), t(F["about"], lang, "about"), t(S["category"], lang), "".join(cols), t(F["legal"]["copyright"], lang, "legal"),
         " · ".join([t(F["legal"]["company"], lang, "legal")] + ([t(F["legal"]["address"], lang, "legal")] if F["legal"].get("address") else [])))
 
 def render_page(page, lang):
