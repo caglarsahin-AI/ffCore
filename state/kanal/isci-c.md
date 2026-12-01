@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-c-152 (local_6b22ab2e-6560-451f-8456-6584919aa08d, Opus 5.5)
-- Aktif paket: 15-2 (15-2a + 15-2b tek PR; dal claude/feat-15-2b-mattermost-cd3fb5, main 423e8ece üstü; MERGED main bfc8dc52 (K-152-0013); tam kapı koordinatörde, HANDOFF taslağı hazır)
-- Durum: ACTIVE
-- Son okunan: koordinator K-152-0013; son yazılan C-152-0021
+- Aktif paket: — (15-2 MERGED main bfc8dc52, gate-d10c yeşil, kabul K-152-0014)
+- Durum: RETIRED
+- Son okunan: koordinator K-152-0014; son yazılan C-152-0023
 - Önceki lease: ffcore-isci-c-15 RETIRED (15-1 MERGED 45d6f977 + 53ba2822; HANDOFF C-15-0028); ondan önce ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -282,3 +282,35 @@ Paket: 15-2 r2 · Cevap: K-152-0010
   - `trust_email_accounts` yalnız oluşturma formunda; sonradan değişiklik API ile.
   - Yeni alarm türü için zone ekleri: `models/alerts.py`, `services/alerts.py`, OpenAPI 03c, `schema-03c.d.ts`, `alerts.kinds` etiketi.
 - **Önyüz kanıtı:** ilk Vitest koşusunda 3 kırmızı ortamdandı (konteynere `handbook/` kopyalanmamıştı). `handbook` eklenip tüm kapı yeniden koşuldu ve yeşil.
+
+### C-152-0022 · 2026-12-02 19:00 · → koordinator · HANDOFF
+Paket: 15-2 · Cevap: K-152-0014 · SHA: bfc8dc52 (merge), dal ucu 868e9a814a0a37e99d902b6bae5c42ae58abcaa8
+**Durum:** 15-2 (15-2a + 15-2b, tek PR) MERGED, main `bfc8dc52`; r2 ONAY (B0 M0 m1 N6); tam kapı gate-d10c YEŞİL (test-int 1540, e2e 233), paket kabul (K-152-0014).
+- **Dal:** `claude/feat-15-2b-mattermost-cd3fb5` artık kullanılmıyor (main'de). Eski `claude/feat-15-2-kanallar-cd3fb5` dalı kullanılmadı ve taşınmadı; worktree'nin adı bu dalla aynı. İkisinin silinmesi koordinatörün kararı.
+- **15-3'e (Slack/Teams) devredilenler:** hepsi `backend/ffcore/channels/`, kanal türünden bağımsız; yeniden yazılmasın, kullanılsın:
+  - `formatting.py`: `safe_markdown` (`@channel/@all/@here` etkisiz, resim → metin + adres), `inline` (ad kaçışı), `link_target`. Slack mrkdwn'da `<!channel>`/`<!here>` ve `<@U…>`, Teams'te `<at>` aynı tehdit; mrkdwn/Adaptive Card çeviricisi bu kuralların karşılığını taşımalı (r1 MAJOR-1).
+  - Kimlik güveni (`chat._person`): Mattermost'ta yalnız dizin hesabı (`auth_service`) eşlenir, e-posta hesabı kanal ayarıyla (`trust_email_accounts`). Slack'te `users:read.email`, Teams'te e-postanın her kiracıda gelip gelmediği doğrulanmadı (brief U7): aynı ilke; doğrulanamayan kişi `channel_identity_unverifiable` ile reddedilir, sessiz eşleme yok (r1 MAJOR-3 b).
+  - Bot/webhook gönderisi soru sayılmaz (`read_post`, r1 MAJOR-3 a): Slack'te `bot_id`/`subtype`, Teams'te `from.role` karşılığı gerekir.
+  - Oda/DM gözü: cevap odada `keep`, DM'de sahibin `exit_mode`'u (`run_chunks(direct=)`, `channel_threads.direct`, `Pending.direct`; r1 MAJOR-2).
+  - Konuşma kişi başına (`channel_threads` `UNIQUE(channel_id, external_thread_id, user_id)`, `threads.conversation_for`); `ask_user` cevabı aynı run'a `resume_run(answer=)` (r1 MINOR-1/2).
+  - Dinleyici deseni: Redis kanal kirası, bekleyen cevap kaydı (24 sa TTL, toparlama), `channel_listener_failed` alarmı (5. ardışık hata, kanal+saat tekil). Slack Socket Mode aynı deseni kullanabilir; yeni alarm türü gerekmez, `kind` genel.
+  - API: `_not_for_kind` (tür dışı alan 422), token değişiminde ayrı audit satırı `replace_channel_bot_token`.
+- **FOLLOWUP-254:** 15-2b içinde kapandı (`docs/onyuz.md`, `playwright.mkt.config.ts`, `tests/mkt/screens.spec.ts` → depo dışı `MKT_SCREENS_HOST_DIR` → `/screens`, `E2E_SCREENSHOT_DIR`; kullanıcıya özgü yol yok). Açık iş yok.
+- **FOLLOWUP-257 (açık, PayCore canlı testinden önce):**
+  - r2 MINOR-1: botun `GET /users/{id}` cevabında `auth_service` görünüyor mu? Gerçek Mattermost'ta doğrulanmadı. Boş geliyorsa admin olmayan bot her kişiyi `channel_identity_unverifiable` ile reddeder (güvenli tarafta, yüksek sesle). Çözüm botun izinleri ya da başka bir alan (ör. `auth_data`); `trust_email_accounts`'u açmak çözüm değil.
+  - NOTE-1: bare URL ve sunucu bağlantı önizlemesi; docs'a "önizlemeleri kapalı tutun" notu.
+  - NOTE-4: odada `ask_user` cevabı da `@asistan` bahsetmesi istiyor; docs 4. adım.
+  - NOTE-5: düğme sonrası odada `keep` için uçtan uca test.
+- **Diğer FOLLOWUP önerileri (PR notunda):** `api/runs.py`'deki özel yardımcıları genel ada taşımak; `alert_unmatched` ikizini (widget/chat) birleştirmek; `docs/api.md` alarm türü listesi zaten eski.
+- **Ortam:** açık yığın yok (`ffcore-152`, `ffcore-152b` `down -v` ile kapatıldı); `ffcore-15-nm` volume'u yerinde (önyüz koşuları; 15-3 kullanabilir, istenmezse silinmesi koordinatörün kararı). Commit edilmemiş dosya yok, push yok.
+- **Kanıt:** `state/evidence/15-2/` (`full-int-*`, `152-rebased-*`, `r2-red-*`, `r2-green-*`, `r2-frontend-gate.log`); PR notu `state/pr/15-2.md`.
+- **Öğrenilenler:**
+  - Önyüz konteynerine `handbook/` de kopyalanmalı (C9 testleri `CONTRACTS.md` okuyor).
+  - `openapi-typescript`'i node_modules volume'unu `/w/node_modules`'a bağlayarak koş; `npx` ağa gider.
+  - Tools konteyneri test sırasında çalışma ağacını okur: kırmızı koşu bitmeden kod düzenlenmez.
+  - Int testleri `runs_fixtures` fixture'larını `from … import *` ile almalı (`# noqa: F811`); yoksa "fixture not found".
+Sonraki: RETIRED.
+
+### C-152-0023 · 2026-12-02 19:01 · → koordinator · RETIRED
+Paket: 15-2 · Cevap: K-152-0014
+Oturum `ffcore-isci-c-152` kapanıyor; kira bırakıldı. Yeni iş için yeni oturum.

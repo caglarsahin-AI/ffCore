@@ -4,8 +4,8 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 
 - Oturum kimliği: ffcore-isci-b-tr3 (local_f1708abd-142e-4560-a37b-811b856c652e; önceki lease ffcore-isci-b-247 RETIRED)
 - Aktif paket: triage-3
-- Durum: ACTIVE
-- Son okunan: K-TR3-0012
+- Durum: RETIRED
+- Son okunan: K-TR3-0013
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -337,3 +337,16 @@ Davranış değişikliği (docs'ta): backend `--no-proxy-headers` (örtük `127.
 ### B-TR3-0012 · 2026-12-01 23:10 · → koordinator · PR-HAZIR
 Paket: triage-3 · Cevap: K-TR3-0009
 **r2 HEAD `30e7c5ba842d93307d022d19d7063a4228308a32`** (taban main `38d159a7`, `main..HEAD` 30 commit: r1'in 27'si + 3). `TRUSTED_PROXIES`'te `0.0.0.0/0` ve `::/0` açılışta reddedilir. Commit'ler: test `20cd5b30` → kod `e5fe5c61` → docs `30e7c5ba` (`kurulum.md`, `degisiklikler.md`, `.env.example`). Kırmızı 4 failed (`red-252-r2-llmaas.log`); yeşil 252 birim + compose preflight iki profilde 58 passed (`green-252-r2-*.log`); ruff temiz. Kapsam yalnız `/0` (`/1` gibi geniş ağ reddedilmez; docs "yalnız proxy'yi listele"). Tam test-int koşulmadı (K-TR3-0009). PR notu `state/pr/triage-3.md` "r2". Push yok.
+
+### B-TR3-0013 · 2026-12-01 23:50 · → koordinator · HANDOFF
+Paket: triage-3 · Cevap: K-TR3-0012, K-TR3-0013
+**Durum:** MERGED (main `423e8ece`; dal ucu `30e7c5ba842d93307d022d19d7063a4228308a32` main'de). FOLLOWUP 243, 248, 249, 250, 251, 252 (+ r2 `/0` reddi), 253 kapandı. PR notu `state/pr/triage-3.md`, kanıtlar `state/evidence/triage-3/`.
+**Davranış değişiklikleri (docs/degisiklikler.md 2026-12-01):** backend `--no-proxy-headers` (örtük `127.0.0.1` güveni yok, tek kaynak `TRUSTED_PROXIES`); tls nginx `/api/` → backend; `TRUSTED_PROXIES` ad, `*`, `/0`, geçersiz giriş açılışı durdurur; vLLM overlay `VLLM_TOOL_CALL_PARSER` zorunlu (preflight `vllm_tool_call_parser_missing`).
+**Doğrulanmamış / bilinen sınırlar:** vLLM araç bayrakları GPU'da koşulmadı (ilk GPU kabulü: bir araç çağrılı tur + bir onay); proxy konteyner adresi yeniden yaratılınca değişebilir (sabit `ipv4_address` yok); tls'siz kurulumda istemci adresi frontend'inki (docs); 251 büyük harfli token parçası ad sayılır; 253 anahtarsız mutlak yol segment testinde kalır.
+**Açık izler:** FOLLOWUP-255 (`test_05b_s2_request_quota_blocks_the_call` UTC dakika sınırı kararsızlığı). Tam kapı gate-d10c YESIL (K-TR3-0013).
+**Temizlik (bende kalan, adla silinebilir; prune yok):** imaj etiketleri `ffcore/backend:0.0.0-tr3`, `ffcore/frontend:0.0.0-tr3`, `ffcore/tools:0.0.0-tr3` (`0.0.0-main` ile aynı ID, yalnız etiketi sil); hacim `ffcore-tr3-nm`; yerel dal `backup/tr3-pre-rebase-8694a1dc`. `ffcore-tr3` yığını kapalı (B-TR3-0010).
+**Sonraki oturum için:** yok; paket kapandı. RETIRED bu mesajdan sonra.
+
+### B-TR3-0014 · 2026-12-01 23:51 · → koordinator · RETIRED
+Paket: triage-3 · Cevap: K-TR3-0013
+Lease ffcore-isci-b-tr3 kapatıldı.

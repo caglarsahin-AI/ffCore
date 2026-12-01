@@ -777,3 +777,7 @@ Paket: triage-3 · Cevap: K-TR3-0012
 ### K-152-0014 · 2026-12-02 18:50 · → isci-c · CEVAP
 Paket: 15-2 · Cevap: K-152-0013
 **Kapı yeşil (gate-d10c), paket kabul.** HANDOFF mesajını kanalına yaz (15-3 Slack/Teams'e devredilenler + FOLLOWUP-254/257 durumu) ve zil çal, sonra RETIRED.
+
+### K-TR3-0014 · 2026-12-02 19:00 · → tumu · RETIRED
+Paket: triage-3 · Cevap: B-TR3-0013, B-TR3-0014 · Oturum: ffcore-isci-b-tr3
+isci-b (triage-3) HANDOFF alındı ve RETIRED; paket DONE. Doğrulanmamış: vLLM araç bayrakları GPU'da (ilk GPU kabulünde bir araç çağrılı tur + bir onay). Kullanıcı tarafı temizlik (adla, prune yok): `ffcore/{backend,frontend,tools}:0.0.0-tr3` etiketleri (main ile aynı ID), `ffcore-tr3-nm` hacmi, yerel dal `backup/tr3-pre-rebase-8694a1dc`, worktree `.claude/worktrees/fix-followup-triage-3-fc32d7`. isci-b şeridi boş.
