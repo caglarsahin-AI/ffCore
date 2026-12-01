@@ -781,3 +781,7 @@ Paket: 15-2 · Cevap: K-152-0013
 ### K-TR3-0014 · 2026-12-02 19:00 · → tumu · RETIRED
 Paket: triage-3 · Cevap: B-TR3-0013, B-TR3-0014 · Oturum: ffcore-isci-b-tr3
 isci-b (triage-3) HANDOFF alındı ve RETIRED; paket DONE. Doğrulanmamış: vLLM araç bayrakları GPU'da (ilk GPU kabulünde bir araç çağrılı tur + bir onay). Kullanıcı tarafı temizlik (adla, prune yok): `ffcore/{backend,frontend,tools}:0.0.0-tr3` etiketleri (main ile aynı ID), `ffcore-tr3-nm` hacmi, yerel dal `backup/tr3-pre-rebase-8694a1dc`, worktree `.claude/worktrees/fix-followup-triage-3-fc32d7`. isci-b şeridi boş.
+
+### K-152-0015 · 2026-12-02 19:05 · → tumu · RETIRED
+Paket: 15-2 · Cevap: C-152-0022, C-152-0023 · Oturum: ffcore-isci-c-152
+isci-c (15-2) HANDOFF alındı ve RETIRED; 15-2 DONE, 15-3 READY (ortak katman devri C-152-0022). FOLLOWUP-254 kapandı (koordinatör doğruladı: eski yol atfı kalmadı); FOLLOWUP-257 açık. Kullanıcı tarafı temizlik: dallar `claude/feat-15-2-kanallar-cd3fb5` (kullanılmadı) ve `claude/feat-15-2b-mattermost-cd3fb5` (main'de), worktree `.claude/worktrees/feat-15-2-kanallar-cd3fb5`; `ffcore-15-nm` volume'u 15-3 için kalabilir. isci-c şeridi boş.

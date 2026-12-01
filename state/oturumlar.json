@@ -219,7 +219,8 @@
       "lease": "ffcore-isci-c-152",
       "acildi": "2026-12-01T09:05",
       "model": "claude-opus-5-5",
-      "durum": "AKTIF"
+      "durum": "RETIRED",
+      "kapandi": "2026-12-02T19:05"
     },
     "local_f1708abd-142e-4560-a37b-811b856c652e": {
       "rol": "isci-b",
