@@ -1,0 +1,617 @@
+<title>FFCore Mimarisi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Düzen: tek sütun teknik belge; üstte iki görünüm sekmesi (Basit / Detaylı), her görünüm figür + kısa açıklama. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --surface-2:#E8EDF5; --line:#C9D2E0; --fg:#15233A; --muted:#5B6B84;
+  --blue:#1E88E5; --blue-soft:#DCEBFA; --orange:#F26A00; --orange-soft:#FFE6D3; --cyan:#0097B2; --cyan-soft:#D6F2F7;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0A192F; --surface:#112240; --surface-2:#172C4E; --line:#2A3F5E; --fg:#CCD6F6; --muted:#8FA3C7;
+  --blue:#3898EC; --blue-soft:#163A63; --orange:#FF8A2B; --orange-soft:#4A2A10; --cyan:#22D3EE; --cyan-soft:#0F3A47; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0A192F; --surface:#112240; --surface-2:#172C4E; --line:#2A3F5E; --fg:#CCD6F6; --muted:#8FA3C7;
+  --blue:#3898EC; --blue-soft:#163A63; --orange:#FF8A2B; --orange-soft:#4A2A10; --cyan:#22D3EE; --cyan-soft:#0F3A47; color-scheme:dark }
+
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:1180px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-block:28px 18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:40px;height:40px;flex:none}
+h1{font-size:26px;line-height:1.15;margin:0;font-weight:700;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:14px}
+.tabs{display:flex;gap:6px;background:var(--surface-2);padding:4px;border-radius:10px}
+.tabs button{font:inherit;font-weight:600;font-size:14px;border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+section.view{padding-top:24px}
+h2{font-size:20px;margin:28px 0 8px;font-weight:600;text-wrap:balance}
+h2:first-child{margin-top:0}
+p{max-width:72ch;margin:0 0 12px}
+p.lead{font-size:16px;color:var(--fg)}
+figure{margin:16px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
+figure svg{display:block;max-width:100%;height:auto;min-width:640px;font-family:var(--font-body)}
+figure.flow svg{min-width:760px}
+figure.big svg{min-width:960px}
+figcaption{font-size:13px;color:var(--muted);margin-top:10px;max-width:90ch}
+/* SVG sınıfları: renkler sayfa belirteçlerinden */
+.box{fill:var(--surface-2);stroke:var(--line);stroke-width:1.2}
+.box-blue{fill:var(--blue-soft);stroke:var(--blue);stroke-width:1.4}
+.box-orange{fill:var(--orange-soft);stroke:var(--orange);stroke-width:1.4}
+.box-cyan{fill:var(--cyan-soft);stroke:var(--cyan);stroke-width:1.4}
+.box-out{fill:var(--surface);stroke:var(--line);stroke-width:1.2;stroke-dasharray:5 4}
+.zone{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:6 5}
+.t{fill:var(--fg);font-size:13px}
+.t-b{fill:var(--fg);font-size:13.5px;font-weight:600}
+.t-s{fill:var(--muted);font-size:11.5px}
+.t-mono{fill:var(--muted);font-size:11px;font-family:var(--font-mono)}
+.t-k{fill:var(--muted);font-size:11px;font-weight:600;letter-spacing:.06em}
+.ln{stroke:var(--fg);stroke-width:1.4;fill:none}
+.ln-blue{stroke:var(--blue);stroke-width:1.8;fill:none}
+.ln-orange{stroke:var(--orange);stroke-width:1.8;fill:none}
+.ln-dash{stroke:var(--muted);stroke-width:1.3;fill:none;stroke-dasharray:4 4}
+.chip{fill:var(--surface);stroke:var(--line);stroke-width:1}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:12px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:14px;font-weight:600;letter-spacing:.02em}
+.card p{font-size:13.5px;margin:0;color:var(--muted)}
+ol.steps{margin:8px 0 0;padding-left:22px;max-width:80ch}
+ol.steps li{margin:0 0 8px}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0 4px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.tbl{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:22px;height:0;border-top:2px solid var(--fg)}
+.sw.b{border-color:var(--blue)}.sw.o{border-color:var(--orange)}.sw.d{border-top-style:dashed;border-color:var(--muted)}
+footer{margin-top:36px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:12px}
+@media (prefers-reduced-motion: no-preference){ .tabs button{transition:background .15s} }
+</style>
+
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0A192F"/><path d="M 150 350 L 204 122 L 348 122 L 334 182 L 254 182 L 246 214 L 318 214 L 305 266 L 234 266 L 214 350 Z" fill="#3898EC"/><path d="M 236 422 L 290 184 L 434 184 L 420 244 L 340 244 L 332 276 L 404 276 L 391 328 L 320 328 L 300 422 Z" fill="#FF8A00"/><circle cx="300" cy="262" r="20" fill="#00E5FF"/></svg>
+    <div>
+      <h1>FFCore mimarisi</h1>
+      <p class="sub">Kurumsal Yapay Zekâ Platformu · teknik ekip sunumu · PLAN 2.4, 29 Ekim 2026</p>
+    </div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Görünüm">
+    <button id="tab-basit" role="tab" aria-selected="true" aria-controls="view-basit">Basit</button>
+    <button id="tab-detayli" role="tab" aria-selected="false" aria-controls="view-detayli">Detaylı</button>
+  </div>
+</header>
+
+<!-- ============================ BASİT ============================ -->
+<section class="view" id="view-basit" role="tabpanel" aria-labelledby="tab-basit">
+  <p class="lead">FFCore, büyük dil modelinin <strong>dışındaki</strong> her şeydir: model kapısı (tüm LLM çağrılarının geçtiği tek giriş: katalog, kota, anahtar), bilgi tabanı, araçlar, agent'lar, koruma ve izleme kurumun kendi ağında çalışır. Model ister bir sağlayıcıdan kiralansın ister yerel sunucuda koşsun, modele giden tek şey maskelenmiş bir prompt, dönen tek şey cevaptır.</p>
+
+  <figure>
+    <svg viewBox="0 0 1000 400" role="img" aria-label="Kullanıcılar ve uygulamalar FFCore'a soru, belge ve görev gönderir; FFCore on modülüyle bunları işler ve modele yalnızca maskelenmiş prompt gönderir, cevabı alır. Model kurum sınırının dışında ya da içinde olabilir.">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+      </defs>
+      <!-- kurum sınırı -->
+      <rect x="14" y="20" width="772" height="356" rx="14" class="zone"/>
+      <text x="30" y="44" class="t-k">KURUM AĞI</text>
+
+      <!-- kullanıcılar -->
+      <rect x="30" y="140" width="170" height="118" rx="10" class="box"/>
+      <text x="115" y="170" text-anchor="middle" class="t-b">Kullanıcılar ve</text>
+      <text x="115" y="188" text-anchor="middle" class="t-b">uygulamalar</text>
+      <text x="115" y="212" text-anchor="middle" class="t-s">çalışanlar, destek ekibi</text>
+      <text x="115" y="228" text-anchor="middle" class="t-s">kurumun kendi uygulamaları</text>
+      <text x="115" y="244" text-anchor="middle" class="t-s">Slack, Teams, web</text>
+
+      <!-- FFCore -->
+      <rect x="260" y="64" width="500" height="296" rx="12" class="box-blue"/>
+      <text x="280" y="92" class="t-b" style="font-size:16px">FFCore</text>
+      <text x="340" y="92" class="t-s">kurumun kendi sunucusunda</text>
+      <g>
+        <rect x="280" y="110" width="140" height="44" rx="7" class="chip"/><text x="350" y="129" text-anchor="middle" class="t-b">Console</text><text x="350" y="145" text-anchor="middle" class="t-s">tek ekrandan yönetim</text>
+        <rect x="440" y="110" width="140" height="44" rx="7" class="chip"/><text x="510" y="129" text-anchor="middle" class="t-b">Gateway</text><text x="510" y="145" text-anchor="middle" class="t-s">model seçimi, maliyet kontrolü</text>
+        <rect x="600" y="110" width="140" height="44" rx="7" class="chip"/><text x="670" y="129" text-anchor="middle" class="t-b">Guard</text><text x="670" y="145" text-anchor="middle" class="t-s">kişisel veri dışarı çıkmaz</text>
+
+        <rect x="280" y="166" width="140" height="44" rx="7" class="chip"/><text x="350" y="185" text-anchor="middle" class="t-b">Knowledge</text><text x="350" y="201" text-anchor="middle" class="t-s">kurum belgelerinden cevap</text>
+        <rect x="440" y="166" width="140" height="44" rx="7" class="chip"/><text x="510" y="185" text-anchor="middle" class="t-b">Agents</text><text x="510" y="201" text-anchor="middle" class="t-s">iş yapan asistanlar, insan onayı</text>
+        <rect x="600" y="166" width="140" height="44" rx="7" class="chip"/><text x="670" y="185" text-anchor="middle" class="t-b">Tools</text><text x="670" y="201" text-anchor="middle" class="t-s">sistemlere ve veriye erişim</text>
+
+        <rect x="280" y="222" width="140" height="44" rx="7" class="chip"/><text x="350" y="241" text-anchor="middle" class="t-b">Trace</text><text x="350" y="257" text-anchor="middle" class="t-s">kim, ne, ne kadar: şeffaf</text>
+        <rect x="440" y="222" width="140" height="44" rx="7" class="chip"/><text x="510" y="241" text-anchor="middle" class="t-b">Eval</text><text x="510" y="257" text-anchor="middle" class="t-s">kalite ölçülür, gerileme yakalanır</text>
+        <rect x="600" y="222" width="140" height="44" rx="7" class="chip"/><text x="670" y="241" text-anchor="middle" class="t-b">Channels</text><text x="670" y="257" text-anchor="middle" class="t-s">çalışanın olduğu yerde</text>
+
+        <rect x="280" y="278" width="460" height="44" rx="7" class="chip"/><text x="510" y="297" text-anchor="middle" class="t-b">Platform</text><text x="510" y="313" text-anchor="middle" class="t-s">tek sunucuya kurulur, kurumun bilgi işlemi işletir, dışa bağımlılık yok</text>
+      </g>
+
+      <!-- model -->
+      <rect x="820" y="120" width="160" height="80" rx="10" class="box-orange"/>
+      <text x="900" y="150" text-anchor="middle" class="t-b">Model (llmaas)</text>
+      <text x="900" y="168" text-anchor="middle" class="t-s">Anthropic, OpenAI,</text>
+      <text x="900" y="183" text-anchor="middle" class="t-s">Azure, Bedrock</text>
+      <rect x="820" y="230" width="160" height="80" rx="10" class="box-orange" style="stroke-dasharray:5 4"/>
+      <text x="900" y="260" text-anchor="middle" class="t-b">Model (airgap)</text>
+      <text x="900" y="278" text-anchor="middle" class="t-s">Ollama CPU / vLLM GPU</text>
+      <text x="900" y="293" text-anchor="middle" class="t-s">kurum sunucusunda</text>
+
+      <!-- oklar -->
+      <line x1="200" y1="176" x2="258" y2="176" class="ln" style="color:var(--fg)" marker-end="url(#a1)"/>
+      <text x="229" y="166" text-anchor="middle" class="t-s">soru, belge, görev</text>
+      <line x1="258" y1="222" x2="200" y2="222" class="ln" style="color:var(--fg)" marker-end="url(#a1)"/>
+      <text x="229" y="240" text-anchor="middle" class="t-s">kaynağı belli cevap</text>
+
+      <line x1="760" y1="150" x2="818" y2="150" class="ln-orange" style="color:var(--orange)" marker-end="url(#a1)"/>
+      <text x="789" y="128" text-anchor="middle" class="t-s">yalnız gerekli metin,</text>
+      <text x="789" y="141" text-anchor="middle" class="t-s">kişisel veri yok</text>
+      <line x1="818" y1="178" x2="760" y2="178" class="ln-orange" style="color:var(--orange)" marker-end="url(#a1)"/>
+      <text x="789" y="196" text-anchor="middle" class="t-s">cevap</text>
+      <line x1="760" y1="270" x2="818" y2="270" class="ln-orange" style="color:var(--orange)" marker-end="url(#a1)"/>
+      <text x="789" y="288" text-anchor="middle" class="t-s">istenirse yerel model</text>
+    </svg>
+    <figcaption>Belgeler, bilgi tabanı, asistan tanımları ve kayıtlar kurumda kalır; dışarı yalnızca soru anında gereken metin çıkar. Model sağlayıcısı yarın değişse de kurumun yatırımı (belgeler, asistanlar, kurallar) aynen çalışmaya devam eder; dış ağı olmayan kurumlar aynı ürünü yerel modelle kullanır.</figcaption>
+  </figure>
+
+  <h2>Bir soru sistemden nasıl geçer</h2>
+  <figure class="flow">
+    <svg viewBox="0 0 1100 230" role="img" aria-label="Bir soru sırasıyla Guard, Agent runtime, Knowledge arama, Gateway ve modelden geçer; her adım Trace'e yazılır; riskli araç çağrısında insan onayı araya girer.">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+      <g class="t">
+        <rect x="20" y="60" width="120" height="60" rx="8" class="box"/><text x="80" y="86" text-anchor="middle" class="t-b">Soru</text><text x="80" y="104" text-anchor="middle" class="t-s">çalışan sorar</text>
+        <rect x="180" y="60" width="130" height="60" rx="8" class="box-cyan"/><text x="245" y="86" text-anchor="middle" class="t-b">Koruma</text><text x="245" y="104" text-anchor="middle" class="t-s">kişisel veri gizlenir</text>
+        <rect x="350" y="60" width="140" height="60" rx="8" class="box-blue"/><text x="420" y="86" text-anchor="middle" class="t-b">Asistan</text><text x="420" y="104" text-anchor="middle" class="t-s">görevi ve yetkiyi bilir</text>
+        <rect x="530" y="60" width="150" height="60" rx="8" class="box-blue"/><text x="605" y="86" text-anchor="middle" class="t-b">Kurum bilgisi</text><text x="605" y="104" text-anchor="middle" class="t-s">yetkili belgelerde arar</text>
+        <rect x="720" y="60" width="130" height="60" rx="8" class="box-blue"/><text x="785" y="86" text-anchor="middle" class="t-b">Model kapısı</text><text x="785" y="104" text-anchor="middle" class="t-s">maliyet ve kota kayıtlı</text>
+        <rect x="890" y="60" width="90" height="60" rx="8" class="box-orange"/><text x="935" y="94" text-anchor="middle" class="t-b">Model</text>
+        <rect x="1010" y="60" width="80" height="60" rx="8" class="box"/><text x="1050" y="86" text-anchor="middle" class="t-b">Cevap</text><text x="1050" y="104" text-anchor="middle" class="t-s">kaynak gösterir</text>
+      </g>
+      <g style="color:var(--fg)">
+        <line x1="140" y1="90" x2="178" y2="90" class="ln" marker-end="url(#a2)"/>
+        <line x1="310" y1="90" x2="348" y2="90" class="ln" marker-end="url(#a2)"/>
+        <line x1="490" y1="90" x2="528" y2="90" class="ln" marker-end="url(#a2)"/>
+        <line x1="680" y1="90" x2="718" y2="90" class="ln" marker-end="url(#a2)"/>
+        <line x1="850" y1="90" x2="888" y2="90" class="ln" marker-end="url(#a2)"/>
+        <line x1="980" y1="90" x2="1008" y2="90" class="ln" marker-end="url(#a2)"/>
+      </g>
+      <text x="509" y="50" text-anchor="middle" class="t-s">en güncel belge esas alınır</text>
+      <text x="869" y="50" text-anchor="middle" class="t-s">kişisel veri yok</text>
+      <!-- onay dalı -->
+      <g style="color:var(--orange)">
+        <path d="M420 120 V150 H470" class="ln-orange" marker-end="url(#a2)"/>
+      </g>
+      <rect x="472" y="134" width="200" height="34" rx="7" class="box-orange"/>
+      <text x="572" y="156" text-anchor="middle" class="t-s">sonuç doğuran işlemde insan onayı</text>
+      <!-- trace bandı -->
+      <rect x="180" y="190" width="800" height="28" rx="6" class="box-cyan"/>
+      <text x="580" y="209" text-anchor="middle" class="t-b">Her adım kayıt altında: kim sordu, hangi belgeye dayandı, ne kadar sürdü, ne kadara mal oldu</text>
+      <g style="color:var(--muted)">
+        <line x1="245" y1="120" x2="245" y2="188" class="ln-dash"/>
+        <line x1="605" y1="120" x2="605" y2="188" class="ln-dash"/>
+        <line x1="785" y1="120" x2="785" y2="188" class="ln-dash"/>
+      </g>
+    </svg>
+    <figcaption>Çalışan sorar, saniyeler içinde kaynağı belli bir cevap alır. Cevap yalnızca kurumun yetki verdiği belgelere dayanır; belgelerde olmayan bir şeyi uydurmaz, "belgelerde yok" der. Sistemlerde değişiklik yapacak bir işlem, bir yönetici onaylamadan gerçekleşmez.</figcaption>
+  </figure>
+
+  <h2>Bir agent nasıl devreye alınır</h2>
+  <figure class="flow">
+    <svg viewBox="0 0 1100 210" role="img" aria-label="Agent beş adımda devreye alınır: formda tanımlanır, sürümlenir, sınav setiyle denenir, projeye yayınlanır ve izlenir; geri bildirim yeni sürüme döner.">
+      <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+      <g>
+        <rect x="20" y="40" width="190" height="96" rx="8" class="box-blue"/>
+        <text x="115" y="62" text-anchor="middle" class="t-b">1 · Tanımla</text>
+        <text x="115" y="82" text-anchor="middle" class="t-s">hangi belgeler, hangi sistemler,</text>
+        <text x="115" y="97" text-anchor="middle" class="t-s">hangi kurallar, kime cevap verir</text>
+        <text x="115" y="115" text-anchor="middle" class="t-s">formla, kod yazmadan, günler değil saatler</text>
+
+        <rect x="240" y="40" width="190" height="96" rx="8" class="box-blue"/>
+        <text x="335" y="62" text-anchor="middle" class="t-b">2 · Kayıt altına al</text>
+        <text x="335" y="82" text-anchor="middle" class="t-s">her değişiklik yeni sürüm: kim,</text>
+        <text x="335" y="97" text-anchor="middle" class="t-s">ne zaman, neyi değiştirdi görünür</text>
+        <text x="335" y="115" text-anchor="middle" class="t-s">sorun çıkarsa bir öncekine dönülür</text>
+
+        <rect x="460" y="40" width="190" height="96" rx="8" class="box-blue"/>
+        <text x="555" y="62" text-anchor="middle" class="t-b">3 · Dene</text>
+        <text x="555" y="82" text-anchor="middle" class="t-s">yayından önce gerçek sorularla</text>
+        <text x="555" y="97" text-anchor="middle" class="t-s">sınav: doğruluk, kaynak, hız</text>
+        <text x="555" y="115" text-anchor="middle" class="t-s">başarı eşiğini geçmeyen yayınlanmaz</text>
+
+        <rect x="680" y="40" width="190" height="96" rx="8" class="box-blue"/>
+        <text x="775" y="62" text-anchor="middle" class="t-b">4 · Yayınla</text>
+        <text x="775" y="82" text-anchor="middle" class="t-s">hangi ekip, hangi kanal, hangi</text>
+        <text x="775" y="97" text-anchor="middle" class="t-s">yetki; herkes her şeyi görmez</text>
+        <text x="775" y="115" text-anchor="middle" class="t-s">kim yayınladı, kayıtlı</text>
+
+        <rect x="900" y="40" width="180" height="96" rx="8" class="box-cyan"/>
+        <text x="990" y="62" text-anchor="middle" class="t-b">5 · İzle</text>
+        <text x="990" y="82" text-anchor="middle" class="t-s">kaç kişi kullandı, ne kadar</text>
+        <text x="990" y="97" text-anchor="middle" class="t-s">sürdü, ne kadara mal oldu</text>
+        <text x="990" y="115" text-anchor="middle" class="t-s">kullanıcı memnuniyeti ölçülür</text>
+      </g>
+      <g style="color:var(--fg)">
+        <line x1="210" y1="88" x2="238" y2="88" class="ln" marker-end="url(#a5)"/>
+        <line x1="430" y1="88" x2="458" y2="88" class="ln" marker-end="url(#a5)"/>
+        <line x1="650" y1="88" x2="678" y2="88" class="ln" marker-end="url(#a5)"/>
+        <line x1="870" y1="88" x2="898" y2="88" class="ln" marker-end="url(#a5)"/>
+      </g>
+      <g style="color:var(--orange)">
+        <path d="M990 136 V170 H335 V138" class="ln-orange" marker-end="url(#a5)"/>
+      </g>
+      <text x="660" y="186" text-anchor="middle" class="t-s">kullanıcı geri bildirimi bir sonraki sürümü iyileştirir; kalite düşerse yayın durur, önceki sürüm çalışmaya devam eder</text>
+    </svg>
+    <figcaption>Bir asistanı devreye almak bir yazılım projesi değildir: iş birimi tanımlar, bilgi işlem onaylar, aynı gün yayına girer. Her sürüm kayıtlıdır, geri alınabilir ve bir kurulumda hazırlanan asistan başka kuruluma taşınabilir.</figcaption>
+  </figure>
+
+  <h2>Kalite döngüsü</h2>
+  <figure class="flow">
+    <svg viewBox="0 0 1000 150" role="img" aria-label="Cevap uzman tarafından puanlanır, puan Langfuse skoru olur, düzeltilmiş kayıtlar sınav setine girer, model ya da prompt değişince sınav koşar, eşik düşerse yayın durur; döngü başa döner.">
+      <defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+      <rect x="20" y="40" width="150" height="56" rx="8" class="box"/><text x="95" y="64" text-anchor="middle" class="t-b">Cevap</text><text x="95" y="82" text-anchor="middle" class="t-s">kaynağıyla birlikte</text>
+      <rect x="210" y="40" width="170" height="56" rx="8" class="box-cyan"/><text x="295" y="64" text-anchor="middle" class="t-b">Uzman değerlendirir</text><text x="295" y="82" text-anchor="middle" class="t-s">doğru / kısmen / yanlış + not</text>
+      <rect x="420" y="40" width="150" height="56" rx="8" class="box-cyan"/><text x="495" y="64" text-anchor="middle" class="t-b">Puan kaydedilir</text><text x="495" y="82" text-anchor="middle" class="t-s">hangi cevaba, kim verdi</text>
+      <rect x="610" y="40" width="160" height="56" rx="8" class="box-blue"/><text x="690" y="64" text-anchor="middle" class="t-b">Sınav seti büyür</text><text x="690" y="82" text-anchor="middle" class="t-s">düzeltilen cevaplar örnek olur</text>
+      <rect x="810" y="40" width="170" height="56" rx="8" class="box-blue"/><text x="895" y="64" text-anchor="middle" class="t-b">Her değişiklikte sınav</text><text x="895" y="82" text-anchor="middle" class="t-s">model ya da kural değişince</text>
+      <g style="color:var(--fg)">
+        <line x1="170" y1="68" x2="208" y2="68" class="ln" marker-end="url(#a7)"/>
+        <line x1="380" y1="68" x2="418" y2="68" class="ln" marker-end="url(#a7)"/>
+        <line x1="570" y1="68" x2="608" y2="68" class="ln" marker-end="url(#a7)"/>
+        <line x1="770" y1="68" x2="808" y2="68" class="ln" marker-end="url(#a7)"/>
+      </g>
+      <g style="color:var(--orange)"><path d="M895 96 V126 H95 V98" class="ln-orange" marker-end="url(#a7)"/></g>
+      <text x="495" y="121" text-anchor="middle" class="t-s">kalite düşerse değişiklik yayına çıkmaz; geçerse çıkar. Sistem her uzman puanıyla bir sonraki soruda daha iyi olur</text>
+    </svg>
+    <figcaption>Kalite bir kez değil sürekli ölçülür. Uzmanın bir dakikalık puanı kaybolmaz: düzeltilmiş cevap örnek olur, model ya da kural değiştiğinde sistem bu örneklerle sınanır ve gerileme müşteriye yansımadan yakalanır.</figcaption>
+  </figure>
+
+  <h2>Üç cümlede değer</h2>
+  <div class="grid">
+    <div class="card"><h3>Veri kurumda</h3><p>Belgeler, indeks, agent tanımları, onaylar ve kayıtlar kurum sunucusunda. Sağlayıcıya yalnızca soru anındaki maskeli parçalar gider.</p></div>
+    <div class="card"><h3>Model değiştirilebilir</h3><p>Her çağrı LiteLLM'den geçer. Sağlayıcı ya da yerel model değişince agent'lar, araçlar ve sınavlar aynen çalışır.</p></div>
+    <div class="card"><h3>Her şey izlenir</h3><p>Her LLM ve araç çağrısı iz, süre ve maliyetle kaydedilir; uzman geri bildirimi skor olur, sınav setini besler.</p></div>
+  </div>
+</section>
+
+<!-- ============================ DETAYLI ============================ -->
+<section class="view" id="view-detayli" role="tabpanel" aria-labelledby="tab-detayli" hidden>
+  <p class="lead">Tek Linux sunucu, tek <code>docker-compose.yml</code>. Backend FastAPI, agent runtime aynı kod tabanında ayrı worker süreci; modeller yalnızca API sürecine yüklenir. Dış ağa yalnızca LiteLLM çıkar, o da yalnızca <code>llmaas</code> profilinde.</p>
+
+  <figure class="big">
+    <svg viewBox="0 0 1200 820" role="img" aria-label="FFCore bileşen haritası: tarayıcı ve dış uygulamalar frontend ve backend'e gelir; backend Postgres, Redis, Qdrant, LiteLLM, Langfuse ve MCP servisleriyle konuşur; worker arq kuyruklarını işler; LiteLLM kurum dışındaki sağlayıcıya ya da kurum içindeki Ollama/vLLM'e gider; PayCore uzantıları entry point ile bağlanır.">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+
+      <!-- kurum sınırı -->
+      <rect x="14" y="14" width="1172" height="706" rx="14" class="zone"/>
+      <text x="30" y="36" class="t-k">KURUM AĞI · docker compose, tek sunucu</text>
+
+      <!-- Satır 0: istemciler -->
+      <rect x="40" y="52" width="200" height="56" rx="9" class="box"/>
+      <text x="140" y="76" text-anchor="middle" class="t-b">Tarayıcı</text><text x="140" y="94" text-anchor="middle" class="t-s">Console kullanıcıları</text>
+      <rect x="270" y="52" width="240" height="56" rx="9" class="box"/>
+      <text x="390" y="76" text-anchor="middle" class="t-b">Open WebUI / iç uygulamalar</text><text x="390" y="94" text-anchor="middle" class="t-s">OpenAI uyumlu facade</text>
+      <rect x="900" y="52" width="260" height="56" rx="9" class="box-orange" style="stroke-dasharray:5 4"/>
+      <text x="1030" y="76" text-anchor="middle" class="t-b">PayCore uzantıları</text><text x="1030" y="94" text-anchor="middle" class="t-mono">jira · prsim · router (src/paycore_llm)</text>
+
+      <!-- Satır 1: frontend, backend, worker -->
+      <rect x="40" y="160" width="200" height="56" rx="9" class="box-blue"/>
+      <text x="140" y="184" text-anchor="middle" class="t-b">frontend</text><text x="140" y="202" text-anchor="middle" class="t-s">Next.js 15, shadcn, next-intl</text>
+
+      <rect x="270" y="150" width="540" height="170" rx="10" class="box-blue"/>
+      <text x="290" y="174" class="t-b">backend · FastAPI (API süreci)</text>
+      <text x="520" y="174" class="t-mono">backend/ffcore/</text>
+      <rect x="290" y="186" width="118" height="54" rx="6" class="chip"/><text x="349" y="206" text-anchor="middle" class="t">api</text><text x="349" y="222" text-anchor="middle" class="t-s">REST, SSE, OpenAPI</text>
+      <rect x="418" y="186" width="118" height="54" rx="6" class="chip"/><text x="477" y="206" text-anchor="middle" class="t">core</text><text x="477" y="222" text-anchor="middle" class="t-s">auth, audit, egress</text>
+      <rect x="546" y="186" width="118" height="54" rx="6" class="chip"/><text x="605" y="206" text-anchor="middle" class="t">knowledge</text><text x="605" y="222" text-anchor="middle" class="t-s">ingest, search, kapılar</text>
+      <rect x="674" y="186" width="118" height="54" rx="6" class="chip"/><text x="733" y="206" text-anchor="middle" class="t">guardrails</text><text x="733" y="222" text-anchor="middle" class="t-s">Presidio + regex</text>
+      <rect x="290" y="250" width="118" height="54" rx="6" class="chip"/><text x="349" y="270" text-anchor="middle" class="t">runtime</text><text x="349" y="286" text-anchor="middle" class="t-s">LangGraph, interrupt</text>
+      <rect x="418" y="250" width="118" height="54" rx="6" class="chip"/><text x="477" y="270" text-anchor="middle" class="t">evaluation</text><text x="477" y="286" text-anchor="middle" class="t-s">sınav, skor</text>
+      <rect x="546" y="250" width="246" height="54" rx="6" class="chip" style="stroke:var(--cyan)"/><text x="669" y="270" text-anchor="middle" class="t">süreç içi modeller</text><text x="669" y="286" text-anchor="middle" class="t-s">bge-m3 dense + sparse, reranker (yalnız bu süreçte)</text>
+
+      <rect x="860" y="150" width="300" height="170" rx="10" class="box-blue"/>
+      <text x="880" y="174" class="t-b">worker · arq</text>
+      <text x="1000" y="174" class="t-mono">aynı imaj, ayrı süreç</text>
+      <text x="880" y="202" class="t">kuyruklar:</text>
+      <text x="880" y="222" class="t-mono">ingest · sync</text>
+      <text x="880" y="240" class="t-mono">llm-interactive · llm-background</text>
+      <text x="880" y="266" class="t-s">LLM_SLOTS yuva semaforu; arka plan işleri</text>
+      <text x="880" y="282" class="t-s">BACKGROUND_WINDOW penceresinde (airgap cpu)</text>
+      <text x="880" y="304" class="t-s">arama için backend API'sini çağırır, model yüklemez</text>
+
+      <!-- Satır 2: veri ve altyapı -->
+      <rect x="40" y="400" width="200" height="76" rx="9" class="box"/>
+      <text x="140" y="424" text-anchor="middle" class="t-b">Postgres + pgvector</text>
+      <text x="140" y="442" text-anchor="middle" class="t-s">uygulama verisi, chunks, BM25,</text>
+      <text x="140" y="458" text-anchor="middle" class="t-s">checkpoint, audit (Alembic)</text>
+
+      <rect x="270" y="400" width="150" height="76" rx="9" class="box"/>
+      <text x="345" y="424" text-anchor="middle" class="t-b">Redis</text>
+      <text x="345" y="442" text-anchor="middle" class="t-s">arq kuyruğu, LLM_SLOTS,</text>
+      <text x="345" y="458" text-anchor="middle" class="t-s">SSE tamponu, PII eşlemesi</text>
+
+      <rect x="450" y="400" width="150" height="76" rx="9" class="box" style="stroke-dasharray:5 4"/>
+      <text x="525" y="424" text-anchor="middle" class="t-b">Qdrant</text>
+      <text x="525" y="442" text-anchor="middle" class="t-s">ikinci VectorStore sürücüsü</text>
+      <text x="525" y="458" text-anchor="middle" class="t-s">dense + sparse; PayCore'da birincil</text>
+
+      <rect x="640" y="400" width="190" height="76" rx="9" class="box-orange"/>
+      <text x="735" y="424" text-anchor="middle" class="t-b">LiteLLM proxy</text>
+      <text x="735" y="442" text-anchor="middle" class="t-s">sanal model adları, tek iç anahtar,</text>
+      <text x="735" y="458" text-anchor="middle" class="t-s">retry, fiyat; modeller DB'de (01)</text>
+
+      <rect x="870" y="380" width="290" height="116" rx="9" class="box-cyan"/>
+      <text x="1015" y="404" text-anchor="middle" class="t-b">Langfuse v3</text>
+      <text x="1015" y="424" text-anchor="middle" class="t-s">iz, gözlem, skor, prompt, dataset</text>
+      <text x="1015" y="446" text-anchor="middle" class="t-mono">web · worker · postgres · clickhouse</text>
+      <text x="1015" y="462" text-anchor="middle" class="t-mono">minio · redis (ayrı adlar)</text>
+      <text x="1015" y="484" text-anchor="middle" class="t-s">FFCore ClickHouse'a doğrudan yazmaz</text>
+
+      <!-- Satır 3: MCP ve yerel model -->
+      <rect x="270" y="560" width="170" height="60" rx="9" class="box-blue"/>
+      <text x="355" y="584" text-anchor="middle" class="t-b">mcp-search</text><text x="355" y="602" text-anchor="middle" class="t-s">search_documents aracı</text>
+      <rect x="470" y="560" width="170" height="60" rx="9" class="box-blue"/>
+      <text x="555" y="584" text-anchor="middle" class="t-b">mcp-sql</text><text x="555" y="602" text-anchor="middle" class="t-s">text-to-SQL, SELECT allowlist</text>
+      <rect x="470" y="650" width="170" height="50" rx="9" class="box"/>
+      <text x="555" y="672" text-anchor="middle" class="t-b">Sunum DB</text><text x="555" y="688" text-anchor="middle" class="t-s">salt okunur, sentetik (PoC)</text>
+
+      <rect x="640" y="560" width="190" height="60" rx="9" class="box-orange" style="stroke-dasharray:5 4"/>
+      <text x="735" y="584" text-anchor="middle" class="t-b">Ollama / vLLM</text><text x="735" y="602" text-anchor="middle" class="t-s">airgap: Qwen 3.5 35B, bge-m3</text>
+
+      <!-- dış sağlayıcı (sınır dışı) -->
+      <rect x="640" y="748" width="190" height="56" rx="9" class="box-orange"/>
+      <text x="735" y="770" text-anchor="middle" class="t-b">Sağlayıcı (llmaas)</text><text x="735" y="788" text-anchor="middle" class="t-s">Anthropic · OpenAI · Azure · Bedrock</text>
+      <text x="880" y="770" class="t-k">KURUM DIŞI · egress allow-list, EU bölgesi, sıfır saklama</text>
+
+      <!-- oklar: istemci -> uygulama -->
+      <g style="color:var(--fg)">
+        <line x1="140" y1="108" x2="140" y2="158" class="ln" marker-end="url(#a3)"/>
+        <text x="150" y="138" class="t-s">HTTPS</text>
+        <line x1="240" y1="188" x2="268" y2="188" class="ln" marker-end="url(#a3)"/>
+        <text x="254" y="236" text-anchor="middle" class="t-s">rewrite,</text>
+        <text x="254" y="250" text-anchor="middle" class="t-s">aynı origin</text>
+        <line x1="390" y1="108" x2="390" y2="148" class="ln" marker-end="url(#a3)"/>
+        <text x="400" y="134" class="t-s">/v1/chat/completions · servis anahtarı</text>
+      </g>
+      <!-- PayCore uzantıları -> backend -->
+      <g style="color:var(--orange)">
+        <path d="M900 80 H840 V200 H812" class="ln-orange" marker-end="url(#a3)"/>
+        <text x="834" y="100" class="t-s" transform="rotate(90 834 100)">entry points ffcore.*</text>
+      </g>
+      <!-- backend <-> redis <-> worker -->
+      <g style="color:var(--fg)">
+        <line x1="345" y1="320" x2="345" y2="398" class="ln" marker-end="url(#a3)"/>
+        <text x="338" y="364" text-anchor="end" class="t-s">arq işi kuyruğa</text>
+        <path d="M420 404 H440 V340 H1000 V322" class="ln" marker-end="url(#a3)"/>
+        <text x="992" y="336" text-anchor="end" class="t-s">kuyruktan iş</text>
+        <line x1="140" y1="320" x2="140" y2="398" class="ln" marker-end="url(#a3)"/>
+        <path d="M270 300 H140 V320" class="ln"/>
+        <text x="150" y="392" class="t-s">SQL, vektör, checkpoint, audit</text>
+        <path d="M1160 300 H1172 V520 H140 V478" class="ln" marker-end="url(#a3)"/>
+        <text x="1160" y="534" text-anchor="end" class="t-s">worker → Postgres; arama: backend /kb/search</text>
+        <path d="M525 320 V398" class="ln-dash" marker-end="url(#a3)"/>
+        <text x="525" y="392" text-anchor="middle" class="t-s">VECTOR_BACKEND=qdrant</text>
+      </g>
+      <!-- backend -> LiteLLM -> modeller -->
+      <g style="color:var(--orange)">
+        <line x1="735" y1="320" x2="735" y2="398" class="ln-orange" marker-end="url(#a3)"/>
+        <text x="745" y="362" class="t-s">OpenAI uyumlu</text>
+        <line x1="735" y1="476" x2="735" y2="558" class="ln-orange" marker-end="url(#a3)"/>
+        <text x="745" y="520" class="t-s">airgap</text>
+        <path d="M830 462 H846 V700 H735 V746" class="ln-orange" marker-end="url(#a3)"/>
+        <text x="858" y="600" class="t-s" transform="rotate(90 858 600)">llmaas</text>
+      </g>
+      <!-- izler -> Langfuse -->
+      <g style="color:var(--cyan)">
+        <path d="M830 438 H868" class="ln" style="stroke:var(--cyan)" marker-end="url(#a3)"/>
+        <text x="849" y="430" text-anchor="middle" class="t-s">callback</text>
+        <path d="M810 290 H852 V378" class="ln" style="stroke:var(--cyan)" marker-end="url(#a3)"/>
+        <text x="860" y="372" class="t-s">iz, skor</text>
+      </g>
+      <!-- backend -> MCP -->
+      <g style="color:var(--fg)">
+        <path d="M435 320 V542 H355 V558" class="ln" marker-end="url(#a3)"/>
+        <path d="M620 320 V542 H555 V558" class="ln" marker-end="url(#a3)"/>
+        <text x="355" y="642" text-anchor="middle" class="t-s">MCP streamable HTTP · X-On-Behalf-Of JWT (aud=tool)</text>
+        <line x1="555" y1="620" x2="555" y2="648" class="ln" marker-end="url(#a3)"/>
+        <text x="565" y="640" class="t-s">SELECT</text>
+        <path d="M270 590 H200 V478" class="ln-dash" marker-end="url(#a3)"/>
+        <text x="206" y="540" class="t-s">/kb/search</text>
+      </g>
+    </svg>
+    <figcaption>Compose'daki gerçek servisler (00, 01, 02, 04a, 05a, 06a). Mavi: FFCore kodu. Turuncu: model yolu; her çağrı LiteLLM'den geçer, backend sağlayıcıya doğrudan gitmez. Cyan: gözlemlenebilirlik. Kesikli: profile ya da kuruluma göre var olan parçalar. Kurum dışına çıkan tek ok LiteLLM → sağlayıcı okudur.</figcaption>
+    <div class="legend"><span><i class="sw b"></i>FFCore bileşeni</span><span><i class="sw o"></i>model yolu</span><span><i class="sw"></i>veri ve iş akışı</span><span><i class="sw d"></i>profile bağlı</span></div>
+  </figure>
+
+  <h2>Bir belge yüklendiğinde ne olur</h2>
+  <figure class="flow">
+    <svg viewBox="0 0 1100 312" role="img" aria-label="Yüklenen belge raw, silver ve gold katmanlarından geçer; her katmanda bir kalite kapısı gerekçeli karar verir; gold'da parçalar süreç içi bge-m3 ile embed edilip vektör deposuna ve Postgres BM25'e yazılır; elenen her şey rapora düşer.">
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+      <!-- kaynaklar -->
+      <rect x="20" y="70" width="150" height="110" rx="8" class="box"/>
+      <text x="95" y="96" text-anchor="middle" class="t-b">Kaynak</text>
+      <text x="95" y="116" text-anchor="middle" class="t-s">elle yükleme (ACL zorunlu)</text>
+      <text x="95" y="132" text-anchor="middle" class="t-s">Confluence, Jira (16)</text>
+      <text x="95" y="148" text-anchor="middle" class="t-s">dosya sistemi, SharePoint</text>
+      <text x="95" y="168" text-anchor="middle" class="t-mono">delta: updated ≥ last_sync</text>
+      <!-- raw -->
+      <rect x="210" y="70" width="190" height="110" rx="8" class="box-blue"/>
+      <text x="305" y="96" text-anchor="middle" class="t-b">raw</text>
+      <text x="305" y="116" text-anchor="middle" class="t-s">ham kayıt, ekler, sürüm bilgisi</text>
+      <text x="305" y="132" text-anchor="middle" class="t-s">birebir saklanır</text>
+      <rect x="222" y="146" width="166" height="24" rx="5" class="box-cyan"/>
+      <text x="305" y="162" text-anchor="middle" class="t-s">Kapı 0 · ek kabulü (biçim, tarih)</text>
+      <!-- silver -->
+      <rect x="440" y="70" width="210" height="110" rx="8" class="box-blue"/>
+      <text x="545" y="96" text-anchor="middle" class="t-b">silver</text>
+      <text x="545" y="116" text-anchor="middle" class="t-s">temiz metin: Docling, pymupdf4llm,</text>
+      <text x="545" y="132" text-anchor="middle" class="t-s">PaddleOCR yalnız taranmış PDF</text>
+      <rect x="452" y="146" width="186" height="24" rx="5" class="box-cyan"/>
+      <text x="545" y="162" text-anchor="middle" class="t-s">Kapı 1 belge · Kapı 2 metin kalitesi</text>
+      <!-- gold -->
+      <rect x="690" y="70" width="210" height="110" rx="8" class="box-blue"/>
+      <text x="795" y="96" text-anchor="middle" class="t-b">gold</text>
+      <text x="795" y="116" text-anchor="middle" class="t-s">parçalama: başlık hiyerarşisi,</text>
+      <text x="795" y="132" text-anchor="middle" class="t-s">400-600 token, breadcrumb</text>
+      <rect x="702" y="146" width="186" height="24" rx="5" class="chip" style="stroke:var(--cyan)"/>
+      <text x="795" y="162" text-anchor="middle" class="t-s">bge-m3 dense + sparse, süreç içi</text>
+      <!-- depo -->
+      <rect x="940" y="56" width="140" height="62" rx="8" class="box"/>
+      <text x="1010" y="80" text-anchor="middle" class="t-b">Vektör deposu</text>
+      <text x="1010" y="98" text-anchor="middle" class="t-s">pgvector / Qdrant</text>
+      <rect x="940" y="132" width="140" height="62" rx="8" class="box"/>
+      <text x="1010" y="156" text-anchor="middle" class="t-b">Postgres</text>
+      <text x="1010" y="174" text-anchor="middle" class="t-s">metin, BM25, ACL, kapı kararları</text>
+      <!-- oklar -->
+      <g style="color:var(--fg)">
+        <line x1="170" y1="125" x2="208" y2="125" class="ln" marker-end="url(#a4)"/>
+        <line x1="400" y1="125" x2="438" y2="125" class="ln" marker-end="url(#a4)"/>
+        <line x1="650" y1="125" x2="688" y2="125" class="ln" marker-end="url(#a4)"/>
+        <line x1="900" y1="100" x2="938" y2="88" class="ln" marker-end="url(#a4)"/>
+        <line x1="900" y1="150" x2="938" y2="160" class="ln" marker-end="url(#a4)"/>
+      </g>
+      <text x="189" y="112" text-anchor="middle" class="t-s">çek</text>
+      <text x="419" y="112" text-anchor="middle" class="t-s">dönüştür</text>
+      <text x="669" y="112" text-anchor="middle" class="t-s">parçala</text>
+      <text x="912" y="66" text-anchor="middle" class="t-s">vektör</text>
+      <text x="920" y="186" text-anchor="middle" class="t-s">metin</text>
+      <!-- elenenler -> rapor -->
+      <g style="color:var(--muted)">
+        <path d="M305 180 V230" class="ln-dash" marker-end="url(#a4)"/>
+        <path d="M545 180 V230" class="ln-dash" marker-end="url(#a4)"/>
+        <path d="M795 180 V230" class="ln-dash" marker-end="url(#a4)"/>
+      </g>
+      <rect x="210" y="232" width="690" height="40" rx="8" class="box-cyan"/>
+      <text x="555" y="250" text-anchor="middle" class="t-b">Rapor: elenen her belge, ek ve parça gerekçesiyle (gate0/1/2_reason, chunk_reason)</text>
+      <text x="555" y="265" text-anchor="middle" class="t-s">hiçbir şey sessizce atılmaz · kaynak × kapı × gerekçe sayımı Console'da</text>
+      <text x="555" y="300" text-anchor="middle" class="t-s">Worker <tspan class="t-mono">ingest</tspan> kuyruğu; content_hash değişmeyen belge yeniden embed edilmez; duplicate_of ile tek kopya; arama yalnız ok ve flagged parçaları görür.</text>
+    </svg>
+    <figcaption>Üç katman, üç kapı. PayCore ölçümü: kapısız indeksin yaklaşık yüzde 70'i gürültü olurdu (navigasyon sayfaları, log ekleri, mükerrerler). Kaynağa yalnızca raw koşusu gider; kullanıcı sorusu hiçbir zaman Confluence'a ya da Jira'ya gitmez.</figcaption>
+  </figure>
+
+  <h2>Araçlı agent nasıl cevap verir</h2>
+  <figure class="flow">
+    <svg viewBox="0 0 1100 360" role="img" aria-label="Araçlı agent akışı beş şeritte: kullanıcı soruyu sorar; runtime modele araç şemalarıyla gider; model araç çağrısı ister; yazma içeren araç insan onayına düşer ve checkpoint'ten devam eder; runtime aracı MCP ile çağırır, sonucu modele verir; kaynaklı cevap kullanıcıya akar; her adım iz olur.">
+      <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+      <!-- şeritler -->
+      <g class="t-k">
+        <text x="20" y="54">KULLANICI</text>
+        <text x="20" y="124">RUNTIME</text>
+        <text x="20" y="194">MODEL</text>
+        <text x="20" y="264">ARAÇ (MCP)</text>
+        <text x="20" y="334">ONAY</text>
+      </g>
+      <g style="color:var(--line)">
+        <line x1="120" y1="70" x2="1090" y2="70" class="ln-dash"/>
+        <line x1="120" y1="140" x2="1090" y2="140" class="ln-dash"/>
+        <line x1="120" y1="210" x2="1090" y2="210" class="ln-dash"/>
+        <line x1="120" y1="280" x2="1090" y2="280" class="ln-dash"/>
+      </g>
+      <!-- 1 soru -->
+      <rect x="130" y="28" width="120" height="40" rx="7" class="box"/><text x="190" y="53" text-anchor="middle" class="t">1 · soru</text>
+      <!-- 2 runtime plan -->
+      <rect x="130" y="98" width="200" height="40" rx="7" class="box-blue"/><text x="230" y="116" text-anchor="middle" class="t">2 · bağlam + araç şemaları</text><text x="230" y="131" text-anchor="middle" class="t-s">guard maskeler, bütçe kırpar</text>
+      <!-- 3 model karar -->
+      <rect x="360" y="168" width="200" height="40" rx="7" class="box-orange"/><text x="460" y="186" text-anchor="middle" class="t">3 · araç çağrısı iste</text><text x="460" y="201" text-anchor="middle" class="t-mono">tool_call: sql_query(...)</text>
+      <!-- 4 onay -->
+      <rect x="590" y="308" width="210" height="40" rx="7" class="box-orange"/><text x="695" y="326" text-anchor="middle" class="t">4 · yazma varsa insan onayı</text><text x="695" y="341" text-anchor="middle" class="t-s">interrupt · Postgres checkpoint</text>
+      <!-- 5 araç -->
+      <rect x="590" y="238" width="210" height="40" rx="7" class="box-blue"/><text x="695" y="256" text-anchor="middle" class="t">5 · aracı çağır, sonucu al</text><text x="695" y="271" text-anchor="middle" class="t-mono">X-On-Behalf-Of JWT · aud=tool</text>
+      <!-- 6 model cevap -->
+      <rect x="830" y="168" width="170" height="40" rx="7" class="box-orange"/><text x="915" y="186" text-anchor="middle" class="t">6 · sonuçla cevap üret</text><text x="915" y="201" text-anchor="middle" class="t-s">kaynak ve atıf zorunlu</text>
+      <!-- 7 cevap -->
+      <rect x="880" y="28" width="200" height="40" rx="7" class="box"/><text x="980" y="46" text-anchor="middle" class="t">7 · cevap (SSE akış)</text><text x="980" y="61" text-anchor="middle" class="t-s">guard çıkışı tarar, iz yazılır</text>
+      <!-- oklar -->
+      <g style="color:var(--fg)">
+        <path d="M190 68 V96" class="ln" marker-end="url(#a6)"/>
+        <path d="M330 118 H400 V166" class="ln" marker-end="url(#a6)"/>
+        <path d="M560 188 H600 V236" class="ln" marker-end="url(#a6)"/>
+        <path d="M800 258 H860 V210" class="ln" marker-end="url(#a6)"/>
+        <path d="M980 168 V70" class="ln" marker-end="url(#a6)"/>
+      </g>
+      <g style="color:var(--orange)">
+        <path d="M650 278 V306" class="ln-orange" marker-end="url(#a6)"/>
+        <path d="M740 306 V278" class="ln-orange" marker-end="url(#a6)"/>
+      </g>
+      <text x="640" y="296" text-anchor="end" class="t-s">yazma?</text>
+      <text x="750" y="296" class="t-s">onay → devam</text>
+      <text x="845" y="300" class="t-s">red → run iptal, kullanıcıya bilgi</text>
+      <text x="470" y="118" class="t-s">max_tool_calls sınırı; aşılırsa failed/limit_reached</text>
+      <text x="470" y="133" class="t-s">CPU PoC'de tek araç çağrısı (max_tool_calls: 1)</text>
+    </svg>
+    <figcaption>Model pasiftir: araca ve indekse yalnızca runtime ulaşır. Onaylayan oturum açmış bir kullanıcıdır, API istemcisi onay veremez, bekler. Her araç çağrısı kullanıcı kimliğiyle gider; havuz hesabı yoktur.</figcaption>
+  </figure>
+
+  <h2>Bir run'ın adımları (doküman asistanı, <code>mode: always</code>)</h2>
+  <ol class="steps">
+    <li><strong>Giriş ve kimlik.</strong> Console aynı origin'den <code>SameSite=Strict</code> cookie ile gelir; dış uygulama servis anahtarıyla <code>/v1/chat/completions</code>'a gelir. <code>core/auth</code> aktörü çözer, audit'e yazar.</li>
+    <li><strong>Guard, giriş aşaması.</strong> Presidio + regex PII maskeler; eşleme Redis'te kısa ömürlü tutulur, cevapta geri açılır. İhlal varsa 400 ve <code>guardrail_events</code>.</li>
+    <li><strong>Run açılır.</strong> <code>runs</code> satırı, arq işi <code>llm-interactive</code> kuyruğuna; <code>LLM_SLOTS</code> yuvası alınır (CPU'da tek şerit, sıraya girer). Zaman aşımı profile göre: LLM çağrısı 60 / 600 / 120 s, run 120 / 900 / 300 s.</li>
+    <li><strong>Knowledge.</strong> Sorgu silver ile aynı normalizer'dan geçer; isteğe bağlı <code>rewrite</code> (2-3 varyant); dense + sparse hibrit arama, RRF, süreç içi reranker; <code>top_k</code> ve bağlam bütçesi (<code>rag_max_tokens</code>, <code>trim_order</code>). Adaylar <code>kb_queries.candidates</code>'a yazılır.</li>
+    <li><strong>Prompt.</strong> Sabit kısım önde (system + KAYNAKLAR, KV önbelleği için), değişen talimat ve soru sonda; parçalar en yeniden eskiye, tarihli; çelişkide yeni esas.</li>
+    <li><strong>Gateway.</strong> LiteLLM'e sanal model adıyla, tek iç anahtar ve metadata ile; fallback yalnızca açık yapılandırmayla ve <code>FallbackObserved</code> olarak iz bırakır. <code>llmaas</code>'ta 429 geri çekilme; <code>airgap</code>'ta Ollama <code>OLLAMA_CONTEXT_LENGTH</code> sabit.</li>
+    <li><strong>Cevap ve atıf.</strong> SSE ile akış; Guard çıkış aşamasında tamponlayıcı; her iddia <code>[n]</code>; kaynak yoksa "belgelerde yok". Güven formülü seed'e göre (<code>cited</code> / <code>max</code>).</li>
+    <li><strong>Trace ve geri bildirim.</strong> LiteLLM callback + LangGraph izi Langfuse'a; <code>runs.model_ms / retrieval_ms / tool_ms</code> "zaman nereye gitti" kartı; kullanıcı ya da uzman oyu <code>messages.feedback</code> ve Langfuse skoru olur, 09 sınav setini besler.</li>
+  </ol>
+  <p>Araçlı agent'ta (<code>mode: tool</code>) 4. adım yerine runtime MCP aracını çağırır (<code>max_tool_calls</code> sınırı); yazma içeren araç <code>interrupt</code> ile durur, onay kuyruğuna (07) düşer, onaylayan oturum açmış kullanıcıdır, Postgres checkpoint'ten devam eder.</p>
+
+  <h2>İki profil, aynı kod</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Konu</th><th><code>llmaas</code> (ürün varsayılanı, Türkiye Hastanesi)</th><th><code>airgap</code> (PoC, PayCore LLM)</th></tr></thead>
+    <tbody>
+      <tr><td>Dış ağ</td><td>Yalnızca sağlayıcı ve etkin kanal adreslerine allow-list</td><td>Yok; <code>OFFLINE=true</code>, imajlar iç registry'den</td></tr>
+      <tr><td>Model</td><td>Anthropic, OpenAI, Azure OpenAI, Bedrock; sağlayıcılar arası fallback</td><td>Ollama Qwen 3.5 35B (CPU) ya da vLLM (GPU); <code>INFERENCE_BACKEND</code></td></tr>
+      <tr><td>Embedding ve reranker</td><td colspan="2">Her profilde süreç içi bge-m3 dense + sparse ve reranker; yalnızca API süreci yükler, belge dışarı çıkmaz</td></tr>
+      <tr><td>Vektör deposu</td><td>pgvector (ek servis yok)</td><td>Qdrant birincil (canlı korpus orada); metin ve BM25 her durumda Postgres</td></tr>
+      <tr><td>Guard</td><td>Kritik: modele giden her metin maskeli, çıkış ayrı loglanır</td><td>Önemli; 08-lite PoC'de, Türkçe NER 08 tam ile</td></tr>
+      <tr><td>Zaman aşımı (LLM / run)</td><td>60 s / 120 s</td><td>CPU 600 s / 900 s · GPU 120 s / 300 s</td></tr>
+      <tr><td>Arka plan işleri</td><td>Pencere yok</td><td>CPU'da <code>BACKGROUND_WINDOW</code> mesai dışı</td></tr>
+      <tr><td>Uyum</td><td><code>docs/veri-isleme.md</code>: ne gider, ne kalır, hangi bölge</td><td>Konu dışı</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Sözleşmeler ve sabitler</h2>
+  <div class="grid">
+    <div class="card"><h3>Tek kapı</h3><p>Her LLM çağrısı LiteLLM'den geçer; modeller yalnızca LiteLLM DB'sinde, config'de <code>model_list</code> yok. Team ve sanal anahtar yok; tek iç anahtar + metadata.</p></div>
+    <div class="card"><h3>Agent tanımı veridir</h3><p>JSON şema (model, knowledge filtreleri, araçlar, bütçe, <code>answer_rules</code>); LangGraph grafı bundan üretilir. Analist form görür, JSON görmez. Manifest içe/dışa aktarılır.</p></div>
+    <div class="card"><h3>Araçlar MCP</h3><p>Backend MCP istemcisidir; <code>mcp-sql</code> ve <code>mcp-search</code> iç servis. Kullanıcı kimliği her çağrıda <code>X-On-Behalf-Of</code> JWT, <code>aud=&lt;tool_key&gt;</code>; havuz yok.</p></div>
+    <div class="card"><h3>Üç katmanlı bilgi</h3><p>raw → silver → gold; üç kalite kapısı gerekçeli, hiçbir şey sessizce atılmaz. Kaynağa yalnızca raw koşusu gider; PaddleOCR yalnız taranmış PDF için.</p></div>
+    <div class="card"><h3>Dışa çıkış tek yerden</h3><p><code>core/egress.py</code> SafeOutboundClient: SSRF koruması, allow-list; kaynak bağlayıcıları, kanallar ve webhook'lar bunu kullanır.</p></div>
+    <div class="card"><h3>Uzantı noktaları</h3><p><code>ffcore.sources / tools / guardrail_rules / seeds</code> entry point'leri. PayCore'un jira, prsim ve router modülleri FFCore'a kopyalanmaz, uzantı olarak kayıt olur; bağımlılık tek yön.</p></div>
+  </div>
+
+  <h2>Depo ve süreçler</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Servis</th><th>Kaynak</th><th>Görev</th></tr></thead>
+    <tbody>
+      <tr><td><code>frontend</code></td><td><code>frontend/</code> Next.js 15, TypeScript, shadcn/ui, next-intl (<code>en.json</code> kaynak, <code>tr.json</code> çeviri)</td><td>Console: yapı, işletme, yönetim ekranları; backend'e rewrite ile aynı origin</td></tr>
+      <tr><td><code>backend</code></td><td><code>backend/ffcore/{api,core,knowledge,runtime,guardrails,evaluation,services,models}</code>, Alembic</td><td>REST + SSE, kimlik, bilgi tabanı, guard, sınav; süreç içi embedding ve reranker</td></tr>
+      <tr><td><code>worker</code></td><td>aynı imaj, <code>arq</code></td><td>ingest, sync, llm-interactive, llm-background, cron (retention, kaynak senkronu)</td></tr>
+      <tr><td><code>mcp-search</code>, <code>mcp-sql</code></td><td><code>services/</code></td><td>MCP streamable HTTP araç sunucuları; mcp-sql sunum DB'sine salt okunur</td></tr>
+      <tr><td><code>litellm</code></td><td>resmi imaj + uzlaştırıcı (01)</td><td>Model kataloğu, sanal adlar, retry, fiyat, Langfuse callback</td></tr>
+      <tr><td><code>langfuse-*</code></td><td>resmi v3 compose (web, worker, postgres, clickhouse, minio, redis)</td><td>İz, skor, prompt yönetimi, dataset ve deneyler (09)</td></tr>
+      <tr><td><code>postgres</code>, <code>redis</code>, <code>qdrant</code></td><td>pgvector imajı; Qdrant profile göre</td><td>Veri, kuyruk ve vektörler</td></tr>
+      <tr><td><code>fake-llm</code>, <code>tools</code>, <code>e2e</code></td><td>test profili</td><td>Sahte sağlayıcı, lint/test konteyneri, Playwright</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>Kaynak: PLAN.md 2.4 (bölüm 1b, 2, 2b, 3), brief 01-08, deploy/docker-compose.yml. PoC profili airgap (PayCore LLM); ürün varsayılanı llmaas. 29 Ekim 2026.</footer>
+</div>
+
+<script>
+(function(){
+  var tabs={basit:document.getElementById('tab-basit'),detayli:document.getElementById('tab-detayli')};
+  var views={basit:document.getElementById('view-basit'),detayli:document.getElementById('view-detayli')};
+  function show(k){
+    Object.keys(views).forEach(function(n){views[n].hidden=(n!==k);tabs[n].setAttribute('aria-selected',n===k?'true':'false');});
+    try{localStorage.setItem('ffcore-mimari-view',k);}catch(e){}
+  }
+  tabs.basit.addEventListener('click',function(){show('basit');});
+  tabs.detayli.addEventListener('click',function(){show('detayli');});
+  var h=(location.hash||'').replace('#','');
+  var saved=null; try{saved=localStorage.getItem('ffcore-mimari-view');}catch(e){}
+  show(views[h]?h:(views[saved]?saved:'basit'));
+})();
+</script>
