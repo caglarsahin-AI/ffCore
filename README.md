@@ -12,7 +12,9 @@ Yerel yeri: `C:\ai_paycore\ffcore-pazarlama\site\` (ffCore deposunun worktree'si
 | `pazarlama/` | mesaj çerçevesi, ad ve logo kararları |
 
 Yayın: GitHub → Settings → Pages → Source "Deploy from a branch", branch `site`, folder `/docs`.
-Özel alan adı **fastflowsuite.com** (kalıcı, 1 Aralık 2026): `--pages` üretimi `docs/CNAME` yazar; GitHub → Settings → Pages → Custom domain alanına
+Özel alan adı **fastflowsuite.com** (kalıcı, 1 Aralık 2026): `site.yaml → pages_cname: true` iken `--pages` üretimi `docs/CNAME` yazar.
+Sıra önemli: önce DNS GitHub'a çevrilir ve yayılır, sonra `pages_cname: true` + push, sonra GitHub → Settings → Pages → Custom domain alanına
 `fastflowsuite.com` girilir ve "Enforce HTTPS" açılır. DNS (alan adı sağlayıcısında, kullanıcı yapar): kök `A` kayıtları 185.199.108.153,
-185.199.109.153, 185.199.110.153, 185.199.111.153; `www` için `CNAME` → `caglarsahin-ai.github.io`. Geçiş süresince
-`https://caglarsahin-ai.github.io/ffCore/` çalışmaya devam eder; site göreli bağlantı kullandığı için her iki adreste de açılır.
+185.199.109.153, 185.199.110.153, 185.199.111.153; `www` için `CNAME` → `caglarsahin-ai.github.io`. Dikkat: CNAME ya da Custom domain
+girildiği anda `https://caglarsahin-ai.github.io/ffCore/` alan adına yönlenir; DNS hazır değilse site iki adresten de açılmaz
+(1 Aralık 2026'da yaşandı, geri alındı). Site göreli bağlantı kullandığı için her iki adreste de çalışır.

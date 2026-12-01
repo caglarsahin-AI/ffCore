@@ -334,7 +334,8 @@ def main():
         docs = os.path.normpath(os.path.join(ASSETS, "docs"))
         if os.path.isdir(docs): shutil.rmtree(docs)
         shutil.copytree(dist, docs); open(os.path.join(docs, ".nojekyll"), "w").close()
-        io.open(os.path.join(docs, "CNAME"), "w", encoding="utf-8", newline="").write(S["domain"] + "\n")  # özel alan adı (karar 1 Aralık 2026)
+        if S.get("pages_cname"):  # özel alan adı yalnız DNS GitHub'a çevrilince (site.yaml pages_cname); yoksa github.io adresi açık kalır
+            io.open(os.path.join(docs, "CNAME"), "w", encoding="utf-8", newline="").write(S["domain"] + "\n")
         print("docs/ güncellendi (GitHub Pages)")
     print("dist hazır: %d sayfa (%d dil), %d dosya" % (len(PAGES) * len(LANGS), len(LANGS), n))
     if WARN:

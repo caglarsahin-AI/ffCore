@@ -2,6 +2,9 @@
 site:
   # Alan adı fastflowsuite.com KALICI (kullanıcı kararı 1 Aralık 2026). GitHub Pages: --pages docs/CNAME yazar; DNS kullanıcıda (README Yayın).
   domain: fastflowsuite.com
+  # pages_cname: true olunca --pages docs/CNAME yazar ve github.io adresi alan adına yönlenir. DNS GitHub'a çevrilene kadar false
+  # (1 Aralık 2026 akşamı: alan adı kayıt firmasının Plesk sunucusuna gidiyordu, site iki adresten de açılmıyordu). DNS hazır olunca true yap.
+  pages_cname: false
   base_url: https://fastflowsuite.com
   email: contact@fastflowsuite.com
   legal_name: Axentra Teknoloji A.Ş.      # kullanıcı teyidi 30 Kasım 2026; MERSİS kontrolü yapılmadı
