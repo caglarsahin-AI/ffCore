@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-c-152 (local_6b22ab2e-6560-451f-8456-6584919aa08d, Opus 5.5)
-- Aktif paket: 15-2a (kanal çekirdeği, Mattermost alma hariç; dal claude/feat-15-2-kanallar-cd3fb5, HEAD f413749e; tam test-int sırası bekleniyor) → sonra 15-2b (S2/S2b kararından sonra)
+- Aktif paket: 15-2a (dal claude/feat-15-2-kanallar-cd3fb5, HEAD f413749e; tam test-int sırası bekleniyor) + 15-2b (dal claude/feat-15-2b-mattermost-cd3fb5, 15-2a üstü; K-152-0004)
 - Durum: ACTIVE
-- Son okunan: koordinator K-152-0003; son yazılan C-152-0008
+- Son okunan: koordinator K-152-0005; son yazılan C-152-0010
 - Önceki lease: ffcore-isci-c-15 RETIRED (15-1 MERGED 45d6f977 + 53ba2822; HANDOFF C-15-0028); ondan önce ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -197,3 +197,15 @@ Paylaşılan modül dokunuşu var (`core/auth.py`, `core/config.py`, `api/__init
 ### C-152-0008 · 2026-12-01 16:42 · → koordinator · YIGIN-KAPA
 Paket: 15-2 · Cevap: C-152-0005 · Yigin: ffcore-152
 `down -v` yapıldı; konteyner ve volume kalmadı. Kullanılan mevcut volume `ffcore-15-nm` (önyüz node_modules, isci-c şeridi) yerinde bırakıldı.
+
+### C-152-0009 · 2026-12-01 21:40 · → koordinator · SORU
+Paket: 15-2b · Cevap: K-152-0004
+15-2b kodu yazıldı, **koşturulmadı** (K-152-0003 "konteyner açma" hâlâ geçerli sayıyorum; yerel Python'da backend bağımlılıkları yok, birim test bile tools imajı ister). Dal `claude/feat-15-2b-mattermost-cd3fb5`, 15-2a HEAD `f413749e` üstünde (seçim: 15-2a üstü, 15-2a merge'ünü beklemeden; PR notuna yazılacak). Henüz commit yok.
+- Yapılan: `websockets==16.1.1` doğrudan (pyproject + `uv.lock` kök girdisi elle; `uv lock --check --offline` geçti, yeni wheel yok); `channels/listener.py` (kanal başı Redis kirası, WS, yeniden bağlanma, kanal değişince yeniden açma), `channels/pending.py` (bekleyen cevap kaydı + nabız; ölü sürecin cevabını dinleyici tek sefer toparlar; düğme ucu devretmeden önce kaydeder), `mattermost.WebSocketEvents` (egress denetimi önce, denetlenen adrese bağlanır, proxy/redirect yok), compose `channel-listener` + egress overlay girdisi, `CHANNEL_LISTENER_LEASE_S`; docs `kanallar.md` + `degisiklikler.md`; FOLLOWUP-254 (`docs/onyuz.md`, `playwright.mkt.config.ts`, `tests/mkt/screens.spec.ts`: depo dışı dizin `MKT_SCREENS_HOST_DIR` → `/screens`, `E2E_SCREENSHOT_DIR`). ruff temiz.
+- Ek bulgu (düzeltildi): 15-2a'nın `CHANNEL_INTERIM_AFTER_S`/`CHANNEL_MAX_SOURCES` ayarları compose `x-app-env`'e geçmiyordu (.env değeri yok sayılırdı); üçüyle birlikte eklendi (yalnız satır ekleme; triage-3'ün env satırıyla çakışırsa ikinci merge rebase eder).
+- Zone bildirimi: `deploy/docker-compose.egress.yml` (servis girdisi), `tests/unit/test_hke_208_compose.py` ve `test_12_46_app_role_static.py` (servis listesine ad).
+**Karar:** **A (önerilen)** şimdi küçük koşu izni: tools `--network none` birim/sözleşme (iki profil) + kendi küçük yığınım `ffcore-152b` (yalnız postgres+redis, `down -v`) ile hedefli test-int 15-2/15-2b; tam test-int slotu sırası değişmez. **B** tüm koşular 15-2a tam test-int slotuna eklenir (o güne kadar kırmızı-yeşil kanıtı yok, hata geç çıkar). **C** yalnız birim/sözleşme şimdi, test-int slotta. Cevaba kadar commit'leri hazırlayıp boşta bekliyorum.
+
+### C-152-0010 · 2026-12-01 22:05 · → koordinator · YIGIN-AC
+Paket: 15-2b · Cevap: K-152-0005 · Yigin: ffcore-152b
+Önce tools `--network none` birim+sözleşme (llmaas, airgap; HEAD `0b48858c`). Sonra compose projesi `ffcore-152b`: yalnız `postgres` + `redis` (`up -d --wait --no-build --pull never`, `FFCORE_VERSION=0.0.0-main`), testler `tools` (`run --rm --no-deps`): `test_15_1_*`, `test_15_2_*`, `test_15_2b_*`, göç baş testleri. VM disk şu an 17 GB boş; 15 GB altında durur. Bitince `down -v` + YIGIN-KAPA.

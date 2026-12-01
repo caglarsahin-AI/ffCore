@@ -18,4 +18,121 @@ ARGS=-q tests/integration
 ........................................................................ [ 74%]
 ...ssssssssssssssssssssssssssssss....................................... [ 79%]
 ........................................................................ [ 84%]
-.........................................
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+................s....................................................... [ 98%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+__________________ test_05b_s2_request_quota_blocks_the_call ___________________
+
+world = {'project': '0edc7086-9cd6-45f5-aa43-1fe2fe04d65c', 'admin_id': 'a29124eb-e86b-40f8-b3c9-0d5aae9d3d15', 'admin': <star...lient.TestClient object at 0x7f8c838f7e00>, 'analyst': <starlette.testclient.TestClient object at 0x7f8c807a46e0>, ...}
+upstream = Upstream(url='http://127.0.0.1:32993', hits=[Hit(method='GET', path='/api/v1/dashboard/', query='q=%28page%3A0%29', bo...-alive', 'user-agent': 'python-httpx2/2.16.0', 'authorization': 'Bearer dummy-not-secret-superset-token-0123456789'})])
+keys = {'invoke': 'ffk_60a42992_8SaqgTWRUIjuFOkECVnN3xLgzzk4896SGUd7Zrgtgyg', 'agents': 'ffk_c5b17272_S9sSKX3S9Jhlw8holq5N1ESa5yN6U_rH4tJaW-IsE0s'}
+client = <starlette.testclient.TestClient object at 0x7f8be7d04bc0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_31c1306b1de8) at 0x7f8be7c052e0>
+
+    def test_05b_s2_request_quota_blocks_the_call(world, upstream, keys, client, pg):
+        server = publish(world, upstream.url, access="token")
+        quota = world["admin"].post(
+            f"{API}/projects/{world['project']}/quotas",
+            json={"scope_type": "project", "label": "mcp", "windows": {"rpm": 1}, "action": "block"},
+        )
+        assert quota.status_code == 201, quota.text
+        params = {"name": "searchDashboards", "arguments": {}}
+        first = call_result(
+            rpc(client, server["key"], "tools/call", params, headers=bearer(keys["invoke"]))
+        )
+        assert first["isError"] is False
+        second = call_result(
+            rpc(client, server["key"], "tools/call", params, headers=bearer(keys["invoke"]))
+        )
+>       assert second["isError"] is True and "quota_exceeded" in second["content"][0]["text"]
+E       assert (False is True)
+
+tests/integration/test_05b_mcp_endpoint.py:297: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 04:24:59,015 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 04:24:59,122 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p7d2e708e.chat-default code=egress_not_allowlisted
+2026-12-01 04:24:59,122 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=1
+2026-12-01 04:24:59,137 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=119
+2026-12-01 04:24:59,207 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 04:24:59,306 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p7d2e708e.chat-default code=egress_not_allowlisted
+2026-12-01 04:24:59,306 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=1
+2026-12-01 04:24:59,320 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=110
+2026-12-01 04:24:59,375 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 04:24:59,469 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p7d2e708e.chat-default code=egress_not_allowlisted
+2026-12-01 04:24:59,469 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=1
+2026-12-01 04:24:59,483 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=104
+2026-12-01 04:24:59,546 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 04:24:59,606 INFO ffcore.access access method=POST path=/api/v1/projects/0edc7086-9cd6-45f5-aa43-1fe2fe04d65c/api-keys status=201 ms=55
+2026-12-01 04:24:59,606 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p7d2e708e.chat-default code=egress_not_allowlisted
+2026-12-01 04:24:59,607 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=1
+2026-12-01 04:24:59,653 INFO ffcore.access access method=POST path=/api/v1/projects/0edc7086-9cd6-45f5-aa43-1fe2fe04d65c/api-keys status=201 ms=42
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p7d2e708e.chat-default code=egress_not_allowlisted
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=1
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=119
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p7d2e708e.chat-default code=egress_not_allowlisted
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=1
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=110
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p7d2e708e.chat-default code=egress_not_allowlisted
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=1
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=104
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/0edc7086-9cd6-45f5-aa43-1fe2fe04d65c/api-keys status=201 ms=55
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p7d2e708e.chat-default code=egress_not_allowlisted
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=1
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/0edc7086-9cd6-45f5-aa43-1fe2fe04d65c/api-keys status=201 ms=42
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 04:24:59,729 INFO ffcore.access access method=POST path=/api/v1/projects/0edc7086-9cd6-45f5-aa43-1fe2fe04d65c/mcp-servers status=201 ms=67
+2026-12-01 04:24:59,785 INFO ffcore.access access method=PATCH path=/api/v1/projects/0edc7086-9cd6-45f5-aa43-1fe2fe04d65c/mcp-servers/de6a6b1b-e087-44f6-a01b-f1a16ed47557 status=200 ms=53
+2026-12-01 04:24:59,836 INFO ffcore.access access method=POST path=/api/v1/projects/0edc7086-9cd6-45f5-aa43-1fe2fe04d65c/quotas status=201 ms=48
+2026-12-01 04:24:59,884 INFO mcp.server.streamable_http_manager StreamableHTTP session manager started
+2026-12-01 04:24:59,982 INFO ffcore.mcp_publish mcp_server_call server=ss-1603e13a operation=searchDashboards status=ok code=None latency_ms=69
+2026-12-01 04:24:59,983 INFO mcp.server.streamable_http Terminating session: None
+2026-12-01 04:24:59,983 INFO mcp.server.streamable_http_manager StreamableHTTP session manager shutting down
+2026-12-01 04:24:59,984 INFO ffcore.access access method=POST path=/mcp/ss-1603e13a/ status=200 ms=145
+2026-12-01 04:25:00,020 INFO mcp.server.streamable_http_manager StreamableHTTP session manager started
+2026-12-01 04:25:00,111 INFO ffcore.mcp_publish mcp_server_call server=ss-1603e13a operation=searchDashboards status=ok code=None latency_ms=67
+2026-12-01 04:25:00,112 INFO mcp.server.streamable_http Terminating session: None
+2026-12-01 04:25:00,113 INFO mcp.server.streamable_http_manager StreamableHTTP session manager shutting down
+2026-12-01 04:25:00,113 INFO ffcore.access access method=POST path=/mcp/ss-1603e13a/ status=200 ms=127
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/0edc7086-9cd6-45f5-aa43-1fe2fe04d65c/mcp-servers status=201 ms=67
+INFO     ffcore.access:logging.py:263 access method=PATCH path=/api/v1/projects/0edc7086-9cd6-45f5-aa43-1fe2fe04d65c/mcp-servers/de6a6b1b-e087-44f6-a01b-f1a16ed47557 status=200 ms=53
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/0edc7086-9cd6-45f5-aa43-1fe2fe04d65c/quotas status=201 ms=48
+INFO     mcp.server.streamable_http_manager:streamable_http_manager.py:162 StreamableHTTP session manager started
+INFO     ffcore.mcp_publish:mcp_publish.py:518 mcp_server_call server=ss-1603e13a operation=searchDashboards status=ok code=None latency_ms=69
+INFO     mcp.server.streamable_http:streamable_http.py:855 Terminating session: None
+INFO     mcp.server.streamable_http_manager:streamable_http_manager.py:166 StreamableHTTP session manager shutting down
+INFO     ffcore.access:logging.py:263 access method=POST path=/mcp/ss-1603e13a/ status=200 ms=145
+INFO     mcp.server.streamable_http_manager:streamable_http_manager.py:162 StreamableHTTP session manager started
+INFO     ffcore.mcp_publish:mcp_publish.py:518 mcp_server_call server=ss-1603e13a operation=searchDashboards status=ok code=None latency_ms=67
+INFO     mcp.server.streamable_http:streamable_http.py:855 Terminating session: None
+INFO     mcp.server.streamable_http_manager:streamable_http_manager.py:166 StreamableHTTP session manager shutting down
+INFO     ffcore.access:logging.py:263 access method=POST path=/mcp/ss-1603e13a/ status=200 ms=127
+=============================== warnings summary ===============================
+tests/integration/test_04a_worker.py::test_04a_upload_job_runs_in_worker
+tests/integration/test_04a_worker.py::test_04a_job_for_missing_row_retries_then_fails_loud
+  /opt/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+tests/integration/test_16_3_2_acl_groups.py::test_16_3_2_acl_groups_lists_every_reported_group_with_counts
+  sys:1: SAWarning: SELECT statement has a cartesian product between FROM element(s) "g" and FROM element "source_items".  Apply join condition(s) between each element to resolve.
+
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_05b_mcp_endpoint.py::test_05b_s2_request_quota_blocks_the_call
+1 failed, 1495 passed, 42 skipped, 5 warnings in 1854.85s (0:30:54)
+EXIT=1

@@ -1,0 +1,102 @@
+TREE=96d3bf99a651b363f1b6f50f668435cae1c0b1db (git archive) + backend/tests/integration/test_tr3_252_client_ip.py from 8694a1dc00b639ff6a0cbee74a114f183cf8504f profile=llmaas
+ARGS=-q tests/integration/test_tr3_252_client_ip.py
+ffcore from /alt/backend/ffcore/__init__.py
+F.F                                                                      [100%]
+=================================== FAILURES ===================================
+_______________ test_tr3_252_one_source_does_not_lock_the_others _______________
+
+app = <fastapi.applications.FastAPI object at 0x7f1b57c97f50>
+widget = {'project_id': UUID('bce5e39d-7387-4f7b-9f88-d37d85aa979c'), 'channel_id': '2784dd0e-a0b9-42ae-a0fd-c45081af0463', 'ke...5pJX-gQk9EORx8TOTSRW12P5km9wXTwNGhrOT9hl4XE', 'admin': <starlette.testclient.TestClient object at 0x7f1b57368f50>, ...}
+trusted = <function trusted.<locals>.apply at 0x7f1b55822d40>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1b55a06750>
+
+    def test_tr3_252_one_source_does_not_lock_the_others(app, widget, trusted, monkeypatch):
+        from ffcore.channels import kinds
+    
+        w = widget
+        trusted([PROXY])
+        monkeypatch.setattr(kinds, "EXCHANGE_PER_IP_PER_MIN", 2)
+        (since,) = w["pg"].execute("SELECT clock_timestamp()").fetchone()
+        proxy = _peer(app, PROXY)
+        try:
+            assert [_garbage(proxy, w, "203.0.113.7") for _ in range(3)][-1] == 429
+            token = _token(w["channel_id"], w["key"], w["user_email"])
+            other = proxy.post(
+                "/api/v1/auth/exchange",
+                json={"channel_id": w["channel_id"], "token": token},
+                headers={"X-Forwarded-For": "198.51.100.4"},
+            )
+>           assert other.status_code == 200, other.text
+E           AssertionError: {"error":{"message":"Too many requests.","type":"rate_limit_error","code":"channel_rate_limited"}}
+E           assert 429 == 200
+E            +  where 429 = <Response [429 Too Many Requests]>.status_code
+
+tests/integration/test_tr3_252_client_ip.py:66: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 04:50:09,655 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-01 04:50:09,674 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=595
+2026-12-01 04:50:10,235 INFO ffcore.access access method=POST path=/api/v1/projects/bce5e39d-7387-4f7b-9f88-d37d85aa979c/channels status=201 ms=556
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=595
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/bce5e39d-7387-4f7b-9f88-d37d85aa979c/channels status=201 ms=556
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 04:50:10,598 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-01 04:50:10,615 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=401 ms=286
+2026-12-01 04:50:10,669 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=401 ms=50
+2026-12-01 04:50:10,697 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=429 ms=23
+2026-12-01 04:50:10,724 INFO ffcore.access access method=POST path=/api/v1/auth/exchange status=429 ms=23
+2026-12-01 04:50:18,499 ERROR ffcore.readiness warmup failed: ModelMissing
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=401 ms=286
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=401 ms=50
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=429 ms=23
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/exchange status=429 ms=23
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+_____________ test_tr3_252_allowed_cidrs_follow_the_trusted_header _____________
+
+app = <fastapi.applications.FastAPI object at 0x7f1b57c97f50>
+owner = (UUID('74174aec-70fa-46fc-be20-13fae34036c3'), <starlette.testclient.TestClient object at 0x7f1b57368e30>)
+probe = <function acl_role_of at 0x7f1b593db2e0>
+trusted = <function trusted.<locals>.apply at 0x7f1ab96a9440>
+
+    def test_tr3_252_allowed_cidrs_follow_the_trusted_header(app, owner, probe, trusted):
+        project, client = owner
+        created = _create(client, project, allowed_cidrs=["203.0.113.0/24"])
+        trusted([PROXY])
+    
+        def who(peer, forwarded):
+            c = _peer(app, peer)
+            try:
+                headers = {"Authorization": f"Bearer {created['key']}", "X-Forwarded-For": forwarded}
+                return c.get(PROBE, headers=headers).status_code
+            finally:
+                c.__exit__(None, None, None)
+    
+>       assert who(PROXY, "203.0.113.7") == 200
+E       AssertionError: assert 403 == 200
+E        +  where 403 = <function test_tr3_252_allowed_cidrs_follow_the_trusted_header.<locals>.who at 0x7f1ab9708ea0>('172.18.0.9', '203.0.113.7')
+
+tests/integration/test_tr3_252_client_ip.py:113: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 04:50:19,335 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 04:50:19,451 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-01 04:50:19,468 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=131
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=131
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 04:50:19,531 INFO ffcore.access access method=POST path=/api/v1/projects/74174aec-70fa-46fc-be20-13fae34036c3/api-keys status=201 ms=58
+2026-12-01 04:50:19,598 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 04:50:19,684 INFO ffcore.access access method=GET path=/__test03c/whoami status=403 ms=83
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/74174aec-70fa-46fc-be20-13fae34036c3/api-keys status=201 ms=58
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=GET path=/__test03c/whoami status=403 ms=83
+=========================== short test summary info ============================
+FAILED tests/integration/test_tr3_252_client_ip.py::test_tr3_252_one_source_does_not_lock_the_others
+FAILED tests/integration/test_tr3_252_client_ip.py::test_tr3_252_allowed_cidrs_follow_the_trusted_header
+2 failed, 1 passed in 24.63s
+EXIT=1

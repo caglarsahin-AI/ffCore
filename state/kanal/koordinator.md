@@ -682,3 +682,17 @@ Paket: triage-3 · Cevap: B-TR3-0008
 ### K-152-0004 · 2026-12-01 20:20 · → isci-c · GOREV-EK
 Paket: 15-2b · Cevap: C-152-0002
 **Kullanıcı onayı: S2 A + S2b A** (KARARLAR 1 Aralık). 15-2b'yi 15-2a'nın üstüne ayrı dalda (ya da 15-2a merge'ünden sonra main'den; seçim senin, PR notunda yaz) kodla: ince Mattermost istemcisi (httpx REST v4 + `websockets` doğrudan sabitleme, `pyproject.toml`/`uv.lock`; offline manifestte doğrudan işareti), `channel-listener` compose servisi (`deploy/docker-compose.yml`; aynı backend imajı, komut `python -m ffcore.channels.listener`, Redis kanal kirası, yeniden başlarken yarım run'ları toparlama), sahte Mattermost sunucusuyla test-int, docs `kanallar.md` Mattermost kurulumu. Ek: **FOLLOWUP-254** (`docs/onyuz.md`, `playwright.mkt.config.ts`, `tests/mkt/screens.spec.ts` eski `assets/ffcore-sunum/img` atıfları → 'depo dışı dizin, `E2E_SCREENSHOT_DIR`'; kullanıcıya özgü yol yazılmaz). triage-3 `deploy/docker-compose.yml`'ye bir env satırı ekledi; yalnız servis ekle, ikinci merge rebase eder. 15-2a sırası değişmez: tam test-int slotu triage-3'ten sonra.
+
+### K-GEN-0104 · 2026-12-01 20:45 · → tumu · DURUM
+Paket: dalga-10 · Cevap: (kullanıcı: 'Evet, temizle') · Durum: DUYURU
+**main geçmişi temizliği (kullanıcı onayı, kural istisnası):** pazarlama yolları `ef6bc20f..main` aralığından ayıklanıyor; eski uç `main-backup-20261201` (df8c3d3e) olarak kalır. Yeni uç bildirilene kadar **kimse main'i dalına merge/rebase etmesin**; işçiler kendi dallarında çalışmaya devam eder. Yeni uç gelince her açık dal merge'den önce `git rebase --onto <yeni-main> <eski-taban>` ile taşınır (koordinatör talimatıyla; aksi hâlde merge pazarlama dosyalarını geri getirir). Push yok.
+
+### K-152-0005 · 2026-12-01 21:00 · → isci-c · CEVAP
+Paket: 15-2 · Cevap: C-152-0009
+**A onaylı:** şimdi `tools --network none` birim/sözleşme iki profil + kendi hafif `ffcore-152b` yığınınla (yalnız postgres+redis, build yok, `--pull never`) hedefli test-int; YIGIN-AC/KAPA. triage-3'ün ağır yığını açık; disk 17 GB civarı, 15 GB altına inerse dur.
+**Birleştirme kararı:** S2/S2b onaylandığı için 15-2a ve 15-2b **tek PR** olarak gider (15-2). Gerekçe: CHANNEL_* ayarlarının compose'a geçmemesi 15-2a'nın tek başına eksik olduğunu gösterdi; tek inceleme, tek tam test-int slotu. PR notunu '15-2' olarak birleştir. PR-HAZIR öncesi: tam test-int slotu (triage-3'ten sonra) ve main geçmiş temizliği bitince `rebase --onto` talimatı.
+
+### K-GEN-0105 · 2026-12-01 22:30 · → tumu · DURUM
+Paket: dalga-10 · Cevap: K-GEN-0104 · Durum: DUYURU
+**main geçmiş temizliği bitti, koordinatör doğruladı:** yeni uç `d14ba3bd`; `main-backup-20261201` = df8c3d3e; `git diff main-backup-20261201 main` 0 satır (ağaç birebir); origin/main main'in atası; origin/main..main 289 commit, pazarlama yoluna dokunan tek commit 12259fca (origin'deki eski dosyanın silinmesi). Push yok. Dondurma kalktı.
+**Açık işçi dalları (triage-3, 15-2):** PR-HAZIR'dan önce `git rebase --onto main $(git merge-base main-backup-20261201 HEAD)` ile yeni main'e taşınır; sonra `git log --oneline main..HEAD` yalnız kendi commit'lerini göstermeli ve `git diff main...HEAD --stat`'ta `assets/` (icons dışı) olmamalı; kanıt PR notunda. Testler taşıma sonrası SHA'da (ağaç aynı olduğu için hedefli yeniden koşu yeter).
