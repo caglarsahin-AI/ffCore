@@ -1,0 +1,18 @@
+<svg class="d" viewBox="0 0 600 330" role="img" aria-label="Anomali ve tahmin grafiği">
+        <text x="14" y="20" font-size="13" font-weight="600">DE · günlük sipariş ve Klarna hata oranı (temsili)</text>
+        <g class="ln" stroke-width="1"><line x1="40" y1="60" x2="40" y2="200"/><line x1="40" y1="200" x2="580" y2="200"/><line x1="40" y1="130" x2="580" y2="130" stroke-dasharray="3 4"/></g>
+        <path d="M40 150 L80 140 L120 146 L160 132 L200 138 L240 126 L280 134 L320 120 L360 128 L400 118 L420 112" class="ac" fill="none" stroke-width="2.5"/>
+        <path d="M420 112 L440 150 L460 168 L480 172" fill="none" stroke="var(--warn)" stroke-width="2.5"/>
+        <path d="M480 172 L520 150 L560 128 L580 122" fill="none" class="ac" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <path d="M480 172 L520 136 L560 108 L580 100 L580 146 L560 148 L520 164 L480 172 Z" class="fa" opacity=".15"/>
+        <circle cx="460" cy="168" r="6" fill="var(--warn)"/>
+        <rect x="300" y="60" width="200" height="40" rx="8" class="fp2" stroke="var(--warn)"/>
+        <text x="312" y="77" font-size="11" font-weight="600">Anomali · Salı 09:40</text><text x="312" y="92" font-size="11" class="m">Dönüşüm %30 ↓ · Klarna hata ×3</text>
+        <line x1="460" y1="162" x2="420" y2="100" stroke="var(--warn)" stroke-width="1"/>
+        <text x="500" y="118" font-size="11" class="m">Tahmin bandı</text>
+        <g font-size="11" class="m"><text x="40" y="216">1 Kas</text><text x="200" y="216">8 Kas</text><text x="360" y="216">15 Kas</text><text x="520" y="216">22 Kas</text></g>
+        <rect x="40" y="236" width="540" height="80" rx="10" class="fp2 ac2" stroke-width="1.5"/>
+        <text x="54" y="258" font-size="12" font-weight="600">YZ asistanın sabah özeti</text>
+        <text x="54" y="277" font-size="11.5">"Almanya'da dönüşüm %30 düştü. Aynı saatte Klarna hata oranı 3 kat; fiyat gösterimi KDV'siz görünmüş.</text>
+        <text x="54" y="294" font-size="11.5">Önerilen aksiyon: fiyat şablonunu geri al, Klarna'ya bildir. <tspan class="fa2" font-weight="600">Onayınızı bekliyor.</tspan>"</text>
+      </svg>

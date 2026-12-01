@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FFCore · Exporgin sunumu</title>
+<style>
+  :root{
+    --bg:#0e141b; --panel:#161f29; --panel-2:#1c2733; --ink:#e9eff5; --muted:#9db0c2; --line:#273646;
+    --accent:#4cc3a8; --accent-2:#f4b942; --warn:#ff8a65; --ok:#4cc3a8; --soon:#f4b942; --later:#8aa0b4;
+    --shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f3f6f9; --panel:#ffffff; --panel-2:#f7f9fb; --ink:#15202b; --muted:#56687a; --line:#dbe3ea; --accent:#0f8f75; --accent-2:#b57f00; --warn:#c2410c; --later:#6b7f93; --shadow:0 14px 40px rgba(20,40,60,.14); }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  .deck{height:100%;display:flex;flex-direction:column}
+  .slide{display:none;flex:1;padding:40px 64px 28px;max-width:1320px;margin:0 auto;width:100%;position:relative}
+  .slide.active{display:flex;flex-direction:column}
+  .kicker{color:var(--accent);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem;margin:0 0 6px}
+  h1{font-size:2.5rem;line-height:1.12;margin:0 0 14px}
+  h2{font-size:1.8rem;line-height:1.2;margin:0 0 16px}
+  h3{font-size:1.05rem;margin:0 0 8px;color:var(--accent-2)}
+  p{margin:0 0 10px}
+  .lead{font-size:1.15rem;color:var(--muted)}
+  ul{margin:0;padding-left:1.15em} li{margin:0 0 6px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  .split{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center;flex:1}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .card h3{margin-top:0}
+  .tag{display:inline-block;font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);margin-left:6px;vertical-align:middle;letter-spacing:0}
+  .tag.ok{color:var(--ok);border-color:var(--ok)} .tag.soon{color:var(--soon);border-color:var(--soon)} .tag.later{color:var(--later);border-color:var(--later)}
+  .stat{text-align:left;display:flex;gap:14px;align-items:center}
+  .stat .big{font-size:2.1rem;font-weight:700;color:var(--accent);line-height:1}
+  .stat small{color:var(--muted);display:block;font-size:.85rem}
+  .legend{color:var(--muted);font-size:.9rem;margin-top:auto;padding-top:12px}
+  .notes{display:none;margin-top:14px;padding:12px 14px;border-left:3px solid var(--accent-2);background:var(--panel);font-size:.9rem;color:var(--muted)}
+  .show-notes .notes{display:block}
+  .foot{display:flex;justify-content:space-between;align-items:center;padding:10px 64px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}
+  .foot .nav button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 10px;margin-left:6px;cursor:pointer}
+  /* ikonlar */
+  .ic{width:44px;height:44px;flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+  .ic.y{background:color-mix(in srgb,var(--accent-2) 16%,transparent);color:var(--accent-2)}
+  .ic.r{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+  .ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .card.ico{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+  /* kapak */
+  .cover{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;flex:1}
+  .logos{display:flex;align-items:center;gap:22px;margin-bottom:28px}
+  .logo-pill{background:#fff;border-radius:14px;padding:10px 18px;display:inline-flex;align-items:center;height:64px;box-shadow:var(--shadow)}
+  .logo-pill img{height:40px;width:auto;display:block}
+  .logo-ff{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:1.3rem}
+  .logo-ff img{height:44px;width:44px;border-radius:10px}
+  .plus{color:var(--muted);font-size:1.6rem}
+  .cover-art{position:relative;height:680px}
+  .cover-art .mock{position:absolute}
+  /* cihaz çerçevesi ve ekran görüntüleri */
+  .mock{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .mock .bar{height:26px;background:var(--panel-2);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 10px}
+  .mock .bar i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
+  .mock .bar span{margin-left:8px;font-size:.7rem;color:var(--muted)}
+  .shot img{display:block;width:100%;height:auto}
+  .shot.crop{max-height:330px;overflow:hidden}
+  .shot.crop img{object-fit:cover;object-position:top}
+  .cap{font-size:.8rem;color:var(--muted);margin-top:6px}
+  /* sohbet mockup */
+  .chat{padding:14px;display:flex;flex-direction:column;gap:10px;font-size:.88rem}
+  .bub{max-width:88%;padding:9px 12px;border-radius:14px;line-height:1.4}
+  .bub.u{align-self:flex-end;background:var(--accent);color:#06241d;border-bottom-right-radius:4px}
+  .bub.a{align-self:flex-start;background:var(--panel-2);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .src{display:flex;gap:8px;align-items:center;font-size:.76rem;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:6px 8px;margin-top:6px}
+  .src b{color:var(--ink)}
+  .src svg{fill:none;stroke:currentColor;stroke-width:1.8;flex:0 0 auto}
+  .tool{font-size:.76rem;color:var(--muted);border-left:3px solid var(--accent-2);padding:4px 8px;background:color-mix(in srgb,var(--accent-2) 8%,transparent);border-radius:0 6px 6px 0}
+  .appr{border:1px solid var(--accent-2);border-radius:10px;padding:10px 12px;font-size:.82rem;background:color-mix(in srgb,var(--accent-2) 8%,transparent)}
+  .appr .row{display:flex;justify-content:flex-start;gap:10px;margin-top:8px}
+  .btn{display:inline-block;padding:4px 12px;border-radius:7px;font-size:.78rem;font-weight:600;border:1px solid var(--line)}
+  .btn.p{background:var(--accent);color:#06241d;border-color:var(--accent)}
+  .mask{background:var(--line);border-radius:4px;padding:0 6px;color:var(--muted);font-family:ui-monospace,monospace;font-size:.76rem}
+  /* akış */
+  .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:stretch}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 12px 12px 14px;position:relative;font-size:.9rem}
+  .step .n{position:absolute;top:-10px;left:12px;background:var(--accent);color:#06241d;font-weight:700;font-size:.7rem;border-radius:999px;padding:1px 8px}
+  .step small{color:var(--muted);display:block;margin-top:4px}
+  /* svg genel */
+  svg.d{width:100%;height:auto;display:block}
+  svg.d text{fill:var(--ink);font-family:inherit}
+  svg.d .m{fill:var(--muted)}
+  svg.d .ln{stroke:var(--line)} svg.d .ac{stroke:var(--accent)} svg.d .ac2{stroke:var(--accent-2)}
+  svg.d .fa{fill:var(--accent)} svg.d .fa2{fill:var(--accent-2)} svg.d .fw{fill:var(--warn)} svg.d .fp{fill:var(--panel)} svg.d .fp2{fill:var(--panel-2)} svg.d .fl{fill:var(--line)}
+  .cat .card{padding:12px 14px}
+  .cat h3{font-size:.95rem;margin-bottom:6px}
+  .cat ul{list-style:none;padding:0}
+  .cat li{font-size:.84rem;margin:0 0 4px;padding-left:14px;position:relative;line-height:1.3}
+  .cat li::before{content:"";position:absolute;left:0;top:7px;width:7px;height:7px;border-radius:50%;background:var(--later)}
+  .cat li.ok::before{background:var(--ok)} .cat li.soon::before{background:var(--soon)}
+  .cat li small{color:var(--muted);font-size:.74rem;display:block}
+  .lang{display:inline-flex;gap:6px;flex-wrap:wrap}
+  .lang span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.8rem;background:var(--panel)}
+  /* sayfayı doldurma */
+  @media (min-width:1400px){ html{font-size:18px} }
+  .slide>.grid,.slide>.split,.slide>svg.d+.grid,.slide>.flow+.split{flex:1}
+  .slide>.grid{align-content:stretch}
+  .grid>.card{display:flex;flex-direction:column}
+  .grid>.card>svg.d{margin-top:auto}
+  .split{align-items:stretch}
+  .split>.card{display:flex;flex-direction:column;justify-content:center}
+  .split>.grid{align-content:stretch}
+  .split>div:not(.card):not(.grid){display:flex;flex-direction:column;justify-content:center}
+  .big .card{padding:26px 24px;font-size:1.12rem}
+  .big .ic{width:56px;height:56px;flex-basis:56px} .big .ic svg{width:32px;height:32px}
+  .big h3{font-size:1.25rem}
+  .foot{flex:0 0 auto}
+  @media (max-width: 1000px){
+    .slide{padding:24px 20px 20px}
+    .split,.cover,.g2,.g3,.g4,.flow,.card.ico{grid-template-columns:1fr}
+    .cover-art{height:auto}
+    .cover-art .mock{position:static;width:100% !important;margin-bottom:12px}
+    .foot{padding:10px 20px}
+    h1{font-size:1.8rem} h2{font-size:1.4rem}
+  }
+  @media print{
+    body{background:#fff;color:#000}
+    .slide{display:flex !important;flex-direction:column;page-break-after:always;min-height:100vh;box-shadow:none}
+    .foot{display:none} .notes{display:block}
+    .mock{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/><path d="M8 5.5l8 4.5"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-cite" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M6 16l4-5 4 3 5-7"/></symbol>
+    <symbol id="i-mask" viewBox="0 0 24 24"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M11 5c-.8 4-3.5 7.5-7 9M6 9c1.3 2.5 3.5 4.5 6 5.5M13 20l4-10 4 10M14.5 16.5h5"/></symbol>
+    <symbol id="i-pay" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18z"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  </defs>
+</svg>
+<div class="deck">
+
+<!-- 1 Kapak -->
+<section class="slide active">
+  <div class="cover">
+    <div>
+      <div class="logos">
+        <span class="logo-pill"><img src="img/exporgin-logo.png" alt="Exporgin" onerror="this.onerror=null;this.src='https://exporgin.com/cdn/shop/files/exp-logo_7bd66b24-bf59-4261-8acc-a4261c5b3fc7.png?v=1726217450&amp;width=400'"></span>
+        <span class="plus">+</span>
+        <span class="logo-ff"><img src="img/ffcore-logo.png" alt="FFCore">FFCore</span>
+      </div>
+      <p class="kicker">Exporgin için teklif</p>
+      <h1>Şirketinizi<br>YZ asistanlarıyla yönetin</h1>
+      <p class="lead">CEO'dan destek müdürüne her masada bir YZ asistanı: kurumun bilgisini bilir, kaynak gösterir, yetkisi kadar iş yapar. Aynı platform, aynı denetim izi; size ayrılmış kurulumda.</p>
+      <div class="grid g3" style="margin-top:22px">
+        <div class="card stat"><span class="ic"><svg><use href="#i-user"/></svg></span><div><span class="big">6</span><small>Yönetici YZ asistanı: CEO, CFO, COO, CMO, satış, destek</small></div></div>
+        <div class="card stat"><span class="ic y"><svg><use href="#i-bolt"/></svg></span><div><span class="big">37</span><small>Uzman alt ajan; tedarikten gümrüğe, kampanyadan mutabakata</small></div></div>
+        <div class="card stat"><span class="ic r"><svg><use href="#i-shield"/></svg></span><div><span class="big">%100</span><small>Kaynaklı cevap; her para hareketi insan onayından geçer</small></div></div>
+      </div>
+    </div>
+    <div class="cover-art">
+      <div class="mock" style="left:0;top:10px;width:78%;z-index:2">
+        <div class="bar"><i></i><i></i><i></i><span>CEO YZ asistanı · temsili</span></div>
+        <div class="chat">
+          <div class="bub u">Almanya'da geçen hafta ne oldu?</div>
+          <div class="bub a">Ciro <b>%12 düştü</b>. İki neden operasyonel: Klarna hata oranı 3 kat, DHL gecikmesi 2 gün; üçüncüsü kampanya takvimi. Karar bekleyen: fiyat şablonunun geri alımı (CFO onayında).
+            <div class="src"><svg width="14" height="14"><use href="#i-cite"/></svg><span><b>Kaynak:</b> Haftalık satış raporu · Ödeme hata özeti · Destek özeti (3 belge)</span></div>
+          </div>
+          <div class="bub u">Klarna hatasını kim çözüyor?</div>
+          <div class="bub a"><div class="tool">Araç · onay kuyruğu sorgusu · kişi verisi yok</div>Ödeme hata analisti nedeni buldu; düzeltme CFO onayında.</div>
+        </div>
+      </div>
+      <div class="mock" style="right:0;bottom:0;width:60%;z-index:3">
+        <div class="bar"><i></i><i></i><i></i><span>Onay kuyruğu · CFO · temsili</span></div>
+        <div style="padding:12px">
+          <div class="appr"><b>Fiyat şablonunu geri al · DE</b><br><span style="color:var(--muted)">YZ asistanı önerisi: KDV'siz fiyat gösterimi Klarna hatasının nedeni; eski şablona dön. Onaylayan: CFO</span>
+            <div class="row"><span class="btn p">Onayla</span><span class="btn">Reddet</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="notes"><b>Not:</b> Açılış 30 saniye. Vaat üç sayıda: altı yönetici YZ asistanı, 37 uzman alt ajan, %100 kaynaklı cevap ve onaylı işlem. "Sohbet botu" ve "çağrı merkezi" demeyin; "YZ asistanı" ve "dijital ekip" deyin. Sağdaki ekranlar temsili; YZ asistanlar arası görev devri yol haritasında (slayt 9 notu). Canlı demo 10. slaytta. Tarih ve sunan kişi altbilgide.</div>
+</section>
+
+<!-- 2 Sizi nasıl görüyoruz -->
+<section class="slide">
+  <p class="kicker">Sizi nasıl görüyoruz</p>
+  <h2>Ödevimizi yaptık; yanlışsa ilk üç dakikada düzeltin</h2>
+  <div class="split">
+    <div class="grid g2">
+      <div class="card ico"><span class="ic"><svg><use href="#i-globe"/></svg></span><div><h3>40+ ülke, Fransa merkezli</h3><p>Türkiye'nin ürünlerini (gıda, bakır, mücevher, kozmetik, ev) dünyaya satan e-ticaret.</p></div></div>
+      <div class="card ico"><span class="ic y"><svg><use href="#i-lang"/></svg></span><div><h3>5 dil, 5.000+ ürün</h3><div class="lang"><span>EN</span><span>DE</span><span>IT</span><span>ES</span><span>FR</span></div><p style="margin-top:8px">10.000+ müşteri, 4,8/5 puan.</p></div></div>
+      <div class="card ico"><span class="ic"><svg><use href="#i-pay"/></svg></span><div><h3>Shopify + yerel ödeme</h3><p>Klarna, BLIK, MB WAY, Satispay; FedEx/UPS/DHL ile kargo; toptan kanal.</p></div></div>
+      <div class="card ico"><span class="ic r"><svg><use href="#i-moon"/></svg></span><div><h3>Gözümüze çarpanlar</h3><ul style="font-size:.9rem"><li>Destek yalnız e-posta ve form; saatler sayfalar arasında farklı</li><li>Gümrük ve iade kuralları SSS'de dağınık</li><li>Sipariş takibi ayrı uygulamada</li></ul></div></div>
+    </div>
+    <div class="card" style="padding:10px">
+      <svg class="d" viewBox="0 0 560 300" role="img" aria-label="Saat dilimleri ve destek boşluğu">
+        <text x="16" y="24" font-size="13" font-weight="600">Müşteri soruları günün hangi saatinde geliyor? (temsili)</text>
+        <text x="16" y="42" font-size="11" class="m">Paris saatiyle · gölgeli bant: destek masası kapalı</text>
+        <rect x="40" y="60" width="500" height="150" rx="6" class="fp2"/>
+        <rect x="40" y="60" width="188" height="150" fill="currentColor" opacity=".10"/>
+        <rect x="415" y="60" width="125" height="150" fill="currentColor" opacity=".10"/>
+        <g class="fa" opacity=".9">
+          <rect x="44" y="170" width="16" height="40"/><rect x="64" y="160" width="16" height="50"/><rect x="84" y="150" width="16" height="60"/><rect x="104" y="140" width="16" height="70"/><rect x="124" y="128" width="16" height="82"/><rect x="144" y="120" width="16" height="90"/><rect x="164" y="134" width="16" height="76"/><rect x="184" y="150" width="16" height="60"/><rect x="204" y="162" width="16" height="48"/>
+          <rect x="232" y="150" width="16" height="60"/><rect x="252" y="130" width="16" height="80"/><rect x="272" y="110" width="16" height="100"/><rect x="292" y="100" width="16" height="110"/><rect x="312" y="96" width="16" height="114"/><rect x="332" y="104" width="16" height="106"/><rect x="352" y="118" width="16" height="92"/><rect x="372" y="128" width="16" height="82"/><rect x="392" y="140" width="16" height="70"/>
+          <rect x="420" y="128" width="16" height="82"/><rect x="440" y="116" width="16" height="94"/><rect x="460" y="124" width="16" height="86"/><rect x="480" y="140" width="16" height="70"/><rect x="500" y="150" width="16" height="60"/><rect x="520" y="158" width="16" height="52"/>
+        </g>
+        <g font-size="11" class="m"><text x="40" y="228">00</text><text x="120" y="228">04</text><text x="200" y="228">08</text><text x="290" y="228">12</text><text x="380" y="228">16</text><text x="460" y="228">20</text><text x="528" y="228">24</text></g>
+        <g font-size="11"><text x="60" y="78">Avustralya · Körfez · Asya</text><text x="250" y="78">Avrupa</text><text x="425" y="78">ABD · Kanada</text></g>
+        <line x1="40" y1="250" x2="540" y2="250" class="ln" stroke-width="1"/>
+        <text x="40" y="280" font-size="12">Soruların yaklaşık <tspan font-weight="700" class="fa">%45'i</tspan> masa kapalıyken gelir; cevap ertesi güne kalır.</text>
+      </svg>
+    </div>
+  </div>
+  <div class="notes"><b>Not:</b> Grafik temsilidir; gerçek dağılımı onların destek kutusundan çıkarırız. "Destek ekibiniz kaç kişi, hangi dillerde ve saatlerde boşluk var?" sorusunu burada sorun. Kaynak: exporgin.com (23 Kasım 2026).</div>
+</section>
+
+<!-- 3 Üç acı -->
+<section class="slide">
+  <p class="kicker">Üç acı</p>
+  <h2>E-ticarette en hızlı hissedilen üç maliyet</h2>
+  <div class="grid g3 big">
+    <div class="card"><span class="ic r" style="margin-bottom:12px"><svg><use href="#i-moon"/></svg></span><h3>1 · Gece ve çok dilli destek</h3><p>Avustralya, ABD ve Körfez soruları sizin gece saatlerinize düşer. 5 dilde, politikaya uygun, kaynaklı cevap insan gücüyle pahalı.</p>
+      <svg class="d" viewBox="0 0 300 70"><rect x="0" y="20" width="300" height="30" rx="6" class="fp2"/><rect x="0" y="20" width="135" height="30" rx="6" class="fw" opacity=".8"/><text x="8" y="40" font-size="12" fill="#fff" font-weight="600">Cevapsız saatler</text><text x="150" y="40" font-size="12">Mesai içi</text><text x="0" y="66" font-size="11" class="m">Bugün nasıl yapılıyor? ______</text></svg></div>
+    <div class="card"><span class="ic y" style="margin-bottom:12px"><svg><use href="#i-box"/></svg></span><h3>2 · İade ve gümrük kaynaklı kayıp</h3><p>Gümrük gecikmesi, ek vergi şaşkınlığı, hasarlı paket, yanlış beyan; her biri müşteri kaybı ve operasyon saati.</p>
+      <svg class="d" viewBox="0 0 300 70"><g font-size="11"><rect x="0" y="8" width="210" height="12" rx="3" class="fa2"/><text x="216" y="18">Gümrük sorusu</text><rect x="0" y="26" width="150" height="12" rx="3" class="fa2" opacity=".75"/><text x="156" y="36">Hasarlı paket</text><rect x="0" y="44" width="95" height="12" rx="3" class="fa2" opacity=".5"/><text x="101" y="54">Yanlış beyan</text></g><text x="0" y="68" font-size="11" class="m">Aylık kayıp? ______ (temsili oranlar)</text></svg></div>
+    <div class="card"><span class="ic" style="margin-bottom:12px"><svg><use href="#i-radar"/></svg></span><h3>3 · 40 ülkeyi aynı anda izleyememek</h3><p>Bir ülkede ödeme yöntemi bozulur, bir kargo firması gecikir, bir dilde dönüşüm düşer; kimse 40 kesiti elle izleyemez.</p>
+      <svg class="d" viewBox="0 0 300 70"><g class="fa" opacity=".85">
+        <rect x="0" y="8" width="22" height="22" rx="4"/><rect x="26" y="8" width="22" height="22" rx="4"/><rect x="52" y="8" width="22" height="22" rx="4"/><rect x="78" y="8" width="22" height="22" rx="4" class="fw"/><rect x="104" y="8" width="22" height="22" rx="4"/><rect x="130" y="8" width="22" height="22" rx="4"/><rect x="156" y="8" width="22" height="22" rx="4"/><rect x="182" y="8" width="22" height="22" rx="4"/><rect x="208" y="8" width="22" height="22" rx="4"/><rect x="234" y="8" width="22" height="22" rx="4"/>
+        <rect x="0" y="34" width="22" height="22" rx="4"/><rect x="26" y="34" width="22" height="22" rx="4"/><rect x="52" y="34" width="22" height="22" rx="4"/><rect x="78" y="34" width="22" height="22" rx="4"/><rect x="104" y="34" width="22" height="22" rx="4"/><rect x="130" y="34" width="22" height="22" rx="4"/><rect x="156" y="34" width="22" height="22" rx="4"/><rect x="182" y="34" width="22" height="22" rx="4" class="fw"/><rect x="208" y="34" width="22" height="22" rx="4"/><rect x="234" y="34" width="22" height="22" rx="4"/></g>
+        <text x="262" y="24" font-size="11">Ülke ×</text><text x="262" y="48" font-size="11">Kanal</text><text x="0" y="68" font-size="11" class="m">Son fark edilmeyen sorun? ______</text></svg></div>
+  </div>
+  <div class="notes"><b>Not:</b> Boşlukları toplantıda onlar doldurur; cevaplar pilotun hangi iki senaryoyla başlayacağını belirler. Rakamları biz vermiyoruz, onlardan alıyoruz.</div>
+</section>
+
+<!-- 4 FFCore nedir -->
+<section class="slide">
+  <p class="kicker">FFCore nedir</p>
+  <h2>Kurumun bilgisini, araçlarını ve kurallarını bilen dijital çalışanlar platformu</h2>
+  <div class="split">
+    <div class="card" style="padding:12px">
+      <svg class="d" viewBox="0 0 560 360" role="img" aria-label="FFCore katmanları">
+        <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9db0c2"/></marker></defs>
+        <g font-size="13">
+          <rect x="20" y="14" width="520" height="54" rx="10" class="fp2 ac" stroke-width="2"/><text x="280" y="36" text-anchor="middle" font-weight="600">Kullanıcı yüzeyleri</text><text x="280" y="55" text-anchor="middle" font-size="11" class="m">Sohbet · yönetim konsolu · OpenAI uyumlu API · widget, WhatsApp, Slack (yol haritası)</text>
+          <rect x="20" y="92" width="520" height="70" rx="10" class="fp2 ac2" stroke-width="2"/><text x="280" y="115" text-anchor="middle" font-weight="600">YZ asistanları</text>
+          <g font-size="11"><rect x="40" y="126" width="110" height="24" rx="12" class="fl"/><text x="95" y="142" text-anchor="middle">Destek</text><rect x="160" y="126" width="110" height="24" rx="12" class="fl"/><text x="215" y="142" text-anchor="middle">Operasyon</text><rect x="280" y="126" width="110" height="24" rx="12" class="fl"/><text x="335" y="142" text-anchor="middle">Katalog</text><rect x="400" y="126" width="120" height="24" rx="12" class="fl"/><text x="460" y="142" text-anchor="middle">İcra kurulu</text></g>
+          <rect x="20" y="186" width="164" height="76" rx="10" class="fp2 ln" stroke-width="2"/><text x="102" y="212" text-anchor="middle" font-weight="600">Bilgi tabanı</text><text x="102" y="231" text-anchor="middle" font-size="11" class="m">Belge · SSS · politika</text><text x="102" y="247" text-anchor="middle" font-size="11" class="m">Confluence · Jira · klasör</text>
+          <rect x="198" y="186" width="164" height="76" rx="10" class="fp2 ln" stroke-width="2"/><text x="280" y="212" text-anchor="middle" font-weight="600">Araçlar</text><text x="280" y="231" text-anchor="middle" font-size="11" class="m">Shopify · kargo · muhasebe</text><text x="280" y="247" text-anchor="middle" font-size="11" class="m">OpenAPI → MCP · SQL (salt okunur)</text>
+          <rect x="376" y="186" width="164" height="76" rx="10" class="fp2 ln" stroke-width="2"/><text x="458" y="212" text-anchor="middle" font-weight="600">Kurallar</text><text x="458" y="231" text-anchor="middle" font-size="11" class="m">Onay kuyruğu · kişi verisi maskesi</text><text x="458" y="247" text-anchor="middle" font-size="11" class="m">İzin listesi · denetim izi</text>
+          <rect x="20" y="286" width="520" height="56" rx="10" class="fp2 ac" stroke-width="2"/><text x="280" y="308" text-anchor="middle" font-weight="600">Model geçidi ve izleme</text><text x="280" y="327" text-anchor="middle" font-size="11" class="m">Azure OpenAI (AB) · Anthropic · açık modeller · kota, harcama tavanı, değerlendirme</text>
+          <line x1="280" y1="68" x2="280" y2="90" stroke="#9db0c2" marker-end="url(#ar)"/><line x1="280" y1="162" x2="280" y2="184" stroke="#9db0c2" marker-end="url(#ar)"/><line x1="280" y1="262" x2="280" y2="284" stroke="#9db0c2" marker-end="url(#ar)"/>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <ul style="font-size:1rem">
+        <li><b>Yüzeyler:</b> sohbet ekranı, yönetim konsolu, OpenAI uyumlu API; web widget ve WhatsApp/Slack yol haritasında</li>
+        <li><b>YZ asistanlar:</b> her biri kendi talimatı, araç seti ve yetkisiyle; onay kuralları ve zaman sınırları</li>
+        <li><b>Bilgi tabanı:</b> belgeler, SSS, politikalar, sözleşmeler; belge düzeyinde erişim; kaynaklardan düzenli senkron</li>
+        <li><b>Araçlar:</b> Shopify, kargo, muhasebe OpenAPI tanımıyla bağlanır; metinle veri sorgusu salt okunur</li>
+        <li><b>Kurallar:</b> kişi verisi maskesi, çıkış izin listesi, onay kuyruğu, denetim izi</li>
+        <li><b>Modeller:</b> sağlayıcı bağımsız, tek geçitten, kota ve harcama tavanıyla</li>
+      </ul>
+      <div class="mock shot crop" style="margin-top:16px;max-height:200px"><div class="bar"><i></i><i></i><i></i><span>Konsol · YZ asistan sihirbazı: araç başına onay (gerçek ekran)</span></div>
+        <picture><source srcset="img/10bp2-agent-wizard-tools-dark.png" media="(prefers-color-scheme: dark)"><img src="img/10bp2-agent-wizard-tools-light.png" alt="YZ asistan sihirbazı, araçlar sekmesi"></picture></div>
+    </div>
+  </div>
+  <div class="notes"><b>Not:</b> Tek cümle: "Model dışındaki her şey sizin alanınızda: bilgi, araçlar, kurallar, izleme." Model seçimi onların. Widget ve kanalların yol haritasında olduğunu burada söyleyin, sonra değil. Alttaki ekran gerçek konsol görüntüsü (test verisiyle).</div>
+</section>
+
+<!-- 5 Dört ayrım -->
+<section class="slide">
+  <p class="kicker">Neden "sohbet botu" değil</p>
+  <h2>Dört ayrım</h2>
+  <div class="split">
+    <div class="grid g2">
+      <div class="card ico"><span class="ic"><svg><use href="#i-cite"/></svg></span><div><h3>Kaynaksız cevap yok</h3><p>Her cevap belgeyi, sayfayı ve güncelleme tarihini gösterir; bilgi yoksa "bilmiyorum" der. Uydurma yerine kayıtlı ret.</p></div></div>
+      <div class="card ico"><span class="ic y"><svg><use href="#i-check"/></svg></span><div><h3>Para ve veri hareketi onaydan geçer</h3><p>İade, fiyat değişikliği, tedarikçi siparişi: YZ asistanı hazırlar, yetkili onaylar; kim ve ne zaman denetim izinde.</p></div></div>
+      <div class="card ico"><span class="ic"><svg><use href="#i-chart"/></svg></span><div><h3>Her cevap izlenir ve ölçülür</h3><p>İzleme, değerlendirme setleri, kullanıcı geri bildirimi; kalite düşerse görünür, değişiklikler sınavla kanıtlanır.</p></div></div>
+      <div class="card ico"><span class="ic r"><svg><use href="#i-mask"/></svg></span><div><h3>Kişi verisi maskelenir</h3><p>Ad, adres, kimlik ve kart bilgisi modele ve loglara girmez; GDPR silme hakkı üründe; dış çıkışlar izin listesiyle.</p></div></div>
+    </div>
+    <div>
+      <div class="mock shot"><div class="bar"><i></i><i></i><i></i><span>Konsol · onay ekranı: YZ asistanı durdu, yetkili karar verir (gerçek ekran)</span></div>
+        <picture><source srcset="img/10bp2-approval-detail-dark.png" media="(prefers-color-scheme: dark)"><img src="img/10bp2-approval-detail-light.png" alt="Onay ekranı: bekleyen eylem, maskeli argümanlar, onayla/reddet"></picture></div>
+      <p class="cap">YZ asistanı eylemi hazırlar, durur; argümanlar maskeli görünür; en düşük yetkili rol ve süre sonu bellidir.</p>
+    </div>
+  </div>
+  <div class="notes"><b>Not:</b> Güven slaytı. Fransız şirket için GDPR cümlesini vurgulayın. Rakip adı anmayın; farkı davranışla anlatın. Sağdaki ekran gerçek üründen.</div>
+</section>
+
+<!-- 6 Senaryo 1 -->
+<section class="slide">
+  <p class="kicker">Senaryo 1 <span class="tag ok">Bugün var</span></p>
+  <h2>7/24 çok dilli destek YZ asistanı + iade/gümrük işleyici</h2>
+  <div class="flow" style="margin-top:8px">
+    <div class="step"><span class="n">1</span><b>Soru gelir</b><small>5 dil; web sohbeti, e-posta, ileride WhatsApp</small></div>
+    <div class="step"><span class="n">2</span><b>Bilgi tabanı</b><small>SSS, kargo, iade, gümrük, ödeme politikaları</small></div>
+    <div class="step"><span class="n">3</span><b>Shopify sorgusu</b><small>Sipariş durumu, kargo takibi (OpenAPI aracı)</small></div>
+    <div class="step"><span class="n">4</span><b>Kaynaklı cevap</b><small>Politika maddesi ve sipariş verisiyle</small></div>
+    <div class="step"><span class="n">5</span><b>İade talebi</b><small>Fotoğraf + politika → karar taslağı → <b>onay</b> → işlem</small></div>
+  </div>
+  <div class="split" style="margin-top:18px">
+    <div class="mock">
+      <div class="bar"><i></i><i></i><i></i><span>Destek YZ asistanı · IT · temsili</span></div>
+      <div class="chat">
+        <div class="bub u">Il pacco è arrivato con la cezve ammaccata. Voglio il rimborso.</div>
+        <div class="bub a">Mi dispiace. Per prodotti danneggiati il rimborso completo è previsto entro 14 giorni con una foto del danno. Può caricarla qui?
+          <div class="src"><svg width="14" height="14"><use href="#i-cite"/></svg><span><b>Kaynak:</b> İade politikası › 4.2 Hasarlı ürün</span></div></div>
+        <div class="bub u">📷 foto_cezve.jpg</div>
+        <div class="bub a"><div class="tool">Araç · shopify.get_order #EXP-47990 · 64,90 € · teslim 18.11</div>Grazie. Ho preparato il rimborso completo; un collega lo conferma entro poche ore e riceverà un'e-mail.
+          <div class="appr" style="margin-top:8px">İade taslağı onay kuyruğuna gönderildi → <b>Destek müdürü</b></div></div>
+      </div>
+    </div>
+    <div class="grid" style="gap:12px">
+      <div class="card"><h3>Ölçüt</h3><ul><li>İlk cevap süresi (gece dâhil)</li><li>İnsan dokunuşu oranı</li><li>İade kararında politika uyumu</li></ul></div>
+      <div class="card"><h3>Sizden gerekenler</h3><ul><li>SSS ve politika metinleri (5 dil)</li><li>Shopify API erişimi (salt okunur + iade yetkisi onaylı)</li><li>Haftada 2 saat destek sorumlusu</li></ul></div>
+    </div>
+  </div>
+  <div class="notes"><b>Not:</b> Canlı demo burada ya da 10. slaytta: kaynak kartlı cevap, "siparişim nerede" aracı, iade talebinin onay kuyruğuna düşmesi. Dürüstlük: web widget dalga 10'da; pilotta sohbet bizim ekranımızda ya da Shopify sayfasına gömülü iframe ile. Soldaki konuşma temsilidir.</div>
+</section>
+
+<!-- 7 Senaryo 2 -->
+<section class="slide">
+  <p class="kicker">Senaryo 2 <span class="tag soon">Pilotta kurulur</span></p>
+  <h2>Operasyon anomali izleyici ve talep tahmini</h2>
+  <p class="lead" style="font-size:1rem">LLM hesap yapmaz; hesabı istatistik araçları yapar, YZ asistanı anlamlandırır, kök nedeni kazar, aksiyonu onaya sunar.</p>
+  <div class="split">
+    <div class="card" style="padding:12px">
+      <svg class="d" viewBox="0 0 600 330" role="img" aria-label="Anomali ve tahmin grafiği">
+        <text x="14" y="20" font-size="13" font-weight="600">DE · günlük sipariş ve Klarna hata oranı (temsili)</text>
+        <g class="ln" stroke-width="1"><line x1="40" y1="60" x2="40" y2="200"/><line x1="40" y1="200" x2="580" y2="200"/><line x1="40" y1="130" x2="580" y2="130" stroke-dasharray="3 4"/></g>
+        <path d="M40 150 L80 140 L120 146 L160 132 L200 138 L240 126 L280 134 L320 120 L360 128 L400 118 L420 112" class="ac" fill="none" stroke-width="2.5"/>
+        <path d="M420 112 L440 150 L460 168 L480 172" fill="none" stroke="var(--warn)" stroke-width="2.5"/>
+        <path d="M480 172 L520 150 L560 128 L580 122" fill="none" class="ac" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <path d="M480 172 L520 136 L560 108 L580 100 L580 146 L560 148 L520 164 L480 172 Z" class="fa" opacity=".15"/>
+        <circle cx="460" cy="168" r="6" fill="var(--warn)"/>
+        <rect x="300" y="60" width="200" height="40" rx="8" class="fp2" stroke="var(--warn)"/>
+        <text x="312" y="77" font-size="11" font-weight="600">Anomali · Salı 09:40</text><text x="312" y="92" font-size="11" class="m">Dönüşüm %30 ↓ · Klarna hata ×3</text>
+        <line x1="460" y1="162" x2="420" y2="100" stroke="var(--warn)" stroke-width="1"/>
+        <text x="500" y="118" font-size="11" class="m">Tahmin bandı</text>
+        <g font-size="11" class="m"><text x="40" y="216">1 Kas</text><text x="200" y="216">8 Kas</text><text x="360" y="216">15 Kas</text><text x="520" y="216">22 Kas</text></g>
+        <rect x="40" y="236" width="540" height="80" rx="10" class="fp2 ac2" stroke-width="1.5"/>
+        <text x="54" y="258" font-size="12" font-weight="600">YZ asistanın sabah özeti</text>
+        <text x="54" y="277" font-size="11.5">"Almanya'da dönüşüm %30 düştü. Aynı saatte Klarna hata oranı 3 kat; fiyat gösterimi KDV'siz görünmüş.</text>
+        <text x="54" y="294" font-size="11.5">Önerilen aksiyon: fiyat şablonunu geri al, Klarna'ya bildir. <tspan class="fa2" font-weight="600">Onayınızı bekliyor.</tspan>"</text>
+      </svg>
+    </div>
+    <div class="grid" style="gap:12px">
+      <div class="card ico"><span class="ic"><svg><use href="#i-radar"/></svg></span><div><h3>İzlenen seriler</h3><ul style="font-size:.9rem"><li>Ödeme yöntemi × ülke hata oranı (Klarna, BLIK, MB WAY)</li><li>Kargo firması × ülke gecikme ve kayıp</li><li>SKU iade oranı, dil bazlı dönüşüm, sepet terk</li></ul></div></div>
+      <div class="card ico"><span class="ic y"><svg><use href="#i-chart"/></svg></span><div><h3>Talep tahmini</h3><ul style="font-size:.9rem"><li>SKU × ülke × hafta; mevsimsellik ve kampanya etkisi</li><li>Gıda raf ömrü ve Türkiye'den sevk süresiyle sipariş noktası</li><li>Tedarikçi sipariş taslağı → onay</li></ul></div></div>
+    </div>
+  </div>
+  <p class="legend">Ölçüt: fark etme süresi, yanlış alarm oranı, kurtarılan sipariş; tahminde haftalık hata (MAPE) ve stok yetmezliği sayısı. Veri: 18-24 ay sipariş geçmişi, kişi verisi olmadan, salt okunur raporlama veritabanına günlük aktarım.</p>
+  <div class="notes"><b>Not:</b> Tahmin ve anomali motoru bugün üründe yok; pilotta hafif istatistik araçları olarak birlikte kurulur, platformun araç uzantı noktasına takılır. Değer YZ asistanın açıklama ve aksiyon katmanında. Grafik temsilidir.</div>
+</section>
+
+<!-- 8a Veri temeli: neden -->
+<section class="slide">
+  <p class="kicker">Veri temeli</p>
+  <h2>YZ asistanı ancak verisi kadar iyidir: toplamak ve standartlaştırmak önce gelir</h2>
+  <div class="split">
+    <div class="card" style="padding:12px">
+      <svg class="d" viewBox="0 0 600 340" role="img" aria-label="Dağınık veri ve standart katman">
+        <defs><marker id="ar4" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9db0c2"/></marker></defs>
+        <g font-size="11.5">
+          <text x="14" y="22" font-size="13" font-weight="600">Bugün: her sistem kendi biçiminde</text>
+          <g class="fp2">
+            <rect x="14" y="36" width="120" height="40" rx="8" stroke="var(--line)"/><rect x="14" y="84" width="120" height="40" rx="8" stroke="var(--line)"/><rect x="14" y="132" width="120" height="40" rx="8" stroke="var(--line)"/><rect x="14" y="180" width="120" height="40" rx="8" stroke="var(--line)"/><rect x="14" y="228" width="120" height="40" rx="8" stroke="var(--line)"/><rect x="14" y="276" width="120" height="40" rx="8" stroke="var(--line)"/>
+          </g>
+          <text x="74" y="53" text-anchor="middle" font-weight="600">Shopify</text><text x="74" y="68" text-anchor="middle" font-size="10" class="m">sipariş · UTC · EUR</text>
+          <text x="74" y="101" text-anchor="middle" font-weight="600">Klarna · PayPal</text><text x="74" y="116" text-anchor="middle" font-size="10" class="m">ödeme · yerel saat · 5 para birimi</text>
+          <text x="74" y="149" text-anchor="middle" font-weight="600">DHL · UPS · FedEx</text><text x="74" y="164" text-anchor="middle" font-size="10" class="m">takip · 3 ayrı durum kodu</text>
+          <text x="74" y="197" text-anchor="middle" font-weight="600">GA4 · Reklam</text><text x="74" y="212" text-anchor="middle" font-size="10" class="m">oturum · ülke kodu farklı</text>
+          <text x="74" y="245" text-anchor="middle" font-weight="600">Muhasebe</text><text x="74" y="260" text-anchor="middle" font-size="10" class="m">fatura · aylık · TRY/EUR</text>
+          <text x="74" y="293" text-anchor="middle" font-weight="600">Excel · tedarikçi</text><text x="74" y="308" text-anchor="middle" font-size="10" class="m">ürün · elle · sürümsüz</text>
+          <g stroke="#9db0c2" stroke-width="1.2" fill="none">
+            <path d="M134 56 C 190 56, 190 176, 230 176" marker-end="url(#ar4)"/><path d="M134 104 C 190 104, 190 176, 230 176" marker-end="url(#ar4)"/><path d="M134 152 C 190 152, 190 176, 230 176" marker-end="url(#ar4)"/><path d="M134 200 C 190 200, 190 176, 230 176" marker-end="url(#ar4)"/><path d="M134 248 C 190 248, 190 176, 230 176" marker-end="url(#ar4)"/><path d="M134 296 C 190 296, 190 176, 230 176" marker-end="url(#ar4)"/>
+          </g>
+          <rect x="234" y="60" width="150" height="232" rx="12" class="fp2 ac2" stroke-width="2"/>
+          <text x="309" y="86" text-anchor="middle" font-weight="700">Standart katman</text>
+          <text x="309" y="110" text-anchor="middle" font-size="10.5" class="m">tek sipariş tanımı</text><text x="309" y="128" text-anchor="middle" font-size="10.5" class="m">tek ülke ve para birimi kodu</text><text x="309" y="146" text-anchor="middle" font-size="10.5" class="m">tek saat dilimi (UTC)</text><text x="309" y="164" text-anchor="middle" font-size="10.5" class="m">ortak kargo durumu</text><text x="309" y="182" text-anchor="middle" font-size="10.5" class="m">SKU ana verisi</text><text x="309" y="200" text-anchor="middle" font-size="10.5" class="m">kişi verisi ayrılmış</text><text x="309" y="218" text-anchor="middle" font-size="10.5" class="m">her satırın kaynağı ve zamanı</text>
+          <text x="309" y="250" text-anchor="middle" font-size="10.5" font-weight="600">günlük · otomatik · izlenir</text>
+          <text x="309" y="272" text-anchor="middle" font-size="10.5" class="m">(FFEngine, sonraki slayt)</text>
+          <line x1="384" y1="176" x2="430" y2="176" stroke="#9db0c2" stroke-width="1.5" marker-end="url(#ar4)"/>
+          <rect x="434" y="60" width="152" height="232" rx="12" class="fp2 ac" stroke-width="2"/>
+          <text x="510" y="86" text-anchor="middle" font-weight="700">YZ asistanları</text>
+          <text x="510" y="112" text-anchor="middle" font-size="10.5" class="m">haftalık yönetim özeti</text><text x="510" y="130" text-anchor="middle" font-size="10.5" class="m">anomali ve talep tahmini</text><text x="510" y="148" text-anchor="middle" font-size="10.5" class="m">ödeme hata analisti</text><text x="510" y="166" text-anchor="middle" font-size="10.5" class="m">mutabakat, KDV/OSS</text><text x="510" y="184" text-anchor="middle" font-size="10.5" class="m">"neden" analisti</text>
+          <text x="510" y="222" text-anchor="middle" font-size="10.5">Aynı soruya</text><text x="510" y="238" text-anchor="middle" font-size="10.5" font-weight="600" class="fa">tek cevap</text><text x="510" y="256" text-anchor="middle" font-size="10.5" class="m">kaynağıyla, her masada</text>
+          <text x="300" y="330" text-anchor="middle" font-size="11" class="m">Standart yoksa: üç rapor üç farklı ciro söyler; YZ asistanı da üçünü söyler. Veri sınırı belli olmazsa kişi verisi modele sızar.</text>
+        </g>
+      </svg>
+    </div>
+    <div class="grid" style="gap:12px">
+      <div class="card ico"><span class="ic r"><svg><use href="#i-radar"/></svg></span><div><h3>Kurumlarda tipik durum</h3><ul style="font-size:.92rem"><li>Veri 6-10 sistemde, her biri kendi kodlaması ve saat dilimiyle; "Almanya cirosu" üç raporda üç rakam</li><li>Toplama elle (dışa aktar, Excel'de birleştir); kim, ne zaman, hangi sürüm belli değil</li><li>Kişi verisi analiz tablolarının içinde; paylaşmak ve modele vermek riskli</li></ul></div></div>
+      <div class="card ico"><span class="ic"><svg><use href="#i-check"/></svg></span><div><h3>Standartlaştırma ne kazandırır</h3><ul style="font-size:.92rem"><li><b>Tek doğru:</b> sipariş, ülke, para birimi, kargo durumu için tek tanım; her YZ asistanı aynı tabloya bakar</li><li><b>İzlenebilirlik:</b> her satırın kaynağı ve yüklenme zamanı; yanlış rakam köküne kadar sürülür</li><li><b>Güvenli sınır:</b> kişi verisi ayrı katmanda kalır; YZ asistanlarına yalnız maskeli ve toplulaştırılmış veri gider</li><li><b>Hız:</b> anomali, tahmin ve mutabakat YZ asistanları ilk günden çalışır; her yeni YZ asistanı aynı temeli kullanır</li></ul></div></div>
+    </div>
+  </div>
+  <div class="notes"><b>Not:</b> Bu slayt "önce veri" argümanıdır; pilot kapsamında raporlama katmanını birlikte kurmayı teklif edin. Soru: "Ciro raporunu bugün kim, hangi kaynaktan hazırlıyor; iki rapor hiç çelişti mi?" Kişi verisi ayrımı GDPR argümanının da temelidir.</div>
+</section>
+
+<!-- 8b Veri temeli: FFEngine -->
+<section class="slide">
+  <p class="kicker">Veri temeli · FFEngine <span class="tag soon">Pilotta kurulur</span></p>
+  <h2>Veriyi FFEngine ile toplarız: formla tanımlanan, günlük çalışan, izlenen akışlar</h2>
+  <svg class="d" viewBox="0 0 1180 150" role="img" aria-label="FFEngine veri akışı">
+    <defs><marker id="ar5" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9db0c2"/></marker></defs>
+    <g font-size="12">
+      <rect x="10" y="20" width="220" height="110" rx="12" class="fp2 ln" stroke-width="1.5"/><text x="120" y="44" text-anchor="middle" font-weight="700">Kaynaklar</text>
+      <text x="120" y="66" text-anchor="middle" font-size="11" class="m">Shopify · Klarna/PayPal · kargo</text><text x="120" y="84" text-anchor="middle" font-size="11" class="m">GA4 · reklam · muhasebe</text><text x="120" y="102" text-anchor="middle" font-size="11" class="m">Excel/CSV · veritabanları</text><text x="120" y="120" text-anchor="middle" font-size="10.5" fill="var(--warn)">API: dışa aktarım ya da bağlayıcı (keşifte)</text>
+      <line x1="230" y1="75" x2="268" y2="75" stroke="#9db0c2" stroke-width="2" marker-end="url(#ar5)"/>
+      <rect x="272" y="10" width="420" height="130" rx="12" class="fp2 ac2" stroke-width="2"/><text x="482" y="34" text-anchor="middle" font-weight="700">FFEngine (Apache Airflow üzerinde)</text>
+      <g font-size="11">
+        <rect x="286" y="48" width="126" height="36" rx="8" class="fl"/><text x="349" y="64" text-anchor="middle" font-weight="600">1 · Plan</text><text x="349" y="78" text-anchor="middle" font-size="10" class="m">şema keşfi, yetki</text>
+        <rect x="420" y="48" width="126" height="36" rx="8" class="fl"/><text x="483" y="64" text-anchor="middle" font-weight="600">2 · Prepare</text><text x="483" y="78" text-anchor="middle" font-size="10" class="m">hedef tabloyu kendi kurar</text>
+        <rect x="554" y="48" width="126" height="36" rx="8" class="fl"/><text x="617" y="64" text-anchor="middle" font-weight="600">3 · Run</text><text x="617" y="78" text-anchor="middle" font-size="10" class="m">akışla taşır, sabit bellek</text>
+        <text x="482" y="104" text-anchor="middle" class="m">Flow Studio: kod yerine form · YAML, Git'te sürümlü · zamanlayıcı · bildirim</text>
+        <text x="482" y="122" text-anchor="middle" class="m">Yönetişim: veri soyağacı, şema sapması uyarısı, "kaç satır okundu/yazıldı"</text>
+      </g>
+      <line x1="692" y1="75" x2="730" y2="75" stroke="#9db0c2" stroke-width="2" marker-end="url(#ar5)"/>
+      <rect x="734" y="20" width="200" height="110" rx="12" class="fp2 ac" stroke-width="2"/><text x="834" y="44" text-anchor="middle" font-weight="700">Raporlama veritabanı</text>
+      <text x="834" y="66" text-anchor="middle" font-size="11" class="m">standart tablolar (Postgres)</text><text x="834" y="84" text-anchor="middle" font-size="11" class="m">kişi verisi ayrı, maskeli</text><text x="834" y="102" text-anchor="middle" font-size="11" class="m">günlük yenileme, geçmiş korunur</text><text x="834" y="120" text-anchor="middle" font-size="11" class="m">salt okunur erişim</text>
+      <line x1="934" y1="75" x2="972" y2="75" stroke="#9db0c2" stroke-width="2" marker-end="url(#ar5)"/>
+      <rect x="976" y="20" width="194" height="110" rx="12" class="fp2 ac" stroke-width="2"/><text x="1073" y="44" text-anchor="middle" font-weight="700">FFCore YZ asistanları</text>
+      <text x="1073" y="66" text-anchor="middle" font-size="11" class="m">metinle SQL (salt okunur)</text><text x="1073" y="84" text-anchor="middle" font-size="11" class="m">anomali · tahmin araçları</text><text x="1073" y="102" text-anchor="middle" font-size="11" class="m">yönetim özeti · "neden"</text><text x="1073" y="120" text-anchor="middle" font-size="11" class="m">her cevap tabloya kaynaklı</text>
+    </g>
+  </svg>
+  <div class="grid g3" style="flex:1;margin-top:10px">
+    <div class="card ico"><span class="ic y"><svg><use href="#i-bolt"/></svg></span><div><h3>Neden FFEngine</h3><ul style="font-size:.9rem"><li>Yeni kaynak eklemek Python yazmak değil, form doldurmak; analist de yapar</li><li>Hedef tablo yoksa kendisi oluşturur; şema değişirse uyarır, sessizce bozulmaz</li><li>Büyük tabloları akışla taşır, sabit bellekle; gece penceresine sığar</li><li>Açık kaynak Airflow üstünde, lisans kilidi yok; aynı FF ailesinden</li></ul></div></div>
+    <div class="card ico"><span class="ic"><svg><use href="#i-cal"/></svg></span><div><h3>Pilotta nasıl kurulur</h3><ul style="font-size:.9rem"><li><b>1. hafta:</b> Shopify sipariş/iade dışa aktarımı ve ödeme raporları; standart sipariş tablosu</li><li><b>2. hafta:</b> kargo takip ve ödeme hata serileri; ülke, para birimi, saat dilimi tekleştirilir</li><li><b>3. hafta+:</b> GA4/reklam ve muhasebe; 18-24 ay geçmiş tek seferde yüklenir</li><li>Her akış günlük çalışır, bildirim ve soyağacı açık</li></ul></div></div>
+    <div class="card ico"><span class="ic r"><svg><use href="#i-lock"/></svg></span><div><h3>Sınırlar ve dürüst notlar</h3><ul style="font-size:.9rem"><li>Kişi verisi (ad, adres, e-posta) raporlama katmanına girmez; gerekirse sahte anahtarla</li><li>Raporlama veritabanı sizin kurulumunuzda, salt okunur; FFCore ona yalnız SQL aracıyla bakar</li><li>API kaynakları için dışa aktarım mı bağlayıcı mı, keşifte netleşir</li><li>FFEngine ayrı üründür; pilotta kurulum kalemine dâhil edilir</li></ul></div></div>
+  </div>
+  <div class="notes"><b>Not:</b> FFEngine'i uzun anlatmayın; "veriyi toplayan, standartlaştıran ve izleyen motor" cümlesi yeter. Teknik dinleyici isterse Flow Studio ve yönetişim ekranı ayrı toplantıda gösterilir. Shopify/Klarna gibi API kaynakları için FFEngine'in hazır bağlayıcısı olup olmadığı bu sunum için doğrulanmadı; dışa aktarım dosyası yolu her durumda çalışır.</div>
+</section>
+
+<!-- 8 Senaryo 3 -->
+<section class="slide">
+  <p class="kicker">Senaryo 3 <span class="tag ok">Bugün var</span></p>
+  <h2>Katalog içerik üreticisi ve gıda uyum denetçisi</h2>
+  <div class="split">
+    <div>
+      <svg class="d" viewBox="0 0 600 170" role="img" aria-label="Katalog akışı">
+        <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9db0c2"/></marker></defs>
+        <g font-size="12">
+          <rect x="4" y="30" width="120" height="100" rx="10" class="fp2 ln" stroke-width="1.5"/><text x="64" y="58" text-anchor="middle" font-weight="600">Tedarikçi</text><text x="64" y="78" text-anchor="middle" class="m" font-size="11">TR metin · Excel</text><text x="64" y="94" text-anchor="middle" class="m" font-size="11">PDF · sertifika</text>
+          <rect x="160" y="30" width="130" height="100" rx="10" class="fp2 ac2" stroke-width="1.5"/><text x="225" y="58" text-anchor="middle" font-weight="600">YZ asistanı</text><text x="225" y="78" text-anchor="middle" class="m" font-size="11">5 dilde açıklama, SEO</text><text x="225" y="94" text-anchor="middle" class="m" font-size="11">Alerjen ve içerik tablosu</text><text x="225" y="110" text-anchor="middle" class="m" font-size="11">Ülke ibareleri</text>
+          <rect x="326" y="30" width="130" height="100" rx="10" class="fp2 ac" stroke-width="1.5"/><text x="391" y="58" text-anchor="middle" font-weight="600">Uyum denetçisi</text><text x="391" y="78" text-anchor="middle" class="m" font-size="11">Zorunlu bilgi eksik mi?</text><text x="391" y="94" text-anchor="middle" class="m" font-size="11">Marka sesi puanı</text><text x="391" y="110" text-anchor="middle" font-size="11" fill="var(--warn)">Eksikte yayın durur</text>
+          <rect x="492" y="30" width="104" height="100" rx="10" class="fp2 ln" stroke-width="1.5"/><text x="544" y="58" text-anchor="middle" font-weight="600">İnsan onayı</text><text x="544" y="78" text-anchor="middle" class="m" font-size="11">Son bakış</text><text x="544" y="94" text-anchor="middle" class="m" font-size="11">Shopify'a yayın</text>
+          <line x1="124" y1="80" x2="158" y2="80" stroke="#9db0c2" marker-end="url(#ar2)"/><line x1="290" y1="80" x2="324" y2="80" stroke="#9db0c2" marker-end="url(#ar2)"/><line x1="456" y1="80" x2="490" y2="80" stroke="#9db0c2" marker-end="url(#ar2)"/>
+          <text x="300" y="158" text-anchor="middle" font-size="12" class="m">5.000 ürün × 5 dil = 25.000 metin; bugün kim, ne kadar sürede yazıyor?</text>
+        </g>
+      </svg>
+      <div class="grid g2" style="margin-top:8px">
+        <div class="card"><h3>Değer ve ölçüt</h3><ul style="font-size:.92rem"><li>Ürün başına yayın süresi (5 dil)</li><li>Alerjen/içerik hatası sayısı</li><li>Tedarikçi sorusu: "helal sertifikası hangi tarihe kadar geçerli?"</li></ul></div>
+        <div class="card"><h3>Veri sınırı</h3><ul style="font-size:.92rem"><li>Belge dönüşümü (PDF, eski Office, MHTML) üründe</li><li>Her belge kalite kapılarından geçer; sessiz atlama yok</li><li>Kaynak sistem yetkisi indekse taşınır</li></ul></div>
+      </div>
+    </div>
+    <div>
+      <div class="mock shot crop" style="max-height:400px"><div class="bar"><i></i><i></i><i></i><span>Konsol · bilgi tabanı: belge yükleme ve kalite kapıları (gerçek ekran)</span></div>
+        <picture><source srcset="img/10bp1-kb-documents-dark.png" media="(prefers-color-scheme: dark)"><img src="img/10bp1-kb-documents-light.png" alt="Bilgi tabanı belgeleri, kalite kapıları"></picture></div>
+      <p class="cap">Her dosya üç kalite kapısından geçer; reddedilen belge nedeniyle görünür. Erişim rol bazında seçilir.</p>
+    </div>
+  </div>
+  <div class="notes"><b>Not:</b> 25.000 metni bugün nasıl yaptıklarını sorun. Confluence/Jira ve ağ klasörü senkronu bu hafta tamamlanıyor. Sağdaki ekran gerçek üründen (test belgesiyle).</div>
+</section>
+
+<!-- 9 İcra kurulu YZ asistanları -->
+<section class="slide">
+  <p class="kicker">İcra kurulu YZ asistanları <span class="tag ok">Bugün var</span> <span class="tag later">YZ asistanlar arası devir: yol haritası</span></p>
+  <h2>Her yöneticiye bir YZ asistanı; görür, yapar, onaylar yetkisi kadar</h2>
+  <svg class="d" viewBox="0 0 1180 400" role="img" aria-label="İcra kurulu YZ asistanları ve alt ajanlar">
+    <g font-size="12">
+      <rect x="10" y="340" width="1160" height="48" rx="10" class="fp2 ac" stroke-width="1.5"/>
+      <text x="590" y="360" text-anchor="middle" font-weight="600">Aynı platform · aynı denetim izi · proje bazlı görünürlük · kişi verisi maskesi · onay kuyruğu</text>
+      <text x="590" y="378" text-anchor="middle" class="m" font-size="11">Aynı soru ("Almanya'da ne oldu?") her YZ asistana yalnız kendi görebildiği veriden, kendi açısıyla cevap getirir.</text>
+      <g>
+        <rect x="10" y="10" width="185" height="70" rx="10" class="fp2 ac2" stroke-width="1.5"/>
+        <text x="102" y="36" text-anchor="middle" font-weight="700" font-size="14">CEO YZ asistanı</text><text x="102" y="56" text-anchor="middle" class="m" font-size="11">Görür: özet katmanı, kişi verisi yok</text>
+        <rect x="10" y="96" width="185" height="26" rx="6" class="fl"/><text x="102" y="113" text-anchor="middle" font-size="11">Haftalık yönetim özeti</text>
+        <rect x="10" y="128" width="185" height="26" rx="6" class="fl"/><text x="102" y="145" text-anchor="middle" font-size="11">"neden" analisti</text>
+        <rect x="10" y="160" width="185" height="26" rx="6" class="fl"/><text x="102" y="177" text-anchor="middle" font-size="11">Karar takibi</text>
+        <rect x="10" y="192" width="185" height="26" rx="6" class="fl"/><text x="102" y="209" text-anchor="middle" font-size="11">Toplantı ve karar YZ asistanı</text>
+        <rect x="10" y="224" width="185" height="26" rx="6" class="fl"/><text x="102" y="241" text-anchor="middle" font-size="11">Sözleşme ve belge sorgusu</text>
+        <rect x="10" y="276" width="185" height="48" rx="8" fill="none" class="ln" stroke-width="1.5"/><text x="102" y="296" text-anchor="middle" font-size="11" font-weight="600">Yapar / onaylar</text><text x="102" y="312" text-anchor="middle" font-size="11" class="m">İşlem başlatmaz; özet ve kanıt</text>
+        <line x1="102" y1="80" x2="102" y2="96" class="ln" stroke-width="1.5"/><line x1="102" y1="324" x2="102" y2="340" class="ln" stroke-width="1.5"/>
+      </g>
+      <g transform="translate(195,0)">
+        <rect x="10" y="10" width="185" height="70" rx="10" class="fp2 ac2" stroke-width="1.5"/>
+        <text x="102" y="36" text-anchor="middle" font-weight="700" font-size="14">CFO YZ asistanı</text><text x="102" y="56" text-anchor="middle" class="m" font-size="11">Görür: finans, ödeme (maskeli)</text>
+        <rect x="10" y="96" width="185" height="26" rx="6" class="fl"/><text x="102" y="113" text-anchor="middle" font-size="11">Mutabakat</text>
+        <rect x="10" y="128" width="185" height="26" rx="6" class="fl"/><text x="102" y="145" text-anchor="middle" font-size="11">Ödeme hata analisti</text>
+        <rect x="10" y="160" width="185" height="26" rx="6" class="fl"/><text x="102" y="177" text-anchor="middle" font-size="11">OSS/KDV özeti</text>
+        <rect x="10" y="192" width="185" height="26" rx="6" class="fl"/><text x="102" y="209" text-anchor="middle" font-size="11">Nakit tahmini</text>
+        <rect x="10" y="276" width="185" height="48" rx="8" fill="none" class="ln" stroke-width="1.5"/><text x="102" y="296" text-anchor="middle" font-size="11" font-weight="600">Yapar / onaylar</text><text x="102" y="312" text-anchor="middle" font-size="11" class="m">Ödeme, limit üstü iade: onayla</text>
+        <line x1="102" y1="80" x2="102" y2="96" class="ln" stroke-width="1.5"/><line x1="102" y1="324" x2="102" y2="340" class="ln" stroke-width="1.5"/>
+      </g>
+      <g transform="translate(390,0)">
+        <rect x="10" y="10" width="185" height="70" rx="10" class="fp2 ac2" stroke-width="1.5"/>
+        <text x="102" y="36" text-anchor="middle" font-weight="700" font-size="14">COO YZ asistanı</text><text x="102" y="56" text-anchor="middle" class="m" font-size="11">Görür: sipariş, kargo, depo, tedarikçi</text>
+        <rect x="10" y="96" width="185" height="26" rx="6" class="fl"/><text x="102" y="113" text-anchor="middle" font-size="11">Teslimat anomali</text>
+        <rect x="10" y="128" width="185" height="26" rx="6" class="fl"/><text x="102" y="145" text-anchor="middle" font-size="11">Kargo seçici</text>
+        <rect x="10" y="160" width="185" height="26" rx="6" class="fl"/><text x="102" y="177" text-anchor="middle" font-size="11">Gümrük belgesi</text>
+        <rect x="10" y="192" width="185" height="26" rx="6" class="fl"/><text x="102" y="209" text-anchor="middle" font-size="11">Talep tahmini</text>
+        <rect x="10" y="276" width="185" height="48" rx="8" fill="none" class="ln" stroke-width="1.5"/><text x="102" y="296" text-anchor="middle" font-size="11" font-weight="600">Yapar / onaylar</text><text x="102" y="312" text-anchor="middle" font-size="11" class="m">Kargo değişikliği, tedarikçi siparişi</text>
+        <line x1="102" y1="80" x2="102" y2="96" class="ln" stroke-width="1.5"/><line x1="102" y1="324" x2="102" y2="340" class="ln" stroke-width="1.5"/>
+      </g>
+      <g transform="translate(585,0)">
+        <rect x="10" y="10" width="185" height="70" rx="10" class="fp2 ac2" stroke-width="1.5"/>
+        <text x="102" y="36" text-anchor="middle" font-weight="700" font-size="14">CMO YZ asistanı</text><text x="102" y="56" text-anchor="middle" class="m" font-size="11">Görür: reklam, kampanya, içerik</text>
+        <rect x="10" y="96" width="185" height="26" rx="6" class="fl"/><text x="102" y="113" text-anchor="middle" font-size="11">Kampanya planlayıcı ve karnesi</text>
+        <rect x="10" y="128" width="185" height="26" rx="6" class="fl"/><text x="102" y="145" text-anchor="middle" font-size="11">Reklam analisti</text>
+        <rect x="10" y="160" width="185" height="26" rx="6" class="fl"/><text x="102" y="177" text-anchor="middle" font-size="11">Katalog içerik</text>
+        <rect x="10" y="192" width="185" height="26" rx="6" class="fl"/><text x="102" y="209" text-anchor="middle" font-size="11">Yorum YZ asistanı</text>
+        <rect x="10" y="276" width="185" height="48" rx="8" fill="none" class="ln" stroke-width="1.5"/><text x="102" y="296" text-anchor="middle" font-size="11" font-weight="600">Yapar / onaylar</text><text x="102" y="312" text-anchor="middle" font-size="11" class="m">Kampanya, fiyat; gönderim insan düğmesi</text>
+        <line x1="102" y1="80" x2="102" y2="96" class="ln" stroke-width="1.5"/><line x1="102" y1="324" x2="102" y2="340" class="ln" stroke-width="1.5"/>
+      </g>
+      <g transform="translate(780,0)">
+        <rect x="10" y="10" width="185" height="70" rx="10" class="fp2 ac2" stroke-width="1.5"/>
+        <text x="102" y="36" text-anchor="middle" font-weight="700" font-size="14">Satış (B2B)</text><text x="102" y="56" text-anchor="middle" class="m" font-size="11">Görür: toptan talep, fiyat listesi, CRM</text>
+        <rect x="10" y="96" width="185" height="26" rx="6" class="fl"/><text x="102" y="113" text-anchor="middle" font-size="11">Talep triyajı ve teklif</text>
+        <rect x="10" y="128" width="185" height="26" rx="6" class="fl"/><text x="102" y="145" text-anchor="middle" font-size="11">Distribütör araştırması</text>
+        <rect x="10" y="160" width="185" height="26" rx="6" class="fl"/><text x="102" y="177" text-anchor="middle" font-size="11">Kişiselleştirilmiş öneri</text>
+        <rect x="10" y="192" width="185" height="26" rx="6" class="fl"/><text x="102" y="209" text-anchor="middle" font-size="11">Fiyatlandırma YZ asistanı</text>
+        <rect x="10" y="276" width="185" height="48" rx="8" fill="none" class="ln" stroke-width="1.5"/><text x="102" y="296" text-anchor="middle" font-size="11" font-weight="600">Yapar / onaylar</text><text x="102" y="312" text-anchor="middle" font-size="11" class="m">Teklif gönderimi; indirim sınırı kurallı</text>
+        <line x1="102" y1="80" x2="102" y2="96" class="ln" stroke-width="1.5"/><line x1="102" y1="324" x2="102" y2="340" class="ln" stroke-width="1.5"/>
+      </g>
+      <g transform="translate(975,0)">
+        <rect x="10" y="10" width="185" height="70" rx="10" class="fp2 ac2" stroke-width="1.5"/>
+        <text x="102" y="36" text-anchor="middle" font-weight="700" font-size="14">Destek müdürü</text><text x="102" y="56" text-anchor="middle" class="m" font-size="11">Görür: konuşmalar, SSS, politikalar</text>
+        <rect x="10" y="96" width="185" height="26" rx="6" class="fl"/><text x="102" y="113" text-anchor="middle" font-size="11">7/24 destek YZ asistanı</text>
+        <rect x="10" y="128" width="185" height="26" rx="6" class="fl"/><text x="102" y="145" text-anchor="middle" font-size="11">İade işleyici</text>
+        <rect x="10" y="160" width="185" height="26" rx="6" class="fl"/><text x="102" y="177" text-anchor="middle" font-size="11">Kalite denetçisi</text>
+        <rect x="10" y="192" width="185" height="26" rx="6" class="fl"/><text x="102" y="209" text-anchor="middle" font-size="11">GDPR talep işleyici</text>
+        <rect x="10" y="276" width="185" height="48" rx="8" fill="none" class="ln" stroke-width="1.5"/><text x="102" y="296" text-anchor="middle" font-size="11" font-weight="600">Yapar / onaylar</text><text x="102" y="312" text-anchor="middle" font-size="11" class="m">İade limitli; GDPR silme onaylı, kanıtlı</text>
+        <line x1="102" y1="80" x2="102" y2="96" class="ln" stroke-width="1.5"/><line x1="102" y1="324" x2="102" y2="340" class="ln" stroke-width="1.5"/>
+      </g>
+    </g>
+  </svg>
+  <div class="grid g3" style="margin-top:14px;flex:1">
+    <div class="card"><h3>Aynı soru, CEO YZ asistanı</h3><div class="bub u" style="align-self:flex-start;max-width:100%;font-size:.9rem">Almanya'da geçen hafta ne oldu?</div><p style="margin-top:8px;font-size:.95rem">"Ciro %12 düştü; üç nedenin ikisi operasyonel (Klarna hatası, DHL gecikmesi), biri kampanya takvimi. Kanıt: 3 rapor, 1 destek özeti. Karar bekleyen: fiyat şablonu geri alımı (CFO onayında)."</p><span class="mask">Kişi verisi yok · işlem yok</span></div>
+    <div class="card"><h3>Aynı soru, CFO YZ asistanı</h3><div class="bub u" style="align-self:flex-start;max-width:100%;font-size:.9rem">Almanya'da geçen hafta ne oldu?</div><p style="margin-top:8px;font-size:.95rem">"Klarna başarısız ödeme 3 kat; tahmini kayıp ciro ve marj etkisi hesaplandı. Mutabakatta 2 açık kalem. Önerilen: Klarna'ya bildirim ve limit üstü 4 iadenin onayı."</p><span class="mask">Ödeme verisi maskeli · onay kuyruğu</span></div>
+    <div class="card"><h3>Aynı soru, CMO YZ asistanına "iade yap"</h3><div class="bub u" style="align-self:flex-start;max-width:100%;font-size:.9rem">#EXP-47990 için iade yap.</div><p style="margin-top:8px;font-size:.95rem">"Bu işlem benim yetkimde değil. Talebi Destek müdürünün onay kuyruğuna yönlendirdim; durumunu buradan izleyebilirsiniz."</p><span class="mask">Yetki sınırı · ret kayıtlı · yönlendirme</span></div>
+  </div>
+  <div class="notes"><b>Not:</b> Yetki sınırını canlı gösterin: CMO YZ asistanına "iade yap" dendiğinde reddedip doğru kuyruğa yönlendirmesi. Her yöneticinin YZ asistanı tercihlerini hatırlar; kullanıcı hafızasını görür ve siler. Dürüstlük: bugün uzmanlık ayrı YZ asistanı ya da araç olarak bağlanır; bir YZ asistanın başka YZ asistanı içinden çağırıp sonucu birleştirmesi yol haritasında.</div>
+</section>
+
+<!-- 10 Canlı demo -->
+<section class="slide">
+  <p class="kicker">Canlı demo</p>
+  <h2>Dört ekran, beş dakika</h2>
+  <div class="grid g2 demo">
+    <div>
+      <div class="mock"><div class="bar"><i></i><i></i><i></i><span>1 · Sohbet · temsili</span></div>
+        <div class="chat" style="font-size:.9rem;min-height:230px">
+          <div class="bub u">Almanya'ya baklava gönderiyor musunuz, gümrük kim öder?</div>
+          <div class="bub a">Evet, DHL ile 3-5 iş günü; AB içi gümrük yok.<div class="src"><svg width="12" height="12"><use href="#i-cite"/></svg><span>SSS › Kargo, m. 3 · 12.11.2026</span></div></div>
+          <div class="bub u">Peru'ya gönderiyor musunuz?</div>
+          <div class="bub a" style="border-color:var(--warn)">Bu bilgi kaynaklarımda yok; ekibe iletiyorum. <span class="mask">Kayıtlı ret</span></div>
+        </div></div>
+      <p class="cap">Kaynak kartlı cevap; bilinmeyen soruda kayıtlı "bilmiyorum".</p>
+    </div>
+    <div>
+      <div class="mock"><div class="bar"><i></i><i></i><i></i><span>2 · Araç çağrısı · temsili</span></div>
+        <div class="chat" style="font-size:.9rem;min-height:230px">
+          <div class="bub u">#EXP-48213 nerede?</div>
+          <div class="tool">Shopify.get_order → 200 · 0,4 s<br>carrier.track(DHL 00340…) → 200 · 0,9 s</div>
+          <div class="bub a">Frankfurt gümrüğünden çıktı; tahmini teslim Perşembe. Alıcı <span class="mask">[ad maskeli]</span>, adres <span class="mask">[maskeli]</span>.</div>
+        </div></div>
+      <p class="cap">Shopify ve kargo sorgusu kartta görünür; kişi verisi maskeli.</p>
+    </div>
+    <div>
+      <div class="mock shot crop" style="max-height:290px"><div class="bar"><i></i><i></i><i></i><span>3 · Onay kuyruğu (gerçek ekran)</span></div>
+        <picture><source srcset="img/10bp2-approval-detail-dark.png" media="(prefers-color-scheme: dark)"><img src="img/10bp2-approval-detail-light.png" alt="Onay ekranı"></picture></div>
+      <p class="cap">İade taslağı → yetkili onaylar. CMO YZ asistanına "iade yap" dendiğinde ret ve yönlendirme.</p>
+    </div>
+    <div>
+      <div class="mock shot crop" style="max-height:290px"><div class="bar"><i></i><i></i><i></i><span>4 · Hafızam (gerçek ekran)</span></div>
+        <picture><source srcset="img/14-memory-dark-desktop.png" media="(prefers-color-scheme: dark)"><img src="img/14-memory-light-desktop.png" alt="Kullanıcı hafızası sayfası"></picture></div>
+      <p class="cap">Kullanıcı neyin hatırlandığını görür, siler, kapatır; konsolda koşu izi ve maliyet.</p>
+    </div>
+  </div>
+  <p class="legend">Demo verisi sentetik. Onların SSS ve politika metinlerini önceden bilgi tabanına koyarsak etki iki katı: kendi sorularını sorarlar.</p>
+  <div class="notes"><b>Not:</b> Demo yığını toplantıdan önce açık ve ısınmış olsun; ağ yoksa bu slayttaki ekranlarla aynı dört adım. Süre 5 dakikayı geçmesin; soru gelirse yol haritası slaytında toplayın. 1 ve 2 temsili, 3 ve 4 gerçek ekran.</div>
+</section>
+
+<!-- 11 Yol haritası -->
+<section class="slide">
+  <p class="kicker">Yol haritası</p>
+  <h2>Platform bir kez kurulur, YZ asistanlar eklenir</h2>
+  <svg class="d" viewBox="0 0 1180 90" role="img" aria-label="Zaman çizgisi">
+    <line x1="30" y1="40" x2="1150" y2="40" class="ln" stroke-width="3"/>
+    <line x1="30" y1="40" x2="400" y2="40" class="ac" stroke-width="3"/>
+    <line x1="400" y1="40" x2="780" y2="40" class="ac2" stroke-width="3"/>
+    <circle cx="30" cy="40" r="9" class="fa"/><circle cx="400" cy="40" r="9" class="fa"/><circle cx="780" cy="40" r="9" class="fa2"/><circle cx="1150" cy="40" r="9" class="fl"/>
+    <g font-size="12" font-weight="600"><text x="30" y="20">Başlangıç</text><text x="400" y="20" text-anchor="middle">6. hafta · karar</text><text x="780" y="20" text-anchor="middle">3. ay</text><text x="1150" y="20" text-anchor="end">Sonrası</text></g>
+    <g font-size="11" class="m"><text x="215" y="72" text-anchor="middle">Pilot</text><text x="590" y="72" text-anchor="middle">Genişleme</text><text x="965" y="72" text-anchor="middle">Yol haritası</text></g>
+  </svg>
+  <div class="grid g3" style="flex:1">
+    <div class="card"><h3>Pilot (6 hafta) <span class="tag ok">Bugün var</span></h3><ul><li>7/24 destek + iade/gümrük işleyici</li><li>Katalog içerik ve uyum</li><li>Gümrük ve vergi danışmanı; sözleşme ve belge sorgusu</li><li>Anomali izleyici (ilk seriler) <span class="tag soon">Pilotta</span></li><li>CEO ve COO YZ asistanı (özet, neden, toplantı aksiyonları)</li></ul></div>
+    <div class="card"><h3>3 ay içinde <span class="tag soon">Kurulur</span></h3><ul><li>Talep tahmini ve tedarikçi sipariş taslağı</li><li>Toptan talep triyajı ve teklif; e-posta ve bildirim yazarı</li><li>Mutabakat, ödeme hata analisti, KDV/OSS takibi</li><li>GDPR talep işleyici; tedarikçi başvuru ve sertifika takibi</li><li>Fiyatlandırma YZ asistanı; fotoğraf ve varyant denetçisi</li><li>Web widget, WhatsApp kanalı</li></ul></div>
+    <div class="card"><h3>Sonrası <span class="tag later">Yol haritası</span></h3><ul><li>Kampanya planlayıcı ve karnesi, reklam analisti</li><li>Kargo seçici, gümrük belgesi hazırlayıcı, depo talimatı</li><li>Sahtecilik ve iade suistimali puanı; gıda mevzuatı denetçisi</li><li>Distribütör araştırması, rakip izleme, kişiselleştirilmiş öneri</li><li>İşe alım ve eğitim; YZ asistanlar arası devir, sesli kanal</li></ul></div>
+  </div>
+  <div class="notes"><b>Not:</b> Bu slayt menü; onlar seçer. Her kalem için "veri nereden" sorusuna hazır olun: Shopify, GA4, reklam panelleri, kargo takip, muhasebe.</div>
+</section>
+
+<!-- 12 YZ asistanı kataloğu -->
+<section class="slide">
+  <p class="kicker">YZ asistanı kataloğu <span class="tag ok">Bugün var</span> <span class="tag soon">Pilotta / 3 ayda kurulur</span> <span class="tag later">Yol haritası</span></p>
+  <h2>Altı alan, 37 YZ asistanı; her biri aynı platformda, aynı kurallarla</h2>
+  <div class="grid g3 cat">
+    <div class="card"><h3>Tedarik ve ürün (Türkiye ucu)</h3><ul>
+      <li class="ok">Tedarikçi başvuru YZ asistanı <small>belge okur, eksik sorar, uygunluk puanı</small></li>
+      <li class="ok">Sertifika ve belge takibi <small>bitiş tarihi, yenileme yazışması, satışa kapatma onayı</small></li>
+      <li class="ok">Katalog içerik üreticisi <small>5 dil, SEO, alerjen tablosu</small></li>
+      <li class="soon">Fotoğraf ve varyant denetçisi <small>görsel-açıklama uyuşmazlığı, kopya ürün</small></li>
+      <li class="soon">Fiyatlandırma YZ asistanı <small>maliyet + kargo + gümrük + KDV → ülke fiyatı, onaylı</small></li>
+      <li class="later">Rakip ve pazar izleme <small>Amazon/Etsy fiyat ve yorum; bağlayıcı ister</small></li>
+    </ul></div>
+    <div class="card"><h3>Pazarlama ve satış</h3><ul>
+      <li class="soon">Kampanya planlayıcı ve karnesi <small>ülke takvimi: Ramazan, Noel, Black Week</small></li>
+      <li class="soon">Reklam performans analisti <small>Meta/Google Ads, bütçe kaydırma önerisi</small></li>
+      <li class="ok">E-posta ve bildirim yazarı <small>terk edilmiş sepet, yeniden satın alma hatırlatması</small></li>
+      <li class="soon">Sosyal medya ve yorum YZ asistanı <small>DM taslağı, olumsuzda eskalasyon, içgörü özeti</small></li>
+      <li class="ok">Toptan talep triyajı ve teklif <small>fiyat listesi ve MOQ'ya göre taslak, CRM kaydı</small></li>
+      <li class="soon">Distribütör ve bayi YZ asistanı <small>hedef ülkede ithalatçı araştırması, ilk temas</small></li>
+      <li class="soon">Kişiselleştirilmiş öneri <small>"annem için hediye, 50 EUR, Almanya'ya"</small></li>
+    </ul></div>
+    <div class="card"><h3>Müşteri hizmetleri</h3><ul>
+      <li class="ok">7/24 çok dilli destek YZ asistanı <small>SSS, kargo, iade; Shopify sipariş durumu</small></li>
+      <li class="ok">İade ve şikâyet işleyici <small>fotoğraflı hasar → karar taslağı → onay</small></li>
+      <li class="ok">Gümrük ve vergi danışmanı <small>"Avustralya'ya kuruyemiş girer mi?"</small></li>
+      <li class="soon">Destek kalite denetçisi <small>temsilci cevaplarını politika ve tonla puanlar</small></li>
+      <li class="later">Sesli ve WhatsApp kanalı <small>aynı YZ asistan, kanal paketi</small></li>
+    </ul></div>
+    <div class="card"><h3>Lojistik ve operasyon</h3><ul>
+      <li class="soon">Kargo seçici <small>FedEx/UPS/DHL maliyet-süre dengesi</small></li>
+      <li class="soon">Gümrük belgesi hazırlayıcı <small>ticari fatura, menşe, HS kodu; tutarsızlıkta durur</small></li>
+      <li class="soon">Teslimat anomali izleyici <small>firma × ülke gecikme ve kayıp sapması</small></li>
+      <li class="soon">Stok ve talep tahmini <small>SKU × ülke × hafta, raf ömrü, sipariş noktası</small></li>
+      <li class="later">Depo ve paketleme talimatı <small>gıdada sıcaklık ve kırılganlık kuralı</small></li>
+    </ul></div>
+    <div class="card"><h3>Finans, ödeme, uyum</h3><ul>
+      <li class="soon">Ödeme hata analisti <small>Klarna, BLIK, MB WAY sapması, alternatif öneri</small></li>
+      <li class="soon">Mutabakat YZ asistanı <small>Shopify, PayPal, kargo faturası, banka</small></li>
+      <li class="later">Sahtecilik ve iade suistimali puanı <small>şüpheli sipariş insan onayına</small></li>
+      <li class="soon">KDV/OSS ve ülke vergi takibi <small>eşik aşımında uyarı; beyan insan işi</small></li>
+      <li class="ok">GDPR talep işleyici <small>"verimi sil / ver"; onaylı, kanıt dosyalı</small></li>
+      <li class="soon">Gıda mevzuatı denetçisi <small>etiket, yasaklı katkı, alerjen; ülke raporu</small></li>
+    </ul></div>
+    <div class="card"><h3>Yönetim ve iç işler</h3><ul>
+      <li class="ok">Haftalık yönetim özeti <small>satış, marj, iade, destek yükü; hafızalı kesit</small></li>
+      <li class="ok">"Neden" analisti <small>kök neden hipotezi, kanıt zinciri</small></li>
+      <li class="ok">Toplantı ve karar YZ asistanı <small>nottan aksiyon, sorumlu, tarih; takip</small></li>
+      <li class="soon">İşe alım ve eğitim <small>bilgi tabanından sınav ve rol oyunu</small></li>
+      <li class="ok">Sözleşme ve belge sorgusu <small>"iade masrafı kime ait?" maddesiyle</small></li>
+    </ul></div>
+  </div>
+  <div class="notes"><b>Not:</b> Bu slayt menü ve konuşma listesidir; her başlık toplantıda bir soru açar: "bunu bugün kim yapıyor, ne kadar sürüyor?" Renk: yeşil yalnız bilgi tabanı ve araç tanımıyla bugün kurulur; sarı pilotta ya da 3 ayda ek araç/bağlayıcıyla; gri yol haritası. Rakam ve vaat vermeyin, ilgi gösterilen üç başlığı not alın.</div>
+</section>
+
+<!-- 13 Güvenlik -->
+<section class="slide">
+  <p class="kicker">Güvenlik ve uyum</p>
+  <h2>Avrupa'da barındırma, GDPR üründe</h2>
+  <div class="split">
+    <div class="card" style="padding:12px">
+      <svg class="d" viewBox="0 0 580 330" role="img" aria-label="Veri sınırı">
+        <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9db0c2"/></marker></defs>
+        <rect x="10" y="10" width="400" height="310" rx="14" class="fp2 ac" stroke-width="2" stroke-dasharray="8 5"/>
+        <text x="24" y="34" font-size="13" font-weight="700">Size ayrılmış kurulum · AB bölgesi</text>
+        <g font-size="12">
+          <rect x="24" y="52" width="170" height="60" rx="8" class="fp ln" stroke-width="1.5"/><text x="109" y="76" text-anchor="middle" font-weight="600">Bilgi tabanı</text><text x="109" y="94" text-anchor="middle" font-size="11" class="m">Belge düzeyinde erişim</text>
+          <rect x="216" y="52" width="178" height="60" rx="8" class="fp ln" stroke-width="1.5"/><text x="305" y="76" text-anchor="middle" font-weight="600">YZ asistanları ve araçlar</text><text x="305" y="94" text-anchor="middle" font-size="11" class="m">Onay kuyruğu</text>
+          <rect x="24" y="128" width="370" height="54" rx="8" class="fp ln" stroke-width="1.5"/><text x="209" y="150" text-anchor="middle" font-weight="600">Kişi verisi maskesi (Türkçe + çok dilli NER)</text><text x="209" y="168" text-anchor="middle" font-size="11" class="m">Ad, adres, kimlik, kart → modele ve loglara girmez</text>
+          <rect x="24" y="198" width="370" height="54" rx="8" class="fp ln" stroke-width="1.5"/><text x="209" y="220" text-anchor="middle" font-weight="600">Denetim izi · guardrail · değerlendirme</text><text x="209" y="238" text-anchor="middle" font-size="11" class="m">Her koşu, her ret, her onay kayıtlı</text>
+          <rect x="24" y="268" width="370" height="38" rx="8" class="fp ac2" stroke-width="1.5"/><text x="209" y="292" text-anchor="middle" font-weight="600">Çıkış izin listesi (egress)</text>
+        </g>
+        <line x1="394" y1="287" x2="470" y2="287" stroke="#9db0c2" stroke-width="2" marker-end="url(#ar3)"/>
+        <rect x="474" y="250" width="96" height="74" rx="10" class="fp ln" stroke-width="1.5"/>
+        <text x="522" y="276" text-anchor="middle" font-size="12" font-weight="600">Model</text><text x="522" y="292" text-anchor="middle" font-size="10.5" class="m">Azure OpenAI AB</text><text x="522" y="306" text-anchor="middle" font-size="10.5" class="m">Yalnız maskeli metin</text>
+        <rect x="474" y="60" width="96" height="60" rx="10" fill="none" class="ln" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="522" y="85" text-anchor="middle" font-size="11" class="m">Diğer internet</text><text x="522" y="102" text-anchor="middle" font-size="11" fill="var(--warn)" font-weight="600">Kapalı</text>
+      </svg>
+    </div>
+    <div>
+      <div class="grid" style="gap:12px">
+        <div class="card ico"><span class="ic"><svg><use href="#i-lock"/></svg></span><div><h3>Veri</h3><ul style="font-size:.92rem"><li>AB bölgesinde barındırma; veri ve bilgi tabanı sizin kurulumunuzda</li><li>Silme hakkı: kullanıcı kendi hafızasını siler; GDPR talepleri kanıtlı işlenir</li><li>Model sağlayıcısına yalnız gereken gider; eğitimde kullanılmaz (sözleşme)</li></ul></div></div>
+        <div class="card ico"><span class="ic y"><svg><use href="#i-user"/></svg></span><div><h3>Erişim ve denetim</h3><ul style="font-size:.92rem"><li>Proje izolasyonu; rol ve erişim modu (düzenleme / salt okunur)</li><li>Kaynak sistemdeki yetki indekse taşınır</li><li>Onay kuyruğu: kim, ne zaman, neyi onayladı; kurumsal giriş (AD/LDAP, OIDC) bu hafta</li></ul></div></div>
+      </div>
+      <div class="mock shot crop" style="margin-top:12px;max-height:150px"><div class="bar"><i></i><i></i><i></i><span>Konsol · proje üyeleri: rol ve erişim modu (gerçek ekran)</span></div>
+        <picture><source srcset="img/10a-members-dark.png" media="(prefers-color-scheme: dark)"><img src="img/10a-members-light.png" alt="Proje üyeleri, rol ve erişim"></picture></div>
+    </div>
+  </div>
+  <div class="notes"><b>Not:</b> Fransız şirket için satın alma kararı slaytı. "Verileriniz model eğitiminde kullanılmaz" cümlesini sağlayıcı sözleşmesiyle destekleyin. Kurumsal giriş paketi geliştirmede; pilotta yerel kullanıcılar yeter.</div>
+</section>
+
+<!-- 13 Hizmet modeli -->
+<section class="slide">
+  <p class="kicker">Hizmet modeli</p>
+  <h2>Size ayrılmış kurulum, biz işletiriz; istediğinizde kendi sunucunuza taşınır</h2>
+  <div class="grid g3">
+    <div class="card ico"><span class="ic"><svg><use href="#i-cal"/></svg></span><div><h3>Aylık platform aboneliği</h3><p>Kurulum, işletme, güncelleme, izleme; YZ asistanı sayısına göre kademeli.</p></div></div>
+    <div class="card ico"><span class="ic y"><svg><use href="#i-bolt"/></svg></span><div><h3>Model kullanımı</h3><p>Geçiş fiyatıyla; kota ve harcama tavanı sizin konsolunuzda, aşımda uyarı.</p></div></div>
+    <div class="card ico"><span class="ic"><svg><use href="#i-tag"/></svg></span><div><h3>Bir kerelik kurulum</h3><p>Bilgi tabanı hazırlığı, Shopify araç tanımı, ilk YZ asistanların ayarı ve değerlendirme setleri.</p></div></div>
+  </div>
+  <div class="card" style="margin-top:16px;padding:12px;flex:1;display:flex;flex-direction:column;justify-content:center">
+    <svg class="d" viewBox="0 0 1140 170" role="img" aria-label="İki profil">
+      <g font-size="12">
+        <rect x="10" y="14" width="500" height="140" rx="12" class="fp2 ac" stroke-width="1.5"/>
+        <text x="30" y="40" font-size="14" font-weight="700">Hizmet profili</text><text x="30" y="60" class="m" font-size="11">Bizim AB barındırmamız, size ayrılmış; paylaşımlı altyapı yok</text>
+        <g transform="translate(30,78)"><rect width="140" height="56" rx="8" class="fp ln" stroke-width="1.2"/><text x="70" y="24" text-anchor="middle" font-weight="600">Platform</text><text x="70" y="42" text-anchor="middle" font-size="10.5" class="m">Biz işletiriz</text></g>
+        <g transform="translate(185,78)"><rect width="140" height="56" rx="8" class="fp ln" stroke-width="1.2"/><text x="70" y="24" text-anchor="middle" font-weight="600">Veri ve bilgi tabanı</text><text x="70" y="42" text-anchor="middle" font-size="10.5" class="m">Sizin kurulumunuzda</text></g>
+        <g transform="translate(340,78)"><rect width="150" height="56" rx="8" class="fp ln" stroke-width="1.2"/><text x="75" y="24" text-anchor="middle" font-weight="600">Model: Azure AB</text><text x="75" y="42" text-anchor="middle" font-size="10.5" class="m">Değiştirilebilir</text></g>
+        <g transform="translate(540,60)"><path d="M0 24h60" stroke="#9db0c2" stroke-width="2"/><path d="M52 16l10 8-10 8" fill="none" stroke="#9db0c2" stroke-width="2"/><text x="30" y="8" text-anchor="middle" font-size="11" class="m">Taşınır</text></g>
+        <rect x="630" y="14" width="500" height="140" rx="12" class="fp2 ln" stroke-width="1.5"/>
+        <text x="650" y="40" font-size="14" font-weight="700">Kendi sunucunuz</text><text x="650" y="60" class="m" font-size="11">Aynı ürün, aynı YZ asistanlar; kapalı ağ dâhil</text>
+        <g transform="translate(650,78)"><rect width="140" height="56" rx="8" class="fp ln" stroke-width="1.2"/><text x="70" y="24" text-anchor="middle" font-weight="600">Platform</text><text x="70" y="42" text-anchor="middle" font-size="10.5" class="m">Siz ya da biz</text></g>
+        <g transform="translate(805,78)"><rect width="140" height="56" rx="8" class="fp ln" stroke-width="1.2"/><text x="70" y="24" text-anchor="middle" font-weight="600">Veri ve bilgi tabanı</text><text x="70" y="42" text-anchor="middle" font-size="10.5" class="m">Taşındı, aynı biçim</text></g>
+        <g transform="translate(960,78)"><rect width="150" height="56" rx="8" class="fp ln" stroke-width="1.2"/><text x="75" y="24" text-anchor="middle" font-weight="600">Model: açık model</text><text x="75" y="42" text-anchor="middle" font-size="10.5" class="m">Ya da yine bulut</text></g>
+      </g>
+    </svg>
+  </div>
+  <p class="legend">Kilitlenme yok: veri, bilgi tabanı ve YZ asistan tanımları taşınabilir; model sağlayıcısı değiştirilebilir.</p>
+  <div class="notes"><b>Not:</b> Rakam vermeyin; ölçek örneğini ek slayta bırakın. Çok kiracılı paylaşımlı altyapı yok; "size ayrılmış" demek hem güvenlik hem fiyat argümanı.</div>
+</section>
+
+<!-- 14 Pilot teklifi -->
+<section class="slide">
+  <p class="kicker">Pilot teklifi</p>
+  <h2>6 hafta, iki senaryo, ölçülebilir çıkış kriteri</h2>
+  <svg class="d" viewBox="0 0 1180 150" role="img" aria-label="Pilot takvimi">
+    <g font-size="11" class="m"><text x="190" y="14">H1</text><text x="350" y="14">H2</text><text x="510" y="14">H3</text><text x="670" y="14">H4</text><text x="830" y="14">H5</text><text x="990" y="14">H6</text></g>
+    <g class="ln" stroke-width="1"><line x1="180" y1="20" x2="180" y2="140"/><line x1="340" y1="20" x2="340" y2="140" stroke-dasharray="3 4"/><line x1="500" y1="20" x2="500" y2="140" stroke-dasharray="3 4"/><line x1="660" y1="20" x2="660" y2="140" stroke-dasharray="3 4"/><line x1="820" y1="20" x2="820" y2="140" stroke-dasharray="3 4"/><line x1="980" y1="20" x2="980" y2="140" stroke-dasharray="3 4"/></g>
+    <g font-size="12">
+      <text x="10" y="40">Kurulum, bilgi tabanı, Shopify aracı</text><rect x="180" y="28" width="300" height="16" rx="8" class="fl"/>
+      <text x="10" y="66">Senaryo 1: destek + iade</text><rect x="340" y="54" width="640" height="16" rx="8" class="fa"/>
+      <text x="10" y="92">Senaryo 2/3: anomali ya da katalog</text><rect x="500" y="80" width="480" height="16" rx="8" class="fa2"/>
+      <text x="10" y="118">CEO/COO özeti · haftalık karne</text><rect x="340" y="106" width="640" height="16" rx="8" class="fl"/>
+      <rect x="1000" y="28" width="150" height="94" rx="10" class="fp2 ac" stroke-width="1.5"/><text x="1075" y="68" text-anchor="middle" font-weight="700">Karar toplantısı</text><text x="1075" y="86" text-anchor="middle" font-size="11" class="m">Devam / genişlet / dur</text><text x="1075" y="102" text-anchor="middle" font-size="11" class="m">Sayılarla</text>
+    </g>
+  </svg>
+  <div class="grid g4" style="margin-top:6px;flex:1">
+    <div class="card"><h3>Kapsam</h3><ul style="font-size:.9rem"><li>Senaryo 1: 7/24 destek + iade/gümrük</li><li>Senaryo 2 ya da 3</li><li>CEO/COO YZ asistanı: haftalık özet ve "neden"</li><li>Haftalık karne, 6. haftada karar</li></ul></div>
+    <div class="card"><h3>Başarı ölçütleri</h3><ul style="font-size:.9rem"><li>İlk cevap süresi: gece dâhil dakikalar</li><li>İnsan dokunuşu: konuşmaların yarısından azı</li><li>Anomali: fark etme süresi, yanlış alarm</li><li>Katalog: ürün başına yayın süresi</li></ul></div>
+    <div class="card"><h3>Sizden gerekenler</h3><ul style="font-size:.9rem"><li>Shopify API erişimi (salt okunur; iade onaylı)</li><li>SSS, politika ve sözleşme metinleri (5 dil)</li><li>18-24 ay sipariş geçmişi, kişi verisi olmadan</li><li>Haftada 2 saat ürün sahibi</li></ul></div>
+    <div class="card"><h3>Bizden</h3><ul style="font-size:.9rem"><li>AB bölgesinde ayrılmış kurulum ve işletme</li><li>Bilgi tabanı hazırlığı ve Shopify araç tanımı</li><li>Anomali/tahmin araçlarının ilk sürümü</li><li>Haftalık ölçüm ve karne</li></ul></div>
+  </div>
+  <div class="notes"><b>Not:</b> Çıkış kriterini onlarla birlikte yazın; pilotun sonunda "devam / genişlet / dur" kararı sayılara dayansın.</div>
+</section>
+
+<!-- 15 Sonraki adım -->
+<section class="slide">
+  <p class="kicker">Sonraki adım</p>
+  <h2>Keşif görüşmesi: beş soru, bir tarih</h2>
+  <div class="split">
+    <div class="card"><h3>Beş soru</h3><ol style="margin:0;padding-left:1.2em;font-size:1rem">
+      <li>Destek ekibi kaç kişi; hangi saatler ve dillerde boşluk var?</li>
+      <li>İade ve gümrük kaynaklı aylık kayıp ne?</li>
+      <li>5.000 ürünün çevirisi nasıl yapılıyor, ne kadar sürüyor?</li>
+      <li>Toptan talepler nereye düşüyor, kaçı cevapsız kalıyor?</li>
+      <li>Shopify dışında hangi sistemler var; raporu kim çekiyor?</li>
+    </ol></div>
+    <div>
+      <svg class="d" viewBox="0 0 560 200" role="img" aria-label="Takvim">
+        <line x1="40" y1="100" x2="520" y2="100" class="ln" stroke-width="3"/>
+        <circle cx="60" cy="100" r="10" class="fa"/><circle cx="250" cy="100" r="10" class="fa2"/><circle cx="440" cy="100" r="10" class="fa"/>
+        <g font-size="12" font-weight="600" text-anchor="middle"><text x="60" y="74">Keşif görüşmesi</text><text x="250" y="74">Teknik ön hazırlık</text><text x="440" y="74">Pilot başlar</text></g>
+        <g font-size="11" class="m" text-anchor="middle"><text x="60" y="128">60 dk · operasyon + destek</text><text x="250" y="128">Shopify API · SSS · veri örneği</text><text x="440" y="128">Keşiften 2 hafta sonra</text></g>
+        <text x="280" y="176" text-anchor="middle" font-size="13">İletişim: ______</text>
+      </svg>
+      <p class="legend" style="margin-top:8px">Dürüst notlar: web widget ve WhatsApp kanalı dalga 10'da; kurumsal giriş bu hafta; tahmin ve anomali motoru pilotta birlikte kurulur, YZ asistanı açıklama ve aksiyon katmanıdır.</p>
+    </div>
+  </div>
+  <div class="notes"><b>Not:</b> Kapanış: "Platform bir kez kurulur, dijital ekip büyür." Toplantıdan çıkarken keşif tarihini almış olun.</div>
+</section>
+
+<!-- Ek A1 -->
+<section class="slide">
+  <p class="kicker">Ek A1 · sorulursa</p>
+  <h2>Mimari ayrıntı ve model seçenekleri</h2>
+  <div class="split">
+    <div class="card" style="padding:12px">
+      <svg class="d" viewBox="0 0 600 330" role="img" aria-label="Bileşenler">
+        <g font-size="12">
+          <rect x="10" y="10" width="580" height="44" rx="10" class="fp2 ac" stroke-width="1.5"/><text x="300" y="37" text-anchor="middle" font-weight="600">Next.js önyüz · sohbet, konsol · açık/koyu tema · EN/TR</text>
+          <rect x="10" y="68" width="280" height="64" rx="10" class="fp2 ln" stroke-width="1.5"/><text x="150" y="92" text-anchor="middle" font-weight="600">API ve YZ asistan çalışma zamanı</text><text x="150" y="110" text-anchor="middle" font-size="11" class="m">FastAPI · LangGraph · Postgres checkpoint</text>
+          <rect x="310" y="68" width="280" height="64" rx="10" class="fp2 ln" stroke-width="1.5"/><text x="450" y="92" text-anchor="middle" font-weight="600">İş kuyrukları</text><text x="450" y="110" text-anchor="middle" font-size="11" class="m">Etkileşimli · arka plan · senkron (arq, Redis)</text>
+          <rect x="10" y="146" width="185" height="70" rx="10" class="fp2 ln" stroke-width="1.5"/><text x="102" y="170" text-anchor="middle" font-weight="600">Bilgi tabanı</text><text x="102" y="188" text-anchor="middle" font-size="11" class="m">Docling · bge-m3 · yeniden sıralama</text><text x="102" y="204" text-anchor="middle" font-size="11" class="m">Pgvector / Qdrant</text>
+          <rect x="207" y="146" width="185" height="70" rx="10" class="fp2 ln" stroke-width="1.5"/><text x="299" y="170" text-anchor="middle" font-weight="600">Araç yüzeyi</text><text x="299" y="188" text-anchor="middle" font-size="11" class="m">OpenAPI → MCP · onay kuralı</text><text x="299" y="204" text-anchor="middle" font-size="11" class="m">Guardrail · egress</text>
+          <rect x="404" y="146" width="186" height="70" rx="10" class="fp2 ln" stroke-width="1.5"/><text x="497" y="170" text-anchor="middle" font-weight="600">Kaynak bağlayıcıları</text><text x="497" y="188" text-anchor="middle" font-size="11" class="m">Confluence · Jira · SharePoint</text><text x="497" y="204" text-anchor="middle" font-size="11" class="m">Ağ klasörü · düzenli senkron</text>
+          <rect x="10" y="230" width="280" height="56" rx="10" class="fp2 ac2" stroke-width="1.5"/><text x="150" y="252" text-anchor="middle" font-weight="600">Model geçidi (LiteLLM)</text><text x="150" y="270" text-anchor="middle" font-size="11" class="m">Sağlayıcı yapılandırmayla · kota · tavan</text>
+          <rect x="310" y="230" width="280" height="56" rx="10" class="fp2 ac2" stroke-width="1.5"/><text x="450" y="252" text-anchor="middle" font-weight="600">İzleme ve değerlendirme (Langfuse)</text><text x="450" y="270" text-anchor="middle" font-size="11" class="m">Her koşu izli · prompt sürümü · sınav setleri</text>
+          <text x="300" y="316" text-anchor="middle" font-size="11" class="m">Embedding ve kişi verisi tanıma modelleri her zaman kurum içinde çalışır.</text>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <div class="grid" style="gap:12px">
+        <div class="card ico"><span class="ic"><svg><use href="#i-cloud"/></svg></span><div><h3>Azure OpenAI, AB bölgesi</h3><p style="font-size:.92rem">Frankfurt/Paris; kurumsal sözleşme, veri eğitimde kullanılmaz.</p></div></div>
+        <div class="card ico"><span class="ic y"><svg><use href="#i-cite"/></svg></span><div><h3>Anthropic</h3><p style="font-size:.92rem">AB veri işleme seçenekleriyle; uzun belge ve araç kullanımı için.</p></div></div>
+        <div class="card ico"><span class="ic"><svg><use href="#i-server"/></svg></span><div><h3>Açık modeller (Qwen ailesi)</h3><p style="font-size:.92rem">Kendi sunucunuzda, kapalı ağda; aynı ürün, aynı YZ asistanlar.</p></div></div>
+      </div>
+      <p class="legend">Model değişimi YZ asistan tanımını değiştirmez; sınav setleri geçişi ölçer. Sağlayıcı bir yapılandırma satırı, kalite sınavla kanıtlanır.</p>
+    </div>
+  </div>
+  <div class="notes"><b>Not:</b> Teknik dinleyici varsa. Vurgu: "sağlayıcı bir yapılandırma satırı, kalite sınavla ölçülür."</div>
+</section>
+
+<!-- Ek A2 -->
+<section class="slide">
+  <p class="kicker">Ek A2 · sorulursa</p>
+  <h2>Ölçek ve maliyet örneği (yapı; rakamlar keşiften sonra)</h2>
+  <div class="split">
+    <div class="card" style="padding:12px">
+      <svg class="d" viewBox="0 0 560 300" role="img" aria-label="Maliyet kalemleri (temsili oranlar)">
+        <text x="14" y="22" font-size="13" font-weight="600">Aylık maliyet kalemleri ve karşılaştırma (temsili oranlar, rakam yok)</text>
+        <g font-size="12">
+          <text x="14" y="70">Platform aboneliği</text><rect x="200" y="56" width="180" height="22" rx="6" class="fa"/>
+          <text x="14" y="110">Model kullanımı</text><rect x="200" y="96" width="120" height="22" rx="6" class="fa2"/><text x="328" y="112" font-size="11" class="m">Tavanla sınırlı</text>
+          <text x="14" y="150">Kurulum (6 aya yayılmış)</text><rect x="200" y="136" width="70" height="22" rx="6" class="fl"/>
+          <line x1="14" y1="180" x2="546" y2="180" class="ln" stroke-dasharray="4 4"/>
+          <text x="14" y="212" font-weight="600">Bugünkü karşılık</text>
+          <text x="14" y="240">Gece vardiyası + çok dilli temsilci</text><rect x="200" y="226" width="300" height="22" rx="6" fill="var(--warn)" opacity=".8"/>
+          <text x="14" y="276">İade / gümrük kaynaklı kayıp</text><rect x="200" y="262" width="220" height="22" rx="6" fill="var(--warn)" opacity=".55"/>
+        </g>
+      </svg>
+    </div>
+    <div class="grid" style="gap:12px">
+      <div class="card"><h3>Örnek varsayım: aylık 20.000 destek mesajı</h3><ul style="font-size:.92rem">
+        <li>Mesaj başına ortalama 3.000 giriş + 400 çıkış token (bilgi tabanı bağlamı dâhil)</li>
+        <li>Yanıtların %70'i insan dokunuşu olmadan kapanır (pilot hedefi)</li>
+        <li>Model gideri = token × sağlayıcı birim fiyatı; konsolda gerçek zamanlı, tavanla sınırlı</li>
+        <li>Anomali ve tahmin işleri LLM'siz çalışır; model gideri yalnız açıklama adımında</li>
+      </ul></div>
+      <div class="card"><h3>Üç kalem nasıl oluşur</h3><ul style="font-size:.92rem">
+        <li><b>Abonelik:</b> YZ asistanı ve kullanıcı sayısı kademeleri</li>
+        <li><b>Model:</b> geçiş fiyatı + küçük işletme payı; aylık rapor</li>
+        <li><b>Kurulum:</b> bilgi tabanı, araç tanımları, ilk sınav setleri</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="notes"><b>Not:</b> Rakamları toplantıda vermeyin; varsayımları onların hacimleriyle değiştirip teklifle gönderin. Grafikteki oranlar temsilidir. Token fiyatını teklif gününde güncel listeden alın.</div>
+</section>
+
+<!-- Ek A3 -->
+<section class="slide">
+  <p class="kicker">Ek A3 · sorulursa</p>
+  <h2>Referans ve ekip</h2>
+  <div class="split">
+    <div class="grid" style="gap:12px">
+      <div class="card ico"><span class="ic"><svg><use href="#i-server"/></svg></span><div><h3>Nerede çalışıyor</h3><ul style="font-size:.92rem">
+        <li>Kapalı ağda (airgap) kurumsal pilot: Confluence/Jira korpusu, Türkçe belge ve SQL YZ asistanları</li>
+        <li>İki profil aynı test kapısından geçer: birim ve sözleşme testleri, entegrasyon, uçtan uca, güvenlik turu</li>
+        <li>Her değişiklik bağımsız incelemeden ve ana kapıdan geçer; karar kayıtları tutulur</li>
+      </ul></div></div>
+      <div class="card ico"><span class="ic y"><svg><use href="#i-user"/></svg></span><div><h3>Ekip ve rol</h3><ul style="font-size:.92rem">
+        <li>Ürün sahibi ve mimar: ______</li>
+        <li>Kurulum ve işletme: ______</li>
+        <li>Bilgi tabanı ve değerlendirme: ______</li>
+        <li>Müşteri tarafı ürün sahibi: haftada 2 saat</li>
+      </ul></div></div>
+    </div>
+    <div>
+      <div class="mock shot crop" style="max-height:360px"><div class="bar"><i></i><i></i><i></i><span>Konsol · araç sunucusu izleme: son 24 saat, engellenen çağrılar (gerçek ekran)</span></div>
+        <picture><source srcset="img/10c3-mcp-monitoring-dark.png" media="(prefers-color-scheme: dark)"><img src="img/10c3-mcp-monitoring-light.png" alt="MCP sunucusu izleme ekranı"></picture></div>
+      <p class="cap">Her dış araç çağrısı sayılır: başarılı, hatalı, izin listesi dışı, guardrail'in durdurduğu.</p>
+    </div>
+  </div>
+  <div class="notes"><b>Not:</b> Referans adı vermeden önce izin alın; isimsiz "kurumsal pilot" ifadesi yeterli. Test sayılarını kapı loglarından güncel alın.</div>
+</section>
+
+<!-- Ek A4 -->
+<section class="slide">
+  <p class="kicker">Ek A4 · sorulursa</p>
+  <h2>Neden şimdi</h2>
+  <div class="grid g3 big">
+    <div class="card"><span class="ic r" style="margin-bottom:12px"><svg><use href="#i-globe"/></svg></span><h3>Rakipler</h3><p>Sınır ötesi e-ticaret siteleri destek ve içerikte YZ asistanı kullanıyor; müşteri beklentisi "anında, kendi dilimde" oldu. Geç kalan destek maliyetini artırarak yarışır.</p></div>
+    <div class="card"><span class="ic" style="margin-bottom:12px"><svg><use href="#i-bolt"/></svg></span><h3>Teknoloji olgunlaştı</h3><p>Çok dilli modeller, araç çağrısı ve kaynak gösterme üretim kalitesinde; fark artık modelde değil, kurumun bilgisini ve kurallarını bağlayan platformda.</p></div>
+    <div class="card"><span class="ic y" style="margin-bottom:12px"><svg><use href="#i-shield"/></svg></span><h3>Düzenleme</h3><p>GDPR ve AB yapay zekâ kuralları şeffaflık, denetim izi ve insan gözetimi ister; onay kuyruğu, kaynak gösterme ve maske bunu baştan sağlar.</p></div>
+  </div>
+  <div class="notes"><b>Not:</b> Rakip adı vermeyin; genel eğilim yeter. Düzenleme cümlesini hukuk ekibi varsa ona bırakın.</div>
+</section>
+
+</div>
+<div class="foot">
+  <span id="counter">1 / 20</span>
+  <span>FFCore · Exporgin · Kasım 2026 · <b>N</b> notlar · <b>←/→</b> gezinme · <b>P</b> yazdır</span>
+  <span class="nav"><button id="prev" aria-label="Önceki">←</button><button id="next" aria-label="Sonraki">→</button><button id="notes" aria-label="Notlar">N</button></span>
+</div>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide')),i=0,n=slides.length;
+  var hash=parseInt(location.hash.replace('#',''),10); if(hash>=1&&hash<=n) i=hash-1;
+  function show(k){ slides.forEach(function(s){s.classList.remove('active')}); i=(k+n)%n; slides[i].classList.add('active'); document.getElementById('counter').textContent=(i+1)+' / '+n; location.hash=i+1; }
+  show(i);
+  document.getElementById('prev').onclick=function(){show(i-1)};
+  document.getElementById('next').onclick=function(){show(i+1)};
+  document.getElementById('notes').onclick=function(){document.body.classList.toggle('show-notes')};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ') show(i+1);
+    else if(e.key==='ArrowLeft'||e.key==='PageUp') show(i-1);
+    else if(e.key==='Home') show(0); else if(e.key==='End') show(n-1);
+    else if(e.key==='n'||e.key==='N') document.body.classList.toggle('show-notes');
+    else if(e.key==='p'||e.key==='P') window.print();
+  });
+})();
+</script>
+</body>
+</html>

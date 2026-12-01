@@ -1,0 +1,29 @@
+<svg class="d" viewBox="0 0 600 340" role="img" aria-label="Dağınık veri ve standart katman">
+        <defs><marker id="ar4" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9db0c2"/></marker></defs>
+        <g font-size="11.5">
+          <text x="14" y="22" font-size="13" font-weight="600">Bugün: her sistem kendi biçiminde</text>
+          <g class="fp2">
+            <rect x="14" y="36" width="120" height="40" rx="8" stroke="var(--line)"/><rect x="14" y="84" width="120" height="40" rx="8" stroke="var(--line)"/><rect x="14" y="132" width="120" height="40" rx="8" stroke="var(--line)"/><rect x="14" y="180" width="120" height="40" rx="8" stroke="var(--line)"/><rect x="14" y="228" width="120" height="40" rx="8" stroke="var(--line)"/><rect x="14" y="276" width="120" height="40" rx="8" stroke="var(--line)"/>
+          </g>
+          <text x="74" y="53" text-anchor="middle" font-weight="600">Shopify</text><text x="74" y="68" text-anchor="middle" font-size="10" class="m">sipariş · UTC · EUR</text>
+          <text x="74" y="101" text-anchor="middle" font-weight="600">Klarna · PayPal</text><text x="74" y="116" text-anchor="middle" font-size="10" class="m">ödeme · yerel saat · 5 para birimi</text>
+          <text x="74" y="149" text-anchor="middle" font-weight="600">DHL · UPS · FedEx</text><text x="74" y="164" text-anchor="middle" font-size="10" class="m">takip · 3 ayrı durum kodu</text>
+          <text x="74" y="197" text-anchor="middle" font-weight="600">GA4 · Reklam</text><text x="74" y="212" text-anchor="middle" font-size="10" class="m">oturum · ülke kodu farklı</text>
+          <text x="74" y="245" text-anchor="middle" font-weight="600">Muhasebe</text><text x="74" y="260" text-anchor="middle" font-size="10" class="m">fatura · aylık · TRY/EUR</text>
+          <text x="74" y="293" text-anchor="middle" font-weight="600">Excel · tedarikçi</text><text x="74" y="308" text-anchor="middle" font-size="10" class="m">ürün · elle · sürümsüz</text>
+          <g stroke="#9db0c2" stroke-width="1.2" fill="none">
+            <path d="M134 56 C 190 56, 190 176, 230 176" marker-end="url(#ar4)"/><path d="M134 104 C 190 104, 190 176, 230 176" marker-end="url(#ar4)"/><path d="M134 152 C 190 152, 190 176, 230 176" marker-end="url(#ar4)"/><path d="M134 200 C 190 200, 190 176, 230 176" marker-end="url(#ar4)"/><path d="M134 248 C 190 248, 190 176, 230 176" marker-end="url(#ar4)"/><path d="M134 296 C 190 296, 190 176, 230 176" marker-end="url(#ar4)"/>
+          </g>
+          <rect x="234" y="60" width="150" height="232" rx="12" class="fp2 ac2" stroke-width="2"/>
+          <text x="309" y="86" text-anchor="middle" font-weight="700">Standart katman</text>
+          <text x="309" y="110" text-anchor="middle" font-size="10.5" class="m">tek sipariş tanımı</text><text x="309" y="128" text-anchor="middle" font-size="10.5" class="m">tek ülke ve para birimi kodu</text><text x="309" y="146" text-anchor="middle" font-size="10.5" class="m">tek saat dilimi (UTC)</text><text x="309" y="164" text-anchor="middle" font-size="10.5" class="m">ortak kargo durumu</text><text x="309" y="182" text-anchor="middle" font-size="10.5" class="m">SKU ana verisi</text><text x="309" y="200" text-anchor="middle" font-size="10.5" class="m">kişi verisi ayrılmış</text><text x="309" y="218" text-anchor="middle" font-size="10.5" class="m">her satırın kaynağı ve zamanı</text>
+          <text x="309" y="250" text-anchor="middle" font-size="10.5" font-weight="600">günlük · otomatik · izlenir</text>
+          <text x="309" y="272" text-anchor="middle" font-size="10.5" class="m">(FFEngine, sonraki slayt)</text>
+          <line x1="384" y1="176" x2="430" y2="176" stroke="#9db0c2" stroke-width="1.5" marker-end="url(#ar4)"/>
+          <rect x="434" y="60" width="152" height="232" rx="12" class="fp2 ac" stroke-width="2"/>
+          <text x="510" y="86" text-anchor="middle" font-weight="700">YZ asistanları</text>
+          <text x="510" y="112" text-anchor="middle" font-size="10.5" class="m">haftalık yönetim özeti</text><text x="510" y="130" text-anchor="middle" font-size="10.5" class="m">anomali ve talep tahmini</text><text x="510" y="148" text-anchor="middle" font-size="10.5" class="m">ödeme hata analisti</text><text x="510" y="166" text-anchor="middle" font-size="10.5" class="m">mutabakat, KDV/OSS</text><text x="510" y="184" text-anchor="middle" font-size="10.5" class="m">"neden" analisti</text>
+          <text x="510" y="222" text-anchor="middle" font-size="10.5">Aynı soruya</text><text x="510" y="238" text-anchor="middle" font-size="10.5" font-weight="600" class="fa">tek cevap</text><text x="510" y="256" text-anchor="middle" font-size="10.5" class="m">kaynağıyla, her masada</text>
+          <text x="300" y="330" text-anchor="middle" font-size="11" class="m">Standart yoksa: üç rapor üç farklı ciro söyler; YZ asistanı da üçünü söyler. Veri sınırı belli olmazsa kişi verisi modele sızar.</text>
+        </g>
+      </svg>

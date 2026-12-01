@@ -1,0 +1,22 @@
+<svg class="d" viewBox="0 0 1180 150" role="img" aria-label="FFEngine veri akışı">
+    <defs><marker id="ar5" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9db0c2"/></marker></defs>
+    <g font-size="12">
+      <rect x="10" y="20" width="220" height="110" rx="12" class="fp2 ln" stroke-width="1.5"/><text x="120" y="44" text-anchor="middle" font-weight="700">Kaynaklar</text>
+      <text x="120" y="66" text-anchor="middle" font-size="11" class="m">Shopify · Klarna/PayPal · kargo</text><text x="120" y="84" text-anchor="middle" font-size="11" class="m">GA4 · reklam · muhasebe</text><text x="120" y="102" text-anchor="middle" font-size="11" class="m">Excel/CSV · veritabanları</text><text x="120" y="120" text-anchor="middle" font-size="10.5" fill="var(--warn)">API: dışa aktarım ya da bağlayıcı (keşifte)</text>
+      <line x1="230" y1="75" x2="268" y2="75" stroke="#9db0c2" stroke-width="2" marker-end="url(#ar5)"/>
+      <rect x="272" y="10" width="420" height="130" rx="12" class="fp2 ac2" stroke-width="2"/><text x="482" y="34" text-anchor="middle" font-weight="700">FFEngine (Apache Airflow üzerinde)</text>
+      <g font-size="11">
+        <rect x="286" y="48" width="126" height="36" rx="8" class="fl"/><text x="349" y="64" text-anchor="middle" font-weight="600">1 · Plan</text><text x="349" y="78" text-anchor="middle" font-size="10" class="m">şema keşfi, yetki</text>
+        <rect x="420" y="48" width="126" height="36" rx="8" class="fl"/><text x="483" y="64" text-anchor="middle" font-weight="600">2 · Prepare</text><text x="483" y="78" text-anchor="middle" font-size="10" class="m">hedef tabloyu kendi kurar</text>
+        <rect x="554" y="48" width="126" height="36" rx="8" class="fl"/><text x="617" y="64" text-anchor="middle" font-weight="600">3 · Run</text><text x="617" y="78" text-anchor="middle" font-size="10" class="m">akışla taşır, sabit bellek</text>
+        <text x="482" y="104" text-anchor="middle" class="m">Flow Studio: kod yerine form · YAML, Git'te sürümlü · zamanlayıcı · bildirim</text>
+        <text x="482" y="122" text-anchor="middle" class="m">Yönetişim: veri soyağacı, şema sapması uyarısı, "kaç satır okundu/yazıldı"</text>
+      </g>
+      <line x1="692" y1="75" x2="730" y2="75" stroke="#9db0c2" stroke-width="2" marker-end="url(#ar5)"/>
+      <rect x="734" y="20" width="200" height="110" rx="12" class="fp2 ac" stroke-width="2"/><text x="834" y="44" text-anchor="middle" font-weight="700">Raporlama veritabanı</text>
+      <text x="834" y="66" text-anchor="middle" font-size="11" class="m">standart tablolar (Postgres)</text><text x="834" y="84" text-anchor="middle" font-size="11" class="m">kişi verisi ayrı, maskeli</text><text x="834" y="102" text-anchor="middle" font-size="11" class="m">günlük yenileme, geçmiş korunur</text><text x="834" y="120" text-anchor="middle" font-size="11" class="m">salt okunur erişim</text>
+      <line x1="934" y1="75" x2="972" y2="75" stroke="#9db0c2" stroke-width="2" marker-end="url(#ar5)"/>
+      <rect x="976" y="20" width="194" height="110" rx="12" class="fp2 ac" stroke-width="2"/><text x="1073" y="44" text-anchor="middle" font-weight="700">FFCore YZ asistanları</text>
+      <text x="1073" y="66" text-anchor="middle" font-size="11" class="m">metinle SQL (salt okunur)</text><text x="1073" y="84" text-anchor="middle" font-size="11" class="m">anomali · tahmin araçları</text><text x="1073" y="102" text-anchor="middle" font-size="11" class="m">yönetim özeti · "neden"</text><text x="1073" y="120" text-anchor="middle" font-size="11" class="m">her cevap tabloya kaynaklı</text>
+    </g>
+  </svg>

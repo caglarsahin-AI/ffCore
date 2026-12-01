@@ -1,0 +1,7 @@
+<svg class="d" viewBox="0 0 560 200" role="img" aria-label="Takvim">
+        <line x1="40" y1="100" x2="520" y2="100" class="ln" stroke-width="3"/>
+        <circle cx="60" cy="100" r="10" class="fa"/><circle cx="250" cy="100" r="10" class="fa2"/><circle cx="440" cy="100" r="10" class="fa"/>
+        <g font-size="12" font-weight="600" text-anchor="middle"><text x="60" y="74">Keşif görüşmesi</text><text x="250" y="74">Teknik ön hazırlık</text><text x="440" y="74">Pilot başlar</text></g>
+        <g font-size="11" class="m" text-anchor="middle"><text x="60" y="128">60 dk · ilgili birim yöneticileri</text><text x="250" y="128">API erişimi · politika metinleri · veri örneği</text><text x="440" y="128">Keşiften 2 hafta sonra</text></g>
+        <text x="280" y="176" text-anchor="middle" font-size="13">İletişim: ______</text>
+      </svg>

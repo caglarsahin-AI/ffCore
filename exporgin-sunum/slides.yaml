@@ -1,0 +1,395 @@
+# Exporgin teklif destesi · içerik dosyası (kuruma özel)
+# Üretim: py -3.12 deckkit/build.py exporgin-sunum   → index.html (çift tıkla açılır)
+# Kuruma özel çizimler parts/ altında; aynı adlı ortak parçayı ezer (katmanlar, anomali, pilot-takvimi, takvim, icra-kurulu...).
+
+deck:
+  title: FFCore · Exporgin sunumu
+  brand: {logo: ffcore-logo.png, text: "FFCORE · EXPORGIN", logo2: exporgin-logo.png}
+  foot_right: FFCore · Exporgin için teklif · Kasım 2026
+  logo: ffcore-logo.png
+
+slides:
+  - cover:
+      logos: [{img: exporgin-logo.png, pill: true}, {plus: true}, {img: ffcore-logo.png, text: FFCore}]
+      title: Şirketinizi <span class="accent">YZ asistanlarıyla</span> yönetin
+      tag: "CEO'dan destek müdürüne her masada bir YZ asistanı: kurumun bilgisini bilir, kaynak gösterir, yetkisi kadar iş yapar. Aynı platform, aynı denetim izi; size ayrılmış AB kurulumunda."
+      badges:
+        - {text: İcra kurulu YZ asistanları, cls: b-blue}
+        - {text: 37 uzman alt ajan, cls: b-orange}
+        - {text: Kaynaklı cevap · onaylı işlem, cls: b-green}
+        - {text: AB barındırma · GDPR, cls: b-grey}
+      kpis:
+        - {val: "6", lbl: "Yönetici YZ asistanı: CEO, CFO, COO, CMO, satış, destek"}
+        - {val: "37", lbl: "Uzman alt ajan; tedarikten gümrüğe, kampanyadan mutabakata"}
+        - {val: "%100", lbl: Kaynaklı cevap; her para hareketi insan onayından geçer}
+      notes: 'Açılış 30 saniye. Vaat üç sayıda. "Sohbet botu" ve "çağrı merkezi" demeyin; "YZ asistanı" ve "dijital ekip" deyin. Canlı demo 13. slaytta.'
+      foot: [FFCore · Exporgin için teklif, Kasım 2026 · v1]
+
+  - title: 'Hedef: <span class="accent">herkesin bir YZ asistanı</span> olsun'
+    sub: "CEO'dan çalışana kadar her kişinin yanında, onun yetkisi ve verisiyle çalışan bir YZ asistanı. İnsan karar verir; asistan hazırlar, bulur, izler, yetkisi kadar yapar. Aynı soru, herkese kendi cevabı."
+    foot: Hedef
+    bg: true
+    notes: 'Bu slayt vizyon; "6 yönetici asistanı" pilotun başlangıcı, bu şema varış noktası. Asistanlar arası devir yol haritasında; bugün her asistan ayrı tanımlanır.'
+    body:
+      - frame: {part: org-chart, fit: true, bar: "Hedef yapı: her insanın yanında bir YZ asistanı · aynı platform, aynı denetim izi · yetki ve veri sınırı platformda"}
+      - cards:
+          cols: 3
+          style: flex:0 0 auto
+          items:
+            - {t: CEO ve direktörler, icon: user, p: 'Özet katmanı, "neden" analizi, karar takibi; işlem başlatmaz, kanıt gösterir. Direktör asistanları kendi alanının verisini görür.'}
+            - {t: Müdürler, icon: chart, cls: warm, p: "Alan asistanları: anomali, mutabakat, kampanya karnesi, teslimat; aksiyon taslağını hazırlar, müdür onaylar."}
+            - {t: Çalışanlar, icon: check, cls: green, p: "Günlük iş: destek cevabı, iade taslağı, katalog metni, sözleşme sorgusu; her cevap kaynaklı, para hareketi onaylı."}
+
+  - title: Exporgin'i <span class="accent">nasıl gördük</span>
+    sub: Sitenizden ve kamuya açık kaynaklardan çıkardıklarımız; düzeltmeleriniz pilotun kapsamını belirler.
+    foot: Exporgin'i nasıl gördük
+    bg: true
+    notes: 'Grafik temsilidir. Kaynak: exporgin.com (23 Kasım 2026). Bu slaytta onlar konuşsun; düzeltmeleri not alın.'
+    body:
+      - split:
+          left:
+            - pains:
+                - {icon: globe, cls: blue, t: "40+ ülke, Fransa merkezli", d: "Türkiye'nin ürünlerini (gıda, bakır, mücevher, kozmetik, ev) dünyaya satan e-ticaret; 10.000+ müşteri, 4,8/5 puan."}
+                - {icon: lang, cls: blue, t: "5 dil, 5.000+ ürün", d: "EN, DE, IT, ES, FR; Shopify mağazası; Klarna, BLIK, MB WAY, Satispay; FedEx/UPS/DHL; toptan kanal."}
+                - {icon: moon, t: Destek yalnız e-posta ve form, d: "Çalışma saatleri sayfalar arasında farklı (09-18, 09-24, 7/24); gece soruları ertesi güne kalıyor."}
+                - {icon: box, t: Gümrük ve iade kuralları dağınık, d: "SSS'de parça parça; gıdada iade yok, diğerlerinde 14 gün; sipariş takibi ayrı uygulamada."}
+            - callout: {logo: true, text: "<b>Soru:</b> Destek ekibiniz kaç kişi; hangi dillerde ve saatlerde boşluk var? Bu cevap pilotun ilk senaryosunu belirler."}
+          right:
+            - frame: {part: saat-dilimleri, fit: true, bar: "Müşteri soruları günün hangi saatinde geliyor? · temsili", cap: Soruların yaklaşık %45'i masa kapalıyken gelir; gerçek dağılımı destek kutunuzdan çıkarırız.}
+
+  - title: E-ticarette en pahalı <span class="accent">üç boşluk</span>
+    sub: Her boşluğun bugünkü maliyetini sizden alırız; ölçüt pilotta birlikte yazılır.
+    foot: Üç boşluk
+    notes: Cevaplar pilotun hangi iki senaryoyla başlayacağını belirler.
+    body:
+      - cards:
+          cols: 3
+          style: flex:1
+          items:
+            - {t: 1 · Gece ve çok dilli destek, icon: moon, cls: warm, p: "Avustralya, ABD ve Körfez soruları sizin gece saatlerinize düşer. 5 dilde, politikaya uygun, kaynaklı cevap insan gücüyle pahalı.", part: mini-gece}
+            - {t: 2 · İade ve gümrük kaynaklı kayıp, icon: box, cls: warm, p: "Gümrük gecikmesi, ek vergi şaşkınlığı, hasarlı paket, yanlış beyan; her biri müşteri kaybı ve operasyon saati.", part: mini-iade}
+            - {t: 3 · 40 ülkeyi aynı anda izleyememek, icon: radar, cls: warm, p: "Bir ülkede ödeme yöntemi bozulur, bir kargo firması gecikir, bir dilde dönüşüm düşer; kimse 40 kesiti elle izleyemez.", part: mini-ulke}
+      - callout: {logo: true, text: "<b>FFCore ile:</b> üç boşluğun her biri bir YZ asistanı ve ölçütle kapatılır; 7/24 destek, iade/gümrük işleyici ve anomali izleyici pilotun ilk altı haftasında kurulur."}
+
+  - title: Kurumun bilgisini, araçlarını ve kurallarını bilen <span class="accent">dijital çalışanlar platformu</span>
+    sub: "Model dışındaki her şey sizin alanınızda: bilgi, araçlar, kurallar, izleme. Model seçimi sizin."
+    foot: FFCore nedir
+    notes: 'Tek cümle: "Model dışındaki her şey sizin alanınızda." Widget ve kanalların yol haritasında olduğunu burada söyleyin.'
+    body:
+      - split:
+          r: true
+          left: [{frame: {part: katmanlar, fit: true, bar: FFCore katmanları, bare: true}}]
+          right:
+            - frame: {img: 10bp2-agent-wizard-tools, bar: "Konsol · asistan sihirbazı: araç başına onay (gerçek ekran)"}
+            - card: {t: "Dört katman, tek denetim izi", icon: shield, list: ["<b>Yüzeyler:</b> sohbet, konsol, API", "<b>YZ asistanları:</b> talimat + araç + yetki + hafıza", "<b>Temel:</b> bilgi tabanı, araçlar, kurallar", "<b>Geçit:</b> sağlayıcı bağımsız model, kota, sınav"]}
+
+  - title: 'Neden "sohbet botu" değil: <span class="accent">dört ayrım</span>'
+    sub: "Fark modelde değil, davranışta: kaynak, onay, ölçüm, maske."
+    foot: Dört ayrım
+    notes: Güven slaytı. Fransız şirket için GDPR cümlesini vurgulayın. Rakip adı anmayın.
+    body:
+      - split:
+          left:
+            - grid:
+                cols: 2
+                items:
+                  - card: {t: Kaynaksız cevap yok, icon: cite, p: 'Her cevap belgeyi, sayfayı ve güncelleme tarihini gösterir; bilgi yoksa "bilmiyorum" der. Uydurma yerine kayıtlı ret.'}
+                  - card: {t: Para ve veri hareketi onaydan geçer, icon: check, cls: warm, p: "İade, fiyat değişikliği, tedarikçi siparişi: YZ asistanı hazırlar, yetkili onaylar; kim ve ne zaman denetim izinde."}
+                  - card: {t: Her cevap izlenir ve ölçülür, icon: chart, cls: green, p: "İzleme, değerlendirme setleri, kullanıcı geri bildirimi; kalite düşerse görünür, değişiklikler sınavla kanıtlanır."}
+                  - card: {t: Kişi verisi maskelenir, icon: mask, cls: warm, p: "Ad, adres, kimlik ve kart bilgisi modele ve loglara girmez; GDPR silme hakkı üründe; dış çıkışlar izin listesiyle."}
+          right:
+            - frame: {img: 10bp2-approval-detail, bar: "Konsol · onay ekranı: YZ asistanı durdu, yetkili karar verir (gerçek ekran)", cap: Argümanlar maskeli görünür; en düşük yetkili rol ve süre sonu bellidir.}
+
+  - title: 'Senaryo 1 <span class="badge b-green">Bugün var</span><br><span class="accent">7/24 çok dilli destek YZ asistanı</span> + iade/gümrük işleyici'
+    sub: Soru gelir, politika bulunur, sipariş sorgulanır, kaynaklı cevap verilir; para hareketi insan onayına düşer.
+    foot: Senaryo 1 · destek ve iade
+    notes: "Canlı demo burada ya da 13. slaytta. Dürüstlük: web widget dalga 10'da; pilotta sohbet bizim ekranımızda ya da Shopify sayfasına gömülü iframe ile. Konuşma temsilidir."
+    body:
+      - steps:
+          - {t: Soru gelir, d: "5 dil; web sohbeti, e-posta, ileride WhatsApp"}
+          - {t: Bilgi tabanı, d: "SSS, kargo, iade, gümrük, ödeme politikaları"}
+          - {t: Shopify sorgusu, d: "sipariş durumu, kargo takibi (OpenAPI aracı)"}
+          - {t: Kaynaklı cevap, d: politika maddesi ve sipariş verisiyle}
+          - {t: İade talebi, d: fotoğraf + politika → karar taslağı → <b>onay</b> → işlem}
+      - split:
+          style: margin-top:4px
+          left:
+            - frame:
+                bare: true
+                bar: Destek YZ asistanı · IT · temsili
+                chat:
+                  msgs:
+                    - {u: Il pacco è arrivato con la cezve ammaccata. Voglio il rimborso.}
+                    - {a: "Mi dispiace. Per prodotti danneggiati il rimborso completo è previsto entro 14 giorni con una foto del danno. Può caricarla qui?", src: İade politikası › 4.2 Hasarlı ürün}
+                    - {u: 📷 foto_cezve.jpg}
+                    - {tool: "Araç · shopify.get_order #EXP-47990 · 64,90 € · teslim 18.11", a: Grazie. Ho preparato il rimborso completo; un collega lo conferma entro poche ore., appr: İade taslağı onay kuyruğuna gönderildi → <b>Destek müdürü</b>}
+          right:
+            - card: {t: Ölçüt, icon: chart, cls: green, list: [İlk cevap süresi (gece dâhil), İnsan dokunuşu oranı, İade kararında politika uyumu]}
+            - card: {t: Sizden gerekenler, icon: check, list: [SSS ve politika metinleri (5 dil), Shopify API erişimi (salt okunur + iade yetkisi onaylı), Haftada 2 saat destek sorumlusu]}
+
+  - title: 'Senaryo 2 <span class="badge b-orange">Pilotta kurulur</span><br><span class="accent">Operasyon anomali izleyici</span> ve talep tahmini'
+    sub: LLM hesap yapmaz; hesabı istatistik araçları yapar, YZ asistanı anlamlandırır, kök nedeni kazar, aksiyonu onaya sunar.
+    foot: Senaryo 2 · anomali ve tahmin
+    notes: Tahmin ve anomali motoru bugün üründe yok; pilotta hafif istatistik araçları olarak kurulur. Değer YZ asistanının açıklama ve aksiyon katmanında. Grafik temsilidir.
+    body:
+      - split:
+          left: [{frame: {part: anomali, fit: true, bar: DE · günlük sipariş ve Klarna hata oranı · temsili}}]
+          right:
+            - card: {t: İzlenen seriler, icon: radar, list: ["Ödeme yöntemi × ülke hata oranı (Klarna, BLIK, MB WAY)", Kargo firması × ülke gecikme ve kayıp, "SKU iade oranı, dil bazlı dönüşüm, sepet terk"]}
+            - card: {t: Talep tahmini, icon: chart, cls: warm, list: [SKU × ülke × hafta; mevsimsellik ve kampanya etkisi, Gıda raf ömrü ve Türkiye'den sevk süresiyle sipariş noktası, Tedarikçi sipariş taslağı → onay]}
+            - card: {t: Ölçüt ve veri, icon: db, cls: green, p: "Fark etme süresi, yanlış alarm oranı, kurtarılan sipariş; tahminde haftalık hata (MAPE). Veri: 18-24 ay sipariş geçmişi, kişi verisi olmadan, raporlama veritabanına günlük aktarım."}
+
+  - title: 'Senaryo 3 <span class="badge b-green">Bugün var</span><br><span class="accent">Katalog içerik üreticisi</span> ve gıda uyum denetçisi'
+    sub: 5.000 ürün × 5 dil = 25.000 metin. Tedarikçi belgesinden yayına; eksik zorunlu bilgide yayın durur, insan son onay.
+    foot: Senaryo 3 · katalog ve uyum
+    notes: 25.000 metni bugün nasıl yaptıklarını sorun.
+    body:
+      - part: {name: katalog-akisi, maxw: 760}
+      - split:
+          style: flex:1
+          left:
+            - frame: {img: 10bp1-kb-documents, bar: "Konsol · bilgi tabanı: belge yükleme ve kalite kapıları (gerçek ekran)", cap: Her dosya üç kalite kapısından geçer; reddedilen belge nedeniyle görünür.}
+          right:
+            - card: {t: Değer ve ölçüt, icon: chart, cls: green, list: [Ürün başına yayın süresi (5 dil), Alerjen/içerik hatası sayısı, 'Tedarikçi sorusu: "helal sertifikası hangi tarihe kadar geçerli?"']}
+            - card: {t: Veri sınırı, icon: shield, list: ["Belge dönüşümü (PDF, eski Office, MHTML) üründe", Her belge kalite kapılarından geçer; sessiz atlama yok, Kaynak sistem yetkisi indekse taşınır]}
+
+  - title: "Her yöneticiye bir YZ asistanı; <span class=\"accent\">görür, yapar, onaylar</span> yetkisi kadar <span class=\"badge b-green\">Bugün var</span> <span class=\"badge b-grey\">Asistanlar arası devir: yol haritası</span>"
+    sub: Aynı soru ("Almanya'da ne oldu?") her YZ asistanına yalnız kendi görebildiği veriden, kendi açısıyla cevap getirir.
+    foot: İcra kurulu YZ asistanları
+    notes: Yetki sınırını canlı gösterin. Dürüstlük; bugün uzmanlık ayrı asistan ya da araç olarak bağlanır; bir asistanın başka asistanı içinden çağırması yol haritasında.
+    body:
+      - part: {name: icra-kurulu, maxw: 760}
+      - cards:
+          cols: 3
+          style: flex:1
+          items:
+            - {t: "Aynı soru, CEO YZ asistanı", icon: user, html: '<div class="bub u" style="display:inline-block;margin-bottom:6px">Almanya''da geçen hafta ne oldu?</div><p>"Ciro %12 düştü; iki neden operasyonel (Klarna hatası, DHL gecikmesi), biri kampanya takvimi. Kanıt: 3 rapor, 1 destek özeti."</p><span class="mask">Kişi verisi yok · işlem yok</span>'}
+            - {t: "Aynı soru, CFO YZ asistanı", icon: pay, cls: warm, html: '<div class="bub u" style="display:inline-block;margin-bottom:6px">Almanya''da geçen hafta ne oldu?</div><p>"Klarna başarısız ödeme 3 kat; kayıp ciro ve marj etkisi hesaplandı. Önerilen: Klarna''ya bildirim ve limit üstü 4 iadenin onayı."</p><span class="mask">Ödeme verisi maskeli · onay kuyruğu</span>'}
+            - {t: 'CMO YZ asistanına "iade yap"', icon: lock, cls: green, html: '<div class="bub u" style="display:inline-block;margin-bottom:6px">#EXP-47990 için iade yap.</div><p>"Bu işlem benim yetkimde değil. Talebi Destek müdürünün onay kuyruğuna yönlendirdim; durumunu buradan izleyebilirsiniz."</p><span class="mask">Yetki sınırı · ret kayıtlı · yönlendirme</span>'}
+
+  - title: 'YZ asistanı ancak verisi kadar iyidir: <span class="accent">toplamak ve standartlaştırmak</span> önce gelir'
+    sub: "Kurumlarda veri 6-10 sistemde, her biri kendi kodlaması ve saat dilimiyle. Standart yoksa üç rapor üç farklı ciro söyler; YZ asistanı da üçünü söyler."
+    foot: Veri temeli
+    bg: true
+    notes: '"Önce veri" argümanı. Soru: "Ciro raporunu bugün kim, hangi kaynaktan hazırlıyor; iki rapor hiç çelişti mi?"'
+    body:
+      - split:
+          left: [{frame: {part: dagink-veri, fit: true, bar: "Bugün: her sistem kendi biçiminde → standart katman → YZ asistanları"}}]
+          right:
+            - pains:
+                - {icon: radar, t: Tipik durum, d: '"Almanya cirosu" üç raporda üç rakam; toplama elle (dışa aktar, Excel''de birleştir); kişi verisi analiz tablolarının içinde.'}
+                - {icon: check, cls: blue, t: Tek doğru, d: "Sipariş, ülke, para birimi, kargo durumu için tek tanım; her YZ asistanı aynı tabloya bakar."}
+                - {icon: cite, cls: blue, t: İzlenebilirlik, d: Her satırın kaynağı ve yüklenme zamanı; yanlış rakam köküne kadar sürülür.}
+                - {icon: lock, cls: blue, t: Güvenli sınır ve hız, d: "Kişi verisi ayrı katmanda kalır; YZ asistanlarına yalnız maskeli, toplulaştırılmış veri gider. Anomali, tahmin, mutabakat ilk günden çalışır."}
+
+  - title: 'Veriyi <span class="accent">FFEngine</span> ile toplarız: formla tanımlanan, günlük çalışan, izlenen akışlar <span class="badge b-orange">Pilotta kurulur</span>'
+    sub: Aynı FF ailesinden veri entegrasyon motoru; kod yerine form, hedef tabloyu kendisi kurar, şema değişirse uyarır.
+    foot: Veri temeli · FFEngine
+    notes: 'FFEngine''i uzun anlatmayın; "veriyi toplayan, standartlaştıran ve izleyen motor" yeter. API kaynakları için hazır bağlayıcı olup olmadığı doğrulanmadı; dışa aktarım yolu her durumda çalışır.'
+    body:
+      - part: ffengine-akis
+      - phases:
+          style: flex:1
+          items:
+            - {t: Neden FFEngine, list: ["Yeni kaynak eklemek Python yazmak değil, form doldurmak", Tablo yoksa oluşturur; şema değişirse uyarır, sessizce bozulmaz, Büyük tabloları akışla taşır; gece penceresine sığar, "Açık kaynak Airflow üstünde, lisans kilidi yok"]}
+            - {t: Pilotta nasıl kurulur, list: ["<b>1. hafta:</b> Shopify sipariş/iade ve ödeme raporları; standart sipariş tablosu", "<b>2. hafta:</b> kargo takip ve ödeme hata serileri; ülke, para birimi, saat dilimi tekleştirilir", "<b>3. hafta+:</b> GA4/reklam, muhasebe; 18-24 ay geçmiş tek seferde"]}
+            - {t: Sınırlar, list: [Kişi verisi raporlama katmanına girmez; gerekirse sahte anahtar, "Raporlama veritabanı sizin kurulumunuzda, salt okunur", "API kaynakları için dışa aktarım mı bağlayıcı mı, keşifte netleşir", FFEngine ayrı üründür; kurulum kalemine dâhil]}
+
+  - title: 'Canlı demo: <span class="accent">dört ekran, beş dakika</span>'
+    sub: "Demo verisi sentetik. SSS ve politika metinlerinizi önceden bilgi tabanına koyarsak etki iki katı: kendi sorularınızı sorarsınız."
+    foot: Canlı demo
+    notes: Demo yığını toplantıdan önce açık ve ısınmış olsun; ağ yoksa bu slayttaki ekranlarla aynı dört adım. Süre 5 dakikayı geçmesin.
+    body:
+      - grid:
+          cols: 2
+          cls: fill
+          items:
+            - frame:
+                bar: 1 · Sohbet · temsili
+                cap: 'Kaynak kartlı cevap; bilinmeyen soruda kayıtlı "bilmiyorum".'
+                chat:
+                  msgs:
+                    - {u: "Almanya'ya baklava gönderiyor musunuz, gümrük kim öder?"}
+                    - {a: "Evet, DHL ile 3-5 iş günü; AB içi gümrük yok.", src: "SSS › Kargo, m. 3 · 12.11.2026"}
+                    - {u: "Peru'ya gönderiyor musunuz?"}
+                    - {a: 'Bu bilgi kaynaklarımda yok; ekibe iletiyorum. <span class="mask">Kayıtlı ret</span>', warn: true}
+            - frame:
+                bar: 2 · Araç çağrısı · temsili
+                cap: Shopify ve kargo sorgusu kartta görünür; kişi verisi maskeli.
+                chat:
+                  msgs:
+                    - {u: "#EXP-48213 nerede?"}
+                    - {tool_only: shopify.get_order → 200 · 0,4 s<br>carrier.track(DHL 00340…) → 200 · 0,9 s}
+                    - {a: 'Frankfurt gümrüğünden çıktı; tahmini teslim Perşembe. Alıcı <span class="mask">[ad maskeli]</span>, adres <span class="mask">[maskeli]</span>.'}
+            - frame: {img: 10bp2-approval-detail, bar: 3 · Onay kuyruğu (gerçek ekran), cap: 'İade taslağı → yetkili onaylar; CMO asistanına "iade yap" dendiğinde ret ve yönlendirme.'}
+            - frame: {img: 14-memory-desktop, bar: 4 · Hafızam (gerçek ekran), cap: "Kullanıcı neyin hatırlandığını görür, siler, kapatır; konsolda koşu izi ve maliyet."}
+
+  - title: Platform bir kez kurulur, <span class="accent">YZ asistanları eklenir</span>
+    sub: 'Bu slayt menü; siz seçersiniz. Her kalem için "veri nereden" sorusuna hazırız: Shopify, GA4, reklam panelleri, kargo takip, muhasebe.'
+    foot: Yol haritası
+    notes: Onlar seçer; ilgi gösterilen üç başlığı not alın.
+    body:
+      - part: {name: zaman-cizgisi, maxw: 1000}
+      - phases:
+          style: flex:1
+          items:
+            - {t: Pilot · 6 hafta, badge: Bugün var, badge_cls: b-green, list: [7/24 destek + iade/gümrük işleyici, Katalog içerik ve uyum, Gümrük ve vergi danışmanı; sözleşme sorgusu, 'Anomali izleyici (ilk seriler) <span class="badge b-orange">Pilotta</span>', "CEO ve COO YZ asistanı (özet, neden, toplantı aksiyonları)"]}
+            - {t: 3 ay içinde, badge: Kurulur, badge_cls: b-orange, list: [Talep tahmini ve tedarikçi sipariş taslağı, Toptan talep triyajı ve teklif; e-posta yazarı, "Mutabakat, ödeme hata analisti, KDV/OSS", GDPR talep işleyici; tedarikçi başvuru ve sertifika takibi, "Fiyatlandırma; fotoğraf ve varyant denetçisi; web widget, WhatsApp"]}
+            - {t: Sonrası, badge: Yol haritası, badge_cls: b-grey, list: ["Kampanya planlayıcı ve karnesi, reklam analisti", "Kargo seçici, gümrük belgesi hazırlayıcı, depo talimatı", Sahtecilik puanı; gıda mevzuatı denetçisi, "Distribütör araştırması, rakip izleme, kişiselleştirilmiş öneri", "İşe alım ve eğitim; asistanlar arası devir, sesli kanal"]}
+
+  - title: '<span class="accent">YZ asistanı kataloğu:</span> altı alan, 37 başlık <span class="badge b-green">Bugün var</span> <span class="badge b-orange">Pilotta / 3 ayda</span> <span class="badge b-grey">Yol haritası</span>'
+    sub: "Her başlık toplantıda bir soru açar: bunu bugün kim yapıyor, ne kadar sürüyor?"
+    foot: YZ asistanı kataloğu
+    notes: Menü ve konuşma listesi. Yeşil yalnız bilgi tabanı ve araç tanımıyla bugün kurulur; sarı ek araç/bağlayıcıyla; gri yol haritası.
+    body:
+      - catalog:
+          - t: Tedarik ve ürün (Türkiye ucu)
+            items:
+              - [ok, Tedarikçi başvuru YZ asistanı, "belge okur, eksik sorar, uygunluk puanı"]
+              - [ok, Sertifika ve belge takibi, "bitiş tarihi, yenileme yazışması, satışa kapatma onayı"]
+              - [ok, Katalog içerik üreticisi, "5 dil, SEO, alerjen tablosu"]
+              - [soon, Fotoğraf ve varyant denetçisi, "görsel-açıklama uyuşmazlığı, kopya ürün"]
+              - [soon, Fiyatlandırma YZ asistanı, "maliyet + kargo + gümrük + KDV → ülke fiyatı, onaylı"]
+              - [later, Rakip ve pazar izleme, Amazon/Etsy fiyat ve yorum; bağlayıcı ister]
+          - t: Pazarlama ve satış
+            items:
+              - [soon, Kampanya planlayıcı ve karnesi, "ülke takvimi: Ramazan, Noel, Black Week"]
+              - [soon, Reklam performans analisti, "Meta/Google Ads, bütçe kaydırma önerisi"]
+              - [ok, E-posta ve bildirim yazarı, "terk edilmiş sepet, yeniden satın alma hatırlatması"]
+              - [soon, Sosyal medya ve yorum YZ asistanı, "DM taslağı, olumsuzda eskalasyon, içgörü özeti"]
+              - [ok, Toptan talep triyajı ve teklif, "fiyat listesi ve MOQ'ya göre taslak, CRM kaydı"]
+              - [soon, Distribütör ve bayi YZ asistanı, "hedef ülkede ithalatçı araştırması, ilk temas"]
+              - [soon, Kişiselleştirilmiş öneri, '"annem için hediye, 50 EUR, Almanya''ya"']
+          - t: Müşteri hizmetleri
+            items:
+              - [ok, 7/24 çok dilli destek YZ asistanı, "SSS, kargo, iade; Shopify sipariş durumu"]
+              - [ok, İade ve şikâyet işleyici, fotoğraflı hasar → karar taslağı → onay]
+              - [ok, Gümrük ve vergi danışmanı, '"Avustralya''ya kuruyemiş girer mi?"']
+              - [soon, Destek kalite denetçisi, temsilci cevaplarını politika ve tonla puanlar]
+              - [later, Sesli ve WhatsApp kanalı, "aynı YZ asistanı, kanal paketi"]
+          - t: Lojistik ve operasyon
+            items:
+              - [soon, Kargo seçici, FedEx/UPS/DHL maliyet-süre dengesi]
+              - [soon, Gümrük belgesi hazırlayıcı, "ticari fatura, menşe, HS kodu; tutarsızlıkta durur"]
+              - [soon, Teslimat anomali izleyici, firma × ülke gecikme ve kayıp sapması]
+              - [soon, Stok ve talep tahmini, "SKU × ülke × hafta, raf ömrü, sipariş noktası"]
+              - [later, Depo ve paketleme talimatı, gıdada sıcaklık ve kırılganlık kuralı]
+          - t: Finans, ödeme, uyum
+            items:
+              - [soon, Ödeme hata analisti, "Klarna, BLIK, MB WAY sapması, alternatif öneri"]
+              - [soon, Mutabakat YZ asistanı, "Shopify, PayPal, kargo faturası, banka"]
+              - [later, Sahtecilik ve iade suistimali puanı, şüpheli sipariş insan onayına]
+              - [soon, KDV/OSS ve ülke vergi takibi, eşik aşımında uyarı; beyan insan işi]
+              - [ok, GDPR talep işleyici, '"verimi sil / ver"; onaylı, kanıt dosyalı']
+              - [soon, Gıda mevzuatı denetçisi, "etiket, yasaklı katkı, alerjen; ülke raporu"]
+          - t: Yönetim ve iç işler
+            items:
+              - [ok, Haftalık yönetim özeti, "satış, marj, iade, destek yükü; hafızalı kesit"]
+              - [ok, '"Neden" analisti', "kök neden hipotezi, kanıt zinciri"]
+              - [ok, Toplantı ve karar YZ asistanı, "nottan aksiyon, sorumlu, tarih; takip"]
+              - [soon, İşe alım ve eğitim, bilgi tabanından sınav ve rol oyunu]
+              - [ok, Sözleşme ve belge sorgusu, '"iade masrafı kime ait?" maddesiyle']
+
+  - title: Avrupa'da barındırma, <span class="accent">GDPR üründe</span>
+    sub: Veri ve bilgi tabanı sizin ayrılmış kurulumunuzda; model sağlayıcısına yalnız maskeli metin gider; her çıkış izin listesinden geçer.
+    foot: Güvenlik ve uyum
+    notes: 'Satın alma kararı slaytı. "Verileriniz model eğitiminde kullanılmaz" cümlesini sağlayıcı sözleşmesiyle destekleyin.'
+    body:
+      - split:
+          left: [{frame: {part: veri-siniri, fit: true, bar: "Veri sınırı: size ayrılmış kurulum · AB bölgesi"}}]
+          right:
+            - card: {t: Veri, icon: lock, list: [AB bölgesinde barındırma; veri ve bilgi tabanı sizin kurulumunuzda, "Silme hakkı: kullanıcı kendi hafızasını siler; GDPR talepleri kanıtlı işlenir", Model sağlayıcısına yalnız gereken gider; eğitimde kullanılmaz (sözleşme)]}
+            - card: {t: Erişim ve denetim, icon: user, cls: warm, list: [Proje izolasyonu; rol ve erişim modu (düzenleme / salt okunur), Kaynak sistemdeki yetki indekse taşınır, "Onay kuyruğu: kim, ne zaman, neyi onayladı; kurumsal giriş (AD/LDAP, OIDC) bu hafta"]}
+            - frame: {img: 10a-members, bar: "Konsol · proje üyeleri: rol ve erişim modu (gerçek ekran)"}
+
+  - title: Size ayrılmış kurulum, biz işletiriz; <span class="accent">istediğinizde kendi sunucunuza</span> taşınır
+    sub: "Üç kalem: aylık platform aboneliği, YZ asistanı başına işletme, mesaj paketi. Kilitlenme yok: veri, bilgi tabanı ve asistan tanımları taşınabilir."
+    foot: Hizmet modeli
+    notes: Rakam vermeyin; ölçek örneğini ek slayta bırakın. "Size ayrılmış" hem güvenlik hem fiyat argümanı.
+    body:
+      - cards:
+          cols: 3
+          items:
+            - {t: Platform aboneliği, icon: cal, p: "Barındırma, yedek, güncelleme, güvenlik yamaları, izleme, model geçidi, destek hattı. YZ asistanı sayısından bağımsız."}
+            - {t: YZ asistanı başına işletme, icon: bolt, cls: warm, p: "Sınav setinin düzenli koşusu, prompt ve bilgi tabanı bakımı, kalite raporu, araç bağlantısının ayakta tutulması."}
+            - {t: Mesaj paketi, icon: tag, cls: green, p: 20.000 standart mesajlık paketler; kullanılmayan bir sonraki aya devreder. Hesap yapan işler mesaj saymaz. Tavan konsolda.}
+      - frame: {part: iki-profil, fit: true, bar: "Hizmet profili ↔ kendi sunucunuz: aynı ürün, aynı YZ asistanları"}
+
+  - title: 'Pilot: <span class="accent">6 hafta, iki senaryo</span>, ölçülebilir çıkış kriteri'
+    sub: Çıkış kriterini birlikte yazarız; 6. haftada "devam / genişlet / dur" kararı sayılara dayanır.
+    foot: Pilot teklifi
+    notes: Pilot bedeli devam kararında kurulumdan düşülür.
+    body:
+      - part: {name: pilot-takvimi, maxw: 1000}
+      - cards:
+          cols: 4
+          style: flex:1
+          items:
+            - {t: Kapsam, icon: check, list: ["Senaryo 1: 7/24 destek + iade/gümrük", Senaryo 2 ya da 3, 'CEO/COO YZ asistanı: haftalık özet, "neden"', "Haftalık karne, 6. haftada karar"]}
+            - {t: Başarı ölçütleri, icon: chart, cls: green, list: ["İlk cevap süresi: gece dâhil dakikalar", "İnsan dokunuşu: konuşmaların yarısından azı", "Anomali: fark etme süresi, yanlış alarm", "Katalog: ürün başına yayın süresi"]}
+            - {t: Sizden gerekenler, icon: user, cls: warm, list: [Shopify API erişimi (salt okunur; iade onaylı), "SSS, politika ve sözleşme metinleri (5 dil)", "18-24 ay sipariş geçmişi, kişi verisi olmadan", Haftada 2 saat ürün sahibi]}
+            - {t: Bizden, icon: cloud, list: [AB bölgesinde ayrılmış kurulum ve işletme, Bilgi tabanı hazırlığı ve Shopify araç tanımı, FFEngine akışları; anomali/tahmin araçlarının ilk sürümü, Haftalık ölçüm ve karne]}
+
+  - title: 'Keşif görüşmesi: <span class="accent">beş soru, bir tarih</span>'
+    sub: Toplantıdan çıkarken keşif tarihini almış olalım. Platform bir kez kurulur, dijital ekip büyür.
+    foot: Sonraki adım
+    bg: true
+    notes: 'Kapanış: "Platform bir kez kurulur, dijital ekip büyür."'
+    body:
+      - split:
+          left:
+            - card: {t: Beş soru, icon: cite, ol: ["Destek ekibi kaç kişi; hangi saatler ve dillerde boşluk var?", "İade ve gümrük kaynaklı aylık kayıp ne?", "5.000 ürünün çevirisi nasıl yapılıyor, ne kadar sürüyor?", "Toptan talepler nereye düşüyor, kaçı cevapsız kalıyor?", "Shopify dışında hangi sistemler var; raporu kim çekiyor?"]}
+          right:
+            - frame: {part: takvim, fit: true, bar: Keşif → teknik ön hazırlık → pilot başlar}
+            - callout: {logo: true, text: "<b>Dürüst notlar:</b> web widget ve WhatsApp kanalı dalga 10'da; kurumsal giriş bu hafta; tahmin ve anomali motoru pilotta birlikte kurulur, YZ asistanı açıklama ve aksiyon katmanıdır."}
+
+  - title: Ek A1 · <span class="accent">Mimari ayrıntı</span> ve model seçenekleri
+    sub: Sağlayıcı bir yapılandırma satırı; kalite sınavla ölçülür. Embedding ve kişi verisi tanıma modelleri her zaman kurum içinde çalışır.
+    foot: Ek A1 · mimari
+    notes: Teknik dinleyici varsa.
+    body:
+      - split:
+          left: [{frame: {part: bilesenler, fit: true, bar: FFCore bileşenleri}}]
+          right:
+            - card: {t: "Azure OpenAI, AB bölgesi", icon: cloud, p: "Frankfurt/Paris; kurumsal sözleşme, veri eğitimde kullanılmaz."}
+            - card: {t: Anthropic, icon: cite, cls: warm, p: AB veri işleme seçenekleriyle; uzun belge ve araç kullanımı için.}
+            - card: {t: Açık modeller (Qwen ailesi), icon: server, cls: green, p: "Kendi sunucunuzda, kapalı ağda; aynı ürün, aynı YZ asistanları."}
+            - callout: {text: Model değişimi YZ asistanı tanımını değiştirmez; sınav setleri geçişi ölçer.}
+
+  - title: Ek A2 · <span class="accent">Ölçek ve maliyet</span> yapısı (rakamlar keşiften sonra)
+    sub: "Örnek varsayım: aylık 20.000 destek mesajı; mesaj başına ortalama 3.000 giriş + 400 çıkış token; yanıtların %70'i insan dokunuşu olmadan kapanır."
+    foot: Ek A2 · maliyet
+    notes: Rakamları toplantıda vermeyin; onların hacimleriyle teklifle gönderin.
+    body:
+      - split:
+          left: [{frame: {part: maliyet-kalemleri, fit: true, bar: Aylık maliyet kalemleri ve bugünkü karşılık · temsili oranlar}}]
+          right:
+            - card: {t: Üç kalem nasıl oluşur, icon: tag, list: ["<b>Platform:</b> barındırma, işletme, izleme; asistan sayısından bağımsız", "<b>YZ asistanı başına:</b> sınav, bakım, kalite raporu", "<b>Mesaj paketi:</b> 20.000 standart mesaj; ağır mesaj 3 sayılır; devreder"]}
+            - card: {t: Model gideri, icon: bolt, cls: warm, list: ["Token × sağlayıcı birim fiyatı; konsolda gerçek zamanlı, tavanla sınırlı", Anomali ve tahmin işleri LLM'siz çalışır; gider yalnız açıklama adımında, "Karşılaştırma: gece vardiyası ve çok dilli temsilci, iade/gümrük kaybı"]}
+
+  - title: Ek A3 · <span class="accent">Referans</span> ve ekip
+    sub: Kapalı ağda kurumsal pilot; iki profil aynı test kapısından geçer; her değişiklik bağımsız incelemeden geçer.
+    foot: Ek A3 · referans ve ekip
+    notes: Referans adı vermeden önce izin alın.
+    body:
+      - split:
+          left:
+            - card: {t: Nerede çalışıyor, icon: server, list: ["Kapalı ağda (airgap) kurumsal pilot: Confluence/Jira korpusu, Türkçe belge ve SQL YZ asistanları", "Birim ve sözleşme testleri iki profilde, entegrasyon, uçtan uca, güvenlik turu", Karar ve değişiklik kayıtları tutulur]}
+            - card: {t: Ekip ve rol, icon: user, cls: warm, list: ["Ürün sahibi ve mimar: ______", "Kurulum ve işletme: ______", "Bilgi tabanı ve değerlendirme: ______", "Müşteri tarafı ürün sahibi: haftada 2 saat"]}
+          right:
+            - frame: {img: 10c3-mcp-monitoring, bar: "Konsol · araç sunucusu izleme: son 24 saat, engellenen çağrılar (gerçek ekran)", cap: "Her dış araç çağrısı sayılır: başarılı, hatalı, izin listesi dışı, guardrail'in durdurduğu."}
+
+  - title: Ek A4 · <span class="accent">Neden şimdi</span>
+    sub: Rakipler, teknoloji ve düzenleme aynı yöne işaret ediyor.
+    foot: Ek A4 · neden şimdi
+    bg: true
+    notes: Rakip adı vermeyin.
+    body:
+      - cards:
+          cols: 3
+          style: flex:1
+          items:
+            - {t: Rakipler, icon: globe, cls: warm, p: 'Sınır ötesi e-ticaret siteleri destek ve içerikte YZ asistanı kullanıyor; müşteri beklentisi "anında, kendi dilimde" oldu. Geç kalan destek maliyetini artırarak yarışır.'}
+            - {t: Teknoloji olgunlaştı, icon: bolt, p: "Çok dilli modeller, araç çağrısı ve kaynak gösterme üretim kalitesinde; fark artık modelde değil, kurumun bilgisini ve kurallarını bağlayan platformda."}
+            - {t: Düzenleme, icon: shield, cls: green, p: "GDPR ve AB yapay zekâ kuralları şeffaflık, denetim izi ve insan gözetimi ister; onay kuyruğu, kaynak gösterme ve maske bunu baştan sağlar."}
+      - callout: {logo: true, text: "<b>Kapanış:</b> platform bir kez kurulur, dijital ekip büyür. Keşif görüşmesi için tarih alalım."}
