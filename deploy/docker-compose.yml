@@ -143,6 +143,10 @@ x-app-env: &app-env
   LDAP_TIMEOUT_S: ${LDAP_TIMEOUT_S:-10}
   DEFAULT_PROJECT_FOR_NEW_USERS: ${DEFAULT_PROJECT_FOR_NEW_USERS:-}
   AUTO_PROVISION_FROM_CHANNELS: ${AUTO_PROVISION_FROM_CHANNELS:-false}
+  # 15-2: chat channel answers; 15-2b: the channel listener's lease.
+  CHANNEL_INTERIM_AFTER_S: ${CHANNEL_INTERIM_AFTER_S:-15}
+  CHANNEL_MAX_SOURCES: ${CHANNEL_MAX_SOURCES:-3}
+  CHANNEL_LISTENER_LEASE_S: ${CHANNEL_LISTENER_LEASE_S:-30}
   OIDC_INACTIVE_AFTER_DAYS: ${OIDC_INACTIVE_AFTER_DAYS:-90}
   IDENTITY_SYNC_MAX_DEACTIVATE_RATIO: ${IDENTITY_SYNC_MAX_DEACTIVATE_RATIO:-0.2}
   # 17-2 OIDC (.env.example; OIDC_ISSUER empty = OIDC off). The client secret is optional.
@@ -511,6 +515,22 @@ services:
     command: ["arq", "ffcore.runtime.worker.BackgroundWorker"]
     restart: unless-stopped
     environment: *agent-env
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  channel-listener:
+    # 15-2b (S2b A): Mattermost bots. One WebSocket per active Mattermost channel under a Redis
+    # lease (a second replica waits, it never doubles answers); questions run through the same
+    # 06a flow as the console, answers go back over REST v4. Recovers answers whose process
+    # stopped (CHANNEL_LISTENER_LEASE_S). The Mattermost host must be reachable under the egress
+    # rules (ALLOWED_INTERNAL_HOSTS for an internal server). No port: it only dials out.
+    image: ${REGISTRY_PREFIX}ffcore/backend:${FFCORE_VERSION:?FFCORE_VERSION tanımlı değil}
+    command: ["python", "-m", "ffcore.channels.listener"]
+    restart: unless-stopped
+    mem_limit: ${CHANNEL_LISTENER_MEM_LIMIT:-512m}
+    environment:
+      <<: *app-env
     depends_on:
       backend:
         condition: service_healthy

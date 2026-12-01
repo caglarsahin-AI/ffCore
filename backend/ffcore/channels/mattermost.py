@@ -6,21 +6,38 @@ The kurum's Mattermost is an internal host: REST calls go through the egress pol
 (`core/egress.py`, ALLOWED_INTERNAL_HOSTS), never a library's own HTTP stack.
 
 `MattermostApi` is what the flow needs from the server. `RestApi` implements it with httpx2 (a
-current dependency). The WebSocket side (`events()`) waits for the user's choice of client (S2,
-C class): until then it is an interface only, and the tests drive it with an in-memory fake.
+current dependency). `WebSocketEvents` reads the bot's event stream with `websockets` (15-2b,
+S2 A: a thin client, no SDK): the server URL passes the same egress rules first (OFFLINE,
+allowlist or ALLOWED_INTERNAL_HOSTS, every resolved address), the socket dials the checked
+address, and no proxy or redirect is followed.
 """
 
 import json
+import logging
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any, Protocol
 
 import anyio
+import httpx2
+from websockets.asyncio.client import connect
+from websockets.exceptions import InvalidStatus, WebSocketException
 
 from ffcore.core.config import Settings
-from ffcore.core.egress import EgressTimeout, policy_http_client
+from ffcore.core.egress import (
+    EgressError,
+    EgressTimeout,
+    check_http_destination,
+    policy_http_client,
+    system_resolver,
+)
+
+log = logging.getLogger(__name__)
 
 API = "/api/v4"
+WS_PATH = API + "/websocket"
+WS_OPEN_TIMEOUT_S = 10.0
+WS_MAX_MESSAGE = 4 * 1024 * 1024  # a post event carries one post; Mattermost caps posts at 16k
 TIMEOUT = EgressTimeout(connect=5.0, read=15.0, total=20.0)
 
 
@@ -163,3 +180,69 @@ class RestApi:
             "/posts/ephemeral",
             {"user_id": user_id, "post": {"channel_id": channel_id, "message": message}},
         )
+
+
+class _NoRedirect(connect):
+    """A redirect would lead the socket away from the checked address: refused, not followed."""
+
+    def process_redirect(self, exc: Exception) -> Exception | str:
+        return exc
+
+
+def ws_url(server_url: str) -> str:
+    base = server_url.rstrip("/")
+    scheme, rest = base.split("://", 1)
+    return ("wss" if scheme == "https" else "ws") + "://" + rest + WS_PATH
+
+
+class WebSocketEvents:
+    """MattermostEvents over the server's WebSocket with the bot's token.
+
+    `events()` yields each JSON event until the server closes the socket; a refused, failed or
+    broken connection is a coded MattermostError (the listener logs it and reconnects)."""
+
+    def __init__(
+        self, server_url: str, token: str, settings: Settings, *, resolver=system_resolver
+    ):
+        self._server_url = server_url
+        self._token = token
+        self._settings = settings
+        self._resolver = resolver
+
+    async def events(self) -> AsyncIterator[dict]:
+        try:
+            addresses = await check_http_destination(
+                self._settings, self._server_url, resolver=self._resolver
+            )
+        except EgressError as exc:
+            raise MattermostError("mattermost_unreachable") from exc
+        if not addresses:
+            # Only an external host behind EGRESS_PROXY_URL comes back without addresses; the
+            # listener does not tunnel a socket through the proxy (docs/kanallar.md).
+            raise MattermostError("mattermost_ws_via_proxy")
+        target = httpx2.URL(self._server_url)
+        port = target.port or (443 if target.scheme == "https" else 80)
+        try:
+            async with _NoRedirect(
+                ws_url(self._server_url),
+                additional_headers={"Authorization": f"Bearer {self._token}"},
+                proxy=None,
+                open_timeout=WS_OPEN_TIMEOUT_S,
+                max_size=WS_MAX_MESSAGE,
+                host=addresses[0],
+                port=port,
+            ) as socket:
+                async for raw in socket:
+                    try:
+                        event = json.loads(raw)
+                    except (TypeError, ValueError):
+                        log.warning("mattermost_event_unreadable bytes=%d", len(raw))
+                        continue
+                    if isinstance(event, dict):
+                        yield event
+        except InvalidStatus as exc:
+            status = exc.response.status_code
+            code = "mattermost_token_invalid" if status == 401 else "mattermost_request_failed"
+            raise MattermostError(code, status) from exc
+        except (OSError, TimeoutError, WebSocketException) as exc:
+            raise MattermostError("mattermost_unreachable") from exc

@@ -26,7 +26,7 @@ from ffcore.api.runs import (
     exit_mode,
     live_transform,
 )
-from ffcore.channels import actions, aggregator, service, texts, threads
+from ffcore.channels import actions, aggregator, pending, service, texts, threads
 from ffcore.channels.formatting import MattermostFormatter
 from ffcore.channels.mattermost import IncomingPost, MattermostApi, MattermostError, post_payload
 from ffcore.channels.replies import ChannelReply
@@ -91,10 +91,13 @@ async def say(api: MattermostApi, target: Target, message: str) -> None:
 
 
 class _Sink:
-    def __init__(self, api: MattermostApi, target: Target, locale: str):
+    def __init__(self, api: MattermostApi, target: Target, locale: str, heartbeat=None):
         self.api, self.target, self.locale = api, target, locale
+        self.heartbeat = heartbeat
 
     async def on_typing(self) -> None:
+        if self.heartbeat is not None:
+            await self.heartbeat()
         try:
             await self.api.typing(self.target.channel_id, self.target.thread_id)
         except MattermostError:
@@ -140,20 +143,72 @@ async def deliver(
     user_id: uuid.UUID,
     after: str | None = None,
     chunks: Callable[..., AsyncIterator[str]] = run_chunks,
+    register: bool = True,
 ) -> ChannelReply:
-    """One segment of the run, answered in the thread (an approval ends it with buttons)."""
+    """One segment of the run, answered in the thread (an approval ends it with buttons).
+
+    The segment is in the pending registry until its post is in the thread, so a process that
+    dies on the way leaves it for the channel's listener to deliver (channels/pending.py).
+    `register=False` is that recovery: the claimed entry is not written again, so a recovered
+    answer that fails a second time is not retried forever."""
     locale = locale_of(channel)
-    reply = await aggregator.collect(
-        chunks(settings, channel.project_id, run_id, user_id, after),
-        _Sink(api, target, locale),
-        interim_after_s=settings.channel_interim_after_s,
+    client = run_events.redis_client(settings)
+    entry = pending.Pending(
+        run_id=run_id,
+        user_id=user_id,
+        channel_id=target.channel_id,
+        thread_id=target.thread_id,
+        after=after,
+        seen=_now(),
     )
-    formatter = MattermostFormatter(max_sources=settings.channel_max_sources, locale=locale)
-    rendered = formatter.render(
-        reply, action_url=action_url(channel), sign=signer(channel, settings)
-    )
-    await api.create_post(post_payload(target.channel_id, target.thread_id, rendered))
+    try:
+        heartbeat = None
+        if register:
+            await pending.add(client, channel.id, entry)
+
+            async def heartbeat() -> None:
+                await pending.touch(client, channel.id, run_id, _now())
+
+        reply = await aggregator.collect(
+            chunks(settings, channel.project_id, run_id, user_id, after),
+            _Sink(api, target, locale, heartbeat),
+            interim_after_s=settings.channel_interim_after_s,
+        )
+        formatter = MattermostFormatter(max_sources=settings.channel_max_sources, locale=locale)
+        rendered = formatter.render(
+            reply, action_url=action_url(channel), sign=signer(channel, settings)
+        )
+        await api.create_post(post_payload(target.channel_id, target.thread_id, rendered))
+        if register:
+            await pending.done(client, channel.id, run_id)
+    finally:
+        await client.aclose()
     return reply
+
+
+async def expect(
+    settings: Settings,
+    channel: ChannelRow,
+    target: Target,
+    *,
+    run_id: uuid.UUID,
+    user_id: uuid.UUID,
+    after: str | None,
+) -> None:
+    """Put a segment in the pending registry before it is handed to a background task."""
+    client = run_events.redis_client(settings)
+    try:
+        await pending.add(
+            client,
+            channel.id,
+            pending.Pending(run_id, user_id, target.channel_id, target.thread_id, after, _now()),
+        )
+    finally:
+        await client.aclose()
+
+
+def _now() -> float:
+    return datetime.now(UTC).timestamp()
 
 
 async def _refuse(

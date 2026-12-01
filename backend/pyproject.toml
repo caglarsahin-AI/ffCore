@@ -56,6 +56,9 @@ dependencies = [
     # OIDC needs no new package (PyJWT + cryptography + httpx2, KARARLAR '17 plan kararları').
     "ldap3==2.9.1",
     "pyasn1==0.6.1",
+    # 15-2b (KARARLAR 2026-12-01, S2 A): the Mattermost listener's WebSocket client. Already
+    # locked through uvicorn[standard] (no new wheel); direct because ffcore imports it.
+    "websockets==16.1.1",
 ]
 
 [dependency-groups]
