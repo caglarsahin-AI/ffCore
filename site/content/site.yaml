@@ -1,6 +1,6 @@
 # Axentra · FF ürün ailesi sitesi · site geneli. Metinler {en, tr}. Üretim: py -3.12 -X utf8 site/build.py
 site:
-  # Alan adı ve e-posta GEÇİCİ: Axentra alan adı alınınca üçü birden değişir, fastflowsuite.com 301 ile yeni adrese yönlenir (README Yayın).
+  # Alan adı fastflowsuite.com KALICI (kullanıcı kararı 1 Aralık 2026). GitHub Pages: --pages docs/CNAME yazar; DNS kullanıcıda (README Yayın).
   domain: fastflowsuite.com
   base_url: https://fastflowsuite.com
   email: contact@fastflowsuite.com

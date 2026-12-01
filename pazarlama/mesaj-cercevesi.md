@@ -3,7 +3,7 @@
 Sunum, video ve web sitesi bu dosyadaki cümlelerden beslenir. Bir mesaj değişirse önce burası değişir,
 sonra varlıklar. İddialar ürünün gerçek durumuyla doğrulanır (`state/WORK_QUEUE.md`, `docs/`).
 
-Sürüm 1.6 · 30 Kasım 2026 (çatı marka Axentra, ürün ailesi rozeti FF; FastFlow görünen marka olarak kaldırıldı). Önceki: Sürüm 1.5 · 29 Kasım 2026 (alan adı fastflowsuite.com; yönetişim ürünü "FF Governance (FFGov)"; marka sözleri bölümü eklendi; web sitesi site). Önceki: Sürüm 1.4 · 27 Kasım 2026 (kullanıcı kararı: tanım platform, vaat kontrol; kapakta tek cümle alt metin ve dört rozet; ürün ailesi Veri temeli slaytında).
+Sürüm 1.7 · 1 Aralık 2026 (alan adı fastflowsuite.com kalıcı; ayrı yazım "Fast Flow" serbest, bitişik "FastFlow" yasak). Önceki: Sürüm 1.6 · 30 Kasım 2026 (çatı marka Axentra, ürün ailesi rozeti FF; FastFlow görünen marka olarak kaldırıldı). Önceki: Sürüm 1.5 · 29 Kasım 2026 (alan adı fastflowsuite.com; yönetişim ürünü "FF Governance (FFGov)"; marka sözleri bölümü eklendi; web sitesi site). Önceki: Sürüm 1.4 · 27 Kasım 2026 (kullanıcı kararı: tanım platform, vaat kontrol; kapakta tek cümle alt metin ve dört rozet; ürün ailesi Veri temeli slaytında).
 
 ## Konumlandırma
 
@@ -104,13 +104,13 @@ Her ürün bağımsız satılır; FF Governance FFEngine ile de onsuz da çalı�
 ile birlikte çalışır. Sitede ürün sırası FFCore, FFEngine, FF Governance.
 
 Çatı marka: **Axentra** (kullanıcı kararı 30 Kasım 2026, A seçeneği). Ürün ailesi rozeti **FF**: açılımı yazılmaz, söylenmez; logo olarak tescil edilir.
-"FastFlow" hiçbir görünen metinde, görselde ve sloganda kullanılmaz (TÜRKPATENT 2025/113814, sınıf 9/42, başka sahibin). Unvan: **Axentra Teknoloji A.Ş.** (kullanıcı teyidi 30 Kasım 2026; MERSİS kontrolü yapılmadı).
-Logo: katlanmış şerit A işareti + "Axentra" wordmark (kullanıcı seçimi 30 Kasım 2026; palet P2 "FF uyumlu", kaynak `brand/axentra/`). Alan adı: fastflowsuite.com geçici; Axentra alan adı alınınca site taşınır, eski adres 301 yönlendirme.
+"FastFlow" bitişik yazımı hiçbir görünen metinde, görselde ve sloganda kullanılmaz (TÜRKPATENT 2025/113814, sınıf 9/42, başka sahibin). Ayrı yazım "Fast Flow" serbesttir (kullanıcı kararı 1 Aralık 2026); sitede yalnız alan adını açıklarken ve seyrek kullanılır, ürün ya da marka adı gibi kullanılmaz (karıştırılma riski ayrı yazımla tümüyle kalkmaz; hukuki görüş alınmadı). Unvan: **Axentra Teknoloji A.Ş.** (kullanıcı teyidi 30 Kasım 2026; MERSİS kontrolü yapılmadı).
+Logo: katlanmış şerit A işareti + "Axentra" wordmark (kullanıcı seçimi 30 Kasım 2026; palet P2 "FF uyumlu", kaynak `brand/axentra/`). Alan adı: fastflowsuite.com kalıcı (kullanıcı kararı 1 Aralık 2026); site GitHub Pages'te bu adla yayınlanır.
 TÜRKPATENT "axentra" tam sorgu: yalnız sınıf 5 kayıtları (ilaç), 9/42 temiz; EUIPO ve benzer marka araması açık iş. Ayrıntı: `pazarlama/cati-adi-turu-2.md`.
 
 ## İletişim
 
-Web: fastflowsuite.com · E-posta: contact@fastflowsuite.com (geçici; Axentra alan adı alınınca değişir, 30 Kasım 2026). Video kapanış kartı
+Web: fastflowsuite.com · E-posta: contact@fastflowsuite.com (kalıcı, kullanıcı kararı 1 Aralık 2026). Video kapanış kartı
 (broll-09 TR, broll-10 EN) ve sunumun keşif görüşmesi slaytı.
 
 ## Kullanılmayan sözler

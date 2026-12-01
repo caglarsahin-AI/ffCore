@@ -27,7 +27,7 @@ S = SITE["site"]; LANGS = S["langs"]; DEFAULT = S["default_lang"]
 PROD = {p["id"]: p for p in PRODUCTS["products"]}
 BANNED_TR = ["ajan", "sohbet botu", "çağrı merkezi", "dijital çalışan", "kiralayın", "devrim", "sorunsuz"]
 OLD_DOMAIN = "fastflowsuit.com"
-BANNED_BRAND = ["FastFlow", "FASTFLOW", "Fastflow", "fastflowtech"]   # eski çatı adı görünen metinde kalmaz (karar 30 Kasım 2026); alan adı/e-posta küçük harf geçer
+BANNED_BRAND = ["FastFlow", "FASTFLOW", "Fastflow", "fastflowtech"]   # bitişik yazım görünen metinde kalmaz (karar 30 Kasım 2026); ayrı "Fast Flow" ve alan adı fastflowsuite.com serbest (1 Aralık 2026)
 
 # ---------- i18n ----------
 def T(v, lang, ctx=""):
@@ -326,6 +326,7 @@ def main():
         docs = os.path.normpath(os.path.join(ASSETS, "docs"))
         if os.path.isdir(docs): shutil.rmtree(docs)
         shutil.copytree(dist, docs); open(os.path.join(docs, ".nojekyll"), "w").close()
+        io.open(os.path.join(docs, "CNAME"), "w", encoding="utf-8", newline="").write(S["domain"] + "\n")  # özel alan adı (karar 1 Aralık 2026)
         print("docs/ güncellendi (GitHub Pages)")
     print("dist hazır: %d sayfa (%d dil), %d dosya" % (len(PAGES) * len(LANGS), len(LANGS), n))
     if WARN:
