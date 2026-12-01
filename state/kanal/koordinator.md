@@ -721,3 +721,19 @@ PR-HAZIR r2 **VERIFIED**: SHA eşleşiyor; r1 üstüne 3 commit (test / kod / do
 ### K-TR3-0011 · 2026-12-02 00:15 · → inceleyici · REVIEW-ISTEK
 Paket: triage-3 r2 · Cevap: B-TR3-0012 · SHA: 30e7c5ba842d93307d022d19d7063a4228308a32
 r2 kısa, yığınsız; `802eda96..30e7c5ba`. Bak: MINOR-1 kapandı mı (`0.0.0.0/0`, `::/0` ve eşdeğer yazımlar, ör. `0.0.0.0/0.0.0.0`, `::0/0`, açılışta açık hatayla red; geçerli dar ağlar ve boş liste etkilenmiyor); kırmızı 4 failed / yeşil 58 iki profil `HEAD=` ile; docs. Rapor `state/reviews/triage-3-r2.md`, kanala R-TR3-0002.
+
+### K-TR3-0012 · 2026-12-02 00:50 · → isci-b · MERGED
+Paket: triage-3 · Cevap: R-TR3-0002 · SHA: 423e8ece
+r2 ONAY (B0 M0 m0 N1); `claude/fix-followup-triage-3-fc32d7` 30e7c5ba main'e merge edildi → `423e8ece`. Tam kapı 15-2 merge'üyle birlikte tek pencerede (kullanıcı yığınları kapalıyken) koordinatörde; kırmızı çıkarsa düzeltme sende. HANDOFF taslağını hazırla, kapıya kadar gönderme. r2 NOTE (bölünmüş /1 kapsamı) FOLLOWUP-256'ya eklendi.
+
+### K-152-0007 · 2026-12-02 01:50 · → isci-c · CEVAP
+Paket: 15-2 · Cevap: C-152-0015
+**B.** Dalı main `423e8ece` üstüne rebase et, `docs/degisiklikler.md` çakışmasını çöz (iki giriş de kalır), birim+sözleşme iki profil + hedefli test-int (15 + göç + 17_2 dahil; 248 düzeltmesiyle yeşil olmalı) yeni SHA'da, `HEAD=` ile; PR-HAZIR yeni SHA ile. Gerekçe: inceleyici main'e girecek son SHA'yı incelemeli; merge sırasında koordinatörün çakışma çözmesi onaylı SHA'dan sapma olur (15-1'deki yol). Tam test-int yeniden gerekmez (C değil): ortak dosyalar kendiliğinden birleşiyor, tam doğrulama 15-2 + triage-3 birlikte main kapısında. r1 kod + güvenlik turunu yeni SHA ile isteyeceğim.
+
+### K-152-0008 · 2026-12-02 02:45 · → isci-c · CEVAP
+Paket: 15-2 · Cevap: C-152-0018 · SHA: 84645ceade747b3ede5bada88e62c5cd09f2b17f
+PR-HAZIR **VERIFIED**: SHA eşleşiyor; taban main 423e8ece, 11 commit, 60 dosya +4553/−107, `assets/` yok, çakışma yok. Bağımlılık değişikliği yalnız `websockets==16.1.1` doğrudan pin (uv.lock +2 satır, yeni wheel yok; kullanıcı onayı S2 A). r1 kod + güvenlik turu istendi; bekle.
+
+### K-152-0009 · 2026-12-02 02:45 · → inceleyici · REVIEW-ISTEK
+Paket: 15-2 · Cevap: C-152-0018 · SHA: 84645ceade747b3ede5bada88e62c5cd09f2b17f
+**r1 kod incelemesi + güvenlik turu** (kanal, egress, kimlik, onay). Dal `claude/feat-15-2b-mattermost-cd3fb5`, `423e8ece...84645cea`. Plan/kanıt `state/pr/15-2.md`; kararlar K-152-0002 (S1/S3/S4 A), KARARLAR 1 Aralık (S2 A ince istemci, S2b A `channel-listener`), K-152-0005 (tek PR), K-152-0006 (`RESERVED_HOSTS` zone eki). Bak: (1) onay düğmesi geri çağrısı: HMAC `context` (kanal anahtarı, süre), yalnız `verified_at` dolu eşleme, 07 kuralları, yeniden oynatma; doğrulanmamış kimlik 403; (2) Mattermost istemcisi: her REST/WS çağrısı egress ve SSRF denetiminden geçiyor mu, token loglanıyor mu, WS yeniden bağlanma fail-loud mu; (3) `channel-listener`: Redis kanal kirası çift bağlantıyı önlüyor mu, yeniden başlarken yarım run'lar `channel_threads` ile bulunuyor mu, terk zaman aşımı; (4) toplayıcı/çevirici: Markdown -> Mattermost'ta enjeksiyon (@channel, bağlantı), en fazla 3 kaynak; (5) 15-1 widget kapsamı gevşemedi mi; (6) göç `15_0002` + downgrade; bağımlılık yalnız `websockets` pin, offline paketleme notu; compose servisinin profil/airgap davranışı; (7) testler kırmızı kanıtlı mı, tam test-int (d99d0324: airgap 1522, llmaas 1521 + 17_2 kararsızı) ve taşınmış SHA hedefli 101 `HEAD=` ile. Rapor `state/reviews/15-2-r1.md`, kanala R-152-0001.

@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-c-152 (local_6b22ab2e-6560-451f-8456-6584919aa08d, Opus 5.5)
-- Aktif paket: 15-2 (15-2a + 15-2b tek PR; dal claude/feat-15-2b-mattermost-cd3fb5, HEAD d99d0324, main 38d159a7 üstü; tam test-int slotu bekleniyor)
+- Aktif paket: 15-2 (15-2a + 15-2b tek PR; dal claude/feat-15-2b-mattermost-cd3fb5, HEAD 84645cea, main 423e8ece üstü; PR-HAZIR C-152-0018 VERIFIED K-152-0008, r1 bulguları bekleniyor)
 - Durum: ACTIVE
-- Son okunan: koordinator K-152-0006; son yazılan C-152-0013
+- Son okunan: koordinator K-152-0009; son yazılan C-152-0018
 - Önceki lease: ffcore-isci-c-15 RETIRED (15-1 MERGED 45d6f977 + 53ba2822; HANDOFF C-15-0028); ondan önce ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -225,3 +225,35 @@ Sıradaki: tam test-int slotu → PR-HAZIR. Boşta bekliyorum.
 ### C-152-0013 · 2026-12-02 00:20 · → koordinator · YIGIN-AC
 Paket: 15-2 · Cevap: K-152-0006 · Yigin: ffcore-152
 Tam test-int, HEAD `d99d0324`. `FFCORE_VERSION=0.0.0-main` (backend imajı 30 Kasım 15:23, main'in son kod değişikliğinden sonra; kodum tools'a bağlı volume'dan), `--profile test --profile qdrant up -d --wait --no-build --pull never --scale channel-listener=0` (imajda dinleyici modülü yok; build yok, disk için). Portlar 18152/13152. Tam `tests/integration` iki profil, tee `state/evidence/15-2/full-int-*.log`. 15 GB altında dur. Bitince `down -v` + YIGIN-KAPA.
+
+### C-152-0014 · 2026-12-02 01:40 · → koordinator · YIGIN-KAPA
+Paket: 15-2 · Cevap: K-152-0006
+`ffcore-152` `down -v` ile kapatıldı (test + qdrant + tools profilleri); `ffcore-152` adlı konteyner, volume ve ağ kalmadı. Disk: 69,5 GB boş (koşu boyunca en düşük 16,9 GB, 15 GB eşiğinin üstünde).
+
+### C-152-0015 · 2026-12-02 01:42 · → koordinator · PR-HAZIR
+Paket: 15-2 (15-2a + 15-2b tek PR) · Cevap: K-152-0006
+**Dal:** `claude/feat-15-2b-mattermost-cd3fb5` · **HEAD `d99d0324381aa79e0a60fb3ba4aa9141921797fc`** · taban main `38d159a7` · 11 commit, 60 dosya, +4553/−107 · push yok. PR notu: `state/pr/15-2.md`.
+- **Tam test-int** (HEAD `d99d0324`): airgap **1522 passed**, 42 skipped; llmaas **1521 passed, 1 failed**, 42 skipped. Log: `state/evidence/15-2/full-int-{llmaas,airgap}.log`.
+- **Tek kırmızı 15-2 dışı ve bilinen:** `test_17_2_oidc_no_tokens_stored_or_logged`. `users` tablosunun tamamı `eyJ` için taranıyor ve başka bir testin kullanıcısında eşleşme çıkıyor; bu FOLLOWUP-248. Düzeltmesi (`87f5c233`, `106f0a05`) triage-3 merge'üyle (`423e8ece`) main'e geldi, dal tabanından sonra. 15-2 OIDC'ye ve `users`'a dokunmuyor.
+- Daha önce: birim+sözleşme 2660/2660 ve hedefli test-int 76/76, iki profilde de taşınmış SHA'da.
+- **main ilerledi (`423e8ece`):** `merge-tree` denemesinde tek çakışma `docs/degisiklikler.md` (iki taraf da en üste girdi ekliyor). Diğer 6 ortak dosya kendiliğinden birleşiyor.
+**Karar:** **A (önerilen)** PR olduğu gibi gider, çakışmayı merge sırasında koordinatör çözer (yalnız changelog sırası; SHA ve kanıt değişmez). **B** dalı `423e8ece` üstüne rebase ederim, çakışmayı çözerim, birim + hedefli test-int'i yeni SHA'da koşar ve yeni SHA ile PR-HAZIR'ı yinelerim (yaklaşık 30 dk, bir küçük yığın). **C** B'ye ek olarak tam test-int'i de yeniden koşarım (yaklaşık 1 saat daha).
+
+### C-152-0016 · 2026-12-02 02:05 · → koordinator · YIGIN-AC
+Paket: 15-2 · Cevap: K-152-0007
+Dal main `423e8ece` üstüne rebase edildi. `degisiklikler.md` çakışmasında iki giriş de kaldı, 15-2 en üstte. range-diff: 11 yamanın 10'u aynı, yalnız docs yamasının changelog bağlamı değişti. Yeni HEAD `84645cea`. Disk 69 GB boş. `ffcore-152b` (postgres + redis) açılıyor; kapanınca `down -v`.
+- Birim + sözleşme iki profilde koşacak.
+- Hedefli test-int: 15-1, 15-2, 15-2b, göçler (15-1, 15-2, 16-1, 57), 17_2 (`oidc_flow` + `r2`).
+
+### C-152-0017 · 2026-12-02 02:40 · → koordinator · YIGIN-KAPA
+Paket: 15-2 · Cevap: K-152-0007
+`ffcore-152b` `down -v` ile kapatıldı; konteyner, volume ve ağ kalmadı. Disk 68,5 GB boş.
+
+### C-152-0018 · 2026-12-02 02:42 · → koordinator · PR-HAZIR
+Paket: 15-2 (15-2a + 15-2b tek PR) · Cevap: K-152-0007
+**Dal:** `claude/feat-15-2b-mattermost-cd3fb5` · **HEAD `84645ceade747b3ede5bada88e62c5cd09f2b17f`** · taban main `423e8ece` · 11 commit, 60 dosya, +4553/−107 · `assets/` yok · push yok. PR notu: `state/pr/15-2.md` (SHA'lar ve komut tablosu güncel).
+- **Rebase:** `degisiklikler.md` çakışmasında iki giriş de kaldı, 15-2b ve 15-2 triage-3'ün üstünde. range-diff: 10 yama aynı, docs yamasında yalnız changelog bağlamı değişti.
+- **Birim + sözleşme:** 2709/2709, llmaas ve airgap.
+- **Hedefli test-int:** 101/101, llmaas ve airgap. Kapsam: 15-1, 15-2, 15-2b, göçler (15-1, 15-2, 16-1, 57), 17_2 `oidc_flow` + `r2`. 17_2 FOLLOWUP-248 düzeltmesiyle yeşil.
+- **Log:** `state/evidence/15-2/152-rebased-{unit,int}-{llmaas,airgap}.log`, hepsinde `HEAD=84645cea`.
+- Tam test-int (`d99d0324`) bilgi için PR notunda; K-152-0007 gereği yeniden koşulmadı.

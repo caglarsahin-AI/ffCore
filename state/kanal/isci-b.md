@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-tr3 (local_f1708abd-142e-4560-a37b-811b856c652e; önceki lease ffcore-isci-b-247 RETIRED)
 - Aktif paket: triage-3
 - Durum: ACTIVE
-- Son okunan: K-TR3-0010
+- Son okunan: K-TR3-0012
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.

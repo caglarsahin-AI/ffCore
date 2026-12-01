@@ -1,3 +1,138 @@
 HEAD=d99d0324
 ........................................................................ [  4%]
-..................................................
+........................................................................ [  9%]
+........................................................................ [ 13%]
+........................................................................ [ 18%]
+........s............................................................... [ 23%]
+.......................................................................s [ 27%]
+........................................................................ [ 32%]
+......................................................................s. [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+....................ssssssss............................................ [ 69%]
+........................................................................ [ 73%]
+....ssssssssssssssssssssssssssssss...................................... [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 87%]
+.................................F...................................... [ 92%]
+.............................................s.......................... [ 96%]
+....................................................                     [100%]
+=================================== FAILURES ===================================
+__________________ test_17_2_oidc_no_tokens_stored_or_logged ___________________
+
+configure = <function configure.<locals>.apply at 0x7f13fc6c9bc0>
+fake = <tests.oidc_fixture.FakeProvider object at 0x7f137ac93650>
+person = {'sub': 'sub-93689324', 'email': 'oidc-93689324@example.test', 'name': 'OIDC 93689324', 'groups': ['grp-93689324']}
+client_factory = <function client_factory.<locals>.make at 0x7f13fc6cbba0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_1fe225a64fdf) at 0x7f137ab64110>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7f137ab676e0>
+
+    def test_17_2_oidc_no_tokens_stored_or_logged(configure, fake, person, client_factory, pg, caplog):
+        caplog.set_level("DEBUG")
+        assert sign_in(client_factory()).status_code == 200
+        for marker in ("fake-oidc-access-token", "fake-oidc-refresh-token", "eyJ"):
+            assert marker not in caplog.text, marker
+            hits = pg.execute(
+                "SELECT count(*) FROM audit_events WHERE ts > now() - interval '1 min'"
+                " AND (coalesce(before::text, '') || coalesce(after::text, '')) LIKE %s",
+                (f"%{marker}%",),
+            ).fetchone()[0]
+            assert hits == 0, marker
+            users = pg.execute(
+                "SELECT count(*) FROM users WHERE row_to_json(users)::text LIKE %s", (f"%{marker}%",)
+            ).fetchone()[0]
+>           assert users == 0, marker
+E           AssertionError: eyJ
+E           assert 1 == 0
+
+tests/integration/test_17_2_oidc_flow.py:217: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 06:23:46,766 DEBUG asyncio Using selector: EpollSelector
+2026-12-01 06:23:46,854 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 06:23:46,933 INFO ffcore.access access method=GET path=/api/v1/auth/oidc/start status=302 ms=76
+2026-12-01 06:23:46,943 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-1045e00d8f.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,943 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-1ade53ac7b.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,943 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-1dde852aac.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,943 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-23756caf7a.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-348f1e76b1.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p3dc4e896.chat-default code=egress_not_allowlisted
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-48b22f5f6e.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-48f832818d.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-50ffc0a734.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-5f5a783141.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-775de94aff.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-8043bfbeb5.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-963346d7af.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-9c2d8419fa.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-a4a59eba41.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-ad6dcb0f82.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-b1051f3f39.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-b4f6bb4ae4.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,944 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-bd7fc17254.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,945 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-dcd31fffd8.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,945 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-e30d40372b.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,945 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-e42a039b61.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,945 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-e56bf14188.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,945 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-ec3e7b9799.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,945 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-f8a3ceba79.memory-extract code=provider_not_assigned
+2026-12-01 06:23:46,945 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=25
+2026-12-01 06:23:47,062 INFO ffcore.access access method=POST path=/api/v1/auth/oidc/callback status=200 ms=102
+------------------------------ Captured log call -------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/auth/oidc/start status=302 ms=76
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-1045e00d8f.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-1ade53ac7b.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-1dde852aac.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-23756caf7a.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-348f1e76b1.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p3dc4e896.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-48b22f5f6e.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-48f832818d.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-50ffc0a734.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-5f5a783141.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-775de94aff.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-8043bfbeb5.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-963346d7af.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-9c2d8419fa.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-a4a59eba41.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-ad6dcb0f82.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-b1051f3f39.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-b4f6bb4ae4.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-bd7fc17254.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-dcd31fffd8.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-e30d40372b.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-e42a039b61.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-e56bf14188.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-ec3e7b9799.memory-extract code=provider_not_assigned
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:376 litellm_model_not_written model=p-f8a3ceba79.memory-extract code=provider_not_assigned
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:377 litellm_reconciled created=0 updated=0 deleted=0 problems=25
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/oidc/callback status=200 ms=102
+=============================== warnings summary ===============================
+tests/integration/test_04a_worker.py::test_04a_upload_job_runs_in_worker
+tests/integration/test_04a_worker.py::test_04a_job_for_missing_row_retries_then_fails_loud
+  /opt/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+tests/integration/test_16_3_2_acl_groups.py::test_16_3_2_acl_groups_lists_every_reported_group_with_counts
+  sys:1: SAWarning: SELECT statement has a cartesian product between FROM element(s) "source_items" and FROM element "g".  Apply join condition(s) between each element to resolve.
+
+tests/integration/test_16_3_2_acl_groups.py::test_16_3_2_acl_groups_lists_every_reported_group_with_counts
+  sys:1: SAWarning: SELECT statement has a cartesian product between FROM element(s) "g" and FROM element "source_items".  Apply join condition(s) between each element to resolve.
+
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_17_2_oidc_flow.py::test_17_2_oidc_no_tokens_stored_or_logged
+1 failed, 1521 passed, 42 skipped, 6 warnings in 1758.11s (0:29:18)
