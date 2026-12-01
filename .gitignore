@@ -21,3 +21,14 @@ data/storage/
 data/models/
 # 13b run results (make e2e, make eval): reports, not sources
 eval/results/
+
+# Pazarlama: site, sunumlar, marka ve video depoda tutulmaz (kullanıcı kararı 1 Aralık 2026).
+# Üründe kullanılan tek klasör assets/icons (frontend ikonlarının kaynağı, docs/onyuz.md). Dosyalar diskte durur, yedeği kullanıcıda.
+assets/brand/
+assets/deckkit/
+assets/exporgin-sunum/
+assets/ffcore-sunum/
+assets/pazarlama/
+assets/site/
+assets/video/
+assets/mimari-ffcore.html
