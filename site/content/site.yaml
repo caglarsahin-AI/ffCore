@@ -38,7 +38,7 @@ nav:
   - {id: core, path: core/, label: {en: FFCore, tr: FFCore}}
   - {id: engine, path: engine/, label: {en: FFEngine, tr: FFEngine}}
   - {id: governance, path: governance/, label: {en: FF Governance, tr: FF Governance}}
-  - {id: contact, path: contact/, label: {en: Contact sales, tr: İletişim}, cta: true}
+  - {id: contact, path: contact/, label: {en: Contact sales, tr: İletişim}}
 
 footer:
   about:
