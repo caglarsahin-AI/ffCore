@@ -202,8 +202,10 @@ Mattermost REST API.
 5. **Operate → Channels → Add channel**, kind *Mattermost*: name, answering agent, *Mattermost
    address* (`https://mattermost.kurum.local`), *Bot access token*, *FFCore address for
    Mattermost* (the address the Mattermost server reaches FFCore at; the console's own address by
-   default), *Language in the channel* (`en` or `tr`, the lines FFCore itself writes), rate limit.
-   The token is stored encrypted and never shown again. *Details → Test the connection* checks
+   default), *Language in the channel* (`en` or `tr`, the lines FFCore itself writes), rate limit,
+   and *Accept e-mail/password accounts* (off; see What happens with a question, step 2).
+   The token is stored encrypted and never shown again; replacing it later is its own audit row
+   (`replace_channel_bot_token`, without the token). *Details → Test the connection* checks
    the server and the token (`mattermost_unreachable`, `mattermost_token_invalid`,
    `mattermost_request_failed`).
 6. Start the listener with the rest of the stack (`make up` starts `channel-listener`); a new or
@@ -221,33 +223,63 @@ Mattermost REST API.
   when the first stops; two replicas never answer the same question twice.
 - A channel turned off or deleted is let go; a changed one (token, address, language, key
   rotation) is reopened. A broken socket is logged with its code and reopened after 1, 2, 5, 10,
-  then 30 s.
+  then 30 s. From the fifth failure in a row (a revoked token, a server gone) the project's
+  admins get the `channel_listener_failed` alert (channel name and code; once per channel and
+  hour), so silence in the channel does not go unnoticed.
 - **Answers whose process stopped are not lost.** Every answer segment (a question, or the part
   after an approval button) is listed in Redis until its post is in the thread, with a heartbeat
   while it waits. A segment whose heartbeat is older than twice the lease (the backend or a
   listener stopped on the way) is claimed by the channel's listener and answered in its thread
   from the same point. A recovered answer is tried once; if it fails again it is logged
-  (`channel_answer_recovery_failed`) and dropped, never retried forever.
+  (`channel_answer_recovery_failed`) and dropped, never retried forever. The list expires a day
+  after its last write; a channel turned off or deleted with answers still on their way logs
+  `channel_pending_left` with their number (nobody delivers them any more).
 - With the egress overlay (`docker-compose.egress.yml`) an external Mattermost (not in
   `ALLOWED_INTERNAL_HOSTS`) is refused with `mattermost_ws_via_proxy`: the socket is not tunneled
   through the forward proxy. An internal server stays direct.
 
 ### What happens with a question
 
+0. Posts that are not a person typing are not questions: an incoming webhook's post (it carries
+   its creator's user id, so anyone with the webhook URL would ask in their name), a bot's or
+   integration's post, and a post with an overridden display name. They are logged
+   (`channel_post_ignored`, with the code) and left alone.
 1. The per-channel limit (`rate_limit_per_min`) counts the message.
 2. The person: Mattermost user → e-mail → platform account (17 resolver; JIT only with
-   `AUTO_PROVISION_FROM_CHANNELS`) → member of the channel's project. The identity is kept by the
-   Mattermost user id (HMAC) with a masked e-mail hint; it is *verified* once matched.
-3. The thread: the root post is the thread; its first question starts a conversation and
-   `channel_threads` remembers it, so the next question in the same thread keeps the context.
-4. A run of the channel's agent (published version) for that person, `channel=mattermost`,
-   audited with the channel id. Their role, access and memory apply, as in the chat.
+   `AUTO_PROVISION_FROM_CHANNELS`) → member of the channel's project. Only accounts that sign in
+   through the kurum's directory (SSO, LDAP, SAML: Mattermost's `auth_service`) are matched by
+   default. A Mattermost e-mail/password account can change its own e-mail address, so it could
+   claim another person's platform account; it is refused (`channel_identity_unverifiable`)
+   unless the channel's *Accept e-mail/password accounts* (`trust_email_accounts`) is on. Turn it
+   on only when your Mattermost server does not let users change their e-mail. The identity is
+   kept by the Mattermost user id (HMAC) with a masked e-mail hint; it is *verified* once matched.
+3. The thread: the root post is the thread; a person's first question in it starts their
+   conversation and `channel_threads` remembers it for them, so their next question in the same
+   thread keeps the context. In a room thread everyone has their own conversation. A remembered
+   conversation that can no longer go on (deleted in the console, or the channel now answers with
+   another agent) is replaced by a new one.
+4. If the run asked this person a question in this conversation (`ask_user`, "The assistant
+   asks: …"), the post is the answer: the waiting run goes on from its checkpoint (as
+   `POST …/runs/{id}/resume`, audited `answer_run_question`). Otherwise a run of the channel's
+   agent (published version) for that person, `channel=mattermost`, audited with the channel id.
+   Their role, access and memory apply, as in the chat.
 5. The reply collector reads the run's own event stream (the same as the chat, with the same
    masks): Mattermost shows *typing*, and once, if no answer has come after
    `CHANNEL_INTERIM_AFTER_S` (15 s), "Preparing your answer…". Then **one** post in the thread:
    the answer (Markdown as written, tables included), at most `CHANNEL_MAX_SOURCES` (3) sources
    as links, the tools used as one line. A cut stream is an error post with its code, never an
    empty answer.
+6. **Who reads it.** In a direct message the answer shows the owner's masked values (PII) the
+   way the console chat does (`reveal`, unless the guardrail policy keeps them). In a room or a
+   group message the room's members read it too, so the placeholders stay (`<<PII_1>>`), as for
+   any other reader. The same holds for the part after an approval button (the thread remembers
+   whether it is a direct message).
+7. **What the room cannot be made to do.** The answer comes from the model, which reads
+   documents and tool results anyone could have written, so FFCore defuses what Mattermost would
+   act on: `@channel`, `@all` and `@here` get a zero-width space (no notification), an image
+   (`![…](…)`) becomes its text and its address in code (no client fetches it), and source
+   names, actions and tool names are escaped (no forged links). Ordinary links and Markdown
+   stay.
 
 ### Approvals in the channel
 
@@ -274,6 +306,7 @@ Rotating the channel's key makes earlier buttons invalid (they are refused, not 
 | No platform account for the e-mail | "You have no account on the platform…" (listed as unmatched; admins get the `channel_identity_unmatched` alert) | `channel.channel_identity_unmatched` |
 | Account, but not a project member | "You are not a member of this assistant's project." | `channel.channel_not_member` |
 | E-mail hidden by Mattermost's privacy setting | "Your e-mail address is not visible to the assistant…" | `channel.email_hidden` |
+| E-mail/password account, the channel does not accept them | "Your Mattermost account signs in with an e-mail address and password…" | `channel.channel_identity_unverifiable` |
 | Channel limit reached | "Too many messages right now…" | `channel.rate_limited` |
 | Channel turned off, agent not published, Redis down | "The assistant is not available right now (code)." | `channel.<code>` |
 
@@ -288,6 +321,15 @@ Rotating the channel's key makes earlier buttons invalid (they are refused, not 
 - Messages posted while no listener runs are not read later: the WebSocket has no backlog.
 - An approval of a run started elsewhere (console, widget) may be decided from a Mattermost
   button only if it was posted there; its answer stays where the question was asked.
+- **In a room, the answer is written with the asker's document access to the whole room.**
+  Masked values stay masked there, but what the asker may read (03 ACL) is in the answer, and
+  Mattermost room membership is not project membership. Ask about sensitive work by direct
+  message.
+- A mention right next to punctuation (`@asistan,`) is not read as a mention; Mattermost's
+  autocomplete adds the space.
+- A listener that stops renewing its heartbeat for twice the lease while still alive (very heavy
+  load), or a heartbeat racing the claim, can answer a question twice; the lease and the claim
+  keep this to those windows.
 
 ## Channels screen
 
@@ -308,7 +350,8 @@ update, delete), `…/{channel_id}/rotate-key`, `…/identities`, `…/stats`,
 `GET /widget/{channel_id}/embed` (public: origins, agent name, greeting) and
 `POST /auth/exchange`. 06a: `RunCreate.channel` accepts `widget` (additive).
 15-2 (additive): Mattermost fields on create/update (`server_url`, `bot_token` write-only,
-`callback_base_url`, `locale`), `POST …/{channel_id}/test`, and
+`callback_base_url`, `locale`, `trust_email_accounts`; another kind's field is 422
+`channel_field_not_for_kind` on create and update), `POST …/{channel_id}/test`, and
 `POST /channels/{channel_id}/mattermost/actions` (called by the Mattermost server).
 
 Settings (15-2): `CHANNEL_INTERIM_AFTER_S` (default 15, seconds before the one "preparing"
