@@ -108,8 +108,10 @@ def test_15_3_formatter_contract(cls):
     f = cls(max_sources=3, locale="en")
     assert isinstance(f, formatting.Formatter)
     out = f.render(_reply())
-    shown = _slack_text(out) if cls is formatting.SlackFormatter else "\n".join(
-        t for card in _cards(out) for t in _card_texts(card)
+    shown = (
+        _slack_text(out)
+        if cls is formatting.SlackFormatter
+        else "\n".join(t for card in _cards(out) for t in _card_texts(card))
     )
     assert "Sözleşme.pdf" in shown and "Ek.pdf" in shown and "C.pdf" in shown
     assert "D.pdf" not in shown  # at most max_sources
@@ -120,7 +122,9 @@ def test_15_3_formatter_contract(cls):
 @pytest.mark.parametrize("cls", [formatting.SlackFormatter, formatting.TeamsFormatter])
 def test_15_3_formatter_turkish_and_coded_error(cls):
     f = cls(max_sources=3, locale="tr")
-    out = f.render(_reply(status="error", text="", sources=[], tools=[], error_code="budget_exceeded"))
+    out = f.render(
+        _reply(status="error", text="", sources=[], tools=[], error_code="budget_exceeded")
+    )
     shown = json.dumps(out, ensure_ascii=False)
     assert "budget_exceeded" in shown
     assert texts.text("tr", "error", code="budget_exceeded") in (
@@ -186,7 +190,9 @@ def test_15_3_formatter_slack_mrkdwn_dialect():
 def test_15_3_formatter_slack_source_names_cannot_open_links():
     reply = _reply(
         text="Cevap.",
-        sources=[SourceLink(1, "x|<!channel>](https://evil.example)", "https://dms.kurum.local/1", None)],
+        sources=[
+            SourceLink(1, "x|<!channel>](https://evil.example)", "https://dms.kurum.local/1", None)
+        ],
         tools=["<@U999>"],
     )
     shown = _slack_text(formatting.SlackFormatter(max_sources=3, locale="en").render(reply))

@@ -301,7 +301,12 @@ def test_15_3_slack_web_api_calls_and_codes(settings):
     calls: list[tuple[str, str, dict]] = []
 
     def handler(request):
-        body = json.loads(request.content or b"{}")
+        # users.info is a read method: a query string; the others take a JSON body
+        body = (
+            dict(request.url.params)
+            if request.method == "GET"
+            else json.loads(request.content or b"{}")
+        )
         calls.append((request.url.path, request.headers["Authorization"], body))
         path = request.url.path
         if path == "/api/auth.test":
@@ -372,7 +377,10 @@ def test_15_3_slack_web_api_calls_and_codes(settings):
 def test_15_3_slack_web_api_refusals_are_coded(settings, answer, code):
     async def go():
         api = WebApi(
-            "xoxb", "xapp", settings, client=_client(lambda r: answer, "xoxb"),
+            "xoxb",
+            "xapp",
+            settings,
+            client=_client(lambda r: answer, "xoxb"),
             app_client=_client(lambda r: answer, "xapp"),
         )
         try:
@@ -390,7 +398,9 @@ def test_15_3_slack_web_api_unreachable_is_coded(settings):
         raise httpx2.ConnectError("down")
 
     async def go():
-        api = WebApi("xoxb", "xapp", settings, client=_client(broken, "x"), app_client=_client(broken, "x"))
+        api = WebApi(
+            "xoxb", "xapp", settings, client=_client(broken, "x"), app_client=_client(broken, "x")
+        )
         try:
             await api.me()
         finally:

@@ -9,6 +9,7 @@ token cached. Activities become questions or button presses; a bot's message is 
 """
 
 import json
+from pathlib import Path
 
 import anyio
 import httpx2
@@ -18,6 +19,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from jwt.algorithms import RSAAlgorithm
 
 from ffcore.channels import adapters
+from ffcore.channels import teams as teams_module
 from ffcore.channels.dialect import Pressed
 from ffcore.channels.mattermost import IncomingPost
 from ffcore.channels.teams import (
@@ -152,8 +154,13 @@ def test_15_3_teams_audience_is_read_before_the_channel_is_known():
         (f"Bearer {_token(kid='k2')}", None, "teams_key_unknown"),
         (f"Bearer {_token(kid='k3')}", None, "teams_key_not_endorsed"),
         (
-            "Bearer " + jwt.encode({"iss": ISSUER, "aud": APP, "exp": NOW + 60}, "s" * 32,
-                                   algorithm="HS256", headers={"kid": "k1"}),
+            "Bearer "
+            + jwt.encode(
+                {"iss": ISSUER, "aud": APP, "exp": NOW + 60},
+                "s" * 32,
+                algorithm="HS256",
+                headers={"kid": "k1"},
+            ),
             None,
             "teams_token_invalid",  # only RS256
         ),
@@ -352,7 +359,9 @@ def test_15_3_teams_connector_token_and_calls(settings):
         "/emea/v3/conversations/19%3Ar%40thread.tacv2%3Bmessageid%3D1/activities"
     )
     assert all(r.headers["Authorization"] == "Bearer tok" for r in calls)
-    assert calls[2].method == "PUT" and calls[2].url.raw_path.decode().endswith("/activities/act%201")
+    assert calls[2].method == "PUT" and calls[2].url.raw_path.decode().endswith(
+        "/activities/act%201"
+    )
 
 
 def test_15_3_teams_connector_refuses_foreign_service_url_before_any_request(settings):
@@ -420,16 +429,37 @@ def _channel():
 @pytest.mark.parametrize(
     ("member", "sender_tenant", "user_id", "refusal"),
     [
-        (TeamsMember("aad-1", "ali@kurum.local", "ali@kurum.onmicrosoft.com", TENANT), TENANT, "aad-1", None),
+        (
+            TeamsMember("aad-1", "ali@kurum.local", "ali@kurum.onmicrosoft.com", TENANT),
+            TENANT,
+            "aad-1",
+            None,
+        ),
         (TeamsMember("aad-1", "", "ali@kurum.onmicrosoft.com", TENANT), TENANT, "aad-1", None),
-        (TeamsMember("aad-1", "ali@kurum.local", "", TENANT), "another-tenant", "aad-1",
-         "channel_identity_unverifiable"),
-        (TeamsMember("aad-1", "ali@kurum.local", "", "another-tenant"), TENANT, "aad-1",
-         "channel_identity_unverifiable"),
-        (TeamsMember("aad-1", "ali@kurum.local", "", TENANT), TENANT, "",
-         "channel_identity_unverifiable"),  # no Entra object id: a guest or an anonymous user
-        (TeamsMember("aad-2", "ali@kurum.local", "", TENANT), TENANT, "aad-1",
-         "channel_identity_unverifiable"),  # the directory answers about someone else
+        (
+            TeamsMember("aad-1", "ali@kurum.local", "", TENANT),
+            "another-tenant",
+            "aad-1",
+            "channel_identity_unverifiable",
+        ),
+        (
+            TeamsMember("aad-1", "ali@kurum.local", "", "another-tenant"),
+            TENANT,
+            "aad-1",
+            "channel_identity_unverifiable",
+        ),
+        (
+            TeamsMember("aad-1", "ali@kurum.local", "", TENANT),
+            TENANT,
+            "",
+            "channel_identity_unverifiable",
+        ),  # no Entra object id: a guest or an anonymous user
+        (
+            TeamsMember("aad-2", "ali@kurum.local", "", TENANT),
+            TENANT,
+            "aad-1",
+            "channel_identity_unverifiable",
+        ),  # the directory answers about someone else
         (TeamsMember("aad-1", "", "", TENANT), TENANT, "aad-1", "email_hidden"),
     ],
 )
@@ -460,3 +490,33 @@ def test_15_3_teams_has_no_socket_only_the_recovery_sweep(settings):
 
     assert "teams" in listener.KINDS and "slack" in listener.KINDS
     assert listener._events(_channel(), settings) is None
+
+
+def test_15_3_teams_platform_tokens_cannot_pass_this_way():
+    """C2 (K-153-0003): only Bot Framework's RS256 token passes here; the platform's own tokens
+    (an on-behalf-of token, anything HS256-signed with a platform secret) are refused."""
+    from ffcore.core import auth
+    from ffcore.core.config import Settings
+    from tests.dummy import SETTINGS_03A
+
+    settings = Settings(
+        deploy_profile="llmaas",
+        offline=False,
+        service_token="dummy-not-secret-service-token-0123456789",
+        obo_jwt_secret="dummy-not-secret-obo-jwt-secret-0123456789",
+        **SETTINGS_03A,
+    )
+    obo = auth.sign_on_behalf_of(user_id="u", project_id="p", audience=APP, settings=settings)
+    service = jwt.encode(
+        {"iss": ISSUER, "aud": APP, "exp": NOW + 60, "serviceurl": SERVICE},
+        settings.service_token.get_secret_value(),
+        algorithm="HS256",
+        headers={"kid": "k1"},
+    )
+    fetch = Fetch([_jwk(KEY, "k1")])
+    for token in (obo, service):
+        with pytest.raises(TeamsAuthError) as exc:
+            _verify(_auth(fetch), f"Bearer {token}")
+        assert exc.value.code == "teams_token_invalid"
+    source = (Path(teams_module.__file__)).read_text(encoding="utf-8")
+    assert "service_token" not in source and "obo_jwt_secret" not in source

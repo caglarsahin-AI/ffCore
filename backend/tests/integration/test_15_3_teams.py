@@ -228,9 +228,11 @@ def _activity(app_id, aad_id, text, *, conversation="a:personal-1", kind="person
 
 
 def _send(t, activity, *, token=None, headers=None):
-    headers = headers if headers is not None else {
-        "Authorization": f"Bearer {token or _token(t['app_id'])}"
-    }
+    headers = (
+        headers
+        if headers is not None
+        else {"Authorization": f"Bearer {token or _token(t['app_id'])}"}
+    )
     return t["anon"].post(PATH, json=activity, headers=headers)
 
 
@@ -270,10 +272,14 @@ def test_15_3_teams_unsigned_request_is_401(tm):
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "teams_token_missing"
     assert not t["spawned"] and not t["fake"].sent
-    rows = t["pg"].execute(
-        "SELECT after FROM audit_events WHERE action = 'channel.teams_token_missing' "
-        "ORDER BY ts DESC LIMIT 1"
-    ).fetchone()
+    rows = (
+        t["pg"]
+        .execute(
+            "SELECT after FROM audit_events WHERE action = 'channel.teams_token_missing' "
+            "ORDER BY ts DESC LIMIT 1"
+        )
+        .fetchone()
+    )
     assert rows is not None and rows[0]["kind"] == "teams"
 
 
@@ -283,8 +289,10 @@ def test_15_3_teams_unsigned_request_is_401(tm):
         (lambda t: _token(t["app_id"], key=OTHER), "teams_token_invalid"),
         (lambda t: _token(t["app_id"], exp=int(time.time()) - 3600), "teams_token_invalid"),
         (lambda t: _token(str(uuid.uuid4())), "teams_bot_unknown"),
-        (lambda t: _token(t["app_id"], service="https://smba.trafficmanager.net/amer/"),
-         "teams_service_url_mismatch"),
+        (
+            lambda t: _token(t["app_id"], service="https://smba.trafficmanager.net/amer/"),
+            "teams_service_url_mismatch",
+        ),
         (lambda t: "not.a.jwt", "teams_token_invalid"),
     ],
 )
@@ -294,9 +302,12 @@ def test_15_3_teams_bad_tokens_are_401_and_audited(tm, token, code):
     assert response.status_code == 401
     assert response.json()["error"]["code"] == code
     assert not t["spawned"]
-    assert t["pg"].execute(
-        "SELECT count(*) FROM audit_events WHERE action = %s", (f"channel.{code}",)
-    ).fetchone()[0] >= 1
+    assert (
+        t["pg"]
+        .execute("SELECT count(*) FROM audit_events WHERE action = %s", (f"channel.{code}",))
+        .fetchone()[0]
+        >= 1
+    )
 
 
 def test_15_3_teams_keys_unreachable_is_503(tm, app):
@@ -326,7 +337,9 @@ def test_15_3_teams_foreign_service_url_is_refused(tm):
 
 def test_15_3_teams_disabled_channel_is_refused(tm):
     t = tm
-    t["admin"].patch(_p(t["project_id"], f"/channels/{t['channel_id']}"), json={"status": "disabled"})
+    t["admin"].patch(
+        _p(t["project_id"], f"/channels/{t['channel_id']}"), json={"status": "disabled"}
+    )
     response = _send(t, _activity(t["app_id"], t["asker"], "x"))
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "teams_bot_unknown"
@@ -345,7 +358,9 @@ def test_15_3_teams_personal_reply(tm):
     assert ANSWER in shown and _tr("sources") in shown and "hizmet-sozlesmesi.pdf" in shown
     assert all(s == SERVICE for s, _, _ in t["fake"].sent)
     channel, user_id = (
-        t["pg"].execute("SELECT channel, user_id FROM runs WHERE id = %s", (reply.run_id,)).fetchone()
+        t["pg"]
+        .execute("SELECT channel, user_id FROM runs WHERE id = %s", (reply.run_id,))
+        .fetchone()
     )
     assert channel == "teams" and str(user_id) == str(t["asker_id"])
     (row,) = [
@@ -361,7 +376,8 @@ def test_15_3_teams_channel_mention_reply_keeps_its_thread(tm):
     queue = _answer_queue(t)
     room = "19:room@thread.tacv2;messageid=1700"
     mention = {
-        "conversation": {"id": room, "conversationType": "channel", "tenantId": TENANT},
+        "conversation": room,
+        "kind": "channel",
         "entities": [
             {
                 "type": "mention",
@@ -457,7 +473,9 @@ def _press(t, who, submit, *, context=None):
         t["app_id"],
         who,
         None,
-        value={"ffcore_action": context if context is not None else submit["data"]["ffcore_action"]},
+        value={
+            "ffcore_action": context if context is not None else submit["data"]["ffcore_action"]
+        },
         replyToId="sent-card",
     )
     return _send(t, activity)

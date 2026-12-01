@@ -286,7 +286,9 @@ def test_15_3_slack_mention_reply(sl):
     assert ANSWER in shown
     assert _tr("sources") in shown and "hizmet-sozlesmesi.pdf" in shown
     channel, user_id = (
-        s["pg"].execute("SELECT channel, user_id FROM runs WHERE id = %s", (reply.run_id,)).fetchone()
+        s["pg"]
+        .execute("SELECT channel, user_id FROM runs WHERE id = %s", (reply.run_id,))
+        .fetchone()
     )
     assert channel == "slack" and str(user_id) == str(s["asker_id"])
     (row,) = [
@@ -336,7 +338,11 @@ def test_15_3_slack_dm_is_answered(sl):
 @pytest.mark.parametrize(
     ("over", "reason", "key"),
     [
-        ({"email_confirmed": False}, "channel_identity_unverifiable", "identity_unverifiable_slack"),
+        (
+            {"email_confirmed": False},
+            "channel_identity_unverifiable",
+            "identity_unverifiable_slack",
+        ),
         ({"restricted": True}, "channel_identity_unverifiable", "identity_unverifiable_slack"),
         ({"stranger": True}, "channel_identity_unverifiable", "identity_unverifiable_slack"),
         ({"team_id": "T0OTHER"}, "channel_identity_unverifiable", "identity_unverifiable_slack"),
@@ -345,7 +351,9 @@ def test_15_3_slack_dm_is_answered(sl):
 )
 def test_15_3_slack_unverifiable_people_are_told_and_audited(sl, over, reason, key):
     s = sl
-    who = s["fake"].add(f"U{uuid.uuid4().hex[:6].upper()}", "someone@kurum.local", **over)
+    rest = {k: v for k, v in over.items() if k != "email"}
+    email = over.get("email", "someone@kurum.local")
+    who = s["fake"].add(f"U{uuid.uuid4().hex[:6].upper()}", email, **rest)
     post = _post(who)
     assert _ask(s, post, _answer_queue(s)) is None
     (told,) = s["fake"].thread(post.thread_id)
