@@ -231,6 +231,15 @@
       "model": "claude-opus-5-5",
       "durum": "RETIRED",
       "kapandi": "2026-12-02T19:00"
+    },
+    "local_f4ed50ef-fe85-404e-ba56-b1fd7256f2a4": {
+      "rol": "isci-c",
+      "paket": "15-3",
+      "pr": "15-3",
+      "lease": "ffcore-isci-c-153",
+      "acildi": "2026-12-02T19:35",
+      "model": "claude-opus-5-5",
+      "durum": "AKTIF"
     }
   }
 }

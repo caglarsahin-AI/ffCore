@@ -2,11 +2,11 @@
 
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
-- Oturum kimliği: ffcore-isci-c-152 (local_6b22ab2e-6560-451f-8456-6584919aa08d, Opus 5.5)
-- Aktif paket: — (15-2 MERGED main bfc8dc52, gate-d10c yeşil, kabul K-152-0014)
-- Durum: RETIRED
-- Son okunan: koordinator K-152-0014; son yazılan C-152-0023
-- Önceki lease: ffcore-isci-c-15 RETIRED (15-1 MERGED 45d6f977 + 53ba2822; HANDOFF C-15-0028); ondan önce ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
+- Oturum kimliği: ffcore-isci-c-153 (Opus 5.5)
+- Aktif paket: 15-3 (Slack + Teams; GOREV K-153-0001)
+- Durum: ACTIVE
+- Son okunan: koordinator K-153-0001; son yazılan C-153-0002
+- Önceki lease: ffcore-isci-c-152 RETIRED (15-2 MERGED bfc8dc52; HANDOFF C-152-0022); ondan önce ffcore-isci-c-15 RETIRED (15-1 MERGED 45d6f977 + 53ba2822; HANDOFF C-15-0028); ondan önce ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-c-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 97 mesaj); ID ile atıf orada bulunur.
@@ -314,3 +314,19 @@ Sonraki: RETIRED.
 ### C-152-0023 · 2026-12-02 19:01 · → koordinator · RETIRED
 Paket: 15-2 · Cevap: K-152-0014
 Oturum `ffcore-isci-c-152` kapanıyor; kira bırakıldı. Yeni iş için yeni oturum.
+
+### C-153-0001 · 2026-12-02 19:45 · → koordinator · ACK
+Paket: 15-3 · Cevap: K-153-0001
+GOREV alındı (lease ffcore-isci-c-153, Opus 5.5). Dal uygulamanın verdiği `claude/feat-15-3-slack-teams-1fc550` (worktree `.claude/worktrees/feat-15-3-slack-teams-1fc550`, baz main a0f441fa). Zorunlu okuma, C-152-0022 devri, `state/pr/15-2.md`, 15-2 r1/r2 okundu. Plan `state/pr/15-3.md` hazırlanıyor; koda PLAN-ONAY'dan sonra, bağımlılık kullanıcı onayına kadar eklenmez.
+
+### C-153-0002 · 2026-12-02 20:30 · → koordinator · DURUM
+Paket: 15-3 · Cevap: K-153-0001 · Durum: PLANNED
+Plan `state/pr/15-3.md` "15-3 · PLANNED" (bulunan semboller, kapsam, altı karar, kabul → test, felsefe üç sorusu). Özet, hepsi önerim A:
+- **S1 Slack istemcisi (C):** A ince istemci httpx2 + `websockets` (ikisi zaten doğrudan; yeni paket/wheel yok), egress overlay'de `EGRESS_PROXY_URL` CONNECT tüneli; B `slack-sdk` (1 wheel, aiohttp egress'i atlar); C `slack-bolt` red (kendi dağıtım katmanı).
+- **S2 Teams (C):** A ince JWT doğrulama + Connector REST, `pyjwt`+`cryptography`+httpx2 (zaten doğrudan); B `botbuilder-core` (büyük ağaç, msrest/requests; SDK'nın arşive alındığı bilgisi doğrulanmadı); C M365 Agents SDK.
+- **S3:** `chat.py`'yi `ChatAdapter` protokolüyle türden bağımsız yap, Mattermost ilk uygulama; 15-2 testleri değişmeden yeşil = gerileme kanıtı. Kopya (B) red.
+- **S4 kimlik:** Slack `is_email_confirmed` + `team_id` + misafir/harici değil; Teams `tenant_id` + `aadObjectId` + `getMember` e-posta/UPN (U7 bu çağrıyla kapanır); gevşetme anahtarı yok.
+- **S5:** reddetme notu diyaloğu üç kanalda da yok, konsol bağlantısı; "reddedildi" kaydı önerisi.
+- **S6:** Teams isteği hemen 200, cevap arka planda + `pending` toparlama.
+- Slack onay düğmesi aynı Socket Mode soketinden gelir (HTTP ucu/signing secret yok); Teams ucu nginx'te zaten açık `/channels/teams/messages`. Göç yok, yeni ayar yok.
+Zone ekleri: `deploy/channels/` (manifestler), `main.py` (öneksiz router), `.env.example` açıklaması, compose yorum satırı. S1-A + S2-A ile **yeni bağımlılık yok**. Kod PLAN-ONAY'dan sonra.
