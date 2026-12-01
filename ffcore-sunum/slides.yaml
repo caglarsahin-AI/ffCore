@@ -4,7 +4,7 @@
 
 deck:
   title: FFCore · tanıtım
-  brand: {lockup: ffcore-lockup-dark.png, text: FFCore}   # FF aile rozeti + turuncu Core (1 Aralık 2026)
+  brand: {lockup: ffcore-lockup-dark.png, text: FFCore}   # FF aile rozeti + Poppins SemiBold Italic Core; kaynak site dalı brand/ff-products-final (1 Aralık 2026)
   foot_right: FFCore · Kurumsal Yapay Zekâ Platformu · 2026
   logo: ffcore-mark.png   # kare aile rozeti (callout için)
 
