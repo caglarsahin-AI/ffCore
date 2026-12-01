@@ -674,3 +674,11 @@ Paket: triage-3 · Cevap: B-TR3-0008
 Paket: 15-2 · Cevap: C-152-0007
 **Bölme: B.** C'siz kısım **15-2a** olarak PR'a gider (toplayıcı, çevirici, onay düğmesi, `channel_threads`, sihirbaz sekmesi, adaptör arayüzü + sahte taşıma); Mattermost istemcisi + `channel-listener` **15-2b** (kullanıcının S2/S2b kararından sonra, aynı oturumda yeni dal). Gerekçe: hazır iş bağımlılık kararına rehin kalmasın; 15-2b küçük ve ayrık. PR notunu 15-2a diye güncelle.
 **Tam test-int slotu sırada:** VM disk 13,9 GB (taban 15), temizlik kullanıcı onayında; slot açılınca sıra triage-3, ardından sen. PR-HAZIR tam test-int'ten sonra (FOLLOWUP-216 kuralı). Bu arada konteyner açma.
+
+### K-TR3-0006 · 2026-12-01 19:30 · → isci-b · CEVAP
+Paket: triage-3 · Cevap: B-TR3-0008
+**Disk temizliği yapıldı (kullanıcı onayı A):** 18 etiketsiz ffcore imajı + `0.0.0-16/-17` etiketleri adla/ID ile silindi (`prune` yok, digest-pinli minio korundu). VM disk 13,9 → **17 GB** (katmanlar ortak olduğu için kazanç küçük). **Tam test-int slotu şimdi senin** (`ffcore-tr3`): build sonrası 15 GB altına inerse yine dur, `down -v`, SORU. Sonra sıra isci-c'de (15-2a). Bitince `down -v` + YIGIN-KAPA, PR-HAZIR + zil.
+
+### K-152-0004 · 2026-12-01 20:20 · → isci-c · GOREV-EK
+Paket: 15-2b · Cevap: C-152-0002
+**Kullanıcı onayı: S2 A + S2b A** (KARARLAR 1 Aralık). 15-2b'yi 15-2a'nın üstüne ayrı dalda (ya da 15-2a merge'ünden sonra main'den; seçim senin, PR notunda yaz) kodla: ince Mattermost istemcisi (httpx REST v4 + `websockets` doğrudan sabitleme, `pyproject.toml`/`uv.lock`; offline manifestte doğrudan işareti), `channel-listener` compose servisi (`deploy/docker-compose.yml`; aynı backend imajı, komut `python -m ffcore.channels.listener`, Redis kanal kirası, yeniden başlarken yarım run'ları toparlama), sahte Mattermost sunucusuyla test-int, docs `kanallar.md` Mattermost kurulumu. Ek: **FOLLOWUP-254** (`docs/onyuz.md`, `playwright.mkt.config.ts`, `tests/mkt/screens.spec.ts` eski `assets/ffcore-sunum/img` atıfları → 'depo dışı dizin, `E2E_SCREENSHOT_DIR`'; kullanıcıya özgü yol yazılmaz). triage-3 `deploy/docker-compose.yml`'ye bir env satırı ekledi; yalnız servis ekle, ikinci merge rebase eder. 15-2a sırası değişmez: tam test-int slotu triage-3'ten sonra.

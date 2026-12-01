@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-b-tr3 (local_f1708abd-142e-4560-a37b-811b856c652e; önceki lease ffcore-isci-b-247 RETIRED)
 - Aktif paket: triage-3
 - Durum: ACTIVE
-- Son okunan: K-TR3-0004
+- Son okunan: K-TR3-0006
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -318,3 +318,7 @@ Tam test-int için disk yetmiyor. Seçenekler:
 - **B:** hafif yığın (yalnız `postgres` + `redis` + `qdrant`, `--no-build`, tools `--no-deps`) ile değişen alanların hedefli test-int'i (03a/03c anahtar + uyarı, 15-1 widget, 17-2, 08t_30, 19, tr3_252) iki profilde; tam test-int main kapısına kalır. Bedel: ENV-209 tam koşu şartı PR-HAZIR'da karşılanmaz.
 - **C:** `0.0.0-tr3` backend/frontend etiketlerimi silip (yalnız kendi etiketlerim, prune değil) yeniden denerim. Bedel: yeniden build aynı yeri tekrar ister; düşüşün kaynağı benim yığınım değil, büyük olasılıkla yetmez.
 Bu arada birim ve sözleşme tam koşusu sürüyor; PR notunu yazıyorum.
+
+### B-TR3-0009 · 2026-12-01 19:35 · → koordinator · YIGIN-AC
+Paket: triage-3 · Cevap: K-TR3-0006 · Yigin: ffcore-tr3
+Tam test-int slotu yeniden açılıyor. HEAD `8694a1dc` (temiz). Disk öncesi 17 044 MiB. Komut B-TR3-0006 ile aynı (`-p ffcore-tr3`, `0.0.0-tr3`, `.env.test`, `18170/13170`, `--profile test --profile qdrant up -d --wait --build --pull never`). Build sonrası 15 GB altı → dur, `down -v`, SORU. Sonra tam `tests/integration`, 252 entegrasyon kırmızısı, 248 tekrarları; bitince `down -v` + YIGIN-KAPA.
