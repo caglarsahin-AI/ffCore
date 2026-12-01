@@ -4,6 +4,22 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-01 · 15-2b · Mattermost channel listener
+
+- **What:** questions typed in Mattermost (DM to the bot, `@bot` in a room) are now picked up.
+  A new service, `channel-listener` (backend image, `python -m ffcore.channels.listener`), holds
+  one bot WebSocket per active Mattermost channel under a Redis lease, and delivers again an
+  answer whose process stopped (backend after an approval button, or a listener). Guide:
+  `docs/kanallar.md` → The channel listener.
+- **Deploy:** `make up` starts `channel-listener` (no port, dials out only; `mem_limit`
+  `CHANNEL_LISTENER_MEM_LIMIT`, 512m). The Mattermost host must pass the egress rules
+  (`ALLOWED_INTERNAL_HOSTS` for an internal server). With the egress overlay an external
+  Mattermost is refused (`mattermost_ws_via_proxy`).
+- **Configuration:** `CHANNEL_LISTENER_LEASE_S` (30). `CHANNEL_INTERIM_AFTER_S` and
+  `CHANNEL_MAX_SOURCES` now reach the services through compose (they were read from defaults).
+- **Dependencies:** `websockets==16.1.1` is now direct (it was already in the lock through
+  `uvicorn[standard]`; no new wheel, the offline image set is unchanged).
+
 ## 2026-12-01 · 15-2 · Channels: Mattermost, one-reply collector, in-channel approvals
 
 - **What:** a project admin can add a **Mattermost** channel (bot token, server address, FFCore

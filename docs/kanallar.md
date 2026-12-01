@@ -183,10 +183,9 @@ People ask the agent in Mattermost, by direct message to the bot or with an `@bo
 room, and get one answer in the post's thread. Both profiles: the kurum's Mattermost is an
 internal server and nothing goes outside.
 
-> **Status (15-2):** the channel is added, tested and answers approval buttons; the part that
-> listens to Mattermost (a bot WebSocket connection in its own process) waits for the choice of
-> its client and process (C-class decision, PR note `state/pr/15-2.md` S2/S2b). Until it lands,
-> questions typed in Mattermost are not picked up.
+Questions are picked up by the **channel listener**, its own service (`channel-listener`, the
+backend image, `python -m ffcore.channels.listener`); answers and buttons go back over the
+Mattermost REST API.
 
 ### Set it up
 
@@ -207,6 +206,31 @@ internal server and nothing goes outside.
    The token is stored encrypted and never shown again. *Details → Test the connection* checks
    the server and the token (`mattermost_unreachable`, `mattermost_token_invalid`,
    `mattermost_request_failed`).
+6. Start the listener with the rest of the stack (`make up` starts `channel-listener`); a new or
+   changed channel is picked up within `CHANNEL_LISTENER_LEASE_S / 3` seconds (10 s), without a
+   restart.
+
+### The channel listener
+
+- For every active Mattermost channel it opens the bot's WebSocket
+  (`wss://<server>/api/v4/websocket`, the bot token in the `Authorization` header). The address
+  passes the platform's egress rules first (OFFLINE, allowlist or `ALLOWED_INTERNAL_HOSTS`,
+  every resolved address) and the socket dials the checked address; no proxy, no redirect.
+- **One socket per channel**: the listener holds the channel's Redis lease
+  (`CHANNEL_LISTENER_LEASE_S`, 30 s, renewed every third). A second replica waits and takes over
+  when the first stops; two replicas never answer the same question twice.
+- A channel turned off or deleted is let go; a changed one (token, address, language, key
+  rotation) is reopened. A broken socket is logged with its code and reopened after 1, 2, 5, 10,
+  then 30 s.
+- **Answers whose process stopped are not lost.** Every answer segment (a question, or the part
+  after an approval button) is listed in Redis until its post is in the thread, with a heartbeat
+  while it waits. A segment whose heartbeat is older than twice the lease (the backend or a
+  listener stopped on the way) is claimed by the channel's listener and answered in its thread
+  from the same point. A recovered answer is tried once; if it fails again it is logged
+  (`channel_answer_recovery_failed`) and dropped, never retried forever.
+- With the egress overlay (`docker-compose.egress.yml`) an external Mattermost (not in
+  `ALLOWED_INTERNAL_HOSTS`) is refused with `mattermost_ws_via_proxy`: the socket is not tunneled
+  through the forward proxy. An internal server stays direct.
 
 ### What happens with a question
 
@@ -259,6 +283,9 @@ Rotating the channel's key makes earlier buttons invalid (they are refused, not 
   compromised Mattermost server could press buttons as a verified user (Mattermost does not sign
   its calls; FFCore signs its own buttons).
 - No streaming: one answer per question (brief 15).
+- Mattermost served under a path prefix (`https://host/mattermost`) is not supported: the
+  address is an origin.
+- Messages posted while no listener runs are not read later: the WebSocket has no backlog.
 - An approval of a run started elsewhere (console, widget) may be decided from a Mattermost
   button only if it was posted there; its answer stays where the question was asked.
 
