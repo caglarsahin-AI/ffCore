@@ -1,0 +1,227 @@
+# FFEngine ürün tanıtım destesi · içerik dosyası
+# Üretim: py -3.12 deckkit/build.py ffengine-sunum   → index.html (çift tıkla açılır)
+# Kaynak: masaüstündeki elle yazılmış FFEngine_Urun_Tanitim_Sunum.html (v6.7, 18 slayt) 3 Aralık 2026'da bu düzene taşındı; ayrıntı README.md.
+# Metin alanları HTML kabul eder. Çizimler: parts/<ad>.svg (önce bu klasör, sonra deckkit/parts).
+# Marka: çatı Axentra, ürün ailesi rozeti FF; bitişik "FastFlow" yazılmaz, ayrı "Fast Flow" yalnız kapanış kutusunda (pazarlama/mesaj-cercevesi.md).
+
+deck:
+  title: FFEngine · tanıtım
+  brand: {lockup: ffengine-lockup-dark.png, text: FFEngine}
+  foot_right: FFEngine · Apache Airflow tabanlı veri entegrasyonu · 2026
+  logo: ff-mark.png
+
+slides:
+  - cover:
+      logos: [{lockup: ffengine-lockup-dark.png, text: FFEngine}]
+      title: Apache Airflow tabanlı<br><span class="accent">kurumsal veri entegrasyonu</span>
+      tag: "Akışı formla tanımlayın, YAML olarak Git'te tutun,<br>zaten işlettiğiniz Airflow üzerinde çalıştırın."
+      badges:
+        - {text: Airflow native, cls: b-blue}
+        - {text: Yapılandırma kod olarak, cls: b-violet}
+        - {text: Akışla taşıma, cls: b-orange}
+        - {text: Açık çekirdek, cls: b-green}
+      notes: "Açılış 30 saniye. FFEngine, Airflow'un yerine geçmez; Airflow'un yapmadığı veri taşıma işini üstlenir. Rakam vermeyin; ölçüm demoda müşterinin kendi tablosuyla yapılır."
+      foot: [FFEngine · ürün tanıtımı, "2026"]
+
+  - title: Kurumsal veri entegrasyonunda <span class="accent">dört darboğaz</span>
+    sub: Eski veri entegrasyon araçları (Informatica, DataStage, ODI) bugünün veri ekiplerini yavaşlatıyor.
+    foot: Darboğazlar
+    notes: "Dört maddeden hangisinin müşteride en çok acıttığını sorun; sunumun geri kalanını ona göre ağırlıklandırın."
+    body:
+      - cards:
+          cols: 2
+          style: flex:1
+          items:
+            - {t: '<span style="font-size:18px">Yüksek toplam maliyet</span>', icon: pay, html: '<p style="font-size:15px;line-height:1.55;margin-top:6px">Lisans ve bakım bedelleri yüksek; donanım ve yükseltme maliyeti üstüne biner.</p>'}
+            - {t: '<span style="font-size:18px">Tedarikçi bağımlılığı</span>', icon: lock, html: '<p style="font-size:15px;line-height:1.55;margin-top:6px">Kapalı ekosistem; modern geliştirme ortamlarına geçişi zorlaştırır.</p>'}
+            - {t: '<span style="font-size:18px">Yetkinlik ve kuşak değişimi</span>', icon: user, html: '<p style="font-size:15px;line-height:1.55;margin-top:6px">Veri mühendisleri Python tabanlı ortamlara yöneliyor; eski araçları bilen ekip bulmak zorlaşıyor.</p>'}
+            - {t: '<span style="font-size:18px">Yavaş geliştirme</span>', icon: cal, html: '<p style="font-size:15px;line-height:1.55;margin-top:6px">Yeni bir akış günler, bazen haftalar alır; her eşleme karmaşık bir arayüzde elle kurulur.</p>'}
+      - callout: {text: "<b>FFEngine ile:</b> açık kaynak Airflow altyapısı ve veri taşıma motoru tek kurulumda bir araya gelir."}
+
+  - title: Neden <span class="accent">Apache Airflow?</span>
+    sub: "Veri orkestrasyonunda yaygın standart: kod olarak iş akışı, bağımlılığa göre yürütme, yatay ölçekleme."
+    foot: Neden Airflow
+    notes: "Müşteri Airflow kullanıyorsa bu slaytı hızlı geçin. Kullanmıyorsa: FFEngine kurulumu Airflow'u da getirir."
+    body:
+      - cards:
+          cols: 3
+          style: flex:1
+          items:
+            - {t: Orkestra şefi, icon: radar, p: "Veriyi kendisi taşımaz; dbt, Spark gibi araçları doğru sırada ve zamanda çalıştırır."}
+            - {t: Kod olarak iş akışı, icon: cite, p: "Arayüz kısıtı yerine Python. Git, CI/CD ve kod incelemesi veri işine standart olarak gelir."}
+            - {t: Airflow 3, icon: bolt, p: "Olay odaklı tetikleme: dosya gelince ya da tablo güncellenince başlar. DAG sürümleme ile geçmiş koşular denetlenir."}
+            - {t: Dağıtık mimari, icon: server, p: "Scheduler ve Executor (Kubernetes ya da Celery) ile yatay ölçeklenir; görev sayısı yüke göre artar ve azalır."}
+            - {t: Zamanlanmış betikten farkı, icon: check, p: "Saati değil, önceki işin bitmesini bekler. Sessizce çökmez, yeniden dener. Lisans bedeli yoktur."}
+            - {t: Topluluk ve güncellik, icon: globe, p: "Apache güvencesi, düzenli sürümler ve bağımsız sağlayıcı paketleri (AWS, Snowflake ve diğerleri)."}
+
+  - title: Apache Airflow <span class="accent">tek başına yetmiyor</span>
+    sub: Orkestrasyonda güçlü; ama veri taşıma işinde standart ve hız konusunda boşluk bırakıyor.
+    foot: Airflow'un sınırları
+    notes: "Bu slayt Airflow'u kötülemez; boşluğu tarif eder. Müşterinin kendi DAG deposundan bir örnek varsa onu gösterin."
+    body:
+      - cards:
+          cols: 2
+          style: flex:1
+          items:
+            - {t: '<span style="font-size:18px">Kod standardı sorunu</span>', icon: cite, html: '<ul style="margin-top:8px"><li style="font-size:15px;line-height:1.5;margin-bottom:8px"><b>Standart yok:</b> on mühendis, on farklı tarzda DAG.</li><li style="font-size:15px;line-height:1.5;margin-bottom:8px"><b>Bakım yükü:</b> her tablo için tekrar eden yüzlerce satır Python.</li><li style="font-size:15px;line-height:1.5"><b>Sürtünme:</b> küçük bir tablo eklemek için bile dosya değiştir, test et, yayına al.</li></ul>'}
+            - {t: '<span style="font-size:18px">Python eşiği</span>', icon: user, html: '<p style="font-size:15px;line-height:1.55;margin-top:8px">Akışı yalnız Python bilen veri mühendisleri yazabilir; analist ve iş birimi beklemek zorunda kalır.</p>'}
+      - callout: {text: "<b>FFEngine'in yaklaşımı:</b> Airflow'un orkestrasyon gücünü olduğu gibi kullanır; Airflow'un yapmadığı veri taşıma işini form tabanlı arayüz ve YAML tabanlı standart bir motorla üstlenir."}
+
+  - title: 'Flow Studio: <span class="accent">Airflow içinde form tabanlı arayüz</span>'
+    sub: Python DAG yazmak yerine formdaki seçimlerle veri akışı oluşturulur ya da güncellenir.
+    foot: Flow Studio
+    notes: "Canlı demo varsa bu slaytta ekrana geçin. Flow Studio bir Airflow eklentisidir; ayrı bir sunucu ya da giriş gerektirmez."
+    body:
+      - split:
+          cols: 1.25fr 1fr
+          left: [{frame: {html: '<img class="shot" src="img/flow_studio_ui_v3.png" alt="Flow Studio formu">', fit: true, bar: "Flow Studio · DAG ayarları ve görev yapılandırması (gerçek ekran)"}}]
+          right:
+            - card: {t: Form tabanlı akış tasarımı, icon: check, p: "Merkezi YAML deposu ve Git sürüm kontrolü: kim, neyi, ne zaman değiştirdi sorusu hep cevaplı."}
+            - card: {t: Kaynak ve hedef keşfi, icon: db, p: "Kaynaktaki şema ve tabloları tarar; hedefte tablo yoksa oluşturur (Auto-DDL)."}
+            - card: {t: Gözlemlenebilirlik, icon: chart, p: "Üç fazlı izleme; okunan ve yazılan satır sayısı; hatalı kayıtlar ayrı kuyrukta (DLQ)."}
+            - card: {t: Kurumsal güvenlik, icon: lock, p: "Bağlantılar Airflow secret'larında; rol bazlı erişim; denetime hazır kayıt."}
+
+  - title: 'Mimari: <span class="accent">arayüz ve motor birbirinden bağımsız</span>'
+    sub: "Flow Studio Airflow ile bütünleşik çalışır; FFEngine Core ise çalışma ortamından bağımsız bir motordur."
+    foot: Mimari
+    notes: "Lambda ve bağımsız CLI paketleri kaynak destede anlatılan seçeneklerdir; müşteri sorarsa hangi ortamda denendiğini teknik ekipten teyit edin."
+    body:
+      - html: '<div class="arch"><div class="alab">Çalışma ortamı</div><div class="arow"><div class="abox bl">Apache Airflow<small>FFEngineOperator · DAG · XCom</small></div><div class="abox">AWS Lambda<small>sunucusuz · olay odaklı</small></div><div class="abox">Bağımsız CLI<small>Docker · elle ya da cron</small></div></div><div class="aarr"><span>↓</span><span>↓</span><span>↓</span></div><div class="alab">Motor</div><div class="arow"><div class="abox engine">FFEngine Core · veri taşıma çekirdeği<small>plan · prepare · run</small></div></div><div class="aarr"><span>↓</span></div><div class="arow"><div class="abox">Kaynak veritabanı</div><div class="abox or">Akışla taşıma<small>oku · dönüştür · yaz</small></div><div class="abox">Hedef veritabanı</div></div></div>'
+      - callout: {text: "<b>Ayrım:</b> Flow Studio bir Airflow eklentisidir ve yalnız Airflow ile çalışır. FFEngine Core aynı YAML yapılandırmasıyla Airflow operatörü, Lambda işleyicisi ya da bağımsız CLI olarak paketlenebilir."}
+
+  - title: 'Üç fazlı iş akışı: <span class="accent">Plan · Prepare · Run</span>'
+    sub: FFEngine bir veri akışını tek parça çalıştırmaz; üç aşamalı, disiplinli bir DAG yapısında kurar.
+    foot: Üç faz
+    notes: "Vurgu: bir bölüm düşerse bütün akış başa dönmez, yalnız o bölüm yeniden denenir."
+    body:
+      - phases:
+          - {t: Plan, p: "Kaynak ve hedefin metadata'sı okunur: hangi tablolar, şema, bölümleme ve yetkiler. <b>Çıktı:</b> bölüm planı."}
+          - {t: Prepare, p: "Hedef hazırlanır: tablo yoksa oluşturulur, geçici alanlar kurulur. <b>Çıktı:</b> hedef tablo veri almaya hazır."}
+          - {t: Run, p: "Veri kaynaktan hedefe akışla taşınır; her bölüm bağımsız çalışır. <b>Çıktı:</b> satır sayısı, süre, hız."}
+      - frame: {part: ffengine-akis, fit: true, bar: "Kaynaktan raporlama veritabanına: FFEngine'in üç fazı", style: "flex:1"}
+      - callout: {text: "<b>Sonuç:</b> hata erken görünür (Plan), hazırlık tekrar çalıştırılabilir (Prepare), taşıma bölüm başına ölçeklenir (Run)."}
+
+  - title: Tek başına Airflow ve <span class="accent">FFEngine</span>
+    sub: Airflow orkestrasyonda güçlü; yoğun veri taşımada tek başına yetmiyor. FFEngine bu boşluğu doldurur.
+    foot: Airflow ve FFEngine
+    notes: "Bellek satırı en somut fark; müşterinin büyük tablosunda bellek sorunu yaşayıp yaşamadığını sorun."
+    body:
+      - html: '<div class="tbl" style="flex:1"><table class="wide cmp"><thead><tr><th></th><th>Tek başına Airflow</th><th>FFEngine</th></tr></thead><tbody><tr><td>Bellek</td><td>Veriyi RAM''e yükler; büyük tablolarda bellek riski</td><td>Akışla taşır, sabit bellek</td></tr><tr><td>Geliştirme</td><td>Her tablo için yeni Python kodu</td><td>Flow Studio''da form, Git''te YAML</td></tr><tr><td>Hata yönetimi</td><td>Görev düşer, elle müdahale gerekir</td><td>Üç fazlı yapı; bölümler bağımsız yeniden denenir</td></tr><tr><td>Standartlaşma</td><td>Her mühendisin kendi tarzı</td><td>Herkes için tek akış biçimi</td></tr><tr><td>Ekip verimliliği</td><td>Özel Python DAG''ları</td><td>Airflow içinde Flow Studio</td></tr></tbody></table></div>'
+
+  - title: Eski kurumsal araçlar ve <span class="accent">FFEngine</span>
+    sub: "IBM DataStage, SAP Data Services, Talend gibi araçlardan geçişte en güçlü gerekçe birikmiş teknik borçtur."
+    foot: Kurumsal araçlar ve FFEngine
+    notes: "Rakip sütunundaki ifadeler genel değerlendirmedir; müşterinin kullandığı sürüm için geçerliliğini keşifte teyit edin. Süre ve maliyet için rakam vermeyin."
+    body:
+      - html: '<div class="tbl" style="flex:1"><table class="wide cmp"><thead><tr><th></th><th>Kurumsal veri entegrasyon araçları</th><th>FFEngine</th></tr></thead><tbody><tr><td>Mimari</td><td>Monolitik, kapalı</td><td>Airflow üzerinde çalışan motor; orkestrasyon değişmez</td></tr><tr><td>Taşıma</td><td>Yığın (batch) odaklı</td><td>Kuyruk merkezli akış</td></tr><tr><td>Bellek</td><td>Yüksek bellek kullanımı</td><td>Veri hacminden bağımsız sabit bellek</td></tr><tr><td>Geliştirme</td><td>Karmaşık arayüz; her eşleme elle kurulur</td><td>Flow Studio formu</td></tr><tr><td>Maliyet</td><td>Yüksek lisans ve donanım bedeli</td><td>Açık çekirdek, şeffaf lisans</td></tr><tr><td>Bağımlılık</td><td>Tedarikçiye bağımlı</td><td>Açık standartlar</td></tr><tr><td>Yayın</td><td>CI/CD entegrasyonu zor</td><td>Git ile sürümlü, otomatik yayın</td></tr></tbody></table></div>'
+
+  - title: Oracle ODI ve <span class="accent">FFEngine</span>
+    sub: Kapalı ve ağır bir mimariden, mevcut Airflow altyapınız üzerinde çalışan açık bir entegrasyon katmanına.
+    foot: Oracle ODI ve FFEngine
+    notes: "ODI ekran görüntüsü kaynak desteden alındı; müşteri sunumunda üçüncü taraf ekran görüntüsü kullanımı için onay gerekip gerekmediğini kontrol edin."
+    body:
+      - split:
+          cols: 1.15fr 1fr
+          left:
+            - html: '<div class="tbl"><table class="cmp sm"><thead><tr><th></th><th>Oracle ODI</th><th>FFEngine</th></tr></thead><tbody><tr><td>Mimari</td><td>Monolitik, kapalı, ELT</td><td>Airflow üzerinde çalışan motor</td></tr><tr><td>Kaynak tüketimi</td><td>Kaynak ve hedef veritabanına yük bindirir</td><td>Motor akışla çalışır, sabit bellek</td></tr><tr><td>Geliştirme</td><td>Ağır arayüz</td><td>Flow Studio formu</td></tr><tr><td>Maliyet</td><td>Yüksek lisans ve donanım bedeli</td><td>Açık çekirdek, şeffaf lisans</td></tr><tr><td>Bağımlılık</td><td>Tedarikçiye bağımlı</td><td>Açık standartlar</td></tr><tr><td>Yayın</td><td>CI/CD eksikleri, Java sürüm karmaşası, zor yükseltme</td><td>Git ile sürümlü, otomatik yayın</td></tr></tbody></table></div>'
+          right:
+            - frame: {html: '<img class="shot" src="img/odi-studio-mapping.png" alt="ODI Studio">', bar: "ODI Studio · tek bir akışın görünümü", cap: "Tek bir yüklemede onlarca bileşen, dallanan hata yolları ve ağaç menüler."}
+            - card: {t: ODI Studio'dan Flow Studio'ya, icon: check, p: "Aynı iş tek bir formda tanımlanır; depo, ajan sunucusu ve yükseltme yükü kalkar."}
+
+  - title: Informatica ve <span class="accent">FFEngine</span>
+    sub: PowerCenter ve IDMC'nin yıllar içinde birikmiş eşleme yükünden, Git'te sürümlenen sade akışlara.
+    foot: Informatica ve FFEngine
+    notes: "Informatica ekran görüntüsü kaynak desteden alındı; üçüncü taraf ekran görüntüsü kullanımı için aynı kontrol geçerli. Göç ayrıntısı 15. slaytta."
+    body:
+      - split:
+          cols: 1.15fr 1fr
+          left:
+            - html: '<div class="tbl"><table class="cmp sm"><thead><tr><th></th><th>Informatica</th><th>FFEngine</th></tr></thead><tbody><tr><td>Mimari</td><td>Java tabanlı, monolitik</td><td>Airflow üzerinde çalışan motor</td></tr><tr><td>Veri biçimi</td><td>Veriyi ara biçimlere dönüştürür</td><td>İkili akış, ara kopya yok</td></tr><tr><td>Bellek</td><td>Java heap; bellek riski</td><td>Veri hacminden bağımsız sabit bellek</td></tr><tr><td>Geliştirme</td><td>Her kolon eşlemesi arayüzde elle tanımlanır</td><td>YAML ve Flow Studio formu</td></tr><tr><td>Maliyet</td><td>Yüksek lisans ve donanım bedeli</td><td>Açık çekirdek, şeffaf lisans</td></tr><tr><td>Yayın</td><td>XML tabanlı taşıma ve sürümleme</td><td>Git ile sürüm kontrolü</td></tr></tbody></table></div>'
+          right:
+            - frame: {html: '<img class="shot" src="img/informatica-mapping.png" alt="PowerCenter Designer">', bar: "PowerCenter Designer · tek bir eşlemenin görünümü", cap: "Tek bir boyut tablosu için zincirlenmiş dönüşümler; her kolon eşlemesi ayrı ekranda."}
+            - card: {t: Mevcut Airflow'unuzu güçlendirir, icon: check, p: "Ayrı bir ekosisteme zorlamaz; analistler de formla akış tanımlayabilir."}
+
+  - title: Flow Studio <span class="accent">yetkinlikleri</span>
+    sub: "Akış tanımının tamamı tek formdan yönetilir: eşleme, zamanlama ve bildirim; her değişiklik sürüm geçmişinde."
+    foot: Flow Studio yetkinlikleri
+    notes: "Eşleme ekranı en çok ilgi çeken yer; kaynak kolonların otomatik keşfini ve tek tıkla eşleme üretimini gösterin."
+    body:
+      - split:
+          cols: 1.3fr 1fr
+          left:
+            - frame: {html: '<img class="shot" src="img/ff_cap_9_mapping.png" alt="Eşleme düzenleyici">', fit: true, bar: "Eşleme düzenleyici · kolon eşleme (gerçek ekran)", cap: "Kaynak kolonları keşfedilir, hedefe tek ekranda eşlenir; doğrudan kopya ya da ifadeyle türetme."}
+          right:
+            - frame: {html: '<img class="shot" src="img/ff_cap_2_scheduler.png" alt="Zamanlayıcı">', bar: "Zamanlayıcı", cap: "Elle çalıştırmadan cron'a ve veri varlığıyla tetiklemeye kadar formdan."}
+            - frame: {html: '<img class="shot" src="img/ff_cap_3_notifications.png" alt="Bildirimler">', bar: "Bildirim yönetimi", cap: "Hata, başarı ve süre aşımı için alıcı, şablon ve kanal tanımı."}
+
+  - title: 'FF Governance: <span class="accent">yönetişim katmanı</span>'
+    sub: "Akışlar çalışmaya başladıktan sonrası: hangi DAG hangi tabloyu besliyor, şema ne zaman değişti, hangi entegrasyon ayakta."
+    foot: FF Governance
+    notes: "FF Governance ayrı satılan bir üründür; FFEngine ile de onsuz da çalışır. Kolon düzeyi soyağacı yalnız kaynak sağlıyorsa vardır."
+    body:
+      - grid:
+          cols: 2
+          cls: fill
+          items:
+            - frame: {html: '<img class="shot" src="img/ff_cap_5_governance_overview.png" alt="Genel bakış">', bar: "Genel bakış", cap: "Akışları klasör ağacında gezin, YAML içeriğinde arayın."}
+            - frame: {html: '<img class="shot" src="img/ff_cap_7_comparisons.png" alt="Şema sapması">', bar: "Şema sapması", cap: "Kırıcı değişiklikler BREAKING olarak işaretlenir, açık bulgular sayılır."}
+            - frame: {html: '<img class="shot" src="img/ff_cap_8_integrations.png" alt="Entegrasyon durumu">', bar: "Entegrasyon durumu", cap: "OpenLineage, OpenMetadata ve dosya bırakma adaptörleri tek ekranda."}
+            - card: {t: Veri soyağacı, icon: radar, list: ["OpenMetadata, dbt ve OpenLineage öncelikli standart tabanlı köken takibi.", "Kaynak sağlıyorsa kolon düzeyinde.", "Kanıt yoksa tahmini kenar üretilmez; nedeni ekranda yazar."]}
+
+  - title: 'DAG Explorer: <span class="accent">akışlara kolay erişim</span>'
+    sub: Yüzlerce DAG arasında kaybolmadan gezin; akışların birbirini nasıl tetiklediğini tek ekranda görün.
+    foot: DAG Explorer
+    notes: "Büyük Airflow kurulumu olan müşteride en hızlı ikna eden ekran budur."
+    body:
+      - split:
+          cols: 1fr 1fr
+          left:
+            - frame: {html: '<img class="shot" src="img/ff_dag_explorer_list.png" alt="DAG listesi">', bar: "Klasör ağacı ve filtreler (gerçek ekran)"}
+            - card: {t: Aranan akışa hızlı erişim, icon: check, p: "DAG'lar proje ve katman bazında klasör ağacında gruplanır. Durum, etiket ve favori filtreleriyle bulunur; tek tıkla Flow Studio'da açılır."}
+          right:
+            - frame: {html: '<img class="shot" src="img/ff_dag_explorer_graph.png" alt="DAG grafiği">', bar: "Grafik görünüm (gerçek ekran)"}
+            - card: {t: Akışlar arası ilişki, icon: radar, p: "Hangi akışın hangisini tetiklediği ve uçtan uca zincir, kod okumadan grafik üzerinde görülür."}
+
+  - title: 'FFEngine''e taşınma: <span class="accent">tek motor, üç giriş</span>'
+    sub: "Mevcut tanımlar elle yeniden yazılmaz: okunur, ara modele çevrilir, SQL, YAML ve eşleme olarak üretilir. Kapsam desteklenen kaynak ve eşleme tipleriyle sınırlıdır; her göç değerlendirmeyle başlar."
+    foot: Taşınma
+    notes: "Otomatik ve eksiksiz dönüşüm vaat etmeyin; yüzde vermeyin. Çevrilemeyen her öğe raporda adıyla görünür, bu güven veren kısımdır."
+    body:
+      - phases:
+          - {t: Bugün elinizde olan, list: ["Informatica: workflow, mapping, session", "Oracle ODI: package, interface, KM", "DataStage: job, stage, parallel"]}
+          - {t: FFEngine dönüşüm motoru, list: ["<b>Üç giriş:</b> CLI (toplu, CI/CD), İçe Aktar (tek iş, onaylı), YZ yardımcısı (zor kısımlar)", "<b>Akış:</b> tanımı oku → ara model → SQL, YAML, eşleme"]}
+          - {t: Taşındıktan sonra, list: ["Doğrulanmış Airflow DAG'ları", "Düzenlenebilir YAML; eşleme ve sürüm geçmişiyle", "Ekiplerin bugün kullandığı ekranlarda"]}
+      - cards:
+          cols: 4
+          items:
+            - {t: Kimlik bilgisi taşınmaz, icon: lock, p: "Araçlar yalnız Airflow bağlantı adlarını bilir."}
+            - {t: Tek kapıdan doğrulama, icon: shield, p: "Her dönüşüm doğrulayıcıdan ve yetki kontrolünden geçer."}
+            - {t: Sessiz atlama yok, icon: check, p: "Çevrilemeyen her öğe raporda adıyla görünür."}
+            - {t: Kapalı ağda da çalışır, icon: server, p: "YZ yardımcısı seçimliktir; araç onsuz da çalışır."}
+      - callout: {text: "<b>Dürüst sınır:</b> otomatik ve eksiksiz dönüşüm vaadi yok; her göç bir değerlendirmeyle başlar ve çevrilemeyenler raporda listelenir."}
+
+  - title: Kime ne <span class="accent">kazandırır</span>
+    sub: Yönetimden uygulayıcıya, kurumun üç düzeyinde.
+    foot: Kazanımlar
+    notes: "Maliyet için rakam vermeyin; müşterinin mevcut lisans ve bakım kalemlerini keşifte birlikte çıkarın."
+    body:
+      - cards:
+          cols: 3
+          style: flex:1
+          items:
+            - {t: Strateji · maliyet ve mimari, icon: pay, list: ["Eski entegrasyon araçlarının lisans yükü azalır.", "Açık kaynak Airflow ve buluttan bağımsız mimari.", "Denetime hazır süreçler.", "Kubernetes ve sunucusuz ortamla uyum."]}
+            - {t: Veri süreç yönetimi · hız, icon: chart, cls: warm, list: ["Akış formla tanımlanır; geliştirme süresi kısalır.", "Analistler de arayüzden güvenli akış kurabilir.", "Şirket çapında ortak akış standardı (YAML).", "Satır sayısı, süre ve hız tek yerde izlenir."]}
+            - {t: Uygulama · performans, icon: bolt, cls: green, list: ["Sabit bellekle taşıma; bellek taşması riski azalır.", "Yüzlerce satır Python yerine kısa YAML.", "Kaldığı yerden devam ve ayrıntılı kayıt.", "Airflow yetenekleri korunur."]}
+      - callout: {text: "<b>FF Governance ile:</b> her FFEngine akışı kendiliğinden izlenir; soyağacı, şema sapması ve çalışma durumu tek ekranda."}
+
+  - title: Birlikte <span class="accent">nasıl başlarız</span>
+    sub: Amaç büyük bir taahhüt değil; düşük riskli, somut bir sonraki adım. Size uyan başlangıcı birlikte seçelim.
+    foot: Sonraki adım
+    notes: "Toplantıdan çıkarken üç seçenekten birini ve bir tarihi almış olun."
+    body:
+      - phases:
+          - {t: Senaryolarınıza göre demo, p: "Sizi en çok zorlayan veri akışlarını paylaşın; demoyu onların üzerinden kuralım. Kurulum gerekmez."}
+          - {t: Test ortamında deneme, p: "Ürünü test ortamınıza kuralım; ekibiniz kendi geliştirme ortamında denesin."}
+          - {t: Yük devri, p: "Ana sistemi yormasını istemediğiniz aktarımları FFEngine ile taşıyalım; üretim akışlarına dokunmadan."}
+      - callout: {text: "<b>Sonraki adım:</b> üç seçenekten size uyanı seçelim ve kapsamı kısa bir görüşmede netleştirelim; hedef ölçülebilir bir ilk sonuç."}
+      - callout: {text: "<b>FF (Fast Flow) ürün ailesi · İletişim:</b> fastflowsuite.com · contact@fastflowsuite.com"}

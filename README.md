@@ -6,6 +6,7 @@ Yerel yeri: `C:\ai_paycore\ffcore-pazarlama\sunum\` (ffCore deposunun worktree's
 | Klasör | İçerik |
 |---|---|
 | `ffcore-sunum/` | FFCore genel tanıtım destesi: `py -3.12 deckkit/build.py ffcore-sunum` → `index.html` |
+| `ffengine-sunum/` | FFEngine ürün tanıtım destesi (3 Aralık 2026'da masaüstündeki elle yazılmış HTML'den taşındı): `py -3.12 deckkit/build.py ffengine-sunum` |
 | `exporgin-sunum/` | müşteri destesi, aynı üretici |
 | `deckkit/` | ortak üretici, ikonlar, çizimler (site dalıyla aynı kopya) |
 | `video/` | HeyGen 1 dk video metni, B-roll üretici ve kareler |
