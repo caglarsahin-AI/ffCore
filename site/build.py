@@ -82,6 +82,17 @@ def href(rel, path):  # path site köküne göre ("engine/", "contact/?product=x
     return rel + ("" if CUR["lang"] == DEFAULT else CUR["lang"] + "/") + path
 def img(rel, src): return rel + src
 
+def shot_html(sh, lang, rel, link=None):
+    """Cercevesiz urun ekrani; theme: true ise -dark/-light cifti CSS ile secilir (tema dugmesine de uyar)."""
+    alt = H.escape(t(sh.get("alt"), lang, "shot alt"))
+    if sh.get("theme"):
+        pic = '<img class="t-dark" src="%s-dark.png" alt="%s" loading="lazy"><img class="t-light" src="%s-light.png" alt="%s" loading="lazy">' % (img(rel, sh["src"]), alt, img(rel, sh["src"]), alt)
+    else:
+        pic = '<img src="%s" alt="%s" loading="lazy">' % (img(rel, sh["src"]), alt)
+    box = '<a class="shot" href="%s">%s</a>' % (link, pic) if link else '<div class="shot">%s</div>' % pic
+    cap = '<figcaption>%s</figcaption>' % t(sh["cap"], lang, "shot cap") if sh.get("cap") else ""
+    return box + cap
+
 # ---------- bölüm render ----------
 def r_hero(sec, lang, rel, page):
     pid = page["page"].get("product")
@@ -100,6 +111,8 @@ def r_hero(sec, lang, rel, page):
     if sec.get("logo"):
         right = ('<div class="hero-logo"><div class="hero-mark"><img src="%s" alt="" width="160" height="160"><div><div class="hero-cat">%s</div>'
                  '<div class="hero-prod">%s</div></div></div></div>') % (img(rel, S.get("family_icon", S["logo_icon"])), t(S["category"], lang, "category"), "".join('<span class="%s">%s</span>' % (p["accent"], p["name"]) for p in PRODUCTS["products"]))
+    elif sec.get("shot"):
+        right = '<figure class="hero-shot">%s</figure>' % shot_html(sec["shot"], lang, rel)
     elif sec.get("image"):
         im = sec["image"]; alt = H.escape(t(im.get("alt"), lang, "img alt"))
         if im.get("theme"):
@@ -115,6 +128,16 @@ def r_hero(sec, lang, rel, page):
     return '<section class="hero"><div class="wrap hero-grid"><div>%s</div>%s</div></section>' % (left, right)
 
 def r_products(sec, lang, rel, page):
+    if sec.get("layout") == "rows":   # kart izgarasi yerine ekran goruntulu satirlar
+        rows = []
+        for p in PRODUCTS["products"]:
+            url = href(rel, p["slug"] + "/"); sh = (sec.get("shots") or {}).get(p["id"])
+            rows.append('<article class="prow %s"><div class="prow-t"><p class="verb"><i></i>%s</p><h3><a href="%s">%s</a></h3><p class="cat">%s</p><p>%s</p><p class="for">%s: %s</p>'
+                        '<a class="more" href="%s">%s →</a></div>%s</article>' % (
+                p["accent"], t(p["verb"], lang), url, p["name"], t(p["category"], lang, "cat"), t(p["one_liner"], lang, "one_liner"), {"en": "For", "tr": "Kimin için"}[lang], t(p["audience"], lang, "aud"),
+                url, t(SITE["ui"]["product_more"], lang) % p["name"], '<figure class="prow-s">%s</figure>' % shot_html(sh, lang, rel, url) if sh else ""))
+        return '<section class="sec" id="%s"><div class="wrap"><h2>%s</h2><p class="intro">%s</p><div class="prows">%s</div></div></section>' % (
+            sec.get("anchor", "products"), t(sec["h2"], lang, "h2"), t(sec.get("intro"), lang, "intro"), "".join(rows))
     cards = []
     for p in PRODUCTS["products"]:
         cards.append('<article class="card product %s"><div class="cat">%s</div><h3>%s</h3><p>%s</p><p style="font-size:.85rem"><b>%s:</b> %s</p>'
@@ -130,6 +153,11 @@ def r_diagram(sec, lang, rel, page):
             '<div class="card plain"><ul>%s</ul></div></div></div></section>') % (t(sec["h2"], lang, "h2"), t(sec.get("bar"), lang, "bar"), part(sec["part"]), pts)
 
 def r_use_cases(sec, lang, rel, page):
+    if sec.get("layout") == "list":   # dert -> urun satirlari
+        rows = "".join('<div class="start"><h3>%s</h3><p>%s</p><a href="%s">%s →</a></div>' % (
+            t(it["t"], lang, "uc"), t(it["d"], lang, "uc"), href(rel, PROD[it["product"]]["slug"] + "/"), PROD[it["product"]]["name"]) for it in sec["items"])
+        return '<section class="sec"><div class="wrap"><h2>%s</h2>%s<div class="starts">%s</div></div></section>' % (
+            t(sec["h2"], lang, "h2"), '<p class="intro">%s</p>' % t(sec["intro"], lang) if sec.get("intro") else "", rows)
     cards = []
     for it in sec["items"]:
         status = it.get("status"); tag = '<span class="tag %s">%s</span>' % (status, t(SITE["ui"]["status"][status], lang)) if status else ""
@@ -141,6 +169,10 @@ def r_use_cases(sec, lang, rel, page):
         t(sec["h2"], lang, "h2"), '<p class="intro">%s</p>' % t(sec["intro"], lang) if sec.get("intro") else "", "".join(cards))
 
 def r_features(sec, lang, rel, page):
+    if sec.get("layout") == "plain":   # kutusuz, ikonsuz uc sutun
+        cols3 = "".join('<div><h3>%s</h3><p>%s</p></div>' % (t(it["t"], lang, "feat"), t(it["p"], lang, "feat")) for it in sec["items"])
+        return '<section class="sec"><div class="wrap"><h2>%s</h2>%s<div class="plain3">%s</div></div></section>' % (
+            t(sec["h2"], lang, "h2"), '<p class="intro">%s</p>' % t(sec["intro"], lang) if sec.get("intro") else "", cols3)
     cols = sec.get("cols", 3); cards = []
     for it in sec["items"]:
         body = ""
@@ -190,7 +222,7 @@ def r_callout(sec, lang, rel, page):
     return '<section class="sec" style="padding-top:0"><div class="wrap"><div class="callout"><div class="ci">%s</div><p>%s%s</p></div></div></section>' % (inner, t(sec["text"], lang, "callout"), link)
 
 def r_cta(sec, lang, rel, page):
-    return '<section class="cta-band"><div class="wrap"><h2>%s</h2><p>%s</p><a class="btn p" href="%s">%s</a></div></section>' % (
+    return '<section class="cta-band"><div class="wrap"><div><h2>%s</h2><p>%s</p></div><a class="btn p" href="%s">%s</a></div></section>' % (
         t(sec["h2"], lang, "h2"), t(sec.get("p"), lang, "p"), href(rel, sec["button"]["href"]), t(sec["button"]["label"], lang, "cta"))
 
 def r_form(sec, lang, rel, page):

@@ -76,7 +76,7 @@ sections:
       items:
         - {t: {en: Employee assistant, tr: Çalışan asistanı}, d: {en: "Policies, contracts and system lookups with sources; unknowns are logged and routed.", tr: "Politika, sözleşme ve sistem sorguları kaynaklı; bilinmeyen kayıtlanır ve yönlendirilir."}, status: available}
         - {t: {en: Approved transaction, tr: Onaylı işlem}, d: {en: "The assistant matches invoice, order and receipt and prepares the payment; finance approves.", tr: "Asistan fatura, sipariş ve teslimatı eşleştirir, ödemeyi hazırlar; finans onaylar."}, status: available}
-        - {t: {en: Management summary and \"why\", tr: Yönetim özeti ve \"neden\"}, d: {en: "Weekly summary from the reporting layer; root-cause hypotheses with evidence; actions go to approval.", tr: "Raporlama katmanından haftalık özet; kanıtlı kök neden hipotezleri; aksiyonlar onaya gider."}, status: pilot}
+        - {t: {en: 'Management summary and "why"', tr: 'Yönetim özeti ve "neden"'}, d: {en: "Weekly summary from the reporting layer; root-cause hypotheses with evidence; actions go to approval.", tr: "Raporlama katmanından haftalık özet; kanıtlı kök neden hipotezleri; aksiyonlar onaya gider."}, status: pilot}
 
   - diagram:
       h2: {en: "One platform: knowledge, tools, rules, models", tr: "Tek platform: bilgi, araçlar, kurallar, modeller"}

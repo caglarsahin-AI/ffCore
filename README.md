@@ -18,3 +18,11 @@ Sıra önemli: önce DNS GitHub'a çevrilir ve yayılır, sonra `pages_cname: tr
 185.199.109.153, 185.199.110.153, 185.199.111.153; `www` için `CNAME` → `caglarsahin-ai.github.io`. Dikkat: CNAME ya da Custom domain
 girildiği anda `https://caglarsahin-ai.github.io/ffCore/` alan adına yönlenir; DNS hazır değilse site iki adresten de açılmaz
 (1 Aralık 2026'da yaşandı, geri alındı). Site göreli bağlantı kullandığı için her iki adreste de çalışır.
+
+## Düz tasarım (3 Aralık 2026)
+
+"Yapay zekâ ile üretildi" hissini azaltmak için görsel dil sadeleştirildi: tek vurgu rengi, renk geçişi, parıltı ve gölge yok;
+kart ızgaraları yerine ince çizgili sütunlar; ana sayfa hero'sunda gerçek ürün ekranı. Kurallar `site/src/site.css` sonundaki
+"Düz tasarım" bloğunda; blok üstteki eski kuralları ezer. Yeni düzen seçenekleri (verilmezse eski görünüm):
+`hero.shot` (çerçevesiz ekran görüntüsü, `theme: true` ise -dark/-light çifti), `products.layout: rows` + `shots`,
+`use_cases.layout: list`, `principles|features.layout: plain`. Önce/sonra görüntüleri depo dışında: `ffcore-pazarlama/_deneme-anasayfa/shots`.

@@ -66,6 +66,7 @@ footer:
     copyright: {en: "© 2026 Axentra Teknoloji A.Ş. All rights reserved.", tr: "© 2026 Axentra Teknoloji A.Ş. Tüm hakları saklıdır."}
 
 ui:
+  product_more: {en: "See %s", tr: "%s sayfasına gidin"}   # ürün satırı bağlantısı (3 Aralık 2026)
   switch_lang: {en: "TR", tr: "EN"}
   switch_lang_title: {en: "Türkçe sürüm", tr: "English version"}
   theme: {en: "Theme", tr: "Tema"}

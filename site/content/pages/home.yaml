@@ -11,18 +11,27 @@ page:
 sections:
   - hero:
       kicker: {en: "Axentra · FF (Fast Flow) product family", tr: "Axentra · FF (Fast Flow) ürün ailesi"}   # açılım: kullanıcı kararı 3 Aralık 2026
-      h1: {en: 'Integrate. Govern. <span class="accent">Empower.</span>', tr: 'Entegre Edin. Yönetin. <span class="accent">Güçlendirin.</span>'}
+      h1: {en: "Three enterprise products that move your data, trace it, and put AI to work inside your rules.", tr: "Verinizi taşıyan, izleyen ve yapay zekâyı sizin kurallarınızla çalıştıran üç kurumsal ürün."}   # somut cümle; slogan ürünler bölümünün başlığında (3 Aralık 2026)
       lead:
         en: "Your data moving, your AI working inside your rules. FFCore and FFEngine each stand on their own; together they share data and metadata through open standards, so what you build today still fits tomorrow."
         tr: "Veriniz akar, yapay zekânız sizin kurallarınızla çalışır. FFCore ve FFEngine tek başına kurulur; birlikte açık standartlarla veri ve metadata paylaşır, bugün kurduğunuz yarın da yerine oturur."
       actions:
         - {label: {en: Discuss an AI pilot, tr: YZ pilotunu görüşelim}, href: "contact/?product=ffcore", primary: true}
         - {label: {en: Explore the products, tr: Ürünleri inceleyin}, href: "#products"}
-      logo: true
+      shot:
+        src: assets/img/core/approval
+        theme: true
+        alt: {en: "FFCore approval screen: a supplier payment waits for an authorised person", tr: "FFCore onay ekranı: tedarikçi ödemesi yetkilinin onayını bekliyor"}
+        cap: {en: "FFCore: the assistant prepared a supplier payment and stopped. An authorised person approves or rejects; personal data is masked.", tr: "FFCore: asistan tedarikçi ödemesini hazırladı ve durdu. Yetkili onaylar ya da reddeder; kişisel veri maskeli."}
 
   - products:
       anchor: products
-      h2: {en: "Three products. One family.", tr: "Üç ürün. Tek aile."}
+      h2: {en: "Integrate. Govern. Empower.", tr: "Entegre Edin. Yönetin. Güçlendirin."}
+      layout: rows
+      shots:
+        ffcore: {src: assets/img/core/wizard, theme: true, alt: {en: "FFCore assistant setup wizard", tr: "FFCore asistan kurulum sihirbazı"}}
+        ffengine: {src: assets/img/engine/flow_studio_ui_v3.jpg, alt: {en: "FFEngine Flow Studio form", tr: "FFEngine Flow Studio formu"}}
+        ffgovernance: {src: assets/img/governance/ff_cap_5_governance_overview.jpg, alt: {en: "FF Governance overview", tr: "FF Governance genel bakış"}}
       intro:
         en: "Start with the product that solves your problem today. Add the others when they earn their place."
         tr: "Bugünkü sorununuzu çözen üründen başlayın. Diğerlerini yerlerini hak ettiklerinde ekleyin."
@@ -41,6 +50,7 @@ sections:
 
   - use_cases:
       h2: {en: "Where to start", tr: "Nereden başlamalı"}
+      layout: list
       items:
         - t: {en: "Your teams use AI, but outside your control", tr: "Ekipleriniz yapay zekâ kullanıyor, ama sizin kontrolünüz dışında"}
           d: {en: "Answers without sources, documents uploaded elsewhere, spending nobody measures.", tr: "Kaynaksız cevaplar, başka yerlere yüklenen belgeler, kimsenin ölçmediği harcama."}
@@ -54,6 +64,7 @@ sections:
 
   - principles:
       h2: {en: "What all three share", tr: "Üçünün ortak noktası"}
+      layout: plain
       items:
         - {icon: lock, t: {en: Enterprise control, tr: Kurum kontrolü}, p: {en: "Your data, rules and records stay in your company. Access follows your roles; every step is logged.", tr: "Veriniz, kurallarınız ve kayıtlarınız şirketinizde kalır. Erişim rollerinize göre; her adım kayıtlı."}}
         - {icon: server, t: {en: Open architecture, tr: Açık mimari}, p: {en: "Apache Airflow, OpenLineage, OpenMetadata, OpenAPI. No proprietary formats, no vendor lock-in.", tr: "Apache Airflow, OpenLineage, OpenMetadata, OpenAPI. Kapalı biçim yok, tedarikçi kilidi yok."}, cls: cyan}

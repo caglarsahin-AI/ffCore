@@ -159,3 +159,82 @@ footer h4{margin:0 0 10px;color:var(--text);font-size:.9rem}footer a{color:var(-
 footer .legal{margin-top:24px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ph{background:color-mix(in srgb,var(--yellow) 18%,transparent);border:1px dashed var(--yellow);border-radius:6px;padding:0 6px;color:var(--text)}
 @media print{.top,.tools,.cta-band{display:none}body{background:#fff;color:#000}}
+
+/* === Düz tasarım (3 Aralık 2026): tek vurgu rengi, geçiş/parıltı/gölge yok, bölüm başına farklı düzen. Üstteki eski kuralları ezer. === */
+:root{--radius:6px;--shadow:none;--maxw:1120px}
+body{font:17px/1.6 "Segoe UI",Inter,system-ui,-apple-system,sans-serif}
+h1,h2,h3{text-wrap:balance}
+/* tek vurgu rengi: gecis, parilti ve golge yok */
+.hero{background:none;padding:64px 0 56px;border-bottom:1px solid var(--border)}
+.accent{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:inherit}
+.btn{border-radius:6px;padding:12px 20px;background:transparent}
+.btn.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn:hover{filter:none;background:var(--panel-2)}.btn.p:hover{background:color-mix(in srgb,var(--accent) 86%,#000)}
+.card{box-shadow:none;border-radius:6px}.card::before{display:none}
+.frame{box-shadow:none;border-radius:8px}.frame .bar{display:none}.frame .in{padding:0}.frame .in img{border-radius:0}
+.callout{background:none;border:0;border-left:3px solid var(--accent);border-radius:0;padding:6px 0 6px 18px}.callout .ci{display:none}
+.badge,.tag,.hero-prod span{border-radius:4px}
+.top{backdrop-filter:none;background:var(--bg)}
+/* hero: somut cumle + gercek ekran */
+.hero .kicker{text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:600;color:var(--sub);margin:0 0 18px}
+.hero h1{font-size:clamp(2rem,3.9vw,2.9rem);line-height:1.14;letter-spacing:-.02em;font-weight:650;max-width:18em;margin:0 0 20px}
+.hero .lead{font-size:1.12rem;max-width:34em;margin:0 0 28px}
+.hero-grid{grid-template-columns:1fr 1.05fr;gap:56px;align-items:start}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:32px}}
+.hero-shot{margin:6px 0 0}.hero-shot figcaption,.prow-s figcaption{font-size:.84rem;color:var(--muted);margin-top:10px}
+.shot{display:block;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--panel)}
+.shot img{display:block;width:100%;height:auto}
+.shot img.t-light{display:none}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .shot img.t-dark{display:none}:root:not([data-theme="dark"]) .shot img.t-light{display:block}}
+:root[data-theme="light"] .shot img.t-dark{display:none}:root[data-theme="light"] .shot img.t-light{display:block}
+:root[data-theme="dark"] .shot img.t-dark{display:block}:root[data-theme="dark"] .shot img.t-light{display:none}
+/* bolumler */
+.sec{padding:72px 0}.sec.alt{background:none;border-bottom:0}
+.sec h2{font-size:clamp(1.5rem,2.4vw,1.9rem);font-weight:650;letter-spacing:-.015em;margin:0 0 10px}
+.sec .intro{font-size:1.05rem;max-width:36em;margin:0 0 36px}
+/* urun satirlari: kart izgarasi yerine ekranli satir */
+.prows{display:grid;gap:0}
+.prow{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:center;padding:40px 0;border-top:1px solid var(--border)}
+.prow:nth-child(even) .prow-t{order:2}
+.prow .verb{font-size:.9rem;font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.prow .verb i{width:9px;height:9px;border-radius:50%;display:block;background:var(--accent)}
+.prow.warm .verb{color:var(--accent-2)}.prow.warm .verb i{background:var(--accent-2)}
+.prow.cyan .verb{color:var(--cyan)}.prow.cyan .verb i{background:var(--cyan)}
+.prow.violet .verb{color:var(--violet)}.prow.violet .verb i{background:var(--violet)}
+.prow h3{font-size:1.7rem;font-weight:650;letter-spacing:-.015em;margin:0 0 4px}.prow h3 a{color:var(--text)}
+.prow .cat{color:var(--muted);font-size:.95rem;margin:0 0 14px}
+.prow p{color:var(--sub);margin:0 0 10px;max-width:30em}.prow .for{font-size:.92rem;color:var(--muted)}
+.prow .more{font-weight:600;display:inline-block;margin-top:6px}
+.prow-s{margin:0}
+@media (max-width:900px){.prow{grid-template-columns:1fr;gap:22px;padding:32px 0}.prow:nth-child(even) .prow-t{order:0}}
+/* nereden baslamali: iki sutunlu liste */
+.starts{border-top:1px solid var(--border)}
+.start{display:grid;grid-template-columns:7fr 4fr 3fr;gap:28px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--border)}
+.start h3{font-size:1.08rem;font-weight:600;margin:0}.start p{margin:0;color:var(--sub);font-size:.97rem}
+.start a{font-weight:600;white-space:nowrap}
+@media (max-width:800px){.start{grid-template-columns:1fr;gap:6px}}
+/* ortak ilkeler: kutusuz uc sutun */
+.plain3{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.plain3>div{border-top:2px solid var(--text);padding-top:16px}
+.plain3 h3{font-size:1.08rem;font-weight:650;margin:0 0 8px}.plain3 p{margin:0;color:var(--sub);font-size:.97rem}
+@media (max-width:800px){.plain3{grid-template-columns:1fr;gap:26px}}
+/* cizim bolumu */
+.diagram{grid-template-columns:1.25fr .75fr;gap:44px;align-items:start}
+.diagram .card.plain{border:0;padding:0;background:none}.diagram .card ul{padding-left:0;list-style:none;margin:0}
+.diagram .card li{padding:14px 0;border-top:1px solid var(--border);font-size:1rem;margin:0}
+.diagram .frame .in{padding:14px}
+/* kapanis: sola dayali duz bant */
+.cta-band{background:none;text-align:left;border-top:1px solid var(--border);padding:72px 0}
+.cta-band .wrap{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
+.cta-band h2{margin:0 0 6px}.cta-band p{margin:0}
+footer{background:none}
+.hero .shot img.t-dark,.hero .shot img.t-light{height:auto;border-radius:0}
+.sec h2{margin-bottom:28px}.sec h2:has(+ .intro){margin-bottom:10px}
+/* kart ızgaraları: kutu yerine ince üst çizgili sütunlar; ikonlar renkli karo değil, tek renk */
+.grid{gap:34px 40px}
+.grid .card,.aud .card{background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:18px 0 0;overflow:visible}
+.card .icon{background:none;color:var(--sub);width:auto;height:auto;flex:none}.card .icon svg{width:20px;height:20px}
+.card h3{font-weight:650}.card p,.card li{font-size:.97rem}
+.pain{border-radius:6px}.pain .today{background:none}
+.step{border-radius:6px;background:none}.step .n{display:none}
+.tbl{border-radius:6px;background:none}th{background:none}
