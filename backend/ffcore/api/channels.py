@@ -16,7 +16,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, status
-from sqlalchemy import Text, func, select
+from sqlalchemy import Text, func, select, text
 
 from ffcore.api.channels_schemas import (
     ChannelCreate,
@@ -168,18 +168,44 @@ def _require(kind: str, config: dict, secret: dict, needed_config, needed_secret
         )
 
 
-async def _teams_app_free(session, app_id: str, own: UUID | None = None) -> None:
-    """Bot Framework calls one address for every Teams channel: the token's audience (the app
-    id) is how the call finds its channel, so an app id belongs to one channel."""
+async def _app_free(session, kind: str, key: str, value: str, own: UUID | None = None) -> None:
+    """One app per channel (r2 MINOR-1, NOTE-5). Teams: Bot Framework calls one address for
+    every Teams channel and the token's audience (the app id) finds the channel. Slack: Slack
+    hands an app's events to one of its open sockets, so two channels on one app would split
+    the questions. The check runs under a transaction-scoped advisory lock on (kind, app), so two
+    creations at once are serialised: the second sees the first and is refused."""
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtext(:k))"), {"k": f"channel-app:{kind}:{value}"}
+    )
     query = select(ChannelRow.id).where(
-        ChannelRow.kind == "teams",
+        ChannelRow.kind == kind,
         ChannelRow.deleted_at.is_(None),
-        ChannelRow.config["app_id"].as_string() == app_id,
+        ChannelRow.config[key].as_string() == value,
     )
     if own is not None:
         query = query.where(ChannelRow.id != own)
     if await session.scalar(query) is not None:
-        raise conflict("channel_teams_app_taken", "Another Teams channel uses this app id.")
+        raise conflict(f"channel_{kind}_app_taken", f"Another {kind} channel uses this app.")
+
+
+async def _slack_app(config: dict, bot_token: str, app_token: str, settings: Settings) -> str:
+    """Slack says who the app is (auth.test, r2 MINOR-1): its bot id identifies the app, and its
+    workspace must be the team id typed in (a wrong one would refuse everyone later)."""
+    api = slack.WebApi(bot_token, app_token, settings)
+    try:
+        bot = await api.me()
+    except ChannelApiError as exc:
+        raise invalid(
+            exc.code, "Slack refused or could not be reached with these tokens."
+        ) from None
+    finally:
+        await api.aclose()
+    if bot.team_id != config.get("team_id"):
+        raise invalid(
+            "channel_slack_team_mismatch",
+            "The bot token belongs to another Slack workspace than the team id given.",
+        )
+    return bot.bot_id or bot.user_id
 
 
 def _require_mattermost(config: dict, token: str | None) -> None:
@@ -278,6 +304,8 @@ async def create_channel(
             config["team_id"] = _slack_team(body.team_id)
         tokens = {"bot_token": body.bot_token, "app_token": body.app_token}
         _require("slack", config, tokens, ("team_id",), ("bot_token", "app_token"))
+        config["bot_id"] = await _slack_app(config, body.bot_token, body.app_token, settings)
+        await _app_free(session, "slack", "bot_id", config["bot_id"])
         secret = service.seal_secret({"signing_key": key, **tokens}, settings)
     elif body.kind.value == "teams":
         if body.app_id:
@@ -286,7 +314,7 @@ async def create_channel(
             config["tenant_id"] = _teams_id(body.tenant_id, "channel_teams_tenant_invalid")
         password = {"app_password": body.app_password}
         _require("teams", config, password, ("app_id", "tenant_id"), ("app_password",))
-        await _teams_app_free(session, config["app_id"])
+        await _app_free(session, "teams", "app_id", config["app_id"])
         secret = service.seal_secret({"signing_key": key, **password}, settings)
     else:
         config.update(
@@ -383,9 +411,15 @@ async def update_channel(
         config["team_id"] = _slack_team(body.team_id)
     if row.kind == "teams" and body.app_id is not None:
         config["app_id"] = _teams_id(body.app_id, "channel_teams_app_invalid")
-        await _teams_app_free(session, config["app_id"], own=row.id)
+        await _app_free(session, "teams", "app_id", config["app_id"], own=row.id)
     if row.kind == "teams" and body.tenant_id is not None:
         config["tenant_id"] = _teams_id(body.tenant_id, "channel_teams_tenant_invalid")
+    if row.kind == "slack" and (body.bot_token is not None or body.team_id is not None):
+        tokens = {**service.channel_secret(row, settings), **replaced}
+        config["bot_id"] = await _slack_app(
+            config, tokens["bot_token"], tokens["app_token"], settings
+        )
+        await _app_free(session, "slack", "bot_id", config["bot_id"], own=row.id)
     if replaced:
         secret = service.channel_secret(row, settings)
         row.secret_encrypted = service.seal_secret({**secret, **replaced}, settings)

@@ -38,6 +38,8 @@ const FIELD_OF: Record<string, Field> = {
   channel_origin_http_refused: "allowed_origins",
   channel_origins_too_many: "allowed_origins",
   channel_slack_team_invalid: "team_id",
+  channel_slack_team_mismatch: "team_id",
+  channel_slack_app_taken: "bot_token",
   channel_teams_app_invalid: "app_id",
   channel_teams_app_taken: "app_id",
   channel_teams_tenant_invalid: "tenant_id",

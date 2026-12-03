@@ -2680,7 +2680,9 @@
       "channel_slack_team_invalid": "A Slack team id looks like T0123ABCD.",
       "channel_teams_app_invalid": "Use the app id exactly as the Azure portal shows it.",
       "channel_teams_app_taken": "Another Teams channel already uses this app id.",
-      "channel_teams_tenant_invalid": "Use the tenant id exactly as the Azure portal shows it."
+      "channel_teams_tenant_invalid": "Use the tenant id exactly as the Azure portal shows it.",
+      "channel_slack_team_mismatch": "The bot token belongs to another Slack workspace than this team id.",
+      "channel_slack_app_taken": "Another Slack channel already uses this app; one app answers in one channel."
     },
     "keyOnceTitle": "Signing key: copy it now",
     "keyOnceBody": "Your intranet backend signs the widget's sign-in tokens with this key. It is shown only once; store it as a secret on the intranet server. Rotating it makes a new one.",

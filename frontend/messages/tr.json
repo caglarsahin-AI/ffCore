@@ -2680,7 +2680,9 @@
       "channel_slack_team_invalid": "Slack team id T0123ABCD biçimindedir.",
       "channel_teams_app_invalid": "Uygulama kimliğini Azure portalında göründüğü gibi yazın.",
       "channel_teams_app_taken": "Bu uygulama kimliğini başka bir Teams kanalı kullanıyor.",
-      "channel_teams_tenant_invalid": "Kiracı kimliğini Azure portalında göründüğü gibi yazın."
+      "channel_teams_tenant_invalid": "Kiracı kimliğini Azure portalında göründüğü gibi yazın.",
+      "channel_slack_team_mismatch": "Bot token'ı bu team id'den başka bir Slack çalışma alanına ait.",
+      "channel_slack_app_taken": "Bu uygulamayı başka bir Slack kanalı kullanıyor; bir uygulama tek kanalda cevap verir."
     },
     "keyOnceTitle": "İmza anahtarı: şimdi kopyalayın",
     "keyOnceBody": "İntranet arka ucunuz widget'ın giriş token'larını bu anahtarla imzalar. Yalnızca bir kez gösterilir; intranet sunucusunda gizli değer olarak saklayın. Döndürünce yenisi üretilir.",

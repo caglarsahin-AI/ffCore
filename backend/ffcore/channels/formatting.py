@@ -532,7 +532,8 @@ class TeamsFormatter:
     @staticmethod
     def decided_card(message: str) -> dict[str, Any]:
         """The approval card once decided: who decided, no buttons left."""
-        card = _card([_text_block(_defuse_at(message), weight="Bolder")])
+        # The presser's name comes from Teams (r2 NOTE-2): escaped like every other name.
+        card = _card([_text_block(_defuse_at(inline(message)), weight="Bolder")])
         return {"type": "message", "attachments": [{"contentType": TEAMS_CARD, "content": card}]}
 
     @staticmethod

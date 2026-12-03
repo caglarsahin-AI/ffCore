@@ -4,20 +4,30 @@ The one path the TLS proxy's public listener forwards (deploy/tls/nginx.conf, 12
 /api/v1 and without a session: Bot Framework's JWT is the only credential.
 
 1. The token's audience (the bot's app id) finds the active Teams channel; none is 401
-   `teams_bot_unknown` (a disabled or deleted channel included).
-2. `BotAuth.verify` checks the token against that app id (channels/teams.py); 401 with its code,
+   `teams_bot_unknown` (a disabled or deleted channel included). Only the Authorization header
+   is read for this, never the body (r2 MAJOR-1).
+2. The body is read as a stream, at most CHANNEL_TEAMS_MAX_ACTIVITY_BYTES: 413
+   `teams_activity_too_large` above it, before any token check.
+3. `BotAuth.verify` checks the token against that app id (channels/teams.py); 401 with its code,
    or 503 `teams_keys_unavailable` when Microsoft's keys cannot be fetched (fail-closed).
-3. The activity's service URL must be a Microsoft host: 403 `teams_service_url_refused` (SSRF);
-   only then is it remembered for the channel (answers delivered later go there).
-4. A question is answered in the background and the request returns 200 at once (S6 A: Bot
+4. The activity's service URL must be a Microsoft host: 403 `teams_service_url_refused` (SSRF);
+   only then is it remembered for the channel (answers delivered later go there). An activity
+   seen before (Bot Framework redelivers; r2 NOTE-4) is answered 200 and not handled again.
+5. A question is answered in the background and the request returns 200 at once (S6 A: Bot
    Framework expects an answer within seconds, a CPU model takes longer); the answer is in the
    pending registry, so the listener's sweep delivers it if this process stops.
    An approval card's submit is decided here (channels/decisions.py): 401 for an unsigned or
    altered card, 403 for an unverified or unauthorised presser, each told and audited.
 
 Every refusal is an audit row with its code (fail-loud); no e-mail, token or activity text in it.
+Refusals before the caller is known (no or unreadable token, an unknown bot, an oversized body)
+are anonymous internet noise: per client address and minute the first is an audit row (with
+`window_s`), the rest are counted and logged, so the audit table cannot be flooded (r2 MAJOR-1).
+The TLS proxy limits size and rate on this path too (deploy/tls/nginx.conf).
 """
 
+import hashlib
+import json
 import logging
 from collections.abc import Awaitable, Callable
 from typing import Annotated, Any
@@ -43,6 +53,7 @@ from ffcore.channels.teams import (
 )
 from ffcore.core.audit import request_context
 from ffcore.core.config import Settings, get_settings
+from ffcore.core.errors import ApiError
 from ffcore.models.channels import ChannelRow
 from ffcore.runtime import events as run_events
 
@@ -76,6 +87,39 @@ def teams_api_dependency() -> Callable[[ChannelRow, Settings], Any]:
 BotAuthDep = Annotated[BotAuth, Depends(bot_auth_dependency)]
 TeamsApiDep = Annotated[Callable[[ChannelRow, Settings], Any], Depends(teams_api_dependency)]
 _TYPES = {401: "authentication_error", 403: "permission_error", 503: "api_error"}
+SEEN_TTL_S = 600  # Bot Framework redelivers within seconds; ten minutes covers its retries
+SEEN_PREFIX = "ffcore:channels:teams:seen"
+
+
+class _TooLarge(Exception):
+    pass
+
+
+async def _body(request: Request, limit: int) -> bytes:
+    """The body, read as a stream and never past `limit` bytes."""
+    declared = request.headers.get("content-length")
+    if declared is not None and declared.isdigit() and int(declared) > limit:
+        raise _TooLarge
+    chunks, size = [], 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > limit:
+            raise _TooLarge
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+async def _first_time(settings: Settings, channel_id, activity_id: str) -> bool:
+    if not activity_id:
+        return True
+    digest = hashlib.sha256(activity_id.encode()).hexdigest()
+    client = run_events.redis_client(settings)
+    try:
+        return bool(
+            await client.set(f"{SEEN_PREFIX}:{channel_id}:{digest}", "1", nx=True, ex=SEEN_TTL_S)
+        )
+    finally:
+        await client.aclose()
 
 
 def _refused(status: int, code: str) -> JSONResponse:
@@ -123,11 +167,6 @@ async def teams_messages(
 ):
     request_id, ip = request_context(request)
     header = request.headers.get("Authorization")
-    try:
-        body = await request.json()
-    except ValueError:
-        body = None
-    activity = body if isinstance(body, dict) else {}
 
     async def refuse(status: int, code: str, channel: ChannelRow | None = None) -> JSONResponse:
         await service.record_refusal(
@@ -140,10 +179,28 @@ async def teams_messages(
         )
         return _refused(status, code)
 
+    async def refuse_anonymous(status: int, code: str) -> JSONResponse:
+        try:
+            first = await service.count_hit(settings, f"teams:refused:{ip or 'unknown'}", 1)
+        except ApiError:
+            first = True  # no counter: write the row (fail-loud), never drop the refusal
+        if first:
+            await service.record_refusal(
+                f"channel.{code}",
+                channel_id=None,
+                project_id=None,
+                after={"kind": "teams", "reason": code, "window_s": service.WINDOW_S},
+                request_id=request_id,
+                ip=ip,
+            )
+        else:
+            log.warning("teams_refusal_counted code=%s ip=%s", code, ip)
+        return _refused(status, code)
+
     try:
         audience = unverified_audience(header)
     except TeamsAuthError as exc:
-        return await refuse(exc.status, exc.code)
+        return await refuse_anonymous(exc.status, exc.code)
     channel = await session.scalar(
         select(ChannelRow).where(
             ChannelRow.kind == "teams",
@@ -153,8 +210,17 @@ async def teams_messages(
         )
     )
     if channel is None:
-        return await refuse(401, "teams_bot_unknown")
+        return await refuse_anonymous(401, "teams_bot_unknown")
     session.expunge(channel)
+    try:
+        raw = await _body(request, settings.channel_teams_max_activity_bytes)
+    except _TooLarge:
+        return await refuse_anonymous(413, "teams_activity_too_large")
+    try:
+        body = json.loads(raw) if raw else None
+    except ValueError:
+        body = None
+    activity = body if isinstance(body, dict) else {}
     try:
         await auth.verify(header, activity, audience=audience)
     except TeamsAuthError as exc:
@@ -168,6 +234,9 @@ async def teams_messages(
     finally:
         await client.aclose()
 
+    if not await _first_time(settings, channel.id, str(activity.get("id") or "")):
+        log.info("teams_activity_redelivered channel=%s", channel.id)
+        return JSONResponse(status_code=200, content={})
     item = read_activity(activity, str(channel.config["app_id"]))
     if item is None:
         return JSONResponse(status_code=200, content={})
