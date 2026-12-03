@@ -7,20 +7,20 @@
 deck:
   title: FFEngine · tanıtım
   brand: {lockup: ffengine-lockup-dark.png, text: FFEngine}
-  foot_right: FFEngine · Apache Airflow tabanlı veri entegrasyonu · 2026
+  foot_right: FFEngine · Kurumsal veri entegrasyon motoru · 2026
   logo: ff-mark.png
 
 slides:
   - cover:
       logos: [{lockup: ffengine-lockup-dark.png, text: FFEngine}]
-      title: Apache Airflow tabanlı<br><span class="accent">kurumsal veri entegrasyonu</span>
-      tag: "Akışı formla tanımlayın, YAML olarak Git'te tutun,<br>zaten işlettiğiniz Airflow üzerinde çalıştırın."
+      title: Veri akışını bir kez tanımlayın,<br><span class="accent">istediğiniz yerde çalıştırın</span>
+      tag: "FFEngine bir veri entegrasyon motorudur: Apache Airflow içinde, AWS Lambda'da ya da tek başına çalışır.<br>Airflow'da akışlar Flow Studio ile formdan tanımlanır."
       badges:
-        - {text: Airflow native, cls: b-blue}
+        - {text: "Airflow, AWS Lambda ya da bağımsız", cls: b-blue}
         - {text: Yapılandırma kod olarak, cls: b-violet}
         - {text: Akışla taşıma, cls: b-orange}
         - {text: Açık çekirdek, cls: b-green}
-      notes: "Açılış 30 saniye. FFEngine, Airflow'un yerine geçmez; Airflow'un yapmadığı veri taşıma işini üstlenir. Rakam vermeyin; ölçüm demoda müşterinin kendi tablosuyla yapılır."
+      notes: "Açılış 30 saniye. Motor bağımsızdır: Airflow'da, AWS Lambda'da ya da tek başına çalışır; form arayüzü Flow Studio yalnız Airflow'dadır (kullanıcı teyidi 4 Aralık 2026). Airflow kullanan müşteriye: FFEngine Airflow'un yerine geçmez, Airflow'un yapmadığı veri taşıma işini üstlenir. Rakam vermeyin; ölçüm demoda müşterinin kendi tablosuyla yapılır."
       foot: [FFEngine · ürün tanıtımı, "2026"]
 
   - title: Kurumsal veri entegrasyonunda <span class="accent">dört darboğaz</span>
@@ -37,14 +37,14 @@ slides:
             - card: {t: Yavaş geliştirme, icon: cal, p: "Yeni bir akış günler, bazen haftalar alır; her eşleme karmaşık bir arayüzde elle kurulur."}
           right:
             - frame: {html: '<img class="shot" src="img/cizim-darbogazlar.svg" alt="Eski veri entegrasyon araçlarının dört darboğazı">', fit: true, bar: "Eski araçların dört darboğazı", bare: true}
-      - callout: {text: "<b>FFEngine ile:</b> açık kaynak Airflow altyapısı ve veri taşıma motoru tek kurulumda bir araya gelir."}
+      - callout: {text: "<b>FFEngine ile:</b> açık çekirdekli bir veri taşıma motoru; Airflow'da, AWS Lambda'da ya da tek başına çalışır."}
 
   - title: Neden <span class="accent">Apache Airflow?</span>
     sub: "Veri orkestrasyonunda yaygın standart: kod olarak iş akışı, bağımlılığa göre yürütme, yatay ölçekleme."
     foot: Neden Airflow
     bg: true
     bg_img: bg-airflow.jpg
-    notes: "Müşteri Airflow kullanıyorsa bu slaytı hızlı geçin. Kullanmıyorsa: FFEngine kurulumu Airflow'u da getirir."
+    notes: "Müşteri Airflow kullanıyorsa bu slaytı hızlı geçin. Kullanmıyorsa Airflow şart değildir: motor AWS Lambda'da ya da tek başına da çalışır (6. slayt)."
     body:
       - cards:
           cols: 3
@@ -85,10 +85,10 @@ slides:
             - card: {t: Gözlemlenebilirlik, icon: chart, p: "Üç fazlı izleme; okunan ve yazılan satır sayısı; hatalı kayıtlar ayrı kuyrukta (DLQ)."}
             - card: {t: Kurumsal güvenlik, icon: lock, p: "Bağlantılar Airflow secret'larında; rol bazlı erişim; denetime hazır kayıt."}
 
-  - title: 'Mimari: <span class="accent">arayüz ve motor birbirinden bağımsız</span>'
-    sub: "Flow Studio Airflow ile bütünleşik çalışır; FFEngine Core ise çalışma ortamından bağımsız bir motordur."
+  - title: 'Mimari: <span class="accent">bağımsız motor, üç çalışma ortamı</span>'
+    sub: "Aynı yapılandırma Apache Airflow'da, AWS Lambda'da ya da tek başına çalışır. Form arayüzü Flow Studio, Airflow eklentisidir."
     foot: Mimari
-    notes: "Lambda ve bağımsız CLI paketleri kaynak destede anlatılan seçeneklerdir; müşteri sorarsa hangi ortamda denendiğini teknik ekipten teyit edin."
+    notes: "Motorun üç ortamda çalıştığı kullanıcı tarafından teyit edildi (4 Aralık 2026): Apache Airflow, AWS Lambda, bağımsız. Form arayüzü Flow Studio yalnız Airflow'da."
     body:
       - html: '<div class="arch"><div class="alab">Çalışma ortamı</div><div class="arow"><div class="abox bl">Apache Airflow<small>FFEngineOperator · DAG · XCom</small></div><div class="abox">AWS Lambda<small>sunucusuz · olay odaklı</small></div><div class="abox">Bağımsız CLI<small>Docker · elle ya da cron</small></div></div><div class="aarr"><span>↓</span><span>↓</span><span>↓</span></div><div class="alab">Motor</div><div class="arow"><div class="abox engine">FFEngine Core · veri taşıma çekirdeği<small>plan · prepare · run</small></div></div><div class="aarr"><span>↓</span></div><div class="arow"><div class="abox">Kaynak veritabanı</div><div class="abox or">Akışla taşıma<small>oku · dönüştür · yaz</small></div><div class="abox">Hedef veritabanı</div></div></div>'
       - callout: {text: "<b>Ayrım:</b> Flow Studio bir Airflow eklentisidir ve yalnız Airflow ile çalışır. FFEngine Core aynı YAML yapılandırmasıyla Airflow operatörü, Lambda işleyicisi ya da bağımsız CLI olarak paketlenebilir."}
@@ -106,7 +106,7 @@ slides:
       - callout: {text: "<b>Sonuç:</b> hata erken görünür (Plan), hazırlık tekrar çalıştırılabilir (Prepare), taşıma bölüm başına ölçeklenir (Run). Bir bölüm düşerse yalnız o bölüm yeniden denenir."}
 
   - title: Tek başına Airflow ve <span class="accent">FFEngine</span>
-    sub: Airflow orkestrasyonda güçlü; yoğun veri taşımada tek başına yetmiyor. FFEngine bu boşluğu doldurur.
+    sub: Airflow kullanıyorsanız, orkestrasyonda güçlü ama yoğun veri taşımada tek başına yetmiyor. FFEngine bu boşluğu doldurur.
     foot: Airflow ve FFEngine
     notes: "Bellek satırı en somut fark; müşterinin büyük tablosunda bellek sorunu yaşayıp yaşamadığını sorun."
     body:
@@ -117,17 +117,17 @@ slides:
     foot: Kurumsal araçlar ve FFEngine
     notes: "Rakip sütunundaki ifadeler genel değerlendirmedir; müşterinin kullandığı sürüm için geçerliliğini keşifte teyit edin. Süre ve maliyet için rakam vermeyin."
     body:
-      - html: '<div class="tbl" style="flex:1"><table class="wide cmp"><thead><tr><th></th><th>Kurumsal veri entegrasyon araçları</th><th>FFEngine</th></tr></thead><tbody><tr><td>Mimari</td><td>Monolitik, kapalı</td><td>Airflow üzerinde çalışan motor; orkestrasyon değişmez</td></tr><tr><td>Taşıma</td><td>Yığın (batch) odaklı</td><td>Kuyruk merkezli akış</td></tr><tr><td>Bellek</td><td>Yüksek bellek kullanımı</td><td>Veri hacminden bağımsız sabit bellek</td></tr><tr><td>Geliştirme</td><td>Karmaşık arayüz; her eşleme elle kurulur</td><td>Flow Studio formu</td></tr><tr><td>Maliyet</td><td>Yüksek lisans ve donanım bedeli</td><td>Açık çekirdek, şeffaf lisans</td></tr><tr><td>Bağımlılık</td><td>Tedarikçiye bağımlı</td><td>Açık standartlar</td></tr><tr><td>Yayın</td><td>CI/CD entegrasyonu zor</td><td>Git ile sürümlü, otomatik yayın</td></tr></tbody></table></div>'
+      - html: '<div class="tbl" style="flex:1"><table class="wide cmp"><thead><tr><th></th><th>Kurumsal veri entegrasyon araçları</th><th>FFEngine</th></tr></thead><tbody><tr><td>Mimari</td><td>Monolitik, kapalı</td><td>Bağımsız motor: Airflow, AWS Lambda ya da tek başına</td></tr><tr><td>Taşıma</td><td>Yığın (batch) odaklı</td><td>Kuyruk merkezli akış</td></tr><tr><td>Bellek</td><td>Yüksek bellek kullanımı</td><td>Veri hacminden bağımsız sabit bellek</td></tr><tr><td>Geliştirme</td><td>Karmaşık arayüz; her eşleme elle kurulur</td><td>Flow Studio formu</td></tr><tr><td>Maliyet</td><td>Yüksek lisans ve donanım bedeli</td><td>Açık çekirdek, şeffaf lisans</td></tr><tr><td>Bağımlılık</td><td>Tedarikçiye bağımlı</td><td>Açık standartlar</td></tr><tr><td>Yayın</td><td>CI/CD entegrasyonu zor</td><td>Git ile sürümlü, otomatik yayın</td></tr></tbody></table></div>'
 
   - title: Oracle ODI ve <span class="accent">FFEngine</span>
-    sub: Kapalı ve ağır bir mimariden, mevcut Airflow altyapınız üzerinde çalışan açık bir entegrasyon katmanına.
+    sub: Kapalı ve ağır bir mimariden, Airflow'da, AWS Lambda'da ya da tek başına çalışan açık bir entegrasyon motoruna.
     foot: Oracle ODI ve FFEngine
     notes: "ODI ekran görüntüsü kaynak desteden alındı; müşteri sunumunda üçüncü taraf ekran görüntüsü kullanımı için onay gerekip gerekmediğini kontrol edin."
     body:
       - split:
           cols: 1.15fr 1fr
           left:
-            - html: '<div class="tbl"><table class="cmp sm"><thead><tr><th></th><th>Oracle ODI</th><th>FFEngine</th></tr></thead><tbody><tr><td>Mimari</td><td>Monolitik, kapalı, ELT</td><td>Airflow üzerinde çalışan motor</td></tr><tr><td>Kaynak tüketimi</td><td>Kaynak ve hedef veritabanına yük bindirir</td><td>Motor akışla çalışır, sabit bellek</td></tr><tr><td>Geliştirme</td><td>Ağır arayüz</td><td>Flow Studio formu</td></tr><tr><td>Maliyet</td><td>Yüksek lisans ve donanım bedeli</td><td>Açık çekirdek, şeffaf lisans</td></tr><tr><td>Bağımlılık</td><td>Tedarikçiye bağımlı</td><td>Açık standartlar</td></tr><tr><td>Yayın</td><td>CI/CD eksikleri, Java sürüm karmaşası, zor yükseltme</td><td>Git ile sürümlü, otomatik yayın</td></tr></tbody></table></div>'
+            - html: '<div class="tbl"><table class="cmp sm"><thead><tr><th></th><th>Oracle ODI</th><th>FFEngine</th></tr></thead><tbody><tr><td>Mimari</td><td>Monolitik, kapalı, ELT</td><td>Bağımsız motor: Airflow, AWS Lambda ya da tek başına</td></tr><tr><td>Kaynak tüketimi</td><td>Kaynak ve hedef veritabanına yük bindirir</td><td>Motor akışla çalışır, sabit bellek</td></tr><tr><td>Geliştirme</td><td>Ağır arayüz</td><td>Flow Studio formu</td></tr><tr><td>Maliyet</td><td>Yüksek lisans ve donanım bedeli</td><td>Açık çekirdek, şeffaf lisans</td></tr><tr><td>Bağımlılık</td><td>Tedarikçiye bağımlı</td><td>Açık standartlar</td></tr><tr><td>Yayın</td><td>CI/CD eksikleri, Java sürüm karmaşası, zor yükseltme</td><td>Git ile sürümlü, otomatik yayın</td></tr></tbody></table></div>'
           right:
             - frame: {html: '<img class="shot" src="img/odi-studio-mapping.png" alt="ODI Studio">', bar: "ODI Studio · tek bir akışın görünümü", cap: "Tek bir yüklemede onlarca bileşen, dallanan hata yolları ve ağaç menüler."}
             - card: {t: ODI Studio'dan Flow Studio'ya, icon: check, p: "Aynı iş tek bir formda tanımlanır; depo, ajan sunucusu ve yükseltme yükü kalkar."}
@@ -140,7 +140,7 @@ slides:
       - split:
           cols: 1.15fr 1fr
           left:
-            - html: '<div class="tbl"><table class="cmp sm"><thead><tr><th></th><th>Informatica</th><th>FFEngine</th></tr></thead><tbody><tr><td>Mimari</td><td>Java tabanlı, monolitik</td><td>Airflow üzerinde çalışan motor</td></tr><tr><td>Veri biçimi</td><td>Veriyi ara biçimlere dönüştürür</td><td>İkili akış, ara kopya yok</td></tr><tr><td>Bellek</td><td>Java heap; bellek riski</td><td>Veri hacminden bağımsız sabit bellek</td></tr><tr><td>Geliştirme</td><td>Her kolon eşlemesi arayüzde elle tanımlanır</td><td>YAML ve Flow Studio formu</td></tr><tr><td>Maliyet</td><td>Yüksek lisans ve donanım bedeli</td><td>Açık çekirdek, şeffaf lisans</td></tr><tr><td>Yayın</td><td>XML tabanlı taşıma ve sürümleme</td><td>Git ile sürüm kontrolü</td></tr></tbody></table></div>'
+            - html: '<div class="tbl"><table class="cmp sm"><thead><tr><th></th><th>Informatica</th><th>FFEngine</th></tr></thead><tbody><tr><td>Mimari</td><td>Java tabanlı, monolitik</td><td>Bağımsız motor: Airflow, AWS Lambda ya da tek başına</td></tr><tr><td>Veri biçimi</td><td>Veriyi ara biçimlere dönüştürür</td><td>İkili akış, ara kopya yok</td></tr><tr><td>Bellek</td><td>Java heap; bellek riski</td><td>Veri hacminden bağımsız sabit bellek</td></tr><tr><td>Geliştirme</td><td>Her kolon eşlemesi arayüzde elle tanımlanır</td><td>YAML ve Flow Studio formu</td></tr><tr><td>Maliyet</td><td>Yüksek lisans ve donanım bedeli</td><td>Açık çekirdek, şeffaf lisans</td></tr><tr><td>Yayın</td><td>XML tabanlı taşıma ve sürümleme</td><td>Git ile sürüm kontrolü</td></tr></tbody></table></div>'
           right:
             - frame: {html: '<img class="shot" src="img/informatica-mapping.png" alt="PowerCenter Designer">', bar: "PowerCenter Designer · tek bir eşlemenin görünümü", cap: "Tek bir boyut tablosu için zincirlenmiş dönüşümler; her kolon eşlemesi ayrı ekranda."}
             - card: {t: Mevcut Airflow'unuzu güçlendirir, icon: check, p: "Ayrı bir ekosisteme zorlamaz; analistler de formla akış tanımlayabilir."}
@@ -206,7 +206,7 @@ slides:
           cols: 3
           style: flex:1
           items:
-            - {t: Strateji · maliyet ve mimari, icon: pay, list: ["Eski entegrasyon araçlarının lisans yükü azalır.", "Açık kaynak Airflow ve buluttan bağımsız mimari.", "Denetime hazır süreçler.", "Kubernetes ve sunucusuz ortamla uyum."]}
+            - {t: Strateji · maliyet ve mimari, icon: pay, list: ["Eski entegrasyon araçlarının lisans yükü azalır.", "Açık çekirdek ve buluttan bağımsız mimari.", "Denetime hazır süreçler.", "Kubernetes ve sunucusuz ortamla uyum."]}
             - {t: Veri süreç yönetimi · hız, icon: chart, cls: warm, list: ["Akış formla tanımlanır; geliştirme süresi kısalır.", "Analistler de arayüzden güvenli akış kurabilir.", "Şirket çapında ortak akış standardı (YAML).", "Satır sayısı, süre ve hız tek yerde izlenir."]}
             - {t: Uygulama · performans, icon: bolt, cls: green, list: ["Sabit bellekle taşıma; bellek taşması riski azalır.", "Yüzlerce satır Python yerine kısa YAML.", "Kaldığı yerden devam ve ayrıntılı kayıt.", "Airflow yetenekleri korunur."]}
       - callout: {text: "<b>FF Governance ile:</b> her FFEngine akışı kendiliğinden izlenir; soyağacı, şema sapması ve çalışma durumu tek ekranda."}
