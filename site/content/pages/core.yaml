@@ -107,6 +107,12 @@ sections:
         - {icon: server, cls: green, t: {en: Your own servers or cloud account, tr: Kendi sunucunuz ya da bulut hesabınız}, p: {en: "Open models on your infrastructure, including closed networks; same assistants, same console.", tr: "Kendi altyapınızda açık modeller, kapalı ağ dâhil; aynı asistanlar, aynı konsol."}}
         - {icon: shield, cls: violet, t: {en: Operated for you, tr: Sizin için işletilen}, p: {en: "A dedicated installation in an EU region, run by us; no shared tenancy; portable when you want to move.", tr: "AB bölgesinde size ayrılmış kurulum, bizim işlettiğimiz; paylaşımlı kiracılık yok; istediğinizde taşınır."}}
 
+  - callout:   # 3 Aralık 2026: model yeri mesajı tek cümle; belirli bir sağlayıcının kurum içi kurulumu adıyla anılmaz (uyum doğrulanmadı)
+      logo: true
+      text:
+        en: "<b>Wherever the model runs, FFCore is the control layer.</b> Knowledge, permissions, approvals and records stay the same when the model changes or moves."
+        tr: "<b>Model nerede çalışırsa çalışsın, kontrol katmanı FFCore'dur.</b> Model değişse ya da taşınsa da bilgi, yetki, onay ve kayıt aynı kalır."
+
   - callout:
       logo: true
       text:
