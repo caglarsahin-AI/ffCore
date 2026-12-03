@@ -13,9 +13,10 @@ Slayt akışı korundu; "Teşekkürler" slaytı son slaytla birleşti.
 Değişenler:
 - **Marka:** "Fast Flow Engine" başlığı ve fastflow logoları kalktı; FF rozeti + Poppins "Engine" lockup'ı geldi. Bitişik "FastFlow" yok;
   ayrı "Fast Flow" yalnız kapanış kutusunda. İletişim `fastflowsuite.com` ve `contact@fastflowsuite.com` (kaynakta ffengine.com idi).
-- **Görseller:** gerçek ekran görüntüleri ve kaynak destedeki illüstrasyonların tamamı kullanılır (darboğazlar, dağıtık ölçekleme, Airflow sürüm listesi,
-  Python logosu, modern kaos tahtası, üç faz panosu, üç başlangıç seçeneği, Airflow slaytının arka planı). İlk taşımada illüstrasyonlar çıkarılmıştı; kullanıcı kararıyla
-  aynı gün geri kondu. Büyük PNG'ler JPEG'e çevrildi (`img/il-*.jpg`). Soyağacı ekranı alınmadı (görüntüde "unknown / OM not reachable" yazıyor).
+- **Görseller:** gerçek ekran görüntüleri + yedi vektör çizim (`img/cizim-*.svg`, üreten betik `tools/cizimler.py`). Kaynak destedeki yapay zekâ üretimi
+  illüstrasyonlar önce çıkarıldı, kullanıcı kararıyla geri kondu, sonra yan yana karşılaştırmada kullanıcı yedisinde de yeni çizimi seçti (3 Aralık 2026).
+  Eski illüstrasyonlar `img/il-*.jpg` olarak klasörde duruyor (kullanılmıyor; geri dönmek için slides.yaml'da dosya adını değiştirmek yeter).
+  Kaynaktan aynen kalanlar: Airflow sürüm listesi, Python logosu, Airflow slaytının arka planı. Soyağacı ekranı alınmadı (görüntüde "unknown / OM not reachable" yazıyor).
 - **Dil:** İngilizce jargon sadeleşti (vendor lock-in → tedarikçi bağımlılığı, time-to-market → geliştirme süresi vb.).
 - **Yumuşatılan iddialar** (rakam ve mutlak ifade yok kuralı): "%100 uyumlu", "hatasız tamamlar", "sıfır kesinti", "OOM hatasına son",
   "saatler dakikalara iner", "saniyeler içinde", "sınırsız ölçeklenebilirlik", "50+ DAG" çıkarıldı ya da "risk azalır / süre kısalır" biçimine çevrildi.
