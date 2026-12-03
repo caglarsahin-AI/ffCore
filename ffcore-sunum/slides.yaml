@@ -1,4 +1,4 @@
-# FFCore genel tanıtım destesi · içerik dosyası
+# FFCore genel tanıtım destesi · içerik dosyası (3 Aralık 2026'da sürüm 2 asıl deste oldu: düz görünüm style.css, 22 slayt; eski 19 slaytlık sürüm git geçmişinde, commit de1cc152 öncesi)
 # Üretim: py -3.12 deckkit/build.py ffcore-sunum   → index.html (çift tıkla açılır)
 # Metin alanları HTML kabul eder. Çizimler: parts/<ad>.svg (önce bu klasör, sonra deckkit/parts).
 
@@ -14,11 +14,11 @@ slides:
       title: Sistemlerinize entegre YZ asistanları,<br><span class="accent">kontrol sizde</span>
       tag: "Kurumun bilgisiyle cevap veren, herkesin yetkisine göre çalışan YZ asistanlarını<br>her işe veya birime özel oluşturun ve yönetin."
       badges:
-        - {text: Kişisel veri koruması, cls: b-blue}
-        - {text: Her adım kayıtlı, cls: b-violet}
         - {text: Kaynaklı cevap, cls: b-orange}
+        - {text: Yetkiye göre erişim, cls: b-blue}
         - {text: Onaylı işlem, cls: b-green}
-      notes: 'Açılış 30 saniye; asansör konuşması pazarlama/mesaj-cercevesi.md. "Sohbet botu" demeyin; "YZ asistanı" deyin. Vaat kontrol; "herkese bir asistan" vizyonu bir sonraki slaytta. Pilot ve rakamlar kapakta değil, 17. slaytta.'
+        - {text: Model seçimi sizin, cls: b-violet}
+      notes: 'Açılış 30 saniye; asansör konuşması pazarlama/mesaj-cercevesi.md. "Sohbet botu" demeyin; "YZ asistanı" deyin. Vaat kontrol; "herkese bir asistan" vizyonu bir sonraki slaytta. Pilot ve rakamlar kapakta değil, 20. slaytta.'
       foot: [FFCore · Kurumsal Yapay Zekâ Platformu, "2026"]
 
   - title: 'Vizyon: herkese <span class="accent">kendi yetkisiyle</span> bir YZ asistanı'
@@ -36,6 +36,13 @@ slides:
             - {t: Orta kademe, icon: chart, cls: warm, p: "Alan asistanları: anomali, mutabakat, kampanya karnesi, teslimat; taslağı hazırlar, müdür onaylar."}
             - {t: Çalışanlar, icon: check, cls: green, p: "Günlük iş: politika sorusu, teklif taslağı, belge özeti; her cevap kaynaklı, para hareketi onaylı."}
 
+  - title: FFCore'un <span class="accent">durduğu yer</span>
+    sub: ""
+    foot: Konum
+    notes: "Konumlandırma cümlesi (kullanıcı 3 Aralık 2026). Belirli bir sağlayıcının kurum içi kurulumunu adıyla anmayın; uyum doğrulanmadı. Dört sözcük sonraki slaytlarda tek tek açılır."
+    body:
+      - html: '<div class="st"><div class="big">Model nerede çalışırsa çalışsın, kontrol katmanı FFCore''dur.</div><div class="sup">Model değişse ya da taşınsa da bilgi, yetki, onay ve kayıt aynı kalır.</div><div class="four"><div><b>Bilgi</b><span>Cevap kurumun belgesinden gelir; kaynağı, bölümü ve tarihi görünür.</span></div><div><b>Yetki</b><span>Asistan yalnız kullanıcının rolünün gördüğü veriyle çalışır.</span></div><div><b>Onay</b><span>Para ve veri hareketi yetkili kişiyi bekler.</span></div><div><b>Kayıt</b><span>Her istek, araç çağrısı ve onay izlenir.</span></div></div></div>'
+
   - title: Dört gündelik dert, <span class="accent">FFCore'un cevabı</span>
     sub: Yöneticinin ve çalışanın her gün yaşayabildiği dört sorun ve çözümü.
     foot: Dört dert
@@ -50,6 +57,14 @@ slides:
             - {t: '<span style="font-size:18px">Kişisel veri dışarı gidebiliyor</span>', icon: mask, html: '<div style="margin-top:6px"><div style="font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:6px;color:var(--muted)">Bugün</div><div style="font-size:15.5px;line-height:1.55;color:var(--sub)">Çalışanlar belgeleri, belki kişisel verileri, dışarıdaki YZ araçlarına yüklüyor olabilir; bunu görmek zor.</div></div><div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)"><div style="font-size:17px;line-height:1.5;color:var(--text);font-weight:500">Bulut modeli kullanılsa bile kişisel veri maskelenerek gönderilir; belgeler içeri alınırken de maskelenir.</div></div>'}
             - {t: '<span style="font-size:18px">Rakipler hızlanırken şirket içi süreçler yavaş kalabiliyor</span>', icon: check, cls: green, html: '<div style="margin-top:6px"><div style="font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:6px;color:var(--muted)">Bugün</div><div style="font-size:15.5px;line-height:1.55;color:var(--sub)">YZ''yi süreçlerine entegre eden şirketler hızlanıyor; bilgi geç geldiğinde kararlar ve iş akışları da gecikebiliyor.</div></div><div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)"><div style="font-size:17px;line-height:1.5;color:var(--text);font-weight:500">YZ asistanı bilgiyi hemen getirir, işi hazırlar ve şirketin kendi programlarındaki süreci başlatır; kritik adımda kararı yetkili verir, her adım kayıtlı kalır.</div></div>'}
 
+  - title: Yöneticileriniz <span class="accent">ne soracak</span>
+    sub: "Örnek sorular. Cevaplar kendi belgeleriniz ve sistemleriniz entegre edildiğinde, soranın yetkisine göre ve kaynağıyla gelir."
+    foot: Yönetici soruları
+    notes: "Etiketler dürüst kalsın: sayısal sorular raporlama verisi ister (salt okunur SQL) ve pilotta kurulur; proje sorusu müşterinin proje sistemiyle entegrasyon ister. Müşterinin kendi sorusunu sorun ve listeye ekleyin."
+    body:
+      - html: '<div class="tbl" style="flex:1"><table class="wide"><thead><tr><th>Kim</th><th>Soru</th><th>Durum</th></tr></thead><tbody><tr><td class="who">Tüm birimler</td><td class="q">Bu sözleşmedeki kritik yükümlülükler neler?</td><td><span class="badge b-green">Bugün var</span></td></tr><tr><td class="who">Finans · satın alma</td><td class="q">Bu fatura sipariş ve teslimatla eşleşiyor mu; ödeme onaya hazır mı?</td><td><span class="badge b-green">Bugün var</span></td></tr><tr><td class="who">CEO · icra kurulu</td><td class="q">Bölge A''da geçen hafta satış neden düştü?</td><td><span class="badge b-orange">Pilotta kurulur</span></td></tr><tr><td class="who">CFO</td><td class="q">Önümüzdeki çeyrekte hangi finansal yükümlülüklerimiz var?</td><td><span class="badge b-orange">Pilotta kurulur</span></td></tr><tr><td class="who">Operasyon · BT</td><td class="q">Hangi projeler gecikiyor, neden?</td><td><span class="badge b-grey">Hedeflenen kullanım</span></td></tr></tbody></table></div>'
+      - callout: {text: "<b>Sayısal sorular</b> raporlama verinizi gerektirir (salt okunur SQL); bunlar pilotta sizinle birlikte kurulur."}
+
   - title: Kurumun bilgisini, araçlarını ve kurallarını bilen <span class="accent">YZ asistanları için tek platform</span>
     sub: "Bilgi, araçlar, kurallar ve izleme her zaman sizin alanınızda; model ister bulut sağlayıcınızda, ister kendi sunucunuzda çalışır."
     foot: FFCore nedir
@@ -61,6 +76,13 @@ slides:
           right:
             - frame: {img: 10bp2-agent-wizard-tools, bar: "Konsol · asistan sihirbazı: araç başına onay (gerçek ekran)"}
             - card: {t: "Dört katman, tek denetim izi", icon: shield, list: ["<b>Yüzeyler:</b> sohbet, konsol, OpenAI uyumlu API", "<b>YZ asistanları:</b> talimat + araç + yetki + hafıza", "<b>Temel:</b> bilgi tabanı, araçlar, kurallar", "<b>Geçit:</b> sağlayıcı bağımsız model, kota, sınav"]}
+
+  - title: Her yeteneğin <span class="accent">işe karşılığı</span>
+    sub: "Teknik ekip yeteneği sorar, yönetim kurulu faydayı. Aynı sekiz madde, iki dilde."
+    foot: Yetenek ve fayda
+    notes: "Yalnız üründe olan yetenekler var. KPI kataloğu gibi üründe olmayan başlıkları eklemeyin."
+    body:
+      - html: '<div class="tbl" style="flex:1"><table class="wide"><thead><tr><th>Yetenek</th><th>Size sağladığı</th></tr></thead><tbody><tr><td class="cb">Kaynaklı bilgi tabanı</td><td>Kurum bilgisine anında erişim; her cevap belgesi, bölümü ve tarihiyle.</td></tr><tr><td class="cb">Salt okunur SQL</td><td>Sayısal verinizden karar desteği; asistan veriyi değiştiremez.</td></tr><tr><td class="cb">Onay kuyruğu</td><td>Kritik işlemde son söz yetkili kişide kalır.</td></tr><tr><td class="cb">Rol tabanlı erişim</td><td>Mevcut yetki politikanız yapay zekâda da geçerli olur.</td></tr><tr><td class="cb">Model geçidi</td><td>Modeli siz seçer ve değiştirirsiniz; kota ve harcama tavanı maliyeti elde tutar.</td></tr><tr><td class="cb">Denetim izi</td><td>Kim ne sordu, ne yapıldı, kim onayladı: denetime hazır.</td></tr><tr><td class="cb">Sınav setleri</td><td>Cevap kalitesi ölçülür; her değişiklik yayına çıkmadan kanıtlanır.</td></tr><tr><td class="cb">Kendi sunucunuzda model</td><td>Altyapı ve model sizin kontrolünüzde; kapalı ağ dâhil.</td></tr></tbody></table></div>'
 
   - title: 'Sıradan bir YZ aracından farkı: <span class="accent">dört ayrım</span>'
     sub: "Fark modelde değil, davranışta: kaynak, onay, ölçüm, maske."
@@ -268,7 +290,7 @@ slides:
             - {t: Platform aboneliği, icon: cal, p: "Barındırma, yedek, güncelleme, izleme, model geçidi, destek. YZ asistanı sayısından bağımsız."}
             - {t: YZ asistanı başına işletme, icon: bolt, cls: warm, p: "Sınav setinin düzenli koşusu, prompt ve bilgi tabanı bakımı, kalite raporu."}
             - {t: Mesaj paketi, icon: tag, cls: green, p: Standart mesaj paketleri; kullanılmayan devreder. Hesap yapan işler mesaj saymaz. Tavan konsolda.}
-      - frame: {part: iki-profil, fit: true, bar: "Model nerede çalışırsa çalışsın, kontrol katmanı FFCoredur: aynı ürün, aynı YZ asistanları"}
+      - frame: {part: iki-profil, fit: true, bar: "Model nerede çalışırsa çalışsın, kontrol katmanı FFCore'dur: aynı ürün, aynı YZ asistanları"}
 
   - title: 'Pilot: <span class="accent">6 hafta, iki senaryo</span>, ölçülebilir çıkış kriteri'
     sub: Çıkış kriterini birlikte yazarız; 6. haftada "devam / genişlet / dur" kararı sayılara dayanır.
