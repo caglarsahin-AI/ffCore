@@ -49,6 +49,11 @@ table.cmp.sm{font-size:12.5px}table.cmp.sm tbody td{padding:8px 12px 8px 0}
 .alt .card{padding-bottom:16px}.alt .card h3{font-size:17px}
 img.pano{width:100%;height:auto;max-height:310px;object-fit:contain;border-radius:8px;display:block;flex-shrink:0}
 .slide.bg-image::before{opacity:.22}
-/* 15. slayt: göç görseli tam genişlik */
-img.goc{width:100%;height:auto;display:block;flex-shrink:0}
-.goc-cap{font-size:13.5px;color:var(--sub);text-align:left;margin-top:8px}.goc-cap b{color:var(--text)}
+/* 15. slayt: göç mimarisi destenin kendi kartlarıyla (ayrı çizim değil; 3 Aralık 2026) */
+.mig{border:1px solid var(--border);border-radius:8px;padding:14px 16px 0;flex:1;display:flex;flex-direction:column;min-height:0}
+.mig-lab{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:10px}
+.mig-row{display:grid;grid-template-columns:1fr 22px 1fr 22px 1.1fr 22px 1.1fr;gap:8px;align-items:stretch;flex:1;min-height:0}
+.mig-ar{display:flex;align-items:center;justify-content:center;color:var(--accent-2);font-size:22px}
+.mig .card{padding:18px 18px 12px}.mig .card h3{font-size:19px;margin-bottom:14px}.mig .card li{font-size:16px;line-height:1.45;margin-bottom:11px}.mig .card ul{padding-left:18px}
+.mig .card.mig-main{border-color:var(--accent-2)}
+.mig-proof{border-top:1px solid var(--border);margin:14px -16px 0;padding:12px 16px;font-size:16px;color:var(--sub)}.mig-proof b{color:var(--text)}

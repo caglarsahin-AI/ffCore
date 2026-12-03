@@ -198,42 +198,7 @@ def secenek3():
     return svg(1536, 1024, '<g transform="translate(768 512) scale(1.12) translate(-768 -530)">%s</g>' % "".join(b))
 
 
-# ---------- 8 · göç mimarisi, yönetici görünümü (1536×410) ----------
-def goc():
-    """15. slaytın ana görseli. CTO'ya anlatır gibi: neye erişir, nerede çalışır, kontrol kimde, nasıl kanıtlanır.
-    İlk sürüm bileşen adları ve yapılandırma kodu gösteriyordu; kullanıcı "yazılımcıya anlatır gibi" buldu (3 Aralık 2026). Kod ve araç jargonu yok."""
-    b = [box(8, 8, 1520, 394, "none", MUTED, 22, 2, 'stroke-dasharray="14 12"'), t(32, 40, "SİZİN AĞINIZ · veri ve tanımlar dışarı çıkmaz", 19, MUTED, 700, "start", 'letter-spacing="1.5"')]
-    Y, H = 58, 196
-    # 1 · mevcut varlıklar
-    b += [box(32, Y, 300, H, PANEL, LINE, 16), t(56, Y + 40, "Mevcut varlıklarınız", 24, TEXT, 700), db(88, Y + 100, 56, 52, BLUE),
-          t(132, Y + 88, "Informatica deposu", 19, TEXT), t(132, Y + 114, "iş akışları, eşlemeler", 17, SUB),
-          box(56, Y + 148, 252, 32, "none", BLUE, 16, 2), t(182, Y + 170, "yalnız okuma erişimi", 17, BLUE, 600, "middle")]
-    b.append(arrow(338, Y + 98, 388, Y + 98, ORANGE, 6))
-    # 2 · dönüşüm aracı
-    b += [box(394, Y, 370, H, PANEL2, ORANGE, 16, 4), t(418, Y + 40, "Dönüşüm aracı", 24, TEXT, 700)]
-    for k, (lab, d) in enumerate((("Okur", "veriye dokunmadan"), ("Çevirir", "ortak ara modele"), ("Üretir", "FFEngine iş akışlarını"))):
-        y = Y + 58 + k * 44
-        b += [box(418, y, 322, 36, PANEL, LINE, 18, 2), t(438, y + 25, lab, 19, ORANGE, 700), t(524, y + 25, d, 18, SUB)]
-    b.append(arrow(770, Y + 98, 820, Y + 98, ORANGE, 6))
-    # 3 · kontrol kapısı
-    b += [box(826, Y, 320, H, PANEL, YELLOW, 16, 3), t(850, Y + 40, "Kontrol kapısı", 24, TEXT, 700),
-          t(850, Y + 84, "✓ Doğrulama ve yetki kontrolü", 19, TEXT), t(850, Y + 118, "✓ Emin olunmayan nokta", 19, TEXT), t(874, Y + 144, "sizin onayınızı bekler", 19, SUB),
-          person(1096, Y + 126, 0.8, YELLOW)]
-    b.append(arrow(1152, Y + 98, 1202, Y + 98, GREEN, 6))
-    # 4 · sonuç
-    b += [box(1208, Y, 296, H, PANEL, GREEN, 16, 3), t(1232, Y + 40, "FFEngine'de çalışır", 24, TEXT, 700),
-          t(1232, Y + 84, "Airflow iş akışları", 20, TEXT), t(1232, Y + 112, "ekibinizin bugünkü ekranında", 18, SUB),
-          t(1232, Y + 150, "Sürümlü yapılandırma", 20, TEXT), t(1232, Y + 178, "kim, neyi, ne zaman değiştirdi", 18, SUB)]
-    # çevrilemeyenler raporu
-    b += [line(579, Y + H, 579, 292, YELLOW, 3, 'stroke-dasharray="6 8"'), arrow(579, 292, 620, 292, YELLOW, 4),
-          box(626, 270, 520, 44, PANEL, YELLOW, 22, 2), t(886, 299, "Çevrilemeyen her öğe raporda adıyla görünür", 19, YELLOW, 600, "middle")]
-    # kanıt bandı: paralel koşu
-    b += [line(182, Y + H, 182, 340, BLUE, 3), line(1356, Y + H, 1356, 340, GREEN, 3),
-          box(32, 340, 1472, 46, PANEL2, LINE, 23, 2), t(768, 370, "Kanıt: seçilen işler eski sistemle paralel koşar, iki çıktı satır satır karşılaştırılır", 20, TEXT, 600, "middle")]
-    return svg(1536, 410, "".join(b))
-
-
 if __name__ == "__main__":
     for name, fn in (("cizim-darbogazlar", darbogazlar), ("cizim-dagitik-olcek", dagitik), ("cizim-standartsiz-depo", kaos), ("cizim-uc-faz-pano", pano),
-                     ("cizim-secenek-1", secenek1), ("cizim-secenek-2", secenek2), ("cizim-secenek-3", secenek3), ("cizim-goc", goc)):
+                     ("cizim-secenek-1", secenek1), ("cizim-secenek-2", secenek2), ("cizim-secenek-3", secenek3)):
         io.open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8", newline="").write(fn()); print("ok", name)
