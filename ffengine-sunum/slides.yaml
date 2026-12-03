@@ -161,7 +161,7 @@ slides:
   - title: 'FF Governance: <span class="accent">yönetişim katmanı</span>'
     sub: "Akışlar çalışmaya başladıktan sonrası: hangi DAG hangi tabloyu besliyor, şema ne zaman değişti, hangi entegrasyon ayakta."
     foot: FF Governance
-    notes: "FF Governance ayrı satılan bir üründür; FFEngine ile de onsuz da çalışır. Kolon düzeyi soyağacı yalnız kaynak sağlıyorsa vardır."
+    notes: "FF Governance ayrı satılan bir üründür; FFEngine ile de onsuz da çalışır, ama Airflow şarttır (kullanıcı teyidi 4 Aralık 2026). AWS Lambda'da ya da tek başına çalışan FFEngine akışlarını kapsamaz. Kolon düzeyi soyağacı yalnız kaynak sağlıyorsa vardır."
     body:
       - grid:
           cols: 2
@@ -209,7 +209,7 @@ slides:
             - {t: Strateji · maliyet ve mimari, icon: pay, list: ["Eski entegrasyon araçlarının lisans yükü azalır.", "Açık çekirdek ve buluttan bağımsız mimari.", "Denetime hazır süreçler.", "Kubernetes ve sunucusuz ortamla uyum."]}
             - {t: Veri süreç yönetimi · hız, icon: chart, cls: warm, list: ["Akış formla tanımlanır; geliştirme süresi kısalır.", "Analistler de arayüzden güvenli akış kurabilir.", "Şirket çapında ortak akış standardı (YAML).", "Satır sayısı, süre ve hız tek yerde izlenir."]}
             - {t: Uygulama · performans, icon: bolt, cls: green, list: ["Sabit bellekle taşıma; bellek taşması riski azalır.", "Yüzlerce satır Python yerine kısa YAML.", "Kaldığı yerden devam ve ayrıntılı kayıt.", "Airflow yetenekleri korunur."]}
-      - callout: {text: "<b>FF Governance ile:</b> her FFEngine akışı kendiliğinden izlenir; soyağacı, şema sapması ve çalışma durumu tek ekranda."}
+      - callout: {text: "<b>FF Governance ile:</b> Airflow'da çalışan FFEngine akışları kendiliğinden izlenir; soyağacı, şema sapması ve çalışma durumu tek ekranda."}
 
   - title: Birlikte <span class="accent">nasıl başlarız</span>
     sub: Amaç büyük bir taahhüt değil; düşük riskli, somut bir sonraki adım. Size uyan başlangıcı birlikte seçelim.
