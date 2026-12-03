@@ -1,3 +1,3 @@
-=========================== short test summary info ============================
-FAILED tests/contract/test_c2_on_behalf_of.py::test_c2_resolve_actor_is_single_verification_point
-1 failed, 12 passed in 9.08s
+........................................................................ [ 59%]
+..................................................                       [100%]
+122 passed in 22.91s

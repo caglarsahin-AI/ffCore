@@ -1,0 +1,7 @@
+HEAD=8a4565124ce631cc40e151f8a3e223c1681d7119 PROFILE=llmaas (r3 red: tests only)
+E       assert 1 == 2
+E        +  where 1 = len([<coroutine object _answer at 0x7fa928337840>])
+2026-12-03 21:51:22,490 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+FAILED tests/integration/test_15_3_r2.py::test_15_3_r3_same_activity_id_in_two_conversations_is_answered_twice
+1 failed, 6 passed in 18.97s

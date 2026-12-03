@@ -1,0 +1,44 @@
+HEAD=27670186d345f5771668c0ddddfe95c5b4848618 tools=ffcore/tools:0.0.0-rv --network none, no env file (git archive copy; no stack)
+utc now 2026-12-03 21:45
+-- probe
+-- 1 streaming cap
+B chunked 100x64KB (6.4MB), no length: 413, chunks pulled 5 of 100
+B declared 10MB length: 413, chunks pulled 0 of 100
+B chunked 4x64KB = limit exactly: read 262144 bytes, chunks pulled 4
+B chunked 5x64KB just above: 413, chunks pulled 5 of 5
+-- 2 order in teams_messages (fake session, counter and audit)
+O no header: (401, 'teams_token_missing') body_read=False
+teams_refusal_counted code=teams_token_invalid ip=203.0.113.7
+O garbage token: (401, 'teams_token_invalid') body_read=False
+teams_refusal_counted code=teams_bot_unknown ip=203.0.113.7
+O unknown bot: (401, 'teams_bot_unknown') body_read=False
+teams_refusal_counted code=teams_activity_too_large ip=203.0.113.7
+O known bot, 6.4MB chunked: (413, 'teams_activity_too_large') chunks pulled 5, key fetches 0
+O audit rows for 4 anonymous refusals from one address: 1; counter {'teams:refused:203.0.113.7': 4}
+O three addresses: rows 3 (one per address and minute)
+O counter down: rows 1 (written, not dropped)
+-- 3 decided card
+T '[x](https://evil.example)': 'Approved by \\[x\\]\\(https://evil.example\\).'
+T '**bold** <at>Everyone</at>': 'Approved by **bold** \\<\u200bat\\>Everyone\\<\u200b/at\\>.'
+T 'a_b*c`d': 'Approved by a_b*c\\`d.'
+-- 4 dedupe key
+K key parts: False (conversation id in key)
+K call: ['async def _first_time(settings: Settings, channel_id, activity_id: str) -> bool:', 'if not await _first_time(settings, channel.id, str(activity.get("id") or "")):']
+-- unit/contract 15-3 set DEPLOY_PROFILE=llmaas
+260 passed in 11.07s
+-- unit/contract 15-3 set DEPLOY_PROFILE=airgap
+260 passed in 9.94s
+-- red: test commit e328662c, r2 unit file
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'Settings' object has no attribute 'channel_teams_max_activity_bytes'
+/opt/venv/lib/python3.12/site-packages/pydantic/main.py:1105: AttributeError
+E       AssertionError: assert ('[x](https' not in 'Approved by...<\u200b/at>.'
+tests/unit/test_15_3_r2.py:47: AssertionError
+3 failed in 1.00s
+-- ruff (changed backend files since a4967cda)
+All checks passed!
+8 files already formatted
+left: containers=0
+utc now 21:46

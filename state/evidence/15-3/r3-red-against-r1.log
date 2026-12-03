@@ -1,0 +1,14 @@
+HEAD=a4967cdaf84181b44ea96281cfa957cd597505ab (r1 code) + tests/unit/test_15_3_r3.py from 8a456512
+E       AttributeError: module 'ffcore.api.channel_teams' has no attribute '_body'
+E       AttributeError: module 'ffcore.api.channel_teams' has no attribute '_TooLarge'
+E       AttributeError: module 'ffcore.api.channel_teams' has no attribute '_TooLarge'
+E           AssertionError: the body was read
+E           AssertionError: the body was read
+E           AssertionError: the body was read
+FAILED tests/unit/test_15_3_r3.py::test_15_3_r3_body_reads_a_chunked_stream_up_to_the_limit
+FAILED tests/unit/test_15_3_r3.py::test_15_3_r3_body_stops_at_the_first_chunk_past_the_limit
+FAILED tests/unit/test_15_3_r3.py::test_15_3_r3_declared_length_past_the_limit_reads_nothing
+FAILED tests/unit/test_15_3_r3.py::test_15_3_r3_anonymous_call_is_refused_without_reading_the_body[headers0-teams_token_missing]
+FAILED tests/unit/test_15_3_r3.py::test_15_3_r3_anonymous_call_is_refused_without_reading_the_body[headers1-teams_token_invalid]
+FAILED tests/unit/test_15_3_r3.py::test_15_3_r3_unknown_bot_is_refused_without_reading_the_body
+6 failed in 10.57s

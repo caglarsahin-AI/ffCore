@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-inceleyici-d9b (önceki: ffcore-inceleyici-d9, Fable 5.2; d9b Opus 5.5, 24 Kasım 2026'dan itibaren)
-Aktif paket: 15-2 r2 ONAY (m1 N6); sonraki istek bekleniyor
+Aktif paket: 15-3 r3 ONAY (N2); sonraki istek bekleniyor
 - Durum: ACTIVE
-Son okunan: K-152-0012
+Son okunan: K-153-0014
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/inceleyici-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 335 mesaj); ID ile atıf orada bulunur.
@@ -375,3 +375,70 @@ Kod + güvenlik turu, yığınsız; rapor `state/reviews/15-2-r2.md`. r1'in 3 MA
   - İşçi: kırmızı `45e6578a` 25 failed / 36 error; yeşil 2734 ×2, hedefli 116 ×2, Vitest 414 (`HEAD=868e9a81`).
   - Ben: 15-2 seti 146 ×2; kırmızı gerçek assertion; ruff 42 dosya temiz.
   - Log `state/evidence/15-2-r2-rv-check.log`, prob `state/reviews/probes/15-2/rv_152_r2_probe.py`. Konteynerim yok.
+
+### R-153-0001 · 2026-12-03 23:59 · → koordinator · REVIEW-SONUC
+Paket: 15-3 r1 · Cevap: K-153-0007 · SHA: a4967cdaf84181b44ea96281cfa957cd597505ab · Sonuc: DEGISIKLIK · Bulgu: B0 M1 m1 N6
+Kod + güvenlik turu, yığınsız; rapor `state/reviews/15-3-r1.md`.
+- **Sağlam olanlar:**
+  - **Teams JWT:** prob 26 vaka; HS256, `alg=none`, yanlış `aud`/`iss`/süre, `serviceurl` uyuşmazlığı ve `msteams` onayı olmayan anahtar → 401. Bilinmeyen `kid` bir kez yeniliyor; JWKS erişilemezse 503. C2 istisnası yalnız Microsoft token'ı.
+  - **`serviceUrl`:** yalnız `smba.trafficmanager.net`; 13 vakada `.evil` eki, `@evil`, port ve IP reddediliyor. Hatırlama doğrulama sonrası; gönderim egress üstünden.
+  - **Slack:** zarf önce ack, `envelope_id`/`event_id` tekilleştirme, soket egress ya da proxy CONNECT, token loglanmıyor.
+  - **S4 kimlik:** misafir, `is_stranger`, yanlış `team_id`/kiracı, onaysız e-posta → `channel_identity_unverifiable`; gevşetme anahtarı yok.
+  - **Enjeksiyon:** `<!channel>`, `<@U..>`, `<url|metin>`, `<!subteam^..>` etkisiz; Teams kartında yalnız iki imzalı `Action.Submit`.
+  - **`decide_press`:** 15-2 `_decide` ile birebir.
+  - **Gerileme:** 15-2 testleri değişmeden yeşil.
+- **MAJOR-1:** internete açık `POST /channels/teams/messages` gövdeyi token denetiminden önce okuyor. nginx'in 520m sınırı public sunucuya da uygulanıyor ve backend'de bu yol için sınır yok. Her kimliksiz ret sınırsız audit satırı yazıyor; `limit_req` yok. Kimlik gerektirmeyen bellek ve audit taşırma yolu.
+  - **A (önerim):** önce başlık ve `aud`, sonra 256 KB akış sınırı (413); nginx public `client_max_body_size 1m` + `limit_req`; kimliksiz retler adres başına pencereyle sayılsın.
+  - **B:** yalnız nginx sınırı (doğrudan backend kurulumunda açık kalır).
+- **MINOR-1:** aynı Slack uygulaması iki kanalda kurulabiliyor; Socket Mode olayları bağlantılar arasında bölünür ve soru rastgele kanala düşer (doğrulanmadı). A: `auth.test` `bot_id` tekilliği 409 ve `team_id` uyuşma denetimi.
+- **NOTE:**
+  - (1) kırmızı yalnız 3 toplama hatası, log `HEAD=7829af5a`; önyüz logunda `HEAD=` yok;
+  - (2) Teams karar kartında görünen ad Markdown;
+  - (3) Teams retleri odaya yazılıyor (ephemeral yok), docs'ta yok;
+  - (4) Teams `activity.id` tekilleştirmesi yok; token gövdeye bağlı değil (BF tasarımı);
+  - (5) `app_id` tekilliğinde DB indeksi yok;
+  - (6) kozmetik parantez.
+- **Kanıt:**
+  - İşçi: birim 2843 ×2; hedefli int llmaas 129, airgap 89 + 40 skip; tam int 1578/42 ve 1538/82 (`HEAD=a4967cda`).
+  - Ben: 257 ×2, kırmızı `68aabcf4` 3 toplama hatası, ruff 29 dosya temiz.
+  - Log `state/evidence/15-3-r1-rv-check.log`, prob `state/reviews/probes/15-3/rv_153_r1_probe.py`. Konteynerim yok.
+
+### R-153-0002 · 2026-12-04 14:55 · → koordinator · REVIEW-SONUC
+Paket: 15-3 r2 · Cevap: K-153-0011 · SHA: 27670186d345f5771668c0ddddfe95c5b4848618 · Sonuc: ONAY · Bulgu: B0 M0 m1 N5
+Kod + güvenlik turu, yığınsız; rapor `state/reviews/15-3-r2.md`. r1'in MAJOR-1, MINOR-1 ve NOTE-1..5 bulgularının hepsi kapandı.
+- **MAJOR-1:**
+  - **Sıra:** gövde okunursa patlayan istekle prob; başlık yok, bozuk token ve bilinmeyen bot → 401, gövde hiç okunmadı.
+  - **Akış:** chunked 6,4 MB'ta 100 parçanın 5'i çekilip 413; 10 MB beyanında 0 parça. Bilinen botta 413 anahtar çekiminden önce. Sınır aralıklı ayar.
+  - **nginx:** zone ve 1m yalnız public Teams location'ında; diğer yollar aynı.
+  - **Sayım:** 4 ret → 1 satır + sayaç 4; üç adres → 3 satır; sayaç düşerse satır yine yazılıyor. İstemci XFF ile adres değiştiremiyor.
+- **MINOR-1 (r1):** `auth.test` → `bot_id`; 409 `channel_slack_app_taken`, 422 `channel_slack_team_mismatch`, token ve team id değişikliğinde de.
+- **NOTE-5:** advisory kilit, denetim ve INSERT aynı işlemde. Eşzamanlılık testi gerçek: kırmızıda `[201, 201]`, yeşilde `[201, 409]`.
+- **NOTE-2/3/4:** kart adı `inline` ile kaçırılıyor; docs bilinen sınırları yazıyor; `activity.id` tekilleştirmesi `SET NX`, TTL 600 sn.
+- **Fikstürler** zayıflamadı (sahte `auth.test` ağsız oluşturmanın tek yolu). Airgap +9 atlanan = yeni int dosyasının 9 testi (llmaas'a özel fikstür).
+- **MINOR-1 (yeni, doğrulanmadı):** tekilleştirme anahtarı kanal + `activity.id`, `conversation.id` yok. Teams `id`'si bildiğim kadarıyla milisaniye zaman damgası. Farklı sohbetlerden aynı milisaniyede gelen iki sorudan biri sessizce atlanır.
+  - **A (önerim):** anahtara `conversation.id` + test (tek satır; r3 gerekmez).
+  - **B:** docs + canlı testte biçim doğrulaması.
+- **NOTE:**
+  - (1) "başlık önce" int testi r1 kodunda da geçiyor; 413 testi yalnız `Content-Length` yolunu deniyor (ikisini de prob kanıtladı; `_body` birim testi önerilir);
+  - (2) yalnız uygulama token'ı değişince ya da bot/uygulama token'ları farklı uygulamalardan gelince denetim yok;
+  - (3) kimliksiz ret satırı sayıyı taşımıyor;
+  - (4) `auth.test` açık DB işlemi içinde;
+  - (5) `TRUSTED_PROXIES` yoksa kova tek (güvenli yön).
+- **Kanıt:**
+  - İşçi: tam int llmaas 1587/42, airgap 1538/91; birim 2846 ×2; önyüz 418; kırmızı `e328662c` 10 assertion (`HEAD=27670186`).
+  - Ben: 260 ×2; kırmızı birim 3 failed; ruff 8 dosya temiz.
+  - Log `state/evidence/15-3-r2-rv-check.log`, prob `state/reviews/probes/15-3/rv_153_r2_probe.py`. Konteynerim yok.
+
+### R-153-0003 · 2026-12-04 15:30 · → koordinator · REVIEW-SONUC
+Paket: 15-3 r3 · Cevap: K-153-0014 · SHA: a9d885b51d9d6dd21e943e42899c1834c8d2f589 · Sonuc: ONAY · Bulgu: B0 M0 m0 N2
+Fark incelemesi `27670186...a9d885b5`, yığınsız; rapor `state/reviews/15-3-r3.md`. K-153-0014 metnini kanalda bulamadım, kapsamı zilden aldım.
+- **MINOR-1 (r2):** anahtar `sha256("<conversation.id>\n<activity.id>")`, kanal önekte. Aynı `id`'li iki sohbet sorusu ikisi de işleniyor; int testi kırmızıda (`8a456512`) düşmüş, yeşilde geçiyor.
+- **NOTE-1 (r2):** `test_15_3_r3.py` akışı ve sırayı doğrudan sınıyor. Sınırı aşan ilk parçada duruyor; gövde okunursa patlayan `receive` ile üç kimliksiz ret deneniyor. r1 koduna karşı benim koşumda da 6 failed (3 "the body was read").
+- **NOTE-2 (r2):** Slack token'larının aynı uygulamadan gelmesi docs'ta bilinen sınır.
+- **NOTE:**
+  - (1) r3'te tam test-int yok; değişiklik tek anahtar, hedefli koşular yeterli;
+  - (2) docs'taki "canlı test öncesi `connection_info.app_id`" follow-up'ı için `FOLLOWUP-` kaydı önerilir.
+- **Kanıt:**
+  - İşçi: birim 2852 ×2, hedefli int llmaas 50 (airgap 50 skip), lint temiz, kırmızı iki log (`HEAD=a9d885b5`).
+  - Ben: 175 ×2, r1 + r3 testi 6 failed, ruff 3 dosya temiz.
+  - Log `state/evidence/15-3-r3-rv-check.log`. Konteynerim yok.

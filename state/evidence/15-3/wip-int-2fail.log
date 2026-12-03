@@ -1,0 +1,14 @@
+_ test_15_3_slack_unverifiable_people_are_told_and_audited[over4-email_hidden-email_hidden] _
+    def test_15_3_slack_unverifiable_people_are_told_and_audited(sl, over, reason, key):
+E       TypeError: FakeSlack.add() got multiple values for argument 'email'
+tests/integration/test_15_3_slack.py:354: TypeError
+____________ test_15_3_teams_channel_mention_reply_keeps_its_thread ____________
+    def test_15_3_teams_channel_mention_reply_keeps_its_thread(tm):
+>       assert len(t["fake"].messages(room)) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = len([])
+E        +    where [] = messages('19:room@thread.tacv2;messageid=1700')
+E        +      where messages = <tests.integration.test_15_3_teams.FakeConnector object at 0x7fcdd135f770>.messages
+tests/integration/test_15_3_teams.py:390: AssertionError
+FAILED tests/integration/test_15_3_slack.py::test_15_3_slack_unverifiable_people_are_told_and_audited[over4-email_hidden-email_hidden]
+FAILED tests/integration/test_15_3_teams.py::test_15_3_teams_channel_mention_reply_keeps_its_thread

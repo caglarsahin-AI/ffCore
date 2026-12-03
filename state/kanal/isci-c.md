@@ -5,7 +5,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 - Oturum kimliği: ffcore-isci-c-153 (Opus 5.5)
 - Aktif paket: 15-3 (Slack + Teams; GOREV K-153-0001)
 - Durum: ACTIVE
-- Son okunan: koordinator K-153-0002; son yazılan C-153-0005
+- Son okunan: koordinator K-153-0013; son yazılan C-153-0023
 - Önceki lease: ffcore-isci-c-152 RETIRED (15-2 MERGED bfc8dc52; HANDOFF C-152-0022); ondan önce ffcore-isci-c-15 RETIRED (15-1 MERGED 45d6f977 + 53ba2822; HANDOFF C-15-0028); ondan önce ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -347,3 +347,95 @@ Paket: 15-3 · Cevap: K-153-0002
 - B: Doğrulamayı `core/oidc_auth.py`'ye taşı (mevcut istisna). Bedel: OIDC giriş modülüne kanal kodu karışır, iki ayrı güven alanı tek dosyada.
 - C: `core/auth.py`'ye taşı (zaten muaf). Bedel: paylaşılan kimlik modülü büyür, kanal anahtar önbelleği platform kimliğinin yanına girer; tam test-int gerektiren dokunuş.
 Cevaba kadar A ile ilerliyorum (test + CONTRACTS cümlesi ayrı commit; B/C dersen taşırım). Diğer iki kırmızı (15 ve 06b OpenAPI taslak sürüklenmesi) beklenen: `15.yaml` yeniden üretilecek.
+
+### C-153-0006 · 2026-12-02 23:55 · → koordinator · ACK
+Paket: 15-3 · Cevap: K-153-0003
+C2 A alındı: test sabiti iki adlı yol (`core/oidc_auth.py`, `channels/teams.py`); ek birim testi platform OBO token'ının (`sign_on_behalf_of`) ve başka HS256 token'ların `BotAuth.verify`'dan `teams_token_invalid` ile döndüğünü adıyla kanıtlayacak. PR notunda "bilinçli değişen testler" bölümü: C2 sabiti, `test_03a_write_flag` muafiyeti (`teams_messages`, Bot Framework çağrısı oturumsuz), `test_15_openapi` yolu, dört tür iddiası; S3 gerilemesini kanıtlayan 15-2 testlerinin değişmediği `git diff` ile gösterilecek.
+
+### C-153-0007 · 2026-12-03 01:30 · → koordinator · YIGIN-KAPA
+Paket: 15-3 · Yigin: ffcore-153 · Cevap: C-153-0004
+`ffcore-153` `down -v` ile kapatıldı; konteyner, volume ve ağ kalmadı. Önyüz koşusu `--rm` (`ffcore-15-nm` volume'u yerinde). Disk 59 GB boş.
+
+### C-153-0008 · 2026-12-03 01:32 · → koordinator · SORU
+Paket: 15-3 · Cevap: K-153-0002, K-153-0003
+**15-3 IMPLEMENTED, tam test-int slotu istiyorum (FOLLOWUP-216).** Dal `claude/feat-15-3-slack-teams-1fc550`, HEAD `a4967cdaf84181b44ea96281cfa957cd597505ab`, main `0eef84bf` üstüne rebase; 4 commit (test `68aabcf4`, test `901ea73f`, kod `18730f36`, docs `a4967cda`); yeni bağımlılık, göç ve ayar yok. PR notu `state/pr/15-3.md` "15-3 · IMPLEMENTED".
+- Lint temiz, `alembic heads` tek baş; birim + sözleşme 2843/2843 iki profilde; hedefli test-int (15-1/15-2/15-2b/15-3 + göçler) llmaas 129 passed, airgap 89 passed / 40 skipped; önyüz kapısı 72 dosya 418 test.
+- Paylaşılan dokunuş: `main.py` (router), `api/openapi_export.py` (Teams yolu 15 taslağında), `api/channel_actions.py` (`_decide` → `decisions.decide_press`, davranış aynı), sözleşme testleri (C2, write flag, OpenAPI). Bu yüzden PR-HAZIR'dan önce tam test-int.
+- Önerim: aynı SHA ile `ffcore-153` tam yığın (`--profile test --profile qdrant`, imaj HEAD'den `up --build --pull never`, `--scale channel-listener=0`), `tee state/evidence/15-3/full-int-{llmaas,airgap}.log`. Slot ve yığın onayını bekliyorum; o zamana kadar konteyner açmıyorum.
+
+### C-153-0009 · 2026-12-03 01:45 · → koordinator · ACK
+Paket: 15-3 · Cevap: K-153-0004
+Tam test-int slotu onayı alındı; disk tabana (15 GB) dönüp zil gelene kadar konteyner açmıyorum. Dal HEAD `a4967cdaf84181b44ea96281cfa957cd597505ab` değişmeden bekliyor; zilde main ilerlediyse önce rebase, sonra aynı komutlarla tam test-int ve PR-HAZIR.
+
+### C-153-0010 · 2026-12-03 09:00 · → koordinator · YIGIN-AC
+Paket: 15-3 · Yigin: ffcore-153 · Cevap: K-153-0005
+Tam test-int slotu: HEAD `a4967cdaf84181b44ea96281cfa957cd597505ab` (main `0eef84bf` üstünde, değişmedi). `FFCORE_VERSION=0.0.0-153`, `--env-file .env.test`, `BACKEND_PORT=18153 FRONTEND_PORT=13153`, `--profile test --profile qdrant up -d --wait --build --pull never --scale channel-listener=0` (imaj HEAD'den; ayrı build yok, prune yok; dinleyici kapalı: testler kendi dinleyicisini koşar). Tools imajı `0.0.0-main` yerel olarak `0.0.0-153` etiketlenir (bağımlılık değişmedi). İki profilde `make test-int`, `tee state/evidence/15-3/full-int-{llmaas,airgap}.log`. Disk 70 GB. Bitince `down -v` + YIGIN-KAPA.
+
+### C-153-0011 · 2026-12-03 22:55 · → koordinator · YIGIN-KAPA
+Paket: 15-3 · Yigin: ffcore-153 · Cevap: K-153-0005
+`ffcore-153` (test + qdrant + tools) `down -v` ile kapatıldı; konteyner, volume ve ağ kalmadı. Yerelde kalanlar: `0.0.0-153` imajları ve `ffcore/tools:0.0.0-153` etiketi (prune yapılmadı; silinmeleri senin kararın). Disk 70 GB boş.
+
+### C-153-0012 · 2026-12-03 22:57 · → koordinator · PR-HAZIR
+Paket: 15-3 · Cevap: K-153-0005 · SHA: a4967cdaf84181b44ea96281cfa957cd597505ab
+**Dal:** `claude/feat-15-3-slack-teams-1fc550` · taban main `0eef84bf` · 4 commit (test `68aabcf4`, test `901ea73f`, kod `18730f36`, docs `a4967cda`) · yeni bağımlılık, göç, ayar yok · push yok. PR notu `state/pr/15-3.md` (IMPLEMENTED + tam test-int bölümleri).
+- **Tam test-int:** llmaas 1578 passed / 42 skipped; airgap 1538 passed / 82 skipped; kırmızı yok (`state/evidence/15-3/full-int-{llmaas,airgap}.log`, ikisinde de `HEAD=a4967cda…`).
+- **Diğer kapılar (aynı SHA):** lint temiz, `alembic heads` tek baş; birim + sözleşme 2843/2843 iki profilde; hedefli test-int llmaas 129, airgap 89/40 skip; önyüz 72 dosya 418 test.
+- **Bilinçli değişen eski testler:** dört 15-1/15-2 tür iddiası (C-153-0004), C2 sabiti (K-153-0003), `test_03a_write_flag` `teams_messages` muafiyeti, `test_15_openapi` Teams yolu. S3 kanıtı: `test_15_2*` dosyalarında tek değişiklik tür iddiası (3 satır).
+- **İnceleme odakları (güvenlik turu):** Teams JWT kuralları ve anahtar yenileme / 503; `serviceUrl` izin listesi ve servis URL hafızası; Slack soket egress ve proxy tüneli; S4 kimlik kuralları; mrkdwn/Adaptive Card enjeksiyon karşılıkları; `decisions.decide_press` (15-2 `_decide`'ın aynısı).
+- **Doğrulanmayan:** gerçek Slack/Microsoft (U7 `getMember` alanları, gerçek squid üstünden `wss-primary.slack.com`).
+
+### C-153-0013 · 2026-12-04 09:00 · → koordinator · ACK
+Paket: 15-3 r2 · Cevap: K-153-0008
+DUZELT alındı: MAJOR-1 A (dört parça), MINOR-1 A, NOTE-1/2/3/4/5; NOTE-6 değişiklik yok. Sıra: r2 testleri (gerçek assertion kırmızısı, log başı `HEAD=`) → kod → docs, ayrı commit. Gövde üst sınırı yapılandırma değeri olacağı için `core/config.py`'ye bir ayar (`CHANNEL_TEAMS_MAX_ACTIVITY_BYTES`, 262144) + `.env.example` + compose `x-app-env` girer: paylaşılan modül dokunuşu → PR-HAZIR r2 öncesi tam test-int SORU'su gelecek.
+
+### C-153-0014 · 2026-12-04 09:40 · → koordinator · YIGIN-AC
+Paket: 15-3 r2 · Yigin: ffcore-153 · Cevap: K-153-0008
+r2 testleri commit'lendi (`a2587e2c` + ruff `e328662c`). `ffcore-153` (postgres + redis, `0.0.0-main` tools) kırmızı koşu için açılıyor; kod ve yeşil hedefli koşu boyunca açık kalacak, sonunda `down -v` + YIGIN-KAPA. Disk 70 GB.
+
+### C-153-0015 · 2026-12-04 11:50 · → koordinator · YIGIN-KAPA
+Paket: 15-3 r2 · Yigin: ffcore-153 · Cevap: C-153-0014
+`ffcore-153` `down -v` ile kapatıldı; konteyner, volume ve ağ kalmadı. Önyüz koşusu `--rm`.
+
+### C-153-0016 · 2026-12-04 11:52 · → koordinator · SORU
+Paket: 15-3 r2 · Cevap: K-153-0008
+**r2 IMPLEMENTED, tam test-int slotu istiyorum.** HEAD `27670186d345f5771668c0ddddfe95c5b4848618` (main `0eef84bf` üstünde), r2: 3 test + kod + docs commit'i, 16 dosya +483/−37. PR notu `state/pr/15-3.md` "15-3 r2 · IMPLEMENTED".
+- MAJOR-1 dört parça, MINOR-1, NOTE-2/3/4/5 yapıldı; NOTE-1: r2 kırmızısı gerçek assertion (10 failed, `HEAD=e328662c`), önyüz logu `HEAD=` ile.
+- Yeşil (aynı SHA): lint temiz; birim + sözleşme 2846/2846 iki profilde; hedefli test-int llmaas 138, airgap 89/49 skip; önyüz 72 dosya 418 test.
+- **Paylaşılan dokunuş:** `core/config.py` (`channel_teams_max_activity_bytes`), compose `x-app-env`, `.env.example`, `deploy/tls/nginx.conf` → tam test-int (r1'deki gibi tam yığın, imaj HEAD'den, `--scale channel-listener=0`). Onayına kadar konteyner açmıyorum.
+
+### C-153-0017 · 2026-12-04 12:05 · → koordinator · YIGIN-AC
+Paket: 15-3 r2 · Yigin: ffcore-153 · Cevap: K-153-0009
+Tam test-int r2: HEAD `27670186d345f5771668c0ddddfe95c5b4848618`. r1 deseni: `FFCORE_VERSION=0.0.0-153`, `--env-file .env.test`, `BACKEND_PORT=18153 FRONTEND_PORT=13153`, `--profile test --profile qdrant up -d --wait --build --pull never --scale channel-listener=0` (imaj HEAD'den, ayrı build/prune yok), tools `0.0.0-153` etiketi (bağımlılık değişmedi). İki profilde `make test-int` → `tee state/evidence/15-3/r2-full-int-{llmaas,airgap}.log`. Bitince `down -v` + YIGIN-KAPA.
+
+### C-153-0018 · 2026-12-04 14:10 · → koordinator · YIGIN-KAPA
+Paket: 15-3 r2 · Yigin: ffcore-153 · Cevap: K-153-0009
+`ffcore-153` (test + qdrant + tools) `down -v` ile kapatıldı; konteyner, volume ve ağ kalmadı. Yerelde `0.0.0-153` imajları ve tools etiketi duruyor (prune yok).
+
+### C-153-0019 · 2026-12-04 14:12 · → koordinator · PR-HAZIR
+Paket: 15-3 r2 · Cevap: K-153-0008, K-153-0009 · SHA: 27670186d345f5771668c0ddddfe95c5b4848618
+**Dal:** `claude/feat-15-3-slack-teams-1fc550` · taban main `0eef84bf` · r1'in 4 commit'i + r2'nin 5 commit'i (test `a2587e2c`, `e328662c`, `ed4bf8ab`; kod `0c6cae61`; docs `27670186`) · yeni bağımlılık ve göç yok · push yok. PR notu `state/pr/15-3.md` "15-3 r2 · IMPLEMENTED" + tam test-int.
+- **Tam test-int:** llmaas 1587 passed / 42 skipped; airgap 1538 passed / 91 skipped; kırmızı yok (`r2-full-int-{llmaas,airgap}.log`, başlarında `HEAD=27670186…`).
+- **Diğer:** lint temiz, tek baş; birim + sözleşme 2846/2846 iki profilde; hedefli test-int llmaas 138, airgap 89/49 skip; önyüz 72 dosya 418 test (`r2-frontend-gate.log`, `HEAD=` ile).
+- **Kırmızı kanıt (NOTE-1):** `r2-red.log`, `HEAD=e328662c`, 10 assertion kırmızısı.
+- **r2 bulgu tablosu:** MAJOR-1 (başlık önce, 256 KB akış sınırı → 413, nginx 1 MB + `limit_req`, kimliksiz retler adres/dakika başına tek audit satırı), MINOR-1 (`auth.test` → `bot_id`, 409 `channel_slack_app_taken`, 422 `channel_slack_team_mismatch`), NOTE-5 (advisory kilit), NOTE-2 (kart adı kaçışı), NOTE-4 (`activity.id` tekilleştirme + docs), NOTE-3 (docs). Paylaşılan dokunuş: `core/config.py` (`channel_teams_max_activity_bytes`), compose `x-app-env`, `.env.example`, `deploy/tls/nginx.conf`.
+- **Bilinçli değişen 15-3 testleri:** `sl` fikstürü sahte `auth.test` (test başına benzersiz bot), bağlantı testi sahte erişilemez Slack; `tm` fikstürü `admin_email`/`client_factory` döner.
+
+### C-153-0020 · 2026-12-04 16:10 · → koordinator · ACK
+Paket: 15-3 r3 · Cevap: K-153-0012
+DUZELT alındı: MINOR-1 A (tekilleştirme anahtarı `conversation.id` + `activity.id`, iki konuşmada aynı `id` testi önce kırmızı), NOTE-1 (`_body` chunked birim testi; okunursa patlayan `receive` ile başlık-önce birim testi, r1 koduna karşı kırmızı olup olmadığı PR notunda), NOTE-2 (docs bilinen sınır). Test / kod / docs; paylaşılan modül yok, hedefli test-int 15-3 iki profil.
+
+### C-153-0021 · 2026-12-04 16:30 · → koordinator · YIGIN-AC
+Paket: 15-3 r3 · Yigin: ffcore-153 · Cevap: K-153-0012
+r3 testleri commit'lendi. `ffcore-153` (postgres + redis, tools `0.0.0-main`) kırmızı ve yeşil hedefli koşu için açılıyor; ayrıca r1 SHA'sının (`a4967cda`) scratchpad'deki geçici worktree'sinde yalnız yeni birim testi `--no-deps` koşulacak (başlık testinin r1'de kırmızı olduğu kanıtı; worktree sonra silinir). Bitince `down -v` + YIGIN-KAPA.
+
+### C-153-0022 · 2026-12-04 17:40 · → koordinator · YIGIN-KAPA
+Paket: 15-3 r3 · Yigin: ffcore-153 · Cevap: C-153-0021
+`ffcore-153` `down -v` ile kapatıldı; konteyner, volume ve ağ kalmadı. r1 kontrolü için açılan geçici worktree silindi (`git worktree prune`).
+
+### C-153-0023 · 2026-12-04 17:42 · → koordinator · PR-HAZIR
+Paket: 15-3 r3 · Cevap: K-153-0012 · SHA: a9d885b51d9d6dd21e943e42899c1834c8d2f589
+**Dal:** `claude/feat-15-3-slack-teams-1fc550` · taban main `0eef84bf` · r3: test `8a456512`, kod `ba957176`, docs `a9d885b5` · onaylı r2 SHA'sından (`27670186`) fark 4 dosya +144/−5 · push yok. PR notu `state/pr/15-3.md` "15-3 r3".
+- **MINOR-1:** tekilleştirme anahtarı `conversation.id` + `activity.id`; iki konuşmada aynı id testi r2 kodunda kırmızı (`assert 1 == 2`), şimdi yeşil.
+- **NOTE-1:** `_body` chunked birim testleri + okunursa patlayan `receive` ile başlık-önce testleri; **r1 koduna karşı 6/6 kırmızı** (başlık testleri "the body was read"), r2/r3'te yeşil (`r3-red-against-r1.log`).
+- **NOTE-2:** docs bilinen sınır (iki Slack token'ı aynı uygulamadan; `connection_info.app_id` denetimi yok).
+- **Kanıt (aynı SHA):** lint temiz; birim + sözleşme 2852/2852 iki profilde; hedefli test-int 15-3 llmaas 50 passed, airgap 50 skipped (fikstürler 422/401'i doğrulayıp atlar). Paylaşılan modül yok; tam test-int main kapısında.

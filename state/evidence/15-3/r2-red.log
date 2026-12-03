@@ -1,0 +1,61 @@
+HEAD=e328662c52c9175bd5823ed572c5b69ed70f17b9 PROFILE=llmaas (r2 red: tests only)
+E       AssertionError: the http block defines the teams_public rate zone
+E       assert None
+E                   AttributeError: 'Settings' object has no attribute 'channel_teams_max_activity_bytes'
+E       AssertionError: assert ('[x](https' not in 'Approved by...<\u200b/at>.'
+E         
+E         '[x](https' is contained here:
+E           Approved by [x](https://evil.example) <​at>y<​/at>.
+E         ?             +++++++++)
+E       AssertionError: {}
+E       assert 200 == 413
+E        +  where 200 = <Response [200 OK]>.status_code
+2026-12-03 19:31:30,673 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+E       assert (10 - 2) == 1
+2026-12-03 19:31:39,993 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-03 19:31:40,206 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+E       assert 2 == 1
+E        +  where 2 = len([<coroutine object _answer at 0x7fdf44f1d940>, <coroutine object _answer at 0x7fdf44f1dc40>])
+2026-12-03 19:31:52,513 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-03 19:31:52,744 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+E       AssertionError: assert None == 'BBOT'
+E        +  where 'BBOT' = SlackBot(user_id='UBOT', team_id='T0KURUM', bot_id='BBOT').bot_id
+2026-12-03 19:31:55,666 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+E       AssertionError: {"id":"a856de91-ed30-4594-994c-e2be3b0b5c1a","project_id":"4ee9a82c-65d0-429f-9b3f-d6bbe5203f4c","kind":"slack","name":"sl-908ec8","status":"active","agent_key":"asistan","agent_name":"A","allowed_origins":[],"greeting":null,"rate_limit_per_min":60,"unmatched_identities":0,"server_url":null,"callback_base_url":null,"locale":"en","trust_email_accounts":false,"team_id":"T0KURUM","app_id":null,"tenant_id":null,"created_by":"3477844e-0817-418c-ae95-31b59d070309","created_at":"2026-12-03T19:32:04.053510Z","updated_at":"2026-12-03T19:32:04.053510Z","signing_key":"LdLT2zdyYgJt9c8mJaxrLyklMeIpcJXhZDl4alrSWk4"}
+E       assert 201 == 422
+E        +  where 201 = <Response [201 Created]>.status_code
+2026-12-03 19:32:03,857 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+E       assert 201 == 422
+E        +  where 201 = <Response [201 Created]>.status_code
+2026-12-03 19:32:12,047 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+E       assert [201, 201] == [201, 409]
+E         
+E         At index 1 diff: 201 != 409
+E         Use -v to get more diff
+2026-12-03 19:32:20,236 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-03 19:32:20,451 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+2026-12-03 19:32:20,527 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-03 19:32:20,694 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+FAILED tests/unit/test_15_3_r2.py::test_15_3_r2_public_listener_caps_size_and_rate
+FAILED tests/unit/test_15_3_r2.py::test_15_3_r2_activity_size_is_a_setting - ...
+FAILED tests/unit/test_15_3_r2.py::test_15_3_r2_decided_card_name_cannot_make_a_link
+FAILED tests/integration/test_15_3_r2.py::test_15_3_r2_large_activity_is_413_before_any_token_check
+FAILED tests/integration/test_15_3_r2.py::test_15_3_r2_anonymous_refusals_are_counted_not_one_row_each
+FAILED tests/integration/test_15_3_r2.py::test_15_3_r2_redelivered_activity_is_answered_once
+FAILED tests/integration/test_15_3_r2.py::test_15_3_r2_slack_app_belongs_to_one_channel
+FAILED tests/integration/test_15_3_r2.py::test_15_3_r2_slack_team_must_be_the_apps_own
+FAILED tests/integration/test_15_3_r2.py::test_15_3_r2_slack_tokens_that_slack_refuses_are_refused
+FAILED tests/integration/test_15_3_r2.py::test_15_3_r2_same_teams_app_created_twice_at_once
+10 failed, 2 passed in 76.60s (0:01:16)

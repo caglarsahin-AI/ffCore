@@ -1,0 +1,45 @@
+HEAD=7829af5a+wip PROFILE=llmaas
+                    "mentioned": {"id": f"28:{t['app_id']}", "name": "Asistan"},
+                }
+            ],
+        }
+        _, first = _ask(t, t["asker"], "<at>Asistan</at> Fesih süresi nedir?", **mention)
+        _, second = _ask(t, t["asker"], "<at>Asistan</at> Peki ihbar?", **mention)
+>       assert len(t["fake"].messages(room)) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = len([])
+E        +    where [] = messages('19:room@thread.tacv2;messageid=1700')
+E        +      where messages = <tests.integration.test_15_3_teams.FakeConnector object at 0x7f28606314c0>.messages
+
+tests/integration/test_15_3_teams.py:390: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-01 17:18:37,930 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-01 17:18:38,038 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=105
+2026-12-01 17:18:38,059 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch due to timeout, max retries or shutdown.
+2026-12-01 17:18:38,095 INFO ffcore.access access method=POST path=/api/v1/projects/e49eeaa3-804d-44b0-99e1-2bd1b0dd8d3c/channels status=201 ms=54
+2026-12-01 17:18:38,150 ERROR ffcore.readiness warmup failed: ModelMissing
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=105
+ERROR    opentelemetry.exporter.otlp.proto.http.trace_exporter:http.py:222 Failed to export spans batch due to timeout, max retries or shutdown.
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/e49eeaa3-804d-44b0-99e1-2bd1b0dd8d3c/channels status=201 ms=54
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+----------------------------- Captured stderr call -----------------------------
+2026-12-01 17:18:38,197 INFO ffcore.access access method=POST path=/channels/teams/messages status=200 ms=40
+2026-12-01 17:18:38,499 INFO ffcore.access access method=POST path=/channels/teams/messages status=200 ms=18
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/channels/teams/messages status=200 ms=40
+INFO     ffcore.access:logging.py:263 access method=POST path=/channels/teams/messages status=200 ms=18
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-01 17:18:43,771 ERROR ffcore.tracing trace_delivery_failed spans=14 reason=deadline
+---------------------------- Captured log teardown -----------------------------
+ERROR    ffcore.tracing:tracing.py:116 trace_delivery_failed spans=14 reason=deadline
+=========================== short test summary info ============================
+FAILED tests/integration/test_15_3_slack.py::test_15_3_slack_unverifiable_people_are_told_and_audited[over4-email_hidden-email_hidden]
+FAILED tests/integration/test_15_3_teams.py::test_15_3_teams_channel_mention_reply_keeps_its_thread
+2 failed, 118 passed in 888.04s (0:14:48)
+2026-12-01 17:19:37,005 ERROR opentelemetry.exporter.otlp.proto.http.trace_exporter Failed to export spans batch due to timeout, max retries or shutdown.
+HEAD=7829af5a+wip PROFILE=airgap
+........................................................................ [ 60%]
+........ssssssssssssssssssssssssssssssssssssssss                         [100%]
+80 passed, 40 skipped in 842.84s (0:14:02)

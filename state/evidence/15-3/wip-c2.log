@@ -1,0 +1,4 @@
+E       AssertionError: assert ['channels/teams.py'] == []
+E         
+E         Left contains one more item: 'channels/teams.py'
+E         Use -v to get more diff

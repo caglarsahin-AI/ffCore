@@ -1,0 +1,9 @@
+HEAD=e328662c+wip
+1 file reformatted, 1 file left unchanged
+All checks passed!
+All checks passed!
+E       assert (True is False)
+2026-12-03 19:43:07,384 ERROR ffcore.readiness warmup failed: ModelMissing
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+FAILED tests/integration/test_15_3_slack.py::test_15_3_slack_connection_test_reports_its_code
+1 failed, 160 passed in 367.49s (0:06:07)

@@ -1,0 +1,16 @@
+HEAD=a9d885b51d9d6dd21e943e42899c1834c8d2f589 tools=ffcore/tools:0.0.0-rv --network none, no env file (git archive copy; no stack)
+utc now 2026-12-03 22:21
+-- unit/contract 15-3 set DEPLOY_PROFILE=llmaas
+175 passed in 18.81s
+-- unit/contract 15-3 set DEPLOY_PROFILE=airgap
+175 passed in 8.70s
+-- red: r1 code a4967cda + test_15_3_r3.py from a9d885b51d9d6dd21e943e42899c1834c8d2f589
+      1 6 failed in 11.61s
+      3 E           AssertionError: the body was read
+      2 E       AttributeError: module 'ffcore.api.channel_teams' has no attribute '_TooLarge'
+      1 E       AttributeError: module 'ffcore.api.channel_teams' has no attribute '_body'
+-- ruff (changed backend files since 27670186)
+All checks passed!
+3 files already formatted
+left: containers=0
+utc now 22:22

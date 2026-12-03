@@ -1,0 +1,110 @@
+HEAD=a4967cdaf84181b44ea96281cfa957cd597505ab tools=ffcore/tools:0.0.0-rv --network none, no env file (git archive copy; no stack)
+utc now 2026-12-03 19:22
+-- probe
+-- 1 Teams JWT
+J genuine: ACCEPTED
+J wrong_aud: 401 teams_token_invalid
+J wrong_iss: 401 teams_token_invalid
+J expired_beyond_leeway: 401 teams_token_invalid
+J expired_within_leeway: ACCEPTED
+J nbf_future_beyond: 401 teams_token_invalid
+J no_exp: 401 teams_token_invalid
+J other_key_same_kid: 401 teams_token_invalid
+J no_header: 401 teams_token_missing
+J not_bearer: 401 teams_token_missing
+J hs256: 401 teams_token_invalid
+J alg_none: 401 teams_token_invalid
+J serviceurl_mismatch: 401 teams_service_url_mismatch
+J serviceurl_case_slash: ACCEPTED
+J activity_other_channel: 401 teams_key_not_endorsed
+J key_not_endorsed_msteams: 401 teams_key_not_endorsed
+J unknown_kid: 401 teams_key_unknown
+J   fetches after first unknown kid (load + one refresh): 4
+J unknown_kid_again_within_60s: 401 teams_key_unknown
+J   fetches after second (no extra refresh expected): 4
+J rotated_kid_after_window: ACCEPTED
+teams_keys_unavailable error=OSError
+J keys_unreachable: 503 teams_keys_unavailable
+teams_keys_unavailable error=ValueError
+J jwks_other_host: 503 teams_keys_unavailable
+J unverified_audience 'Bearer x.y.z': 401 teams_token_invalid
+J unverified_audience 'Bearer eyJhbGciO': 401 teams_token_invalid
+-- 2 serviceUrl guard
+U 'https://smba.trafficmanager.net/emea/': True
+U 'https://smba.trafficmanager.net/amer': True
+U 'http://smba.trafficmanager.net/emea/': False
+U 'https://smba.trafficmanager.net.evil.example/': False
+U 'https://evil.example/': False
+U 'https://user:p@smba.trafficmanager.net/': False
+U 'https://smba.trafficmanager.net:8443/': False
+U 'https://SMBA.TRAFFICMANAGER.NET/emea/': True
+U 'https://smba.trafficmanager.net@evil.example/': False
+U 'https://smba.trafficmanager.net./': False
+U 'https://10.0.0.5/': False
+U None: False
+U 42: False
+-- 3 Slack mrkdwn
+S channel: 'Done &lt;!channel&gt; and &lt;!here&gt; and &lt;!everyone&gt;'
+S user_mention: 'ping &lt;@U123ABC&gt; and &lt;#C123|general&gt;'
+S link_syntax: '&lt;https://evil.example|click here&gt;'
+S md_link: '<https://kb.local/a|docs>'
+S md_js: 'x `javascript:alert(1`)'
+S md_label_pipe: '<https://kb.local|a∣&lt;!channel&gt;>'
+S md_label_lt: '<https://kb.local|&lt;!here&gt;>'
+S image: 'x `https://evil.example/p.png?d=S`'
+S pre_escaped: '&amp;lt;!channel&amp;gt;'
+S at_channel: '@\u200bchannel @\u200bhere'
+S code: '```\n&lt;!channel&gt;\n```'
+S inline_code: '`&lt;!here&gt;`'
+S date_cmd: '&lt;!date^1392734382^{date}|x&gt;'
+S subteam: '&lt;!subteam^S123&gt;'
+S source: 'a\n\n*Sources*\n1. <https://kb.local/d%7C1|Doc∣&lt;!channel&gt; &lt;https://e∣x&gt;>'
+S approval_text: '*Approval needed: send &lt;!channel&gt; &lt;https://e∣x&gt;*\nCan be decided by: admin∣&lt;!here&gt; (with edit access)\nTo add a note, decide in the console.'
+S approval_values: ['ffcore_approve', 'ffcore_reject']
+-- 4 Teams card
+T at: 'hi <\u200bat>Everyone<\u200b/at> <\u200b at >x<\u200b/at>'
+T md_js: 'x `javascript:alert(1`)'
+T md_data: 'x `data:text/html,1`'
+T image: 'x `https://evil.example/p.png?d=S`'
+T link: '[docs](https://kb.local/a)'
+T actions: [('Action.Submit', ['ffcore_action']), ('Action.Submit', ['ffcore_action'])]
+T body_types: ['TextBlock']
+T decided: 'Approved by [x](https://evil.example)'
+T long_answer cards=20 chars_kept=60000
+-- 5 Slack envelopes
+E mention: ('hi', '1.1', False)
+E dm: ('hi', '1.2', True)
+E channel_no_mention: None
+E other_team: None
+E bot_id: None
+E subtype: None
+E own: None
+E escaped_text: ('a <b>', '1.0', False)
+E press_other_team: None
+E press_own_team: Pressed(user_id='U1', context={}, channel_id='C1', thread_id='2.1', message_ref='2.1', user_name='')
+-- 6 Teams activities
+A channel_no_mention: None
+A channel_mention: IncomingPost(post_id='a1', user_id='aad-1', channel_id='19:c@thread.tacv2;messageid=9', thread_id='19:c@thread.tacv2;messageid=9', text='what & why', direct=False)
+A personal: IncomingPost(post_id='a1', user_id='aad-1', channel_id='a:1', thread_id='a:1', text='hi', direct=True)
+A from_bot_role: None
+A webchat: None
+A mention_other: None
+A submit: Pressed(user_id='aad-1', context={'a': 1}, channel_id='19:c@thread.tacv2;messageid=9', thread_id='19:c@thread.tacv2;messageid=9', message_ref='r1', user_name='Ayse')
+-- unit/contract 15-3 set DEPLOY_PROFILE=llmaas
+257 passed in 15.87s
+-- unit/contract 15-3 set DEPLOY_PROFILE=airgap
+257 passed in 10.25s
+-- red 15-3: test commit 68aabcf4, 15-3 unit files
+E   AttributeError: module 'ffcore.channels.formatting' has no attribute 'SlackFormatter'
+ImportError while importing test module '/work/backend/tests/unit/test_15_3_slack.py'.
+E   ImportError: cannot import name 'adapters' from 'ffcore.channels' (/work/backend/ffcore/channels/__init__.py)
+ImportError while importing test module '/work/backend/tests/unit/test_15_3_teams.py'.
+E   ImportError: cannot import name 'adapters' from 'ffcore.channels' (/work/backend/ffcore/channels/__init__.py)
+ERROR tests/unit/test_15_3_formatting.py - AttributeError: module 'ffcore.cha...
+!!!!!!!!!!!!!!!!!!! Interrupted: 3 errors during collection !!!!!!!!!!!!!!!!!!!!
+3 errors in 1.34s
+-- ruff (changed backend files since 0eef84bf)
+All checks passed!
+29 files already formatted
+left: containers=0
+utc now 19:23
