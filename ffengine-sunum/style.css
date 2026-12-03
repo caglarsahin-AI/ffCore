@@ -49,3 +49,5 @@ table.cmp.sm{font-size:12.5px}table.cmp.sm tbody td{padding:8px 12px 8px 0}
 .alt .card{padding-bottom:16px}.alt .card h3{font-size:17px}
 img.pano{width:100%;height:auto;max-height:310px;object-fit:contain;border-radius:8px;display:block;flex-shrink:0}
 .slide.bg-image::before{opacity:.22}
+/* 15. slayt: göç görseli tam genişlik */
+img.goc{width:100%;height:auto;display:block;flex-shrink:0}

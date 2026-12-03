@@ -198,7 +198,47 @@ def secenek3():
     return svg(1536, 1024, '<g transform="translate(768 512) scale(1.12) translate(-768 -530)">%s</g>' % "".join(b))
 
 
+# ---------- 8 · göç: bir Informatica eşlemesinin dönüşümü (1536×400) ----------
+def goc():
+    """15. slaytın ana görseli. İçerik 6 Ekim 2026 kavram kanıtı dönüşümünden (FFEngine Informatica Göçü belgesi): sentetik veri, Oracle test ortamı."""
+    MONO = "font-family=\"Consolas,'Cascadia Mono',ui-monospace,monospace\""
+    b = []
+    # sol: Informatica eşlemesi
+    b += [box(16, 16, 440, 318, PANEL, LINE, 16), t(40, 54, "BUGÜN · INFORMATICA", 19, MUTED, 700, "start", 'letter-spacing="2"'),
+          t(40, 86, "m_D_YSM_YSR_TCUSTOMER", 22, TEXT, 600, "start", MONO)]
+    rows = ["7 × Source Qualifier", "Joiner · JNR_CUSTOMER", "Expression · ETL_DATE = SYSDATE", "Session · commit 10000", "Target · D_YSM_YSR_TCUSTOMER"]
+    for i, r in enumerate(rows):
+        y = 104 + i * 44
+        b += [box(40, y, 392, 36, PANEL2, LINE, 8, 2), t(56, y + 25, r, 20, SUB)]
+        if i < 4: b.append(line(236, y + 36, 236, y + 44, MUTED, 3))
+    # orta: dönüşüm motoru
+    b += [arrow(462, 175, 520, 175, ORANGE, 6), box(526, 60, 250, 230, PANEL2, ORANGE, 16, 4), t(651, 96, "FFEngine", 24, TEXT, 700, "middle"), t(651, 124, "dönüşüm motoru", 20, SUB, 400, "middle")]
+    for i, r in enumerate(("tanımı okur", "ara modele çevirir", "yapılandırmayı üretir")):
+        y = 142 + i * 46
+        b += [box(546, y, 210, 36, PANEL, LINE, 18, 2), t(651, y + 25, r, 19, TEXT, 400, "middle")]
+    b.append(arrow(782, 175, 840, 175, ORANGE, 6))
+    # sağ: üretilen yapılandırma
+    b += [box(846, 16, 674, 318, PANEL, GREEN, 16, 3), t(870, 54, "SONRA · FFENGINE YAPILANDIRMASI", 19, GREEN, 700, "start", 'letter-spacing="2"')]
+    code = [("source_type", " sql"), ("inline_sql", " |"), (None, "  SELECT g.TARAF_ID, g.AD, g.SOYAD, …"), (None, "         SYSDATE AS ETL_DATE"),
+            (None, "  FROM EDWH.YSM_TARAF_GUNCEL g"), (None, "  JOIN … 6 tablo daha"), ("target_table", " D_YSM_YSR_TCUSTOMER"),
+            ("load_method", " create_if_not_exists_or_truncate"), ("batch_size", " 10000")]
+    for i, (k, v) in enumerate(code):
+        y = 90 + i * 27
+        v = v.replace(" ", "\u00a0")
+        if k: b.append('<text x="870" y="%d" font-size="20" %s><tspan fill="%s">%s:</tspan><tspan fill="%s">%s</tspan></text>' % (y, MONO, CYAN, k, TEXT, v))
+        else: b.append('<text x="870" y="%d" font-size="20" fill="%s" %s>%s</text>' % (y, SUB, MONO, v))
+    b += [line(1300, 150, 1300, 198, YELLOW, 3), line(1300, 174, 1328, 174, YELLOW, 3), t(1338, 168, "Joiner + Expression", 18, YELLOW, 600), t(1338, 190, "kaynakta çalışan", 18, YELLOW), t(1338, 212, "tek SQL oldu", 18, YELLOW)]
+    # alt: dönüşüm raporu
+    chips = [(GREEN, "✓ 3 workflow → 3 DAG"), (GREEN, "✓ 7 tablolu join tek SQL"), (GREEN, "✓ 115 kolonluk upsert"), (YELLOW, "! 2 uyarı raporda onayınızı bekliyor: join koşulu, upsert anahtarı")]
+    x = 16
+    for col, lab in chips:
+        w = 34 + len(lab) * 10.2
+        b += [box(x, 350, w, 40, PANEL, col, 20, 2), t(x + 18, 377, lab, 19, TEXT if col == GREEN else YELLOW, 600)]
+        x += w + 14
+    return svg(1536, 400, "".join(b))
+
+
 if __name__ == "__main__":
     for name, fn in (("cizim-darbogazlar", darbogazlar), ("cizim-dagitik-olcek", dagitik), ("cizim-standartsiz-depo", kaos), ("cizim-uc-faz-pano", pano),
-                     ("cizim-secenek-1", secenek1), ("cizim-secenek-2", secenek2), ("cizim-secenek-3", secenek3)):
+                     ("cizim-secenek-1", secenek1), ("cizim-secenek-2", secenek2), ("cizim-secenek-3", secenek3), ("cizim-goc", goc)):
         io.open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8", newline="").write(fn()); print("ok", name)

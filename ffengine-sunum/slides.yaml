@@ -186,23 +186,17 @@ slides:
             - frame: {html: '<img class="shot" src="img/ff_dag_explorer_graph.png" alt="DAG grafiği">', bar: "Grafik görünüm (gerçek ekran)"}
             - card: {t: Akışlar arası ilişki, icon: radar, p: "Hangi akışın hangisini tetiklediği ve uçtan uca zincir, kod okumadan grafik üzerinde görülür."}
 
-  - title: 'FFEngine''e taşınma: <span class="accent">tek motor, üç giriş</span>'
-    sub: "Mevcut tanımlar elle yeniden yazılmaz: okunur, ara modele çevrilir, SQL, YAML ve eşleme olarak üretilir. Kapsam desteklenen kaynak ve eşleme tipleriyle sınırlıdır; her göç değerlendirmeyle başlar."
-    foot: Taşınma
-    notes: "Otomatik ve eksiksiz dönüşüm vaat etmeyin; yüzde vermeyin. Çevrilemeyen her öğe raporda adıyla görünür, bu güven veren kısımdır."
+  - title: 'Göç: mevcut akışlarınız <span class="accent">elle yeniden yazılmaz</span>'
+    sub: "Dönüşüm aracı tanımı okur, FFEngine yapılandırmasına çevirir ve çeviremediğini adıyla raporlar. Aşağıdaki örnek gerçek bir kavram kanıtı dönüşümüdür."
+    foot: Göç
+    notes: "Bu slayt göçten çekinen müşteri içindir; mesaj: iş elle baştan yazılmaz, hiçbir şey sessizce atlanmaz, geçiş kanıtlanır. Görseldeki örnek 6 Ekim 2026 kavram kanıtından: Oracle test ortamı, sentetik veri. DURUM: toplu dönüşüm için komut satırı aracı ve YZ yardımcısı yol haritasındadır (Ekim 2026 göç belgesi); bugün gösterilebilen kavram kanıtı dönüşümüdür. Otomatik ve eksiksiz dönüşüm vaat etmeyin, yüzde ve süre vermeyin; efor tahmini müşterinin kendi envanterinden çıkar. Oracle ODI ve DataStage için aynı yöntem öngörülür; kapsam değerlendirmede belirlenir."
     body:
+      - html: '<img class="goc" src="img/cizim-goc.svg" alt="Bir Informatica eşlemesinin FFEngine yapılandırmasına dönüşümü">'
       - phases:
-          - {t: Bugün elinizde olan, list: ["Informatica: workflow, mapping, session", "Oracle ODI: package, interface, KM", "DataStage: job, stage, parallel"]}
-          - {t: FFEngine dönüşüm motoru, list: ["<b>Üç giriş:</b> CLI (toplu, CI/CD), İçe Aktar (tek iş, onaylı), YZ yardımcısı (zor kısımlar)", "<b>Akış:</b> tanımı oku → ara model → SQL, YAML, eşleme"]}
-          - {t: Taşındıktan sonra, list: ["Doğrulanmış Airflow DAG'ları", "Düzenlenebilir YAML; eşleme ve sürüm geçmişiyle", "Ekiplerin bugün kullandığı ekranlarda"]}
-      - cards:
-          cols: 4
-          items:
-            - {t: Kimlik bilgisi taşınmaz, icon: lock, p: "Araçlar yalnız Airflow bağlantı adlarını bilir."}
-            - {t: Tek kapıdan doğrulama, icon: shield, p: "Her dönüşüm doğrulayıcıdan ve yetki kontrolünden geçer."}
-            - {t: Sessiz atlama yok, icon: check, p: "Çevrilemeyen her öğe raporda adıyla görünür."}
-            - {t: Kapalı ağda da çalışır, icon: server, p: "YZ yardımcısı seçimliktir; araç onsuz da çalışır."}
-      - callout: {text: "<b>Dürüst sınır:</b> otomatik ve eksiksiz dönüşüm vaadi yok; her göç bir değerlendirmeyle başlar ve çevrilemeyenler raporda listelenir."}
+          - {t: Envanter, p: "Deponuz <b>salt okunur</b> taranır: workflow, eşleme ve hacim listesi çıkar. Üretim sistemine yazılmaz."}
+          - {t: Analiz, p: "Her iş <b>otomatik, yarı otomatik ya da elle</b> diye sınıflanır; efor tahmini buna dayanır."}
+          - {t: Pilot, p: "Seçtiğiniz bir gün sonu zinciri çevrilir, eskiyle <b>paralel koşar</b>; iki çıktı karşılaştırılır."}
+      - callout: {text: "<b>Güvenceler:</b> kimlik bilgisi taşınmaz · varsayım sessizce yapılmaz, raporda onayınızı bekler · eski ve yeni çıktı karşılaştırılır · kapalı ağda çalışır."}
 
   - title: Kime ne <span class="accent">kazandırır</span>
     sub: Yönetimden uygulayıcıya, kurumun üç düzeyinde.
