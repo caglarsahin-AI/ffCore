@@ -110,6 +110,8 @@ TÜRKPATENT "axentra" tam sorgu (kullanıcı 1 Aralık 2026): yalnız sınıf 5 
 
 Model yeri cümlesi (3 Aralık 2026): **"Model nerede çalışırsa çalışsın, kontrol katmanı FFCore'dur."** / "Wherever the model runs, FFCore is the control layer." Sitede FFCore sayfasında hero'nun hemen altında büyük konumlandırma bandı olarak ve ana sayfadaki FFCore satırında tek satır not olarak (3 Aralık 2026 akşamı yukarı taşındı; önce dağıtım bölümünün altındaydı), destede Hizmet modeli slaytının çizim bandında. Belirli bir sağlayıcının kurum içi kurulumu (ör. AWS AI Factories üzerinde Claude) adıyla yazılmaz; FFCore ile uyumu doğrulanmadı, yalnız sözlü örnek olarak anılır.
 
+FFCore sayfası satış revizyonu (3 Aralık 2026, dış yorum değerlendirmesi). Alınan: kısa hero girişi, ikinci düğme "Pilot nasıl işler", rozetlerde "Model seçimi sizin", role göre örnek sorular tablosu (durum etiketli), "Her yeteneğin işe karşılığı" tablosu, pilotun dört adımı. Alınmayan: başlığın "Kurumsal bilginizi karar gücüne dönüştürün" olması (vaat cümlesi kullanıcı kararı; BI ürünü izlenimi ve genel pazarlama dili), "Executive/Financial/Strategic Intelligence" başlıkları, strateji senaryosu ve KPI kataloğu (üründe yok), "Demo talep edin" (FFCore çağrısı pilot görüşmesidir). Sayısal sorular "Pilotta kurulur", sistem entegrasyonu isteyen soru "Hedeflenen kullanım" etiketiyle gösterilir.
+
 ## İletişim
 
 Web: fastflowsuite.com · E-posta: contact@fastflowsuite.com (kalıcı, kullanıcı kararı 1 Aralık 2026). Video kapanış kartı

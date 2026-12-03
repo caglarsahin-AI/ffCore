@@ -13,16 +13,17 @@ sections:
   - hero:
       kicker: {en: "FFCore · Enterprise AI Agent Platform", tr: "FFCore · Kurumsal Yapay Zekâ Platformu"}
       h1: {en: 'AI assistants integrated with your systems, <span class="accent">you stay in control</span>', tr: 'Sistemlerinize entegre YZ asistanları, <span class="accent">kontrol sizde</span>'}
-      lead:
-        en: "FFCore is an enterprise AI platform that lets companies use AI without losing control. You build AI assistants integrated with your business systems and documents; each one sees only what the user is permitted to see. Every assistant answers from your organisation's knowledge and cites its source; when it doesn't know, it says so. It never moves money or data on its own: it prepares, an authorised person approves. Personal data is masked, and every step is logged."
-        tr: "FFCore, şirketlerin yapay zekâyı kontrolü kaybetmeden kullanmasını sağlayan kurumsal yapay zekâ platformu. İş sistemlerinize ve belgelerinize entegre YZ asistanları kurarsınız; her biri yalnız kullanıcının yetkisinin gördüğü veriyle çalışır. Her asistan kurumun bilgisiyle cevap verir ve kaynağını gösterir; bilmediğinde \"bilmiyorum\" der. Para ve veri hareketini kendisi yapmaz: hazırlar, yetkili onaylar. Kişisel veri maskelenir, her adım kayıtlı kalır."
+      lead:   # kısaltıldı (3 Aralık 2026): ayrıntı aşağıdaki bölümlerde; ilk ekranda ürünün ne yaptığı iki cümle
+        en: "You build AI assistants integrated with your documents and business systems. Each one works only with data the user is permitted to see and cites its sources; it prepares money and data movements, and an authorised person approves."
+        tr: "Belgelerinize ve iş sistemlerinize entegre YZ asistanları kurarsınız. Her asistan yalnız kullanıcının yetkisinin gördüğü veriyle çalışır ve kaynağını gösterir; para ve veri hareketini hazırlar, yetkili onaylar."
       badges:
-        - {text: {en: Personal data protection, tr: Kişisel veri koruması}, cls: b-blue}
-        - {text: {en: Every step logged, tr: Her adım kayıtlı}, cls: b-violet}
         - {text: {en: Cited answers, tr: Kaynaklı cevap}, cls: b-orange}
+        - {text: {en: Access by permission, tr: Yetkiye göre erişim}, cls: b-blue}
         - {text: {en: Approved transactions, tr: Onaylı işlem}, cls: b-green}
+        - {text: {en: Model choice is yours, tr: Model seçimi sizin}, cls: b-violet}
       actions:
         - {label: {en: Discuss an AI pilot, tr: YZ pilotunu görüşelim}, href: "contact/?product=ffcore", primary: true}
+        - {label: {en: How the pilot works, tr: Pilot nasıl işler}, href: "#pilot"}
       image: {src: assets/img/core/approval, theme: true, alt: {en: "Approval screen: the assistant stopped before an action; an authorised person decides", tr: "Onay ekranı: asistan eylemden önce durdu; yetkili karar verir"}, bar: {en: "Console · approval queue (real screen, test data)", tr: "Konsol · onay kuyruğu (gerçek ekran, test verisi)"}}
 
   - statement:   # konumlandırma cümlesi: FFCore'un durduğu yer (kullanıcı isteği 3 Aralık 2026; önce dağıtım bölümünün altında küçük nottu). Belirli bir sağlayıcının kurum içi kurulumu adıyla anılmaz (uyum doğrulanmadı)
@@ -30,6 +31,36 @@ sections:
       sub:
         en: "Knowledge, permissions, approvals and records stay the same when the model changes or moves."
         tr: "Model değişse ya da taşınsa da bilgi, yetki, onay ve kayıt aynı kalır."
+
+  - table:   # yönetici soruları (3 Aralık 2026): somut soru + dürüst durum etiketi; "Intelligence" başlıkları ve doğrulanmamış senaryolar alınmadı
+      h2: {en: "Questions your managers will ask", tr: "Yöneticileriniz ne soracak"}
+      intro:
+        en: "Example questions. Answers come from your own documents and systems once they are integrated, within the asker's permissions and with sources."
+        tr: "Örnek sorular. Cevaplar kendi belgeleriniz ve sistemleriniz entegre edildiğinde, soranın yetkisine göre ve kaynağıyla gelir."
+      cls: ask
+      head:
+        - {en: Who, tr: Kim}
+        - {en: Question, tr: Soru}
+        - {en: Status, tr: Durum}
+      rows:
+        - - {en: "Any department", tr: "Tüm birimler"}
+          - {en: "What are the critical obligations in this contract?", tr: "Bu sözleşmedeki kritik yükümlülükler neler?"}
+          - {en: '<span class="tag available">Available today</span>', tr: '<span class="tag available">Bugün var</span>'}
+        - - {en: "Finance · purchasing", tr: "Finans · satın alma"}
+          - {en: "Does this invoice match the order and the receipt; is the payment ready for approval?", tr: "Bu fatura sipariş ve teslimatla eşleşiyor mu; ödeme onaya hazır mı?"}
+          - {en: '<span class="tag available">Available today</span>', tr: '<span class="tag available">Bugün var</span>'}
+        - - {en: "CEO · board", tr: "CEO · icra kurulu"}
+          - {en: "Why did sales drop in Region A last week?", tr: "Bölge A'da geçen hafta satış neden düştü?"}
+          - {en: '<span class="tag pilot">Built in the pilot</span>', tr: '<span class="tag pilot">Pilotta kurulur</span>'}
+        - - {en: "CFO", tr: "CFO"}
+          - {en: "Which financial obligations fall due next quarter?", tr: "Önümüzdeki çeyrekte hangi finansal yükümlülüklerimiz var?"}
+          - {en: '<span class="tag pilot">Built in the pilot</span>', tr: '<span class="tag pilot">Pilotta kurulur</span>'}
+        - - {en: "Operations · IT", tr: "Operasyon · BT"}
+          - {en: "Which projects are late, and why?", tr: "Hangi projeler gecikiyor, neden?"}
+          - {en: '<span class="tag target">Target use case</span>', tr: '<span class="tag target">Hedeflenen kullanım</span>'}
+      note:
+        en: "Questions on numbers need your reporting data (read-only SQL); these are set up with you during the pilot."
+        tr: "Sayısal sorular raporlama verinizi gerektirir (salt okunur SQL); bunlar pilotta sizinle birlikte kurulur."
 
   - audiences:
       h2: {en: "Two readers, one platform", tr: "İki okuyucu, tek platform"}
@@ -96,6 +127,22 @@ sections:
         - en: "<b>Model gateway:</b> provider-independent, with quotas, spending caps and evaluation sets."
           tr: "<b>Model geçidi:</b> sağlayıcı bağımsız; kota, harcama tavanı ve sınav setleriyle."
 
+  - table:   # teknik yetenek → yöneticiye fayda (3 Aralık 2026); yalnız üründe olan yetenekler (KPI kataloğu yok, alınmadı)
+      h2: {en: "What each capability means for the business", tr: "Her yeteneğin işe karşılığı"}
+      cls: gain
+      head:
+        - {en: Capability, tr: Yetenek}
+        - {en: What you get, tr: Size sağladığı}
+      rows:
+        - [{en: "Knowledge base with citations", tr: "Kaynaklı bilgi tabanı"}, {en: "Company knowledge on demand, each answer with its document, section and date.", tr: "Kurum bilgisine anında erişim; her cevap belgesi, bölümü ve tarihiyle."}]
+        - [{en: "Read-only SQL", tr: "Salt okunur SQL"}, {en: "Decision support from your numbers; the assistant cannot change data.", tr: "Sayısal verinizden karar desteği; asistan veriyi değiştiremez."}]
+        - [{en: "Approval queue", tr: "Onay kuyruğu"}, {en: "On critical transactions the last word stays with an authorised person.", tr: "Kritik işlemde son söz yetkili kişide kalır."}]
+        - [{en: "Role-based access", tr: "Rol tabanlı erişim"}, {en: "Your existing permission policy also applies to AI.", tr: "Mevcut yetki politikanız yapay zekâda da geçerli olur."}]
+        - [{en: "Model gateway", tr: "Model geçidi"}, {en: "You choose and change the model; quotas and spending caps keep cost in hand.", tr: "Modeli siz seçer ve değiştirirsiniz; kota ve harcama tavanı maliyeti elde tutar."}]
+        - [{en: "Audit trail", tr: "Denetim izi"}, {en: "Who asked what, what was done and who approved: ready for audit.", tr: "Kim ne sordu, ne yapıldı, kim onayladı: denetime hazır."}]
+        - [{en: "Evaluation sets", tr: "Sınav setleri"}, {en: "Answer quality is measured; every change is proven before it goes live.", tr: "Cevap kalitesi ölçülür; her değişiklik yayına çıkmadan kanıtlanır."}]
+        - [{en: "Model on your own servers", tr: "Kendi sunucunuzda model"}, {en: "Infrastructure and model under your control, including closed networks.", tr: "Altyapı ve model sizin kontrolünüzde; kapalı ağ dâhil."}]
+
   - diagram:
       h2: {en: "Where your data goes, and where it does not", tr: "Veriniz nereye gider, nereye gitmez"}
       part: veri-siniri
@@ -113,11 +160,14 @@ sections:
         - {icon: server, cls: green, t: {en: Your own servers or cloud account, tr: Kendi sunucunuz ya da bulut hesabınız}, p: {en: "Open models on your infrastructure, including closed networks; same assistants, same console.", tr: "Kendi altyapınızda açık modeller, kapalı ağ dâhil; aynı asistanlar, aynı konsol."}}
         - {icon: shield, cls: violet, t: {en: Operated for you, tr: Sizin için işletilen}, p: {en: "A dedicated installation in an EU region, run by us; no shared tenancy; portable when you want to move.", tr: "AB bölgesinde size ayrılmış kurulum, bizim işlettiğimiz; paylaşımlı kiracılık yok; istediğinizde taşınır."}}
 
-  - callout:
-      logo: true
-      text:
-        en: "<b>Pilot:</b> six weeks, two scenarios, measured results. Scope and acceptance criteria are agreed up front; the decision at week six is continue, extend or stop."
-        tr: "<b>Pilot:</b> altı hafta, iki senaryo, sayılarla sonuç. Kapsam ve kabul kriterleri baştan birlikte yazılır; altıncı haftada karar devam, genişlet ya da dur."
+  - steps:   # pilot (3 Aralık 2026): önce tek satırlık nottu; hero'daki ikinci düğme buraya iner. İçerik aynı: altı hafta, iki senaryo, baştan yazılan kabul kriterleri
+      anchor: pilot
+      h2: {en: "The pilot: six weeks, two scenarios, measured results", tr: "Pilot: altı hafta, iki senaryo, sayılarla sonuç"}
+      items:
+        - {t: {en: Discovery, tr: Keşif}, d: {en: "A one-hour call. We leave with two scenarios and a date.", tr: "Bir saatlik görüşme. İki senaryo ve bir tarihle ayrılırız."}}
+        - {t: {en: Scope, tr: Kapsam}, d: {en: "Scope and acceptance criteria are written together, up front.", tr: "Kapsam ve kabul kriterleri baştan birlikte yazılır."}}
+        - {t: {en: Six weeks, tr: Altı hafta}, d: {en: "Two scenarios are built on your documents and systems and measured.", tr: "İki senaryo sizin belgeleriniz ve sistemlerinizle kurulur ve ölçülür."}}
+        - {t: {en: Decision, tr: Karar}, d: {en: "At week six you decide: continue, extend or stop.", tr: "Altıncı haftada karar sizin: devam, genişlet ya da dur."}}
 
   - cta:
       h2: {en: "Discuss an AI pilot", tr: "YZ pilotunu görüşelim"}

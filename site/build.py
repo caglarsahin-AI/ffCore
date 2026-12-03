@@ -196,8 +196,8 @@ def r_pains(sec, lang, rel, page):
 def r_steps(sec, lang, rel, page):
     steps = "".join('<div class="step"><div class="n">%d</div><h4>%s</h4><p>%s</p></div>' % (i + 1, t(s["t"], lang, "step"), t(s.get("d"), lang, "step")) for i, s in enumerate(sec["items"]))
     dia = '<div class="frame" style="margin-top:22px"><div class="in">%s</div></div>' % part(sec["part"]) if sec.get("part") else ""
-    return '<section class="sec"><div class="wrap"><h2>%s</h2>%s<div class="steps">%s</div>%s</div></section>' % (
-        t(sec["h2"], lang, "h2"), '<p class="intro">%s</p>' % t(sec["intro"], lang) if sec.get("intro") else "", steps, dia)
+    return '<section class="sec"%s><div class="wrap"><h2>%s</h2>%s<div class="steps">%s</div>%s</div></section>' % (
+        ' id="%s"' % sec["anchor"] if sec.get("anchor") else "", t(sec["h2"], lang, "h2"), '<p class="intro">%s</p>' % t(sec["intro"], lang) if sec.get("intro") else "", steps, dia)
 
 def r_shots(sec, lang, rel, page):
     items = "".join('<figure style="margin:0"><div class="frame"><div class="bar"><i></i><i></i><i></i><span>%s</span></div><div class="in"><img src="%s" alt="%s" loading="lazy"></div></div></figure>' % (
@@ -207,7 +207,10 @@ def r_shots(sec, lang, rel, page):
 def r_table(sec, lang, rel, page):
     head = "".join("<th>%s</th>" % t(h, lang, "th") for h in sec["head"])
     rows = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % t(c, lang, "td") for c in r) for r in sec["rows"])
-    return '<section class="sec"><div class="wrap"><h2>%s</h2><div class="tbl"><table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div></div></section>' % (t(sec["h2"], lang, "h2"), head, rows)
+    intro = '<p class="intro">%s</p>' % t(sec["intro"], lang, "intro") if sec.get("intro") else ""
+    note = '<p class="cap">%s</p>' % t(sec["note"], lang, "note") if sec.get("note") else ""
+    return '<section class="sec"%s><div class="wrap"><h2>%s</h2>%s<div class="tbl %s"><table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>%s</div></section>' % (
+        ' id="%s"' % sec["anchor"] if sec.get("anchor") else "", t(sec["h2"], lang, "h2"), intro, sec.get("cls", ""), head, rows, note)
 
 def r_audiences(sec, lang, rel, page):
     cards = "".join('<article class="card %s"><div class="who">%s</div><h3>%s</h3><ul>%s</ul></article>' % (
