@@ -132,9 +132,10 @@ def r_products(sec, lang, rel, page):
         rows = []
         for p in PRODUCTS["products"]:
             url = href(rel, p["slug"] + "/"); sh = (sec.get("shots") or {}).get(p["id"])
-            rows.append('<article class="prow %s"><div class="prow-t"><p class="verb"><i></i>%s</p><h3><a href="%s">%s</a></h3><p class="cat">%s</p><p>%s</p><p class="for">%s: %s</p>'
+            rows.append('<article class="prow %s"><div class="prow-t"><p class="verb"><i></i>%s</p><h3><a href="%s">%s</a></h3><p class="cat">%s</p><p>%s</p><p class="for">%s: %s</p>%s'
                         '<a class="more" href="%s">%s →</a></div>%s</article>' % (
                 p["accent"], t(p["verb"], lang), url, p["name"], t(p["category"], lang, "cat"), t(p["one_liner"], lang, "one_liner"), {"en": "For", "tr": "Kimin için"}[lang], t(p["audience"], lang, "aud"),
+                '<p class="pnote">%s</p>' % t(sec["notes"][p["id"]], lang, "note") if (sec.get("notes") or {}).get(p["id"]) else "",
                 url, t(SITE["ui"]["product_more"], lang) % p["name"], '<figure class="prow-s">%s</figure>' % shot_html(sh, lang, rel, url) if sh else ""))
         return '<section class="sec" id="%s"><div class="wrap"><h2>%s</h2><p class="intro">%s</p><div class="prows">%s</div></div></section>' % (
             sec.get("anchor", "products"), t(sec["h2"], lang, "h2"), t(sec.get("intro"), lang, "intro"), "".join(rows))
@@ -220,6 +221,11 @@ def r_callout(sec, lang, rel, page):
     inner = '<img src="%s" alt="">' % img(rel, S.get("family_icon", S["logo_icon"])) if sec.get("logo") else ic("check", "")
     link = ' <a href="%s">%s</a>' % (href(rel, sec["link"]["href"]), t(sec["link"]["label"], lang, "link")) if sec.get("link") else ""
     return '<section class="sec" style="padding-top:0"><div class="wrap"><div class="callout"><div class="ci">%s</div><p>%s%s</p></div></div></section>' % (inner, t(sec["text"], lang, "callout"), link)
+
+def r_statement(sec, lang, rel, page):
+    """Tek cümlelik konumlandırma bandı: büyük cümle + bir destek cümlesi."""
+    sub = '<p>%s</p>' % t(sec["sub"], lang, "statement") if sec.get("sub") else ""
+    return '<section class="statement"><div class="wrap"><p class="st">%s</p>%s</div></section>' % (t(sec["text"], lang, "statement"), sub)
 
 def r_cta(sec, lang, rel, page):
     return '<section class="cta-band"><div class="wrap"><div><h2>%s</h2><p>%s</p></div><a class="btn p" href="%s">%s</a></div></section>' % (

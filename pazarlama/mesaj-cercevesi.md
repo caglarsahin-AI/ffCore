@@ -108,7 +108,7 @@ ile birlikte çalışır. Sitede ürün sırası FFCore, FFEngine, FF Governance
 Logo: katlanmış şerit A işareti + "Axentra" wordmark (kullanıcı seçimi 30 Kasım 2026; palet P2 "FF uyumlu", kaynak `brand/axentra/`). Alan adı: fastflowsuite.com kalıcı (kullanıcı kararı 1 Aralık 2026); site GitHub Pages'te bu adla yayınlanır.
 TÜRKPATENT "axentra" tam sorgu (kullanıcı 1 Aralık 2026): yalnız sınıf 5 (ilaç), 9/35/42 temiz; EUIPO ve benzer marka araması açık iş. Ayrıntı: `pazarlama/cati-adi-turu-2.md`.
 
-Model yeri cümlesi (3 Aralık 2026): **"Model nerede çalışırsa çalışsın, kontrol katmanı FFCore'dur."** / "Wherever the model runs, FFCore is the control layer." Sitede FFCore sayfası dağıtım bölümünün altında, destede Hizmet modeli slaytının çizim bandında. Belirli bir sağlayıcının kurum içi kurulumu (ör. AWS AI Factories üzerinde Claude) adıyla yazılmaz; FFCore ile uyumu doğrulanmadı, yalnız sözlü örnek olarak anılır.
+Model yeri cümlesi (3 Aralık 2026): **"Model nerede çalışırsa çalışsın, kontrol katmanı FFCore'dur."** / "Wherever the model runs, FFCore is the control layer." Sitede FFCore sayfasında hero'nun hemen altında büyük konumlandırma bandı olarak ve ana sayfadaki FFCore satırında tek satır not olarak (3 Aralık 2026 akşamı yukarı taşındı; önce dağıtım bölümünün altındaydı), destede Hizmet modeli slaytının çizim bandında. Belirli bir sağlayıcının kurum içi kurulumu (ör. AWS AI Factories üzerinde Claude) adıyla yazılmaz; FFCore ile uyumu doğrulanmadı, yalnız sözlü örnek olarak anılır.
 
 ## İletişim
 

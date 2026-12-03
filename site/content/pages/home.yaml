@@ -28,6 +28,8 @@ sections:
       anchor: products
       h2: {en: "Integrate. Govern. Empower.", tr: "Entegre Edin. Yönetin. Güçlendirin."}
       layout: rows
+      notes:   # ürün satırında tek cümlelik konum notu
+        ffcore: {en: "Wherever the model runs, FFCore is the control layer.", tr: "Model nerede çalışırsa çalışsın, kontrol katmanı FFCore'dur."}
       shots:
         ffcore: {src: assets/img/core/wizard, theme: true, alt: {en: "FFCore assistant setup wizard", tr: "FFCore asistan kurulum sihirbazı"}}
         ffengine: {src: assets/img/engine/flow_studio_ui_v3.jpg, alt: {en: "FFEngine Flow Studio form", tr: "FFEngine Flow Studio formu"}}
