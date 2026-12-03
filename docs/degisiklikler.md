@@ -19,8 +19,14 @@ if anything.
   every call's Bot Framework token is verified, 503 `teams_keys_unavailable` when Microsoft's keys
   cannot be fetched. Manifests: `deploy/channels/slack-manifest.yaml`, `teams-manifest.json`.
 - **Configuration:** add the hosts to `EGRESS_ALLOWLIST`: `slack.com,*.slack.com` (Slack),
-  `login.botframework.com,login.microsoftonline.com,smba.trafficmanager.net` (Teams). No new
-  setting.
+  `login.botframework.com,login.microsoftonline.com,smba.trafficmanager.net` (Teams). New
+  setting `CHANNEL_TEAMS_MAX_ACTIVITY_BYTES` (262144): the largest Teams activity read (413 above
+  it, before the token check).
+- **Public path limits:** the TLS proxy caps `/channels/teams/messages` at 1 MB and 20 requests a
+  second per address; anonymous refusals there are one audit row per address and minute.
+- **Slack app check:** creating a Slack channel (or changing its bot token or team id) asks Slack
+  who the app is: 422 for a refused token or another workspace, 409 `channel_slack_app_taken`
+  when another channel already uses the app.
 - **Behaviour (Mattermost unchanged):** the chat flow and the approval decision are now shared by
   the three chat channels (`channels/adapters.py`, `channels/decisions.py`); Mattermost answers
   and refuses exactly as before.

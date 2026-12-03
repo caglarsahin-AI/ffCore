@@ -357,9 +357,13 @@ comes back over the same socket, so there is no request URL and no signing secre
 6. **Operate → Channels → Add channel**, kind *Slack*: name, answering agent, *Slack workspace
    (team id)*, *Bot access token*, *App-level token*, *Language in the channel*, rate limit. Both
    tokens are stored encrypted and never shown again; replacing one later is its own audit row
-   (`replace_channel_bot_token`, without the token). *Details → Test the connection* calls
-   `auth.test` (`slack_unreachable`, `slack_token_invalid`, `slack_rate_limited`,
-   `slack_request_failed`).
+   (`replace_channel_bot_token`, without the token). On creation and when the bot token or team
+   id changes, FFCore asks Slack who the app is (`auth.test`): a refused token is 422 with
+   Slack's code, a bot of another workspace than the team id is 422
+   `channel_slack_team_mismatch`, and an app already used by another Slack channel is 409
+   `channel_slack_app_taken` (Slack hands an app's events to one of its sockets, so one app
+   answers in one channel). *Details → Test the connection* calls `auth.test`
+   (`slack_unreachable`, `slack_token_invalid`, `slack_rate_limited`, `slack_request_failed`).
 7. Invite the app to the channels where it should answer (`/invite @asistan`). The listener picks
    up a new channel within 10 s.
 
@@ -439,6 +443,12 @@ Answers go out to the Bot Connector API.
 
 ### Every request is checked first
 
+Before anything else, only the `Authorization` header is read: no or an unreadable token, or a
+token for no active Teams channel, is refused without reading the body. The body is then read up
+to `CHANNEL_TEAMS_MAX_ACTIVITY_BYTES` (256 KB; Bot Framework's activities are a few KB): larger is
+413 `teams_activity_too_large`, before any token check. The TLS proxy also caps this path at 1 MB
+and 20 requests a second per address (burst 40).
+
 Nothing in a request is used before its token is verified (Bot Framework's JWT, the way Microsoft
 documents it): RS256 only; the key from Bot Framework's OpenID metadata and keys
 (`login.botframework.com`, fetched through the egress client, kept a day, refreshed once when an
@@ -455,8 +465,14 @@ of clock skew; the token's `serviceurl` equal to the activity's `serviceUrl`; th
 | 401 `teams_service_url_mismatch`, `teams_key_unknown`, `teams_key_not_endorsed` | as named |
 | 503 `teams_keys_unavailable` | Microsoft's keys cannot be fetched: every request is refused (fail-closed) |
 | 403 `teams_service_url_refused` | the activity's `serviceUrl` is not a Bot Connector host (`smba.trafficmanager.net`) |
+| 413 `teams_activity_too_large` | the body is larger than `CHANNEL_TEAMS_MAX_ACTIVITY_BYTES` |
 
-Each refusal is an audit row with its code. Then the request is answered with 200 at once: the
+Each refusal is an audit row with its code. Refusals before the caller is known (no or an
+unreadable token, an unknown bot, an oversized body) are anonymous internet traffic: per client
+address and minute only the first is an audit row (with `window_s`), the rest are counted and
+logged (`teams_refusal_counted`), so they cannot fill the audit table. A token for a known bot
+that fails its check is an audit row every time. An activity seen before (same `id`, within ten
+minutes: Bot Framework redelivers) is answered 200 and not handled twice. Then the request is answered with 200 at once: the
 answer is written in the background (Bot Framework expects an answer within seconds) and is in the
 pending list, so the listener delivers it if the backend stops on the way.
 
@@ -492,9 +508,12 @@ conversation. On a decision the card is replaced by who decided and the run goes
 - The public cloud only: the Bot Connector host is `smba.trafficmanager.net` (GCC, sovereign
   clouds are not supported).
 - A personal chat is one long conversation per person (Teams has no threads there).
-- Refusals of a pressed button are visible in the conversation (no ephemeral messages in Teams).
-- An unauthenticated caller can make FFCore write a refusal audit row per request; the TLS proxy
-  and the audit retention bound this.
+- **Refusals are written into the conversation.** Teams has no ephemeral message for bots, so
+  "you have no account" or "you are not allowed" for a question or a pressed button is seen by
+  everyone in a channel or group chat. Ask about sensitive work in the personal chat.
+- Bot Framework's token is not bound to the request body (Microsoft's design): a stolen token
+  could be replayed with another body until it expires (about an hour). The token still names the
+  bot and the service URL, and the person is still looked up in the tenant's directory.
 
 ## Outbound traffic (Slack and Teams)
 
