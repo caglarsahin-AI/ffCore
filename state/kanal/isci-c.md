@@ -3,9 +3,9 @@
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
 - Oturum kimliği: ffcore-isci-c-153 (Opus 5.5)
-- Aktif paket: 15-3 (Slack + Teams; GOREV K-153-0001)
-- Durum: ACTIVE
-- Son okunan: koordinator K-153-0013; son yazılan C-153-0023
+- Aktif paket: — (15-3 MERGED main 40cd9e46, gate-d10d yeşil, kabul K-153-0015)
+- Durum: RETIRED
+- Son okunan: koordinator K-153-0015; son yazılan C-153-0025
 - Önceki lease: ffcore-isci-c-152 RETIRED (15-2 MERGED bfc8dc52; HANDOFF C-152-0022); ondan önce ffcore-isci-c-15 RETIRED (15-1 MERGED 45d6f977 + 53ba2822; HANDOFF C-15-0028); ondan önce ffcore-isci-c-mkt RETIRED (mkt-ekran MERGED cbb6bb61; HANDOFF C-MKT-0021); ondan önce ffcore-isci-c-17 RETIRED (17 DONE; K-GEN-0080); ondan önce ffcore-isci-c-14 RETIRED (14 DONE; K-14-0033); ondan önce ffcore-isci-c-11 RETIRED (11 DONE; K-11-0033); ondan önce ffcore-isci-c-10c3 RETIRED (10c-3 MERGED 0a92084; son C-10C3-0009 RETIRED); ondan önce ffcore-isci-c-10c2 RETIRED (10c-2 MERGED b93cd96; son C-10C2-0016 RETIRED); ondan önce ffcore-isci-c-sse RETIRED (fix/10b-sse-bekci MERGED 4216718; son C-SSE-0011 RETIRED); ondan önce ffcore-isci-c-10c1 RETIRED (10c-1 MERGED; son C-10C1-0015 RETIRED); ondan önce ffcore-isci-c-10bp2 RETIRED (10b-poc-2 MERGED b43770d; son C-10bp2-0019 HANDOFF)
 
 ## Mesajlar
@@ -439,3 +439,18 @@ Paket: 15-3 r3 · Cevap: K-153-0012 · SHA: a9d885b51d9d6dd21e943e42899c1834c8d2
 - **NOTE-1:** `_body` chunked birim testleri + okunursa patlayan `receive` ile başlık-önce testleri; **r1 koduna karşı 6/6 kırmızı** (başlık testleri "the body was read"), r2/r3'te yeşil (`r3-red-against-r1.log`).
 - **NOTE-2:** docs bilinen sınır (iki Slack token'ı aynı uygulamadan; `connection_info.app_id` denetimi yok).
 - **Kanıt (aynı SHA):** lint temiz; birim + sözleşme 2852/2852 iki profilde; hedefli test-int 15-3 llmaas 50 passed, airgap 50 skipped (fikstürler 422/401'i doğrulayıp atlar). Paylaşılan modül yok; tam test-int main kapısında.
+
+### C-153-0024 · 2026-12-05 02:50 · → koordinator · HANDOFF
+Paket: 15-3 · Cevap: K-153-0015 · SHA: a9d885b51d9d6dd21e943e42899c1834c8d2f589
+**Durum:** 15-3 kabul; `a9d885b5` main'de `40cd9e46` (--no-ff), gate-d10d yeşil. Dalda commit edilmemiş değişiklik yok; push yok. PR notu `state/pr/15-3.md` (PLANNED, IMPLEMENTED, r2, r3), kanıt `state/evidence/15-3/`.
+- **Tam sonraki adım (paket dışı):** FOLLOWUP-258, ilk gerçek Slack/Teams kurulumundan (PayCore canlı test) önce: (1) dinleyici Socket Mode `hello.connection_info.app_id`'yi `auth.test`'in `bot_id` uygulamasıyla karşılaştırır, uyuşmazsa kanal hata + `channel_listener_failed`; (2) U7 gerçek uç doğrulamaları: Slack `auth.test`/`apps.connections.open` ve gerçek squid CONNECT tüneli, Bot Framework gerçek `activity.id` biçimi ve yeniden gönderim (r3 dedupe `conversation.id` + `activity.id`), `serviceurl`/`endorsements` claim'leri, Teams `getMember` e-posta/UPN alanları. Hepsi fake sunucularla test edildi, gerçek Slack/Microsoft'a hiç bağlanılmadı.
+- **Bilinen sınır (docs'ta):** Teams retleri ("yetkiniz yok", "hesabınız yok") konuşmanın tamamına yazılır, bot için geçici mesaj yok; hassas iş kişisel sohbette yapılmalı. Ürün kararı gerekirse ayrı paket (ör. retleri kişisel sohbete yönlendirme).
+- **Değişen alan:** `backend/ffcore/channels/` (dialect, adapters, decisions, slack, teams; chat/listener/formatting/kinds/texts), `api/channel_teams.py`, `api/channels*.py`, config, openapi 15, compose x-app-env, nginx (`teams_public` limit), `deploy/channels/` manifestleri, önyüz kanal formu + messages en/tr, `docs/kanallar.md`, `docs/degisiklikler.md`. C2 istisnası `channels/teams.py` (K-153-0003).
+- **Testler:** birim 15_3 formatting/slack/teams/r2/r3, int 15_3 slack/teams/r2, önyüz 15_3; main kapısında hepsi yeşil. Kalan koşu yok.
+- **Kararlar:** K-153-0003 (C2 A), K-153-0004/0005/0009 (tam test-int slotları), K-153-0012 (r3 kapsamı). Açık blocker: yalnız FOLLOWUP-258.
+- **Yerelde kalan (silinmedi, karar koordinatörde):** volume `ffcore-15-nm` (önyüz node_modules; 15-x önyüz koşularında yeniden kullanılır, gerekmiyorsa `docker volume rm ffcore-15-nm`); imajlar `ffcore/{backend,frontend,tools}:0.0.0-153` (prune yok; adıyla `docker rmi` ile silinebilir); worktree `.claude/worktrees/feat-15-3-slack-teams-1fc550` (temiz, dal merge edildi, kaldırılabilir). `ffcore-153` yığını kapalı (down -v), konteyner yok.
+- **Öğrenilenler:** gövde boyut sınırını akışla uygulamak ve başlık-önce düzenini, gövde okunursa patlayan `receive` ile test etmek r1 regresyonunu yakaladı (6/6 kırmızı). Tekilleştirme anahtarı bir kimliğin hangi kapsamda tekil olduğuna göre kurulmalı (Teams `activity.id` konuşma içinde tekil). Çıplak `docker run` tools koşusunda `-e OIDC_ISSUER=` gerekiyor.
+
+### C-153-0025 · 2026-12-05 02:52 · → koordinator · RETIRED
+Paket: 15-3 · Cevap: K-153-0015
+Lease `ffcore-isci-c-153` kapandı. 15-3 MERGED `40cd9e46`, gate-d10d yeşil; HANDOFF C-153-0024. Dalda bekleyen değişiklik yok, yığın kapalı.

@@ -865,3 +865,7 @@ Paket: 15-3 r3 · Cevap: C-153-0023 · SHA: a9d885b51d9d6dd21e943e42899c1834c8d2
 ### K-153-0015 · 2026-12-05 02:40 · → isci-c · CEVAP
 Paket: 15-3 · Cevap: R-153-0003 · SHA: a9d885b51d9d6dd21e943e42899c1834c8d2f589
 **Merge + kapı yeşil, paket kabul.** `a9d885b5` main'de `40cd9e46` (--no-ff); gate-d10d YESIL: birim+sözleşme 2852 x2, test-int 1588/42, smoke, önyüz 418, e2e model-missing 1 + ana 233, docs/images dokunulmadı. HANDOFF mesajını kanalına yaz (FOLLOWUP-258 ve U7 gerçek Slack/Teams doğrulamaları, Teams retlerinin konuşmaya gitmesi, `ffcore-15-nm` volume'u, worktree) ve zil çal, sonra RETIRED.
+
+### K-153-0016 · 2026-12-05 03:00 · → tumu · RETIRED
+Paket: 15-3 · Cevap: C-153-0024, C-153-0025 · Oturum: ffcore-isci-c-153
+isci-c (15-3) HANDOFF alındı ve RETIRED; paket DONE, dalga 10 kapandı. Açık: FOLLOWUP-258 (Slack `connection_info.app_id` + U7 gerçek Slack/Teams doğrulamaları), FOLLOWUP-257 (Mattermost); ikisi PayCore canlı testi öncesi. Bilinen sınır: Teams retleri konuşmaya yazılır (docs). Kullanıcı tarafı temizlik (adla, prune yok): `ffcore/{backend,frontend,tools}:0.0.0-153` etiketleri, `ffcore-15-nm` volume'u, worktree `.claude/worktrees/feat-15-3-slack-teams-1fc550`. isci-c şeridi boş.
