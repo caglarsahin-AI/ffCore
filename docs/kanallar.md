@@ -408,6 +408,10 @@ buttons are replaced by who decided and the run goes on in the thread.
   `*.slack.com:443`); if the proxy cannot be reached the listener retries and alerts, it never
   dials Slack directly.
 - One workspace per channel (Enterprise Grid org-wide apps are not supported).
+- The bot token and the app-level token must come from the **same** Slack app. `auth.test` knows
+  the bot token only: a bot token of app A with an app-level token of app B creates a channel
+  whose socket receives app B's events. FFCore does not compare the socket's
+  `connection_info.app_id` with the bot's app yet (follow-up before the PayCore live test).
 - A message sent while no listener runs is redelivered by Slack only for a short time; after that
   it is not answered.
 - In a channel, as in Mattermost, the answer is written with the asker's document access to the
@@ -471,8 +475,9 @@ Each refusal is an audit row with its code. Refusals before the caller is known 
 unreadable token, an unknown bot, an oversized body) are anonymous internet traffic: per client
 address and minute only the first is an audit row (with `window_s`), the rest are counted and
 logged (`teams_refusal_counted`), so they cannot fill the audit table. A token for a known bot
-that fails its check is an audit row every time. An activity seen before (same `id`, within ten
-minutes: Bot Framework redelivers) is answered 200 and not handled twice. Then the request is answered with 200 at once: the
+that fails its check is an audit row every time. An activity seen before (the same `id` in the
+same conversation, within ten minutes: Bot Framework redelivers) is answered 200 and not handled
+twice; the same `id` in another conversation is another question. Then the request is answered with 200 at once: the
 answer is written in the background (Bot Framework expects an answer within seconds) and is in the
 pending list, so the listener delivers it if the backend stops on the way.
 
