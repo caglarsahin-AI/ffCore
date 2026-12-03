@@ -74,5 +74,5 @@ sections:
 
   - cta:
       h2: {en: "Let's discuss your use case", tr: "Kullanım senaryonuzu konuşalım"}
-      p: {en: "A discovery call takes an hour. We leave with two scenarios and a date.", tr: "Keşif görüşmesi bir saat sürer. İki senaryo ve bir tarihle ayrılırız."}
+      p: {en: "One discovery call. We leave with two scenarios and a date.", tr: "Tek bir keşif görüşmesi. İki senaryo ve bir tarihle ayrılırız."}   # süre iddiası kaldırıldı (kullanıcı 4 Aralık 2026)
       button: {label: {en: Contact sales, tr: İletişime geçin}, href: "contact/?product=suite"}

@@ -164,7 +164,7 @@ sections:
       anchor: pilot
       h2: {en: "The pilot: six weeks, two scenarios, measured results", tr: "Pilot: altı hafta, iki senaryo, sayılarla sonuç"}
       items:
-        - {t: {en: Discovery, tr: Keşif}, d: {en: "A one-hour call. We leave with two scenarios and a date.", tr: "Bir saatlik görüşme. İki senaryo ve bir tarihle ayrılırız."}}
+        - {t: {en: Discovery, tr: Keşif}, d: {en: "One call. We leave with two scenarios and a date.", tr: "Tek bir görüşme. İki senaryo ve bir tarihle ayrılırız."}}
         - {t: {en: Scope, tr: Kapsam}, d: {en: "Scope and acceptance criteria are written together, up front.", tr: "Kapsam ve kabul kriterleri baştan birlikte yazılır."}}
         - {t: {en: Six weeks, tr: Altı hafta}, d: {en: "Two scenarios are built on your documents and systems and measured.", tr: "İki senaryo sizin belgeleriniz ve sistemlerinizle kurulur ve ölçülür."}}
         - {t: {en: Decision, tr: Karar}, d: {en: "At week six you decide: continue, extend or stop.", tr: "Altıncı haftada karar sizin: devam, genişlet ya da dur."}}

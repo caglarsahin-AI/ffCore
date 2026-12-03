@@ -35,7 +35,7 @@ sections:
 
   - features:
       h2: {en: "What a discovery call covers", tr: "Keşif görüşmesinde ne konuşulur"}
-      intro: {en: "Sixty minutes with the people who own the process. Five questions, one date.", tr: "Süreci yöneten kişilerle altmış dakika. Beş soru, bir tarih."}
+      intro: {en: "One call with the people who own the process. Five questions, one date.", tr: "Süreci yöneten kişilerle tek bir görüşme. Beş soru, bir tarih."}
       cols: 1
       items:
         - icon: cite
