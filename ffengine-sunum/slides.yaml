@@ -186,10 +186,10 @@ slides:
             - frame: {html: '<img class="shot" src="img/ff_dag_explorer_graph.png" alt="DAG grafiği">', bar: "Grafik görünüm (gerçek ekran)"}
             - card: {t: Akışlar arası ilişki, icon: radar, p: "Hangi akışın hangisini tetiklediği ve uçtan uca zincir, kod okumadan grafik üzerinde görülür."}
 
-  - title: 'Göç: mevcut akışlarınız <span class="accent">elle yeniden yazılmaz</span>'
+  - title: 'Göç: mevcut akışlarınız <span class="accent">elle yeniden yazılmaz</span> <span class="badge b-orange">Pilotla birlikte gelir</span>'
     sub: "Dönüşüm aracı mevcut tanımları okur, FFEngine'e çevirir ve emin olmadığı her noktayı onayınıza sunar. Hepsi sizin ağınızda."
     foot: Göç
-    notes: "Bu slayt göçten çekinen müşteri içindir ve CTO düzeyinde anlatılır: neye erişir (depoya salt okunur), nerede çalışır (müşteri ağında), kontrol kimde (doğrulama kapısı ve insan onayı), nasıl kanıtlanır (paralel koşu ve karşılaştırma). Kod ve araç ayrıntısı sorulursa teknik ekibe bırakın. Kavram kanıtı 6 Ekim 2026: Oracle test ortamı, sentetik veri. DURUM: toplu dönüşüm için komut satırı aracı ve YZ yardımcısı yol haritasındadır (Ekim 2026 göç belgesi). Otomatik ve eksiksiz dönüşüm vaat etmeyin, yüzde ve süre vermeyin; efor tahmini müşterinin kendi envanterinden çıkar. Oracle ODI ve DataStage için aynı yöntem öngörülür; kapsam değerlendirmede belirlenir."
+    notes: "Bu slayt göçten çekinen müşteri içindir ve CTO düzeyinde anlatılır: neye erişir (depoya salt okunur), nerede çalışır (müşteri ağında), kontrol kimde (doğrulama kapısı ve insan onayı), nasıl kanıtlanır (paralel koşu ve karşılaştırma). Kod ve araç ayrıntısı sorulursa teknik ekibe bırakın. Kavram kanıtı 6 Ekim 2026: Oracle test ortamı, sentetik veri. DURUM: dönüşüm aracı pilotla birlikte gelir (kullanıcı 4 Aralık 2026); hazır ürün gibi anlatmayın. Otomatik ve eksiksiz dönüşüm vaat etmeyin, yüzde ve süre vermeyin; efor tahmini müşterinin kendi envanterinden çıkar. Oracle ODI ve DataStage için aynı yöntem öngörülür; kapsam değerlendirmede belirlenir."
     body:
       - part: {name: goc-mimarisi}
       - phases:
