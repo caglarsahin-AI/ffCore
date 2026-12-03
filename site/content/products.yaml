@@ -24,8 +24,8 @@ products:
     verb: {en: Integrate, tr: Entegre edin}
     category: {en: Data integration, tr: Veri entegrasyonu}
     one_liner:
-      en: "Airflow-native enterprise data integration: pipelines defined in a form, versioned as YAML, moved as a stream."
-      tr: "Apache Airflow üzerinde kurumsal veri entegrasyonu: akışlar formla tanımlanır, YAML olarak sürümlenir, akışla taşınır."
+      en: "Enterprise data integration engine: define a pipeline once and run it on Airflow, on AWS Lambda or standalone; data moves as a stream."
+      tr: "Kurumsal veri entegrasyon motoru: akış bir kez tanımlanır; Airflow'da, AWS Lambda'da ya da tek başına çalışır; veri akışla taşınır."
     audience: {en: "Data engineering leads, DWH architects, CTOs", tr: "Veri mühendisliği liderleri, DWH mimarları, CTO'lar"}
     standalone: true
     cta: {en: Request an FFEngine demo, tr: FFEngine demosu isteyin}

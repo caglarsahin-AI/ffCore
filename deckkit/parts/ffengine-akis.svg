@@ -4,7 +4,7 @@
       <rect x="10" y="20" width="220" height="110" rx="12" class="fp2 ln" stroke-width="1.5"/><text x="120" y="44" text-anchor="middle" font-weight="700">Kaynaklar</text>
       <text x="120" y="66" text-anchor="middle" font-size="11" class="m">CRM · ERP · ödeme · lojistik</text><text x="120" y="84" text-anchor="middle" font-size="11" class="m">destek · İK · web · reklam</text><text x="120" y="102" text-anchor="middle" font-size="11" class="m">Excel/CSV · veritabanları</text><text x="120" y="120" text-anchor="middle" font-size="10.5" fill="var(--warn)">API: dışa aktarım ya da bağlayıcı (keşifte)</text>
       <line x1="230" y1="75" x2="268" y2="75" stroke="#9db0c2" stroke-width="2" marker-end="url(#ar5)"/>
-      <rect x="272" y="10" width="420" height="130" rx="12" class="fp2 ac2" stroke-width="2"/><text x="482" y="34" text-anchor="middle" font-weight="700">FFEngine (Apache Airflow üzerinde)</text>
+      <rect x="272" y="10" width="420" height="130" rx="12" class="fp2 ac2" stroke-width="2"/><text x="482" y="34" text-anchor="middle" font-weight="700">FFEngine · veri entegrasyon motoru</text>
       <g font-size="11">
         <rect x="286" y="48" width="126" height="36" rx="8" class="fl"/><text x="349" y="64" text-anchor="middle" font-weight="600">1 · Plan</text><text x="349" y="78" text-anchor="middle" font-size="10" class="m">şema keşfi, yetki</text>
         <rect x="420" y="48" width="126" height="36" rx="8" class="fl"/><text x="483" y="64" text-anchor="middle" font-weight="600">2 · Prepare</text><text x="483" y="78" text-anchor="middle" font-size="10" class="m">hedef tabloyu kendi kurar</text>
