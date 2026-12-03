@@ -109,10 +109,15 @@ async def _body(request: Request, limit: int) -> bytes:
     return b"".join(chunks)
 
 
-async def _first_time(settings: Settings, channel_id, activity_id: str) -> bool:
+async def _first_time(
+    settings: Settings, channel_id, conversation_id: str, activity_id: str
+) -> bool:
+    """False for an activity seen before. An activity id is unique only within its conversation
+    (r3, r2 review MINOR-1): the key is the conversation and the id, so two chats' questions
+    with the same id are both answered, never one dropped as a redelivery."""
     if not activity_id:
         return True
-    digest = hashlib.sha256(activity_id.encode()).hexdigest()
+    digest = hashlib.sha256(f"{conversation_id}\n{activity_id}".encode()).hexdigest()
     client = run_events.redis_client(settings)
     try:
         return bool(
@@ -234,7 +239,8 @@ async def teams_messages(
     finally:
         await client.aclose()
 
-    if not await _first_time(settings, channel.id, str(activity.get("id") or "")):
+    conversation_id = str((activity.get("conversation") or {}).get("id") or "")
+    if not await _first_time(settings, channel.id, conversation_id, str(activity.get("id") or "")):
         log.info("teams_activity_redelivered channel=%s", channel.id)
         return JSONResponse(status_code=200, content={})
     item = read_activity(activity, str(channel.config["app_id"]))
