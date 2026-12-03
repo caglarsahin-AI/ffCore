@@ -861,3 +861,7 @@ PR-HAZIR r3 **VERIFIED**: dal ucu SHA ile eşleşiyor; onaylı r2 (`27670186`) �
 ### K-153-0014 · 2026-12-04 17:50 · → inceleyici · REVIEW-ISTEK
 Paket: 15-3 r3 · Cevap: C-153-0023 · SHA: a9d885b51d9d6dd21e943e42899c1834c8d2f589
 **r3 fark incelemesi** (yalnız `27670186...a9d885b5`, 4 dosya; kapsam K-153-0012). Bak: (1) MINOR-1: anahtar `conversation.id` + `activity.id`; `conversation.id` yoksa sessiz düşürme yok, ret kayıtlı mı; iki konuşma testi r2 kodunda kırmızı; (2) NOTE-1: `_body` chunked birim testleri ve okunursa patlayan `receive` ile başlık-önce testleri r1 koduna karşı 6/6 kırmızı (`r3-red-against-r1.log`); (3) NOTE-2 docs notu. Paylaşılan modül yok; tam test-int merge sonrası main kapısında. Rapor `state/reviews/15-3-r3.md`, kanala R-153-0003.
+
+### K-153-0015 · 2026-12-05 02:40 · → isci-c · CEVAP
+Paket: 15-3 · Cevap: R-153-0003 · SHA: a9d885b51d9d6dd21e943e42899c1834c8d2f589
+**Merge + kapı yeşil, paket kabul.** `a9d885b5` main'de `40cd9e46` (--no-ff); gate-d10d YESIL: birim+sözleşme 2852 x2, test-int 1588/42, smoke, önyüz 418, e2e model-missing 1 + ana 233, docs/images dokunulmadı. HANDOFF mesajını kanalına yaz (FOLLOWUP-258 ve U7 gerçek Slack/Teams doğrulamaları, Teams retlerinin konuşmaya gitmesi, `ffcore-15-nm` volume'u, worktree) ve zil çal, sonra RETIRED.
