@@ -53,7 +53,7 @@ class CountingFetch:
         return await _fetch(url)
 
 
-def test_15_3_r2_large_activity_is_413_before_any_token_check(tm, app):
+def test_15_3_r2_large_activity_is_413_before_any_token_check(tm, app):  # noqa: F811 - the imported fixture
     t = tm
     fetch = CountingFetch()
     app.dependency_overrides[channel_teams.bot_auth_dependency] = lambda: BotAuth(fetch=fetch)
@@ -65,7 +65,7 @@ def test_15_3_r2_large_activity_is_413_before_any_token_check(tm, app):
     assert not t["spawned"] and not t["fake"].sent
 
 
-def test_15_3_r2_header_is_checked_before_the_body(tm, app):
+def test_15_3_r2_header_is_checked_before_the_body(tm, app):  # noqa: F811 - the imported fixture
     t = tm
     fetch = CountingFetch()
     app.dependency_overrides[channel_teams.bot_auth_dependency] = lambda: BotAuth(fetch=fetch)
@@ -79,7 +79,7 @@ def test_15_3_r2_header_is_checked_before_the_body(tm, app):
     assert fetch.calls == []
 
 
-def test_15_3_r2_anonymous_refusals_are_counted_not_one_row_each(tm):
+def test_15_3_r2_anonymous_refusals_are_counted_not_one_row_each(tm):  # noqa: F811 - the imported fixture
     t = tm
     actions = ("channel.teams_token_missing", "channel.teams_bot_unknown")
     before = sum(_audit_count(t["pg"], a) for a in actions)
@@ -103,7 +103,7 @@ def test_15_3_r2_anonymous_refusals_are_counted_not_one_row_each(tm):
     assert row[0]["kind"] == "teams" and row[0]["window_s"] > 0
 
 
-def test_15_3_r2_refusals_of_a_known_channel_stay_one_row_each(tm):
+def test_15_3_r2_refusals_of_a_known_channel_stay_one_row_each(tm):  # noqa: F811 - the imported fixture
     """A token for an existing bot that fails its check is not anonymous noise: each is a row."""
     t = tm
     before = _audit_count(t["pg"], "channel.teams_token_invalid")
@@ -116,7 +116,7 @@ def test_15_3_r2_refusals_of_a_known_channel_stay_one_row_each(tm):
 # --- NOTE-4: a redelivered activity -----------------------------------------------------------
 
 
-def test_15_3_r2_redelivered_activity_is_answered_once(tm):
+def test_15_3_r2_redelivered_activity_is_answered_once(tm):  # noqa: F811 - the imported fixture
     t = tm
     activity = _activity(t["app_id"], t["asker"], "Fesih süresi nedir?")
     first = _send(t, activity)
@@ -144,7 +144,7 @@ def _slack_body(**over):
     return body
 
 
-def test_15_3_r2_slack_app_belongs_to_one_channel(sl):
+def test_15_3_r2_slack_app_belongs_to_one_channel(sl):  # noqa: F811 - the imported fixture
     s = sl
     stored = (
         s["pg"]
@@ -157,7 +157,7 @@ def test_15_3_r2_slack_app_belongs_to_one_channel(sl):
     assert again.json()["error"]["code"] == "channel_slack_app_taken"
 
 
-def test_15_3_r2_slack_team_must_be_the_apps_own(sl, monkeypatch):
+def test_15_3_r2_slack_team_must_be_the_apps_own(sl, monkeypatch):  # noqa: F811 - the imported fixture
     s = sl
 
     async def elsewhere(self):
@@ -174,7 +174,7 @@ def test_15_3_r2_slack_team_must_be_the_apps_own(sl, monkeypatch):
     assert patched.json()["error"]["code"] == "channel_slack_team_mismatch"
 
 
-def test_15_3_r2_slack_tokens_that_slack_refuses_are_refused(sl, monkeypatch):
+def test_15_3_r2_slack_tokens_that_slack_refuses_are_refused(sl, monkeypatch):  # noqa: F811 - the imported fixture
     s = sl
 
     async def refused(self):
@@ -189,7 +189,7 @@ def test_15_3_r2_slack_tokens_that_slack_refuses_are_refused(sl, monkeypatch):
 # --- NOTE-5: two creations at once ------------------------------------------------------------
 
 
-def test_15_3_r2_same_teams_app_created_twice_at_once(tm):
+def test_15_3_r2_same_teams_app_created_twice_at_once(tm):  # noqa: F811 - the imported fixture
     t = tm
     app_id = str(uuid.uuid4())
     statuses: list[int] = []
