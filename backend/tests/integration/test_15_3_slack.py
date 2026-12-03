@@ -15,7 +15,7 @@ import anyio
 import pytest
 import redis
 
-from ffcore.channels import chat, decisions, listener, texts
+from ffcore.channels import chat, decisions, listener, slack, texts
 from ffcore.channels.dialect import Pressed
 from ffcore.channels.mattermost import IncomingPost
 from ffcore.channels.slack import SlackBot, SlackError, SlackUser
@@ -125,7 +125,15 @@ def _clean_counters():
 
 
 @pytest.fixture
-def sl(make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings):
+def sl(
+    make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings, monkeypatch
+):
+    # r2 MINOR-1: creating (or re-keying) a Slack channel asks Slack who the app is (auth.test);
+    # no network here, so the Web API's answer is this workspace's bot.
+    async def me(self):
+        return BOT
+
+    monkeypatch.setattr(slack.WebApi, "me", me)
     project_id = make_project()
     _, admin_email = make_user(memberships={project_id: ("admin", "edit")})
     asker_id, asker_email = make_user(memberships={project_id: ("user", "edit")})

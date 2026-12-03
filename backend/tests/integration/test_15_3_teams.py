@@ -196,6 +196,8 @@ def tm(make_project, make_user, client_factory, pg, harness, use_queue, app, app
         "created": created.json(),
         "app_id": app_id,
         "admin": admin,
+        "admin_email": admin_email,
+        "client_factory": client_factory,
         "anon": anon,
         "asker_id": asker_id,
         "fake": fake,
