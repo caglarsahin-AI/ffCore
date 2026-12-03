@@ -198,7 +198,58 @@ def secenek3():
     return svg(1536, 1024, '<g transform="translate(768 512) scale(1.12) translate(-768 -530)">%s</g>' % "".join(b))
 
 
+# ---------- 8 · göç mimarisi (1536×470, zeminsiz; slayta parts/ üzerinden gömülür) ----------
+def goc_mimarisi():
+    """15. slaytın görseli. 7. slayttaki üç halkalı panoyla aynı dil: halka içinde simge, altında başlık ve tek satır.
+    Yönetici görünümü: neye erişir, kim onaylar, nasıl kanıtlanır. Kod ve araç jargonu yok.
+    Geçmiş: önce kodlu bir önce/sonra çizimi (yazılımcıya göre bulundu), sonra yalnız metin kartları (çekici bulunmadı)."""
+    b = []
+    R, CY = 88, 112
+    cols = [(192, BLUE, "Mevcut varlıklarınız", "Informatica deposu", "yalnız okuma erişimi"),
+            (576, ORANGE, "Dönüşüm aracı", "okur, çevirir, üretir", "veriye dokunmadan"),
+            (960, YELLOW, "Kontrol kapısı", "doğrulama ve yetki", "belirsiz nokta sizin onayınızda"),
+            (1344, GREEN, "FFEngine'de çalışır", "Airflow iş akışları", "sürümlü yapılandırma")]
+    for i, (cx, col, ttl, l1, l2) in enumerate(cols):
+        b += ['<circle cx="%d" cy="%d" r="%d" fill="%s" stroke="%s" stroke-width="8"/>' % (cx, CY, R, PANEL, col),
+              t(cx, 250, ttl, 27, TEXT, 700, "middle"), t(cx, 284, l1, 20, SUB, 400, "middle"), t(cx, 311, l2, 20, SUB, 400, "middle")]
+        if i < 3: b.append(arrow(cx + R + 26, CY, cx + 384 - R - 26, CY, SUB, 5))
+    # 1 · depo: veritabanı + göz (yalnız okuma)
+    b += [db(180, CY + 2, 78, 80, BLUE), '<path d="M206 %d q24 -22 48 0 q-24 22 -48 0z" fill="%s" stroke="%s" stroke-width="4"/>' % (CY + 34, PANEL, TEXT), '<circle cx="230" cy="%d" r="6" fill="%s"/>' % (CY + 34, TEXT)]
+    # 2 · dönüşüm: eski tanım → yeni iş akışı
+    def doc(x, y, col, lines):
+        o = ['<path d="M%d %d h30 l14 14 v44 h-44 z" fill="%s" stroke="%s" stroke-width="4" stroke-linejoin="round"/>' % (x, y, PANEL2, col)]
+        o += [line(x + 9, y + 24 + k * 11, x + 35, y + 24 + k * 11, col, 3) for k in range(lines)]
+        return "".join(o)
+    b += [doc(516, CY - 30, MUTED, 3), arrow(566, CY, 590, CY, ORANGE, 5), doc(596, CY - 30, ORANGE, 3)]
+    # 3 · kontrol: kalkan + onay
+    b += ['<path d="M960 %d l44 16 v30 q0 38 -44 56 q-44 -18 -44 -56 v-30 z" fill="%s" stroke="%s" stroke-width="5" stroke-linejoin="round"/>' % (CY - 54, PANEL2, YELLOW),
+          '<path d="M940 %d l14 15 l26 -30" fill="none" stroke="%s" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' % (CY, YELLOW)]
+    # 4 · sonuç: küçük iş akışı
+    for k, (dx, dy) in enumerate(((-44, -18), (6, -18), (6, 26))):
+        b.append(box(1344 + dx, CY + dy - 14, 40, 30, PANEL2, GREEN, 6, 4))
+    b += [line(1340, CY - 17, 1350, CY - 17, GREEN, 4), '<path d="M1320 %d v29 h30" fill="none" stroke="%s" stroke-width="4"/>' % (CY - 2, GREEN)]
+    # çevrilemeyenler raporu: 2 ile 3 arasındaki oktan aşağı
+    b += [line(768, CY + 6, 768, CY + 30, YELLOW, 3, 'stroke-dasharray="5 6"'), doc(746, CY + 34, YELLOW, 2),
+          t(768, CY + 116, "çevrilemeyenler", 17, YELLOW, 600, "middle"), t(768, CY + 137, "raporda adıyla", 17, YELLOW, 600, "middle")]
+    # kanıt şeridi: paralel koşu
+    Y1, Y2 = 388, 428
+    b += [line(24, 346, 1512, 346, LINE, 2), t(24, 398, "Kanıt", 27, TEXT, 700), t(24, 430, "paralel koşu", 20, SUB),
+          t(218, Y1 + 7, "eski sistem", 19, MUTED, 400), t(218, Y2 + 7, "FFEngine", 19, ORANGE, 600),
+          line(340, Y1, 1010, Y1, MUTED, 5), line(340, Y2, 1010, Y2, ORANGE, 5)]
+    for k in range(6):
+        x = 400 + k * 110
+        b += ['<circle cx="%d" cy="%d" r="9" fill="%s" stroke="%s" stroke-width="4"/>' % (x, Y1, PANEL, MUTED), '<circle cx="%d" cy="%d" r="9" fill="%s" stroke="%s" stroke-width="4"/>' % (x, Y2, PANEL, ORANGE)]
+    b += ['<path d="M1010 %d q40 0 40 20 M1010 %d q40 0 40 -20" fill="none" stroke="%s" stroke-width="4"/>' % (Y1, Y2, SUB),
+          box(1050, 384, 64, 48, PANEL2, SUB, 10, 3), line(1068, 401, 1096, 401, TEXT, 5), line(1068, 415, 1096, 415, TEXT, 5),
+          arrow(1120, 408, 1160, 408, GREEN, 5), '<circle cx="1196" cy="408" r="26" fill="%s" stroke="%s" stroke-width="5"/>' % (PANEL, GREEN),
+          '<path d="M1184 408 l9 10 l17 -20" fill="none" stroke="%s" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' % GREEN,
+          t(1240, 401, "iki çıktı satır satır", 20, TEXT), t(1240, 428, "karşılaştırılır", 20, TEXT)]
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 470" font-family="inherit" style="width:100%%;height:auto;display:block">%s</svg>\n' % "".join(b)
+
+
 if __name__ == "__main__":
     for name, fn in (("cizim-darbogazlar", darbogazlar), ("cizim-dagitik-olcek", dagitik), ("cizim-standartsiz-depo", kaos), ("cizim-uc-faz-pano", pano),
                      ("cizim-secenek-1", secenek1), ("cizim-secenek-2", secenek2), ("cizim-secenek-3", secenek3)):
         io.open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8", newline="").write(fn()); print("ok", name)
+    parts = os.path.join(OUT, "..", "parts"); os.makedirs(parts, exist_ok=True)
+    io.open(os.path.join(parts, "goc-mimarisi.svg"), "w", encoding="utf-8", newline="").write(goc_mimarisi()); print("ok parts/goc-mimarisi")
