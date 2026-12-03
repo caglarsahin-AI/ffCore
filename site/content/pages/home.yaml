@@ -11,10 +11,10 @@ page:
 sections:
   - hero:
       kicker: {en: "Axentra · FF (Fast Flow) product family", tr: "Axentra · FF (Fast Flow) ürün ailesi"}   # açılım: kullanıcı kararı 3 Aralık 2026
-      h1: {en: "Three enterprise products that move your data, trace it, and put AI to work inside your rules.", tr: "Verinizi taşıyan, izleyen ve yapay zekâyı sizin kurallarınızla çalıştıran üç kurumsal ürün."}   # somut cümle; slogan ürünler bölümünün başlığında (3 Aralık 2026)
+      h1: {en: "Data and AI, working inside your rules.", tr: "Veri ve yapay zekâ, sizin kurallarınızla."}   # kısa başlık (kullanıcı: önceki uzun); slogan ürünler bölümünün başlığında (3 Aralık 2026)
       lead:
-        en: "Your data moving, your AI working inside your rules. FFCore and FFEngine each stand on their own; together they share data and metadata through open standards, so what you build today still fits tomorrow."
-        tr: "Veriniz akar, yapay zekânız sizin kurallarınızla çalışır. FFCore ve FFEngine tek başına kurulur; birlikte açık standartlarla veri ve metadata paylaşır, bugün kurduğunuz yarın da yerine oturur."
+        en: "Three enterprise products that move your data, trace it and put AI assistants to work. FFCore and FFEngine each stand on their own; together they share data and metadata through open standards, so what you build today still fits tomorrow."
+        tr: "Verinizi taşıyan, izleyen ve YZ asistanlarını çalıştıran üç kurumsal ürün. FFCore ve FFEngine tek başına kurulur; birlikte açık standartlarla veri ve metadata paylaşır, bugün kurduğunuz yarın da yerine oturur."
       actions:
         - {label: {en: Discuss an AI pilot, tr: YZ pilotunu görüşelim}, href: "contact/?product=ffcore", primary: true}
         - {label: {en: Explore the products, tr: Ürünleri inceleyin}, href: "#products"}
