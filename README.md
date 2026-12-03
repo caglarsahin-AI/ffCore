@@ -11,3 +11,12 @@ Yerel yeri: `C:\ai_paycore\ffcore-pazarlama\sunum\` (ffCore deposunun worktree's
 | `video/` | HeyGen 1 dk video metni, B-roll üretici ve kareler |
 
 Ekran görüntüleri ürün deposundaki `make seed-mkt` + Playwright mkt testinden gelir; hedef klasör `ffcore-sunum/img/` (docs/onyuz.md).
+
+## Sürüm damgası (3 Aralık 2026)
+
+Her üretim çıktıya bir sürüm yazar; hangi sürümün yayında olduğu buradan doğrulanır. Mantık `deckkit/buildinfo.py` içinde.
+
+- Deste: `index.html` içinde `<meta name="build-version">` ve deste klasöründe `version.json`.
+- Alanlar: `version` (YYYY.AA.GG.NN, o günün kaçıncı farklı içeriği), `build_date`, `source_hash` (kaynak dosyaların özeti, sürümün asıl kimliği),
+  `git_parent` (üretim anındaki HEAD; çıktı kaynakla aynı commit'e girdiği için kendi commit'i yazılamaz, bir önceki yazılır).
+- Kaynak değişmediyse sürüm ve dosyalar değişmez; yeniden üretim boş fark üretir. Satır sonu farkı (CRLF) sürümü değiştirmez.

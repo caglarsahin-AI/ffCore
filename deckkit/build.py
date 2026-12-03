@@ -194,5 +194,11 @@ if __name__ == "__main__":
     d = sys.argv[1]
     b = Builder(d)
     out = b.html()
+    # üretim damgası (deckkit/buildinfo.py): kaynak = deste klasörü + deckkit; kaynak aynıysa sürüm ve dosyalar değişmez
+    import buildinfo
+    vj = os.path.join(d, "version.json")
+    info = buildinfo.stamp([d, HERE], vj, d, skip_files=[os.path.join(d, "index.html"), vj])
+    out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + buildinfo.meta_tags(info), 1)
     io.open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="").write(out)
-    print("%s/index.html  %d slayt  %d KB" % (d, b.total, len(out.encode("utf-8")) // 1024))
+    buildinfo.write(info, vj)
+    print("%s/index.html  %d slayt  %d KB | v%s (kaynak %s)" % (d, b.total, len(out.encode("utf-8")) // 1024, info["version"], info["source_hash"]))
