@@ -112,6 +112,8 @@ Model yeri cümlesi (3 Aralık 2026): **"Model nerede çalışırsa çalışsın
 
 FFCore sayfası satış revizyonu (3 Aralık 2026, dış yorum değerlendirmesi). Alınan: kısa hero girişi, ikinci düğme "Pilot nasıl işler", rozetlerde "Model seçimi sizin", role göre örnek sorular tablosu (durum etiketli), "Her yeteneğin işe karşılığı" tablosu, pilotun dört adımı. Alınmayan: başlığın "Kurumsal bilginizi karar gücüne dönüştürün" olması (vaat cümlesi kullanıcı kararı; BI ürünü izlenimi ve genel pazarlama dili), "Executive/Financial/Strategic Intelligence" başlıkları, strateji senaryosu ve KPI kataloğu (üründe yok), "Demo talep edin" (FFCore çağrısı pilot görüşmesidir). Sayısal sorular "Pilotta kurulur", sistem entegrasyonu isteyen soru "Hedeflenen kullanım" etiketiyle gösterilir.
 
+FFEngine sayfası (4 Aralık 2026): ffengine-sunum destesinden taşınanlarla yeniden düzenlendi. Başlık kategori yerine kazanç: "Veri akışlarını formla kurun, Airflow'da çalıştırın"; rozetler "Airflow üzerinde · Git'te sürümlü · Sabit bellek · Tedarikçi kilidi yok". Göç bölümü yukarı alındı, başlığı "Göç: mevcut akışlarınız elle yeniden yazılmaz"; **dönüşüm aracı pilotla birlikte gelir** (kullanıcı kararı), sitede ve destede bu etiketle anılır, hazır ürün gibi anlatılmaz. Eski kurumsal araçlarla genel karşılaştırma tablosu eklendi (sürüme özel doğrulama keşifte; rakip ekran görüntüsü sitede yok). "Kime ne kazandırır" ve üç başlangıç seçeneği (demo, test ortamında deneme, yük devri) eklendi. "Demo bir saat sürer" ifadesi kaldırıldı (kullanıcı: gereksiz). Çizimler sunum dalında üretilir, siteye `site/tools/engine_cizimleri.py` ile iki dilde alınır.
+
 ## İletişim
 
 Web: fastflowsuite.com · E-posta: contact@fastflowsuite.com (kalıcı, kullanıcı kararı 1 Aralık 2026). Video kapanış kartı

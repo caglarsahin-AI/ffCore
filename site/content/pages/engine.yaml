@@ -1,3 +1,6 @@
+# FFEngine sayfası. 4 Aralık 2026'da ffengine-sunum destesinden taşınanlarla yeniden düzenlendi (kullanıcı kararı):
+# yeni başlık ve rozetler (kategori değil kazanç), göç bölümü yukarıda ve "pilotla birlikte gelir" etiketiyle, eski araçlarla karşılaştırma,
+# kime ne kazandırır, üç başlangıç seçeneği, çizimler (site/tools/engine_cizimleri.py). "Demo bir saat sürer" ifadesi kaldırıldı.
 page:
   id: engine
   path: engine/
@@ -5,24 +8,25 @@ page:
   seo:
     title: {en: "FFEngine — Apache Airflow data integration", tr: "FFEngine — Apache Airflow veri entegrasyonu"}
     description:
-      en: "Airflow-native enterprise data integration: Flow Studio form UI, YAML and Git versioning, Plan/Prepare/Run pipelines, streaming transfer with constant memory, migration from legacy ETL."
-      tr: "Airflow üzerinde kurumsal veri entegrasyonu: Flow Studio form arayüzü, YAML ve Git sürümleme, Plan/Prepare/Run akışları, sabit bellekle akışla taşıma, eski ETL araçlarından göç."
+      en: "Build data pipelines in a form and run them on Apache Airflow: no code per table, constant-memory streaming transfer, every change in Git, and migration from legacy ETL tools without rewriting by hand."
+      tr: "Veri akışlarını formla kurun, Apache Airflow'da çalıştırın: her tablo için kod yok, sabit bellekle akışla taşıma, her değişiklik Git'te, eski ETL araçlarından elle yeniden yazmadan göç."
     og_image: assets/img/og/og-ffengine.png
 
 sections:
   - hero:
-      kicker: {en: "FFEngine · Data integration", tr: "FFEngine · Veri entegrasyonu"}
-      h1: {en: 'Enterprise data integration, <span class="accent">built on Apache Airflow</span>', tr: 'Apache Airflow tabanlı <span class="accent">kurumsal veri entegrasyonu</span>'}
+      kicker: {en: "FFEngine · Data integration on Apache Airflow", tr: "FFEngine · Apache Airflow tabanlı veri entegrasyonu"}
+      h1: {en: 'Build data pipelines in a form, <span class="accent">run them on Airflow</span>', tr: "Veri akışlarını formla kurun, <span class=\"accent\">Airflow'da çalıştırın</span>"}
       lead:
-        en: "Define a pipeline in a form, keep it in Git as YAML, run it on the Airflow you already operate. FFEngine adds the data-transfer engine Airflow lacks: discovery, Auto-DDL and streaming transfer with constant memory."
-        tr: "Akışı formla tanımlayın, YAML olarak Git'te tutun, zaten işlettiğiniz Airflow üzerinde çalıştırın. FFEngine, Airflow'un yapmadığı veri taşıma motorunu ekler: keşif, Auto-DDL ve sabit bellekle akışla taşıma."
+        en: "FFEngine adds a data-transfer engine to the Apache Airflow you already operate. No code per table; large tables move without filling memory; every change is recorded in Git."
+        tr: "FFEngine, zaten işlettiğiniz Apache Airflow'a veri taşıma motoru ekler. Her tablo için kod yazılmaz; büyük tablolar belleği doldurmadan taşınır; her değişiklik Git'te kayıtlıdır."
       badges:
-        - {text: {en: Airflow native, tr: Airflow native}, cls: b-blue}
-        - {text: {en: Configuration as code, tr: Yapılandırma kod olarak}, cls: b-violet}
-        - {text: {en: Streaming transfer, tr: Akışla taşıma}, cls: b-orange}
-        - {text: {en: Open core, tr: Açık çekirdek}, cls: b-green}
+        - {text: {en: On Airflow, tr: Airflow üzerinde}, cls: b-blue}
+        - {text: {en: Versioned in Git, tr: Git'te sürümlü}, cls: b-violet}
+        - {text: {en: Constant memory, tr: Sabit bellek}, cls: b-orange}
+        - {text: {en: No vendor lock-in, tr: Tedarikçi kilidi yok}, cls: b-green}
       actions:
         - {label: {en: Request an FFEngine demo, tr: FFEngine demosu isteyin}, href: "contact/?product=ffengine", primary: true}
+        - {label: {en: How migration works, tr: Göç nasıl işler}, href: "#migration"}
       image: {src: assets/img/engine/flow_studio_ui_v3.jpg, crop: 16/10, alt: {en: "Flow Studio: DAG settings and task configuration in one form", tr: "Flow Studio: DAG ayarları ve görev yapılandırması tek formda"}, bar: {en: "Flow Studio · Airflow-native UI", tr: "Flow Studio · Airflow-native arayüz"}}
 
   - pains:
@@ -34,26 +38,74 @@ sections:
           with: {en: "Open core on Apache Airflow; your pipelines are YAML in your Git, not vendor artefacts.", tr: "Apache Airflow üzerinde açık çekirdek; akışlarınız tedarikçi dosyası değil, sizin Git'inizdeki YAML."}
         - today: {en: "Large loads fill memory and fail late; a failed task restarts the whole flow.", tr: "Büyük yüklemeler belleği doldurur ve geç çöker; düşen görev bütün akışı başa sarar."}
           with: {en: "Streaming transfer with constant memory; partitions retry independently.", tr: "Sabit bellekle akışla taşıma; bölümler birbirinden bağımsız yeniden denenir."}
+      img:
+        src: {en: assets/img/engine/cizim-standartsiz-depo-en.svg, tr: assets/img/engine/cizim-standartsiz-depo-tr.svg}
+        alt: {en: "Left: scripts tangled without a standard. Right: every pipeline in the same three-phase shape.", tr: "Solda standart olmadan birbirine dolanmış betikler, sağda aynı üç fazlı kalıptaki akışlar."}
 
   - features:
-      h2: {en: "Core capabilities", tr: "Temel yetenekler"}
+      h2: {en: "What FFEngine does", tr: "FFEngine ne yapar"}
       cols: 3
       items:
-        - {icon: bolt, cls: cyan, t: {en: Airflow native, tr: Airflow native}, p: {en: "Runs as an Airflow operator; scheduling, retries and monitoring stay where your team already looks.", tr: "Airflow operatörü olarak çalışır; zamanlama, yeniden deneme ve izleme ekibinizin zaten baktığı yerde kalır."}}
+        - {icon: bolt, cls: cyan, t: {en: Runs inside Airflow, tr: Airflow içinde çalışır}, p: {en: "Runs as an Airflow operator; scheduling, retries and monitoring stay where your team already looks.", tr: "Airflow operatörü olarak çalışır; zamanlama, yeniden deneme ve izleme ekibinizin zaten baktığı yerde kalır."}}
         - {icon: check, cls: cyan, t: {en: Flow Studio, tr: Flow Studio}, p: {en: "Form-based pipeline design inside Airflow: source, target, load method, filters, bindings, mapping.", tr: "Airflow içinde form tabanlı akış tasarımı: kaynak, hedef, yükleme yöntemi, filtreler, bağlamalar, eşleme."}}
-        - {icon: cite, cls: cyan, t: {en: Configuration as code, tr: Yapılandırma kod olarak}, p: {en: "Central YAML repository with Git versioning: who changed what, when, and why.", tr: "Git sürümlemeli merkezi YAML deposu: kim, neyi, ne zaman, neden değiştirdi."}}
-        - {icon: db, cls: cyan, t: {en: Discovery and Auto-DDL, tr: Keşif ve Auto-DDL}, p: {en: "Scans source schemas and tables; creates the target table when it does not exist.", tr: "Kaynak şema ve tabloları tarar; hedef tablo yoksa oluşturur."}}
+        - {icon: cite, cls: cyan, t: {en: Every change in Git, tr: Her değişiklik Git'te}, p: {en: "Central YAML repository with Git versioning: who changed what, when, and why.", tr: "Git sürümlemeli merkezi YAML deposu: kim, neyi, ne zaman, neden değiştirdi."}}
+        - {icon: db, cls: cyan, t: {en: Discovers sources and builds targets, tr: Kaynağı keşfeder, hedefi kurar}, p: {en: "Scans source schemas and tables; creates the target table when it does not exist.", tr: "Kaynak şema ve tabloları tarar; hedef tablo yoksa oluşturur."}}
         - {icon: chart, cls: cyan, t: {en: Streaming transfer, tr: Akışla taşıma}, p: {en: "Moves data as a stream with constant memory; rows read and written are reported per run.", tr: "Veriyi sabit bellekle akış olarak taşır; okunan ve yazılan satırlar koşu başına raporlanır."}}
         - {icon: lock, cls: cyan, t: {en: Enterprise controls, tr: Kurumsal kontroller}, p: {en: "Connections in Airflow secrets, role-based access, notifications on failure, success and deadline.", tr: "Bağlantılar Airflow secret'larında, rol bazlı erişim, hata, başarı ve son tarih bildirimleri."}}
 
   - steps:
       h2: {en: "Three phases, one disciplined pipeline", tr: "Üç faz, tek disiplinli akış"}
-      intro: {en: "Errors surface early, preparation is idempotent, transfer scales per partition.", tr: "Hata erken görünür, hazırlık tekrar çalıştırılabilir, taşıma bölüm başına ölçeklenir."}
+      intro: {en: "Errors surface early, preparation can be re-run safely, transfer scales per partition.", tr: "Hata erken görünür, hazırlık tekrar çalıştırılabilir, taşıma bölüm başına ölçeklenir."}
+      img:
+        src: {en: assets/img/engine/cizim-uc-faz-pano-en.svg, tr: assets/img/engine/cizim-uc-faz-pano-tr.svg}
+        alt: {en: "Plan, Prepare, Run", tr: "Plan, Prepare, Run"}
       items:
         - {t: {en: Plan, tr: Plan}, d: {en: "Reads source and target metadata; decides tables, schema, partitions and permissions.", tr: "Kaynak ve hedef metadata'sını okur; tablolar, şema, bölümler ve yetkiler belirlenir."}}
-        - {t: {en: Prepare, tr: Prepare}, d: {en: "Auto-DDL and staging: the target is ready to receive data before a row moves.", tr: "Auto-DDL ve ön hazırlık: bir satır taşınmadan hedef veri almaya hazırdır."}}
+        - {t: {en: Prepare, tr: Prepare}, d: {en: "The target is ready to receive data before a row moves; missing tables are created.", tr: "Bir satır taşınmadan hedef veri almaya hazırdır; eksik tablo oluşturulur."}}
         - {t: {en: Run, tr: Run}, d: {en: "Streaming transfer per partition; output is rows, duration and throughput.", tr: "Bölüm başına akışla taşıma; çıktı satır, süre ve hız."}}
       part: ffengine-akis
+
+  - steps:   # göç: destedeki 15. slaytın site karşılığı. Durum: dönüşüm aracı pilotla birlikte gelir (kullanıcı 4 Aralık 2026). Otomatik ve eksiksiz dönüşüm vaadi yok, yüzde ve süre yok.
+      anchor: migration
+      h2:
+        en: 'Migration: your existing pipelines are not rewritten by hand <span class="tag pilot">Comes with the pilot</span>'
+        tr: 'Göç: mevcut akışlarınız elle yeniden yazılmaz <span class="tag pilot">Pilotla birlikte gelir</span>'
+      intro:
+        en: "Moving off Informatica, Oracle ODI or IBM DataStage: the conversion tool reads your existing definitions, converts them to FFEngine and puts every point it is unsure of in front of you for approval. All of it runs inside your network. Scope is limited to supported source and mapping types and is set in the assessment."
+        tr: "Informatica, Oracle ODI ya da IBM DataStage'den geçişte dönüşüm aracı mevcut tanımları okur, FFEngine'e çevirir ve emin olmadığı her noktayı onayınıza sunar. Hepsi sizin ağınızda çalışır. Kapsam desteklenen kaynak ve eşleme tipleriyle sınırlıdır ve değerlendirmede belirlenir."
+      img:
+        src: {en: assets/img/engine/cizim-goc-en.svg, tr: assets/img/engine/cizim-goc-tr.svg}
+        alt:
+          en: "Migration flow: existing repository with read-only access, conversion tool, control gate with your approval, pipelines running on FFEngine; below, old and new systems run in parallel and outputs are compared."
+          tr: "Göç akışı: yalnız okuma erişimiyle mevcut depo, dönüşüm aracı, sizin onayınızla kontrol kapısı, FFEngine'de çalışan akışlar; altta eski ve yeni sistem paralel koşar, çıktılar karşılaştırılır."
+      items:
+        - {t: {en: Inventory, tr: Envanter}, d: {en: "Your repository is scanned read-only; you see exactly what you have. Nothing is written to production.", tr: "Deponuz salt okunur taranır; elinizde ne olduğu netleşir. Üretim sistemine yazılmaz."}}
+        - {t: {en: Analysis, tr: Analiz}, d: {en: "Each job is classified as automatic, semi-automatic or manual; the effort estimate rests on that.", tr: "Her iş otomatik, yarı otomatik ya da elle diye sınıflanır; efor tahmini buna dayanır."}}
+        - {t: {en: Pilot, tr: Pilot}, d: {en: "A job chain you choose is converted and runs in parallel with the old one; you decide on the result.", tr: "Seçtiğiniz bir iş zinciri çevrilir ve eskiyle paralel koşar; karar sonuca göre verilir."}}
+
+  - table:   # rakip sütunu genel değerlendirmedir (kaynak: FFEngine destesi); sürüme özel doğrulama keşifte. Rakip ekran görüntüsü siteye alınmadı.
+      h2: {en: "Legacy enterprise tools and FFEngine", tr: "Eski kurumsal araçlar ve FFEngine"}
+      intro:
+        en: "A general comparison with tools such as Informatica, Oracle ODI, IBM DataStage, SAP Data Services and Talend. For the version you run, we confirm the details together in discovery."
+        tr: "Informatica, Oracle ODI, IBM DataStage, SAP Data Services ve Talend gibi araçlarla genel bir karşılaştırma. Kullandığınız sürüm için ayrıntıyı keşifte birlikte doğrularız."
+      head: [{en: "", tr: ""}, {en: "Legacy enterprise tools", tr: "Eski kurumsal araçlar"}, {en: "FFEngine", tr: "FFEngine"}]
+      rows:
+        - [{en: Architecture, tr: Mimari}, {en: "Monolithic, closed", tr: "Monolitik, kapalı"}, {en: "An engine running on Airflow; orchestration stays as it is", tr: "Airflow üzerinde çalışan motor; orkestrasyon değişmez"}]
+        - [{en: Transfer, tr: Taşıma}, {en: "Batch oriented", tr: "Yığın (batch) odaklı"}, {en: "Queue-centred streaming", tr: "Kuyruk merkezli akış"}]
+        - [{en: Memory, tr: Bellek}, {en: "High memory use", tr: "Yüksek bellek kullanımı"}, {en: "Constant memory, independent of data volume", tr: "Veri hacminden bağımsız sabit bellek"}]
+        - [{en: Development, tr: Geliştirme}, {en: "Complex UI; every mapping built by hand", tr: "Karmaşık arayüz; her eşleme elle kurulur"}, {en: "A form in Flow Studio", tr: "Flow Studio formu"}]
+        - [{en: Cost, tr: Maliyet}, {en: "High licence and hardware cost", tr: "Yüksek lisans ve donanım bedeli"}, {en: "Open core, transparent licensing", tr: "Açık çekirdek, şeffaf lisans"}]
+        - [{en: Dependency, tr: Bağımlılık}, {en: "Tied to one vendor", tr: "Tek tedarikçiye bağımlı"}, {en: "Open standards", tr: "Açık standartlar"}]
+        - [{en: Release, tr: Yayın}, {en: "Hard to fit into CI/CD", tr: "CI/CD entegrasyonu zor"}, {en: "Versioned in Git, released automatically", tr: "Git ile sürümlü, otomatik yayın"}]
+
+  - table:
+      h2: {en: "Airflow alone and FFEngine", tr: "Tek başına Airflow ve FFEngine"}
+      head: [{en: "", tr: ""}, {en: "Airflow alone", tr: "Tek başına Airflow"}, {en: "FFEngine", tr: "FFEngine"}]
+      rows:
+        - [{en: Memory, tr: Bellek}, {en: "Data loaded into RAM; out-of-memory risk on large tables", tr: "Veri RAM'e yüklenir; büyük tablolarda bellek riski"}, {en: "Streamed with constant memory", tr: "Sabit bellekle akış"}]
+        - [{en: Development, tr: Geliştirme}, {en: "New Python code per table", tr: "Her tablo için yeni Python kodu"}, {en: "Form in Flow Studio, YAML in Git", tr: "Flow Studio'da form, Git'te YAML"}]
+        - [{en: Failure handling, tr: Hata yönetimi}, {en: "Task fails, manual intervention", tr: "Görev düşer, elle müdahale"}, {en: "Three-phase pattern; partitions retry independently", tr: "Üç fazlı yapı; bölümler bağımsız yeniden denenir"}]
+        - [{en: Standardisation, tr: Standartlaşma}, {en: "Each engineer's own style", tr: "Her mühendisin kendi tarzı"}, {en: "One pipeline format for everyone", tr: "Herkes için tek akış biçimi"}]
 
   - shots:
       h2: {en: "Inside FFEngine", tr: "FFEngine'in içinden"}
@@ -63,25 +115,45 @@ sections:
         - {src: assets/img/engine/ff_cap_4_revisions.jpg, bar: {en: "Revisions · every change versioned", tr: "Sürümler · her değişiklik sürümlü"}, alt: {en: "Revisions", tr: "Sürümler"}}
         - {src: assets/img/engine/ff_dag_explorer_graph.jpg, bar: {en: "DAG explorer · end-to-end dependencies", tr: "DAG gezgini · uçtan uca bağımlılıklar"}, alt: {en: "DAG explorer", tr: "DAG gezgini"}}
 
-  - steps:
-      h2: {en: "Migrating from Informatica, Oracle ODI or IBM DataStage", tr: "Informatica, Oracle ODI ya da IBM DataStage'den göç"}
-      intro:
-        en: "Existing definitions are not rewritten by hand. They are read, mapped to an intermediate model and generated as SQL, YAML and mapping; then validated. Scope is limited to supported source and mapping types, and every migration starts with an assessment."
-        tr: "Mevcut tanımlar elle yeniden yazılmaz. Okunur, ara modele çevrilir, SQL, YAML ve eşleme olarak üretilir; sonra doğrulanır. Kapsam desteklenen kaynak ve eşleme tipleriyle sınırlıdır ve her göç bir değerlendirmeyle başlar."
+  - features:   # kime ne kazandırır: destedeki "Kime ne kazandırır" slaytı. Maliyet ve süre için rakam yok.
+      h2: {en: "Who gains what", tr: "Kime ne kazandırır"}
+      cols: 3
       items:
-        - {t: {en: Assessment, tr: Değerlendirme}, d: {en: "Inventory of workflows, mappings and sessions; what is in scope.", tr: "İş akışı, eşleme ve oturum envanteri; kapsam belirlenir."}}
-        - {t: {en: Metadata interpretation, tr: Metadata yorumlama}, d: {en: "Definitions are parsed into an intermediate representation.", tr: "Tanımlar ara gösterime ayrıştırılır."}}
-        - {t: {en: Generation, tr: Üretim}, d: {en: "SQL, YAML and mapping files for FFEngine; credentials are never copied.", tr: "FFEngine için SQL, YAML ve eşleme dosyaları; kimlik bilgileri kopyalanmaz."}}
-        - {t: {en: Validation, tr: Doğrulama}, d: {en: "Side-by-side runs and reconciliation before cut-over.", tr: "Geçişten önce yan yana koşular ve mutabakat."}}
+        - icon: pay
+          t: {en: "Management: cost and architecture", tr: "Yönetim: maliyet ve mimari"}
+          list:
+            - {en: "The licence burden of legacy integration tools goes down.", tr: "Eski entegrasyon araçlarının lisans yükü azalır."}
+            - {en: "Open-source Airflow and a cloud-independent architecture.", tr: "Açık kaynak Airflow ve buluttan bağımsız mimari."}
+            - {en: "Audit-ready processes.", tr: "Denetime hazır süreçler."}
+        - icon: chart
+          cls: warm
+          t: {en: "Data management: speed and standard", tr: "Veri yönetimi: hız ve standart"}
+          list:
+            - {en: "A pipeline is defined in a form; development time shrinks.", tr: "Akış formla tanımlanır; geliştirme süresi kısalır."}
+            - {en: "Analysts can also build safe pipelines from the UI.", tr: "Analistler de arayüzden güvenli akış kurabilir."}
+            - {en: "One pipeline standard across the company.", tr: "Şirket çapında ortak akış standardı."}
+        - icon: bolt
+          cls: green
+          t: {en: "Engineering: performance", tr: "Uygulama: performans"}
+          list:
+            - {en: "Constant-memory transfer; lower risk of running out of memory.", tr: "Sabit bellekle taşıma; bellek taşması riski azalır."}
+            - {en: "Short YAML instead of hundreds of lines of Python.", tr: "Yüzlerce satır Python yerine kısa YAML."}
+            - {en: "Resume where it stopped, with detailed logs.", tr: "Kaldığı yerden devam ve ayrıntılı kayıt."}
 
-  - table:
-      h2: {en: "Airflow alone vs FFEngine", tr: "Tek başına Airflow ve FFEngine"}
-      head: [{en: "", tr: ""}, {en: "Airflow alone", tr: "Tek başına Airflow"}, {en: "FFEngine", tr: "FFEngine"}]
-      rows:
-        - [{en: Memory, tr: Bellek}, {en: "Data loaded into RAM; out-of-memory risk on large tables", tr: "Veri RAM'e yüklenir; büyük tablolarda bellek riski"}, {en: "Streamed with constant memory", tr: "Sabit bellekle akış"}]
-        - [{en: Development, tr: Geliştirme}, {en: "New Python code per table", tr: "Her tablo için yeni Python kodu"}, {en: "Form in Flow Studio, YAML in Git", tr: "Flow Studio'da form, Git'te YAML"}]
-        - [{en: Failure handling, tr: Hata yönetimi}, {en: "Task fails, manual intervention", tr: "Görev düşer, elle müdahale"}, {en: "Three-phase pattern; partitions retry independently", tr: "Üç fazlı yapı; bölümler bağımsız yeniden denenir"}]
-        - [{en: Standardisation, tr: Standartlaşma}, {en: "Each engineer's own style", tr: "Her mühendisin kendi tarzı"}, {en: "One pipeline format for everyone", tr: "Herkes için tek akış biçimi"}]
+  - features:   # üç başlangıç seçeneği: destedeki "Birlikte nasıl başlarız" slaytı; çizimler kart üstünde.
+      h2: {en: "How we start", tr: "Nasıl başlarız"}
+      intro: {en: "No large commitment needed; we pick the starting point that fits you.", tr: "Büyük bir taahhüt gerekmez; size uyan başlangıcı birlikte seçeriz."}
+      cols: 3
+      items:
+        - img: {src: {en: assets/img/engine/cizim-secenek-1-en.svg, tr: assets/img/engine/cizim-secenek-1-tr.svg}, alt: {en: "A demo screen showing source, FFEngine and target", tr: "Kaynak, FFEngine ve hedefi gösteren demo ekranı"}}
+          t: {en: A demo on your scenarios, tr: Senaryolarınıza göre demo}
+          p: {en: "Share the pipelines that trouble you most; we build the demo around them. Nothing to install.", tr: "Sizi en çok zorlayan veri akışlarını paylaşın; demoyu onların üzerinden kuralım. Kurulum gerekmez."}
+        - img: {src: {en: assets/img/engine/cizim-secenek-2-en.svg, tr: assets/img/engine/cizim-secenek-2-tr.svg}, alt: {en: "FFEngine installed next to Airflow in your test environment", tr: "Test ortamınızda Airflow'un yanına kurulan FFEngine"}}
+          t: {en: A trial in your test environment, tr: Test ortamında deneme}
+          p: {en: "We install the product in your test environment; your team tries it in its own development setup.", tr: "Ürünü test ortamınıza kuralım; ekibiniz kendi geliştirme ortamında denesin."}
+        - img: {src: {en: assets/img/engine/cizim-secenek-3-en.svg, tr: assets/img/engine/cizim-secenek-3-tr.svg}, alt: {en: "A separate FFEngine line carrying load from the main system to the target", tr: "Ana sistemden hedefe yük taşıyan ayrı FFEngine hattı"}}
+          t: {en: Taking load off the main system, tr: Yük devri}
+          p: {en: "Transfers you do not want weighing on the main system move with FFEngine, without touching production pipelines.", tr: "Ana sistemi yormasını istemediğiniz aktarımları FFEngine ile taşıyalım; üretim akışlarına dokunmadan."}
 
   - callout:
       logo: true
@@ -92,5 +164,5 @@ sections:
 
   - cta:
       h2: {en: "See FFEngine on your own tables", tr: "FFEngine'i kendi tablolarınızda görün"}
-      p: {en: "A demo with one of your sources takes an hour.", tr: "Kendi kaynaklarınızdan biriyle demo bir saat sürer."}
+      p: {en: "Bring the pipeline that troubles you most; we build the demo around it.", tr: "Sizi en çok zorlayan akışı getirin; demoyu onun üzerinden kuralım."}
       button: {label: {en: Request an FFEngine demo, tr: FFEngine demosu isteyin}, href: "contact/?product=ffengine"}

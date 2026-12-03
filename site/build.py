@@ -96,6 +96,12 @@ def shot_html(sh, lang, rel, link=None):
     return box + cap
 
 # ---------- bölüm render ----------
+def sec_img(sec, lang, rel):
+    """Bölüm görseli (img: {src, alt}); src dile göre {en, tr} olabilir (çizimlerin İngilizce kopyası). Verilmezse boş."""
+    im = sec.get("img")
+    if not im: return ""
+    return '<img class="sec-img" src="%s" alt="%s" loading="lazy">' % (img(rel, T(im["src"], lang, "img src")), H.escape(t(im.get("alt"), lang, "img alt")))
+
 def r_hero(sec, lang, rel, page):
     pid = page["page"].get("product")
     badges = "".join('<span class="badge %s">%s</span>' % (b.get("cls", "b-blue"), t(b["text"], lang, "badge")) for b in sec.get("badges", []))
@@ -182,7 +188,8 @@ def r_features(sec, lang, rel, page):
         if it.get("p"): body += "<p>%s</p>" % t(it["p"], lang, "feat")
         if it.get("ol"): body += "<ol>%s</ol>" % "".join("<li>%s</li>" % t(x, lang, "ol") for x in it["ol"])
         if it.get("list"): body += "<ul>%s</ul>" % "".join("<li>%s</li>" % t(x, lang, "li") for x in it["list"])
-        cards.append('<article class="card %s"><h3>%s%s</h3>%s</article>' % (it.get("cls", ""), ic(it.get("icon", "check")), t(it["t"], lang, "feat"), body))
+        top = sec_img(it, lang, rel).replace('class="sec-img"', 'class="card-img"')   # kart üstü görsel (img verilirse ikon yerine)
+        cards.append('<article class="card %s">%s<h3>%s%s</h3>%s</article>' % (it.get("cls", ""), top, "" if top else ic(it.get("icon", "check")), t(it["t"], lang, "feat"), body))
     return '<section class="sec"><div class="wrap"><h2>%s</h2>%s<div class="grid g%d">%s</div></div></section>' % (
         t(sec["h2"], lang, "h2"), '<p class="intro">%s</p>' % t(sec["intro"], lang) if sec.get("intro") else "", cols, "".join(cards))
 r_principles = r_features
@@ -193,13 +200,13 @@ def r_pains(sec, lang, rel, page):
         status = it.get("status"); tag = ' <span class="tag %s">%s</span>' % (status, t(SITE["ui"]["status"][status], lang)) if status else ""
         rows.append('<div class="pain"><div class="today"><div class="lbl">%s</div><p>%s</p></div><div class="with"><div class="lbl">%s%s</div><p>%s</p></div></div>' % (
             {"en": "Today", "tr": "Bugün"}[lang], t(it["today"], lang, "pain"), {"en": "With %s" % (PROD[page["page"]["product"]]["name"] if page["page"].get("product") else S["name"]), "tr": "%s ile" % (PROD[page["page"]["product"]]["name"] if page["page"].get("product") else S["name"])}[lang], tag, t(it["with"], lang, "pain")))
-    return '<section class="sec alt"><div class="wrap"><h2>%s</h2><div class="grid" style="gap:14px">%s</div></div></section>' % (t(sec["h2"], lang, "h2"), "".join(rows))
+    return '<section class="sec alt"><div class="wrap"><h2>%s</h2><div class="grid" style="gap:14px">%s</div>%s</div></section>' % (t(sec["h2"], lang, "h2"), "".join(rows), sec_img(sec, lang, rel).replace('class="sec-img"', 'class="sec-img below"'))
 
 def r_steps(sec, lang, rel, page):
     steps = "".join('<div class="step"><div class="n">%d</div><h4>%s</h4><p>%s</p></div>' % (i + 1, t(s["t"], lang, "step"), t(s.get("d"), lang, "step")) for i, s in enumerate(sec["items"]))
     dia = '<div class="frame" style="margin-top:22px"><div class="in">%s</div></div>' % part(sec["part"]) if sec.get("part") else ""
-    return '<section class="sec"%s><div class="wrap"><h2>%s</h2>%s<div class="steps">%s</div>%s</div></section>' % (
-        ' id="%s"' % sec["anchor"] if sec.get("anchor") else "", t(sec["h2"], lang, "h2"), '<p class="intro">%s</p>' % t(sec["intro"], lang) if sec.get("intro") else "", steps, dia)
+    return '<section class="sec"%s><div class="wrap"><h2>%s</h2>%s%s<div class="steps">%s</div>%s</div></section>' % (
+        ' id="%s"' % sec["anchor"] if sec.get("anchor") else "", t(sec["h2"], lang, "h2"), '<p class="intro">%s</p>' % t(sec["intro"], lang) if sec.get("intro") else "", sec_img(sec, lang, rel), steps, dia)
 
 def r_shots(sec, lang, rel, page):
     items = "".join('<figure style="margin:0"><div class="frame"><div class="bar"><i></i><i></i><i></i><span>%s</span></div><div class="in"><img src="%s" alt="%s" loading="lazy"></div></div></figure>' % (

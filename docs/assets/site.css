@@ -259,3 +259,8 @@ footer{background:none}
   .tbl.ask td{display:block;border:0;padding:0 0 6px}.tbl.ask td:first-child{font-size:.86rem}
   .tbl.gain td{padding-right:12px}
 }
+/* bölüm ve kart görselleri (FFEngine sayfası, 4 Aralık 2026) */
+.sec-img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--border);margin:0 0 26px}
+.sec-img.below{margin:26px auto 0;max-width:780px}
+.card-img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--border);margin:0 0 16px}
+.sec h2 .tag{font-size:.8rem;vertical-align:middle;margin-left:10px;white-space:nowrap}
