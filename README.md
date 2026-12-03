@@ -26,3 +26,12 @@ kart ızgaraları yerine ince çizgili sütunlar; ana sayfa hero'sunda gerçek �
 "Düz tasarım" bloğunda; blok üstteki eski kuralları ezer. Yeni düzen seçenekleri (verilmezse eski görünüm):
 `hero.shot` (çerçevesiz ekran görüntüsü, `theme: true` ise -dark/-light çifti), `products.layout: rows` + `shots`,
 `use_cases.layout: list`, `principles|features.layout: plain`. Önce/sonra görüntüleri depo dışında: `ffcore-pazarlama/_deneme-anasayfa/shots`.
+
+## Sürüm damgası (3 Aralık 2026)
+
+Her üretim çıktıya bir sürüm yazar; hangi sürümün yayında olduğu buradan doğrulanır. Mantık `deckkit/buildinfo.py` içinde.
+
+- Site: her sayfada `<meta name="build-version">` ve `docs/version.json`. Yayını doğrulamak için `https://fastflowsuite.com/version.json` ile yereldeki `docs/version.json` karşılaştırılır.
+- Alanlar: `version` (YYYY.AA.GG.NN, o günün kaçıncı farklı içeriği), `build_date`, `source_hash` (kaynak dosyaların özeti, sürümün asıl kimliği),
+  `git_parent` (üretim anındaki HEAD; çıktı kaynakla aynı commit'e girdiği için kendi commit'i yazılamaz, bir önceki yazılır).
+- Kaynak değişmediyse sürüm ve dosyalar değişmez; yeniden üretim boş fark üretir. Satır sonu farkı (CRLF) sürümü değiştirmez.

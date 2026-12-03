@@ -13,9 +13,11 @@ ASSETS = os.path.normpath(os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(ASSETS, "deckkit"))
 import yaml
 from deckkit import ICONS
+import buildinfo
 
 RELEASE = "--release" in sys.argv
 WARN = []
+BUILD = {}   # üretim damgası (deckkit/buildinfo.py); main() doldurur, head() her sayfaya yazar
 def warn(msg): WARN.append(msg)
 def die(msg): print("HATA:", msg); sys.exit(1)
 
@@ -276,7 +278,7 @@ def head(page, lang, rel):
         p = PROD[pid]
         ld = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": p["name"], "applicationCategory": "BusinessApplication",
               "operatingSystem": "Linux, Kubernetes, Docker", "description": T(p["one_liner"], lang), "url": page_url(page, lang), "publisher": {"@type": "Organization", "name": S["name"], "url": S["base_url"]}}
-    return ('<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><meta name="description" content="%s">%s'
+    return ('<meta charset="utf-8">' + buildinfo.meta_tags(BUILD) + '<meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><meta name="description" content="%s">%s'
             '<link rel="canonical" href="%s">%s<meta property="og:type" content="website"><meta property="og:site_name" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:locale" content="%s">'
             '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s">'
             '<link rel="icon" href="%s"><link rel="apple-touch-icon" href="%s"><link rel="stylesheet" href="%sassets/site.css">'
@@ -335,6 +337,10 @@ def render_404(lang):
 # ---------- dist ----------
 def main():
     dist = os.path.join(HERE, "dist")
+    # üretim damgası: yayınlanan docs/version.json (yoksa dist) önceki sürümdür; kaynak aynıysa sürüm değişmez
+    state = os.path.join(ASSETS, "docs", "version.json")
+    if not os.path.exists(state): state = os.path.join(dist, "version.json")
+    BUILD.update(buildinfo.stamp([os.path.join(HERE, "content"), os.path.join(HERE, "src"), os.path.join(HERE, "build.py"), os.path.join(ASSETS, "deckkit")], state, ASSETS))
     if os.path.isdir(dist): shutil.rmtree(dist)
     os.makedirs(os.path.join(dist, "assets"))
     shutil.copy(os.path.join(HERE, "src", "site.css"), os.path.join(dist, "assets", "site.css"))
@@ -356,6 +362,7 @@ def main():
     sm.append("</urlset>")
     io.open(os.path.join(dist, "sitemap.xml"), "w", encoding="utf-8", newline="").write("\n".join(sm))
     io.open(os.path.join(dist, "robots.txt"), "w", encoding="utf-8", newline="").write("User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % S["base_url"])
+    buildinfo.write(BUILD, os.path.join(dist, "version.json"))
     # dist doğrulama: iç bağlantılar ve varlıklar
     broken = []
     for root, _, files in os.walk(dist):
@@ -378,7 +385,7 @@ def main():
         if S.get("pages_cname"):  # özel alan adı yalnız DNS GitHub'a çevrilince (site.yaml pages_cname); yoksa github.io adresi açık kalır
             io.open(os.path.join(docs, "CNAME"), "w", encoding="utf-8", newline="").write(S["domain"] + "\n")
         print("docs/ güncellendi (GitHub Pages)")
-    print("dist hazır: %d sayfa (%d dil), %d dosya" % (len(PAGES) * len(LANGS), len(LANGS), n))
+    print("dist hazır: %d sayfa (%d dil), %d dosya · sürüm %s (kaynak %s)" % (len(PAGES) * len(LANGS), len(LANGS), n, BUILD["version"], BUILD["source_hash"]))
     if WARN:
         print("UYARI (%d):" % len(WARN)); [print(" -", w) for w in sorted(set(WARN))]
         if RELEASE: die("release kipinde uyarı kabul edilmez")
