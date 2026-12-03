@@ -12,7 +12,7 @@ site:
   default_lang: en
   langs: [en, tr]
   name: Axentra
-  family: FF              # ürün ailesi rozeti; açılımı yazılmaz, logo olarak tescil edilir
+  family: FF              # ürün ailesi rozeti; açılım "Fast Flow" yalnız ana sayfa üst satırı ve altbilgide (3 Aralık 2026); bitişik yazım yasak
   category:
     en: Enterprise Data & AI Solutions
     tr: Kurumsal Veri ve Yapay Zekâ Çözümleri
@@ -45,8 +45,8 @@ nav:
 
 footer:
   about:
-    en: "Axentra builds the FF product family: three enterprise products that work independently and, when used together, share data and metadata through open standards."
-    tr: "Axentra, FF ürün ailesini geliştirir: bağımsız çalışan ve birlikte kullanıldığında açık standartlarla veri ve metadata paylaşan üç kurumsal ürün."
+    en: "Axentra builds the FF (Fast Flow) product family: three enterprise products that work independently and, when used together, share data and metadata through open standards."
+    tr: "Axentra, FF (Fast Flow) ürün ailesini geliştirir: bağımsız çalışan ve birlikte kullanıldığında açık standartlarla veri ve metadata paylaşan üç kurumsal ürün."
   columns:
     - title: {en: Products, tr: Ürünler}
       links:

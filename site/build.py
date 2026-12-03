@@ -27,7 +27,7 @@ S = SITE["site"]; LANGS = S["langs"]; DEFAULT = S["default_lang"]
 PROD = {p["id"]: p for p in PRODUCTS["products"]}
 BANNED_TR = ["ajan", "sohbet botu", "çağrı merkezi", "dijital çalışan", "kiralayın", "devrim", "sorunsuz"]
 OLD_DOMAIN = "fastflowsuit.com"
-BANNED_BRAND = ["FastFlow", "FASTFLOW", "Fastflow", "fastflowtech"]   # bitişik yazım görünen metinde kalmaz (karar 30 Kasım 2026); ayrı "Fast Flow" ve alan adı fastflowsuite.com serbest (1 Aralık 2026)
+BANNED_BRAND = ["FastFlow", "FASTFLOW", "Fastflow", "fastflowtech"]   # bitişik yazım görünen metinde kalmaz (karar 30 Kasım 2026); ayrı "Fast Flow" yalnız çerçevede sayılan yerlerde, alan adı fastflowsuite.com serbest (3 Aralık 2026)
 
 # ---------- i18n ----------
 def T(v, lang, ctx=""):

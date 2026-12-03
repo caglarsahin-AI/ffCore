@@ -10,7 +10,7 @@ page:
 
 sections:
   - hero:
-      kicker: {en: "Axentra · FF product family", tr: "Axentra · FF ürün ailesi"}
+      kicker: {en: "Axentra · FF (Fast Flow) product family", tr: "Axentra · FF (Fast Flow) ürün ailesi"}   # açılım: kullanıcı kararı 3 Aralık 2026
       h1: {en: 'Integrate. Govern. <span class="accent">Empower.</span>', tr: 'Entegre Edin. Yönetin. <span class="accent">Güçlendirin.</span>'}
       lead:
         en: "Your data moving, your AI working inside your rules. FFCore and FFEngine each stand on their own; together they share data and metadata through open standards, so what you build today still fits tomorrow."
