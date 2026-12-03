@@ -116,6 +116,8 @@ FFEngine sayfası (4 Aralık 2026): ffengine-sunum destesinden taşınanlarla ye
 
 FFEngine konumu (4 Aralık 2026, kullanıcı kararı): FFEngine **bağımsız bir veri entegrasyon motorudur**; Apache Airflow içinde, AWS Lambda'da ya da tek başına çalışır. "Apache Airflow tabanlı", "Airflow üzerinde", "Airflow native", "Airflow içinde çalışır" bağımlılık okunduğu için ürün tanımında kullanılmaz. Form arayüzü Flow Studio yalnız Airflow'dadır; "formla kurun" vaadi Airflow'a özgü söylenir. Ürün cümlesi: "Veri akışını bir kez tanımlayın, istediğiniz yerde çalıştırın." Üst satır ve alt bilgi: "Kurumsal veri entegrasyon motoru". Airflow kullanan müşteriye ayrıca: Airflow'un yerine geçmez, yapmadığı veri taşıma işini üstlenir. (Önceki başlık "Veri akışlarını formla kurun, Airflow'da çalıştırın" aynı gün değiştirildi.)
 
+FF Governance kapsamı (4 Aralık 2026, kullanıcı teyidi): **Airflow şarttır.** FFEngine ile de onsuz da çalışır, ama Airflow olmadan çalışmaz; "bağımsız" sözcüğü FF Governance için yalnız "FFEngine'den bağımsız" anlamında ve Airflow gereği yanında söylenerek kullanılır. AWS Lambda'da ya da tek başına çalışan FFEngine akışlarını kapsamaz; "her FFEngine akışı izlenir" denmez, "Airflow'da çalışan FFEngine akışları" denir.
+
 ## İletişim
 
 Web: fastflowsuite.com · E-posta: contact@fastflowsuite.com (kalıcı, kullanıcı kararı 1 Aralık 2026). Video kapanış kartı

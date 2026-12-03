@@ -45,8 +45,8 @@ sections:
       points:
         - en: "<b>FFCore works without FFEngine.</b> It connects to your systems through OpenAPI tools, read-only SQL and document sources."
           tr: "<b>FFCore, FFEngine olmadan da çalışır.</b> Sistemlerinize OpenAPI araçları, salt okunur SQL ve belge kaynaklarıyla bağlanır."
-        - en: "<b>FF Governance runs with or without FFEngine.</b> It speaks OpenLineage, OpenMetadata and dbt, so it fits the tools you already run."
-          tr: "<b>FF Governance, FFEngine ile de onsuz da çalışır.</b> OpenLineage, OpenMetadata ve dbt konuşur, kullandığınız araçlara uyar."
+        - en: "<b>FF Governance runs with or without FFEngine; it requires Airflow.</b> It speaks OpenLineage, OpenMetadata and dbt, so it fits the tools you already run."
+          tr: "<b>FF Governance, FFEngine ile de onsuz da çalışır; Airflow gerektirir.</b> OpenLineage, OpenMetadata ve dbt konuşur, kullandığınız araçlara uyar."
         - en: "<b>Together they add visibility:</b> the data FFEngine prepares and FF Governance traces becomes the ground truth FFCore's assistants answer from."
           tr: "<b>Birlikte görünürlük artar:</b> FFEngine'in hazırladığı ve FF Governance'ın izlediği veri, FFCore asistanlarının cevap verdiği tek doğru olur."
 

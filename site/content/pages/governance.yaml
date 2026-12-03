@@ -57,12 +57,12 @@ sections:
           tr: "<b>Ayrı satılır.</b> Lisans ürün başına; kapsam ve ön koşullar için görüşelim."
 
   - diagram:
-      h2: {en: "Standalone, without FFEngine", tr: "FFEngine olmadan, bağımsız"}
+      h2: {en: "Without FFEngine, on your Airflow", tr: "FFEngine olmadan, Airflow'unuzun üzerinde"}   # Airflow şart (kullanıcı teyidi 4 Aralık 2026); "bağımsız" sözcüğü Airflow'suz çalışır diye okunuyordu
       part: governance-standalone
       bar: {en: "Airflow and dbt sources through OpenLineage", tr: "OpenLineage üzerinden Airflow ve dbt kaynakları"}
       points:
-        - en: "FF Governance can read supported metadata from Airflow and dbt directly."
-          tr: "FF Governance, Airflow ve dbt'den desteklenen metadata'yı doğrudan okuyabilir."
+        - en: "<b>Airflow is required.</b> FF Governance reads supported metadata from Airflow and dbt directly."
+          tr: "<b>Airflow şarttır.</b> FF Governance, Airflow ve dbt'den desteklenen metadata'yı doğrudan okur."
         - en: "<b>Deployed and licensed on its own.</b> FFEngine is not a prerequisite; adding it later brings pipeline revisions and mapping lineage without extra setup."
           tr: "<b>Tek başına kurulur ve lisanslanır.</b> FFEngine ön koşul değildir; sonradan eklendiğinde akış sürümleri ve eşleme soyağacı ek kurulum olmadan gelir."
 

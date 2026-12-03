@@ -169,8 +169,8 @@ sections:
   - callout:
       logo: true
       text:
-        en: "<b>With FF Governance:</b> every FFEngine pipeline is traced automatically: lineage, schema drift and run status on one screen."
-        tr: "<b>FF Governance ile:</b> her FFEngine akışı kendiliğinden izlenir: soyağacı, şema sapması ve çalışma durumu tek ekranda."
+        en: "<b>With FF Governance:</b> FFEngine pipelines running on Airflow are traced automatically: lineage, schema drift and run status on one screen. FF Governance requires Airflow."
+        tr: "<b>FF Governance ile:</b> Airflow'da çalışan FFEngine akışları kendiliğinden izlenir: soyağacı, şema sapması ve çalışma durumu tek ekranda. FF Governance için Airflow gerekir."
       link: {label: {en: "See FF Governance →", tr: "FF Governance'ı inceleyin →"}, href: "governance/"}
 
   - cta:
