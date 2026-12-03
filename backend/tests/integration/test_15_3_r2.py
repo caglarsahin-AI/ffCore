@@ -127,6 +127,21 @@ def test_15_3_r2_redelivered_activity_is_answered_once(tm):  # noqa: F811 - the 
     t["spawned"].clear()
 
 
+def test_15_3_r3_same_activity_id_in_two_conversations_is_answered_twice(tm):  # noqa: F811 - the imported fixture
+    """r3 (r2 review MINOR-1): an activity id is unique only within its conversation; two
+    questions from two chats with the same id are both questions, not one redelivery."""
+    t = tm
+    first = _activity(t["app_id"], t["asker"], "Fesih süresi nedir?", conversation="a:chat-1")
+    second = _activity(t["app_id"], t["analyst"], "İhbar süresi?", conversation="a:chat-2")
+    second["id"] = first["id"]
+    assert _send(t, first).status_code == 200
+    assert _send(t, second).status_code == 200
+    assert len(t["spawned"]) == 2
+    for work in t["spawned"]:
+        work.close()
+    t["spawned"].clear()
+
+
 # --- MINOR-1: one Slack app, its own team -----------------------------------------------------
 
 
