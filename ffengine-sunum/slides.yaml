@@ -28,19 +28,22 @@ slides:
     foot: Darboğazlar
     notes: "Dört maddeden hangisinin müşteride en çok acıttığını sorun; sunumun geri kalanını ona göre ağırlıklandırın."
     body:
-      - cards:
-          cols: 2
-          style: flex:1
-          items:
-            - {t: '<span style="font-size:18px">Yüksek toplam maliyet</span>', icon: pay, html: '<p style="font-size:15px;line-height:1.55;margin-top:6px">Lisans ve bakım bedelleri yüksek; donanım ve yükseltme maliyeti üstüne biner.</p>'}
-            - {t: '<span style="font-size:18px">Tedarikçi bağımlılığı</span>', icon: lock, html: '<p style="font-size:15px;line-height:1.55;margin-top:6px">Kapalı ekosistem; modern geliştirme ortamlarına geçişi zorlaştırır.</p>'}
-            - {t: '<span style="font-size:18px">Yetkinlik ve kuşak değişimi</span>', icon: user, html: '<p style="font-size:15px;line-height:1.55;margin-top:6px">Veri mühendisleri Python tabanlı ortamlara yöneliyor; eski araçları bilen ekip bulmak zorlaşıyor.</p>'}
-            - {t: '<span style="font-size:18px">Yavaş geliştirme</span>', icon: cal, html: '<p style="font-size:15px;line-height:1.55;margin-top:6px">Yeni bir akış günler, bazen haftalar alır; her eşleme karmaşık bir arayüzde elle kurulur.</p>'}
+      - split:
+          cols: 1fr 1fr
+          left:
+            - card: {t: Yüksek toplam maliyet, icon: pay, p: "Lisans ve bakım bedelleri yüksek; donanım ve yükseltme maliyeti üstüne biner."}
+            - card: {t: Tedarikçi bağımlılığı, icon: lock, p: "Kapalı ekosistem; modern geliştirme ortamlarına geçişi zorlaştırır."}
+            - card: {t: Yetkinlik ve kuşak değişimi, icon: user, p: "Veri mühendisleri Python tabanlı ortamlara yöneliyor; eski araçları bilen ekip bulmak zorlaşıyor."}
+            - card: {t: Yavaş geliştirme, icon: cal, p: "Yeni bir akış günler, bazen haftalar alır; her eşleme karmaşık bir arayüzde elle kurulur."}
+          right:
+            - frame: {html: '<img class="shot" src="img/il-darbogazlar.jpg" alt="Eski veri entegrasyon araçlarının dört darboğazı">', fit: true, bar: "Eski araçların dört darboğazı", bare: true}
       - callout: {text: "<b>FFEngine ile:</b> açık kaynak Airflow altyapısı ve veri taşıma motoru tek kurulumda bir araya gelir."}
 
   - title: Neden <span class="accent">Apache Airflow?</span>
     sub: "Veri orkestrasyonunda yaygın standart: kod olarak iş akışı, bağımlılığa göre yürütme, yatay ölçekleme."
     foot: Neden Airflow
+    bg: true
+    bg_img: bg-airflow.jpg
     notes: "Müşteri Airflow kullanıyorsa bu slaytı hızlı geçin. Kullanmıyorsa: FFEngine kurulumu Airflow'u da getirir."
     body:
       - cards:
@@ -48,23 +51,24 @@ slides:
           style: flex:1
           items:
             - {t: Orkestra şefi, icon: radar, p: "Veriyi kendisi taşımaz; dbt, Spark gibi araçları doğru sırada ve zamanda çalıştırır."}
-            - {t: Kod olarak iş akışı, icon: cite, p: "Arayüz kısıtı yerine Python. Git, CI/CD ve kod incelemesi veri işine standart olarak gelir."}
+            - {t: '<img src="img/python-logo.png" alt="" style="height:20px;width:auto"> Kod olarak iş akışı', p: "Arayüz kısıtı yerine Python. Git, CI/CD ve kod incelemesi veri işine standart olarak gelir."}
             - {t: Airflow 3, icon: bolt, p: "Olay odaklı tetikleme: dosya gelince ya da tablo güncellenince başlar. DAG sürümleme ile geçmiş koşular denetlenir."}
-            - {t: Dağıtık mimari, icon: server, p: "Scheduler ve Executor (Kubernetes ya da Celery) ile yatay ölçeklenir; görev sayısı yüke göre artar ve azalır."}
+            - {t: Dağıtık mimari, icon: server, p: "Scheduler ve Executor (Kubernetes ya da Celery) ile yatay ölçeklenir; görev sayısı yüke göre artar ve azalır.", html: '<img class="il" src="img/il-dagitik-olcek.jpg" alt="Dağıtık ölçekleme">'}
             - {t: Zamanlanmış betikten farkı, icon: check, p: "Saati değil, önceki işin bitmesini bekler. Sessizce çökmez, yeniden dener. Lisans bedeli yoktur."}
-            - {t: Topluluk ve güncellik, icon: globe, p: "Apache güvencesi, düzenli sürümler ve bağımsız sağlayıcı paketleri (AWS, Snowflake ve diğerleri)."}
+            - {t: Topluluk ve güncellik, icon: globe, p: "Apache güvencesi, düzenli sürümler ve bağımsız sağlayıcı paketleri (AWS, Snowflake ve diğerleri).", html: '<img class="il rel" src="img/airflow-surumler.png" alt="Apache Airflow sürümleri">'}
 
   - title: Apache Airflow <span class="accent">tek başına yetmiyor</span>
     sub: Orkestrasyonda güçlü; ama veri taşıma işinde standart ve hız konusunda boşluk bırakıyor.
     foot: Airflow'un sınırları
     notes: "Bu slayt Airflow'u kötülemez; boşluğu tarif eder. Müşterinin kendi DAG deposundan bir örnek varsa onu gösterin."
     body:
-      - cards:
-          cols: 2
-          style: flex:1
-          items:
-            - {t: '<span style="font-size:18px">Kod standardı sorunu</span>', icon: cite, html: '<ul style="margin-top:8px"><li style="font-size:15px;line-height:1.5;margin-bottom:8px"><b>Standart yok:</b> on mühendis, on farklı tarzda DAG.</li><li style="font-size:15px;line-height:1.5;margin-bottom:8px"><b>Bakım yükü:</b> her tablo için tekrar eden yüzlerce satır Python.</li><li style="font-size:15px;line-height:1.5"><b>Sürtünme:</b> küçük bir tablo eklemek için bile dosya değiştir, test et, yayına al.</li></ul>'}
-            - {t: '<span style="font-size:18px">Python eşiği</span>', icon: user, html: '<p style="font-size:15px;line-height:1.55;margin-top:8px">Akışı yalnız Python bilen veri mühendisleri yazabilir; analist ve iş birimi beklemek zorunda kalır.</p>'}
+      - split:
+          cols: 1fr 1fr
+          left:
+            - card: {t: Kod standardı sorunu, icon: cite, list: ["<b>Standart yok:</b> on mühendis, on farklı tarzda DAG.", "<b>Bakım yükü:</b> her tablo için tekrar eden yüzlerce satır Python.", "<b>Sürtünme:</b> küçük bir tablo eklemek için bile dosya değiştir, test et, yayına al."]}
+            - card: {t: '<img src="img/python-logo.png" alt="" style="height:20px;width:auto"> Python eşiği', p: "Akışı yalnız Python bilen veri mühendisleri yazabilir; analist ve iş birimi beklemek zorunda kalır."}
+          right:
+            - frame: {html: '<img class="shot" src="img/il-modern-kaos.jpg" alt="Python ve Airflow ile standartsız büyüyen akışlar">', fit: true, bar: "Standart olmadan büyüyen DAG deposu", bare: true}
       - callout: {text: "<b>FFEngine'in yaklaşımı:</b> Airflow'un orkestrasyon gücünü olduğu gibi kullanır; Airflow'un yapmadığı veri taşıma işini form tabanlı arayüz ve YAML tabanlı standart bir motorla üstlenir."}
 
   - title: 'Flow Studio: <span class="accent">Airflow içinde form tabanlı arayüz</span>'
@@ -94,12 +98,12 @@ slides:
     foot: Üç faz
     notes: "Vurgu: bir bölüm düşerse bütün akış başa dönmez, yalnız o bölüm yeniden denenir."
     body:
+      - html: '<img class="pano" src="img/il-uc-faz-pano.jpg" alt="Plan, Prepare, Run">'
       - phases:
           - {t: Plan, p: "Kaynak ve hedefin metadata'sı okunur: hangi tablolar, şema, bölümleme ve yetkiler. <b>Çıktı:</b> bölüm planı."}
           - {t: Prepare, p: "Hedef hazırlanır: tablo yoksa oluşturulur, geçici alanlar kurulur. <b>Çıktı:</b> hedef tablo veri almaya hazır."}
           - {t: Run, p: "Veri kaynaktan hedefe akışla taşınır; her bölüm bağımsız çalışır. <b>Çıktı:</b> satır sayısı, süre, hız."}
-      - frame: {part: ffengine-akis, fit: true, bar: "Kaynaktan raporlama veritabanına: FFEngine'in üç fazı", style: "flex:1"}
-      - callout: {text: "<b>Sonuç:</b> hata erken görünür (Plan), hazırlık tekrar çalıştırılabilir (Prepare), taşıma bölüm başına ölçeklenir (Run)."}
+      - callout: {text: "<b>Sonuç:</b> hata erken görünür (Plan), hazırlık tekrar çalıştırılabilir (Prepare), taşıma bölüm başına ölçeklenir (Run). Bir bölüm düşerse yalnız o bölüm yeniden denenir."}
 
   - title: Tek başına Airflow ve <span class="accent">FFEngine</span>
     sub: Airflow orkestrasyonda güçlü; yoğun veri taşımada tek başına yetmiyor. FFEngine bu boşluğu doldurur.
@@ -219,9 +223,13 @@ slides:
     foot: Sonraki adım
     notes: "Toplantıdan çıkarken üç seçenekten birini ve bir tarihi almış olun."
     body:
-      - phases:
-          - {t: Senaryolarınıza göre demo, p: "Sizi en çok zorlayan veri akışlarını paylaşın; demoyu onların üzerinden kuralım. Kurulum gerekmez."}
-          - {t: Test ortamında deneme, p: "Ürünü test ortamınıza kuralım; ekibiniz kendi geliştirme ortamında denesin."}
-          - {t: Yük devri, p: "Ana sistemi yormasını istemediğiniz aktarımları FFEngine ile taşıyalım; üretim akışlarına dokunmadan."}
+      - cards:
+          cols: 3
+          style: flex:1
+          cls: alt
+          items:
+            - {html: '<img class="il top" src="img/il-secenek-1.jpg" alt=""><h3>Senaryolarınıza göre demo</h3><p>Sizi en çok zorlayan veri akışlarını paylaşın; demoyu onların üzerinden kuralım. Kurulum gerekmez.</p>'}
+            - {html: '<img class="il top" src="img/il-secenek-2.jpg" alt=""><h3>Test ortamında deneme</h3><p>Ürünü test ortamınıza kuralım; ekibiniz kendi geliştirme ortamında denesin.</p>'}
+            - {html: '<img class="il top" src="img/il-secenek-3.jpg" alt=""><h3>Yük devri</h3><p>Ana sistemi yormasını istemediğiniz aktarımları FFEngine ile taşıyalım; üretim akışlarına dokunmadan.</p>'}
       - callout: {text: "<b>Sonraki adım:</b> üç seçenekten size uyanı seçelim ve kapsamı kısa bir görüşmede netleştirelim; hedef ölçülebilir bir ilk sonuç."}
       - callout: {text: "<b>FF (Fast Flow) ürün ailesi · İletişim:</b> fastflowsuite.com · contact@fastflowsuite.com"}

@@ -42,3 +42,10 @@ table.cmp.sm{font-size:12.5px}table.cmp.sm tbody td{padding:8px 12px 8px 0}
 .cap{font-size:12px}
 .split .card h3{font-size:15px}.split .card p{font-size:13.5px}
 .g4 .card p{font-size:14px}
+/* kaynak destedeki illüstrasyonlar geri kondu (kullanıcı kararı 3 Aralık 2026) */
+.card img.il{width:100%;height:auto;display:block;border-radius:6px;margin-top:10px}
+.card img.il.rel{width:auto;max-width:100%;max-height:150px}
+.card img.il.top{margin:-14px -16px 12px;width:calc(100% + 32px);max-width:none;border-radius:8px 8px 0 0;height:190px;object-fit:cover}
+.alt .card{padding-bottom:16px}.alt .card h3{font-size:17px}
+img.pano{width:100%;height:auto;max-height:230px;object-fit:cover;border-radius:8px;display:block;flex-shrink:0}
+.slide.bg-image::before{opacity:.22}
