@@ -63,7 +63,7 @@ sections:
         tr: "Sayısal sorular raporlama verinizi gerektirir (salt okunur SQL); bunlar pilotta sizinle birlikte kurulur."
 
   - audiences:
-      h2: {en: "Two readers, one platform", tr: "İki okuyucu, tek platform"}
+      h2: {en: "For business leaders, answers by role and permission. For technology leaders, control.", tr: "İş yöneticisine işine ve yetkisine göre cevap, teknoloji yöneticisine kontrol"}   # eski "İki okuyucu, tek platform" anlaşılmadı (kullanıcı 3 Aralık 2026)
       items:
         - who: {en: "Business leaders · CEO, CFO, board", tr: "İş yöneticileri · CEO, CFO, icra kurulu"}
           t: {en: "Answers you can act on", tr: "Üzerine karar verebileceğiniz cevaplar"}
