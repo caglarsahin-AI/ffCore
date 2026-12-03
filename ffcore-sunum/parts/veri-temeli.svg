@@ -17,7 +17,7 @@
     <line x1="576" y1="59" x2="604" y2="59" stroke="#9db0c2" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#vt-ar)"/>
 
     <rect x="610" y="24" width="570" height="70" rx="14" class="fp2 ac" stroke-width="2"/>
-    <image href="img/ffcore-logo.png" x="626" y="33" width="52" height="52"/>
+    <image href="img/ffcore-mark.png" x="620" y="27" width="64" height="64"/>
     <text x="692" y="53" font-size="19" font-weight="800">FFCore</text>
     <text x="692" y="76" font-size="13" class="m">YZ asistanları · bilgi tabanı · koruma · kayıt</text>
 

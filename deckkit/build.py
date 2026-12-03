@@ -194,6 +194,10 @@ if __name__ == "__main__":
     d = sys.argv[1]
     b = Builder(d)
     out = b.html()
+    # kırık görsel denetimi: img/ altındaki her atıf (src ve çizimlerdeki href) diskte olmalı; yoksa üretim durur (3 Aralık 2026: veri-temeli çiziminde eksik logo fark edilmedi)
+    import re
+    missing = sorted({m for m in re.findall(r'(?:src|href)="(img/[^"]+)"', out) if not os.path.exists(os.path.join(d, m))})
+    if missing: sys.exit("HATA: eksik görsel: " + ", ".join(missing))
     # üretim damgası (deckkit/buildinfo.py): kaynak = deste klasörü + deckkit; kaynak aynıysa sürüm ve dosyalar değişmez
     import buildinfo
     vj = os.path.join(d, "version.json")
