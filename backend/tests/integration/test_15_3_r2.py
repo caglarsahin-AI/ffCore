@@ -18,7 +18,6 @@ from ffcore.channels.teams import BotAuth
 from tests.integration.runs_fixtures import *  # noqa: F403 - fixtures
 from tests.integration.test_15_3_slack import (  # noqa: F401 - fixtures
     APP_TOKEN,
-    BOT,
     BOT_TOKEN,
     TEAM,
     sl,
@@ -151,7 +150,7 @@ def test_15_3_r2_slack_app_belongs_to_one_channel(sl):  # noqa: F811 - the impor
         .execute("SELECT config->>'bot_id' FROM channels WHERE id = %s", (s["channel_id"],))
         .fetchone()
     )
-    assert stored[0] == BOT.bot_id
+    assert stored[0] == s["bot_id"]
     again = s["admin"].post(_p(s["project_id"], "/channels"), json=_slack_body())
     assert again.status_code == 409, again.text
     assert again.json()["error"]["code"] == "channel_slack_app_taken"

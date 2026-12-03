@@ -129,9 +129,12 @@ def sl(
     make_project, make_user, client_factory, pg, harness, use_queue, app, app_settings, monkeypatch
 ):
     # r2 MINOR-1: creating (or re-keying) a Slack channel asks Slack who the app is (auth.test);
-    # no network here, so the Web API's answer is this workspace's bot.
+    # no network here, so the Web API's answer is this workspace's bot; one app per channel, so
+    # every test's channel has its own bot id (the database is shared between tests).
+    app_bot = SlackBot(user_id="UBOT", team_id=TEAM, bot_id=f"B{uuid.uuid4().hex[:8].upper()}")
+
     async def me(self):
-        return BOT
+        return app_bot
 
     monkeypatch.setattr(slack.WebApi, "me", me)
     project_id = make_project()
@@ -166,6 +169,7 @@ def sl(
         "created": created.json(),
         "admin": admin,
         "asker_id": asker_id,
+        "bot_id": app_bot.bot_id,
         "fake": fake,
         "asker": fake.add("UASKER", asker_email),
         "analyst": fake.add("UANALYST", analyst_email),
@@ -266,7 +270,12 @@ def test_15_3_slack_create_refusals(sl, body, code):
     assert response.status_code == 422 and response.json()["error"]["code"] == code
 
 
-def test_15_3_slack_connection_test_reports_its_code(sl):
+def test_15_3_slack_connection_test_reports_its_code(sl, monkeypatch):
+    # The fixture's auth.test answers for creation; here Slack is out of reach, as without network.
+    async def unreachable(self):
+        raise SlackError("slack_unreachable")
+
+    monkeypatch.setattr(slack.WebApi, "me", unreachable)
     tested = sl["admin"].post(_p(sl["project_id"], f"/channels/{sl['channel_id']}/test"))
     assert tested.status_code == 200, tested.text
     assert tested.json()["ok"] is False and tested.json()["code"] == "slack_unreachable"
