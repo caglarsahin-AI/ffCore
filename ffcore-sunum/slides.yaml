@@ -268,7 +268,7 @@ slides:
             - {t: Platform aboneliği, icon: cal, p: "Barındırma, yedek, güncelleme, izleme, model geçidi, destek. YZ asistanı sayısından bağımsız."}
             - {t: YZ asistanı başına işletme, icon: bolt, cls: warm, p: "Sınav setinin düzenli koşusu, prompt ve bilgi tabanı bakımı, kalite raporu."}
             - {t: Mesaj paketi, icon: tag, cls: green, p: Standart mesaj paketleri; kullanılmayan devreder. Hesap yapan işler mesaj saymaz. Tavan konsolda.}
-      - frame: {part: iki-profil, fit: true, bar: "Hizmet profili ↔ kendi sunucunuz: aynı ürün, aynı YZ asistanları"}
+      - frame: {part: iki-profil, fit: true, bar: "Model nerede çalışırsa çalışsın, kontrol katmanı FFCoredur: aynı ürün, aynı YZ asistanları"}
 
   - title: 'Pilot: <span class="accent">6 hafta, iki senaryo</span>, ölçülebilir çıkış kriteri'
     sub: Çıkış kriterini birlikte yazarız; 6. haftada "devam / genişlet / dur" kararı sayılara dayanır.
