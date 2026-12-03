@@ -1,0 +1,31 @@
+/* ffcore-sunum-v2 · düz tasarım (3 Aralık 2026): sitedeki sadeleştirmenin deste karşılığı.
+   Renk geçişi, parıltı ve gölge yok; vurgu tek renk; kartlar düz panel. Ortak deckkit/deck.css'i ezer. */
+.slide{background:var(--bg)}
+h1.t{font-weight:650;letter-spacing:-.6px}
+h1.t .accent,.cover h1 .accent{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--accent-2)}
+.card{background:var(--panel);box-shadow:none;border-radius:8px}.card::before{display:none}
+.icon,.warm .icon,.green .icon,.icon.w,.icon.g{background:none;border:0;color:var(--sub);width:auto;height:auto}.icon svg{width:17px;height:17px}
+.kpi{background:var(--panel);box-shadow:none;border-radius:8px}.kpi .val{background:none;color:var(--text)}
+.badge{border-radius:4px;background:none}
+.pi{background:var(--panel);box-shadow:none;border-radius:8px}.pi .ic,.pi.blue .ic{background:none;border:0}
+.callout{background:none;border:0;border-left:3px solid var(--accent-2);border-radius:0;box-shadow:none;padding:6px 0 6px 16px}
+.callout .ci{display:none}.callout .ct b{color:var(--text)}
+.frame{box-shadow:none;background:var(--panel);border-radius:8px}.frame .bar i{display:none}.frame .bar span{margin-left:0}
+.ph{background:var(--panel);box-shadow:none;border-radius:8px}.ph .n{display:none}
+.arch{background:none}.abox.engine{background:var(--panel-2);border:1px solid var(--accent-2);box-shadow:none;color:var(--text)}.abox.engine small{color:var(--sub)}
+.tbl{background:none;border:0;border-top:1px solid var(--border);border-radius:0}thead th{background:none;color:var(--sub)}
+.bub.u{background:var(--accent)}.btn.p{background:var(--accent)}.progress{background:var(--accent)}.nav{box-shadow:none}
+.notes b{color:var(--text)}
+/* kapak: ortalanmış ve parıltılı yerine sola dayalı ve düz */
+.cover{background:var(--bg);align-items:flex-start;text-align:left;padding-left:96px;padding-right:96px}
+.cover .logos{filter:none}.cover h1{font-weight:700;font-size:54px}.cover .meta{justify-content:flex-start}
+/* büyük cümle slaytı ve geniş tablolar */
+.st{display:flex;flex-direction:column;justify-content:center;flex:1;padding:0 0 10px}
+.st .big{font-size:50px;font-weight:700;letter-spacing:-1.2px;line-height:1.14;max-width:920px}
+.st .big::before{content:"";display:block;width:56px;height:4px;background:var(--accent-2);margin-bottom:26px}
+.st .sup{font-size:19px;color:var(--sub);margin-top:16px;max-width:820px;line-height:1.45}
+.st .four{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:56px}
+.st .four div{border-top:1px solid var(--border);padding-top:12px}.st .four b{display:block;font-size:20px;margin-bottom:6px}.st .four span{font-size:14.5px;color:var(--sub);line-height:1.45;display:block}
+table.wide{font-size:15px}table.wide thead th{font-size:11px;padding:8px 14px 8px 0}table.wide tbody td{padding:13px 14px 13px 0}
+table.wide td.q{color:var(--text);font-size:19px;font-weight:600}table.wide td.who{white-space:nowrap}
+table.wide td.cb{color:var(--text);font-weight:600;white-space:nowrap;font-size:16px}

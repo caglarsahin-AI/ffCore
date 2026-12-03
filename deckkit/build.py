@@ -175,6 +175,11 @@ class Builder:
                 '<div class="slide-foot"><span>%02d — %s</span><span>%s</span></div></section>') % (
             " active" if n == 1 else "", extra, self.brand(), n, self.total, s["title"], s.get("sub", ""), self.blocks(s.get("body")), s.get("notes", ""), n, s.get("foot", ""), self.meta.get("foot_right", ""))
 
+    def extra_css(self):
+        """Deste klasöründe style.css varsa ortak deck.css'in üstüne eklenir (desteye özel görünüm; yoksa hiçbir şey değişmez)."""
+        p = os.path.join(self.dir, "style.css")
+        return "\n" + io.open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+
     def html(self):
         secs = []
         for i, s in enumerate(self.spec["slides"], 1):
@@ -183,7 +188,7 @@ class Builder:
         return head + ('<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><style>%s</style></head><body>'
                 '<div class="progress" id="progress"></div><div class="deck">%s</div>'
                 '<div class="nav"><button id="prev" aria-label="Önceki">‹</button><span class="counter" id="counter">1 / %d</span><button id="next" aria-label="Sonraki">›</button><button id="notesb" aria-label="Notlar" title="Notlar (N)">N</button></div>'
-                '<script>%s</script></body></html>') % (self.meta.get("title", "FFCore sunumu"), CSS, "\n".join(secs), self.total, JS)
+                '<script>%s</script></body></html>') % (self.meta.get("title", "FFCore sunumu"), CSS + self.extra_css(), "\n".join(secs), self.total, JS)
 
 if __name__ == "__main__":
     d = sys.argv[1]
