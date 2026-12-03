@@ -191,7 +191,7 @@ slides:
 
   - title: 'Veri temeli: <span class="accent">toplamak ve standartlaştırmak</span> önce gelir'
     sub: YZ asistanı verisi kadar iyidir. Tablolar FFEngine ile, belgeler FFCore bilgi tabanıyla üç katmandan ve kalite kapılarından geçer.
-    foot: Veri temeli · FFEngine ve FFCore
+    foot: Veri temeli · FF (Fast Flow) ürün ailesi · FFEngine ve FFCore
     notes: "FFEngine ayrı bir FF ürünüdür (çatı: Axentra) (Apache Airflow üzerinde veri entegrasyonu); FF Governance (FFGov) onun yönetişim katmanıdır (soyağacı, şema sapması, entegrasyon durumu). Yapısal veride katmanlar bronz/silver/gold, belgede ham/silver/gold; bilgi tabanında üç kalite kapısı vardır (docs/bilgi-tabani.md). API kaynakları için hazır bağlayıcı olup olmadığı müşteri bazında doğrulanır; dışa aktarım yolu her durumda çalışır."
     body:
       - part: {name: veri-temeli, style: "flex:1;display:flex;align-items:center"}
@@ -296,7 +296,7 @@ slides:
             - card: {t: Beş soru, icon: cite, ol: ["Çalışanlar bilgiyi bugün nereden buluyor; en çok hangi soru tekrar ediyor?", "Hangi işlemler onaysız yürüyor; denetimde ne sorulur?", "Yapay zekâ harcaması ve çıktısı bugün nasıl ölçülüyor?", "Hangi sistemler var (CRM, ERP, destek, İK); raporu kim çekiyor?", "İlk iki senaryo hangi birimden başlasın?"]}
           right:
             - frame: {part: takvim, fit: true, bar: Keşif → teknik ön hazırlık → pilot başlar}
-            - callout: {logo: true, text: "<b>İletişim:</b> fastflowsuite.com · contact@fastflowsuite.com"}
+            - callout: {logo: true, text: "<b>FF (Fast Flow) ürün ailesi · İletişim:</b> fastflowsuite.com · contact@fastflowsuite.com"}
             - callout: {logo: true, text: "<b>Dürüst notlar:</b> web widget ve mesajlaşma kanalları (Teams, Slack, Mattermost) yol haritasında; tahmin ve anomali motoru pilotta birlikte kurulur; asistanlar arası görev devri yol haritasında."}
 
   - title: Ek · <span class="accent">Mimari</span> ve model seçenekleri
