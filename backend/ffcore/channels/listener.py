@@ -1,9 +1,12 @@
 """The channel listener (15-2b, S2b A): `python -m ffcore.channels.listener`, compose service
 `channel-listener`, the backend image.
 
-For every active Mattermost channel the listener takes the channel's Redis lease (one socket per
-channel, however many replicas run), opens the bot's WebSocket and answers each question through
-the same flow as the tests (`read_post` -> `chat.handle_post`). Next to the socket it sweeps the
+For every active chat channel the listener takes the channel's Redis lease (one socket per
+channel, however many replicas run), opens the channel's socket and answers each question through
+the same flow as the tests (`read_post` -> `chat.handle_post`): Mattermost's bot WebSocket (15-2b)
+and Slack's Socket Mode (15-3; a button press arrives there too -> `decisions.handle_press`).
+Teams calls in over HTTPS (api/channel_teams.py): its channels have no socket, the lease covers
+only the recovery sweep. Next to the socket it sweeps the
 channel's pending answers (channels/pending.py): a segment whose process died (a listener, or
 the backend after an approval button) is claimed and delivered again into its thread.
 
@@ -23,10 +26,11 @@ from datetime import UTC, datetime
 import anyio
 from sqlalchemy import select
 
-from ffcore.channels import chat, pending, service
+from ffcore.channels import chat, decisions, pending, service, slack, teams
+from ffcore.channels.dialect import ChannelApiError, Pressed
 from ffcore.channels.mattermost import (
+    IncomingPost,
     MattermostApi,
-    MattermostError,
     MattermostEvents,
     RestApi,
     WebSocketEvents,
@@ -41,6 +45,7 @@ from ffcore.runtime.queue import RunQueue, get_run_queue
 log = logging.getLogger(__name__)
 
 LEASE_PREFIX = "ffcore:channels:listener"
+KINDS = ("mattermost", "slack", "teams")  # chat channels; the widget has no listener
 RECONNECT_S = (1.0, 2.0, 5.0, 10.0, 30.0)
 ANSWERS_AT_ONCE = 16  # per channel; the channel's rate limit and LLM_SLOTS bound the rest
 ALERT_AFTER = 5  # failures in a row before the admins hear of it (r2 MINOR-3)
@@ -77,13 +82,36 @@ class Lease:
 
 
 def _api(channel: ChannelRow, settings: Settings) -> MattermostApi:
+    """The channel's client: Mattermost REST, Slack Web API, or the Teams Bot Connector."""
     secret = service.channel_secret(channel, settings)
-    return RestApi(channel.config["server_url"], secret["bot_token"], settings)
+    config = channel.config or {}
+    if channel.kind == "slack":
+        return slack.WebApi(secret["bot_token"], secret["app_token"], settings)
+    if channel.kind == "teams":
+        connector = teams.Connector(
+            config["app_id"], secret["app_password"], config["tenant_id"], settings
+        )
+        return teams.TeamsCall(api=connector)
+    return RestApi(config["server_url"], secret["bot_token"], settings)
 
 
-def _events(channel: ChannelRow, settings: Settings) -> MattermostEvents:
+def _events(channel: ChannelRow, settings: Settings) -> MattermostEvents | None:
+    """The channel's socket; None for Teams (it calls in, api/channel_teams.py)."""
+    if channel.kind == "teams":
+        return None
     secret = service.channel_secret(channel, settings)
+    if channel.kind == "slack":
+        opener = slack.WebApi(secret["bot_token"], secret["app_token"], settings)
+        return slack.SocketModeEvents(opener, settings)
     return WebSocketEvents(channel.config["server_url"], secret["bot_token"], settings)
+
+
+def _read(channel: ChannelRow, event: dict, bot) -> IncomingPost | Pressed | None:
+    if channel.kind == "mattermost":
+        return read_post(event, bot)
+    if channel.kind == "slack":
+        return slack.read_envelope(event, bot)
+    return None
 
 
 @dataclass
@@ -92,7 +120,7 @@ class Wiring:
 
     queue: RunQueue
     api_for: Callable[[ChannelRow, Settings], MattermostApi] = _api
-    events_for: Callable[[ChannelRow, Settings], MattermostEvents] = _events
+    events_for: Callable[[ChannelRow, Settings], MattermostEvents | None] = _events
     chunks: Callable[..., AsyncIterator[str]] = chat.run_chunks
     reconnect_s: tuple[float, ...] = RECONNECT_S
     poll_s: float | None = None  # default: a third of the lease
@@ -113,7 +141,7 @@ async def active_channels() -> list[ChannelRow]:
         rows = list(
             await session.scalars(
                 select(ChannelRow).where(
-                    ChannelRow.kind == "mattermost",
+                    ChannelRow.kind.in_(KINDS),
                     ChannelRow.status == "active",
                     ChannelRow.deleted_at.is_(None),
                 )
@@ -165,6 +193,16 @@ async def _answer(channel, post, api, settings, wiring, limiter) -> None:
             log.exception("channel_answer_failed channel=%s post=%s", channel.id, post.post_id)
 
 
+async def _press(channel, pressed, api, settings, wiring, limiter) -> None:
+    async with limiter:
+        try:
+            await decisions.handle_press(
+                channel, pressed, api, settings, wiring.queue, chunks=wiring.chunks
+            )
+        except Exception:  # noqa: BLE001 - one press's failure must not stop the channel
+            log.exception("channel_press_failed channel=%s", channel.id)
+
+
 async def _alert(channel, settings: Settings, code: str) -> None:
     """r2 MINOR-3: the project's admins hear that nobody is answering (03c alert, once per
     channel and hour; channel name and code only)."""
@@ -190,11 +228,13 @@ async def _listen(channel, api, events, settings, wiring, tg) -> None:
             bot = await api.me()
             async for event in events.events():
                 failures = 0
-                post = read_post(event, bot)
-                if post is not None:
-                    tg.start_soon(_answer, channel, post, api, settings, wiring, limiter)
+                item = _read(channel, event, bot)
+                if isinstance(item, Pressed):
+                    tg.start_soon(_press, channel, item, api, settings, wiring, limiter)
+                elif item is not None:
+                    tg.start_soon(_answer, channel, item, api, settings, wiring, limiter)
             log.warning("channel_socket_closed channel=%s", channel.id)
-        except MattermostError as exc:
+        except ChannelApiError as exc:
             log.warning("channel_socket_failed channel=%s code=%s", channel.id, exc.code)
             if failures + 1 >= ALERT_AFTER:
                 try:
@@ -242,12 +282,14 @@ async def serve_channel(
         async with anyio.create_task_group() as tg:
             tg.start_soon(_keep_lease, lease, tg.cancel_scope, every_s)
             tg.start_soon(_sweep, channel, api, settings, client, wiring, every_s)
-            tg.start_soon(_listen, channel, api, events, settings, wiring, tg)
+            if events is not None:
+                tg.start_soon(_listen, channel, api, events, settings, wiring, tg)
     finally:
         with anyio.CancelScope(shield=True):
-            close = getattr(api, "aclose", None)
-            if close is not None:
-                await close()
+            for owner in (api, getattr(api, "api", None), events):
+                close = getattr(owner, "aclose", None)
+                if close is not None:
+                    await close()
             await lease.release()
         log.info("channel_released channel=%s", channel.id)
 

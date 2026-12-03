@@ -1,7 +1,7 @@
 """What the platform itself says inside a chat channel (15-2), in the channel's language.
 
 The console's texts live in frontend/messages; these few lines are written by the backend into
-Mattermost (and, with 15-3, Slack and Teams). A channel's `config.locale` is `en` (the product
+Mattermost (15-2), Slack and Teams (15-3). A channel's `config.locale` is `en` (the product
 default) or `tr`; both catalogues have the same keys (unit test).
 """
 
@@ -29,6 +29,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "matched to a platform account; ask your administrator.",
         "identity_unverifiable": "Your Mattermost account signs in with an e-mail address and "
         "password, so the assistant cannot be sure the address is yours; ask your administrator.",
+        "identity_unverifiable_slack": "The assistant answers only members of this workspace "
+        "whose e-mail address Slack has confirmed (no guests or people from other organisations); "
+        "ask your administrator.",
+        "identity_unverifiable_teams": "The assistant answers only users of this organisation's "
+        "Microsoft tenant; ask your administrator.",
         "forbidden": "You are not allowed to decide this approval ({code}).",
         "approval_gone": "This approval is no longer open ({code}).",
         "rate_limited": "Too many messages right now; try again in a minute.",
@@ -54,6 +59,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "eşlenemiyorsunuz; yöneticinize başvurun.",
         "identity_unverifiable": "Mattermost hesabınız e-posta ve parolayla giriyor; asistan "
         "adresin size ait olduğundan emin olamıyor. Yöneticinize başvurun.",
+        "identity_unverifiable_slack": "Asistan yalnız bu çalışma alanının, e-posta adresi Slack "
+        "tarafından doğrulanmış üyelerine cevap verir (misafirler ve başka kurumlardan kişiler "
+        "değil); yöneticinize başvurun.",
+        "identity_unverifiable_teams": "Asistan yalnız bu kurumun Microsoft kiracısındaki "
+        "kullanıcılara cevap verir; yöneticinize başvurun.",
         "forbidden": "Bu onaya karar verme yetkiniz yok ({code}).",
         "approval_gone": "Bu onay artık açık değil ({code}).",
         "rate_limited": "Şu an çok fazla mesaj var; bir dakika sonra yeniden deneyin.",

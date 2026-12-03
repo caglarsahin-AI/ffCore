@@ -23,6 +23,7 @@ EXPECTED = {
     "/api/v1/widget/{channel_id}/embed": {"get"},
     "/api/v1/auth/exchange": {"post"},
     "/api/v1/channels/{channel_id}/mattermost/actions": {"post"},  # 15-2: called by Mattermost
+    "/channels/teams/messages": {"post"},  # 15-3: called by Bot Framework (outside /api/v1)
 }
 
 

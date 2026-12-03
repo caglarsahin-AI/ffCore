@@ -1,0 +1,36 @@
+# FFCore Slack app (package 15-3; docs/kanallar.md -> Slack -> Set it up).
+# api.slack.com/apps -> Create New App -> From an app manifest -> paste this file.
+# Socket Mode: the FFCore channel listener dials out to Slack; no request URL, no inbound port.
+# Change the names if you like; keep the scopes and events (FFCore refuses to guess without them).
+display_information:
+  name: FFCore Asistan
+  description: Ask your organisation's FFCore agent in Slack.
+features:
+  bot_user:
+    display_name: asistan
+    always_online: true
+  app_home:
+    # Direct messages to the app are questions (message.im).
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+oauth_config:
+  scopes:
+    bot:
+      - app_mentions:read # @asistan in a channel
+      - chat:write # answers, approval buttons, updating a decided approval
+      - im:history # direct messages to the app
+      - users:read # who is asking (workspace, guest, Slack Connect)
+      - users:read.email # their e-mail, to match a platform account
+settings:
+  event_subscriptions:
+    bot_events:
+      - app_mention
+      - message.im
+  interactivity:
+    # Button presses come over the Socket Mode connection (no request URL).
+    is_enabled: true
+  org_deploy_enabled: false
+  socket_mode_enabled: true
+  token_rotation_enabled: false
+# The app-level token (connections:write) is created by hand: Basic Information -> App-Level
+# Tokens -> Generate. FFCore needs it and the bot token (OAuth & Permissions) on the channel.

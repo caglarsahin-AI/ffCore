@@ -265,7 +265,8 @@ def test_15_2_connection_test_reports_its_code(mm):
 def test_15_2_kinds_list_mattermost_creatable(mm):
     items = {i["kind"]: i for i in mm["admin"].get("/api/v1/channel-kinds").json()["items"]}
     assert items["mattermost"] == {"kind": "mattermost", "available": True, "creatable": True}
-    assert not items["slack"]["creatable"] and not items["teams"]["creatable"]
+    llmaas = mm["settings"].deploy_profile == "llmaas"  # 15-3: Slack and Teams, llmaas only
+    assert items["slack"]["creatable"] is llmaas and items["teams"]["creatable"] is llmaas
 
 
 # --- questions ----------------------------------------------------------------------------------

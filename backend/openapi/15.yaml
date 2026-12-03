@@ -2,8 +2,9 @@ openapi: 3.1.0
 info:
   title: FFCore API
   description: 'Channels: the web widget (both profiles) with its embed setup and intranet token exchange,
-    Mattermost (both profiles) with its connection test and approval button callback, and the console''s
-    channel list, identities and last 24 hours (package 15).'
+    Mattermost (both profiles) with its connection test and approval button callback, Slack and Microsoft
+    Teams (llmaas only; Teams'' Bot Framework endpoint), and the console''s channel list, identities and
+    last 24 hours (package 15).'
   version: '0.15'
 paths:
   /api/v1/projects/{project_id}/channels:
@@ -391,9 +392,11 @@ paths:
       summary: Test the connection
       description: 'Mattermost: the server answers and the bot token is valid (`GET /api/v4/users/me`).
 
-        A failure is an answer with its code (`mattermost_unreachable`, `mattermost_token_invalid`,
+        Slack: `auth.test` with the bot token. Teams: the bot''s client-credentials token.
 
-        `mattermost_request_failed`), not an error: the screen shows it next to the channel.'
+        A failure is an answer with its code (`mattermost_unreachable`, `slack_token_invalid`,
+
+        `teams_token_invalid`, ...), not an error: the screen shows it next to the channel.'
       operationId: test_channel_api_v1_projects__project_id__channels__channel_id__test_post
       parameters:
       - name: project_id
@@ -783,6 +786,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorBody'
+  /channels/teams/messages:
+    post:
+      tags:
+      - channels
+      summary: An activity from Microsoft Teams (called by Bot Framework)
+      operationId: teams_messages_channels_teams_messages_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
 components:
   schemas:
     AccessMode:
@@ -864,6 +879,47 @@ components:
           description: 'Mattermost: also match accounts that sign in with Mattermost''s own e-mail and
             password (their owner can change the e-mail address and claim another person''s platform account).
             Off by default: only directory accounts (SSO, LDAP) are matched.'
+        team_id:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Team Id
+          description: 'Slack: the workspace''s team id (T…, E… for Enterprise Grid). Only its own members
+            are answered. Required for Slack: 422 channel_slack_config_missing.'
+        app_token:
+          anyOf:
+          - type: string
+            maxLength: 4096
+            minLength: 1
+          - type: 'null'
+          title: App Token
+          description: 'Slack: the app-level token (connections:write) that opens the Socket Mode connection.
+            Stored encrypted, never returned. `bot_token` is the bot token (xoxb).'
+        app_id:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: App Id
+          description: 'Teams: the bot''s Microsoft app id (the Azure Bot registration). Bot Framework''s
+            tokens must carry it as their audience. Required for Teams.'
+        tenant_id:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Tenant Id
+          description: 'Teams: the organisation''s Entra tenant id (single-tenant bot). Only its users
+            are answered. Required for Teams.'
+        app_password:
+          anyOf:
+          - type: string
+            maxLength: 4096
+            minLength: 1
+          - type: 'null'
+          title: App Password
+          description: 'Teams: the bot''s client secret. Stored encrypted, never returned.'
       additionalProperties: false
       type: object
       required:
@@ -934,6 +990,24 @@ components:
           title: Trust Email Accounts
           description: 'Mattermost only: e-mail/password accounts are matched too.'
           default: false
+        team_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Team Id
+          description: Slack only.
+        app_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: App Id
+          description: Teams only.
+        tenant_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tenant Id
+          description: Teams only.
         created_by:
           type: string
           title: Created By
@@ -950,7 +1024,7 @@ components:
           title: Signing Key
           description: 'The channel''s signing key, shown only in this answer (creation or rotation).
             Widget: the intranet backend signs its tokens with it. Mattermost: FFCore signs its approval
-            buttons with it; nothing to configure. Never returned again.'
+            buttons with it (Slack, Teams: likewise); nothing to configure. Never returned again.'
       additionalProperties: false
       type: object
       required:
@@ -1064,7 +1138,7 @@ components:
         creatable:
           type: boolean
           title: Creatable
-          description: 'Can be added now (15-2: widget and Mattermost).'
+          description: Can be added in this installation now.
       additionalProperties: false
       type: object
       required:
@@ -1153,6 +1227,24 @@ components:
           title: Trust Email Accounts
           description: 'Mattermost only: e-mail/password accounts are matched too.'
           default: false
+        team_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Team Id
+          description: Slack only.
+        app_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: App Id
+          description: Teams only.
+        tenant_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tenant Id
+          description: Teams only.
         created_by:
           type: string
           title: Created By
@@ -1301,6 +1393,43 @@ components:
           - type: 'null'
           title: Trust Email Accounts
           description: Mattermost only.
+        team_id:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Team Id
+          description: Slack only.
+        app_token:
+          anyOf:
+          - type: string
+            maxLength: 4096
+            minLength: 1
+          - type: 'null'
+          title: App Token
+          description: 'Slack: replaces it.'
+        app_id:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: App Id
+          description: Teams only.
+        tenant_id:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Tenant Id
+          description: Teams only.
+        app_password:
+          anyOf:
+          - type: string
+            maxLength: 4096
+            minLength: 1
+          - type: 'null'
+          title: App Password
+          description: 'Teams: replaces it.'
       additionalProperties: false
       type: object
       title: ChannelUpdate

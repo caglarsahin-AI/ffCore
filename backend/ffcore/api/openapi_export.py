@@ -11,7 +11,7 @@ import sys
 import yaml
 from fastapi.openapi.utils import get_openapi
 
-from ffcore.api import api_router, facade, internal, memories
+from ffcore.api import api_router, channel_teams, facade, internal, memories
 from ffcore.core.readiness import router as readiness_router
 
 PACKAGES = {
@@ -91,8 +91,8 @@ PACKAGES = {
         "version": "0.15",
         "description": "Channels: the web widget (both profiles) with its embed setup and "
         "intranet token exchange, Mattermost (both profiles) with its connection test and "
-        "approval button callback, and the console's channel list, identities and last 24 hours "
-        "(package 15).",
+        "approval button callback, Slack and Microsoft Teams (llmaas only; Teams' Bot Framework "
+        "endpoint), and the console's channel list, identities and last 24 hours (package 15).",
         "tags": {"channels"},
     },
     "17": {
@@ -114,6 +114,7 @@ def _routes_with_tags(tags: set[str]) -> list:
         + list(facade.router.routes)  # 06b: /v1, outside /api/v1
         + list(internal.facade_router.routes)
         + list(memories.internal_router.routes)  # 14: /internal/memories
+        + list(channel_teams.router.routes)  # 15-3: /channels/teams/messages
     )
     selected = []
     for route in routes:

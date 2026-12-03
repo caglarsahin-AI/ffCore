@@ -23,6 +23,7 @@ import httpx2
 from websockets.asyncio.client import connect
 from websockets.exceptions import InvalidStatus, WebSocketException
 
+from ffcore.channels.dialect import ChannelApiError
 from ffcore.core.config import Settings
 from ffcore.core.egress import (
     EgressError,
@@ -67,11 +68,8 @@ class MattermostUser:
     auth_service: str = ""
 
 
-class MattermostError(Exception):
-    def __init__(self, code: str, status: int | None = None):
-        super().__init__(code if status is None else f"{code} ({status})")
-        self.code = code
-        self.status = status
+class MattermostError(ChannelApiError):
+    """A Mattermost refusal or failure with its code (15-3: one kind of ChannelApiError)."""
 
 
 class MattermostApi(Protocol):

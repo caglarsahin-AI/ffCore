@@ -89,8 +89,8 @@ def test_15_1_slack_teams_llmaas_only_and_not_in_this_slice():
     for kind in ("slack", "teams"):
         assert kinds.PROFILES[kind] == ("llmaas",)
         assert not kinds.available(kind, _settings("airgap"))
-    # 15-1 built the widget, 15-2 Mattermost; Slack and Teams are refused until 15-3.
-    assert kinds.CREATABLE == ("widget", "mattermost")
+    # 15-1 built the widget, 15-2 Mattermost, 15-3 Slack and Teams (llmaas only, above).
+    assert kinds.CREATABLE == ("widget", "mattermost", "slack", "teams")
     assert kinds.PROFILES["mattermost"] == ("llmaas", "airgap")
 
 

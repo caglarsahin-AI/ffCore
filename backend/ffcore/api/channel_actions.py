@@ -29,17 +29,13 @@ from sqlalchemy import select
 
 from ffcore.api.common import SessionDep
 from ffcore.api.runs import QueueDep
-from ffcore.channels import actions, chat, service, texts, threads
+from ffcore.channels import actions, chat, decisions, service, texts
 from ffcore.channels.mattermost import MattermostApi, MattermostError, RestApi
 from ffcore.core.audit import request_context
-from ffcore.core.auth import Actor, project_grant
 from ffcore.core.config import Settings, get_settings
 from ffcore.core.errors import ApiError
 from ffcore.core.secrets import decrypt_json
-from ffcore.models.channels import ChannelIdentity, ChannelRow
-from ffcore.models.runs import Run
-from ffcore.runtime import resume
-from ffcore.services import approvals
+from ffcore.models.channels import ChannelRow
 
 log = logging.getLogger(__name__)
 
@@ -196,90 +192,49 @@ async def _decide(
     approval_id,
     decision,
 ):
-    """The answer to Mattermost, or (the next answer segment to run, the answer)."""
-    if channel.status != "active":
-        await _tell(api, body, texts.text(locale, "unavailable", code="channel_disabled"))
-        return await refuse(403, "channel_disabled")
-    sub = chat.mattermost_sub(str(body.get("user_id", "")))
-    identity = await session.scalar(
-        select(ChannelIdentity).where(
-            ChannelIdentity.channel_id == channel.id,
-            ChannelIdentity.external_user_id == service.external_user_id(sub, "", settings),
-        )
+    """The answer to Mattermost, or (the next answer segment to run, the answer). The decision
+    itself is channels/decisions.py (15-3: shared with Slack and Teams, unchanged)."""
+    outcome = await decisions.decide_press(
+        session,
+        channel,
+        chat.mattermost_sub(str(body.get("user_id", ""))),
+        approval_id=approval_id,
+        decision=decision,
+        settings=settings,
+        queue=queue,
+        request_id=request_id,
+        ip=ip,
     )
-    if identity is None or identity.user_id is None or identity.verified_at is None:
-        await _tell(api, body, texts.text(locale, "no_account"))
-        return await refuse(403, "channel_identity_unverified")
-    actor = Actor(actor_type="user", actor_id=str(identity.user_id))
-    grant, denied = await project_grant(actor, str(channel.project_id))
-    if grant is None:
-        await _tell(api, body, texts.text(locale, "forbidden", code=denied or "not_member"))
-        return await refuse(403, denied or "not_member", actor_id=actor.actor_id)
-    try:
-        row = await approvals.decide(
-            session,
-            project_id=channel.project_id,
-            approval_id=uuid.UUID(approval_id),
-            actor=actor,
-            grant=grant,
-            decision=decision,
-            note=None,
-            now=datetime.now(UTC),
-            request_id=request_id,
-            ip=ip,
-        )
-        after = await resume.resume_run(
-            session,
-            queue,
-            settings,
-            project_id=channel.project_id,
-            run_id=row.run_id,
-            actor=actor,
-            decision=decision,
-            comment=None,
-            request_id=request_id,
-            ip=ip,
-        )
-    except ApiError as exc:
-        await session.rollback()
-        key = "forbidden" if exc.status_code == 403 else "approval_gone"
-        await _tell(api, body, texts.text(locale, key, code=exc.code))
-        return _refused(exc.status_code, exc.code, exc.message)
-    run = await session.get(Run, row.run_id)
-    thread = (
-        await threads.thread_of(session, channel.id, run.conversation_id)
-        if run is not None and run.conversation_id is not None
-        else None
-    )
+    if outcome.status != 200:
+        await _tell(api, body, texts.text(locale, outcome.tell_key, **outcome.tell_values))
+        if outcome.audit:
+            return await refuse(outcome.status, outcome.code, actor_id=outcome.actor_id)
+        return _refused(outcome.status, outcome.code, outcome.message)
     who = str(body.get("user_name") or "")
     done = texts.text(locale, "approved_by" if decision == "approved" else "rejected_by", user=who)
     answer = {"update": {"props": {"attachments": [{"text": done}]}}}
-    if thread is None:
-        # A run started outside this channel (console, widget) decided here: its answer stays
-        # where it was asked; logged so the missing thread is visible.
-        log.warning("channel_action_no_thread channel=%s run=%s", channel.id, row.run_id)
-        return answer
-    target = chat.Target(channel_id=thread.external_channel_id, thread_id=thread.external_thread_id)
+    if outcome.target is None:
+        return answer  # decided outside a channel thread (logged by decide_press)
     # Registered before the hand-off: if this process stops before the segment even starts, the
     # channel's listener still finds it (15-2b, channels/pending.py).
     # r2 MAJOR-2: the thread decides whose eyes read the rest of the answer (room: placeholders).
     await chat.expect(
         settings,
         channel,
-        target,
-        run_id=row.run_id,
-        user_id=run.user_id,
-        after=after,
-        direct=thread.direct,
+        outcome.target,
+        run_id=outcome.run_id,
+        user_id=outcome.user_id,
+        after=outcome.after,
+        direct=outcome.direct,
     )
     work = chat.deliver(
         channel,
         api,
         settings,
-        target,
-        run_id=row.run_id,
-        user_id=run.user_id,
-        after=after,
-        direct=thread.direct,
+        outcome.target,
+        run_id=outcome.run_id,
+        user_id=outcome.user_id,
+        after=outcome.after,
+        direct=outcome.direct,
     )
     return work, answer

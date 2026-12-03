@@ -293,6 +293,9 @@ class Settings(BaseSettings):
     # channel across replicas) and renews it every third of this; an answer whose heartbeat is
     # older than twice this is recovered by the channel's listener.
     channel_listener_lease_s: int = Field(default=30, ge=5, le=300)
+    # 15-3 r2 (MAJOR-1): the most a Teams activity may weigh (POST /channels/teams/messages, the
+    # one internet-facing path); read only after the token's header and audience, 413 above it.
+    channel_teams_max_activity_bytes: int = Field(default=262144, ge=4096, le=4194304)
     # OIDC accounts with no sign-in for this many days are deactivated by identity_sync.
     oidc_inactive_after_days: int = Field(default=90, gt=0)
     # identity_sync refuses to deactivate when more than this share of the checked directory

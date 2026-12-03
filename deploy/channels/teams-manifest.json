@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.17",
+  "version": "1.0.0",
+  "id": "00000000-0000-0000-0000-000000000000",
+  "developer": {
+    "name": "Your organisation",
+    "websiteUrl": "https://intranet.example.com",
+    "privacyUrl": "https://intranet.example.com/privacy",
+    "termsOfUseUrl": "https://intranet.example.com/terms"
+  },
+  "name": {
+    "short": "FFCore Asistan",
+    "full": "FFCore Asistan"
+  },
+  "description": {
+    "short": "Ask your organisation's FFCore agent in Teams.",
+    "full": "Ask your organisation's FFCore agent in a personal chat or with an @mention in a team channel or group chat. Answers come with their sources; approvals come as cards."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1F4E79",
+  "bots": [
+    {
+      "botId": "00000000-0000-0000-0000-000000000000",
+      "scopes": ["personal", "team", "groupChat"],
+      "supportsFiles": false,
+      "isNotificationOnly": false
+    }
+  ],
+  "permissions": ["identity", "messageTeamMembers"],
+  "validDomains": ["intranet.example.com"]
+}

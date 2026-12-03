@@ -86,12 +86,34 @@ export function ChannelCard({ projectId, channel, onKey }: { projectId: string; 
           </>
         ) : (
           <>
-            <dt className="text-muted-foreground">{t("serverUrl")}</dt>
-            <dd className="font-mono break-all" data-testid="channel-server">
-              {channel.server_url}
-            </dd>
-            <dt className="text-muted-foreground">{t("callbackUrl")}</dt>
-            <dd className="font-mono break-all">{channel.callback_base_url}</dd>
+            {channel.kind === "mattermost" ? (
+              <>
+                <dt className="text-muted-foreground">{t("serverUrl")}</dt>
+                <dd className="font-mono break-all" data-testid="channel-server">
+                  {channel.server_url}
+                </dd>
+                <dt className="text-muted-foreground">{t("callbackUrl")}</dt>
+                <dd className="font-mono break-all">{channel.callback_base_url}</dd>
+              </>
+            ) : null}
+            {channel.kind === "slack" ? (
+              <>
+                <dt className="text-muted-foreground">{t("teamId")}</dt>
+                <dd className="font-mono break-all" data-testid="channel-team">
+                  {channel.team_id}
+                </dd>
+              </>
+            ) : null}
+            {channel.kind === "teams" ? (
+              <>
+                <dt className="text-muted-foreground">{t("appId")}</dt>
+                <dd className="font-mono break-all" data-testid="channel-app-id">
+                  {channel.app_id}
+                </dd>
+                <dt className="text-muted-foreground">{t("tenantId")}</dt>
+                <dd className="font-mono break-all">{channel.tenant_id}</dd>
+              </>
+            ) : null}
             <dt className="text-muted-foreground">{t("language")}</dt>
             <dd>{t(`languages.${channel.locale ?? "en"}`)}</dd>
           </>

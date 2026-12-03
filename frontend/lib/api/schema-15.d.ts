@@ -79,8 +79,9 @@ export interface paths {
         /**
          * Test the connection
          * @description Mattermost: the server answers and the bot token is valid (`GET /api/v4/users/me`).
-         *     A failure is an answer with its code (`mattermost_unreachable`, `mattermost_token_invalid`,
-         *     `mattermost_request_failed`), not an error: the screen shows it next to the channel.
+         *     Slack: `auth.test` with the bot token. Teams: the bot's client-credentials token.
+         *     A failure is an answer with its code (`mattermost_unreachable`, `slack_token_invalid`,
+         *     `teams_token_invalid`, ...), not an error: the screen shows it next to the channel.
          */
         post: operations["test_channel_api_v1_projects__project_id__channels__channel_id__test_post"];
         delete?: never;
@@ -201,6 +202,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/channels/teams/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** An activity from Microsoft Teams (called by Bot Framework) */
+        post: operations["teams_messages_channels_teams_messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -258,6 +276,31 @@ export interface components {
              * @description Mattermost: also match accounts that sign in with Mattermost's own e-mail and password (their owner can change the e-mail address and claim another person's platform account). Off by default: only directory accounts (SSO, LDAP) are matched.
              */
             trust_email_accounts?: boolean | null;
+            /**
+             * Team Id
+             * @description Slack: the workspace's team id (T…, E… for Enterprise Grid). Only its own members are answered. Required for Slack: 422 channel_slack_config_missing.
+             */
+            team_id?: string | null;
+            /**
+             * App Token
+             * @description Slack: the app-level token (connections:write) that opens the Socket Mode connection. Stored encrypted, never returned. `bot_token` is the bot token (xoxb).
+             */
+            app_token?: string | null;
+            /**
+             * App Id
+             * @description Teams: the bot's Microsoft app id (the Azure Bot registration). Bot Framework's tokens must carry it as their audience. Required for Teams.
+             */
+            app_id?: string | null;
+            /**
+             * Tenant Id
+             * @description Teams: the organisation's Entra tenant id (single-tenant bot). Only its users are answered. Required for Teams.
+             */
+            tenant_id?: string | null;
+            /**
+             * App Password
+             * @description Teams: the bot's client secret. Stored encrypted, never returned.
+             */
+            app_password?: string | null;
         };
         /** ChannelCreated */
         ChannelCreated: {
@@ -305,6 +348,21 @@ export interface components {
              * @default false
              */
             trust_email_accounts: boolean;
+            /**
+             * Team Id
+             * @description Slack only.
+             */
+            team_id?: string | null;
+            /**
+             * App Id
+             * @description Teams only.
+             */
+            app_id?: string | null;
+            /**
+             * Tenant Id
+             * @description Teams only.
+             */
+            tenant_id?: string | null;
             /** Created By */
             created_by: string;
             /**
@@ -319,7 +377,7 @@ export interface components {
             updated_at: string;
             /**
              * Signing Key
-             * @description The channel's signing key, shown only in this answer (creation or rotation). Widget: the intranet backend signs its tokens with it. Mattermost: FFCore signs its approval buttons with it; nothing to configure. Never returned again.
+             * @description The channel's signing key, shown only in this answer (creation or rotation). Widget: the intranet backend signs its tokens with it. Mattermost: FFCore signs its approval buttons with it (Slack, Teams: likewise); nothing to configure. Never returned again.
              */
             signing_key: string;
         };
@@ -380,7 +438,7 @@ export interface components {
             available: boolean;
             /**
              * Creatable
-             * @description Can be added now (15-2: widget and Mattermost).
+             * @description Can be added in this installation now.
              */
             creatable: boolean;
         };
@@ -440,6 +498,21 @@ export interface components {
              * @default false
              */
             trust_email_accounts: boolean;
+            /**
+             * Team Id
+             * @description Slack only.
+             */
+            team_id?: string | null;
+            /**
+             * App Id
+             * @description Teams only.
+             */
+            app_id?: string | null;
+            /**
+             * Tenant Id
+             * @description Teams only.
+             */
+            tenant_id?: string | null;
             /** Created By */
             created_by: string;
             /**
@@ -510,6 +583,31 @@ export interface components {
              * @description Mattermost only.
              */
             trust_email_accounts?: boolean | null;
+            /**
+             * Team Id
+             * @description Slack only.
+             */
+            team_id?: string | null;
+            /**
+             * App Token
+             * @description Slack: replaces it.
+             */
+            app_token?: string | null;
+            /**
+             * App Id
+             * @description Teams only.
+             */
+            app_id?: string | null;
+            /**
+             * Tenant Id
+             * @description Teams only.
+             */
+            tenant_id?: string | null;
+            /**
+             * App Password
+             * @description Teams: replaces it.
+             */
+            app_password?: string | null;
         };
         /** CurrentUser */
         CurrentUser: {
@@ -1624,6 +1722,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    teams_messages_channels_teams_messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
         };

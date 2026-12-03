@@ -4,6 +4,34 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-02 · 15-3 · Channels: Slack and Microsoft Teams (llmaas)
+
+- **What:** a project admin can add a **Slack** channel (workspace team id, bot token, app-level
+  token) and a **Microsoft Teams** channel (app id, tenant id, client secret), llmaas only. A
+  question by DM or `@mention` is answered in its thread (`channel=slack|teams`), approvals come
+  as Block Kit buttons / Adaptive Cards. Guide: `docs/kanallar.md` → Slack, Microsoft Teams.
+- **Who is answered:** Slack: members of the channel's workspace whose e-mail Slack confirmed (no
+  guests, no Slack Connect). Teams: users of the channel's tenant, e-mail from Microsoft's
+  directory. Everyone else: `channel_identity_unverifiable`, told and audited. No switch.
+- **Deploy:** Slack runs in the existing `channel-listener` (Socket Mode: no inbound port; with
+  the egress overlay the socket goes through the forward proxy). Teams calls
+  `POST /channels/teams/messages` on the TLS proxy's public listener (already forwarded since 12);
+  every call's Bot Framework token is verified, 503 `teams_keys_unavailable` when Microsoft's keys
+  cannot be fetched. Manifests: `deploy/channels/slack-manifest.yaml`, `teams-manifest.json`.
+- **Configuration:** add the hosts to `EGRESS_ALLOWLIST`: `slack.com,*.slack.com` (Slack),
+  `login.botframework.com,login.microsoftonline.com,smba.trafficmanager.net` (Teams). New
+  setting `CHANNEL_TEAMS_MAX_ACTIVITY_BYTES` (262144): the largest Teams activity read (413 above
+  it, before the token check).
+- **Public path limits:** the TLS proxy caps `/channels/teams/messages` at 1 MB and 20 requests a
+  second per address; anonymous refusals there are one audit row per address and minute.
+- **Slack app check:** creating a Slack channel (or changing its bot token or team id) asks Slack
+  who the app is: 422 for a refused token or another workspace, 409 `channel_slack_app_taken`
+  when another channel already uses the app.
+- **Behaviour (Mattermost unchanged):** the chat flow and the approval decision are now shared by
+  the three chat channels (`channels/adapters.py`, `channels/decisions.py`); Mattermost answers
+  and refuses exactly as before.
+- **Dependencies:** none (thin clients over `httpx2`, `websockets`, `pyjwt`, `cryptography`).
+
 ## 2026-12-01 · 15-2b · Mattermost channel listener
 
 - **What:** questions typed in Mattermost (DM to the bot, `@bot` in a room) are now picked up.

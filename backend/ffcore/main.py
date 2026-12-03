@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from ffcore.api import api_router, facade, internal, memories
+from ffcore.api import api_router, channel_teams, facade, internal, memories
 from ffcore.api.upload_limit import UploadSizeLimit
 from ffcore.channels.resolver import widget_session_resolver
 from ffcore.core.audit import ensure_audit_partitions
@@ -99,6 +99,8 @@ app.include_router(internal.facade_router)
 # 14: the worker's memory recall and extraction writes (service account only).
 app.include_router(memories.internal_router)
 app.include_router(readiness_router)
+# 15-3: Microsoft Teams calls the bot here, outside /api/v1 (the TLS proxy's one public path).
+app.include_router(channel_teams.router)
 # 05b: published MCP servers at /mcp/{key}/, the second external surface (PLAN 5 R1.2, C14).
 app.mount("/mcp", published_mcp)
 
