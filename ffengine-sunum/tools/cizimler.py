@@ -198,44 +198,39 @@ def secenek3():
     return svg(1536, 1024, '<g transform="translate(768 512) scale(1.12) translate(-768 -530)">%s</g>' % "".join(b))
 
 
-# ---------- 8 · göç: bir Informatica eşlemesinin dönüşümü (1536×400) ----------
+# ---------- 8 · göç mimarisi, yönetici görünümü (1536×410) ----------
 def goc():
-    """15. slaytın ana görseli. İçerik 6 Ekim 2026 kavram kanıtı dönüşümünden (FFEngine Informatica Göçü belgesi): sentetik veri, Oracle test ortamı."""
-    MONO = "font-family=\"Consolas,'Cascadia Mono',ui-monospace,monospace\""
-    b = []
-    # sol: Informatica eşlemesi
-    b += [box(16, 16, 440, 318, PANEL, LINE, 16), t(40, 54, "BUGÜN · INFORMATICA", 19, MUTED, 700, "start", 'letter-spacing="2"'),
-          t(40, 86, "m_D_YSM_YSR_TCUSTOMER", 22, TEXT, 600, "start", MONO)]
-    rows = ["7 × Source Qualifier", "Joiner · JNR_CUSTOMER", "Expression · ETL_DATE = SYSDATE", "Session · commit 10000", "Target · D_YSM_YSR_TCUSTOMER"]
-    for i, r in enumerate(rows):
-        y = 104 + i * 44
-        b += [box(40, y, 392, 36, PANEL2, LINE, 8, 2), t(56, y + 25, r, 20, SUB)]
-        if i < 4: b.append(line(236, y + 36, 236, y + 44, MUTED, 3))
-    # orta: dönüşüm motoru
-    b += [arrow(462, 175, 520, 175, ORANGE, 6), box(526, 60, 250, 230, PANEL2, ORANGE, 16, 4), t(651, 96, "FFEngine", 24, TEXT, 700, "middle"), t(651, 124, "dönüşüm motoru", 20, SUB, 400, "middle")]
-    for i, r in enumerate(("tanımı okur", "ara modele çevirir", "yapılandırmayı üretir")):
-        y = 142 + i * 46
-        b += [box(546, y, 210, 36, PANEL, LINE, 18, 2), t(651, y + 25, r, 19, TEXT, 400, "middle")]
-    b.append(arrow(782, 175, 840, 175, ORANGE, 6))
-    # sağ: üretilen yapılandırma
-    b += [box(846, 16, 674, 318, PANEL, GREEN, 16, 3), t(870, 54, "SONRA · FFENGINE YAPILANDIRMASI", 19, GREEN, 700, "start", 'letter-spacing="2"')]
-    code = [("source_type", " sql"), ("inline_sql", " |"), (None, "  SELECT g.TARAF_ID, g.AD, g.SOYAD, …"), (None, "         SYSDATE AS ETL_DATE"),
-            (None, "  FROM EDWH.YSM_TARAF_GUNCEL g"), (None, "  JOIN … 6 tablo daha"), ("target_table", " D_YSM_YSR_TCUSTOMER"),
-            ("load_method", " create_if_not_exists_or_truncate"), ("batch_size", " 10000")]
-    for i, (k, v) in enumerate(code):
-        y = 90 + i * 27
-        v = v.replace(" ", "\u00a0")
-        if k: b.append('<text x="870" y="%d" font-size="20" %s><tspan fill="%s">%s:</tspan><tspan fill="%s">%s</tspan></text>' % (y, MONO, CYAN, k, TEXT, v))
-        else: b.append('<text x="870" y="%d" font-size="20" fill="%s" %s>%s</text>' % (y, SUB, MONO, v))
-    b += [line(1300, 150, 1300, 198, YELLOW, 3), line(1300, 174, 1328, 174, YELLOW, 3), t(1338, 168, "Joiner + Expression", 18, YELLOW, 600), t(1338, 190, "kaynakta çalışan", 18, YELLOW), t(1338, 212, "tek SQL oldu", 18, YELLOW)]
-    # alt: dönüşüm raporu
-    chips = [(GREEN, "✓ 3 workflow → 3 DAG"), (GREEN, "✓ 7 tablolu join tek SQL"), (GREEN, "✓ 115 kolonluk upsert"), (YELLOW, "! 2 uyarı raporda onayınızı bekliyor: join koşulu, upsert anahtarı")]
-    x = 16
-    for col, lab in chips:
-        w = 34 + len(lab) * 10.2
-        b += [box(x, 350, w, 40, PANEL, col, 20, 2), t(x + 18, 377, lab, 19, TEXT if col == GREEN else YELLOW, 600)]
-        x += w + 14
-    return svg(1536, 400, "".join(b))
+    """15. slaytın ana görseli. CTO'ya anlatır gibi: neye erişir, nerede çalışır, kontrol kimde, nasıl kanıtlanır.
+    İlk sürüm bileşen adları ve yapılandırma kodu gösteriyordu; kullanıcı "yazılımcıya anlatır gibi" buldu (3 Aralık 2026). Kod ve araç jargonu yok."""
+    b = [box(8, 8, 1520, 394, "none", MUTED, 22, 2, 'stroke-dasharray="14 12"'), t(32, 40, "SİZİN AĞINIZ · veri ve tanımlar dışarı çıkmaz", 19, MUTED, 700, "start", 'letter-spacing="1.5"')]
+    Y, H = 58, 196
+    # 1 · mevcut varlıklar
+    b += [box(32, Y, 300, H, PANEL, LINE, 16), t(56, Y + 40, "Mevcut varlıklarınız", 24, TEXT, 700), db(88, Y + 100, 56, 52, BLUE),
+          t(132, Y + 88, "Informatica deposu", 19, TEXT), t(132, Y + 114, "iş akışları, eşlemeler", 17, SUB),
+          box(56, Y + 148, 252, 32, "none", BLUE, 16, 2), t(182, Y + 170, "yalnız okuma erişimi", 17, BLUE, 600, "middle")]
+    b.append(arrow(338, Y + 98, 388, Y + 98, ORANGE, 6))
+    # 2 · dönüşüm aracı
+    b += [box(394, Y, 370, H, PANEL2, ORANGE, 16, 4), t(418, Y + 40, "Dönüşüm aracı", 24, TEXT, 700)]
+    for k, (lab, d) in enumerate((("Okur", "veriye dokunmadan"), ("Çevirir", "ortak ara modele"), ("Üretir", "FFEngine iş akışlarını"))):
+        y = Y + 58 + k * 44
+        b += [box(418, y, 322, 36, PANEL, LINE, 18, 2), t(438, y + 25, lab, 19, ORANGE, 700), t(524, y + 25, d, 18, SUB)]
+    b.append(arrow(770, Y + 98, 820, Y + 98, ORANGE, 6))
+    # 3 · kontrol kapısı
+    b += [box(826, Y, 320, H, PANEL, YELLOW, 16, 3), t(850, Y + 40, "Kontrol kapısı", 24, TEXT, 700),
+          t(850, Y + 84, "✓ Doğrulama ve yetki kontrolü", 19, TEXT), t(850, Y + 118, "✓ Emin olunmayan nokta", 19, TEXT), t(874, Y + 144, "sizin onayınızı bekler", 19, SUB),
+          person(1096, Y + 126, 0.8, YELLOW)]
+    b.append(arrow(1152, Y + 98, 1202, Y + 98, GREEN, 6))
+    # 4 · sonuç
+    b += [box(1208, Y, 296, H, PANEL, GREEN, 16, 3), t(1232, Y + 40, "FFEngine'de çalışır", 24, TEXT, 700),
+          t(1232, Y + 84, "Airflow iş akışları", 20, TEXT), t(1232, Y + 112, "ekibinizin bugünkü ekranında", 18, SUB),
+          t(1232, Y + 150, "Sürümlü yapılandırma", 20, TEXT), t(1232, Y + 178, "kim, neyi, ne zaman değiştirdi", 18, SUB)]
+    # çevrilemeyenler raporu
+    b += [line(579, Y + H, 579, 292, YELLOW, 3, 'stroke-dasharray="6 8"'), arrow(579, 292, 620, 292, YELLOW, 4),
+          box(626, 270, 520, 44, PANEL, YELLOW, 22, 2), t(886, 299, "Çevrilemeyen her öğe raporda adıyla görünür", 19, YELLOW, 600, "middle")]
+    # kanıt bandı: paralel koşu
+    b += [line(182, Y + H, 182, 340, BLUE, 3), line(1356, Y + H, 1356, 340, GREEN, 3),
+          box(32, 340, 1472, 46, PANEL2, LINE, 23, 2), t(768, 370, "Kanıt: seçilen işler eski sistemle paralel koşar, iki çıktı satır satır karşılaştırılır", 20, TEXT, 600, "middle")]
+    return svg(1536, 410, "".join(b))
 
 
 if __name__ == "__main__":

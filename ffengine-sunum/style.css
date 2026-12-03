@@ -51,3 +51,4 @@ img.pano{width:100%;height:auto;max-height:310px;object-fit:contain;border-radiu
 .slide.bg-image::before{opacity:.22}
 /* 15. slayt: göç görseli tam genişlik */
 img.goc{width:100%;height:auto;display:block;flex-shrink:0}
+.goc-cap{font-size:13.5px;color:var(--sub);text-align:left;margin-top:8px}.goc-cap b{color:var(--text)}
