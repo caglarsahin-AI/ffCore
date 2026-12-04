@@ -1,0 +1,70 @@
+=== scen-020-sep2 main 07e3f7a5 2026-12-04 17:47:18
+
+=== 17:47:18 [ffcore-18qd] up
+ Container ffcore-18qd-mcp-search-1  Healthy
+ Container ffcore-18qd-mcp-sql-1  Healthy
+up exit=0
+
+=== 17:48:19 [ffcore-18qd] seed
+python -m tests.e2e.scenarios.seed
+seeded: projects ['hastane-a', 'klinik-b'], models ['chat-default', 'chat-fail', 'chat-slow', 'chat-tools'], agents in hastane-a; created 36, uploaded 15
+seed exit=0
+VECTOR_BACKEND=qdrant QDRANT_URL=http://qdrant:6333
+
+=== 17:49:19 [Q] baseline
+READY 200 [{"name": "warmup", "status": "ok", "code": null, "detail": null}, {"name": "models", "status": "ok", "code": null, "detail": "FAKE_EMBED=1: deterministic test models"}, {"name": "embed_dim", "status": "ok", "code": null, "detail": "chunks.embedding vector(1024), EMBED_DIM 1024"}, {"name": "ollama_context", "status": "skipped", "code": null, "detail": "no active Ollama model with limits.context_window and no published agent on Ollama"}, {"name": "vector_store", "status": "ok", "code": null, "detail": "qdrant"}, {"name": "llm_slots", "status": "ok", "code": null, "detail": "in_use=0/4 waiting: 
+SEARCH 200 hits 0 
+
+=== 17:49:33 [Q] stop qdrant
+ Container ffcore-18qd-qdrant-1  Stopped
+SEARCH 503 hits - {"error":{"message":"Qdrant: egress_dns_failed","type":"api_error","code":"vector_store_unavailable"}}
+READY 503 [{"name": "warmup", "status": "ok", "code": null, "detail": null}, {"name": "models", "status": "ok", "code": null, "detail": "FAKE_EMBED=1: deterministic test models"}, {"name": "embed_dim", "status": "ok", "code": null, "detail": "chunks.embedding vector(1024), EMBED_DIM 1024"}, {"name": "ollama_context", "status": "skipped", "code": null, "detail": "no active Ollama model with limits.context_window and no published agent on Ollama"}, {"name": "vector_store", "status": "failed", "code": "vector_store_unavailable", "detail": "qdrant"}, {"name": "llm_slots", "status": "ok", "code": null, "deta
+RUN e2e-yavas a1befe1f-e317-4c7d-bb1e-ad3cd9e33bda completed None
+-- services 30 s after the stop:
+agent-worker Up 2 minutes
+agent-worker-bg Up 2 minutes
+backend Up 3 minutes (healthy)
+fake-llm Up 3 minutes
+worker Up 2 minutes
+
+=== 17:51:00 [Q] start qdrant
+ Container ffcore-18qd-qdrant-1  Started
+SEARCH 200 hits 0 
+READY 200 [{"name": "warmup", "status": "ok", "code": null, "detail": null}, {"name": "models", "status": "ok", "code": null, "detail": "FAKE_EMBED=1: deterministic test models"}, {"name": "embed_dim", "status": "ok", "code": null, "detail": "chunks.embedding vector(1024), EMBED_DIM 1024"}, {"name": "ollama_context", "status": "skipped", "code": null, "detail": "no active Ollama model with limits.context_window and no published agent on Ollama"}, {"name": "vector_store", "status": "ok", "code": null, "detail": "qdrant"}, {"name": "llm_slots", "status": "ok", "code": null, "detail": "in_use=0/4 waiting: 
+
+=== 17:51:35 [ffcore-18qd] down -v
+ Volume ffcore-18qd_langfuse_minio_data  Removed
+
+=== 17:51:56 [ffcore-18ag] up
+ Container ffcore-18ag-mcp-search-1  Healthy
+ Container ffcore-18ag-mcp-sql-1  Healthy
+up exit=0
+
+=== 17:52:50 [ffcore-18ag] seed
+python -m tests.e2e.scenarios.seed
+seeded: projects ['hastane-a', 'klinik-b'], models ['chat-default', 'chat-fail', 'chat-slow', 'chat-tools'], agents in hastane-a; created 36, uploaded 15
+seed exit=0
+
+=== 17:53:40 [A2] external provider write
+PROVIDER_CREATE 201 {"id":"733f21f3-9728-41f9-ac0b-90938e3cf5d1","key":"ext-probe","label":"External probe","description":null,"driver":"openai_compatible","domains":["model"],"config":{"api_key":"***","base_url":"https://api.provider.example/v1"},"supports_te
+MODEL_CREATE 201 {"id":"2a47200c-a63c-47d8-9956-43bbd57ba781","project_id":"63a7e4b3-f791-49c1-ac3c-ad36f922232c","key":"ext-probe-chat","litellm_name":"hastane-a.ext-probe-chat","display_name":"ext-probe-chat","provider_id":"733f21f3-9728-41f9-ac0b-90938e3cf5d1","category":"llm","model_id":"gpt-x","capabilities":{"
+MODEL_ROW {"id": "2a47200c-a63c-47d8-9956-43bbd57ba781", "project_id": "63a7e4b3-f791-49c1-ac3c-ad36f922232c", "key": "ext-probe-chat", "litellm_name": "hastane-a.ext-probe-chat", "display_name": "ext-probe-chat", "provider_id": "733f21f3-9728-41f9-ac0b-90938e3cf5d1", "category": "llm", "model_id": "gpt-x", "capabilities": {"tool_calls": false, "reasoning": false, "structured_outputs": false}, "input_types"
+-- reconcile lines since the write:
+backend-1  | 2026-12-04 14:53:47,403 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+backend-1  | 2026-12-04 14:53:47,446 ERROR ffcore.litellm_reconcile litellm_model_not_written model=hastane-a.ext-probe-chat code=egress_offline
+backend-1  | 2026-12-04 14:53:47,446 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=1
+-- litellm model list names:
+"id":"hastane-a.chat-default"
+"id":"hastane-a.chat-fail"
+"id":"hastane-a.chat-slow"
+"id":"hastane-a.chat-tools"
+"id":"klinik-b.chat-default"
+"id":"klinik-b.chat-fail"
+"id":"klinik-b.chat-slow"
+"id":"klinik-b.chat-tools"
+
+=== 17:54:19 [ffcore-18ag] down -v
+ Volume ffcore-18ag_redis_data  Removed
+
+no separate-stack container left
+done

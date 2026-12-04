@@ -1,0 +1,101 @@
+=== scen-020-sep main 07e3f7a5 2026-12-04 17:35:25
+
+=== 17:35:25 [ffcore-18qd] up
+ Container ffcore-18qd-mcp-sql-1  Healthy
+ Container ffcore-18qd-mcp-search-1  Healthy
+up exit=0
+
+=== 17:36:59 [ffcore-18qd] seed
+python -m tests.e2e.scenarios.seed
+seed failed: SZL-2023-019_yazilim-lisans.pdf: failed vector_store_unavailable: vector publication failed
+make: *** [Makefile:135: seed] Error 1
+seed exit=2
+VECTOR_BACKEND=qdrant QDRANT_URL=http://qdrant:6333
+
+=== 17:37:39 [Q] baseline
+READY 503 [{"name": "warmup", "status": "ok", "code": null, "detail": null}, {"name": "models", "status": "ok", "code": null, "detail": "FAKE_EMBED=1: deterministic test models"}, {"name": "embed_dim", "status": "ok", "code": null, "detail": "chunks.embedding vector(1024), EMBED_DIM 1024"}, {"name": "ollama_context", "status": "skipped", "code": null, "detail": "no active Ollama model with limits.context_window and no published agent on Ollama"}, {"name": "vector_store", "status": "failed", "code": "vector_store_unavailable", "detail": "qdrant"}, {"name": "llm_slots", "status": "ok", "code": null, "deta
+SEARCH 503 hits - {"error":{"message":"Qdrant: egress_not_allowlisted","type":"api_error","code":"vector_store_unavailable"}}
+
+=== 17:37:55 [Q] stop qdrant
+ Container ffcore-18qd-qdrant-1  Stopped
+SEARCH 503 hits - {"error":{"message":"Qdrant: egress_not_allowlisted","type":"api_error","code":"vector_store_unavailable"}}
+READY 503 [{"name": "warmup", "status": "ok", "code": null, "detail": null}, {"name": "models", "status": "ok", "code": null, "detail": "FAKE_EMBED=1: deterministic test models"}, {"name": "embed_dim", "status": "ok", "code": null, "detail": "chunks.embedding vector(1024), EMBED_DIM 1024"}, {"name": "ollama_context", "status": "skipped", "code": null, "detail": "no active Ollama model with limits.context_window and no published agent on Ollama"}, {"name": "vector_store", "status": "failed", "code": "vector_store_unavailable", "detail": "qdrant"}, {"name": "llm_slots", "status": "ok", "code": null, "deta
+Failed: run e2e-yavas: 404 b'{"error":{"message":"Agent not found.","type":"not_found_error","code":"agent_not_found"}}'
+-- services 30 s after the stop:
+agent-worker Up 2 minutes
+agent-worker-bg Up 2 minutes
+backend Up 2 minutes (healthy)
+fake-llm Up 3 minutes
+worker Up 2 minutes
+
+=== 17:38:59 [Q] start qdrant
+ Container ffcore-18qd-qdrant-1  Started
+SEARCH 503 hits - {"error":{"message":"Qdrant: egress_not_allowlisted","type":"api_error","code":"vector_store_unavailable"}}
+READY 503 [{"name": "warmup", "status": "ok", "code": null, "detail": null}, {"name": "models", "status": "ok", "code": null, "detail": "FAKE_EMBED=1: deterministic test models"}, {"name": "embed_dim", "status": "ok", "code": null, "detail": "chunks.embedding vector(1024), EMBED_DIM 1024"}, {"name": "ollama_context", "status": "skipped", "code": null, "detail": "no active Ollama model with limits.context_window and no published agent on Ollama"}, {"name": "vector_store", "status": "failed", "code": "vector_store_unavailable", "detail": "qdrant"}, {"name": "llm_slots", "status": "ok", "code": null, "deta
+
+=== 17:39:34 [ffcore-18qd] down -v
+ Volume ffcore-18qd_qdrant_data  Removed
+
+=== 17:39:56 [ffcore-18ag] up
+ Container ffcore-18ag-mcp-sql-1  Healthy
+ Container ffcore-18ag-mcp-search-1  Healthy
+up exit=0
+
+=== 17:40:56 [ffcore-18ag] seed
+python -m tests.e2e.scenarios.seed
+seeded: projects ['hastane-a', 'klinik-b'], models ['chat-default', 'chat-fail', 'chat-slow', 'chat-tools'], agents in hastane-a; created 36, uploaded 15
+seed exit=0
+
+=== 17:41:53 [A] egress policy in the backend (no connection)
+PROFILE airgap OFFLINE True ALLOWLIST []
+ALLOW http://fake-llm:9999/v1
+ALLOW http://litellm:4000
+DENY https://api.openai.com/v1 egress_offline
+DENY https://api.anthropic.com egress_offline
+DENY https://huggingface.co egress_offline
+
+=== 17:42:03 [A] baseline run
+RUN e2e-yavas d8f59915-32de-4b09-8193-9e430d0a1b66 completed None
+
+=== 17:42:19 [A] stop fake-llm (the provider)
+ Container ffcore-18ag-fake-llm-1  Stopped
+RUN e2e-yavas 09c59428-bc74-43ba-b5f5-e5753d714ff2 failed model_unavailable
+
+=== 17:42:50 [A] external provider write
+PROVIDER_CREATE 201 {"id":"276d791b-4e61-4df8-9386-fbebec8ea8cf","key":"ext-probe","label":"External probe","description":null,"driver":"openai_compatible","domains":["model"],"config":{"api_key":"***","base_url":"https://api.provider.example/v1"},"supports_te
+MODEL_CREATE 201 {"id":"b3b15fbe-8539-4d27-895b-fa77b30d7a7b","project_id":"51d919c1-c978-44a7-aaa4-e17bc1b3b328","key":"ext-probe-chat","litellm_name":"hastane-a.ext-probe-chat","display_name":"ext-probe-chat","provider_id":"276d791b-4e61-4df8-9386-fbebec8ea8cf","category":"llm","model_id":"gpt-x","capabilities":{"
+MODEL_ROW {"id": "b3b15fbe-8539-4d27-895b-fa77b30d7a7b", "project_id": "51d919c1-c978-44a7-aaa4-e17bc1b3b328", "key": "ext-probe-chat", "litellm_name": "hastane-a.ext-probe-chat", "display_name": "ext-probe-chat", "provider_id": "276d791b-4e61-4df8-9386-fbebec8ea8cf", "category": "llm", "model_id": "gpt-x", "capabilities": {"tool_calls": false, "reasoning": false, "structured_outputs": false}, "input_types"
+-- hosts in litellm/backend/agent-worker logs since the stop:
+agent-worker Up 2 minutes
+agent-worker-bg Up 2 minutes
+backend Up 2 minutes (healthy)
+worker Up 2 minutes
+
+=== 17:43:09 [ffcore-18ag] down -v
+ Volume ffcore-18ag_redis_data  Removed
+
+=== 17:43:29 [ffcore-18ll] up
+ Container ffcore-18ll-mcp-search-1  Healthy
+ Container ffcore-18ll-mcp-sql-1  Healthy
+up exit=0
+
+=== 17:44:30 [ffcore-18ll] seed
+python -m tests.e2e.scenarios.seed
+seeded: projects ['hastane-a', 'klinik-b'], models ['chat-default', 'chat-fail', 'chat-slow', 'chat-tools'], agents in hastane-a; created 36, uploaded 15
+seed exit=0
+LOCAL_LOGIN=off
+
+=== 17:45:31 [L] checks
+PROVIDERS 200 {"local":false,"ldap":false,"oidc":true}
+MEMBER_LOGIN 403 {"error":{"message":"Sign in with your organisation account.","type":"permission_error","code":"local_login_disabled"}} cookie: False
+MEMBER_WRONG_PW 401 {"error":{"message":"Email or password is incorrect.","type":"authentication_error","code":"invalid_credentials"}}
+ADMIN_LOGIN ok superadmin: None
+AUDIT auth.login denied {}
+AUDIT auth.login denied {}
+AUDIT auth.login denied {}
+
+=== 17:45:38 [ffcore-18ll] down -v
+ Network ffcore-18ll_default  Removed
+
+no separate-stack container left
+done

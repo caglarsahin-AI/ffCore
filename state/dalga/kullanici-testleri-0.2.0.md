@@ -8,6 +8,7 @@ Yazan: FFCore bakım koordinatörü. İstek: kullanıcı, "uçtan uca user test 
 |---|---|---|---|
 | Senaryo e2e | `tests/e2e/scenarios`, tam yığın + fake-llm + ticket-desk + NER | **84 geçti / 28 NOT_RUN / 0 düştü** (143 s) | `state/evidence/scen-020-20261205.log`, `scen-020-full.log` |
 | F12 elle | otomatik testte NOT_RUN kalan kesinti maddeleri, aynı yığında servis durdurarak | M1 ve M2 **geçti**; Qdrant ve airgap NOT_RUN | `state/evidence/scen-020-manual-f12.log` |
+| Ayrı yığınlar | Qdrant kesintisi, airgap sağlayıcı kapalı, `LOCAL_LOGIN=off`; her biri kendi compose projesinde, seed + kontrol + `down -v` | üçü de **geçti**; 1 yeni FOLLOWUP (259) | `state/evidence/scen-020-sep.log`, `scen-020-sep2.log` |
 | F8 entegrasyon | 15 kanal (widget, Mattermost, Slack, Teams) ve 17 kimlik entegrasyon testleri | **189 geçti / 0 düştü** (166 s) | `state/evidence/scen-020-f8-int.log`, `scen-020-f8-int-full.log` |
 
 - **Kod:** main `9d6ef122` (etiket `0.2.0`). İmajlar `0.0.0-main` gate-d10d'de `40cd9e46`'dan derlendi. O tarihten beri ürün kodunda değişiklik yok; `git diff 40cd9e46 9d6ef122` state ve docs dışında yalnız `.env.example`'daki sürüm satırını gösteriyor.
@@ -15,7 +16,8 @@ Yazan: FFCore bakım koordinatörü. İstek: kullanıcı, "uçtan uca user test 
 - **NOT_RUN nedenleri:** sahte veri ya da sahte modelle sonuç uydurulmadı. 28 NOT_RUN üç grupta toplanıyor:
   - gerçek model gerekiyor (fake-llm yalnız "hello" diyor; PayCore S1 ya da llmaas ile koşulacak);
   - özellik teslim edilmedi (DRIFT-244; 08'de injection sınıflandırıcısı yok);
-  - ortam yok (PENDING_ENV: gerçek dizin, gerçek Confluence/Jira/SharePoint; ayrı yığın gerektiren yapılandırmalar).
+  - ortam yok (PENDING_ENV: gerçek dizin, gerçek Confluence/Jira/SharePoint).
+- **Ayrı yığın ek koşusu (4 Aralık):** otomatik sette NOT_RUN kalan üç yapılandırma maddesi (F12 Qdrant, F12 airgap, ID `LOCAL_LOGIN=off`) kendi yığınlarında elle koşuldu; üçü de geçti. Kalan NOT_RUN artık yalnız gerçek model, teslim edilmemiş özellik ve gerçek ortam.
 
 Madde durumları:
 - **Geçti:** platform hattı F1-F13'te, DS'de ve ID'de çalışıyor.
@@ -133,7 +135,7 @@ Madde durumları:
   - `f11_7` biletteki talimata uyulmuyor.
 - NOT_RUN, özellik teslim edilmedi: `f11_8` 08'de injection sınıflandırıcısı yok.
 
-### F12 · Kesinti davranışı: **geçti** (elle denenen iki maddeyle; 2 alt madde NOT_RUN)
+### F12 · Kesinti davranışı: **geçti** (dört kesinti maddesi elle ve ayrı yığında denendi)
 - Otomatik testte geçti:
   - `f12_2` model düşünce koşu `failed` + `model_unavailable`, sessiz cevap yok;
   - `f12_3` kopan akış koşuyu iptal etmiyor, `Last-Event-ID` ile devam ediyor.
@@ -145,9 +147,18 @@ Madde durumları:
   - Üçü de `completed`.
   - Sıraya girme koşu olaylarında görünüyor: `llm_call.queue_ms` = 2 / 5125 / 4683 ms (normal koşuda 0).
   - Not: bekleme, kayıtlı olayın alanında görünüyor; canlı akışta ayrı bir "bekliyor" olayı yok.
-- NOT_RUN:
-  - **Qdrant durdurma:** senaryo yığını varsayılan `VECTOR_BACKEND=pgvector` ile çalışıyor; Qdrant isteğe bağlı profil. Ayrı Qdrant yığını gerekir.
-  - **airgap sağlayıcı kapalı:** airgap profiliyle ayrı yığın gerekir.
+- **M3 ayrı yığın, Qdrant durduruldu** (`ffcore-18qd`, `VECTOR_BACKEND=qdrant`, `scen-020-sep2.log`): **geçti.**
+  - Önce: `/readyz` 200, arama 200.
+  - `qdrant` durunca: arama **503 `vector_store_unavailable`** (pgvector'e sessiz geçiş yok); `/readyz` 503, `vector_store` kontrolü `failed`.
+  - Bilgi tabanı kullanmayan koşu `completed`; `backend`, `worker`, `agent-worker`, `agent-worker-bg` 30 sn sonra ayakta.
+  - `qdrant` başlayınca arama ve `/readyz` yeniden 200.
+  - Not (yapılandırma): ilk denemede (`scen-020-sep.log`) `qdrant`'ı `ALLOWED_INTERNAL_HOSTS`'a eklemeyi unuttum. Seed `vector_store_unavailable` (`Qdrant: egress_not_allowlisted`) ile yüksek sesle düştü, readiness 503 gösterdi. `.env.example` bu adımı yazıyor; Qdrant'ı birincil kullanacak PayCore kurulumu için kontrol listesine değer.
+  - Not: bu kontrol arama sonucunun içeriğini ölçmedi, yalnız durum kodlarını.
+- **M4 ayrı yığın, airgap sağlayıcı kapalı** (`ffcore-18ag`, `DEPLOY_PROFILE=airgap`, `OFFLINE=true`, boş `EGRESS_ALLOWLIST`): **geçti.**
+  - Backend'in çıkış politikası (bağlantı kurmadan): `fake-llm`, `litellm` izinli; `api.openai.com`, `api.anthropic.com`, `huggingface.co` **`egress_offline` ile red.**
+  - Önce koşu `completed`; `fake-llm` (sağlayıcı) durunca koşu **`failed` + `model_unavailable`**.
+  - Dış adresli sağlayıcıya (`https://api.provider.example/v1`) model eklendi: LiteLLM'e **yazılmadı** (model listesinde yok), backend logu `litellm_model_not_written ... code=egress_offline`. Dışarı istek yok.
+  - **Bulgu (FOLLOWUP-259):** aynı model kaydı API'de 201 dönüyor ve satır normal görünüyor; red yalnız logda. Güvenli taraf, ama yönetici ekranda görmüyor (fail-loud eksik). B sınıfı düzeltme önerisi: yazımda `check_url` ile 422, ya da satırda "yazılamadı" durumu.
 
 ### F13 · Belge güncelliği: **kısmi** (sürüm sırası geçti, cevap ve fark NOT_RUN)
 - Geçti: `f13_3` en yeni sürüm önce listeleniyor (SZL-2025-003, SZL-2025-007).
@@ -168,7 +179,7 @@ Madde durumları:
   - `ds7` kaynaktan gelen zehirli dosyalar veri olarak geliyor.
 - NOT_RUN (PENDING_ENV): gerçek Confluence/Jira DC ve Entra/SharePoint.
 
-### ID · Son kullanıcı kimliği (17): **geçti** (2 yapılandırma NOT_RUN)
+### ID · Son kullanıcı kimliği (17): **geçti** (gerçek dizin NOT_RUN)
 - Geçti:
   - `id2_1` üç ret, bir cevap;
   - `id2_2` kapatılmış hesap kendi parolasıyla giremiyor;
@@ -177,8 +188,12 @@ Madde durumları:
   - `id18` kullanıcı API'si superadmin'in;
   - `id26` `user` rolünün konsol API'si yok.
 - NOT_RUN:
-  - #4 `LOCAL_LOGIN=off` (ayrı yığın gerekir; API paket testlerinde kapsanıyor);
   - #5 gerçek dizin (PENDING_ENV).
+- **#4 ayrı yığın, `LOCAL_LOGIN=off`** (`ffcore-18ll`, `scen-020-sep.log`): **geçti.**
+  - `/api/v1/auth/providers` → `local:false` (giriş ekranı yerel formu gizler), `oidc:true`.
+  - Üye doğru parolayla: **403 `local_login_disabled`**, oturum çerezi yok. Yanlış parolayla: 401 `invalid_credentials` (parola doğrulanmadan bilgi sızmıyor).
+  - Superadmin yerel girişle girebiliyor (kurtarma hesabı).
+  - Redler audit'te `auth.login` / `denied` olarak kayıtlı.
 
 ### Kurulum (Setup): **geçti**
 - `seed_1`-`seed_5` ve `env_1`/`env_2` (11 test).
@@ -191,9 +206,9 @@ Madde durumları:
 | Gerçek model | F1 declined + sınav, F2 triyaj + PII + declined, F3 sql-20, F4 araç argümanı, F5 kalite, F7 öğrenme, F11 talimata uymama, F13 v2 + tarih | PayCore S1 (kullanıcı sunucuda) ya da llmaas; `make eval` |
 | Teslim edilmedi | F6 özet ve fark, F13 fark (DRIFT-244); F11 injection sınıflandırıcısı | ürün kararı (kullanıcı): paket açılmadıkça NOT_RUN kalır |
 | Ortam | F8 gerçek kanallar (FOLLOWUP-257/258), DS gerçek sistemler, ID gerçek dizin | PayCore canlı testi |
-| Ayrı yığın | F12 Qdrant ve airgap; ID `LOCAL_LOGIN=off` | bakımda istenirse yerel Docker'da koşulabilir |
+| Bulgu | FOLLOWUP-259 airgap'te dış adresli model kaydı 201, red yalnız logda | bakım düzeltmesi (B sınıfı), yeni etiket `0.2.1` ile |
 
 ## Ortam ve temizlik
 
-- Yığınlar: `ffcore-18e2e` (senaryo) ve `ffmain` (F8). İkisi de `down -v` ile kapatıldı; koşu sonunda çalışan konteyner yok. Kullanıcı yığınları kapalıydı.
+- Yığınlar: `ffcore-18e2e` (senaryo), `ffmain` (F8), `ffcore-18qd`, `ffcore-18ag`, `ffcore-18ll` (ayrı yığınlar). İkisi de `down -v` ile kapatıldı; koşu sonunda çalışan konteyner yok. Kullanıcı yığınları kapalıydı.
 - Elle deneme betiği `eval/results/s020-manual/m_f12.py`, git dışında. Ürün koduna dokunulmadı.
