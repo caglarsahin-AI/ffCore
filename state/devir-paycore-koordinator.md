@@ -45,4 +45,4 @@ Sunucu ya da gerçek uç olmadan kapanamayan kayıtlar (`ffcore/state/BLOCKERS.m
 
 ## 6. Model
 
-Kullanıcı kararı bekleniyor; FFCore'da 24 Kasım'dan beri bütün roller Opus 5.5 (koordinatör dahil).
+**Fable 5.2** (`claude-fable-5-2`; kullanıcı kararı 5 Aralık 2026). Oturumu açarken modeli doğrula. FFCore'da 24 Kasım'dan beri bütün roller Opus 5.5; PayCore'da açılacak işçi ve inceleyicilerin modeli ayrıca kullanıcıyla teyit edilir.
