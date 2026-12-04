@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyCatalog, eligibleProviders, notInGateway, parseExtraBody, parseList, parseNumber } from "@/lib/model-form";
+import { applyCatalog, eligibleProviders, gatewayProblem, isKnownGatewayProblem, parseExtraBody, parseList, parseNumber } from "@/lib/model-form";
 
 const provider = (over: object) => ({
   id: "p1",
@@ -77,9 +77,12 @@ describe("test_10af_15_model_form", () => {
     expect(parseList("")).toEqual([]);
   });
 
-  it("marks an active llm model with upstream_api=responses as not in the gateway (01 refuses it)", () => {
-    expect(notInGateway({ category: "llm", upstream_api: "responses", is_active: true })).toBe(true);
-    expect(notInGateway({ category: "llm", upstream_api: "chat", is_active: true })).toBe(false);
-    expect(notInGateway({ category: "embedding", upstream_api: "responses", is_active: true })).toBe(false);
+  it("reads the gateway problem the API reports on the row (FOLLOWUP-259)", () => {
+    // FOLLOWUP-259: the server decides (reconcile rules); the list only reads the row.
+    expect(gatewayProblem({ gateway_problem: { code: "egress_offline", detail: "x" } })).toBe("egress_offline");
+    expect(gatewayProblem({ gateway_problem: null })).toBeNull();
+    expect(gatewayProblem({})).toBeNull();
+    expect(isKnownGatewayProblem("egress_offline")).toBe(true);
+    expect(isKnownGatewayProblem("some_new_code")).toBe(false);
   });
 });

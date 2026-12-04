@@ -177,6 +177,62 @@ def test_03a_provider_in_use_409(root, make_project):
     assert (response.status_code, response.json()["error"]["code"]) == (409, "provider_in_use")
 
 
+def _with_settings(app, app_settings, **update):
+    from ffcore.core.config import get_settings
+
+    changed = app_settings.model_copy(update=update)
+    app.dependency_overrides[get_settings] = lambda: changed
+
+
+def test_259_model_the_gateway_refuses_shows_why(root, app, app_settings, make_project):
+    """FOLLOWUP-259: airgap (OFFLINE) and an external provider address: the row is saved, but
+    LiteLLM never gets it; the API says so on the row (before: only a backend log line)."""
+    _with_settings(app, app_settings, offline=True, allowed_internal_hosts=["ollama"])
+    project = make_project()
+    external = _provider(root, [project], "openai", config={"api_key": "dummy-not-secret"})
+    created = root.post(
+        f"{API}/projects/{project}/models", json=_model(external, key="ext", model_id="gpt-x")
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["gateway_problem"]["code"] == "egress_offline", created.json()
+    mid = created.json()["id"]
+    got = root.get(f"{API}/projects/{project}/models/{mid}").json()
+    assert got["gateway_problem"]["code"] == "egress_offline"
+    listed = {m["key"]: m for m in root.get(f"{API}/projects/{project}/models").json()["data"]}
+    assert listed["ext"]["gateway_problem"]["code"] == "egress_offline"
+    patched = root.patch(f"{API}/projects/{project}/models/{mid}", json={"display_name": "Ext"})
+    assert patched.json()["gateway_problem"]["code"] == "egress_offline"
+
+
+def test_259_served_and_non_gateway_models_have_no_problem(
+    root, app, app_settings, make_project, probe
+):
+    _with_settings(app, app_settings, offline=True, allowed_internal_hosts=["ollama"])
+    project = make_project()
+    internal = _provider(root, [project])  # http://ollama:11434, an allowed internal host
+    chat = root.post(f"{API}/projects/{project}/models", json=_model(internal)).json()
+    assert chat["gateway_problem"] is None, chat
+    embed_provider = _provider(root, [project], "local_flagembedding", ("embedding",), {})
+    body = _model(embed_provider, key="embed", category="embedding", model_id="BAAI/bge-m3")
+    embed = root.post(f"{API}/projects/{project}/models", json=body).json()
+    assert embed["gateway_problem"] is None, embed  # embedding never goes to LiteLLM
+
+
+def test_259_unassigned_provider_is_a_gateway_problem(root, app, app_settings, make_project, pg):
+    """The API refuses to unassign a provider in use; a row written around it (a restore, SQL)
+    is the case the reconcile reports as provider_not_assigned, and so does the row now."""
+    _with_settings(app, app_settings, allowed_internal_hosts=["ollama"])
+    project = make_project()
+    provider = _provider(root, [project])
+    mid = root.post(f"{API}/projects/{project}/models", json=_model(provider)).json()["id"]
+    pg.execute(
+        "DELETE FROM provider_projects WHERE provider_id = %s AND project_id = %s",
+        (provider, str(project)),
+    )
+    got = root.get(f"{API}/projects/{project}/models/{mid}").json()
+    assert got["gateway_problem"]["code"] == "provider_not_assigned", got
+
+
 def test_03a_15_catalog_loader_idempotent(app, pg, tmp_path):
     first = anyio.run(catalog_loader.load, SEED)
     second = anyio.run(catalog_loader.load, SEED)
