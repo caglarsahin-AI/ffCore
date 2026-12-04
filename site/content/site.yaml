@@ -45,8 +45,8 @@ nav:
 
 footer:
   about:
-    en: "Axentra builds the FF (Fast Flow) product family: three enterprise products that work independently and, when used together, share data and metadata through open standards."
-    tr: "Axentra, FF (Fast Flow) ürün ailesini geliştirir: bağımsız çalışan ve birlikte kullanıldığında açık standartlarla veri ve metadata paylaşan üç kurumsal ürün."
+    en: "Axentra builds the FF (Fast Flow) product family. Its three enterprise products work independently and, when used together, share data and metadata through open standards."
+    tr: "Axentra, FF (Fast Flow) ürün ailesini geliştirir. Ailedeki üç kurumsal ürün bağımsız çalışır, birlikte kullanıldığında açık standartlarla veri ve metadata paylaşır."
   columns:
     - title: {en: Products, tr: Ürünler}
       links:
