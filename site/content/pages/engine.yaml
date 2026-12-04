@@ -86,6 +86,7 @@ sections:
         tr: "Informatica, Oracle ODI ya da IBM DataStage'den geçişte dönüşüm aracı mevcut tanımları okur, FFEngine'e çevirir ve emin olmadığı her noktayı onayınıza sunar. Hepsi sizin ağınızda çalışır. Kapsam desteklenen kaynak ve eşleme tipleriyle sınırlıdır ve değerlendirmede belirlenir."
       img:
         src: {en: assets/img/engine/cizim-goc-en.svg, tr: assets/img/engine/cizim-goc-tr.svg}
+        mobile: {en: assets/img/engine/cizim-goc-dikey-en.svg, tr: assets/img/engine/cizim-goc-dikey-tr.svg}
         alt:
           en: "Migration flow: existing repository with read-only access, conversion tool, control gate with your approval, pipelines running on FFEngine; below, old and new systems run in parallel and outputs are compared."
           tr: "Göç akışı: yalnız okuma erişimiyle mevcut depo, dönüşüm aracı, sizin onayınızla kontrol kapısı, FFEngine'de çalışan akışlar; altta eski ve yeni sistem paralel koşar, çıktılar karşılaştırılır."

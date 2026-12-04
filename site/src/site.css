@@ -264,3 +264,18 @@ footer{background:none}
 .sec-img.below{margin:26px auto 0;max-width:780px}
 .card-img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--border);margin:0 0 16px}
 .sec h2 .tag{font-size:.8rem;vertical-align:middle;margin-left:10px;white-space:nowrap}
+/* mobil menü (4 Aralık 2026): düğme .tools sınıfını kendisi taşıdığı için ".tools button" kuralı ona uymuyor, tarayıcının varsayılan gri düğmesi çıkıyordu;
+   ayrıca dar ekranda ".tools{margin-left:0}" düğmeyi logonun yanına itiyordu. Düğme sağda, site stilinde; açılan liste tam metin renginde. */
+.top .menu-btn{display:none;border:1px solid var(--border);background:transparent;color:var(--text);border-radius:6px;padding:7px 12px;font-family:inherit;font-size:.9rem;font-weight:600;line-height:1.2;cursor:pointer}
+.top .menu-btn[aria-expanded="true"]{background:var(--panel-2)}
+.tools a,.tools button{border-radius:6px;background:transparent}
+@media (max-width:900px){
+  .top .menu-btn{display:inline-block;margin-left:0;order:3}
+  .top .wrap>.tools:not(.menu-btn){margin-left:auto}
+  .nav{background:var(--bg);padding:4px 20px 12px;gap:0}
+  .nav a{color:var(--text);font-size:1rem;padding:13px 2px;border-radius:0;border-bottom:1px solid var(--border)}
+  .nav a:last-child{border-bottom:0}
+  .nav a:hover{background:none}
+  .nav a[aria-current="page"]{background:none;color:var(--accent);font-weight:600}
+}
+picture{display:block}

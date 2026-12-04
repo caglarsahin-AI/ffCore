@@ -23,6 +23,7 @@ FILES = {  # çıktı adı: kaynak yolu
     "cizim-secenek-2": "img/cizim-secenek-2.svg",
     "cizim-secenek-3": "img/cizim-secenek-3.svg",
     "cizim-goc": "parts/goc-mimarisi.svg",
+    "cizim-goc-dikey": "img/cizim-goc-dikey.svg",   # telefon sürümü; sayfada img.mobile ile bağlanır
 }
 EN = {  # çizimlerdeki metin → İngilizce (metin düğümünün tamamı eşleşir)
     "Standart yok": "No standard", "on mühendis, on farklı tarz": "ten engineers, ten styles", "Tek biçim": "One format", "her akış aynı kalıpta": "every pipeline the same shape",

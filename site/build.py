@@ -97,9 +97,13 @@ def shot_html(sh, lang, rel, link=None):
 
 # ---------- bölüm render ----------
 def sec_img(sec, lang, rel):
-    """Bölüm görseli (img: {src, alt}); src dile göre {en, tr} olabilir (çizimlerin İngilizce kopyası). Verilmezse boş."""
+    """Bölüm görseli (img: {src, alt}); src dile göre {en, tr} olabilir (çizimlerin İngilizce kopyası). Verilmezse boş.
+    img.mobile verilirse dar ekranda (640px ve altı) o dosya gösterilir: yatay çizimin dikey sürümü."""
     im = sec.get("img")
     if not im: return ""
+    if im.get("mobile"):
+        return '<picture><source media="(max-width:640px)" srcset="%s"><img class="sec-img" src="%s" alt="%s" loading="lazy"></picture>' % (
+            img(rel, T(im["mobile"], lang, "img mobile")), img(rel, T(im["src"], lang, "img src")), H.escape(t(im.get("alt"), lang, "img alt")))
     return '<img class="sec-img" src="%s" alt="%s" loading="lazy">' % (img(rel, T(im["src"], lang, "img src")), H.escape(t(im.get("alt"), lang, "img alt")))
 
 def r_hero(sec, lang, rel, page):
