@@ -1,0 +1,233 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collecting ... collected 144 items
+
+tests/integration/test_03a_models.py::test_03a_6_same_model_key_two_projects_and_litellm_name PASSED [  0%]
+tests/integration/test_03a_models.py::test_03a_model_needs_assigned_provider_and_domain PASSED [  1%]
+tests/integration/test_03a_models.py::test_03a_model_upstream_api_is_explicit PASSED [  2%]
+tests/integration/test_03a_models.py::test_03a_10_embed_dim_mismatch_400 PASSED [  2%]
+tests/integration/test_03a_models.py::test_03a_10_probe_unavailable_409 PASSED [  3%]
+tests/integration/test_03a_models.py::test_03a_10_embedding_not_for_litellm PASSED [  4%]
+tests/integration/test_03a_models.py::test_03a_model_update_and_delete PASSED [  4%]
+tests/integration/test_03a_models.py::test_03a_provider_in_use_409 PASSED [  5%]
+tests/integration/test_03a_models.py::test_259_model_the_gateway_refuses_shows_why PASSED [  6%]
+tests/integration/test_03a_models.py::test_259_served_and_non_gateway_models_have_no_problem PASSED [  6%]
+tests/integration/test_03a_models.py::test_259_unassigned_provider_is_a_gateway_problem FAILED [  7%]
+tests/integration/test_03a_models.py::test_03a_15_catalog_loader_idempotent PASSED [  8%]
+tests/integration/test_03a_models.py::test_03a_15_catalog_loader_rejects_bad_file PASSED [  9%]
+tests/integration/test_03a_models.py::test_03a_15_catalog_endpoint_for_any_user PASSED [  9%]
+tests/integration/test_03a_providers.py::test_03a_7_provider_config_encrypted_at_rest PASSED [ 10%]
+tests/integration/test_03a_providers.py::test_03a_7_api_masks_secrets PASSED [ 11%]
+tests/integration/test_03a_providers.py::test_03a_7_audit_masks_secrets PASSED [ 11%]
+tests/integration/test_03a_providers.py::test_03a_7_patch_keeps_masked_secret PASSED [ 12%]
+tests/integration/test_03a_providers.py::test_03a_7_config_validated_per_driver PASSED [ 13%]
+tests/integration/test_03a_providers.py::test_03a_8_provider_requires_projects PASSED [ 13%]
+tests/integration/test_03a_providers.py::test_03a_8_unknown_project_rejected PASSED [ 14%]
+tests/integration/test_03a_providers.py::test_03a_provider_key_unique_and_delete PASSED [ 15%]
+tests/integration/test_03a_providers.py::test_03a_provider_event_not_sent_on_rollback PASSED [ 15%]
+tests/integration/test_03a_providers.py::test_03a_9_test_without_saving PASSED [ 16%]
+tests/integration/test_03a_providers.py::test_03a_9_failed_test_does_not_block_save PASSED [ 17%]
+tests/integration/test_03a_providers.py::test_03a_9_stored_config_test PASSED [ 18%]
+tests/integration/test_03a_providers.py::test_03a_9_unresolvable_host_is_a_failed_test PASSED [ 18%]
+tests/integration/test_03a_providers.py::test_03a_9_unsupported_driver_explicit PASSED [ 19%]
+tests/integration/test_03a_providers.py::test_03a_9_offline_rejects_external_test PASSED [ 20%]
+tests/integration/test_03a_providers.py::test_03a_provider_drivers_listed PASSED [ 20%]
+tests/integration/test_03a_read_side.py::test_03a_2_read_mode_get_parity PASSED [ 21%]
+tests/integration/test_03a_read_side.py::test_03a_2_project_member_read_mode_parity PASSED [ 22%]
+tests/integration/test_03a_read_side.py::test_03a_11_readiness_three_checks PASSED [ 22%]
+tests/integration/test_03a_read_side.py::test_03a_12_audit_list_filters PASSED [ 23%]
+tests/integration/test_03a_read_side.py::test_03a_12_audit_csv PASSED    [ 24%]
+tests/integration/test_03a_read_side.py::test_03a_12_audit_requires_admin PASSED [ 25%]
+tests/integration/test_03a_read_side.py::test_03a_17_errors_openai_shape PASSED [ 25%]
+tests/integration/test_03a_schema.py::test_03a_6_tables_created PASSED   [ 26%]
+tests/integration/test_03a_schema.py::test_03a_6_project_key_unique_and_format PASSED [ 27%]
+tests/integration/test_03a_schema.py::test_03a_6_same_model_key_in_two_projects PASSED [ 27%]
+tests/integration/test_03a_schema.py::test_03a_6_live_email_unique_case_insensitive PASSED [ 28%]
+tests/integration/test_03a_schema.py::test_03a_6_superadmin_needs_access_mode PASSED [ 29%]
+tests/integration/test_03a_schema.py::test_03a_6_member_role_enum PASSED [ 29%]
+tests/integration/test_03a_schema.py::test_03a_6_migration_round_trip PASSED [ 30%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_obo_project_list_narrows PASSED [ 31%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_obo_other_project_refused PASSED [ 31%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_obo_tenant_endpoints_refused[/users] PASSED [ 32%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_obo_tenant_endpoints_refused[/providers] PASSED [ 33%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_obo_tenant_endpoints_refused[/provider-drivers] PASSED [ 34%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_obo_tenant_endpoints_refused[/audit] PASSED [ 34%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_obo_tenant_mutation_refused PASSED [ 35%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_obo_superadmin_not_elevated PASSED [ 36%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_obo_member_works_in_its_project PASSED [ 36%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_session_superadmin_unaffected PASSED [ 37%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_patch_explicit_null_is_422 PASSED [ 38%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_patch_null_allowed_where_nullable PASSED [ 38%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_patch_omitted_fields_kept PASSED [ 39%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_deactivating_used_provider_409 PASSED [ 40%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_other_provider_changes_allowed_while_used PASSED [ 40%]
+tests/integration/test_03a_obo_scope.py::test_03a_r1_delete_uses_same_guard PASSED [ 41%]
+tests/integration/test_01_events.py::test_01_5_api_change_reaches_litellm PASSED [ 42%]
+tests/integration/test_01_events.py::test_01_14_rollback_not_reconciled PASSED [ 43%]
+tests/integration/test_01_events.py::test_01_r1_deleted_project_leaves_litellm PASSED [ 43%]
+tests/integration/test_01_reconcile.py::test_01_8_reconcile_converges PASSED [ 44%]
+tests/integration/test_01_reconcile.py::test_01_8_second_run_noop PASSED [ 45%]
+tests/integration/test_01_reconcile.py::test_01_8_changed_row_is_updated PASSED [ 45%]
+tests/integration/test_01_reconcile.py::test_01_3_inactive_model_removed PASSED [ 46%]
+tests/integration/test_01_reconcile.py::test_01_5_same_key_two_projects PASSED [ 47%]
+tests/integration/test_01_reconcile.py::test_01_embedding_and_unassigned_not_written PASSED [ 47%]
+tests/integration/test_01_reconcile.py::test_01_1_offline_writes_no_external_model PASSED [ 48%]
+tests/integration/test_01_reconcile.py::test_01_6_api_key_encrypted_at_rest PASSED [ 49%]
+tests/integration/test_01_reconcile.py::test_01_7_litellm_config_table_stays_empty PASSED [ 50%]
+tests/integration/test_01_reconcile.py::test_01_internal_key_registered PASSED [ 50%]
+tests/integration/test_01_reconcile.py::test_01_6_api_key_encrypted_after_update PASSED [ 51%]
+tests/integration/test_01_reconcile_shutdown.py::test_01_shutdown_leaves_no_open_transaction PASSED [ 52%]
+tests/integration/test_01_reconcile_shutdown.py::test_01_scheduler_stop_idempotent_and_loud PASSED [ 52%]
+tests/integration/test_01_reconcile_shutdown.py::test_01_stop_reraises_the_callers_cancellation PASSED [ 53%]
+tests/integration/test_02_pricing.py::test_02_7_existing_model_updated_once_then_cost_is_price PASSED [ 54%]
+tests/integration/test_04a_embed_api.py::test_04a_internal_embed_returns_dense_and_sparse PASSED [ 54%]
+tests/integration/test_04a_embed_api.py::test_04a_internal_embed_refuses_users_and_anonymous PASSED [ 55%]
+tests/integration/test_04a_embed_api.py::test_04a_5_embed_dim_mismatch_rejected_through_probe PASSED [ 56%]
+tests/integration/test_04a_embed_api.py::test_04a_probe_refuses_a_second_embedding_model PASSED [ 56%]
+tests/integration/test_04a_readyz.py::test_04a_17a_readyz_warming_then_ready PASSED [ 57%]
+tests/integration/test_04a_readyz.py::test_04a_17a_warmup_failure_is_reported PASSED [ 58%]
+tests/integration/test_04a_readyz.py::test_04a_17b_context_configuration_invalid PASSED [ 59%]
+tests/integration/test_04a_readyz.py::test_04a_17b_legacy_context_tokens_key_is_not_counted PASSED [ 59%]
+tests/integration/test_04a_readyz.py::test_04a_17_embed_dim_column_mismatch PASSED [ 60%]
+tests/integration/test_06b_identity.py::test_06b_17_scope_matrix_direct_model_needs_chat_direct PASSED [ 61%]
+tests/integration/test_06b_identity.py::test_06b_17_scope_matrix_short_name_needs_chat_direct PASSED [ 61%]
+tests/integration/test_06b_identity.py::test_06b_17_scope_matrix_agent_needs_agents PASSED [ 62%]
+tests/integration/test_06b_identity.py::test_06b_17_scope_checked_before_existence PASSED [ 63%]
+tests/integration/test_06b_identity.py::test_06b_17_session_or_service_token_is_not_a_facade_caller PASSED [ 63%]
+tests/integration/test_06b_identity.py::test_06b_17_no_key_401 PASSED    [ 64%]
+tests/integration/test_06b_identity.py::test_06b_3_no_scope_user_field_is_label_and_audited PASSED [ 65%]
+tests/integration/test_06b_identity.py::test_06b_3_refused_mapping_is_one_answer[unknown_email] PASSED [ 65%]
+tests/integration/test_06b_identity.py::test_06b_3_refused_mapping_is_one_answer[not_member] PASSED [ 66%]
+tests/integration/test_06b_identity.py::test_06b_3_refused_mapping_is_one_answer[inactive_user] PASSED [ 67%]
+tests/integration/test_06b_identity.py::test_06b_3_refused_mapping_bodies_are_byte_equal PASSED [ 68%]
+tests/integration/test_06b_identity.py::test_06b_12_models_lists_project_only PASSED [ 68%]
+tests/integration/test_12_egress.py::test_12_e1_allowlisted_host_passes_the_proxy SKIPPED [ 69%]
+tests/integration/test_12_egress.py::test_12_e1_host_outside_the_allowlist_is_refused SKIPPED [ 70%]
+tests/integration/test_12_egress.py::test_12_e1_allowlisted_name_on_a_private_address_is_refused SKIPPED [ 70%]
+tests/integration/test_12_egress.py::test_12_r2_allowlisted_name_in_the_benchmark_range_is_refused SKIPPED [ 71%]
+tests/integration/test_12_egress.py::test_12_r2_connect_to_the_benchmark_range_is_refused SKIPPED [ 72%]
+tests/integration/test_12_egress.py::test_12_e1_no_direct_way_out_without_the_proxy SKIPPED [ 72%]
+tests/integration/test_12_egress.py::test_12_e1_outside_names_do_not_resolve_on_the_app_network SKIPPED [ 73%]
+tests/integration/test_12_egress.py::test_12_e1_litellm_reaches_an_allowlisted_provider_through_the_proxy SKIPPED [ 74%]
+tests/integration/test_12_egress.py::test_12_e1_litellm_cannot_reach_a_provider_outside_the_allowlist SKIPPED [ 75%]
+tests/integration/test_12_egress.py::test_hke_208_backend_client_reaches_an_allowlisted_host_through_the_proxy SKIPPED [ 75%]
+tests/integration/test_12_egress.py::test_hke_208_proxy_refusal_reaches_the_backend_as_egress_proxy_denied[http://api.denied.test:9999/v1/models] SKIPPED [ 76%]
+tests/integration/test_12_egress.py::test_hke_208_proxy_refusal_reaches_the_backend_as_egress_proxy_denied[http://rebind.test:9999/v1/models] SKIPPED [ 77%]
+tests/integration/test_12_egress.py::test_hke_208_proxy_refusal_reaches_the_backend_as_egress_proxy_denied[http://bench.test:9999/v1/models] SKIPPED [ 77%]
+tests/integration/test_12_egress.py::test_hke_208_refused_connect_tunnel_is_egress_proxy_denied SKIPPED [ 78%]
+tests/integration/test_12_egress.py::test_hke_208_host_outside_the_backend_allowlist_never_reaches_the_proxy SKIPPED [ 79%]
+tests/integration/test_12_egress.py::test_hke_208_without_the_proxy_the_backend_still_has_no_way_out SKIPPED [ 79%]
+tests/integration/test_12_egress.py::test_hke_208_internal_host_stays_direct SKIPPED [ 80%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_provider_create_refused[-http://ffcore-api.internal:8443/v1] PASSED [ 81%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_provider_create_refused[-http://backend:9000/v1] PASSED [ 81%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_provider_create_refused[-http://127.0.0.1:8000/v1] PASSED [ 82%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_provider_create_refused[allowed-http://ffcore-api.internal:8443/v1] PASSED [ 83%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_provider_create_refused[allowed-http://backend:9000/v1] PASSED [ 84%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_provider_create_refused[allowed-http://127.0.0.1:8000/v1] PASSED [ 84%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_azure_api_base_refused[] PASSED [ 85%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_azure_api_base_refused[allowed] PASSED [ 86%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_provider_update_refused[-http://ffcore-api.internal:8443/v1] PASSED [ 86%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_provider_update_refused[-http://backend:9000/v1] PASSED [ 87%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_provider_update_refused[-http://127.0.0.1:8000/v1] PASSED [ 88%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_provider_update_refused[allowed-http://ffcore-api.internal:8443/v1] PASSED [ 88%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_provider_update_refused[allowed-http://backend:9000/v1] PASSED [ 89%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_provider_update_refused[allowed-http://127.0.0.1:8000/v1] PASSED [ 90%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_alert_rule_webhook_refused[-http://ffcore-api.internal:8443/v1/hook] PASSED [ 90%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_alert_rule_webhook_refused[-http://backend:9000/v1/hook] PASSED [ 91%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_alert_rule_webhook_refused[-http://127.0.0.1:8000/v1/hook] PASSED [ 92%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_alert_rule_webhook_refused[allowed-http://ffcore-api.internal:8443/v1/hook] PASSED [ 93%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_alert_rule_webhook_refused[allowed-http://backend:9000/v1/hook] PASSED [ 93%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_alert_rule_webhook_refused[allowed-http://127.0.0.1:8000/v1/hook] PASSED [ 94%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_default_webhook_refused[-http://ffcore-api.internal:8443/v1/hook] PASSED [ 95%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_default_webhook_refused[-http://backend:9000/v1/hook] PASSED [ 95%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_default_webhook_refused[-http://127.0.0.1:8000/v1/hook] PASSED [ 96%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_default_webhook_refused[allowed-http://ffcore-api.internal:8443/v1/hook] PASSED [ 97%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_default_webhook_refused[allowed-http://backend:9000/v1/hook] PASSED [ 97%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_default_webhook_refused[allowed-http://127.0.0.1:8000/v1/hook] PASSED [ 98%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_other_webhook_saved[] PASSED [ 99%]
+tests/integration/test_trj_194_platform_registration.py::test_trj_194_other_webhook_saved[allowed] PASSED [100%]
+
+=================================== FAILURES ===================================
+______________ test_259_unassigned_provider_is_a_gateway_problem _______________
+
+root = <starlette.testclient.TestClient object at 0x7f6ef27ba6f0>
+app = <fastapi.applications.FastAPI object at 0x7f6f126381a0>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+make_project = <function make_project.<locals>.make at 0x7f6ef24c5440>
+
+    def test_259_unassigned_provider_is_a_gateway_problem(root, app, app_settings, make_project):
+        _with_settings(app, app_settings, allowed_internal_hosts=["ollama"])
+        project = make_project()
+        provider = _provider(root, [project])
+        mid = root.post(f"{API}/projects/{project}/models", json=_model(provider)).json()["id"]
+>       assert (
+            root.put(f"{API}/providers/{provider}/projects", json={"project_ids": []}).status_code
+            == 200
+        )
+E       AssertionError: assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Content]>.status_code
+E        +    where <Response [422 Unprocessable Content]> = put('/api/v1/providers/31c209ac-309d-4bd1-98f4-a2b9009c3c58/projects', json={'project_ids': []})
+E        +      where put = <starlette.testclient.TestClient object at 0x7f6ef27ba6f0>.put
+
+tests/integration/test_03a_models.py:226: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-04 15:28:50,752 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-04 15:28:50,862 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-1bd64046b2.chat-default code=egress_not_allowlisted
+2026-12-04 15:28:50,862 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-7f84c7b55e.chat-default code=egress_not_allowlisted
+2026-12-04 15:28:50,862 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-cc7e73872d.chat-default code=egress_not_allowlisted
+2026-12-04 15:28:50,863 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-d565b6da8a.ext code=egress_not_allowlisted
+2026-12-04 15:28:50,863 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-424200.chat-default code=egress_not_allowlisted
+2026-12-04 15:28:50,863 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-e0d1d9.chat-default code=egress_not_allowlisted
+2026-12-04 15:28:50,863 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=6
+2026-12-04 15:28:50,879 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=124
+------------------------------ Captured log setup ------------------------------
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:407 litellm_model_not_written model=p-1bd64046b2.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:407 litellm_model_not_written model=p-7f84c7b55e.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:407 litellm_model_not_written model=p-cc7e73872d.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:407 litellm_model_not_written model=p-d565b6da8a.ext code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:407 litellm_model_not_written model=proj-424200.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:407 litellm_model_not_written model=proj-e0d1d9.chat-default code=egress_not_allowlisted
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=6
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=124
+----------------------------- Captured stderr call -----------------------------
+2026-12-04 15:28:50,937 INFO ffcore.access access method=POST path=/api/v1/providers status=201 ms=53
+2026-12-04 15:28:50,955 WARNING ffcore.litellm_reconcile pricing_missing model=p-1bd64046b2.chat-default
+2026-12-04 15:28:50,955 WARNING ffcore.litellm_reconcile pricing_missing model=p-7f84c7b55e.chat-default
+2026-12-04 15:28:50,956 WARNING ffcore.litellm_reconcile pricing_missing model=p-cc7e73872d.chat-default
+2026-12-04 15:28:50,956 WARNING ffcore.litellm_reconcile pricing_missing model=proj-424200.chat-default
+2026-12-04 15:28:50,956 WARNING ffcore.litellm_reconcile pricing_missing model=proj-e0d1d9.chat-default
+2026-12-04 15:28:50,978 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressDenied: egress_not_allowlisted
+2026-12-04 15:28:51,018 INFO ffcore.access access method=POST path=/api/v1/projects/28cf536a-788b-4a6a-af2e-ce2027bcc613/models status=201 ms=77
+2026-12-04 15:28:51,047 INFO ffcore.access access method=PUT path=/api/v1/providers/31c209ac-309d-4bd1-98f4-a2b9009c3c58/projects status=422 ms=25
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/providers status=201 ms=53
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:275 pricing_missing model=p-1bd64046b2.chat-default
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:275 pricing_missing model=p-7f84c7b55e.chat-default
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:275 pricing_missing model=p-cc7e73872d.chat-default
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:275 pricing_missing model=proj-424200.chat-default
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:275 pricing_missing model=proj-e0d1d9.chat-default
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressDenied: egress_not_allowlisted
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/28cf536a-788b-4a6a-af2e-ce2027bcc613/models status=201 ms=77
+INFO     ffcore.access:logging.py:263 access method=PUT path=/api/v1/providers/31c209ac-309d-4bd1-98f4-a2b9009c3c58/projects status=422 ms=25
+=========================== short test summary info ============================
+FAILED tests/integration/test_03a_models.py::test_259_unassigned_provider_is_a_gateway_problem
+SKIPPED [1] tests/integration/test_12_egress.py:48: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:54: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:58: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:62: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:66: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:73: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:79: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:119: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:126: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:167: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [3] tests/integration/test_12_egress.py:173: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:184: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:193: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:201: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:209: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+============= 1 failed, 126 passed, 17 skipped in 78.10s (0:01:18) =============

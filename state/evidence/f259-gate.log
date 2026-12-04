@@ -1,0 +1,43 @@
+=== f259-gate e3b005b6 (uncommitted: 12) 2026-12-04 18:19:20
+
+=== 18:19:20 lint
+All checks passed!
+685 files already formatted
+lint exit=0
+
+=== 18:19:40 alembic heads
+15_0002 (04b, 11, 06b, 09, 14, 03b, 06a, 03a, 17, 16, 08, 12, 07, 05b, 15, 05a, 04a, 03c) (head)
+
+=== 18:19:48 unit+contract DEPLOY_PROFILE=llmaas
+2852 passed, 2 warnings in 218.78s (0:03:38)
+unit llmaas exit=0
+
+=== 18:23:41 unit+contract DEPLOY_PROFILE=airgap
+2852 passed, 2 warnings in 206.54s (0:03:26)
+unit airgap exit=0
+
+=== 18:27:20 up
+ Container ffcore-f259-mcp-search-1  Healthy
+up exit=0
+
+=== 18:28:20 integration (affected)
+2026-12-04 15:28:50,862 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-1bd64046b2.chat-default code=egress_not_allowlisted
+2026-12-04 15:28:50,862 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-7f84c7b55e.chat-default code=egress_not_allowlisted
+2026-12-04 15:28:50,862 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-cc7e73872d.chat-default code=egress_not_allowlisted
+2026-12-04 15:28:50,863 ERROR ffcore.litellm_reconcile litellm_model_not_written model=p-d565b6da8a.ext code=egress_not_allowlisted
+2026-12-04 15:28:50,863 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-424200.chat-default code=egress_not_allowlisted
+2026-12-04 15:28:50,863 ERROR ffcore.litellm_reconcile litellm_model_not_written model=proj-e0d1d9.chat-default code=egress_not_allowlisted
+ERROR    ffcore.readiness:readiness.py:73 warmup failed: ModelMissing
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:407 litellm_model_not_written model=p-1bd64046b2.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:407 litellm_model_not_written model=p-7f84c7b55e.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:407 litellm_model_not_written model=p-cc7e73872d.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:407 litellm_model_not_written model=p-d565b6da8a.ext code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:407 litellm_model_not_written model=proj-424200.chat-default code=egress_not_allowlisted
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:407 litellm_model_not_written model=proj-e0d1d9.chat-default code=egress_not_allowlisted
+FAILED tests/integration/test_03a_models.py::test_259_unassigned_provider_is_a_gateway_problem
+============= 1 failed, 126 passed, 17 skipped in 78.10s (0:01:18) =============
+int exit=1
+
+=== 18:29:52 down -v
+ Volume ffcore-f259_model_cache  Removed
+done
