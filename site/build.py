@@ -135,13 +135,15 @@ def family_orbit_html(fam, lang, rel):
             '<circle cx="%d" cy="%d" r="74" class="hub"/><image href="%s" x="%d" y="%d" width="120" height="120"/>%s</svg></figure>') % (
         H.escape(t(fam["title"], lang, "family")), names, CX, CY, R, "".join(dots), "".join(links), CX, CY, img(rel, S["family_icon"]), CX - 60, CY - 60, "".join(tiles))
 def family_block(fam, lang, rel):
-    """compare verilmişse iki görünüm düğmeyle değişir (otomatik geçiş yok); verilmezse yalnız view'daki görünüm (varsayılan list)."""
+    """slides verilmişse görünümler kendiliğinden döner (yumuşak geçiş; süre: wait saniye, varsayılan 5). Üstte düğme yok, altta küçük noktalar var:
+    hareketli içerik durdurulabilir olmalı (üzerine gelince ve odakta durur, noktaya basınca kalıcı durur, "hareketi azalt" ayarında hiç dönmez).
+    slides verilmezse yalnız view'daki görünüm (varsayılan list)."""
     views = {"list": family_html, "orbit": family_orbit_html}
-    cmp_ = fam.get("compare")
-    if not cmp_: return views[fam.get("view", "list")](fam, lang, rel)
-    nav = "".join('<button type="button" aria-pressed="%s">%s</button>' % ("true" if i == 0 else "false", t(c["label"], lang, "family")) for i, c in enumerate(cmp_))
-    slides = "".join('<div class="slide"%s>%s</div>' % ("" if i == 0 else " hidden", views[c["view"]](fam, lang, rel)) for i, c in enumerate(cmp_))
-    return '<div class="slider"><div class="slider-nav">%s</div>%s</div>' % (nav, slides)
+    sl = fam.get("slides")
+    if not sl: return views[fam.get("view", "list")](fam, lang, rel)
+    slides = "".join('<div class="slide%s">%s</div>' % (" on" if i == 0 else "", views[c["view"]](fam, lang, rel)) for i, c in enumerate(sl))
+    dots = "".join('<button type="button" aria-label="%s" aria-pressed="%s"></button>' % (H.escape(t(c["label"], lang, "family")), "true" if i == 0 else "false") for i, c in enumerate(sl))
+    return '<div class="slider" data-wait="%s"><div class="slides">%s</div><div class="slider-dots">%s</div></div>' % (fam.get("wait", 5), slides, dots)
 
 # ---------- bölüm render ----------
 def sec_img(sec, lang, rel):

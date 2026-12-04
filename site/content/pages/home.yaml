@@ -21,9 +21,10 @@ sections:
         - {label: {en: Explore the products, tr: Ürünleri inceleyin}, href: "#products"}
       family:   # açılışta tek ürünün ekranı yerine aile çizimi; onay ekranı aşağıda FFCore satırında kanıt olarak durur (kullanıcı kararı 4 Aralık 2026)
         title: {en: "The FF product family", tr: "FF ürün ailesi"}
-        compare:   # GEÇİCİ: kullanıcı iki görünümü karşılaştırıyor (4 Aralık 2026). Karar sonrası bu blok silinir, "view: list" ya da "view: orbit" kalır.
-          - {view: list, label: {en: "1 · Flow", tr: "1 · Akış"}}
-          - {view: orbit, label: {en: "2 · Visual", tr: "2 · Görsel"}}
+        wait: 5   # saniye; kullanıcı kararı 4 Aralık 2026: iki görünüm de kalır, 3-5 sn bekleyip yumuşak geçişle döner
+        slides:   # 1: vizyon ve katma değer (akış), 2: ürün ailesi (görsel). label yalnız ekran okuyucu için (nokta düğmeleri)
+          - {view: list, label: {en: "What you gain", tr: "Ne kazanırsınız"}}
+          - {view: orbit, label: {en: "The product family", tr: "Ürün ailesi"}}
         from: {t: {en: "Your systems", tr: "Sistemleriniz"}, d: {en: "ERP, CRM, databases, documents", tr: "ERP, CRM, veritabanları, belgeler"}}
         to: {t: {en: "Your teams", tr: "Ekipleriniz"}, d: {en: "answers and actions they can stand behind", tr: "arkasında durabildikleri cevap ve işlem"}}
         items:

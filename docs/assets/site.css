@@ -297,10 +297,14 @@ picture{display:block}
 .fam ol+.fam-end{margin-top:14px}.fam-end:not(.fam ol+.fam-end){margin-bottom:14px}
 .fam ol+.fam-end::before{content:"";position:absolute;left:30px;top:-13px;border:6px solid transparent;border-top:8px solid var(--line-2);border-bottom:0}
 @media (max-width:480px){.fam{padding:18px 16px 20px}.fam li{gap:14px}.fam-ic{flex-basis:60px;width:60px;height:60px}.fam-ic svg{width:38px;height:38px}.fam ol::before{left:29px}.fam li::before,.fam ol+.fam-end::before{left:24px}.fam-end span{display:block;margin-top:6px}.fam figcaption+.fam-end span{margin-left:44px}}
-/* açılışta iki görünüm (4 Aralık 2026, karşılaştırma): düğmeyle değişir, otomatik geçiş yok */
-.slider-nav{display:flex;gap:6px;justify-content:flex-end;margin:0 0 10px}
-.slider-nav button{border:1px solid var(--border);background:transparent;color:var(--sub);border-radius:4px;padding:4px 12px;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
-.slider-nav button[aria-pressed="true"]{background:var(--panel-2);color:var(--text);border-color:var(--line-2)}
+/* açılışta dönen iki görünüm (4 Aralık 2026): aynı hücrede üst üste durur, yükseklik değişmez; geçiş yalnız saydamlık */
+.slides{display:grid}
+.slide{grid-area:1/1;align-self:center;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s linear .9s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .9s ease,visibility 0s}
+.slider-dots{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
+.slider-dots button{width:22px;height:4px;padding:0;border:0;border-radius:2px;background:var(--border);cursor:pointer}
+.slider-dots button[aria-pressed="true"]{background:var(--line-2)}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on{transition:none}}
 /* tamamen görsel görünüm (4 Aralık 2026): ortada FF rozeti, ürün renginde dolu üç karo, açık standart halkası */
 .fam3{padding:10px;border:0}
 .fam3 svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}

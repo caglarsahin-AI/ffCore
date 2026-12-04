@@ -123,7 +123,7 @@ FF Governance kapsamı (4 Aralık 2026, kullanıcı teyidi): **Airflow şarttır
 Web: fastflowsuite.com · E-posta: contact@fastflowsuite.com (kalıcı, kullanıcı kararı 1 Aralık 2026). Video kapanış kartı
 (broll-09 TR, broll-10 EN) ve sunumun keşif görüşmesi slaytı.
 
-Ana sayfa açılışı (4 Aralık 2026, kullanıcı kararı): açılışta tek ürünün ekran görüntüsü durmaz; ilk kez gelen kişi aileyi tek ürün sanıyordu. Yerinde **FF ürün ailesi çizimi** var: sistemlerinizden ekiplerinize tek hat, üç durak. Her durak kazancı söyler, ürün adı altında kalır: "Veriniz taşınır" (FFEngine), "Nereden geldiği görünür" (FF Governance), "Yapay zekâ kurallarınızla çalışır" (FFCore). Açılış metni ürün sayısıyla değil kazançla başlar. Onay ekranı FFCore satırında kanıt olarak durur.
+Ana sayfa açılışı (4 Aralık 2026, kullanıcı kararı): açılışta tek ürünün ekran görüntüsü durmaz; ilk kez gelen kişi aileyi tek ürün sanıyordu. Yerinde **FF ürün ailesi çizimi** var: sistemlerinizden ekiplerinize tek hat, üç durak. Her durak kazancı söyler, ürün adı altında kalır: "Veriniz taşınır" (FFEngine), "Nereden geldiği görünür" (FF Governance), "Yapay zekâ kurallarınızla çalışır" (FFCore). Açılış metni ürün sayısıyla değil kazançla başlar. Onay ekranı FFCore satırında kanıt olarak durur. Aynı gün ikinci bir görünüm eklendi ve ikisi de kaldı (kullanıcı kararı): birincisi vizyonu ve katma değeri anlatır (akış), ikincisi ürün ailesini tanıtır (ortada FF rozeti, üç ürün karosu; yazı yalnız ürün adları). İkisi 5 saniyede bir yumuşak geçişle döner.
 
 ## Kullanılmayan sözler
 

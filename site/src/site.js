@@ -13,12 +13,24 @@
     var next = effective === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next); writeTheme(next);
   });
-  // görünüm değiştirici (.slider): düğme hangi sıradaysa o .slide görünür; ?view=2 ile ikinci görünüm açılır (ekran görüntüsü için)
+  // dönen görünümler (.slider): data-wait saniyede bir sıradaki .slide; üzerine gelince ve odakta bekler, noktaya basılınca kalıcı durur,
+  // "hareketi azalt" ayarında hiç dönmez. ?view=2 ile o görünüm sabit açılır (ekran görüntüsü için).
   Array.prototype.forEach.call(document.querySelectorAll('.slider'), function (s) {
-    var bs = s.querySelectorAll('.slider-nav button'), ps = s.querySelectorAll('.slide');
-    function show(i) { for (var j = 0; j < ps.length; j++) { ps[j].hidden = j !== i; bs[j].setAttribute('aria-pressed', j === i ? 'true' : 'false'); } }
-    Array.prototype.forEach.call(bs, function (b, i) { b.addEventListener('click', function () { show(i); }); });
-    var v = parseInt(new URLSearchParams(location.search).get('view'), 10); if (v >= 1 && v <= ps.length) show(v - 1);
+    var ps = s.querySelectorAll('.slide'), bs = s.querySelectorAll('.slider-dots button'), cur = 0, hold = false, stopped = false;
+    function show(i) {
+      cur = i;
+      for (var j = 0; j < ps.length; j++) {
+        ps[j].classList.toggle('on', j === i); ps[j].inert = j !== i; ps[j].setAttribute('aria-hidden', j === i ? 'false' : 'true');
+        if (bs[j]) bs[j].setAttribute('aria-pressed', j === i ? 'true' : 'false');
+      }
+    }
+    Array.prototype.forEach.call(bs, function (b, i) { b.addEventListener('click', function () { stopped = true; show(i); }); });
+    s.addEventListener('mouseenter', function () { hold = true; }); s.addEventListener('mouseleave', function () { hold = false; });
+    s.addEventListener('focusin', function () { hold = true; }); s.addEventListener('focusout', function () { hold = false; });
+    var v = parseInt(new URLSearchParams(location.search).get('view'), 10);
+    if (v >= 1 && v <= ps.length) { stopped = true; show(v - 1); } else show(0);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) stopped = true;
+    setInterval(function () { if (!stopped && !hold && !document.hidden) show((cur + 1) % ps.length); }, (parseFloat(s.getAttribute('data-wait')) || 5) * 1000);
   });
   var mb = document.getElementById('menu-btn'), nav = document.getElementById('nav');
   if (mb && nav) mb.addEventListener('click', function () { var open = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', open ? 'true' : 'false'); });
