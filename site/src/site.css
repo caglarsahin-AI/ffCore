@@ -318,3 +318,6 @@ picture{display:block}
 .fam3 a .ink{fill:none;stroke:var(--bg);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .fam3 a text{fill:var(--bg);font-size:18px;font-weight:700;font-family:inherit}
 .fam .fam3-cap{text-transform:none;letter-spacing:0;font-size:1rem;font-weight:600;color:var(--sub);text-align:center;margin:6px 0 0}
+/* uzun açıklama kutunun yanında kendi sütununda kırılır, hattın üstüne düşmez (4 Aralık 2026) */
+.fam-end{display:flex;align-items:center}.fam-end b{flex:0 0 auto}
+@media (max-width:480px){.fam-end{display:block}}
