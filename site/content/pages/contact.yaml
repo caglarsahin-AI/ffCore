@@ -14,7 +14,7 @@ sections:
       h1: {en: "Let's discuss <span class=\"accent\">your business needs</span>", tr: "<span class=\"accent\">İhtiyacınızı</span> konuşalım"}
       lead:
         en: "Tell us about your data, governance or enterprise AI requirements. We reply within two business days with a proposed next step."
-        tr: "Veri, yönetişim ya da kurumsal YZ ihtiyacınızı anlatın. İki iş günü içinde önerilen sonraki adımla dönüyoruz."
+        tr: "Veri, yönetişim ya da kurumsal YZ ihtiyacınızı anlatın. İki iş günü içinde, bir sonraki adım önerisiyle size dönüyoruz."
       compact: true
 
   - form:
@@ -26,23 +26,23 @@ sections:
         product: {en: Product of interest, tr: İlgilendiğiniz ürün}
         message: {en: "How can we help?", tr: "Nasıl yardımcı olabiliriz?"}
         message_ph: {en: "Describe your requirements, systems involved and timing.", tr: "İhtiyacınızı, ilgili sistemleri ve zamanlamayı anlatın."}
-        consent: {en: 'I have read the <a href="privacy/">privacy notice</a> and agree to be contacted about my request.', tr: '<a href="privacy/">Gizlilik bildirimini</a> okudum; talebimle ilgili benimle iletişime geçilmesini kabul ediyorum.'}
+        consent: {en: 'I have read the <a href="privacy/">privacy notice</a> and agree to be contacted about my request.', tr: '<a href="privacy/">Gizlilik bildirimini</a> okudum ve talebimle ilgili benimle iletişime geçilmesini kabul ediyorum.'}
         submit: {en: Send request, tr: Talebi gönder}
-      sent: {en: "Thank you. Your request has been received; we will reply within two business days.", tr: "Teşekkürler. Talebiniz alındı; iki iş günü içinde dönüş yapacağız."}
+      sent: {en: "Thank you. We have received your request and will reply within two business days.", tr: "Teşekkürler. Talebinizi aldık, iki iş günü içinde size döneceğiz."}
       no_form:
         en: "Write to us at <a href=\"mailto:contact@fastflowsuite.com\">contact@fastflowsuite.com</a> with your company, the product you are interested in and a few lines about your requirement."
         tr: "<a href=\"mailto:contact@fastflowsuite.com\">contact@fastflowsuite.com</a> adresine şirketinizi, ilgilendiğiniz ürünü ve ihtiyacınızı birkaç satırla yazın."
 
   - features:
       h2: {en: "What a discovery call covers", tr: "Keşif görüşmesinde ne konuşulur"}
-      intro: {en: "One call with the people who own the process. Five questions, one date.", tr: "Süreci yöneten kişilerle tek bir görüşme. Beş soru, bir tarih."}
+      intro: {en: "One call with the people who own the process. We ask five questions and agree on a date.", tr: "Süreci yöneten kişilerle tek bir görüşme yaparız. Beş soru sorar, bir tarih belirleriz."}
       cols: 1
       items:
         - icon: cite
           t: {en: Five questions, tr: Beş soru}
           ol:
-            - {en: "Where do people find information today, and which question keeps coming back?", tr: "Çalışanlar bilgiyi bugün nereden buluyor; en çok hangi soru tekrar ediyor?"}
-            - {en: "Which transactions run without approval, and what will an audit ask?", tr: "Hangi işlemler onaysız yürüyor; denetimde ne sorulur?"}
+            - {en: "Where do people find information today, and which question keeps coming back?", tr: "Çalışanlar bilgiyi bugün nereden buluyor ve en çok hangi soru tekrar ediyor?"}
+            - {en: "Which transactions run without approval, and what will an audit ask?", tr: "Hangi işlemler onaysız yürüyor ve denetimde ne sorulur?"}
             - {en: "How is AI spending and output measured today?", tr: "Yapay zekâ harcaması ve çıktısı bugün nasıl ölçülüyor?"}
-            - {en: "Which systems are involved (CRM, ERP, support, HR), and who pulls the reports?", tr: "Hangi sistemler var (CRM, ERP, destek, İK); raporu kim çekiyor?"}
+            - {en: "Which systems are involved (CRM, ERP, support, HR), and who pulls the reports?", tr: "Hangi sistemler var (CRM, ERP, destek, İK) ve raporu kim çekiyor?"}
             - {en: "Which department should the first two scenarios start in?", tr: "İlk iki senaryo hangi birimden başlasın?"}

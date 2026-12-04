@@ -5,8 +5,8 @@ page:
   seo:
     title: {en: "FF Governance — Operational data governance", tr: "FF Governance — Operasyonel veri yönetişimi"}
     description:
-      en: "Operational visibility and governance for Airflow-based data integration: lineage via OpenLineage, OpenMetadata and dbt, schema drift flagged as breaking, integration status in one screen."
-      tr: "Airflow tabanlı veri entegrasyonu için operasyonel görünürlük ve yönetişim: OpenLineage, OpenMetadata ve dbt ile soyağacı, kırıcı olarak işaretlenen şema sapması, tek ekranda entegrasyon durumu."
+      en: "FF Governance shows what your Airflow-based data integration is doing. You see lineage through OpenLineage, OpenMetadata and dbt, breaking schema changes are flagged and integration status is on one screen."
+      tr: "FF Governance, Airflow tabanlı veri entegrasyonunuzda neler olduğunu gösterir. Soyağacını OpenLineage, OpenMetadata ve dbt ile izlersiniz, kırıcı şema değişiklikleri işaretlenir ve entegrasyon durumunu tek ekranda görürsünüz."
     og_image: assets/img/og/og-ffgovernance.png
 
 sections:
@@ -14,8 +14,8 @@ sections:
       kicker: {en: "FF Governance · Operational data governance", tr: "FF Governance · Operasyonel veri yönetişimi"}
       h1: {en: 'Understand, monitor and <span class="accent">govern your data flows</span>', tr: 'Veri akışlarınızı <span class="accent">anlayın, izleyin ve yönetin</span>'}
       lead:
-        en: "After the pipelines start running: which DAG feeds which table, when a schema changed, which integration is healthy. FF Governance answers these from the metadata FFEngine and Airflow already produce, and shares it through open standards."
-        tr: "Akışlar çalışmaya başladıktan sonrası: hangi DAG hangi tabloyu besliyor, şema ne zaman değişti, hangi entegrasyon ayakta. FF Governance bunları FFEngine ve Airflow'un zaten ürettiği metadata'dan cevaplar ve açık standartlarla paylaşır."
+        en: "Once the pipelines are running, new questions come up. Which DAG feeds which table? When did a schema change? Which integration is healthy? FF Governance answers them from the metadata FFEngine and Airflow already produce, and shares it through open standards."
+        tr: "Akışlar çalışmaya başlayınca yeni sorular gelir. Hangi DAG hangi tabloyu besliyor? Şema ne zaman değişti? Hangi entegrasyon ayakta? FF Governance bu soruları FFEngine ve Airflow'un zaten ürettiği metadata'dan cevaplar ve açık standartlarla paylaşır."
       badges:
         - {text: {en: Lineage, tr: Soyağacı}, cls: b-violet}
         - {text: {en: Schema drift, tr: Şema sapması}, cls: b-orange}
@@ -29,20 +29,20 @@ sections:
       h2: {en: "What goes wrong after go-live", tr: "Yayından sonra ne ters gider"}
       items:
         - today: {en: "Nobody can say which pipeline produced a number in a report.", tr: "Rapordaki bir rakamı hangi akışın ürettiğini kimse söyleyemiyor."}
-          with: {en: "Lineage from source to target, per pipeline and per column where supported.", tr: "Kaynaktan hedefe soyağacı; akış başına, destekleniyorsa kolon başına."}
-        - today: {en: "A source schema changes; downstream breaks days later.", tr: "Kaynak şeması değişir; alt akışlar günler sonra bozulur."}
-          with: {en: "Schema drift is detected and flagged BREAKING; open findings are counted until resolved.", tr: "Şema sapması tespit edilir ve BREAKING işaretlenir; açık bulgular çözülene kadar sayılır."}
-        - today: {en: "Fifty DAGs, five teams, no shared view of what runs where.", tr: "Elli DAG, beş ekip, neyin nerede çalıştığına dair ortak görünüm yok."}
-          with: {en: "Operational explorer: DAG tree, configuration search, integration status in one screen.", tr: "Operasyonel gezgin: DAG ağacı, yapılandırma araması, entegrasyon durumu tek ekranda."}
+          with: {en: "You see lineage from source to target for each pipeline, and for each column where the source supports it.", tr: "Soyağacını kaynaktan hedefe akış başına görürsünüz, kaynak destekliyorsa kolon başına da."}
+        - today: {en: "A source schema changes, and downstream pipelines break days later.", tr: "Kaynak şeması değişiyor ve alt akışlar günler sonra bozuluyor."}
+          with: {en: "Schema drift is detected and flagged BREAKING. Open findings are counted until they are resolved.", tr: "Şema sapması tespit edilir ve BREAKING olarak işaretlenir. Açık bulgular çözülene kadar sayılır."}
+        - today: {en: "There are fifty DAGs and five teams, and no shared view of what runs where.", tr: "Elli DAG ve beş ekip var, ama neyin nerede çalıştığını gösteren ortak bir görünüm yok."}
+          with: {en: "The operational explorer puts the DAG tree, configuration search and integration status on one screen.", tr: "Operasyonel gezgin DAG ağacını, yapılandırma aramasını ve entegrasyon durumunu tek ekranda toplar."}
 
   - features:
       h2: {en: "Four governance capabilities", tr: "Dört yönetişim yeteneği"}
       cols: 4
       items:
-        - {icon: radar, cls: violet, t: {en: Operational explorer, tr: Operasyonel gezgin}, p: {en: "Browse pipelines in a folder tree, search YAML configuration, open any flow in Flow Studio.", tr: "Akışları klasör ağacında gezin, YAML yapılandırmasında arayın, akışı Flow Studio'da açın."}}
-        - {icon: cite, cls: violet, t: {en: Data lineage, tr: Veri soyağacı}, p: {en: "Standards-based lineage with OpenLineage, OpenMetadata and dbt as priority sources; column level where the source provides it.", tr: "OpenLineage, OpenMetadata ve dbt öncelikli standart tabanlı soyağacı; kaynak sağlıyorsa kolon düzeyinde."}}
-        - {icon: shield, cls: violet, t: {en: Schema drift, tr: Şema sapması}, p: {en: "Detects schema changes, marks breaking ones, keeps a count of open findings.", tr: "Şema değişikliklerini tespit eder, kırıcı olanları işaretler, açık bulguları sayar."}}
-        - {icon: chart, cls: violet, t: {en: Integration status, tr: Entegrasyon durumu}, p: {en: "OpenLineage, OpenMetadata push and file-drop adapters, with their last state, on one screen.", tr: "OpenLineage, OpenMetadata push ve file-drop adaptörleri, son durumlarıyla tek ekranda."}}
+        - {icon: radar, cls: violet, t: {en: Operational explorer, tr: Operasyonel gezgin}, p: {en: "Browse pipelines in a folder tree, search the YAML configuration and open any flow in Flow Studio.", tr: "Akışları klasör ağacında gezin, YAML yapılandırmasında arayın ve istediğiniz akışı Flow Studio'da açın."}}
+        - {icon: cite, cls: violet, t: {en: Data lineage, tr: Veri soyağacı}, p: {en: "Lineage is built on standards, with OpenLineage, OpenMetadata and dbt as priority sources. It goes down to column level where the source provides it.", tr: "Soyağacı standartlara dayanır, öncelikli kaynaklar OpenLineage, OpenMetadata ve dbt'dir. Kaynak sağlıyorsa kolon düzeyine iner."}}
+        - {icon: shield, cls: violet, t: {en: Schema drift, tr: Şema sapması}, p: {en: "It detects schema changes, marks the breaking ones and keeps a count of open findings.", tr: "Şema değişikliklerini tespit eder, kırıcı olanları işaretler ve açık bulguları sayar."}}
+        - {icon: chart, cls: violet, t: {en: Integration status, tr: Entegrasyon durumu}, p: {en: "You see the OpenLineage, OpenMetadata push and file-drop adapters and their last state on one screen.", tr: "OpenLineage, OpenMetadata push ve file-drop adaptörlerini son durumlarıyla tek ekranda görürsünüz."}}
 
   - diagram:
       h2: {en: "With FFEngine, and with the tools you already run", tr: "FFEngine ile ve zaten kullandığınız araçlarla"}
@@ -51,10 +51,10 @@ sections:
       points:
         - en: "<b>Ships with FFEngine.</b> Pipelines, revisions, run metrics and mapping lineage arrive without extra setup."
           tr: "<b>FFEngine ile birlikte gelir.</b> Akışlar, sürümler, koşu ölçümleri ve eşleme soyağacı ek kurulum olmadan gelir."
-        - en: "<b>Not a replacement for your data catalog.</b> FF Governance pushes to OpenMetadata and reads OpenLineage; it complements what you have."
-          tr: "<b>Veri kataloğunuzun yerine geçmez.</b> FF Governance OpenMetadata'ya yazar, OpenLineage okur; elinizdekini tamamlar."
-        - en: "<b>Sold on its own.</b> Licensing is per product; talk to us about scope and prerequisites."
-          tr: "<b>Ayrı satılır.</b> Lisans ürün başına; kapsam ve ön koşullar için görüşelim."
+        - en: "<b>Not a replacement for your data catalog.</b> FF Governance pushes to OpenMetadata and reads OpenLineage, so it complements what you have."
+          tr: "<b>Veri kataloğunuzun yerine geçmez.</b> FF Governance OpenMetadata'ya yazar ve OpenLineage okur. Elinizdeki kataloğu tamamlar."
+        - en: "<b>Sold on its own.</b> Licensing is per product. Talk to us about scope and prerequisites."
+          tr: "<b>Ayrı satılır.</b> Lisans ürün başına verilir. Kapsam ve ön koşullar için görüşelim."
 
   - diagram:
       h2: {en: "Without FFEngine, on your Airflow", tr: "FFEngine olmadan, Airflow'unuzun üzerinde"}   # Airflow şart (kullanıcı teyidi 4 Aralık 2026); "bağımsız" sözcüğü Airflow'suz çalışır diye okunuyordu
@@ -63,8 +63,8 @@ sections:
       points:
         - en: "<b>Airflow is required.</b> FF Governance reads supported metadata from Airflow and dbt directly."
           tr: "<b>Airflow şarttır.</b> FF Governance, Airflow ve dbt'den desteklenen metadata'yı doğrudan okur."
-        - en: "<b>Deployed and licensed on its own.</b> FFEngine is not a prerequisite; adding it later brings pipeline revisions and mapping lineage without extra setup."
-          tr: "<b>Tek başına kurulur ve lisanslanır.</b> FFEngine ön koşul değildir; sonradan eklendiğinde akış sürümleri ve eşleme soyağacı ek kurulum olmadan gelir."
+        - en: "<b>Deployed and licensed on its own.</b> FFEngine is not a prerequisite. If you add it later, pipeline revisions and mapping lineage arrive without extra setup."
+          tr: "<b>Tek başına kurulur ve lisanslanır.</b> FFEngine ön koşul değildir. Sonradan eklerseniz akış sürümleri ve eşleme soyağacı ek kurulum olmadan gelir."
 
   - shots:
       h2: {en: "Screens", tr: "Ekranlar"}
@@ -75,5 +75,5 @@ sections:
 
   - cta:
       h2: {en: "See your pipelines on one screen", tr: "Akışlarınızı tek ekranda görün"}
-      p: {en: "Bring one Airflow environment; we show lineage and drift on it.", tr: "Bir Airflow ortamı getirin; soyağacı ve sapmayı onun üstünde gösterelim."}
+      p: {en: "Bring one Airflow environment and we show lineage and drift on it.", tr: "Bir Airflow ortamı getirin, soyağacını ve sapmayı onun üstünde gösterelim."}
       button: {label: {en: Request a governance demo, tr: Yönetişim demosu isteyin}, href: "contact/?product=ffgovernance"}

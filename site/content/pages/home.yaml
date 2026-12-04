@@ -36,7 +36,7 @@ sections:
           - product: ffgovernance
             icon: trace
             t: {en: "You see where it came from", tr: "Nereden geldiği görünür"}
-            d: {en: "Lineage, schema changes and run status in one place.", tr: "Veri soyu, şema değişikliği ve koşu durumu tek yerde."}
+            d: {en: "Lineage, schema changes and run status in one place.", tr: "Soyağacı, şema değişikliği ve çalışma durumu tek yerde."}
           - product: ffcore
             icon: rules
             t: {en: "AI works inside your rules", tr: "Yapay zekâ kurallarınızla çalışır"}
