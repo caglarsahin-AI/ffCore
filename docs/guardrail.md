@@ -303,7 +303,7 @@ deleted (`409 pii_policy_in_use`).
 
 | Variable | Meaning |
 |---|---|
-| `GUARDRAIL_EGRESS_ENABLED` | mandatory; `true` for llmaas, `false` for airgap |
+| `GUARDRAIL_EGRESS_ENABLED` | mandatory; `true` for llmaas, `false` for a generic airgap installation; the PayCore server (airgap, plan/19) keeps `true` ([kurulum-kapali-ag.md](kurulum-kapali-ag.md)) |
 | `GUARDRAIL_EGRESS_NER` | mandatory, no default (08 full 1b): `true` masks person names at egress (llmaas production); `false` only for test stacks and airgap. `false` in llmaas production is a change-control [C] decision |
 | `NER_MODEL`, `NER_REVISION` | the NER model (Hugging Face repository and commit); required when `GUARDRAIL_EGRESS_NER=true` and egress is on, otherwise the API and the agent worker do not start; the API also checks at start-up that the weights are in the offline cache (`model_missing`, presence only) |
 | `PII_TOKEN_TTL_S` | tokenize mapping lifetime in seconds (default 1800) |

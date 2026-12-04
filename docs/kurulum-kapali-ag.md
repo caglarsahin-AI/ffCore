@@ -17,7 +17,7 @@ Every command here was run on a local test stack or with `--dry-run`/`--help` un
 | `DEPLOY_PROFILE` | `airgap` |
 | `OFFLINE` | `true`: every outbound host is refused |
 | `EGRESS_ALLOWLIST` | empty; no `egress` or `tls`-for-egress overlay (the preflight refuses `egress` in airgap) |
-| `GUARDRAIL_EGRESS_ENABLED` | `false` (no external provider; the egress stage answers `409 egress_stage_disabled`) |
+| `GUARDRAIL_EGRESS_ENABLED` | `false` in a generic airgap installation (no external provider; the egress stage answers `409 egress_stage_disabled`). **The PayCore server keeps `true`** (plan/19 M3 contract): the built-in egress PII rule masks before the local model too; `scripts/m3_preflight.py` requires it, and latency is an A/B decision, never a silent `false` |
 | `INFERENCE_BACKEND` | `ollama` (CPU) or `vllm` (GPU) |
 | `REGISTRY_PREFIX` | the internal registry, or empty when the images are loaded from the archive |
 | `LLM_SLOTS`, `BACKGROUND_WINDOW`, `RUN_TIMEOUT_S` | CPU values: `.env.example`, "airgap example"; sizing in [donanim.md](donanim.md) |
@@ -62,9 +62,11 @@ Either the compose service or an Ollama already on the host:
   reserved for every loaded model; `OLLAMA_MEM_LIMIT` comes from the memory budget
   ([donanim.md](donanim.md)). Models travel as the `~/.ollama/models` directory of a machine
   that ran `ollama pull`, copied to `OLLAMA_MODELS_DIR`.
-- **Ollama on the host** (the PayCore server): no overlay, no profile; the seed's provider
-  address `SEED_OLLAMA_BASE_URL=http://host.docker.internal:11434`. The preflight prints
-  `ollama: external`.
+- **Ollama outside this compose project:** no overlay, no profile. The PayCore server runs it as
+  the service `ollama` in PayCore's own compose on the shared network:
+  `SEED_OLLAMA_BASE_URL=http://ollama:11434` and `ollama` in `ALLOWED_INTERNAL_HOSTS`.
+  `http://host.docker.internal:11434` only when Ollama runs directly on the host. The preflight
+  prints `ollama: external`.
 
 `make smoke` checks the models are pulled and that each model's trained context is at least
 `OLLAMA_CONTEXT_LENGTH` (compose service only).
