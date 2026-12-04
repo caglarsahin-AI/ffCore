@@ -130,7 +130,7 @@ slides:
             - html: '<div class="tbl"><table class="cmp sm"><thead><tr><th></th><th>Oracle ODI</th><th>FFEngine</th></tr></thead><tbody><tr><td>Mimari</td><td>Monolitik, kapalı, ELT</td><td>Bağımsız motor: Airflow, AWS Lambda ya da tek başına</td></tr><tr><td>Kaynak tüketimi</td><td>Kaynak ve hedef veritabanına yük bindirir</td><td>Motor akışla çalışır, sabit bellek</td></tr><tr><td>Geliştirme</td><td>Ağır arayüz</td><td>Flow Studio formu</td></tr><tr><td>Maliyet</td><td>Yüksek lisans ve donanım bedeli</td><td>Açık çekirdek, şeffaf lisans</td></tr><tr><td>Bağımlılık</td><td>Tedarikçiye bağımlı</td><td>Açık standartlar</td></tr><tr><td>Yayın</td><td>CI/CD eksikleri, Java sürüm karmaşası, zor yükseltme</td><td>Git ile sürümlü, otomatik yayın</td></tr></tbody></table></div>'
           right:
             - frame: {html: '<img class="shot" src="img/odi-studio-mapping.png" alt="ODI Studio">', bar: "ODI Studio · tek bir akışın görünümü", cap: "Tek bir yüklemede onlarca bileşen, dallanan hata yolları ve ağaç menüler."}
-            - card: {t: ODI Studio'dan Flow Studio'ya, icon: check, p: "Aynı iş tek bir formda tanımlanır. Depo, ajan sunucusu ve yükseltme yükü kalkar."}
+            - card: {t: ODI Studio'dan Flow Studio'ya, icon: check, p: "Aynı iş tek bir formda tanımlanır. Depo, aracı sunucu ve yükseltme yükü kalkar."}
 
   - title: Informatica ve <span class="accent">FFEngine</span>
     sub: PowerCenter ve IDMC'nin yıllar içinde birikmiş eşleme yükünden, Git'te sürümlenen sade akışlara.
