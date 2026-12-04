@@ -20,14 +20,16 @@ No restart and no config reload: a stream that is running keeps running. A model
 if it is active, its category is `llm`, its provider is active and assigned to the model's
 project. Embedding models never go to LiteLLM; embeddings run inside the backend (package 04a).
 
-Rows that cannot be written are not skipped silently. They are reported with a code (in the log
-as `litellm_model_not_written`, and by `render-litellm`):
+Rows that cannot be written are not skipped silently. They are reported with a code: on the model
+itself (`gateway_problem` in the model API, the "Not in the gateway" badge in the model list, since
+0.2.1), in the log as `litellm_model_not_written`, and by `render-litellm`:
 
 | Code | Meaning |
 |---|---|
 | `egress_offline` | `OFFLINE=true` and the provider's address is not an internal host |
 | `egress_not_allowlisted` | the provider's address is neither in `EGRESS_ALLOWLIST` nor in `ALLOWED_INTERNAL_HOSTS` |
 | `provider_not_assigned` | the provider is not assigned to the model's project |
+| `provider_inactive` | the provider is turned off |
 | `upstream_api_unsupported` | `upstream_api` is `responses`; only `chat` is wired |
 | `forward_unknown_params_unsupported` | LiteLLM has no per-model switch for it; leave it off |
 
