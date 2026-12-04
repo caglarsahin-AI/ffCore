@@ -137,7 +137,7 @@ Site ve deste metinleri konuşur gibi okunmalı; makine çevirisi ya da yapay ze
 - Klişe ve dolgu yok: "çözüm sunuyoruz", "geleceğe hazır", "akıllı", "tamamen", "güvenle", "kesintisiz", "seamless", "empower" (gövde metninde), "robust", "leverage", "better together". "Kesintisiz" ve "güvenle" ayrıca kanıtlanamayan iddiadır.
 - "yapay zekâ" şapkalı yazılır (TDK yazımı, sitenin tamamında tutarlı).
 
-Uygulama sırası: ana sayfa ve ürün özetleri (4 Aralık 2026, yapıldı), FFCore, FFEngine, FF Governance, iletişim, sonra desteler. Derlemede klişe ve noktalı virgül uyarısı henüz yok.
+Uygulama sırası: ana sayfa ve ürün özetleri (4 Aralık 2026, yapıldı), FFCore (4 Aralık 2026, yapıldı), FFEngine, FF Governance, iletişim, sonra desteler. Derlemede klişe ve noktalı virgül uyarısı henüz yok.
 
 ## Kullanılmayan sözler
 
