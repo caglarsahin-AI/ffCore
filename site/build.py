@@ -110,29 +110,33 @@ def family_html(fam, lang, rel):
     end = lambda e: '<div class="fam-end"><b>%s</b>%s</div>' % (t(e["t"], lang, "family"), ' <span>%s</span>' % t(e["d"], lang, "family") if e.get("d") else "")
     return '<figure class="fam"><figcaption>%s</figcaption>%s<ol>%s</ol>%s</figure>' % (t(fam["title"], lang, "family"), end(fam["from"]), rows, end(fam["to"]))
 
-FAM_SCENES = {   # görsel ağırlıklı görünümün sahneleri; 160x120, ürün rengi currentColor, yazı yok
-    "move": ('<g stroke="var(--line-2)"><path d="M10 38 v44 a22 8 0 0 0 44 0 v-44"/><ellipse cx="32" cy="38" rx="22" ry="8"/><path d="M10 60 a22 8 0 0 0 44 0" opacity=".6"/></g>'
-             '<g fill="currentColor" stroke="none"><rect x="62" y="55" width="10" height="10" rx="2" opacity=".3"/><rect x="77" y="55" width="10" height="10" rx="2" opacity=".6"/><rect x="92" y="55" width="10" height="10" rx="2"/></g>'
-             '<path d="M106 53 l7 7 l-7 7"/><path d="M118 38 v44 a22 8 0 0 0 44 0 v-44" transform="translate(-12 0)"/><ellipse cx="128" cy="38" rx="22" ry="8"/><path d="M106 60 a22 8 0 0 0 44 0" opacity=".6"/>'),
-    "trace": ('<g stroke="var(--line-2)" stroke-width="2"><path d="M38 24 C54 24 50 60 66 60"/><path d="M38 96 C54 96 50 60 66 60"/><path d="M96 60 C110 60 108 36 122 36"/>'
-              '<rect x="8" y="14" width="30" height="20" rx="4" fill="var(--bg)"/><rect x="8" y="86" width="30" height="20" rx="4" fill="var(--bg)"/><rect x="122" y="26" width="30" height="20" rx="4" fill="var(--bg)"/></g>'
-              '<path d="M38 60 H66 M96 60 C110 60 108 84 122 84"/><rect x="8" y="50" width="30" height="20" rx="4" fill="var(--bg)"/><rect x="66" y="50" width="30" height="20" rx="4" fill="var(--bg)"/><rect x="122" y="74" width="30" height="20" rx="4" fill="var(--bg)"/>'
-              '<circle cx="137" cy="84" r="3.5" fill="currentColor" stroke="none"/><circle cx="23" cy="60" r="3.5" fill="currentColor" stroke="none"/>'),
-    "rules": ('<g stroke="var(--line-2)"><path d="M20 14 h84 a10 10 0 0 1 10 10 v38 a10 10 0 0 1 -10 10 h-62 l-14 14 v-14 h-8 a10 10 0 0 1 -10 -10 v-38 a10 10 0 0 1 10 -10 z"/><path d="M24 33 H92 M24 48 H66"/></g>'
-              '<rect x="74" y="41" width="20" height="14" rx="3" fill="currentColor" fill-opacity=".25"/>'
-              '<path d="M120 46 l26 9 v17 q0 23 -26 34 q-26 -11 -26 -34 v-17 z" fill="var(--panel)" stroke-width="3.5"/><path d="M108 76 l9 10 l16 -19" stroke-width="4"/>'),
-}
-def family_scenes_html(fam, lang, rel):
-    """Aile anlatısının görsel ağırlıklı görünümü (4 Aralık 2026, karşılaştırma için): üstte sistemlerden ekiplere tek ok, altında üç sahne kartı.
-    Sahne yazısızdır; başlık ve ürün adı HTML'dir (iki dil, iki tema, telefonda okunur)."""
-    cards = "".join(
-        '<a class="fam2-card %s" href="%s"><svg viewBox="0 0 160 120" aria-hidden="true">%s</svg><h3>%s</h3><span>%s →</span></a>' % (
-            PROD[it["product"]]["accent"], href(rel, PROD[it["product"]]["slug"] + "/"), FAM_SCENES[it["icon"]], t(it["t"], lang, "family"), PROD[it["product"]]["name"]) for it in fam["items"])
-    return '<figure class="fam fam2"><figcaption>%s</figcaption><div class="fam2-band"><b>%s</b><i></i><b>%s</b></div><div class="fam2-row">%s</div></figure>' % (
-        t(fam["title"], lang, "family"), t(fam["from"]["t"], lang, "family"), t(fam["to"]["t"], lang, "family"), cards)
+def family_orbit_html(fam, lang, rel):
+    """Aile anlatısının tamamen görsel görünümü (4 Aralık 2026, kullanıcı: "tamamen görsel olsun, yazıları kaldır, ürün ailesini tanıtsın").
+    Ortada FF rozeti, çevresinde ürün renginde dolu üç karo; karoları açık standart halkası birleştirir. Yazı yalnız ürün adlarıdır.
+    Akış görünümünden bilerek farklı dil: çizgi halka yerine dolu yüzey, liste yerine tek resim."""
+    import math
+    CX, CY, R, T = 280, 262, 178, 148          # merkez, yörünge yarıçapı, karo kenarı
+    spots = {"ffcore": -90, "ffengine": 150, "ffgovernance": 30}   # FFCore üstte, FFEngine sol altta, FF Governance sağ altta
+    links, tiles, dots = [], [], []
+    for it in fam["items"]:
+        pr = PROD[it["product"]]; ang = math.radians(spots[it["product"]])
+        x, y = CX + R * math.cos(ang), CY + R * math.sin(ang)
+        links.append('<line x1="%d" y1="%d" x2="%.0f" y2="%.0f" class="%s"/>' % (CX, CY, x, y, pr["accent"]))
+        tiles.append('<a href="%s" class="%s"><rect x="%.0f" y="%.0f" width="%d" height="%d" rx="26"/><g transform="translate(%.0f %.0f) scale(1.75)" class="ink">%s</g>'
+                     '<text x="%.0f" y="%.0f" text-anchor="middle">%s</text></a>' % (
+                         href(rel, pr["slug"] + "/"), pr["accent"], x - T / 2, y - T / 2, T, T, x, y - 14, FAM_ICONS[it["icon"]], x, y + T / 2 - 18, pr["name"]))
+    for k in range(3):   # halkada karolar arasındaki küçük paketler: veri ve metadata paylaşımı
+        for d in (-12, 0, 12):
+            ang = math.radians(-30 + 120 * k + d)
+            dots.append('<circle cx="%.0f" cy="%.0f" r="4.5"/>' % (CX + R * math.cos(ang), CY + R * math.sin(ang)))
+    names = ", ".join(PROD[it["product"]]["name"] for it in fam["items"])
+    return ('<figure class="fam fam3"><svg viewBox="0 0 560 500" role="img" aria-label="%s: %s">'
+            '<circle cx="%d" cy="%d" r="%d" class="ring"/><g class="dots">%s</g><g class="links">%s</g>'
+            '<circle cx="%d" cy="%d" r="74" class="hub"/><image href="%s" x="%d" y="%d" width="120" height="120"/>%s</svg></figure>') % (
+        H.escape(t(fam["title"], lang, "family")), names, CX, CY, R, "".join(dots), "".join(links), CX, CY, img(rel, S["family_icon"]), CX - 60, CY - 60, "".join(tiles))
 def family_block(fam, lang, rel):
     """compare verilmişse iki görünüm düğmeyle değişir (otomatik geçiş yok); verilmezse yalnız view'daki görünüm (varsayılan list)."""
-    views = {"list": family_html, "scenes": family_scenes_html}
+    views = {"list": family_html, "orbit": family_orbit_html}
     cmp_ = fam.get("compare")
     if not cmp_: return views[fam.get("view", "list")](fam, lang, rel)
     nav = "".join('<button type="button" aria-pressed="%s">%s</button>' % ("true" if i == 0 else "false", t(c["label"], lang, "family")) for i, c in enumerate(cmp_))
