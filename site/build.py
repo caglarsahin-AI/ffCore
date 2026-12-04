@@ -28,6 +28,12 @@ PAGES = [load(os.path.join(HERE, "content", "pages", n + ".yaml")) for n in ["ho
 S = SITE["site"]; LANGS = S["langs"]; DEFAULT = S["default_lang"]
 PROD = {p["id"]: p for p in PRODUCTS["products"]}
 BANNED_TR = ["ajan", "sohbet botu", "çağrı merkezi", "dijital çalışan", "kiralayın", "devrim", "sorunsuz"]
+# Doğal dil denetimi (pazarlama/mesaj-cercevesi.md "Doğal dil kuralları", 4 Aralık 2026): uyarı verir, derlemeyi durdurmaz.
+CLICHE = {
+    "tr": ["çözüm sunuyoruz", "geleceğe hazır", "kesintisiz", "güvenle", "tamamen", "akıllı", "uçtan uca çözüm", "yenilikçi"],
+    "en": ["seamless", "robust", "leverage", "better together", "empower", "future-proof", "cutting-edge", "game-chang", "unlock"],
+}
+CLICHE_OK = {"empower"}   # ürün satırındaki tek kelimelik marka fiili (Integrate / Govern / Empower) serbest; cümle içinde uyarı verir
 OLD_DOMAIN = "fastflowsuit.com"
 BANNED_BRAND = ["FastFlow", "FASTFLOW", "Fastflow", "fastflowtech"]   # bitişik yazım görünen metinde kalmaz (karar 30 Kasım 2026); ayrı "Fast Flow" yalnız çerçevede sayılan yerlerde, alan adı fastflowsuite.com serbest (3 Aralık 2026)
 
@@ -53,6 +59,11 @@ def lint_text(txt, lang, ctx):
                 die("yasaklı söz '%s' (%s): %s" % (w, ctx, txt[:80]))
         if re.search(r"(?<![a-zçğıöşü])bağlı(?![a-zçğıöşü])", plain) and "entegre" not in plain:
             warn("'bağlı' kullanımı (%s): %s" % (ctx, txt[:80]))
+    vis = re.sub(r"&[a-z#0-9]+;", " ", re.sub(r"<[^>]+>", " ", low)).strip()   # görünen metin: etiket ve HTML varlıkları dışında
+    if ";" in vis: warn("noktalı virgül, cümleyi bölün ya da bağlaç kullanın (%s, %s): %s" % (lang, ctx, txt[:80]))
+    if vis not in CLICHE_OK:
+        for w in CLICHE.get(lang, []):
+            if re.search(r"(?<![a-zçğıöşü])%s" % re.escape(w), vis): warn("klişe söz '%s' (%s, %s): %s" % (w, lang, ctx, txt[:80]))
     if RELEASE and re.search(r"\[[A-ZÇĞİÖŞÜ][^\]]{2,}\]", txt): die("yer tutucu kaldı (%s): %s" % (ctx, txt[:80]))
     return txt
 
