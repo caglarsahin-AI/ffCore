@@ -375,6 +375,9 @@ OpenAPI service becomes a tool: the tool form no longer offers an OpenAPI kind (
 - **Upstream API** is chosen explicitly, `chat` by default. `responses` is shown but cannot be
   chosen for a new model: the gateway refuses it (`upstream_api_unsupported`, docs/gateway.md).
   An existing `responses` model stays editable and the list marks it "Not in the gateway".
+  The badge follows the model's `gateway_problem` (0.2.1): any model the gateway will not serve
+  carries it, for example an external provider address in airgap (`egress_offline`); hovering
+  the badge shows why.
   `forward_unknown_params` is always sent as `false` (LiteLLM has no per-model switch).
 - **Who adds models.** Adding needs the provider list, which only superadmins can read, so a
   project admin sees the add button disabled with that reason and can edit and delete models

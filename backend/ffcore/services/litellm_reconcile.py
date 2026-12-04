@@ -205,6 +205,41 @@ def desired_model(project_key: str, model: Any, provider: Any, settings: Setting
     return DesiredModel(name=name, litellm_params=params, model_info=info)
 
 
+def _checked(
+    project_key: str,
+    model: Any,
+    provider: Any,
+    config: dict[str, str],
+    assigned: bool,
+    settings: Settings,
+) -> DesiredModel:
+    if not assigned:
+        raise ReconcileProblem("provider_not_assigned", "provider is not assigned to the project")
+    return desired_model(project_key, model, _ProviderView(provider.driver, config), settings)
+
+
+def gateway_problem(
+    project_key: str,
+    model: Any,
+    provider: Any,
+    config: dict[str, str],
+    assigned: bool,
+    settings: Settings,
+) -> dict[str, str] | None:
+    """(FOLLOWUP-259) Why the next reconcile will not write this row to LiteLLM, by the rules
+    desired_state applies (egress policy, provider assignment, unsupported options); no network
+    call. None when it will, and for rows that never go to LiteLLM (inactive, not `llm`)."""
+    if model.category != "llm" or not model.is_active or model.deleted_at is not None:
+        return None
+    if not provider.is_active:
+        return {"code": "provider_inactive", "detail": "the provider is turned off"}
+    try:
+        _checked(project_key, model, provider, config, assigned, settings)
+    except ReconcileProblem as exc:
+        return {"code": exc.code, "detail": exc.detail}
+    return None
+
+
 async def desired_state(
     session: AsyncSession, settings: Settings
 ) -> tuple[list[DesiredModel], list[dict[str, str]]]:
@@ -231,13 +266,9 @@ async def desired_state(
     for model, provider, project_key in rows.all():
         name = litellm_name(project_key, model.key)
         try:
-            if (provider.id, model.project_id) not in assigned:
-                raise ReconcileProblem(
-                    "provider_not_assigned", "provider is not assigned to the project"
-                )
             config = decrypt_json(provider.config_encrypted, settings)
-            view = _ProviderView(provider.driver, config)
-            desired.append(desired_model(project_key, model, view, settings))
+            is_assigned = (provider.id, model.project_id) in assigned
+            desired.append(_checked(project_key, model, provider, config, is_assigned, settings))
             pricing = model.pricing or {}
             if pricing.get("input_per_1m") is None or pricing.get("output_per_1m") is None:
                 # Served, but costs read 0 until a price is entered (S3, FOLLOWUP-69).

@@ -17,7 +17,7 @@ import { useReportError } from "@/components/use-report-error";
 import { WriteGate } from "@/components/write-gate";
 import { useDeleteModel, useModels } from "@/lib/api/queries";
 import type { Model } from "@/lib/api/queries";
-import { notInGateway } from "@/lib/model-form";
+import { gatewayProblem, isKnownGatewayProblem } from "@/lib/model-form";
 
 // Models belong to a project (03a).
 export default function ModelsPage() {
@@ -33,6 +33,9 @@ function ModelList({ projectId }: { projectId: string }) {
   const models = useModels(projectId);
   const remove = useDeleteModel(projectId);
   const report = useReportError();
+  // Known codes have their own hint; any other code is shown as it is (additive codes).
+  const gatewayHint = (code: string) =>
+    isKnownGatewayProblem(code) ? t(`gatewayProblems.${code}`) : t("gatewayProblems.other", { code });
   const { isSuperadmin } = useAccess(projectId);
   // null: no form; "new": add; a model: edit it.
   const [form, setForm] = useState<Model | "new" | null>(null);
@@ -95,8 +98,13 @@ function ModelList({ projectId }: { projectId: string }) {
                       <Badge variant={model.is_active ? "secondary" : "outline"}>
                         {model.is_active ? t("active") : t("inactive")}
                       </Badge>
-                      {notInGateway(model) && (
-                        <Badge variant="destructive" title={t("notInGatewayHint")} data-testid="not-in-gateway">
+                      {gatewayProblem(model) && (
+                        <Badge
+                          variant="destructive"
+                          title={gatewayHint(gatewayProblem(model)!)}
+                          data-testid="not-in-gateway"
+                          data-code={gatewayProblem(model)!}
+                        >
                           {t("notInGateway")}
                         </Badge>
                       )}

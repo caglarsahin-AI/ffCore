@@ -2730,6 +2730,21 @@ components:
       - model_id
       - upstream_api
       title: ModelCreate
+    ModelGatewayProblem:
+      properties:
+        code:
+          type: string
+          title: Code
+          description: egress_offline, egress_not_allowlisted, provider_not_assigned, provider_inactive,
+            upstream_api_unsupported, ... (additive).
+        detail:
+          type: string
+          title: Detail
+      type: object
+      required:
+      - code
+      - detail
+      title: ModelGatewayProblem
     ModelLimits:
       properties:
         context_window:
@@ -2852,6 +2867,13 @@ components:
           type: string
           format: date-time
           title: Updated At
+        gateway_problem:
+          anyOf:
+          - $ref: '#/components/schemas/ModelGatewayProblem'
+          - type: 'null'
+          description: 'FOLLOWUP-259: why the LLM gateway (LiteLLM) will not serve this model, by the
+            rules the catalog applies (egress policy, provider assignment, unsupported options); null
+            when it will, and for models that never go to the gateway (embedding, inactive).'
       type: object
       required:
       - id

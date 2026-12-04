@@ -4,6 +4,20 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-04 · release · Version 0.2.1 (FOLLOWUP-259)
+
+- **What:** a model the LLM gateway will not serve now says so. `GET/POST/PATCH
+  /projects/{id}/models` return `gateway_problem` (`{code, detail}` or `null`, additive) by the same
+  rules the LiteLLM reconcile applies: `egress_offline`, `egress_not_allowlisted`,
+  `provider_not_assigned`, `provider_inactive`, `upstream_api_unsupported`, ... The model list shows
+  the "Not in the gateway" badge for every such model, with the reason on hover. Before, for
+  example, an external provider address in airgap (`OFFLINE=true`) was saved with 201 and looked
+  usable; the refusal was only a backend log line (`litellm_model_not_written`). Nothing is sent
+  out in either version.
+- **Upgrading from 0.2.0:** no migration and no new configuration. Set `FFCORE_VERSION=0.2.1`,
+  check out tag `0.2.1` and rebuild the images. API clients that ignore unknown fields need no
+  change.
+
 ## 2026-12-05 · release · Version 0.2.0 (FFCore plan complete)
 
 - **What:** git tag `0.2.0` on `main` and `FFCORE_VERSION=0.2.0` in `.env.example`. Every PLAN

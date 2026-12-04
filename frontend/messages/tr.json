@@ -282,7 +282,14 @@
     "isActive": "Etkin",
     "embedDim": "Embedding boyutu",
     "notInGateway": "Geçitte değil",
-    "notInGatewayHint": "Geçit Responses API'li modelleri henüz sunmuyor (upstream_api_unsupported)."
+    "gatewayProblems": {
+      "egress_offline": "Sağlayıcı adresi kapalı ağın dışında (OFFLINE=true); geçit onu hiç çağırmaz.",
+      "egress_not_allowlisted": "Sağlayıcı adresi ne EGRESS_ALLOWLIST'te ne ALLOWED_INTERNAL_HOSTS'ta.",
+      "provider_not_assigned": "Sağlayıcı bu projeye atanmamış.",
+      "provider_inactive": "Sağlayıcı kapalı.",
+      "upstream_api_unsupported": "Geçit Responses API'li modelleri henüz sunmuyor.",
+      "other": "Geçit bu modeli sunmuyor ({code})."
+    }
   },
   "ProjectSwitcher": {
     "label": "Proje",

@@ -418,6 +418,14 @@ class CatalogList(BaseModel):
     data: list[CatalogEntryOut]
 
 
+class ModelGatewayProblem(BaseModel):
+    code: str = Field(
+        description="egress_offline, egress_not_allowlisted, provider_not_assigned, "
+        "provider_inactive, upstream_api_unsupported, ... (additive)."
+    )
+    detail: str
+
+
 class ModelOut(BaseModel):
     id: UUID
     project_id: UUID
@@ -440,6 +448,13 @@ class ModelOut(BaseModel):
     created_by: str
     created_at: datetime
     updated_at: datetime
+    gateway_problem: ModelGatewayProblem | None = Field(
+        default=None,
+        description="FOLLOWUP-259: why the LLM gateway (LiteLLM) will not serve this model, by "
+        "the rules the catalog applies (egress policy, provider assignment, unsupported "
+        "options); null when it will, and for models that never go to the gateway "
+        "(embedding, inactive).",
+    )
 
 
 class ModelCreate(Strict):
