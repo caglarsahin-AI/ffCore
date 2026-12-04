@@ -118,6 +118,7 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | Dalga 7 (triage-1, 12-1, 12-2) | main 9c65d1f; kapı logları raporda | Rapor `state/dalga/dalga-7-kapanis.md` (20 Kasım 2026, koordinatör); **kullanıcı onayladı 2026-11-20** (koordinatör oturumunda "Onay, A: 11"); geri çevrilen madde yok; dalga 8 = 11 + hook/egress dilimi |
 | Dalga 8 (hook-egress-1 + fix, 11-1 + parity, 11-2) | main 6590719; kapı logları raporda | Rapor `state/dalga/dalga-8-kapanis.md` (21 Kasım 2026, koordinatör); **kullanıcı onayladı 2026-11-22** (koordinatör oturumunda "projede kalan kısımları tamamlamaya devam et"; koordinatör bunu önerilen A seçeneği saydı, KARARLAR 'Dalga 9'); geri çevrilen madde yok; dalga 9 = 14 + triage-2 |
 | Dalga 9 (triage-2, 14, 16, 17, mkt-ekran, 18-koşu-3) | main 828d574e; kapı logları raporda | Rapor `state/dalga/dalga-9-kapanis.md` (26 Kasım 2026, koordinatör); **kullanıcı onayladı 2026-11-29** (koordinatör oturumunda "Approve, A/A": 7a A, 8 A; 7b fiilen uygulandı: BUG-246 dalga 9 kapanışından sonra fix/secrets-paths ile MERGED 2c88a2aa, gate-fsp3 YESIL; BUG-247 dalga 10 ilk iş); geri çevrilen madde yok; dalga 10 = BUG-247 fix → 15 Kanallar (widget, sonra Slack/Teams) + paralel triage-3 |
+| Dalga 10 (fix/247, 15-1, triage-3, 15-2, 15-3) | main 40cd9e46; gate-d10a/b/c/d; rapor `state/dalga/dalga-10-kapanis.md` (5 Aralık 2026, koordinatör); onay bekliyor |
 | PoC sonrası sonraki dalgalar | |
 
 ## Kullanım senaryoları (plan/18-kullanim-senaryolari.md; koordinatör takip)
