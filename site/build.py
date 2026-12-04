@@ -95,6 +95,21 @@ def shot_html(sh, lang, rel, link=None):
     cap = '<figcaption>%s</figcaption>' % t(sh["cap"], lang, "shot cap") if sh.get("cap") else ""
     return box + cap
 
+FAM_ICONS = {   # aile çiziminin halka simgeleri; merkez 0,0, renk halkadan (currentColor)
+    "move": '<path d="M-25 -9 v18 a8 3.5 0 0 0 16 0 v-18"/><ellipse cx="-17" cy="-9" rx="8" ry="3.5"/><path d="M-4 0 h8 M1 -4 l4 4 l-4 4"/><path d="M9 -9 v18 a8 3.5 0 0 0 16 0 v-18"/><ellipse cx="17" cy="-9" rx="8" ry="3.5"/>',
+    "trace": '<circle cx="-19" cy="0" r="5"/><circle cx="3" cy="-13" r="5"/><circle cx="3" cy="13" r="5"/><circle cx="22" cy="-13" r="4"/><path d="M-14.5 -2.5 L-1.5 -10.5 M-14.5 2.5 L-1.5 10.5 M8 -13 H18"/>',
+    "rules": '<path d="M0 -24 l19 7 v12 q0 17 -19 26 q-19 -9 -19 -26 v-12 z"/><path d="M-8 -1 l6 7 l11 -13"/>',
+}
+def family_html(fam, lang, rel):
+    """Ana sayfa açılışındaki FF ürün ailesi çizimi (4 Aralık 2026): sistemlerinizden ekiplerinize tek akış, üç durak.
+    Her durak kazancı söyler, ürün adı altında bağlantıdır. HTML olarak kurulur: iki dilde, iki temada ve telefonda metin okunur kalır."""
+    rows = "".join(
+        '<li class="%s"><span class="fam-ic" aria-hidden="true"><svg viewBox="-32 -32 64 64">%s</svg></span><div><h3>%s</h3><p>%s</p><a href="%s">%s →</a></div></li>' % (
+            PROD[it["product"]]["accent"], FAM_ICONS[it["icon"]], t(it["t"], lang, "family"), t(it["d"], lang, "family"),
+            href(rel, PROD[it["product"]]["slug"] + "/"), PROD[it["product"]]["name"]) for it in fam["items"])
+    end = lambda e: '<div class="fam-end"><b>%s</b>%s</div>' % (t(e["t"], lang, "family"), ' <span>%s</span>' % t(e["d"], lang, "family") if e.get("d") else "")
+    return '<figure class="fam"><figcaption>%s</figcaption>%s<ol>%s</ol>%s</figure>' % (t(fam["title"], lang, "family"), end(fam["from"]), rows, end(fam["to"]))
+
 # ---------- bölüm render ----------
 def sec_img(sec, lang, rel):
     """Bölüm görseli (img: {src, alt}); src dile göre {en, tr} olabilir (çizimlerin İngilizce kopyası). Verilmezse boş.
@@ -123,6 +138,8 @@ def r_hero(sec, lang, rel, page):
     if sec.get("logo"):
         right = ('<div class="hero-logo"><div class="hero-mark"><img src="%s" alt="" width="160" height="160"><div><div class="hero-cat">%s</div>'
                  '<div class="hero-prod">%s</div></div></div></div>') % (img(rel, S.get("family_icon", S["logo_icon"])), t(S["category"], lang, "category"), "".join('<span class="%s">%s</span>' % (p["accent"], p["name"]) for p in PRODUCTS["products"]))
+    elif sec.get("family"):
+        right = family_html(sec["family"], lang, rel)
     elif sec.get("shot"):
         right = '<figure class="hero-shot">%s</figure>' % shot_html(sec["shot"], lang, rel)
     elif sec.get("image"):

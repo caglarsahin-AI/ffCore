@@ -13,16 +13,29 @@ sections:
       kicker: {en: "Axentra · FF (Fast Flow) product family", tr: "Axentra · FF (Fast Flow) ürün ailesi"}   # açılım: kullanıcı kararı 3 Aralık 2026
       h1: {en: "Data and AI, working inside your rules.", tr: "Veri ve yapay zekâ, sizin kurallarınızla."}   # kısa başlık (kullanıcı: önceki uzun); slogan ürünler bölümünün başlığında (3 Aralık 2026)
       lead:
-        en: "Three enterprise products that move your data, trace it and put AI assistants to work. FFCore and FFEngine each stand on their own; together they share data and metadata through open standards, so what you build today still fits tomorrow."
-        tr: "Verinizi taşıyan, izleyen ve YZ asistanlarını çalıştıran üç kurumsal ürün. FFCore ve FFEngine tek başına kurulur; birlikte açık standartlarla veri ve metadata paylaşır, bugün kurduğunuz yarın da yerine oturur."
+        # kazançla başlar, ürün sayısıyla değil (kullanıcı kararı 4 Aralık 2026)
+        en: "Move your data, see where it came from, and put AI to work inside your own rules. Each product runs without the others; together they share data and metadata through open standards."
+        tr: "Verinizi taşıyın, nereden geldiğini görün, yapay zekâyı kendi kurallarınızla çalıştırın. Her ürün diğerleri olmadan da çalışır; birlikte açık standartlarla veri ve metadata paylaşır."
       actions:
         - {label: {en: Discuss an AI pilot, tr: YZ pilotunu görüşelim}, href: "contact/?product=ffcore", primary: true}
         - {label: {en: Explore the products, tr: Ürünleri inceleyin}, href: "#products"}
-      shot:
-        src: assets/img/core/approval
-        theme: true
-        alt: {en: "FFCore approval screen: a supplier payment waits for an authorised person", tr: "FFCore onay ekranı: tedarikçi ödemesi yetkilinin onayını bekliyor"}
-        cap: {en: "FFCore: the assistant prepared a supplier payment and stopped. An authorised person approves or rejects; personal data is masked.", tr: "FFCore: asistan tedarikçi ödemesini hazırladı ve durdu. Yetkili onaylar ya da reddeder; kişisel veri maskeli."}
+      family:   # açılışta tek ürünün ekranı yerine aile çizimi; onay ekranı aşağıda FFCore satırında kanıt olarak durur (kullanıcı kararı 4 Aralık 2026)
+        title: {en: "The FF product family", tr: "FF ürün ailesi"}
+        from: {t: {en: "Your systems", tr: "Sistemleriniz"}, d: {en: "ERP, CRM, databases, documents", tr: "ERP, CRM, veritabanları, belgeler"}}
+        to: {t: {en: "Your teams", tr: "Ekipleriniz"}, d: {en: "answers and actions they can stand behind", tr: "arkasında durabildikleri cevap ve işlem"}}
+        items:
+          - product: ffengine
+            icon: move
+            t: {en: "Your data moves", tr: "Veriniz taşınır"}
+            d: {en: "Between systems, without code per table.", tr: "Sistemler arasında, tablo başına kod yazılmadan."}
+          - product: ffgovernance
+            icon: trace
+            t: {en: "You see where it came from", tr: "Nereden geldiği görünür"}
+            d: {en: "Lineage, schema changes and run status in one place.", tr: "Veri soyu, şema değişikliği ve koşu durumu tek yerde."}
+          - product: ffcore
+            icon: rules
+            t: {en: "AI works inside your rules", tr: "Yapay zekâ kurallarınızla çalışır"}
+            d: {en: "Sourced answers, access by permission, approved actions.", tr: "Kaynaklı cevap, yetkiye göre erişim, onaylı işlem."}
 
   - products:
       anchor: products
@@ -31,7 +44,11 @@ sections:
       notes:   # ürün satırında tek cümlelik konum notu
         ffcore: {en: "Wherever the model runs, FFCore is the control layer.", tr: "Model nerede çalışırsa çalışsın, kontrol katmanı FFCore'dur."}
       shots:
-        ffcore: {src: assets/img/core/wizard, theme: true, alt: {en: "FFCore assistant setup wizard", tr: "FFCore asistan kurulum sihirbazı"}}
+        ffcore:   # açılıştan buraya indi (4 Aralık 2026); kurulum sihirbazı ekranı FFCore sayfasında
+          src: assets/img/core/approval
+          theme: true
+          alt: {en: "FFCore approval screen: a supplier payment waits for an authorised person", tr: "FFCore onay ekranı: tedarikçi ödemesi yetkilinin onayını bekliyor"}
+          cap: {en: "The assistant prepared a supplier payment and stopped. An authorised person approves or rejects; personal data is masked.", tr: "Asistan tedarikçi ödemesini hazırladı ve durdu. Yetkili onaylar ya da reddeder; kişisel veri maskeli."}
         ffengine: {src: assets/img/engine/flow_studio_ui_v3.jpg, alt: {en: "FFEngine Flow Studio form", tr: "FFEngine Flow Studio formu"}}
         ffgovernance: {src: assets/img/governance/ff_cap_5_governance_overview.jpg, alt: {en: "FF Governance overview", tr: "FF Governance genel bakış"}}
       intro:
