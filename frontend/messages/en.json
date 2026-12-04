@@ -282,7 +282,14 @@
     "isActive": "Active",
     "embedDim": "Embedding dimension",
     "notInGateway": "Not in the gateway",
-    "notInGatewayHint": "The gateway does not serve models with the Responses API yet (upstream_api_unsupported)."
+    "gatewayProblems": {
+      "egress_offline": "The provider address is outside the closed network (OFFLINE=true); the gateway never calls it.",
+      "egress_not_allowlisted": "The provider host is in neither EGRESS_ALLOWLIST nor ALLOWED_INTERNAL_HOSTS.",
+      "provider_not_assigned": "The provider is not assigned to this project.",
+      "provider_inactive": "The provider is turned off.",
+      "upstream_api_unsupported": "The gateway does not serve models with the Responses API yet.",
+      "other": "The gateway does not serve this model ({code})."
+    }
   },
   "ProjectSwitcher": {
     "label": "Project",

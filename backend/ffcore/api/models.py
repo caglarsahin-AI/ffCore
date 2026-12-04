@@ -32,6 +32,7 @@ from ffcore.models.catalog import Model, ModelCatalogEntry, Provider, ProviderPr
 from ffcore.models.identity import Project
 from ffcore.services import providers as drivers
 from ffcore.services.catalog_events import CatalogChanged, publish_on_commit
+from ffcore.services.litellm_reconcile import gateway_problem
 
 router = APIRouter(tags=["models"], responses=ERROR_RESPONSES)
 
@@ -47,9 +48,47 @@ def _domain(category: str) -> str:
     return "embedding" if category == "embedding" else "model"
 
 
-def model_out(model: Model, project_key: str) -> ModelOut:
+def model_out(model: Model, project_key: str, problem: dict[str, str] | None = None) -> ModelOut:
     data = {c.key: getattr(model, c.key) for c in Model.__table__.columns}
-    return ModelOut(**data, litellm_name=litellm_name(project_key, model.key))
+    return ModelOut(
+        **data, litellm_name=litellm_name(project_key, model.key), gateway_problem=problem
+    )
+
+
+async def _problems(
+    session, settings: Settings, project_key: str, models: list[Model]
+) -> dict[UUID, dict[str, str] | None]:
+    """FOLLOWUP-259: each row's gateway problem, by the reconcile's own rules (no network)."""
+    provider_ids = {m.provider_id for m in models}
+    if not provider_ids:
+        return {}
+    providers = {
+        p.id: p
+        for p in await session.scalars(select(Provider).where(Provider.id.in_(provider_ids)))
+    }
+    links = await session.execute(
+        select(ProviderProject.provider_id, ProviderProject.project_id).where(
+            ProviderProject.provider_id.in_(provider_ids)
+        )
+    )
+    assigned = {(provider_id, project_id) for provider_id, project_id in links}
+    configs = {pid: decrypt_json(p.config_encrypted, settings) for pid, p in providers.items()}
+    return {
+        m.id: gateway_problem(
+            project_key,
+            m,
+            providers[m.provider_id],
+            configs[m.provider_id],
+            (m.provider_id, m.project_id) in assigned,
+            settings,
+        )
+        for m in models
+    }
+
+
+async def _out(session, settings: Settings, project_key: str, model: Model) -> ModelOut:
+    problems = await _problems(session, settings, project_key, [model])
+    return model_out(model, project_key, problems.get(model.id))
 
 
 async def _project_key(session, project_id: UUID) -> str:
@@ -70,9 +109,12 @@ async def _get(session, project_id: UUID, model_id: UUID) -> Model:
     return model
 
 
-async def _before(session, project_id: UUID, model_id: UUID, **_) -> ModelOut:
-    return model_out(
-        await _get(session, project_id, model_id), await _project_key(session, project_id)
+async def _before(session, project_id: UUID, model_id: UUID, settings: Settings, **_) -> ModelOut:
+    return await _out(
+        session,
+        settings,
+        await _project_key(session, project_id),
+        await _get(session, project_id, model_id),
     )
 
 
@@ -122,14 +164,19 @@ async def list_catalog(
 
 
 @router.get("/projects/{project_id}/models", response_model=ModelList, summary="List models")
-async def list_models(project_id: UUID, actor: ProjectReader, session: SessionDep):
+async def list_models(
+    project_id: UUID, actor: ProjectReader, session: SessionDep, settings: SettingsDep
+):
     key = await _project_key(session, project_id)
-    rows = await session.scalars(
-        select(Model)
-        .where(Model.project_id == project_id, Model.deleted_at.is_(None))
-        .order_by(Model.key)
+    rows = list(
+        await session.scalars(
+            select(Model)
+            .where(Model.project_id == project_id, Model.deleted_at.is_(None))
+            .order_by(Model.key)
+        )
     )
-    return ModelList(data=[model_out(m, key) for m in rows])
+    problems = await _problems(session, settings, key, rows)
+    return ModelList(data=[model_out(m, key, problems.get(m.id)) for m in rows])
 
 
 @router.post(
@@ -172,15 +219,21 @@ async def create_model(
     await session.flush()
     await session.refresh(model)
     publish_on_commit(session, _event("created", model))
-    return model_out(model, key)
+    return await _out(session, settings, key, model)
 
 
 @router.get(
     "/projects/{project_id}/models/{model_id}", response_model=ModelOut, summary="Get a model"
 )
-async def get_model(project_id: UUID, model_id: UUID, actor: ProjectReader, session: SessionDep):
+async def get_model(
+    project_id: UUID,
+    model_id: UUID,
+    actor: ProjectReader,
+    session: SessionDep,
+    settings: SettingsDep,
+):
     model = await _get(session, project_id, model_id)
-    return model_out(model, await _project_key(session, project_id))
+    return await _out(session, settings, await _project_key(session, project_id), model)
 
 
 @router.patch(
@@ -211,7 +264,7 @@ async def update_model(
     await session.flush()
     await session.refresh(model)
     publish_on_commit(session, _event("updated", model))
-    return model_out(model, await _project_key(session, project_id))
+    return await _out(session, settings, await _project_key(session, project_id), model)
 
 
 @router.delete(
@@ -226,6 +279,7 @@ async def delete_model(
     request: Request,
     actor: ProjectAdmin,
     session: SessionDep,
+    settings: SettingsDep,
     resource_id: ModelIdDep,
 ) -> None:
     model = await _get(session, project_id, model_id)

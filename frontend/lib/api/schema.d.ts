@@ -748,6 +748,16 @@ export interface components {
              */
             is_active: boolean;
         };
+        /** ModelGatewayProblem */
+        ModelGatewayProblem: {
+            /**
+             * Code
+             * @description egress_offline, egress_not_allowlisted, provider_not_assigned, provider_inactive, upstream_api_unsupported, ... (additive).
+             */
+            code: string;
+            /** Detail */
+            detail: string;
+        };
         /** ModelLimits */
         ModelLimits: {
             /** Context Window */
@@ -827,6 +837,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** @description FOLLOWUP-259: why the LLM gateway (LiteLLM) will not serve this model, by the rules the catalog applies (egress policy, provider assignment, unsupported options); null when it will, and for models that never go to the gateway (embedding, inactive). */
+            gateway_problem?: components["schemas"]["ModelGatewayProblem"] | null;
         };
         /**
          * ModelPricing

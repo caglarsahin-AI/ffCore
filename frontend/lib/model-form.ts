@@ -65,10 +65,25 @@ export function parseList(text: string): string[] {
     .filter(Boolean);
 }
 
-// The 01 reconciler refuses upstream_api=responses (upstream_api_unsupported): such a model is
-// registered but LiteLLM does not serve it. The list says so instead of showing it as usable.
-export function notInGateway(model: Pick<S["ModelOut"], "category" | "upstream_api" | "is_active">): boolean {
-  return model.is_active && model.category === "llm" && model.upstream_api === "responses";
+// A registered model the gateway (LiteLLM) will not serve: the API says why on the row
+// (FOLLOWUP-259: egress policy, provider assignment, upstream_api=responses, ...). The list
+// shows it instead of presenting the model as usable. null: served, or never a gateway model.
+export function gatewayProblem(model: Pick<S["ModelOut"], "gateway_problem">): string | null {
+  return model.gateway_problem?.code ?? null;
+}
+
+// Codes with their own hint in messages (Models.gatewayProblems); others use the generic one.
+const KNOWN_GATEWAY_PROBLEMS = [
+  "egress_offline",
+  "egress_not_allowlisted",
+  "provider_not_assigned",
+  "provider_inactive",
+  "upstream_api_unsupported",
+] as const;
+export type KnownGatewayProblem = (typeof KNOWN_GATEWAY_PROBLEMS)[number];
+
+export function isKnownGatewayProblem(code: string): code is KnownGatewayProblem {
+  return (KNOWN_GATEWAY_PROBLEMS as readonly string[]).includes(code);
 }
 
 // Typed text of a number field → number, null ("" = not set) or undefined (invalid). Integers
