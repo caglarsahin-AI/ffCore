@@ -21,6 +21,7 @@ sections:
         - {label: {en: Explore the products, tr: Ürünleri inceleyin}, href: "#products"}
       family:   # açılışta tek ürünün ekranı yerine aile çizimi; onay ekranı aşağıda FFCore satırında kanıt olarak durur (kullanıcı kararı 4 Aralık 2026)
         title: {en: "The FF product family", tr: "FF ürün ailesi"}
+        caption: {en: "Each works on its own; together you get more.", tr: "Her biri tek başına çalışır, birlikte daha fazlasını elde edersiniz."}   # ürün ailesi görselinin altyazısı (kullanıcı metni, 4 Aralık 2026)
         wait: 5   # saniye; kullanıcı kararı 4 Aralık 2026: iki görünüm de kalır, 3-5 sn bekleyip yumuşak geçişle döner
         slides:   # 1: vizyon ve katma değer (akış), 2: ürün ailesi (görsel). label yalnız ekran okuyucu için (nokta düğmeleri)
           - {view: list, label: {en: "What you gain", tr: "Ne kazanırsınız"}}

@@ -130,10 +130,12 @@ def family_orbit_html(fam, lang, rel):
             ang = math.radians(-30 + 120 * k + d)
             dots.append('<circle cx="%.0f" cy="%.0f" r="4.5"/>' % (CX + R * math.cos(ang), CY + R * math.sin(ang)))
     names = ", ".join(PROD[it["product"]]["name"] for it in fam["items"])
-    return ('<figure class="fam fam3"><svg viewBox="0 0 560 500" role="img" aria-label="%s: %s">'
+    out = ('<figure class="fam fam3"><svg viewBox="0 0 560 500" role="img" aria-label="%s: %s">'
             '<circle cx="%d" cy="%d" r="%d" class="ring"/><g class="dots">%s</g><g class="links">%s</g>'
             '<circle cx="%d" cy="%d" r="74" class="hub"/><image href="%s" x="%d" y="%d" width="120" height="120"/>%s</svg></figure>') % (
         H.escape(t(fam["title"], lang, "family")), names, CX, CY, R, "".join(dots), "".join(links), CX, CY, img(rel, S["family_icon"]), CX - 60, CY - 60, "".join(tiles))
+    if fam.get("caption"): out = out.replace("</figure>", '<figcaption class="fam3-cap">%s</figcaption></figure>' % t(fam["caption"], lang, "family"))
+    return out
 def family_block(fam, lang, rel):
     """slides verilmişse görünümler kendiliğinden döner (yumuşak geçiş; süre: wait saniye, varsayılan 5). Üstte düğme yok, altta küçük noktalar var:
     hareketli içerik durdurulabilir olmalı (üzerine gelince ve odakta durur, noktaya basınca kalıcı durur, "hareketi azalt" ayarında hiç dönmez).
