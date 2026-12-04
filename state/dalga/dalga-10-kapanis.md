@@ -1,4 +1,4 @@
-# Dalga raporu · 5 Aralık 2026 (dalga 10: kanallar, secrets düzeltmesi, triage-3; FFCore planının son dalgası) · TASLAK (onay bekliyor)
+# Dalga raporu · 5 Aralık 2026 (dalga 10: kanallar, secrets düzeltmesi, triage-3; FFCore planının son dalgası) · ONAYLANDI (5 Aralık 2026)
 
 Yazan: koordinatör (dalga 10 oturumu, Opus 5.5). Şablon: docs/takim/ajanlarla-gelistirme.md 9.3. Önceki rapor: state/dalga/dalga-9-kapanis.md (onaylı 29 Kasım, "Approve, A/A"). Onay: kullanıcı. Kullanıcı kararı 5 Aralık: "A ile devam" (dalga 10 raporla kapanır, sonra PayCore'a geçilir; FFCore'da dalga 11 yok).
 
@@ -66,4 +66,4 @@ FFCore planı tamam; dalga 11 açılmaz. PayCore LLM canlı testi ayrı koordina
 
 ## Onay
 
-Onay bekliyor.
+Kullanıcı 5 Aralık 2026: "dalga 10 un kapanışını onaylıyorum". Aynı gün: FFCore `0.2.0` etiketi (kullanıcı talimatı); bu koordinatör oturumu kapanmaz, FFCore bakım koordinatörü olarak FOLLOWUP, use case testleri ve yerel Docker FFCore testleriyle sürer.
