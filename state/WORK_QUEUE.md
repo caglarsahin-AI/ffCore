@@ -100,7 +100,7 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | 14 | DONE 2026-11-22 (dalga 9; 14-1 + 14-2) | 03, 04a, 06a, 08, 11, 13a; isci-c |
 | 17 | DONE 2026-11-25 (dalga 9; 17-1 + 17-2 + 17-3; gate-173c) | 03a, 03b, 03c, 10a, 11, 12, 14; 15 Slack/Teams bunu bekler; isci-c |
 | 16 | DONE 2026-11-25 (dalga 9; 16-1 + 16-2 + 16-3-1 + 16-3-2; gate-1632) | 03, 04a, 05a, 03b egress; isci-b |
-| 15 | — | 06a, 07, 11; Slack/Teams: 17 |
+| 15 | DONE 2026-12-05 (dalga 10; 15-1 widget + 15-2 Mattermost + 15-3 Slack/Teams; gate-d10d) | 06a, 07, 11, 17; isci-c |
 
 ## Kapılar
 
