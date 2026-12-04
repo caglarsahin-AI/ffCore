@@ -1,0 +1,27 @@
+
+=== 15:56:23 M0 baseline run (all services up)
+RUN ec5a7a73-d887-4617-b210-ba4b86e3cd07 completed None events: ['progress', 'progress', 'token', 'done']
+
+=== 15:56:37 M1 Langfuse stopped (langfuse-web + langfuse-worker)
+ Container ffcore-18e2e-langfuse-worker-1  Stopped
+RUN 957be086-45b7-4bfe-a7d8-a129daff3fa3 completed None events: ['progress', 'progress', 'token', 'done']
+-- trace_delivery_failed lines since 2026-12-04T12:56:56Z:
+agent-worker-1     | 2026-12-04 12:57:34,426 ERROR ffcore.tracing trace_delivery_failed spans=3 reason=deadline
+agent-worker-1     | 2026-12-04 12:57:44,430 ERROR ffcore.tracing trace_delivery_failed spans=4 reason=deadline
+-- count:
+2
+ Container ffcore-18e2e-langfuse-worker-1  Started
+
+=== 15:58:13 M2 LLM_SLOTS=1, three slow runs at once
+ Container ffcore-18e2e-agent-worker-bg-1  Started
+LLM_SLOTS=1
+PAR 0 28ea6c56-36aa-4589-875c-ebccc10ae464 completed [None, None]
+PAR 1 64cf2536-1d07-46a1-8929-4a5ccbcb9f9b completed [None, None]
+PAR 2 f175ba88-aff0-44e1-91a5-5e6fdd908ba8 completed [None, None]
+
+=== 15:59:25 M2 restore LLM_SLOTS default
+ Container ffcore-18e2e-agent-worker-bg-1  Started
+LLM_SLOTS=4
+
+=== 15:59:53 M3 Postgres (vector store) not stopped: shared with every service; Qdrant profile not in this stack
+done

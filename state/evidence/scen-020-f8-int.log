@@ -1,0 +1,14 @@
+=== f8-int main 9d6ef122 2026-12-04 16:02:08
+
+=== 16:02:09 up
+ Container ffmain-mcp-search-1  Healthy
+ Container ffmain-mcp-sql-1  Healthy
+up exit=0
+
+=== 16:03:12 channels 15-* and identity 17-* integration
+================= 189 passed, 2 warnings in 165.54s (0:02:45) ==================
+f8 exit=0
+
+=== 16:06:14 down -v
+ Volume ffmain_model_cache  Removed
+done
