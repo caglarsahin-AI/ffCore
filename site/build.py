@@ -110,6 +110,35 @@ def family_html(fam, lang, rel):
     end = lambda e: '<div class="fam-end"><b>%s</b>%s</div>' % (t(e["t"], lang, "family"), ' <span>%s</span>' % t(e["d"], lang, "family") if e.get("d") else "")
     return '<figure class="fam"><figcaption>%s</figcaption>%s<ol>%s</ol>%s</figure>' % (t(fam["title"], lang, "family"), end(fam["from"]), rows, end(fam["to"]))
 
+FAM_SCENES = {   # görsel ağırlıklı görünümün sahneleri; 160x120, ürün rengi currentColor, yazı yok
+    "move": ('<g stroke="var(--line-2)"><path d="M10 38 v44 a22 8 0 0 0 44 0 v-44"/><ellipse cx="32" cy="38" rx="22" ry="8"/><path d="M10 60 a22 8 0 0 0 44 0" opacity=".6"/></g>'
+             '<g fill="currentColor" stroke="none"><rect x="62" y="55" width="10" height="10" rx="2" opacity=".3"/><rect x="77" y="55" width="10" height="10" rx="2" opacity=".6"/><rect x="92" y="55" width="10" height="10" rx="2"/></g>'
+             '<path d="M106 53 l7 7 l-7 7"/><path d="M118 38 v44 a22 8 0 0 0 44 0 v-44" transform="translate(-12 0)"/><ellipse cx="128" cy="38" rx="22" ry="8"/><path d="M106 60 a22 8 0 0 0 44 0" opacity=".6"/>'),
+    "trace": ('<g stroke="var(--line-2)" stroke-width="2"><path d="M38 24 C54 24 50 60 66 60"/><path d="M38 96 C54 96 50 60 66 60"/><path d="M96 60 C110 60 108 36 122 36"/>'
+              '<rect x="8" y="14" width="30" height="20" rx="4" fill="var(--bg)"/><rect x="8" y="86" width="30" height="20" rx="4" fill="var(--bg)"/><rect x="122" y="26" width="30" height="20" rx="4" fill="var(--bg)"/></g>'
+              '<path d="M38 60 H66 M96 60 C110 60 108 84 122 84"/><rect x="8" y="50" width="30" height="20" rx="4" fill="var(--bg)"/><rect x="66" y="50" width="30" height="20" rx="4" fill="var(--bg)"/><rect x="122" y="74" width="30" height="20" rx="4" fill="var(--bg)"/>'
+              '<circle cx="137" cy="84" r="3.5" fill="currentColor" stroke="none"/><circle cx="23" cy="60" r="3.5" fill="currentColor" stroke="none"/>'),
+    "rules": ('<g stroke="var(--line-2)"><path d="M20 14 h84 a10 10 0 0 1 10 10 v38 a10 10 0 0 1 -10 10 h-62 l-14 14 v-14 h-8 a10 10 0 0 1 -10 -10 v-38 a10 10 0 0 1 10 -10 z"/><path d="M24 33 H92 M24 48 H66"/></g>'
+              '<rect x="74" y="41" width="20" height="14" rx="3" fill="currentColor" fill-opacity=".25"/>'
+              '<path d="M120 46 l26 9 v17 q0 23 -26 34 q-26 -11 -26 -34 v-17 z" fill="var(--panel)" stroke-width="3.5"/><path d="M108 76 l9 10 l16 -19" stroke-width="4"/>'),
+}
+def family_scenes_html(fam, lang, rel):
+    """Aile anlatısının görsel ağırlıklı görünümü (4 Aralık 2026, karşılaştırma için): üstte sistemlerden ekiplere tek ok, altında üç sahne kartı.
+    Sahne yazısızdır; başlık ve ürün adı HTML'dir (iki dil, iki tema, telefonda okunur)."""
+    cards = "".join(
+        '<a class="fam2-card %s" href="%s"><svg viewBox="0 0 160 120" aria-hidden="true">%s</svg><h3>%s</h3><span>%s →</span></a>' % (
+            PROD[it["product"]]["accent"], href(rel, PROD[it["product"]]["slug"] + "/"), FAM_SCENES[it["icon"]], t(it["t"], lang, "family"), PROD[it["product"]]["name"]) for it in fam["items"])
+    return '<figure class="fam fam2"><figcaption>%s</figcaption><div class="fam2-band"><b>%s</b><i></i><b>%s</b></div><div class="fam2-row">%s</div></figure>' % (
+        t(fam["title"], lang, "family"), t(fam["from"]["t"], lang, "family"), t(fam["to"]["t"], lang, "family"), cards)
+def family_block(fam, lang, rel):
+    """compare verilmişse iki görünüm düğmeyle değişir (otomatik geçiş yok); verilmezse yalnız view'daki görünüm (varsayılan list)."""
+    views = {"list": family_html, "scenes": family_scenes_html}
+    cmp_ = fam.get("compare")
+    if not cmp_: return views[fam.get("view", "list")](fam, lang, rel)
+    nav = "".join('<button type="button" aria-pressed="%s">%s</button>' % ("true" if i == 0 else "false", t(c["label"], lang, "family")) for i, c in enumerate(cmp_))
+    slides = "".join('<div class="slide"%s>%s</div>' % ("" if i == 0 else " hidden", views[c["view"]](fam, lang, rel)) for i, c in enumerate(cmp_))
+    return '<div class="slider"><div class="slider-nav">%s</div>%s</div>' % (nav, slides)
+
 # ---------- bölüm render ----------
 def sec_img(sec, lang, rel):
     """Bölüm görseli (img: {src, alt}); src dile göre {en, tr} olabilir (çizimlerin İngilizce kopyası). Verilmezse boş.
@@ -139,7 +168,7 @@ def r_hero(sec, lang, rel, page):
         right = ('<div class="hero-logo"><div class="hero-mark"><img src="%s" alt="" width="160" height="160"><div><div class="hero-cat">%s</div>'
                  '<div class="hero-prod">%s</div></div></div></div>') % (img(rel, S.get("family_icon", S["logo_icon"])), t(S["category"], lang, "category"), "".join('<span class="%s">%s</span>' % (p["accent"], p["name"]) for p in PRODUCTS["products"]))
     elif sec.get("family"):
-        right = family_html(sec["family"], lang, rel)
+        right = family_block(sec["family"], lang, rel)
     elif sec.get("shot"):
         right = '<figure class="hero-shot">%s</figure>' % shot_html(sec["shot"], lang, rel)
     elif sec.get("image"):

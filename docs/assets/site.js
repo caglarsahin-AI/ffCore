@@ -13,6 +13,13 @@
     var next = effective === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next); writeTheme(next);
   });
+  // görünüm değiştirici (.slider): düğme hangi sıradaysa o .slide görünür; ?view=2 ile ikinci görünüm açılır (ekran görüntüsü için)
+  Array.prototype.forEach.call(document.querySelectorAll('.slider'), function (s) {
+    var bs = s.querySelectorAll('.slider-nav button'), ps = s.querySelectorAll('.slide');
+    function show(i) { for (var j = 0; j < ps.length; j++) { ps[j].hidden = j !== i; bs[j].setAttribute('aria-pressed', j === i ? 'true' : 'false'); } }
+    Array.prototype.forEach.call(bs, function (b, i) { b.addEventListener('click', function () { show(i); }); });
+    var v = parseInt(new URLSearchParams(location.search).get('view'), 10); if (v >= 1 && v <= ps.length) show(v - 1);
+  });
   var mb = document.getElementById('menu-btn'), nav = document.getElementById('nav');
   if (mb && nav) mb.addEventListener('click', function () { var open = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', open ? 'true' : 'false'); });
   var q = new URLSearchParams(location.search);
