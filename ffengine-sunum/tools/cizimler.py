@@ -247,9 +247,60 @@ def goc_mimarisi():
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 470" font-family="inherit" style="width:100%%;height:auto;display:block">%s</svg>\n' % "".join(b)
 
 
+def goc_mimarisi_dikey():
+    """Göç çiziminin telefon sürümü (4 Aralık 2026): aynı dört adım ve kanıt şeridi, alt alta. Yatay çizim telefonda okunmayacak kadar küçülüyordu.
+    Destede kullanılmaz; site dar ekranda bunu gösterir (site/tools/engine_cizimleri.py kopyalar). Metinler yatay çizimle birebir aynıdır."""
+    b = []
+    W, CX, R, STEP, TX = 600, 110, 72, 240, 208
+    cols = [(192, BLUE, "Mevcut varlıklarınız", "Informatica deposu", "yalnız okuma erişimi"),
+            (576, ORANGE, "Dönüşüm aracı", "okur, çevirir, üretir", "veriye dokunmadan"),
+            (960, YELLOW, "Kontrol kapısı", "doğrulama ve yetki", "belirsiz nokta sizin onayınızda"),
+            (1344, GREEN, "FFEngine'de çalışır", "Airflow iş akışları", "sürümlü yapılandırma")]
+    def doc(x, y, col, lines):
+        o = ['<path d="M%d %d h30 l14 14 v44 h-44 z" fill="%s" stroke="%s" stroke-width="4" stroke-linejoin="round"/>' % (x, y, PANEL2, col)]
+        o += [line(x + 9, y + 24 + k * 11, x + 35, y + 24 + k * 11, col, 3) for k in range(lines)]
+        return "".join(o)
+    CY0 = 112   # simgeler yatay çizimin koordinatlarında çizilir, halkanın merkezine taşınıp küçültülür
+    icons = [
+        db(180, CY0 + 2, 78, 80, BLUE) + '<path d="M206 %d q24 -22 48 0 q-24 22 -48 0z" fill="%s" stroke="%s" stroke-width="4"/>' % (CY0 + 34, PANEL, TEXT) + '<circle cx="230" cy="%d" r="6" fill="%s"/>' % (CY0 + 34, TEXT),
+        doc(516, CY0 - 30, MUTED, 3) + arrow(566, CY0, 590, CY0, ORANGE, 5) + doc(596, CY0 - 30, ORANGE, 3),
+        '<path d="M960 %d l44 16 v30 q0 38 -44 56 q-44 -18 -44 -56 v-30 z" fill="%s" stroke="%s" stroke-width="5" stroke-linejoin="round"/>' % (CY0 - 54, PANEL2, YELLOW)
+        + '<path d="M940 %d l14 15 l26 -30" fill="none" stroke="%s" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' % (CY0, YELLOW),
+        "".join(box(1344 + dx, CY0 + dy - 14, 40, 30, PANEL2, GREEN, 6, 4) for dx, dy in ((-44, -18), (6, -18), (6, 26)))
+        + line(1340, CY0 - 17, 1350, CY0 - 17, GREEN, 4) + '<path d="M1320 %d v29 h30" fill="none" stroke="%s" stroke-width="4"/>' % (CY0 - 2, GREEN),
+    ]
+    for i, (cx0, col, ttl, l1, l2) in enumerate(cols):
+        cy = 110 + i * STEP
+        b += ['<circle cx="%d" cy="%d" r="%d" fill="%s" stroke="%s" stroke-width="7"/>' % (CX, cy, R, PANEL, col),
+              '<g transform="translate(%d %d) scale(.82) translate(%d %d)">%s</g>' % (CX, cy, -cx0, -CY0, icons[i]),
+              t(TX, cy - 20, ttl, 31, TEXT, 700), t(TX, cy + 18, l1, 23, SUB), t(TX, cy + 49, l2, 23, SUB)]
+        if i < 3: b.append(arrow(CX, cy + R + 18, CX, cy + STEP - R - 18, SUB, 5))
+    # çevrilemeyenler raporu: 2. ile 3. adım arasındaki oktan sağa
+    ym = 110 + STEP + STEP // 2
+    b += [line(CX + 12, ym, TX - 14, ym, YELLOW, 3, 'stroke-dasharray="5 6"'), doc(TX, ym - 29, YELLOW, 2),
+          t(TX + 60, ym - 4, "çevrilemeyenler", 21, YELLOW, 600), t(TX + 60, ym + 23, "raporda adıyla", 21, YELLOW, 600)]
+    # kanıt şeridi: paralel koşu
+    Y0 = 110 + 3 * STEP + R + 48
+    Y1, Y2 = Y0 + 112, Y0 + 162
+    b += [line(32, Y0, W - 32, Y0, LINE, 2), t(32, Y0 + 54, "Kanıt", 31, TEXT, 700), t(128, Y0 + 54, "paralel koşu", 23, SUB),
+          t(32, Y1 + 7, "eski sistem", 21, MUTED, 400), t(32, Y2 + 7, "FFEngine", 21, ORANGE, 600),
+          line(150, Y1, 392, Y1, MUTED, 5), line(150, Y2, 392, Y2, ORANGE, 5)]
+    for k in range(4):
+        x = 190 + k * 58
+        b += ['<circle cx="%d" cy="%d" r="9" fill="%s" stroke="%s" stroke-width="4"/>' % (x, Y1, PANEL, MUTED), '<circle cx="%d" cy="%d" r="9" fill="%s" stroke="%s" stroke-width="4"/>' % (x, Y2, PANEL, ORANGE)]
+    YM = (Y1 + Y2) // 2
+    b += ['<path d="M392 %d q32 0 32 25 M392 %d q32 0 32 -25" fill="none" stroke="%s" stroke-width="4"/>' % (Y1, Y2, SUB),
+          box(424, YM - 24, 64, 48, PANEL2, SUB, 10, 3), line(442, YM - 7, 470, YM - 7, TEXT, 5), line(442, YM + 7, 470, YM + 7, TEXT, 5),
+          arrow(494, YM, 526, YM, GREEN, 5), '<circle cx="554" cy="%d" r="24" fill="%s" stroke="%s" stroke-width="5"/>' % (YM, PANEL, GREEN),
+          '<path d="M543 %d l8 9 l15 -18" fill="none" stroke="%s" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' % (YM, GREEN),
+          t(32, Y2 + 62, "iki çıktı satır satır", 23, TEXT), t(32, Y2 + 93, "karşılaştırılır", 23, TEXT)]
+    return svg(W, Y2 + 125, "".join(b))
+
+
 if __name__ == "__main__":
     for name, fn in (("cizim-darbogazlar", darbogazlar), ("cizim-dagitik-olcek", dagitik), ("cizim-standartsiz-depo", kaos), ("cizim-uc-faz-pano", pano),
                      ("cizim-secenek-1", secenek1), ("cizim-secenek-2", secenek2), ("cizim-secenek-3", secenek3)):
         io.open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8", newline="").write(fn()); print("ok", name)
     parts = os.path.join(OUT, "..", "parts"); os.makedirs(parts, exist_ok=True)
     io.open(os.path.join(parts, "goc-mimarisi.svg"), "w", encoding="utf-8", newline="").write(goc_mimarisi()); print("ok parts/goc-mimarisi")
+    io.open(os.path.join(OUT, "cizim-goc-dikey.svg"), "w", encoding="utf-8", newline="").write(goc_mimarisi_dikey()); print("ok cizim-goc-dikey")
