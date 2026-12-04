@@ -4,6 +4,26 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-05 · release · Version 0.2.0 (FFCore plan complete)
+
+- **What:** git tag `0.2.0` on `main` and `FFCORE_VERSION=0.2.0` in `.env.example`. Every PLAN
+  package (00-19) is in; this is the first release after `0.1.0-m3` and covers everything below
+  that entry (03c, 04b, 05b, 06b, 08, 09, 10c, 11, 12, 14, 15, 16, 17, triage fixes). Image tags
+  (`ffcore/backend`, `ffcore/frontend`, `ffcore/tools`) and the offline bundle use the same value.
+- **Upgrading from 0.1.0-m3:** read every entry above `0.1.0-m3` in this file; in short:
+  - **Database:** ten new Alembic revisions (04b chunk sparse, 05b MCP servers, 11 chat vote and
+    portal, 12 app role and audit partition floor, 14 memories, 15 channels and channel threads,
+    16 data sources, 17 directory identity). Back up first (`docs/kurulum.md`), then
+    `alembic upgrade head`; rollback is `alembic downgrade <revision>` with the explicit id.
+  - **New services:** `sync-worker` (16 data sources) and `channel-listener` (15 chat channels),
+    both on the backend image; start them with the stack.
+  - **Configuration:** new keys in `.env.example` (compare it with the server `.env`); egress
+    hosts for the channels you enable (15-3 entry).
+  - **Models:** the 08 egress NER model must be present before `GUARDRAIL_EGRESS_NER=true`
+    (`make test-ner-latency` on the target hardware first).
+- **Deployment:** set `FFCORE_VERSION=0.2.0` in the server `.env`; check out tag `0.2.0` before
+  building the images.
+
 ## 2026-12-02 · 15-3 · Channels: Slack and Microsoft Teams (llmaas)
 
 - **What:** a project admin can add a **Slack** channel (workspace team id, bot token, app-level
