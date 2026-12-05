@@ -163,6 +163,8 @@ Kaynak: `pazarlama/kurs-karsilastirmasi.md` (microsoft/ai-agents-for-beginners a
 - Agent'ın yeni sürümü sınavı geçmeden yayına çıkmaz. Geri alma tek adımdır.
 - MCP sunucularındaki araçlar FFCore'a entegre olur. OpenAPI belgesi MCP aracı olarak yayımlanır.
 
+**Maskeleme iddiası (5 Aralık 2026, 0.2.2 koduyla doğrulandı):** "belgeler içeri alınırken maskelenir" ve "maskeleme kapatılamaz" denmez. Veri kaynağında metin süzgeci varsayılan olarak yoktur, yalnız personel verisi kaynağında isim maskelemesi zorunludur ve süzgeç ilk okumadan sonra değişmez. Konsoldan yüklenen belgede alım süzgeci yoktur. Model sağlayıcısına giden istekteki maske kurulum ayarıdır (`GUARDRAIL_EGRESS_ENABLED`, sağlayıcılı kurulumda açık) ve konsol politikasıyla kapatılamaz. Varsayılan kategoriler: kimlik no, kart, IBAN, telefon, e-posta. İsim, kurum ve yer isim tanıma modeliyle gelir. Adres varsayılan değildir. Paylaşılan klasörde dosya adı maskelenmez (0.3.0).
+
 **Söylenmeyecek (kodda yok ya da kapsam dışı):** çoklu agent, A2A, kod çalıştırma, bilgi grafiği, canlı trafikte A/B, OpenTelemetry dışa aktarımı, imzalı makbuz.
 
 **Kursun kendisi:** müşteri eğitimi için bağlantı olarak verilebilir (MIT lisanslı, Türkçe çevirisi var). Microsoft görseli ve markası kullanılmaz.
