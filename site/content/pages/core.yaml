@@ -3,7 +3,7 @@ page:
   path: core/
   product: ffcore
   seo:
-    title: {en: "FFCore — Enterprise AI Agent Platform", tr: "FFCore — Kurumsal Yapay Zekâ Platformu"}
+    title: {en: "FFCore — Enterprise AI Agent Platform", tr: "FFCore — Kurumsal Yapay Zeka Platformu"}
     description:
       en: "FFCore lets you build AI assistants that work with your own systems while you stay in control. Answers cite their sources, transactions wait for approval, personal data is masked and every step is logged. It runs in an EU region or on your own servers."
       tr: "FFCore ile sistemlerinize entegre YZ asistanları kurarsınız ve kontrol sizde kalır. Cevaplar kaynağını gösterir, işlemler onay bekler, kişisel veri maskelenir ve her adım kaydedilir. AB bölgesinde ya da kendi sunucunuzda çalışır."
@@ -11,7 +11,7 @@ page:
 
 sections:
   - hero:
-      kicker: {en: "FFCore · Enterprise AI Agent Platform", tr: "FFCore · Kurumsal Yapay Zekâ Platformu"}
+      kicker: {en: "FFCore · Enterprise AI Agent Platform", tr: "FFCore · Kurumsal Yapay Zeka Platformu"}
       h1: {en: 'AI assistants integrated with your systems, <span class="accent">you stay in control</span>', tr: 'Sistemlerinize entegre YZ asistanları, <span class="accent">kontrol sizde</span>'}
       lead:   # kısaltıldı (3 Aralık 2026): ayrıntı aşağıdaki bölümlerde; ilk ekranda ürünün ne yaptığı iki cümle
         en: "You build AI assistants that work with your documents and business systems. Each one uses only the data its user is permitted to see, and it cites its sources. It prepares money and data movements, and an authorised person approves them."
@@ -137,7 +137,7 @@ sections:
         - [{en: "Knowledge base with citations", tr: "Kaynaklı bilgi tabanı"}, {en: "Company knowledge on demand. Each answer comes with its document, section and date.", tr: "Kurum bilgisine anında erişirsiniz. Her cevap belgesi, bölümü ve tarihiyle gelir."}]
         - [{en: "Read-only SQL", tr: "Salt okunur SQL"}, {en: "Decision support from your numbers. The assistant cannot change data.", tr: "Sayısal verinizden karar desteği alırsınız. Asistan veriyi değiştiremez."}]
         - [{en: "Approval queue", tr: "Onay kuyruğu"}, {en: "On critical transactions the last word stays with an authorised person.", tr: "Kritik işlemde son söz yetkili kişide kalır."}]
-        - [{en: "Role-based access", tr: "Rol tabanlı erişim"}, {en: "Your existing permission policy also applies to AI.", tr: "Mevcut yetki politikanız yapay zekâda da geçerli olur."}]
+        - [{en: "Role-based access", tr: "Rol tabanlı erişim"}, {en: "Your existing permission policy also applies to AI.", tr: "Mevcut yetki politikanız yapay zekada da geçerli olur."}]
         - [{en: "Model gateway", tr: "Model geçidi"}, {en: "You choose and change the model. Quotas and spending caps keep cost in hand.", tr: "Modeli siz seçer ve değiştirirsiniz. Kota ve harcama tavanı maliyeti kontrol altında tutar."}]
         - [{en: "Audit trail", tr: "Denetim izi"}, {en: "Who asked what, what was done and who approved are all on record, ready for audit.", tr: "Kimin ne sorduğu, ne yapıldığı ve kimin onayladığı kayıtlıdır ve denetime hazırdır."}]
         - [{en: "Evaluation sets", tr: "Sınav setleri"}, {en: "Answer quality is measured, and every change is proven before it goes live.", tr: "Cevap kalitesi ölçülür ve her değişiklik yayına çıkmadan kanıtlanır."}]
@@ -149,7 +149,7 @@ sections:
       bar: {en: "Data boundary · your dedicated installation", tr: "Veri sınırı · size ayrılmış kurulum"}
       points:
         - en: "Structured data arrives through FFEngine (bronze → silver → gold) or from a reporting database you already have. Documents pass through three quality gates, from raw to silver to gold."
-          tr: "Yapısal veri FFEngine ile (bronz → silver → gold) ya da elinizdeki raporlama veritabanından gelir. Belgeler ham hâlden silver'a, oradan gold'a üç kalite kapısından geçer."
+          tr: "Yapısal veri FFEngine ile (bronz → silver → gold) ya da elinizdeki raporlama veritabanından gelir. Belgeler ham halden silver'a, oradan gold'a üç kalite kapısından geçer."
         - en: "Only masked text leaves for the model, and outbound calls pass an allow-list. Everything else stays inside."
           tr: "Modele yalnız maskeli metin gider ve dış çağrılar izin listesinden geçer. Gerisi içeride kalır."
 

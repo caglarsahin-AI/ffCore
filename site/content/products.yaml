@@ -7,7 +7,7 @@ products:
     logo: {dark: assets/img/brand/ffcore-lockup-dark.png, light: assets/img/brand/ffcore-lockup-light.png}       # sözcük Poppins SemiBold Italic, brand/ff-products-final/render_words_poppins.py (1 Aralık 2026)
     icon: assets/img/brand/ffcore-icon-192.png     # kare aile rozeti (1 Aralık 2026; eski 3B ikon brand/arsiv), JSON-LD/yedek
     verb: {en: Empower, tr: Güçlendirin}
-    category: {en: Enterprise AI Agent Platform, tr: Kurumsal Yapay Zekâ Platformu}
+    category: {en: Enterprise AI Agent Platform, tr: Kurumsal Yapay Zeka Platformu}
     one_liner:
       en: "AI assistants that work with your systems and documents. Every answer cites its source, every transaction is approved and every step is logged."
       tr: "Sistemlerinize ve belgelerinize entegre YZ asistanları. Her cevap kaynağını gösterir, her işlem onaydan geçer ve her adım kaydedilir."

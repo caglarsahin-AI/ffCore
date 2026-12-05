@@ -15,7 +15,7 @@ site:
   family: FF              # ürün ailesi rozeti; açılım "Fast Flow" yalnız ana sayfa üst satırı ve altbilgide (3 Aralık 2026); bitişik yazım yasak
   category:
     en: Enterprise Data & AI Solutions
-    tr: Kurumsal Veri ve Yapay Zekâ Çözümleri
+    tr: Kurumsal Veri ve Yapay Zeka Çözümleri
   tagline:
     en: Integrate. Govern. Empower.
     tr: Entegre Edin. Yönetin. Güçlendirin.

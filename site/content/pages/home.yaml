@@ -2,20 +2,20 @@ page:
   id: home
   path: ""
   seo:
-    title: {en: "Axentra — Enterprise Data & AI Solutions", tr: "Axentra — Kurumsal Veri ve Yapay Zekâ Çözümleri"}
+    title: {en: "Axentra — Enterprise Data & AI Solutions", tr: "Axentra — Kurumsal Veri ve Yapay Zeka Çözümleri"}
     description:
       en: "FFCore, FFEngine and FF Governance are three enterprise products from Axentra. They put AI assistants to work under your control, move your data and show where it came from. Each one works on its own."
-      tr: "FFCore, FFEngine ve FF Governance, Axentra'nın üç kurumsal ürünüdür. Yapay zekâ asistanlarını sizin kontrolünüzde çalıştırır, verinizi taşır ve nereden geldiğini gösterir. Her biri tek başına çalışır."
+      tr: "FFCore, FFEngine ve FF Governance, Axentra'nın üç kurumsal ürünüdür. Yapay zeka asistanlarını sizin kontrolünüzde çalıştırır, verinizi taşır ve nereden geldiğini gösterir. Her biri tek başına çalışır."
     og_image: assets/img/og/og-axentra.png
 
 sections:
   - hero:
       kicker: {en: "Axentra · FF (Fast Flow) product family", tr: "Axentra · FF (Fast Flow) ürün ailesi"}   # açılım: kullanıcı kararı 3 Aralık 2026
-      h1: {en: "Data and AI, working inside your rules.", tr: "Veri ve yapay zekâ, sizin kurallarınızla."}   # kısa başlık (kullanıcı: önceki uzun); slogan ürünler bölümünün başlığında (3 Aralık 2026)
+      h1: {en: "Data and AI, working inside your rules", tr: "Veri ve yapay zeka, sizin kurallarınızla"}   # kısa başlık (kullanıcı: önceki uzun); slogan ürünler bölümünün başlığında (3 Aralık 2026)
       lead:
         # kazançla başlar, ürün sayısıyla değil (kullanıcı kararı 4 Aralık 2026)
         en: "Move your data, see where it came from and put AI to work inside your own rules. You can use each product on its own. Used together, they share data and metadata through open standards."
-        tr: "Verinizi taşıyın, nereden geldiğini görün ve yapay zekâyı kendi kurallarınızla çalıştırın. Ürünleri tek tek kullanabilirsiniz. Birlikte kullandığınızda açık standartlarla veri ve metadata paylaşırlar."
+        tr: "Verinizi taşıyın, nereden geldiğini görün ve yapay zekayı kendi kurallarınızla çalıştırın. Ürünleri tek tek kullanabilirsiniz. Birlikte kullandığınızda açık standartlarla veri ve metadata paylaşırlar."
       actions:
         - {label: {en: Discuss an AI pilot, tr: YZ pilotunu görüşelim}, href: "contact/?product=ffcore", primary: true}
         - {label: {en: Explore the products, tr: Ürünleri inceleyin}, href: "#products"}
@@ -39,7 +39,7 @@ sections:
             d: {en: "Lineage, schema changes and run status in one place.", tr: "Soyağacı, şema değişikliği ve çalışma durumu tek yerde."}
           - product: ffcore
             icon: rules
-            t: {en: "AI works inside your rules", tr: "Yapay zekâ kurallarınızla çalışır"}
+            t: {en: "AI works inside your rules", tr: "Yapay zeka kurallarınızla çalışır"}
             d: {en: "Sourced answers, access by permission, approved actions.", tr: "Kaynaklı cevap, yetkiye göre erişim, onaylı işlem."}
 
   - products:
@@ -76,7 +76,7 @@ sections:
       h2: {en: "Where to start", tr: "Nereden başlamalı"}
       layout: list
       items:
-        - t: {en: "Your teams use AI, but outside your control", tr: "Ekipleriniz yapay zekâ kullanıyor, ama sizin kontrolünüz dışında"}
+        - t: {en: "Your teams use AI, but outside your control", tr: "Ekipleriniz yapay zeka kullanıyor, ama sizin kontrolünüz dışında"}
           d: {en: "Answers without sources, documents uploaded elsewhere, spending nobody measures.", tr: "Kaynaksız cevaplar, başka yerlere yüklenen belgeler, kimsenin ölçmediği harcama."}
           product: ffcore
         - t: {en: "You move data between systems by hand or with ageing tools", tr: "Veriyi sistemler arasında elle ya da eski araçlarla taşıyorsunuz"}

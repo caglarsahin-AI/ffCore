@@ -43,6 +43,6 @@ sections:
           ol:
             - {en: "Where do people find information today, and which question keeps coming back?", tr: "Çalışanlar bilgiyi bugün nereden buluyor ve en çok hangi soru tekrar ediyor?"}
             - {en: "Which transactions run without approval, and what will an audit ask?", tr: "Hangi işlemler onaysız yürüyor ve denetimde ne sorulur?"}
-            - {en: "How is AI spending and output measured today?", tr: "Yapay zekâ harcaması ve çıktısı bugün nasıl ölçülüyor?"}
+            - {en: "How is AI spending and output measured today?", tr: "Yapay zeka harcaması ve çıktısı bugün nasıl ölçülüyor?"}
             - {en: "Which systems are involved (CRM, ERP, support, HR), and who pulls the reports?", tr: "Hangi sistemler var (CRM, ERP, destek, İK) ve raporu kim çekiyor?"}
             - {en: "Which department should the first two scenarios start in?", tr: "İlk iki senaryo hangi birimden başlasın?"}
