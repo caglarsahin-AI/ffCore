@@ -267,3 +267,65 @@ def test_07_pending_age_reported_once(database_url, app_settings, make_project, 
         )
     assert len(first) == 1 and second == []
     assert caplog.text.count("approval_pending_age") == 1
+
+
+# --- FOLLOWUP-267 (K3): asking on every call, and the executed arguments bound to the approval.
+
+
+async def _committed(session, *args, **kwargs):
+    opened = await _open(session, *args, **kwargs)
+    await session.commit()
+    return opened
+
+
+def test_267_every_call_never_reuses_an_approved_twin(database_url, app_settings, make_project, pg):
+    project = make_project()
+    run_id = seed_run(pg, project, definition())
+    first = _run(database_url, lambda s: _committed(s, app_settings, project, run_id))
+    pg.execute(
+        "UPDATE approvals SET status = 'approved', resolved_at = now() WHERE id = %s",
+        (first.approval.id,),
+    )
+    asked = _run(
+        database_url,
+        lambda s: _committed(s, app_settings, project, run_id, call="call-2", every_call=True),
+    )
+    assert not asked.reused and asked.approval.id != first.approval.id
+    assert _status(pg, asked.approval.id) == "pending"
+    # Without the flag the same twin still answers (today's behaviour is the default).
+    reused = _run(
+        database_url, lambda s: _committed(s, app_settings, project, run_id, call="call-3")
+    )
+    assert reused.reused and reused.approval.id == first.approval.id
+
+
+def test_267_verify_binds_arguments_to_the_approval(database_url, app_settings, make_project, pg):
+    project = make_project()
+    run_id = seed_run(pg, project, definition())
+    opened = _run(database_url, lambda s: _committed(s, app_settings, project, run_id))
+    approval_id = str(opened.approval.id)
+
+    def verify(arguments, *, approval=approval_id, call="call-1", action="mcp-sql__run_sql",
+               run=run_id):  # fmt: skip
+        return _run(
+            database_url,
+            lambda s: approvals.verify_bound(
+                s,
+                run_id=run,
+                approval_id=approval,
+                tool_call_id=call,
+                action=action,
+                arguments=arguments,
+            ),
+        )
+
+    assert verify(ARGS) is True
+    assert verify({"reason": ARGS["reason"], "sql": ARGS["sql"]}) is True  # canonical JSON
+    assert verify({**ARGS, "sql": "DELETE FROM invoices"}) is False
+    assert verify(ARGS, action="mcp-sql__other") is False
+    # A checkpoint written before the approval id was kept finds its row by the tool call.
+    assert verify(ARGS, approval=None) is True
+    assert verify(ARGS, approval=None, call="call-9") is False
+    # Never another run's approval.
+    other = seed_run(pg, project, definition())
+    assert verify(ARGS, run=other) is False
