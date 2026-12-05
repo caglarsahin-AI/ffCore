@@ -111,12 +111,16 @@ indexed, while the page still is.
 
 A source may carry a named **text filter** (`text_filter`, FOLLOWUP-263), the same filters as
 `ingest-raw`: `pii_regex` masks e-mail addresses, phone numbers, national ids, IBANs and card
-numbers; `pii_ner` masks those and person names (the name recognition model in the ingest
-worker). Silver, chunks and the document metadata (title, breadcrumb, attachment names) are
+numbers; `pii_ner` masks those and person names (the name recognition model runs in the backend
+API container; the ingest worker calls it). Silver, chunks and the document metadata (title, breadcrumb, attachment names) are
 masked; the raw layer keeps what the source returned. The default is none.
 
 - A personnel-data source (a PRSIM Jira project or Confluence space, a `prsim…` folder) is read
-  only with `pii_ner`; any other choice is `422 prsim_requires_ner`.
+  only with `pii_ner`. For a `fs` source whose root is a personnel-data folder, registration
+  with another filter is `422 prsim_requires_ner`. For Jira and Confluence the space is known
+  only per item, so the source registers and each personnel-data item is refused in the run
+  (`prsim_requires_ner` on the item; nothing reaches silver). Choose `pii_ner` when you register
+  a source that can see a PRSIM project or space.
 - The filter is fixed once the source has read anything or while a sync is queued or running
   (`409 text_filter_locked`; the source shows it as `text_filter_locked`): changing it would
   leave the earlier documents under the old filter without saying so. Register a new source for
