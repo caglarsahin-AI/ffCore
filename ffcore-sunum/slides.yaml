@@ -135,7 +135,7 @@ slides:
   - title: 'Örnek 3 <span class="badge b-green">Bugün var</span><br><span class="accent">Onaylı işlem:</span> tedarikçi ödemesini hazırlar, insan onaylar'
     sub: YZ asistanı belgeleri eşleştirir ve talimatı hazırlar. Para hareketi onay kuyruğuna düşer ve karar denetim izine yazılır.
     foot: Örnek 3 · onaylı işlem
-    notes: "Onay mekanizması üründe: rol bazlı, süreli, denetim izli."
+    notes: "Onay mekanizması üründe: rol bazlı, süreli, denetim izli. 0.2.2 ile: eylemde 'her çağrıda sor' açılırsa aynı işlem tekrarlandığında yeniden onaya düşer (varsayılan kapalı). Onaylanan çağrı yalnız onaylanan değerlerle çalışır. Her cevabın model maliyeti koşu kaydına yazılır; konsolun koşu ekranında henüz gösterilmez, kullanım ekranında toplamlar vardır."
     body:
       - split:
           left:
@@ -148,7 +148,7 @@ slides:
                     - {tool: Araç · erp.get_invoice · erp.get_po · wms.get_receipt · kişi verisi yok, a: "Fatura, sipariş ve teslimat belgesi eşleşti: 12.400 €, vade 30 gün, bütçe kalemi uygun. Ödeme talimatı hazır.", appr: '<b>Onay kuyruğuna gönderildi → Finans müdürü</b><br><span style="color:var(--sub)">Süre sonu 24 saat · argümanlar maskeli · karar denetim izinde</span>'}
           right:
             - frame: {img: 10bp2-approval-detail, bar: Konsol · onay kuyruğu (gerçek ekran)}
-            - callout: {text: '<b>Kural:</b> araç eylemi "onay gerekir" işaretliyse asistan durur. Yalnız oturum açmış yetkili rol karar verir, süre dolarsa işlem kapanır.'}
+            - callout: {text: '<b>Kural:</b> araç eylemi "onay gerekir" işaretliyse asistan durur. Yalnız oturum açmış yetkili rol karar verir, süre dolarsa işlem kapanır. Onaylanan eylem yalnız onaylanan değerlerle çalışır.'}
 
   - title: 'Hafıza <span class="badge b-green">Bugün var</span><br><span class="accent">Sizi tanıyan YZ asistanı,</span> hafızası sizin elinizde'
     sub: '"Tabloları TL cinsinden isterim" bir kez söylenir, sonraki her cevapta uygulanır. Ne hatırlandığını kullanıcı görür, düzeltir, siler.'
