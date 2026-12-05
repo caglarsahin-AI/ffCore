@@ -1465,6 +1465,13 @@ components:
             minimum: 0.0
           - type: 'null'
           title: Weekday
+        day:
+          anyOf:
+          - type: integer
+            maximum: 28.0
+            minimum: 1.0
+          - type: 'null'
+          title: Day
       additionalProperties: false
       type: object
       title: Schedule

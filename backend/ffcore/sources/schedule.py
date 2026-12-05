@@ -4,7 +4,9 @@
 - `{"kind": "manual"}`: only "Sync now", the CLI or the API (the default);
 - `{"kind": "hourly", "minute": 0-59}`;
 - `{"kind": "daily", "at": "HH:MM"}`;
-- `{"kind": "weekly", "weekday": 0-6 (Monday 0), "at": "HH:MM"}`.
+- `{"kind": "weekly", "weekday": 0-6 (Monday 0), "at": "HH:MM"}`;
+- `{"kind": "monthly", "day": 1-28, "at": "HH:MM"}` (FOLLOWUP-264; 29-31 are not offered because
+  not every month has them).
 Times are UTC (the screen says so). A scheduled run is a raw delta run, then silver and gold for
 what changed; a full run (and so a safe delete) is always started explicitly. The sync worker's
 minute tick asks `due()` for every active source; a source whose slot passed while the worker was
@@ -17,7 +19,7 @@ from datetime import datetime, timedelta
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-KINDS = ("manual", "hourly", "daily", "weekly")
+KINDS = ("manual", "hourly", "daily", "weekly", "monthly")
 
 
 class ScheduleInvalid(ValueError):
@@ -31,8 +33,8 @@ class ScheduleInvalid(ValueError):
         self.message = message
 
 
-def _out_of_range(value, top: int) -> bool:
-    return isinstance(value, int) and not isinstance(value, bool) and not 0 <= value <= top
+def _out_of_range(value, top: int, bottom: int = 0) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and not bottom <= value <= top
 
 
 class Schedule(BaseModel):
@@ -42,6 +44,7 @@ class Schedule(BaseModel):
     minute: int | None = Field(default=None, ge=0, le=59)
     at: str | None = None
     weekday: int | None = Field(default=None, ge=0, le=6)
+    day: int | None = Field(default=None, ge=1, le=28)
 
     @field_validator("kind")
     @classmethod
@@ -66,6 +69,13 @@ class Schedule(BaseModel):
             raise ScheduleInvalid("weekday must be 0-6 (Monday 0)")
         return value
 
+    @field_validator("day", mode="before")
+    @classmethod
+    def _day(cls, value):
+        if _out_of_range(value, 28, bottom=1):
+            raise ScheduleInvalid("day must be 1-28")
+        return value
+
     @field_validator("at")
     @classmethod
     def _at(cls, value: str | None) -> str | None:
@@ -88,8 +98,11 @@ class Schedule(BaseModel):
             "hourly": {"minute"},
             "daily": {"at"},
             "weekly": {"at", "weekday"},
+            "monthly": {"at", "day"},
         }[self.kind]
-        given = {name for name in ("minute", "at", "weekday") if getattr(self, name) is not None}
+        given = {
+            name for name in ("minute", "at", "weekday", "day") if getattr(self, name) is not None
+        }
         if given != needs:
             raise ScheduleInvalid(
                 f"{self.kind} takes {sorted(needs) or 'no fields'}, got {sorted(given) or 'none'}"
@@ -108,6 +121,14 @@ def last_slot(schedule: Schedule, now: datetime) -> datetime | None:
     slot = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
     if schedule.kind == "daily":
         return slot if slot <= now else slot - timedelta(days=1)
+    if schedule.kind == "monthly":
+        # Day 28 at most: the same day exists in last month too.
+        slot = slot.replace(day=schedule.day)
+        if slot <= now:
+            return slot
+        if slot.month == 1:
+            return slot.replace(year=slot.year - 1, month=12)
+        return slot.replace(month=slot.month - 1)
     slot -= timedelta(days=(slot.weekday() - schedule.weekday) % 7)
     return slot if slot <= now else slot - timedelta(days=7)
 

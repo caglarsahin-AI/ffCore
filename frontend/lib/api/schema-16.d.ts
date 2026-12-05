@@ -494,6 +494,8 @@ export interface components {
             at?: string | null;
             /** Weekday */
             weekday?: number | null;
+            /** Day */
+            day?: number | null;
         };
         /** SourceAttachmentOut */
         SourceAttachmentOut: {

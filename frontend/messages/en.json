@@ -595,7 +595,7 @@
     "pruneRefused": "More items would be deleted than the source's limit allows; nothing was deleted.",
     "countMismatch": "The source's count did not match the listing; nothing was deleted.",
     "kbDeleted": "The source's knowledge base was deleted.",
-    "scheduleInvalid": "The schedule is not valid (hourly needs a minute 0-59; daily and weekly need a time HH:MM; weekly a day).",
+    "scheduleInvalid": "The schedule is not valid (hourly needs a minute 0-59; daily, weekly and monthly need a time HH:MM; weekly a weekday; monthly a day 1-28).",
     "prsimRequiresNer": "This folder holds personnel data; it is not indexed until name masking (NER) is turned on.",
     "fsSourceSuperadminOnly": "Only the installation superadmin can register a network folder or change what it reads.",
     "knowledgeBaseHasSources": "An active data source feeds this knowledge base; pause or delete the source first.",
@@ -2164,7 +2164,8 @@
       "manual": "Manual",
       "hourly": "Hourly at :{minute}",
       "daily": "Daily at {at} UTC",
-      "weekly": "Weekly on {weekday, select, 0 {Monday} 1 {Tuesday} 2 {Wednesday} 3 {Thursday} 4 {Friday} 5 {Saturday} other {Sunday}} at {at} UTC"
+      "weekly": "Weekly on {weekday, select, 0 {Monday} 1 {Tuesday} 2 {Wednesday} 3 {Thursday} 4 {Friday} 5 {Saturday} other {Sunday}} at {at} UTC",
+      "monthly": "Monthly on day {day} at {at} UTC"
     },
     "form": {
       "add": "Add a data source",
@@ -2235,11 +2236,14 @@
         "manual": "Manual",
         "hourly": "Hourly",
         "daily": "Daily",
-        "weekly": "Weekly"
+        "weekly": "Weekly",
+        "monthly": "Monthly"
       },
       "minute": "Minute",
       "weekday": "Day",
       "weekdays": "{weekday, select, 0 {Monday} 1 {Tuesday} 2 {Wednesday} 3 {Thursday} 4 {Friday} 5 {Saturday} other {Sunday}}",
+      "day": "Day of month",
+      "dayHint": "1-28: every month has these days.",
       "at": "Time",
       "atHint": "UTC.",
       "sync_mode": "Sync mode",
