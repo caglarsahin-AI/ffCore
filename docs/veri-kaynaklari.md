@@ -46,11 +46,14 @@ cancelled; a running raw run stops between two items (no deletion, no cursor mov
 
 ## Schedule
 
-A source syncs on one of four fixed choices (no cron strings): `manual`, `hourly` (minute),
-`daily` (`HH:MM`), `weekly` (weekday 0 = Monday, `HH:MM`). Times are **UTC**. An invalid schedule
-(`25:00`, `2am`, an unknown kind, a missing or extra field, minute outside 0-59) is
-`422 schedule_invalid`; the message starts with the field (`schedule.at: …`) and the console shows
-it under that field. The default for a
+A source syncs on one of five fixed choices (no cron strings): `manual`, `hourly` (minute),
+`daily` (`HH:MM`), `weekly` (weekday 0 = Monday, `HH:MM`), `monthly` (day 1-28, `HH:MM`; for
+example `{"kind": "monthly", "day": 1, "at": "02:00"}`). Days 29-31 are not offered because not
+every month has them. Times are **UTC**. An invalid schedule (`25:00`, `2am`, an unknown kind, a
+missing or extra field, minute outside 0-59, day outside 1-28) is `422 schedule_invalid`; the
+message starts with the field (`schedule.at: …`, `schedule.day: day must be 1-28`) and the console
+shows it under that field. A monthly source's slot is that day of each month; before this month's
+slot has come, the last slot is last month's. The default for a
 new source is `daily` at `02:00` UTC (out of office hours; ingest slows chat on CPU). A scheduled
 run is a raw **delta**, except when the source's last completed full run is
 `FULL_SYNC_EVERY_DAYS` old (default 7; `0` = never): then that scheduled run is a **full** run
