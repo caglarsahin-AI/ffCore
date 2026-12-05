@@ -8,6 +8,7 @@ import { z } from "zod";
 import { CheckField, FieldShell, SELECT, TextField } from "@/components/form-parts";
 import { useAccess } from "@/components/session-provider";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useReportError } from "@/components/use-report-error";
 import { WriteGate } from "@/components/write-gate";
 import { ApiError } from "@/lib/api/client";
@@ -24,14 +25,16 @@ import { useKnowledgeBases } from "@/lib/api/knowledge-queries";
 
 // Same rule as the 16 contract (DataSourceCreate.key).
 const KEY = /^[a-z0-9][a-z0-9-]{1,62}$/;
-const SCHEDULE_KINDS = ["manual", "hourly", "daily", "weekly"] as const;
+const SCHEDULE_KINDS = ["manual", "hourly", "daily", "weekly", "monthly"] as const;
 // Same background as the inputs (ui/input: transparent on the card, input tint in dark), r2 NOTE-3.
 const TEXTAREA = "min-h-20 rounded-lg border border-input bg-transparent px-2.5 py-1.5 font-mono text-sm text-foreground dark:bg-input/30";
 type ScheduleKind = (typeof SCHEDULE_KINDS)[number];
 // Settings entered one value per line.
 type ListKey = "include_globs" | "exclude_globs" | "space_keys" | "site_ids" | "drive_names" | "folder_paths";
 type Deployment = "server" | "cloud";
-type Field = "key" | "name" | "kb_id" | "config" | "secret" | "schedule" | "minute" | "at" | "prune_max_ratio";
+type Field = "key" | "name" | "kb_id" | "config" | "secret" | "schedule" | "minute" | "day" | "at" | "prune_max_ratio" | "text_filter";
+// FOLLOWUP-263: the named text filter (19); "" is none.
+type TextFilter = "" | "pii_regex" | "pii_ner";
 type Errors = Partial<Record<Field, string>>;
 type Secrets = { token: string; email: string; api_token: string; tenant_id: string; client_id: string; client_secret: string };
 const EMPTY_SECRETS: Secrets = { token: "", email: "", api_token: "", tenant_id: "", client_id: "", client_secret: "" };
@@ -44,6 +47,8 @@ const FIELD_OF: Record<string, Field> = {
   secret_invalid: "secret",
   secret_unexpected: "secret",
   schedule_invalid: "schedule",
+  prsim_requires_ner: "text_filter",
+  text_filter_locked: "text_filter",
 };
 
 // `schedule_invalid` names its field first ("schedule.at: …", r2 MINOR-2): the error goes under
@@ -53,6 +58,7 @@ function fieldOf(error: ApiError): Field | undefined {
   if (field !== "schedule") return field;
   if (error.message.startsWith("schedule.at:")) return "at";
   if (error.message.startsWith("schedule.minute:")) return "minute";
+  if (error.message.startsWith("schedule.day:")) return "day";
   return field;
 }
 
@@ -90,8 +96,10 @@ type Values = {
   minute: string;
   at: string;
   weekday: string;
+  day: string; // monthly: 1-28
   sync_mode: "full" | "delta";
   prune_max_ratio: string; // empty: the installation default
+  text_filter: TextFilter;
 };
 
 function initial(source?: DataSource): Values {
@@ -117,8 +125,10 @@ function initial(source?: DataSource): Values {
     minute: String(s?.minute ?? 0),
     at: s?.at ?? "02:00",
     weekday: String(s?.weekday ?? 0),
+    day: String(s?.day ?? 1),
     sync_mode: source?.sync_mode ?? "delta",
     prune_max_ratio: source?.prune_max_ratio == null ? "" : String(source.prune_max_ratio),
+    text_filter: (source?.text_filter ?? "") as TextFilter,
   };
 }
 
@@ -168,6 +178,8 @@ function scheduleBody(v: Values) {
       return { kind: "daily", at: v.at };
     case "weekly":
       return { kind: "weekly", weekday: Number(v.weekday), at: v.at };
+    case "monthly":
+      return { kind: "monthly", day: Number(v.day), at: v.at };
     default:
       return { kind: "manual" };
   }
@@ -237,6 +249,10 @@ export function SourceForm({
             body: {
               ...settings,
               clear_prune_max_ratio: values.prune_max_ratio === "",
+              // Sent only when changed: the filter is a field that changes what the source reads
+              // (its kind's registrar) and is fixed once the source has read anything (text_filter_locked).
+              clear_text_filter: values.text_filter === "" && source.text_filter != null,
+              ...(values.text_filter !== "" && values.text_filter !== source.text_filter ? { text_filter: values.text_filter } : {}),
               ...(secretChanged ? { secret: secretBody(values, secrets) } : {}),
             },
           })
@@ -247,6 +263,7 @@ export function SourceForm({
             kind: values.kind,
             deployment: atlassian ? values.deployment : null,
             secret: secretBody(values, secrets),
+            text_filter: values.text_filter === "" ? null : values.text_filter,
           });
       toast.success(tState("saved"));
       onDone(saved);
@@ -411,7 +428,14 @@ export function SourceForm({
             )}
           </FieldShell>
         )}
-        {(values.scheduleKind === "daily" || values.scheduleKind === "weekly") && (
+        {values.scheduleKind === "monthly" && (
+          <FieldShell id="ds-day" label={t("day")} hint={t("dayHint")} error={errors.day}>
+            {(a11y) => (
+              <Input {...a11y} name="ds-day" type="number" min={1} max={28} step={1} autoComplete="off" value={values.day} onChange={(e) => set({ day: e.target.value })} />
+            )}
+          </FieldShell>
+        )}
+        {(values.scheduleKind === "daily" || values.scheduleKind === "weekly" || values.scheduleKind === "monthly") && (
           <TextField id="ds-at" label={t("at")} hint={t("atHint")} error={errors.at} placeholder="02:00" value={values.at} onChange={(at) => set({ at })} />
         )}
       </div>
@@ -434,6 +458,26 @@ export function SourceForm({
           placeholder={String(DEFAULT_PRUNE_MAX_RATIO)}
           onChange={(prune_max_ratio) => set({ prune_max_ratio })}
         />
+        <FieldShell
+          id="ds-text-filter"
+          label={t("text_filter")}
+          hint={source?.text_filter_locked ? t("textFilterLocked") : t(`textFilterHints.${values.text_filter || "none"}`)}
+          error={errors.text_filter}
+        >
+          {(a11y) => (
+            <select
+              {...a11y}
+              className={SELECT}
+              value={values.text_filter}
+              disabled={Boolean(source?.text_filter_locked)}
+              onChange={(e) => set({ text_filter: e.target.value as TextFilter })}
+            >
+              <option value="">{t("textFilters.none")}</option>
+              <option value="pii_regex">{t("textFilters.pii_regex")}</option>
+              <option value="pii_ner">{t("textFilters.pii_ner")}</option>
+            </select>
+          )}
+        </FieldShell>
       </div>
       <div className="flex gap-2">
         <WriteGate projectId={projectId}>

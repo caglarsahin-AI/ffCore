@@ -488,8 +488,23 @@ async def _record_item_error(ctx: _RawContext, item: ItemRef, code: str, detail:
                 state="active",
             )
             session.add(row)
+        if "space" not in (row.acl_source or {}):
+            # The item list masks a personnel-data item by its space (rv022 R-022-9).
+            row.acl_source = {**(row.acl_source or {}), "space": item.space}
         row.last_error, row.last_run_id = code, ctx.run.id
         await session.commit()
+
+
+def _refuse_personnel_data(source, space: str, external_id: str) -> None:
+    """Karar 5 / FOLLOWUP-263: personnel data is read and indexed only with `pii_ner`. Checked
+    at raw and again at silver (rv022 R-022-8): each run reads the source's filter afresh, so a
+    filter that changed between the two never indexes names unmasked."""
+    if source.text_filter != "pii_ner" and raw_staging.personnel_data(
+        f"{source.kind}:{space}", external_id
+    ):
+        raise SourceError(
+            "prsim_requires_ner", "personnel data is ingested only with the pii_ner filter"
+        )
 
 
 async def _raw_item(ctx: _RawContext, item: ItemRef) -> None:
@@ -514,11 +529,7 @@ async def _raw_item(ctx: _RawContext, item: ItemRef) -> None:
 
 async def _raw_item_inner(ctx: _RawContext, item: ItemRef) -> None:
     source, settings = ctx.source, ctx.settings
-    label = f"{source.kind}:{item.space}"
-    if raw_staging.personnel_data(label, item.external_id):
-        raise SourceError(
-            "prsim_requires_ner", "personnel data is ingested once names are masked (08 full)"
-        )
+    _refuse_personnel_data(source, item.space, item.external_id)
     name = PurePosixPath(item.external_id).name
     if item.size is not None:
         status, reason = gate0.decide(name, item.size, None, min_date=None)
@@ -598,6 +609,8 @@ async def _gate0_skip(ctx: _RawContext, item: ItemRef, reason: str | None) -> No
             session.add(row)
         row.title, row.external_url, row.external_updated_at = item.title, item.url, item.updated_at
         row.gate0_status, row.gate0_reason = "skipped", reason
+        if "space" not in (row.acl_source or {}):
+            row.acl_source = {**(row.acl_source or {}), "space": item.space}
         row.last_error, row.last_run_id, row.state = None, ctx.run.id, "active"
         await session.commit()
 
@@ -1036,6 +1049,9 @@ async def _silver(run, source, stats, settings, store, embed_client, convert) ->
 
 
 async def _silver_item(item, source, driver, settings, store, embed_client, convert):
+    _refuse_personnel_data(
+        source, (item.acl_source or {}).get("space", "default"), item.external_id
+    )
     payload_path = Path(item.raw_path)
     raw = RawPayload(
         content=await asyncio.to_thread(payload_path.read_bytes),
@@ -1097,6 +1113,7 @@ async def _silver_item(item, source, driver, settings, store, embed_client, conv
         store=store,
         embed_client=embed_client,
         convert=convert,
+        text_filter=source.text_filter,
     )
     return await _mark_silver(item, document_id)
 

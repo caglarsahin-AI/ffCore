@@ -86,7 +86,7 @@ function Loaded({ projectId, source }: { projectId: string; source: DataSource }
   function onPause() {
     const status = source.status === "active" ? "paused" : "active";
     update.mutate(
-      { id: source.id, body: { status, clear_prune_max_ratio: false } },
+      { id: source.id, body: { status, clear_prune_max_ratio: false, clear_text_filter: false } },
       { onSuccess: () => toast.success(tState("saved")), onError: report },
     );
   }

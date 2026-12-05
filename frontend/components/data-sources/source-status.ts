@@ -28,11 +28,12 @@ export function isWarningDecision(decision: string | null | undefined): boolean 
   return decision != null && (WARNING_DECISIONS as readonly string[]).includes(decision);
 }
 
-// The schedule in words is built from message keys: DataSources.schedule.{manual,hourly,daily,weekly}.
+// The schedule in words is built from message keys: DataSources.schedule.{manual,hourly,daily,weekly,monthly}.
 export function scheduleValues(schedule: DataSource["schedule"]): Record<string, string | number> {
   return {
     minute: String(schedule.minute ?? 0).padStart(2, "0"),
     at: schedule.at ?? "",
     weekday: schedule.weekday ?? 0,
+    day: schedule.day ?? 1,
   };
 }

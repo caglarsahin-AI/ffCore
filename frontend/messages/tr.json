@@ -595,7 +595,7 @@
     "pruneRefused": "Kaynağın sınırından çok öğe silinecekti; hiçbir şey silinmedi.",
     "countMismatch": "Kaynağın sayımı listelemeyle uyuşmadı; hiçbir şey silinmedi.",
     "kbDeleted": "Kaynağın bilgi tabanı silindi.",
-    "scheduleInvalid": "Zamanlama geçerli değil (saatlik 0-59 arası dakika; günlük ve haftalık SS:DD saat; haftalık bir gün ister).",
+    "scheduleInvalid": "Zamanlama geçerli değil (saatlik 0-59 arası dakika; günlük, haftalık ve aylık SS:DD saat; haftalık bir gün; aylık 1-28 arası bir gün ister).",
     "prsimRequiresNer": "Bu klasör personel verisi içeriyor; isim maskeleme (NER) açılmadan indekslenmez.",
     "fsSourceSuperadminOnly": "Ağ klasörünü yalnız kurulum süper yöneticisi kaydedebilir ya da okuduğunu değiştirebilir.",
     "knowledgeBaseHasSources": "Bu bilgi tabanını etkin bir veri kaynağı besliyor; önce kaynağı duraklatın ya da silin.",
@@ -2164,7 +2164,8 @@
       "manual": "Elle",
       "hourly": "Saatte bir, :{minute}",
       "daily": "Her gün {at} UTC",
-      "weekly": "Her hafta {weekday, select, 0 {pazartesi} 1 {salı} 2 {çarşamba} 3 {perşembe} 4 {cuma} 5 {cumartesi} other {pazar}} {at} UTC"
+      "weekly": "Her hafta {weekday, select, 0 {pazartesi} 1 {salı} 2 {çarşamba} 3 {perşembe} 4 {cuma} 5 {cumartesi} other {pazar}} {at} UTC",
+      "monthly": "Her ayın {day}. günü {at} UTC"
     },
     "form": {
       "add": "Veri kaynağı ekle",
@@ -2235,11 +2236,14 @@
         "manual": "Elle",
         "hourly": "Saatlik",
         "daily": "Günlük",
-        "weekly": "Haftalık"
+        "weekly": "Haftalık",
+        "monthly": "Aylık"
       },
       "minute": "Dakika",
       "weekday": "Gün",
       "weekdays": "{weekday, select, 0 {Pazartesi} 1 {Salı} 2 {Çarşamba} 3 {Perşembe} 4 {Cuma} 5 {Cumartesi} other {Pazar}}",
+      "day": "Ayın günü",
+      "dayHint": "1-28: her ayda bu günler vardır.",
       "at": "Saat",
       "atHint": "UTC.",
       "sync_mode": "Senkron kipi",
@@ -2255,7 +2259,19 @@
       "pruneRatioHint": "Bir senkronun onaysız silebileceği en büyük öğe oranı; boşsa {ratio} kalır.",
       "ratioInvalid": "0'dan büyük, en çok 1 olan bir sayı girin.",
       "save": "Kaydet",
-      "cancel": "Vazgeç"
+      "cancel": "Vazgeç",
+      "text_filter": "Metin süzgeci",
+      "textFilters": {
+        "none": "Yok",
+        "pii_regex": "Kişisel veri kalıpları (pii_regex)",
+        "pii_ner": "Kişisel veri kalıpları ve kişi adları (pii_ner)"
+      },
+      "textFilterHints": {
+        "none": "Metin okunduğu gibi indekslenir. Personel verisi içeren kaynak pii_ner ister.",
+        "pii_regex": "E-posta, telefon, kimlik no, IBAN ve kart numaraları indekslenmeden önce maskelenir; kaynağın kopyası okunduğu gibi kalır.",
+        "pii_ner": "Kişi adları da maskelenir (ad tanıma modeli). Personel verisi için zorunlu."
+      },
+      "textFilterLocked": "Kaynak bir şey okuduktan ya da bir senkron kuyruğa alındıktan sonra sabittir; başka süzgeç için yeni kaynak kaydedin."
     },
     "back": "Veri kaynakları",
     "detailDescription": "Kaynağın ne okuduğu, nasıl senkronlandığı, koşuları ve öğeleri, belgelerini kimin okuyabileceği.",

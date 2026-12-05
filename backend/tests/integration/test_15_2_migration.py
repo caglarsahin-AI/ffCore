@@ -4,7 +4,7 @@
 def test_15_2_migration_channel_threads_round_trip(scratch_db):
     db = scratch_db
     heads = [line for line in db.run("heads").splitlines() if line.strip()]
-    assert len(heads) == 1 and "15_0002" in heads[0]
+    assert len(heads) == 1 and "16_0002" in heads[0]  # FOLLOWUP-263 sits above 15_0002
     assert "channel_threads" in db.tables()
     indexes = {
         r[0]
