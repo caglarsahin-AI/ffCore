@@ -1,0 +1,97 @@
+...FFFFF.                                                                [100%]
+=================================== FAILURES ===================================
+_____________________ test_261_extra_hosts_are_exact_names _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_261_extra_hosts_are_exact0')
+
+    def test_261_extra_hosts_are_exact_names(tmp_path):
+        # A DNS name with at least one dot, RFC 1123 labels; never an address, a range or a wildcard.
+        for bad in (
+            "10.0.0.0/8",
+            "*.corp.test",
+            "",
+            "169.254.169.254",
+            "10.0.0.5",
+            "::1",
+            "corp",
+            "-confluence.corp.test",
+            "confluence..corp.test",
+            "confluence_x.corp.test",
+        ):
+            env = SAFE | {"ALLOWED_INTERNAL_HOSTS": BASE + "," + bad}
+>           assert _verdict(tmp_path, env, extra=[bad]) == (
+                False,
+                "extra host not an exact name",
+            ), bad
+E           AssertionError: 169.254.169.254
+E           assert (True, '1 extra hosts named') == (False, 'extr...n exact name')
+E             
+E             At index 0 diff: True != False
+E             Use -v to get more diff
+
+tests/unit/test_261_preflight_extra_hosts.py:54: AssertionError
+_________________ test_261_extra_hosts_are_not_stack_services __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_261_extra_hosts_are_not_s0')
+
+    def test_261_extra_hosts_are_not_stack_services(tmp_path):
+        # Exempting the stack's own data stores would open them to any tool that takes a URL.
+        for bad in ("postgres", "redis", "qdrant", "langfuse-postgres", "Redis"):
+            env = SAFE | {"ALLOWED_INTERNAL_HOSTS": BASE + "," + bad}
+>           assert _verdict(tmp_path, env, extra=[bad]) == (False, "extra host is a stack service"), bad
+E           AssertionError: postgres
+E           assert (True, '1 extra hosts named') == (False, 'extr...tack service')
+E             
+E             At index 0 diff: True != False
+E             Use -v to get more diff
+
+tests/unit/test_261_preflight_extra_hosts.py:64: AssertionError
+________________ test_261_stack_services_match_the_compose_file ________________
+
+    def test_261_stack_services_match_the_compose_file():
+        compose = yaml.safe_load((REPO / "deploy" / "docker-compose.yml").read_text(encoding="utf-8"))
+>       assert pf.STACK_SERVICES == frozenset(compose["services"])
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'm3_preflight' has no attribute 'STACK_SERVICES'. Did you mean: 'STACK_RENAMES'?
+
+tests/unit/test_261_preflight_extra_hosts.py:69: AttributeError
+________________ test_261_fixed_list_name_is_not_an_extra_host _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_261_fixed_list_name_is_no0')
+
+    def test_261_fixed_list_name_is_not_an_extra_host(tmp_path):
+        # A name already in the M3 list is refused, not counted as an extra host.
+        env = SAFE | {"ALLOWED_INTERNAL_HOSTS": BASE}
+>       assert _verdict(tmp_path, env, extra=["litellm"]) == (
+            False,
+            "extra host already in the M3 list",
+        )
+E       AssertionError: assert (True, '1 extra hosts named') == (False, 'extr... the M3 list')
+E         
+E         At index 0 diff: True != False
+E         Use -v to get more diff
+
+tests/unit/test_261_preflight_extra_hosts.py:75: AssertionError
+___________________ test_261_count_is_singular_for_one_host ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_261_count_is_singular_for0')
+
+    def test_261_count_is_singular_for_one_host(tmp_path):
+        env = SAFE | {"ALLOWED_INTERNAL_HOSTS": BASE + ",confluence.corp.test"}
+>       assert _verdict(tmp_path, env, extra=["confluence.corp.test"]) == (
+            True,
+            "1 extra host named",
+        )
+E       AssertionError: assert (True, '1 extra hosts named') == (True, '1 extra host named')
+E         
+E         At index 1 diff: '1 extra hosts named' != '1 extra host named'
+E         Use -v to get more diff
+
+tests/unit/test_261_preflight_extra_hosts.py:87: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_261_preflight_extra_hosts.py::test_261_extra_hosts_are_exact_names
+FAILED tests/unit/test_261_preflight_extra_hosts.py::test_261_extra_hosts_are_not_stack_services
+FAILED tests/unit/test_261_preflight_extra_hosts.py::test_261_stack_services_match_the_compose_file
+FAILED tests/unit/test_261_preflight_extra_hosts.py::test_261_fixed_list_name_is_not_an_extra_host
+FAILED tests/unit/test_261_preflight_extra_hosts.py::test_261_count_is_singular_for_one_host
+5 failed, 4 passed in 1.01s

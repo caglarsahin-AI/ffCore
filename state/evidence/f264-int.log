@@ -1,0 +1,46 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collecting ... collected 37 items
+
+tests/integration/test_16_1_api.py::test_16_1_roles PASSED               [  2%]
+tests/integration/test_16_1_api.py::test_16_1_read_only_access_cannot_change_or_sync PASSED [  5%]
+tests/integration/test_16_1_api.py::test_16_1_root_outside_base_is_400[/] PASSED [  8%]
+tests/integration/test_16_1_api.py::test_16_1_root_outside_base_is_400[../..] PASSED [ 10%]
+tests/integration/test_16_1_api.py::test_16_1_root_outside_base_is_400[/etc] PASSED [ 13%]
+tests/integration/test_16_1_api.py::test_16_1_root_outside_base_is_400[paylasim/../../..] PASSED [ 16%]
+tests/integration/test_16_1_api.py::test_16_1_root_outside_base_is_400[~root] PASSED [ 18%]
+tests/integration/test_16_1_api.py::test_16_1_root_through_a_symlink_is_400 PASSED [ 21%]
+tests/integration/test_16_1_api.py::test_16_1_validation_codes[extra0-fs_root_missing] PASSED [ 24%]
+tests/integration/test_16_1_api.py::test_16_1_validation_codes[extra1-config_invalid] PASSED [ 27%]
+tests/integration/test_16_1_api.py::test_16_1_validation_codes[extra2-deployment_invalid] PASSED [ 29%]
+tests/integration/test_16_1_api.py::test_16_1_validation_codes[extra3-secret_unexpected] PASSED [ 32%]
+tests/integration/test_16_1_api.py::test_16_1_validation_codes[extra4-deployment_invalid] PASSED [ 35%]
+tests/integration/test_16_1_api.py::test_16_1_validation_codes[extra5-prsim_requires_ner] PASSED [ 37%]
+tests/integration/test_16_1_api.py::test_16_1_schedule_and_key_rules PASSED [ 40%]
+tests/integration/test_16_1_api.py::test_16_1_patch_pause_and_sync_refused_while_paused PASSED [ 43%]
+tests/integration/test_16_1_api.py::test_16_1_test_connection_items_and_runs PASSED [ 45%]
+tests/integration/test_16_1_api.py::test_16_1_credentials_are_masked_everywhere PASSED [ 48%]
+tests/integration/test_16_1_api.py::test_16_1_read_mode_get_parity PASSED [ 51%]
+tests/integration/test_16_1_scheduler.py::test_16_1_tick_starts_due_schedules_only PASSED [ 54%]
+tests/integration/test_16_1_scheduler.py::test_16_1_tick_fails_abandoned_runs[0130] PASSED [ 56%]
+tests/integration/test_16_1_scheduler.py::test_16_1_tick_fails_abandoned_runs[0814] PASSED [ 59%]
+tests/integration/test_16_1_scheduler.py::test_16_1_tick_fails_abandoned_runs[2350] PASSED [ 62%]
+tests/integration/test_16_1_scheduler.py::test_16_1_tick_abandon_then_the_daily_slot_takes_over PASSED [ 64%]
+tests/integration/test_16_1_scheduler.py::test_16_1_cli_queues_and_audits_force_prune PASSED [ 67%]
+tests/integration/test_16_3_2_r2_schedule.py::test_16_3_2_r2_invalid_schedule_is_coded_on_create_and_change[schedule0-schedule.at] PASSED [ 70%]
+tests/integration/test_16_3_2_r2_schedule.py::test_16_3_2_r2_invalid_schedule_is_coded_on_create_and_change[schedule1-schedule.at] PASSED [ 72%]
+tests/integration/test_16_3_2_r2_schedule.py::test_16_3_2_r2_invalid_schedule_is_coded_on_create_and_change[schedule2-schedule.kind] PASSED [ 75%]
+tests/integration/test_16_3_2_r2_schedule.py::test_16_3_2_r2_invalid_schedule_is_coded_on_create_and_change[schedule3-schedule] PASSED [ 78%]
+tests/integration/test_16_3_2_r2_schedule.py::test_16_3_2_r2_invalid_schedule_is_coded_on_create_and_change[schedule4-schedule.minute] PASSED [ 81%]
+tests/integration/test_16_3_2_r2_schedule.py::test_16_3_2_r2_invalid_schedule_is_coded_on_create_and_change[schedule5-schedule] PASSED [ 83%]
+tests/integration/test_f264_monthly_schedule.py::test_f264_monthly_schedule_round_trip PASSED [ 86%]
+tests/integration/test_f264_monthly_schedule.py::test_f264_invalid_monthly_is_coded_on_create_and_change[schedule0-schedule.day: day must be 1-28] PASSED [ 89%]
+tests/integration/test_f264_monthly_schedule.py::test_f264_invalid_monthly_is_coded_on_create_and_change[schedule1-schedule.day: day must be 1-28] PASSED [ 91%]
+tests/integration/test_f264_monthly_schedule.py::test_f264_invalid_monthly_is_coded_on_create_and_change[schedule2-schedule: monthly takes] PASSED [ 94%]
+tests/integration/test_f264_monthly_schedule.py::test_f264_invalid_monthly_is_coded_on_create_and_change[schedule3-schedule: monthly takes] PASSED [ 97%]
+tests/integration/test_f264_monthly_schedule.py::test_f264_invalid_monthly_is_coded_on_create_and_change[schedule4-schedule: weekly takes] PASSED [100%]
+
+======================== 37 passed in 71.56s (0:01:11) =========================

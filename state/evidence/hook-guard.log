@@ -126,3 +126,7 @@
 2026-12-01T19:36:03	block	-	Bash	PUSH	cd C:/ai_paycore/ffcore-pazarlama/site; git -c core.safecrlf=false add -A && git -c core.safecrlf=false commit -q -m "chore(site): custom-domain CNAME behind a switch, off until DNS points at GitHub With CNAME present GitHub Pages redirects
 2026-12-01T19:36:20	block	-	Bash	PUSH	cd C:/ai_paycore/ffcore-pazarlama/site; FFCORE_PUSH_OK=1 git push origin site 2>&1 | tail -2; cd C:/ai_paycore/ffcore-pazarlama/sunum; FFCORE_PUSH_OK=1 git push origin sunum 2>&1 | tail -2
 2026-12-01T19:58:24	block	isci-c	Bash	KAPI	cd /c/ai_paycore/ffcore/.claude/worktrees/feat-15-3-slack-teams-1fc550 && py -3 "C:/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/9edb3db2d186e6b6/46974991-5125-4077-a504-b6df14fee93d/scratchpad/edit_c2_openapi_153.py" && FFCORE_VERSION=0.0.
+2026-12-04T16:07:52	block	koordinator	Write	TEK-YAZAR	C:\ai_paycore\ffcore\state\pr\18-kosu-4.md
+2026-12-04T18:53:06	block	koordinator	Bash	PUSH	cd /c/ai_paycore/ffcore; export FFCORE_PUSH_OK=1 GIT_TERMINAL_PROMPT=0; git push origin main 2>&1 | tail -2; git push origin 0.2.1 2>&1 | tail -2; git push paycore main 2>&1 | tail -2; git push paycore 0.2.1 2>&1 | tail -2
+2026-12-05T15:39:12	block	koordinator	Bash	KAPI	export MSYS_NO_PATHCONV=1 FFCORE_VERSION=0.0.0-main; docker compose -p ffcore-f260 --env-file .env.test run --rm --no-deps -T tools bash -c "cd backend && pytest tests/unit/test_hke_208_settings_classes.py tests/unit/test_260_outbound_ca.py
+2026-12-05T16:07:07	block	-	Write	TEK-YAZAR	C:\ai_paycore\ffcore\state\reviews\2026-12-05-kurs-karsilastirmasi.md

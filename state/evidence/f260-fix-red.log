@@ -1,0 +1,35 @@
+......FF.                                                                [100%]
+=================================== FAILURES ===================================
+_________________ test_260_not_pem_ca_file_stops_the_settings __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_260_not_pem_ca_file_stops0')
+
+    def test_260_not_pem_ca_file_stops_the_settings(tmp_path):
+        # An existing file that is not a PEM bundle stops at start-up, not at each outbound call.
+        for path in _not_pem_files(tmp_path):
+>           with pytest.raises(ValueError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/test_260_outbound_ca.py:218: Failed
+_____________ test_260_mcp_service_settings_refuse_not_pem_ca_file _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fbdcc568b60>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_260_mcp_service_settings_0')
+
+    def test_260_mcp_service_settings_refuse_not_pem_ca_file(monkeypatch, tmp_path):
+        from ffcore.services.mcp_server_common import McpServiceSettings
+    
+        monkeypatch.setenv("SERVICE_TOKEN", SERVICE_TOKEN)
+        monkeypatch.setenv("OFFLINE", "false")
+        for path in _not_pem_files(tmp_path):
+            monkeypatch.setenv("OUTBOUND_CA_FILE", str(path))
+>           with pytest.raises(ValueError, match="outbound_ca_file_invalid"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/test_260_outbound_ca.py:237: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_260_outbound_ca.py::test_260_not_pem_ca_file_stops_the_settings
+FAILED tests/unit/test_260_outbound_ca.py::test_260_mcp_service_settings_refuse_not_pem_ca_file
+2 failed, 7 passed in 2.64s

@@ -1,0 +1,8 @@
+=== rel022 124c709e 2026-12-05 19:27:11 :: tests/integration -q
+ Container ffcore-rel022-mcp-search-1  Healthy
+up exit=0
+1600 passed, 72 skipped, 6 warnings in 2017.71s (0:33:37)
+pytest exit=0
+worker memory.peak at end: 15355904
+ Volume ffcore-rel022_langfuse_minio_data  Removed
+done

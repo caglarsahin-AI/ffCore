@@ -1,0 +1,32 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collecting ... collected 23 items
+
+tests/integration/test_263_source_text_filter.py::test_263_default_is_no_filter_and_unknown_name_refused PASSED [  4%]
+tests/integration/test_263_source_text_filter.py::test_263_pii_ner_masks_silver_chunks_and_keeps_raw PASSED [  8%]
+tests/integration/test_263_source_text_filter.py::test_263_without_filter_nothing_is_masked PASSED [ 13%]
+tests/integration/test_263_source_text_filter.py::test_263_prsim_needs_pii_ner PASSED [ 17%]
+tests/integration/test_263_source_text_filter.py::test_263_filter_is_locked_after_the_first_sync PASSED [ 21%]
+tests/integration/test_263_source_text_filter.py::test_263_migration_16_0002_round_trip PASSED [ 26%]
+tests/integration/test_15_1_migration.py::test_15_1_migration_schema_and_roundtrip PASSED [ 30%]
+tests/integration/test_15_1_migration.py::test_15_1_migration_downgrade_refuses_with_rules PASSED [ 34%]
+tests/integration/test_15_2_migration.py::test_15_2_migration_channel_threads_round_trip PASSED [ 39%]
+tests/integration/test_15_2_migration.py::test_15_2_r2_migration_thread_per_person_and_listener_alert PASSED [ 43%]
+tests/integration/test_15_2_migration.py::test_15_2_r2_migration_downgrade_refuses_with_rules PASSED [ 47%]
+tests/integration/test_16_1_migration.py::test_16_1_migration_round_trip PASSED [ 52%]
+tests/integration/test_16_1_migration.py::test_16_1_migration_constraints PASSED [ 56%]
+tests/integration/test_17_migration.py::test_17_migration_schema_and_roundtrip PASSED [ 60%]
+tests/integration/test_17_migration.py::test_17_migration_downgrade_refuses_with_directory_accounts PASSED [ 65%]
+tests/integration/test_17_migration.py::test_17_migration_user_checks PASSED [ 69%]
+tests/integration/test_57_alembic_merge.py::test_57_1_alembic_heads_prints_one_line PASSED [ 73%]
+tests/integration/test_57_alembic_merge.py::test_57_2_empty_database_upgrade_head_and_back PASSED [ 78%]
+tests/integration/test_57_alembic_merge.py::test_57_3_pre_merge_database_upgrades_to_one_head PASSED [ 82%]
+tests/integration/test_57_alembic_merge.py::test_57_5_downgrade_to_the_root_and_back PASSED [ 86%]
+tests/integration/test_57_alembic_merge.py::test_57_3_pre_merge_database_upgrade_heads PASSED [ 91%]
+tests/integration/test_57_alembic_merge.py::test_57_4_relative_downgrade_from_the_merge_fails_loudly PASSED [ 95%]
+tests/integration/test_57_alembic_merge.py::test_57_4_explicit_revision_rolls_back_one_package_revision PASSED [100%]
+
+======================== 23 passed in 146.34s (0:02:26) ========================

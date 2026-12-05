@@ -1,0 +1,36 @@
+=== f260-gate 49c822ab (uncommitted: 0) 2026-12-05 15:18:38
+
+=== 15:18:39 lint
+All checks passed!
+686 files already formatted
+lint exit=0
+
+=== 15:18:52 unit+contract DEPLOY_PROFILE=llmaas
+FAILED tests/unit/test_hke_208_settings_classes.py::test_hke_mcp_service_settings_build_the_egress_clients
+FAILED tests/unit/test_hke_208_settings_classes.py::test_hke_mcp_service_settings_read_the_proxy_from_the_environment
+FAILED tests/unit/test_hke_208_settings_classes.py::test_hke_215_egress_fields_match_what_the_egress_client_reads
+3 failed, 2854 passed, 2 warnings in 267.86s (0:04:27)
+unit llmaas exit=1
+
+=== 15:23:45 unit+contract DEPLOY_PROFILE=airgap
+FAILED tests/unit/test_hke_208_settings_classes.py::test_hke_mcp_service_settings_build_the_egress_clients
+FAILED tests/unit/test_hke_208_settings_classes.py::test_hke_mcp_service_settings_read_the_proxy_from_the_environment
+FAILED tests/unit/test_hke_208_settings_classes.py::test_hke_215_egress_fields_match_what_the_egress_client_reads
+3 failed, 2854 passed, 2 warnings in 228.83s (0:03:48)
+unit airgap exit=1
+
+=== 15:27:49 up
+ Container ffcore-f260-mcp-sql-1  Healthy
+up exit=0
+
+=== 15:29:10 integration (egress, sources, ldap)
+tests/integration/test_03b_egress_dns.py::test_03b_2_unresolvable_host_is_request_failed_with_the_system_resolver SKIPPED [ 28%]
+tests/integration/test_03a_providers.py::test_03a_9_failed_test_does_not_block_save PASSED [ 92%]
+tests/integration/test_03a_providers.py::test_03a_9_unresolvable_host_is_a_failed_test PASSED [ 95%]
+================== 45 passed, 18 skipped in 299.21s (0:04:59) ==================
+int exit=0
+
+=== 15:34:30 down -v
+ Volume ffcore-f260_langfuse_postgres_data  Removed
+GATE=KIRMIZI
+done

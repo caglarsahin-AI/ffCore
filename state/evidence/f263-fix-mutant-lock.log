@@ -1,0 +1,57 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collected 14 items
+
+tests/integration/test_263_source_text_filter.py ..........F...          [100%]
+
+=================================== FAILURES ===================================
+________________ test_263_filter_locked_while_a_sync_is_queued _________________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****..._a0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_263_filter_locked_while_a0/sources/paylasim'), ...}
+
+    def test_263_filter_locked_while_a_sync_is_queued(src_world):
+        """R-022-8 (2) and R-022-12: a queued run locks the filter (it may write items under the
+        one it loads); the source says so in `text_filter_locked`, the rule the server applies."""
+        w = src_world
+        source = create_fs_source(w, text_filter="pii_ner")
+        assert source["text_filter_locked"] is False
+        url = sources_url(w, f"/{source['id']}")
+        sync(w, source["id"])
+>       assert w["super"].get(url).json()["text_filter_locked"] is True
+E       assert False is True
+
+tests/integration/test_263_source_text_filter.py:310: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 14:38:56,977 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:38:56,992 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=120
+2026-12-05 14:38:57,164 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:38:57,178 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=120
+2026-12-05 14:38:57,373 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:38:57,391 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=140
+2026-12-05 14:38:57,573 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:38:57,588 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=123
+2026-12-05 14:38:57,650 INFO ffcore.access access method=POST path=/api/v1/projects/021dc19e-32f5-4fc0-95cc-fb5eaa6f4d70/knowledge-bases status=201 ms=58
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=120
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=120
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=140
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=123
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/021dc19e-32f5-4fc0-95cc-fb5eaa6f4d70/knowledge-bases status=201 ms=58
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 14:38:57,720 INFO ffcore.access access method=POST path=/api/v1/projects/021dc19e-32f5-4fc0-95cc-fb5eaa6f4d70/data-sources status=201 ms=66
+2026-12-05 14:38:57,795 INFO ffcore.access access method=POST path=/api/v1/projects/021dc19e-32f5-4fc0-95cc-fb5eaa6f4d70/data-sources/14d97a03-6792-4038-8bf5-435a04f9d207/sync status=202 ms=71
+2026-12-05 14:38:57,861 INFO ffcore.access access method=GET path=/api/v1/projects/021dc19e-32f5-4fc0-95cc-fb5eaa6f4d70/data-sources/14d97a03-6792-4038-8bf5-435a04f9d207 status=200 ms=62
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/021dc19e-32f5-4fc0-95cc-fb5eaa6f4d70/data-sources status=201 ms=66
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/021dc19e-32f5-4fc0-95cc-fb5eaa6f4d70/data-sources/14d97a03-6792-4038-8bf5-435a04f9d207/sync status=202 ms=71
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/021dc19e-32f5-4fc0-95cc-fb5eaa6f4d70/data-sources/14d97a03-6792-4038-8bf5-435a04f9d207 status=200 ms=62
+=========================== short test summary info ============================
+FAILED tests/integration/test_263_source_text_filter.py::test_263_filter_locked_while_a_sync_is_queued
+======================== 1 failed, 13 passed in 39.35s =========================

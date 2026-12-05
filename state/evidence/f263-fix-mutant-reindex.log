@@ -1,0 +1,68 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collected 14 items
+
+tests/integration/test_263_source_text_filter.py .........F....          [100%]
+
+=================================== FAILURES ===================================
+________ test_263_reindex_refuses_personnel_data_without_a_filter_label ________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...so0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_263_reindex_refuses_perso0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_8843c27121cf) at 0x7fc44c3d8050>
+fake_ner = None
+
+    def test_263_reindex_refuses_personnel_data_without_a_filter_label(src_world, pg, fake_ner):
+        """R-022-8: a personnel-data document without a filter label would reconvert unmasked;
+        the reindex check refuses it, with or without the M3 flag."""
+        w = src_world
+        _prsim_fs(w)
+        source = create_fs_source(w, text_filter="pii_ner")
+        sync(w, source["id"])
+        drain(w)
+        kb = uuid.UUID(w["kb"])
+        assert asyncio.run(ingest.check_reindex_silver(kb, full=True)) == 0
+        pg.execute(
+            "UPDATE documents SET metadata = metadata - 'text_filter' WHERE kb_id = %s", (w["kb"],)
+        )
+        for accept in (False, True):
+>           with pytest.raises(ingest.ReindexRefused) as refused:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ReindexRefused
+
+tests/integration/test_263_source_text_filter.py:297: Failed
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 14:36:22,043 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:36:22,055 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=114
+2026-12-05 14:36:22,246 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:36:22,254 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=129
+2026-12-05 14:36:22,445 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:36:22,460 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=134
+2026-12-05 14:36:22,644 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:36:22,658 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=115
+2026-12-05 14:36:22,729 INFO ffcore.access access method=POST path=/api/v1/projects/b0367870-b4a8-496a-a764-98c462763d36/knowledge-bases status=201 ms=68
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=114
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=129
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=134
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=115
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/b0367870-b4a8-496a-a764-98c462763d36/knowledge-bases status=201 ms=68
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 14:36:22,801 INFO ffcore.access access method=POST path=/api/v1/projects/b0367870-b4a8-496a-a764-98c462763d36/data-sources status=201 ms=67
+2026-12-05 14:36:22,865 INFO ffcore.access access method=POST path=/api/v1/projects/b0367870-b4a8-496a-a764-98c462763d36/data-sources/64ee6ab5-62d8-4fbd-a9f1-3323e2dce204/sync status=202 ms=60
+2026-12-05 14:36:22,929 INFO ffcore.sources source_raw source=64ee6ab5-62d8-4fbd-a9f1-3323e2dce204 run=103f4cfb-fb65-45b7-a593-1a6767710ab7 status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-05 14:36:23,008 INFO ffcore.knowledge.ingest gold document=82745e18-4a16-465a-a317-f455ea34f3c4 reused=0 embedded=1
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/b0367870-b4a8-496a-a764-98c462763d36/data-sources status=201 ms=67
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/b0367870-b4a8-496a-a764-98c462763d36/data-sources/64ee6ab5-62d8-4fbd-a9f1-3323e2dce204/sync status=202 ms=60
+INFO     ffcore.sources:engine.py:455 source_raw source=64ee6ab5-62d8-4fbd-a9f1-3323e2dce204 run=103f4cfb-fb65-45b7-a593-1a6767710ab7 status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=82745e18-4a16-465a-a317-f455ea34f3c4 reused=0 embedded=1
+=========================== short test summary info ============================
+FAILED tests/integration/test_263_source_text_filter.py::test_263_reindex_refuses_personnel_data_without_a_filter_label
+======================== 1 failed, 13 passed in 39.72s =========================

@@ -1,0 +1,106 @@
+##### mutant raw
+applied raw
+=== f263 2760216c 2026-12-05 17:27:42 :: tests/integration/test_263_source_text_filter.py
+ Container ffcore-f263-mcp-search-1  Healthy
+up exit=0
+>       assert {e["code"] for e in raw["errors"]} == {"prsim_requires_ner"}
+2026-12-05 14:30:13,808 INFO ffcore.sources source_raw source=8acf89eb-d3f4-4ef8-a06f-cf2c5ca9f0cd run=d3510485-5942-4141-b8a5-e033684644da status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.sources:engine.py:455 source_raw source=8acf89eb-d3f4-4ef8-a06f-cf2c5ca9f0cd run=d3510485-5942-4141-b8a5-e033684644da status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+>           assert {e["code"] for e in raw["errors"]} == {"prsim_requires_ner"}, raw
+2026-12-05 14:30:34,474 INFO ffcore.sources source_raw source=d85bc07c-41d4-4470-9657-1c253eff6dc9 run=a4955324-2e8b-4315-9eb8-9c6bfba376c4 status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.sources:engine.py:455 source_raw source=d85bc07c-41d4-4470-9657-1c253eff6dc9 run=a4955324-2e8b-4315-9eb8-9c6bfba376c4 status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+FAILED tests/integration/test_263_source_text_filter.py::test_263_prsim_folder_on_the_path_refused_by_the_engine
+FAILED tests/integration/test_263_source_text_filter.py::test_263_confluence_prsim_space_refused_without_pii_ner
+=================== 2 failed, 12 passed in 64.78s (0:01:04) ====================
+pytest exit=1
+ Volume ffcore-f263_langfuse_clickhouse_data  Removed
+done
+restored raw
+FAILED tests/integration/test_263_source_text_filter.py::test_263_prsim_folder_on_the_path_refused_by_the_engine
+FAILED tests/integration/test_263_source_text_filter.py::test_263_confluence_prsim_space_refused_without_pii_ner
+=================== 2 failed, 12 passed in 64.78s (0:01:04) ====================
+##### mutant silver
+applied silver
+=== f263 2760216c 2026-12-05 17:31:28 :: tests/integration/test_263_source_text_filter.py
+ Container ffcore-f263-mcp-search-1  Healthy
+up exit=0
+>       assert {e["code"] for e in silver["errors"]} == {"prsim_requires_ner"}, silver
+2026-12-05 14:33:34,169 INFO ffcore.sources source_raw source=bda95529-fc7d-4609-9c3f-c38684f12be8 run=0ebadfad-66f2-44e0-bcf4-a73b09b7d60d status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.sources:engine.py:455 source_raw source=bda95529-fc7d-4609-9c3f-c38684f12be8 run=0ebadfad-66f2-44e0-bcf4-a73b09b7d60d status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+FAILED tests/integration/test_263_source_text_filter.py::test_263_silver_refuses_personnel_data_when_the_filter_is_gone
+======================== 1 failed, 13 passed in 43.75s =========================
+pytest exit=1
+ Volume ffcore-f263_redis_data  Removed
+done
+restored silver
+FAILED tests/integration/test_263_source_text_filter.py::test_263_silver_refuses_personnel_data_when_the_filter_is_gone
+======================== 1 failed, 13 passed in 43.75s =========================
+##### mutant reindex
+applied reindex
+=== f263 2760216c 2026-12-05 17:34:23 :: tests/integration/test_263_source_text_filter.py
+ Container ffcore-f263-mcp-search-1  Healthy
+up exit=0
+2026-12-05 14:36:22,929 INFO ffcore.sources source_raw source=64ee6ab5-62d8-4fbd-a9f1-3323e2dce204 run=103f4cfb-fb65-45b7-a593-1a6767710ab7 status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.sources:engine.py:455 source_raw source=64ee6ab5-62d8-4fbd-a9f1-3323e2dce204 run=103f4cfb-fb65-45b7-a593-1a6767710ab7 status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+FAILED tests/integration/test_263_source_text_filter.py::test_263_reindex_refuses_personnel_data_without_a_filter_label
+======================== 1 failed, 13 passed in 39.72s =========================
+pytest exit=1
+ Volume ffcore-f263_langfuse_minio_data  Removed
+done
+restored reindex
+FAILED tests/integration/test_263_source_text_filter.py::test_263_reindex_refuses_personnel_data_without_a_filter_label
+======================== 1 failed, 13 passed in 39.72s =========================
+##### mutant lock
+applied lock
+=== f263 2760216c 2026-12-05 17:37:08 :: tests/integration/test_263_source_text_filter.py
+ Container ffcore-f263-mcp-sql-1  Healthy
+up exit=0
+FAILED tests/integration/test_263_source_text_filter.py::test_263_filter_locked_while_a_sync_is_queued
+======================== 1 failed, 13 passed in 39.35s =========================
+pytest exit=1
+ Volume ffcore-f263_redis_data  Removed
+done
+restored lock
+FAILED tests/integration/test_263_source_text_filter.py::test_263_filter_locked_while_a_sync_is_queued
+======================== 1 failed, 13 passed in 39.35s =========================
+##### mutant items
+applied items
+=== f263 2760216c 2026-12-05 17:39:39 :: tests/integration/test_263_source_text_filter.py
+ Container ffcore-f263-mcp-search-1  Healthy
+up exit=0
+        assert {e["code"] for e in raw["errors"]} == {"prsim_requires_ner"}
+        assert item["last_error"] == "prsim_requires_ner"
+2026-12-05 14:41:21,984 INFO ffcore.sources source_raw source=f88a1775-eb07-455a-8f1c-607485396d7c run=11007f50-c6f2-4488-b88b-c5159e3c11cc status=completed listed=1 added=0 updated=0 unchanged=0 deleted=0 skipped=0 errors=1 prune=none
+INFO     ffcore.sources:engine.py:455 source_raw source=f88a1775-eb07-455a-8f1c-607485396d7c run=11007f50-c6f2-4488-b88b-c5159e3c11cc status=completed listed=1 added=0 updated=0 unchanged=0 deleted=0 skipped=0 errors=1 prune=none
+            assert {e["code"] for e in raw["errors"]} == {"prsim_requires_ner"}, raw
+            assert item["last_error"] == "prsim_requires_ner"
+E               ,"title":"Ayşe Demir özlük","external_updated_at":null,"state":"active","gate0_status":null,"gate0_reason":null,"last_error":"prsim_requires_ner","document_id":null,"document_status":null,"default_admin":false,"updated_at":"2026-12-05T14:41:29.554404Z","attachments":[]}],"total":1}
+2026-12-05 14:41:29,831 INFO ffcore.sources source_raw source=6f79bdc0-b331-4ca6-a14f-b8c68ebe547c run=a01cb04c-4357-4c0e-8e41-4e3f29e3d96b status=completed listed=1 added=0 updated=0 unchanged=0 deleted=0 skipped=0 errors=1 prune=none
+INFO     ffcore.sources:engine.py:455 source_raw source=6f79bdc0-b331-4ca6-a14f-b8c68ebe547c run=a01cb04c-4357-4c0e-8e41-4e3f29e3d96b status=completed listed=1 added=0 updated=0 unchanged=0 deleted=0 skipped=0 errors=1 prune=none
+        assert raw["errors"] == [] and raw["added"] == 1, raw
+2026-12-05 14:41:33,463 INFO ffcore.sources source_raw source=6d6121aa-8729-4bed-b212-2fa3b7d33aa3 run=1e3e7c10-3d0e-4d5a-b6de-12d186427817 status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.sources:engine.py:455 source_raw source=6d6121aa-8729-4bed-b212-2fa3b7d33aa3 run=1e3e7c10-3d0e-4d5a-b6de-12d186427817 status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+FAILED tests/integration/test_263_source_text_filter.py::test_263_prsim_folder_on_the_path_refused_by_the_engine
+FAILED tests/integration/test_263_source_text_filter.py::test_263_confluence_prsim_space_refused_without_pii_ner
+FAILED tests/integration/test_263_source_text_filter.py::test_263_confluence_prsim_space_indexed_masked_with_pii_ner
+======================== 3 failed, 11 passed in 37.68s =========================
+pytest exit=1
+ Volume ffcore-f263_postgres_data  Removed
+done
+restored items
+FAILED tests/integration/test_263_source_text_filter.py::test_263_prsim_folder_on_the_path_refused_by_the_engine
+FAILED tests/integration/test_263_source_text_filter.py::test_263_confluence_prsim_space_refused_without_pii_ner
+FAILED tests/integration/test_263_source_text_filter.py::test_263_confluence_prsim_space_indexed_masked_with_pii_ner
+======================== 3 failed, 11 passed in 37.68s =========================
+ M backend/ffcore/api/sources.py
+ M backend/ffcore/api/sources_schemas.py
+ M backend/ffcore/knowledge/ingest.py
+ M backend/ffcore/sources/engine.py
+ M backend/openapi/16.yaml
+ M backend/tests/integration/test_263_source_text_filter.py
+ M docs/veri-kaynaklari.md
+ M frontend/components/data-sources/source-form.tsx
+ M frontend/lib/api/schema-16.d.ts
+ M frontend/messages/en.json
+ M frontend/messages/tr.json
+ M frontend/tests/unit/sources-support.ts

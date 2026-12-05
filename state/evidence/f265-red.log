@@ -1,0 +1,283 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_____________ test_265_completed_run_carries_the_cost_of_its_calls _____________
+
+harness = <tests.integration.runtime_support.Harness object at 0x7ff667042840>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_d39db791c022) at 0x7ff667053950>
+project = UUID('b2a6bcc0-4245-4707-95a5-37be4e6ecbd3')
+
+    def test_265_completed_run_carries_the_cost_of_its_calls(harness, pg, project):
+        run_id = _two_calls(
+            harness,
+            pg,
+            project,
+>           turn(tools=[(SQL_TOOL, {"sql": "s"})], cost=Decimal("0.001250")),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            turn("Tamam.", cost=Decimal("0.000375")),
+        )
+
+tests/integration/test_265_run_cost.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+content = '', tools = [('mcp-sql__run_sql', {'sql': 's'})], usage = (10, 5)
+fallback = None, ms = 40, cost = Decimal('0.001250'), cost_unknown = None
+
+    def turn(
+        content="", *, tools=(), usage=(10, 5), fallback=None, ms=40, cost=None, cost_unknown=None
+    ) -> ModelTurn:
+        # FOLLOWUP-265: the call's priced cost (Decimal) or why it has none; neither given is a
+        # call that reported no cost.
+        priced = {}
+        if cost is not None:
+            priced["cost_usd"] = cost
+        if cost_unknown is not None:
+            priced["cost_unknown"] = cost_unknown
+>       return ModelTurn(
+            content=content,
+            tool_calls=[ToolCall(f"call-{uuid.uuid4().hex[:6]}", n, a) for n, a in tools],
+            finish_reason="tool_calls" if tools else "stop",
+            usage={"prompt_tokens": usage[0], "completion_tokens": usage[1]},
+            fallback=fallback,
+            model="p.chat-default",
+            ms=ms,
+            **priced,
+        )
+E       TypeError: ModelTurn.__init__() got an unexpected keyword argument 'cost_usd'
+
+tests/integration/runtime_support.py:36: TypeError
+___________ test_265_unpriced_call_leaves_cost_null_with_the_reason ____________
+
+harness = <tests.integration.runtime_support.Harness object at 0x7ff6670458e0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_d39db791c022) at 0x7ff667045e50>
+project = UUID('f4117481-6b02-407a-abc2-6cd150a23d16')
+
+    def test_265_unpriced_call_leaves_cost_null_with_the_reason(harness, pg, project):
+        run_id = _two_calls(
+            harness,
+            pg,
+            project,
+>           turn(tools=[(SQL_TOOL, {"sql": "s"})], cost=Decimal("0.001250")),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            turn("Tamam.", cost_unknown="pricing_missing"),
+        )
+
+tests/integration/test_265_run_cost.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+content = '', tools = [('mcp-sql__run_sql', {'sql': 's'})], usage = (10, 5)
+fallback = None, ms = 40, cost = Decimal('0.001250'), cost_unknown = None
+
+    def turn(
+        content="", *, tools=(), usage=(10, 5), fallback=None, ms=40, cost=None, cost_unknown=None
+    ) -> ModelTurn:
+        # FOLLOWUP-265: the call's priced cost (Decimal) or why it has none; neither given is a
+        # call that reported no cost.
+        priced = {}
+        if cost is not None:
+            priced["cost_usd"] = cost
+        if cost_unknown is not None:
+            priced["cost_unknown"] = cost_unknown
+>       return ModelTurn(
+            content=content,
+            tool_calls=[ToolCall(f"call-{uuid.uuid4().hex[:6]}", n, a) for n, a in tools],
+            finish_reason="tool_calls" if tools else "stop",
+            usage={"prompt_tokens": usage[0], "completion_tokens": usage[1]},
+            fallback=fallback,
+            model="p.chat-default",
+            ms=ms,
+            **priced,
+        )
+E       TypeError: ModelTurn.__init__() got an unexpected keyword argument 'cost_usd'
+
+tests/integration/runtime_support.py:36: TypeError
+___________ test_265_call_without_reported_cost_is_unknown_not_zero ____________
+
+harness = <tests.integration.runtime_support.Harness object at 0x7ff667047e90>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_d39db791c022) at 0x7ff66706daf0>
+project = UUID('a640ad2e-214f-4012-b3d0-a06703022fea')
+
+    def test_265_call_without_reported_cost_is_unknown_not_zero(harness, pg, project):
+        run_id = _two_calls(
+            harness,
+            pg,
+            project,
+>           turn(tools=[(SQL_TOOL, {"sql": "s"})], cost=Decimal("0.001250")),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            turn("Tamam."),
+        )
+
+tests/integration/test_265_run_cost.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+content = '', tools = [('mcp-sql__run_sql', {'sql': 's'})], usage = (10, 5)
+fallback = None, ms = 40, cost = Decimal('0.001250'), cost_unknown = None
+
+    def turn(
+        content="", *, tools=(), usage=(10, 5), fallback=None, ms=40, cost=None, cost_unknown=None
+    ) -> ModelTurn:
+        # FOLLOWUP-265: the call's priced cost (Decimal) or why it has none; neither given is a
+        # call that reported no cost.
+        priced = {}
+        if cost is not None:
+            priced["cost_usd"] = cost
+        if cost_unknown is not None:
+            priced["cost_unknown"] = cost_unknown
+>       return ModelTurn(
+            content=content,
+            tool_calls=[ToolCall(f"call-{uuid.uuid4().hex[:6]}", n, a) for n, a in tools],
+            finish_reason="tool_calls" if tools else "stop",
+            usage={"prompt_tokens": usage[0], "completion_tokens": usage[1]},
+            fallback=fallback,
+            model="p.chat-default",
+            ms=ms,
+            **priced,
+        )
+E       TypeError: ModelTurn.__init__() got an unexpected keyword argument 'cost_usd'
+
+tests/integration/runtime_support.py:36: TypeError
+_________ test_265_failed_run_carries_the_cost_spent_before_it_stopped _________
+
+harness = <tests.integration.runtime_support.Harness object at 0x7ff66706d490>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_d39db791c022) at 0x7ff66706fb90>
+project = UUID('3a958eb1-03a8-4f77-b01f-09af34656402')
+
+    def test_265_failed_run_carries_the_cost_spent_before_it_stopped(harness, pg, project):
+        doc = definition(
+            knowledge=[],
+            tools=[{"tool_key": "mcp-sql", "actions": ["run_sql"]}],
+            limits={"max_turns": 2, "max_tool_calls": 6},
+        )
+        run_id = seed_run(pg, project, doc)
+        tools = ScriptedTools(
+            schema=SQL_SCHEMA, results={SQL_TOOL: ToolOutcome("r", False, 1, False, 1)}
+        )
+        model = ScriptedModel(
+>           turn("a", tools=[(SQL_TOOL, {"sql": "a"})], cost=Decimal("0.002")),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            turn("b", tools=[(SQL_TOOL, {"sql": "b"})], cost=Decimal("0.003")),
+        )
+
+tests/integration/test_265_run_cost.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+content = 'a', tools = [('mcp-sql__run_sql', {'sql': 'a'})], usage = (10, 5)
+fallback = None, ms = 40, cost = Decimal('0.002'), cost_unknown = None
+
+    def turn(
+        content="", *, tools=(), usage=(10, 5), fallback=None, ms=40, cost=None, cost_unknown=None
+    ) -> ModelTurn:
+        # FOLLOWUP-265: the call's priced cost (Decimal) or why it has none; neither given is a
+        # call that reported no cost.
+        priced = {}
+        if cost is not None:
+            priced["cost_usd"] = cost
+        if cost_unknown is not None:
+            priced["cost_unknown"] = cost_unknown
+>       return ModelTurn(
+            content=content,
+            tool_calls=[ToolCall(f"call-{uuid.uuid4().hex[:6]}", n, a) for n, a in tools],
+            finish_reason="tool_calls" if tools else "stop",
+            usage={"prompt_tokens": usage[0], "completion_tokens": usage[1]},
+            fallback=fallback,
+            model="p.chat-default",
+            ms=ms,
+            **priced,
+        )
+E       TypeError: ModelTurn.__init__() got an unexpected keyword argument 'cost_usd'
+
+tests/integration/runtime_support.py:36: TypeError
+______________________ test_265_exam_max_usd_is_measured _______________________
+
+harness = <tests.integration.runtime_support.Harness object at 0x7ff66706fec0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_d39db791c022) at 0x7ff667094b30>
+project = UUID('fb67e026-a731-405e-bc47-d853daa0852c')
+
+    def test_265_exam_max_usd_is_measured(harness, pg, project):
+        run_id = _two_calls(
+            harness,
+            pg,
+            project,
+>           turn(tools=[(SQL_TOOL, {"sql": "s"})], cost=Decimal("0.001250")),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            turn("Tamam.", cost=Decimal("0.000375")),
+        )
+
+tests/integration/test_265_run_cost.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+content = '', tools = [('mcp-sql__run_sql', {'sql': 's'})], usage = (10, 5)
+fallback = None, ms = 40, cost = Decimal('0.001250'), cost_unknown = None
+
+    def turn(
+        content="", *, tools=(), usage=(10, 5), fallback=None, ms=40, cost=None, cost_unknown=None
+    ) -> ModelTurn:
+        # FOLLOWUP-265: the call's priced cost (Decimal) or why it has none; neither given is a
+        # call that reported no cost.
+        priced = {}
+        if cost is not None:
+            priced["cost_usd"] = cost
+        if cost_unknown is not None:
+            priced["cost_unknown"] = cost_unknown
+>       return ModelTurn(
+            content=content,
+            tool_calls=[ToolCall(f"call-{uuid.uuid4().hex[:6]}", n, a) for n, a in tools],
+            finish_reason="tool_calls" if tools else "stop",
+            usage={"prompt_tokens": usage[0], "completion_tokens": usage[1]},
+            fallback=fallback,
+            model="p.chat-default",
+            ms=ms,
+            **priced,
+        )
+E       TypeError: ModelTurn.__init__() got an unexpected keyword argument 'cost_usd'
+
+tests/integration/runtime_support.py:36: TypeError
+____________________ test_265_turn_carries_the_priced_cost _____________________
+
+database_url = 'postgresql+psycopg://ffcore:dummy-not-secret-postgres@postgres:5432/ffcore_test_d39db791c022'
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_d39db791c022) at 0x7ff66706d040>
+catalog = <tests.integration.litellm_support.catalog.<locals>.Catalog object at 0x7ff66706d3a0>
+llm_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    def test_265_turn_carries_the_priced_cost(database_url, pg, catalog, llm_settings):
+        """FOLLOWUP-265: the run's call carries the cost the gate priced (the usage row's)."""
+        project_id = catalog.project()
+        catalog.model(project_id, catalog.provider([project_id]), pricing=PRICED)
+        run_reconcile(database_url, llm_settings)
+    
+        (turn,) = _run(database_url, llm_settings, project_id, uuid.uuid4())
+    
+>       assert (turn.cost_usd, turn.cost_unknown) == (Decimal(39), None)
+                ^^^^^^^^^^^^^
+E       AttributeError: 'ModelTurn' object has no attribute 'cost_usd'
+
+tests/integration/test_03c_run_quota.py:190: AttributeError
+_______________________ test_265_unpriced_turn_says_why ________________________
+
+database_url = 'postgresql+psycopg://ffcore:dummy-not-secret-postgres@postgres:5432/ffcore_test_d39db791c022'
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_d39db791c022) at 0x7ff66701e300>
+catalog = <tests.integration.litellm_support.catalog.<locals>.Catalog object at 0x7ff66701ee10>
+llm_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    def test_265_unpriced_turn_says_why(database_url, pg, catalog, llm_settings):
+        project_id = catalog.project()
+        catalog.model(project_id, catalog.provider([project_id]), pricing='{"input_per_1m": 3}')
+        run_reconcile(database_url, llm_settings)
+    
+        (turn,) = _run(database_url, llm_settings, project_id, uuid.uuid4())
+    
+>       assert (turn.cost_usd, turn.cost_unknown) == (None, "pricing_missing")
+                ^^^^^^^^^^^^^
+E       AttributeError: 'ModelTurn' object has no attribute 'cost_usd'
+
+tests/integration/test_03c_run_quota.py:202: AttributeError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:275 pricing_missing model=pade652ce.chat-default
+=========================== short test summary info ============================
+FAILED tests/integration/test_265_run_cost.py::test_265_completed_run_carries_the_cost_of_its_calls
+FAILED tests/integration/test_265_run_cost.py::test_265_unpriced_call_leaves_cost_null_with_the_reason
+FAILED tests/integration/test_265_run_cost.py::test_265_call_without_reported_cost_is_unknown_not_zero
+FAILED tests/integration/test_265_run_cost.py::test_265_failed_run_carries_the_cost_spent_before_it_stopped
+FAILED tests/integration/test_265_run_cost.py::test_265_exam_max_usd_is_measured
+FAILED tests/integration/test_03c_run_quota.py::test_265_turn_carries_the_priced_cost
+FAILED tests/integration/test_03c_run_quota.py::test_265_unpriced_turn_says_why
+7 failed, 7 deselected in 22.05s

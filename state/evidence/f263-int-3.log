@@ -1,0 +1,74 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collecting ... collected 46 items
+
+tests/integration/test_263_source_text_filter.py::test_263_default_is_no_filter_and_unknown_name_refused PASSED [  2%]
+tests/integration/test_263_source_text_filter.py::test_263_pii_ner_masks_silver_chunks_and_keeps_raw PASSED [  4%]
+tests/integration/test_263_source_text_filter.py::test_263_without_filter_nothing_is_masked PASSED [  6%]
+tests/integration/test_263_source_text_filter.py::test_263_prsim_needs_pii_ner PASSED [  8%]
+tests/integration/test_263_source_text_filter.py::test_263_filter_is_locked_after_the_first_sync PASSED [ 10%]
+tests/integration/test_16_1_api.py::test_16_1_roles PASSED               [ 13%]
+tests/integration/test_16_1_api.py::test_16_1_read_only_access_cannot_change_or_sync PASSED [ 15%]
+tests/integration/test_16_1_api.py::test_16_1_root_outside_base_is_400[/] PASSED [ 17%]
+tests/integration/test_16_1_api.py::test_16_1_root_outside_base_is_400[../..] PASSED [ 19%]
+tests/integration/test_16_1_api.py::test_16_1_root_outside_base_is_400[/etc] PASSED [ 21%]
+tests/integration/test_16_1_api.py::test_16_1_root_outside_base_is_400[paylasim/../../..] PASSED [ 23%]
+tests/integration/test_16_1_api.py::test_16_1_root_outside_base_is_400[~root] PASSED [ 26%]
+tests/integration/test_16_1_api.py::test_16_1_root_through_a_symlink_is_400 PASSED [ 28%]
+tests/integration/test_16_1_api.py::test_16_1_validation_codes[extra0-fs_root_missing] PASSED [ 30%]
+tests/integration/test_16_1_api.py::test_16_1_validation_codes[extra1-config_invalid] PASSED [ 32%]
+tests/integration/test_16_1_api.py::test_16_1_validation_codes[extra2-deployment_invalid] PASSED [ 34%]
+tests/integration/test_16_1_api.py::test_16_1_validation_codes[extra3-secret_unexpected] PASSED [ 36%]
+tests/integration/test_16_1_api.py::test_16_1_validation_codes[extra4-deployment_invalid] PASSED [ 39%]
+tests/integration/test_16_1_api.py::test_16_1_validation_codes[extra5-prsim_requires_ner] PASSED [ 41%]
+tests/integration/test_16_1_api.py::test_16_1_schedule_and_key_rules PASSED [ 43%]
+tests/integration/test_16_1_api.py::test_16_1_patch_pause_and_sync_refused_while_paused PASSED [ 45%]
+tests/integration/test_16_1_api.py::test_16_1_test_connection_items_and_runs PASSED [ 47%]
+tests/integration/test_16_1_api.py::test_16_1_credentials_are_masked_everywhere PASSED [ 50%]
+tests/integration/test_16_1_api.py::test_16_1_read_mode_get_parity PASSED [ 52%]
+tests/integration/test_16_2_atlassian.py::test_16_2_project_admin_registers_and_credentials_stay_masked PASSED [ 54%]
+tests/integration/test_16_2_atlassian.py::test_16_2_confluence_full_then_delta_asks_only_for_the_changed_page PASSED [ 56%]
+tests/integration/test_16_2_atlassian.py::test_16_2_confluence_full_prunes_three_deleted_pages PASSED [ 58%]
+tests/integration/test_16_2_atlassian.py::test_16_2_lost_space_and_cut_listing_delete_nothing PASSED [ 60%]
+tests/integration/test_16_2_atlassian.py::test_16_2_silver_and_gold_never_ask_atlassian PASSED [ 63%]
+tests/integration/test_16_2_atlassian.py::test_16_2_restricted_page_is_not_opened_by_the_space_mapping PASSED [ 65%]
+tests/integration/test_16_2_atlassian.py::test_16_2_shared_attachment_is_downloaded_once_and_big_files_never PASSED [ 67%]
+tests/integration/test_16_2_atlassian.py::test_16_2_jira_issues_become_documents_without_person_names PASSED [ 69%]
+tests/integration/test_16_1_sync.py::test_16_1_full_then_delta_reindexes_only_the_changed_file PASSED [ 71%]
+tests/integration/test_16_1_sync.py::test_16_1_delta_without_changes_touches_nothing PASSED [ 73%]
+tests/integration/test_16_1_sync.py::test_16_1_full_removes_three_deleted_files_from_every_layer PASSED [ 76%]
+tests/integration/test_16_1_sync.py::test_16_1_mass_disappearance_is_refused_with_an_alert_then_forced PASSED [ 78%]
+tests/integration/test_16_1_sync.py::test_16_1_count_that_moves_deletes_nothing_even_forced PASSED [ 80%]
+tests/integration/test_16_1_sync.py::test_16_1_listing_cut_in_the_middle_deletes_nothing PASSED [ 82%]
+tests/integration/test_16_1_sync.py::test_16_1_delta_never_deletes PASSED [ 84%]
+tests/integration/test_16_1_sync.py::test_16_1_item_errors_are_isolated_and_listed PASSED [ 86%]
+tests/integration/test_16_1_sync.py::test_16_1_unmapped_items_are_admin_only_and_folders_narrow PASSED [ 89%]
+tests/integration/test_16_1_sync.py::test_16_1_gold_and_silver_full_never_ask_the_source PASSED [ 91%]
+tests/integration/test_16_1_sync.py::test_16_1_one_active_run_per_source PASSED [ 93%]
+tests/integration/test_16_1_sync.py::test_16_1_cancel_a_queued_run PASSED [ 95%]
+tests/integration/test_16_1_migration.py::test_16_1_migration_round_trip FAILED [ 97%]
+tests/integration/test_16_1_migration.py::test_16_1_migration_constraints PASSED [100%]
+
+=================================== FAILURES ===================================
+________________________ test_16_1_migration_round_trip ________________________
+
+scratch_db = <tests.integration.conftest.ScratchDatabase object at 0x7f4dc055ed50>
+
+    def test_16_1_migration_round_trip(scratch_db):
+        db = scratch_db
+        heads = [line for line in db.run("heads").splitlines() if line.strip()]
+        # 17_0001 sits above 16_0001 (17-1 rebase), 15_0001 above 17_0001 (15-1) and 15_0002 above
+        # 15_0001 (15-2): one head, and their tables go down with it.
+>       assert len(heads) == 1 and heads[0].startswith("15_0002")
+E       AssertionError: assert (1 == 1 and False)
+E        +  where 1 = len(['16_0002 (07, 08, 04b, 15, 17, 03b, 03c, 06b, 06a, 11, 05a, 05b, 14, 09, 16, 12, 03a, 04a) (head)'])
+E        +  and   False = <built-in method startswith of str object at 0x7f4dc2993480>('15_0002')
+E        +    where <built-in method startswith of str object at 0x7f4dc2993480> = '16_0002 (07, 08, 04b, 15, 17, 03b, 03c, 06b, 06a, 11, 05a, 05b, 14, 09, 16, 12, 03a, 04a) (head)'.startswith
+
+tests/integration/test_16_1_migration.py:53: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_16_1_migration.py::test_16_1_migration_round_trip
+=================== 1 failed, 45 passed in 298.99s (0:04:58) ===================

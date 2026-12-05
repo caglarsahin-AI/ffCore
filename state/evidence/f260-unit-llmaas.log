@@ -1,0 +1,179 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+.......................................FF..F............................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+____________ test_hke_mcp_service_settings_build_the_egress_clients ____________
+
+    def test_hke_mcp_service_settings_build_the_egress_clients():
+        settings = _mcp_settings()
+        assert settings.egress_proxy_url == ""
+>       SafeOutboundClient(timeout=TIMEOUT, settings=settings)
+
+tests/unit/test_hke_208_settings_classes.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/core/egress.py:546: in __init__
+    self._transport = _EgressTransport(
+ffcore/core/egress.py:454: in __init__
+    ssl_context = outbound_ssl_context(settings)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ffcore/core/egress.py:359: in outbound_ssl_context
+    if settings.outbound_ca_file is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = McpServiceSettings(service_token=SecretStr('**********'), offline=False, egress_allowlist=[], allowed_internal_hosts=[...ternal_api_url='http://backend:8000', log_level='INFO', sql_demo_database_url=None, sql_max_rows=500, sql_timeout_s=20)
+item = 'outbound_ca_file'
+
+    def __getattr__(self, item: str) -> Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'McpServiceSettings' object has no attribute 'outbound_ca_file'
+
+/opt/venv/lib/python3.12/site-packages/pydantic/main.py:1105: AttributeError
+______ test_hke_mcp_service_settings_read_the_proxy_from_the_environment _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5429fe8b00>
+
+    def test_hke_mcp_service_settings_read_the_proxy_from_the_environment(monkeypatch):
+        monkeypatch.setenv("EGRESS_PROXY_URL", "http://egress-proxy:3128")
+        settings = _mcp_settings()
+        assert settings.egress_proxy_url == "http://egress-proxy:3128"
+>       client = SafeOutboundClient(timeout=TIMEOUT, settings=settings)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_hke_208_settings_classes.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/core/egress.py:546: in __init__
+    self._transport = _EgressTransport(
+ffcore/core/egress.py:454: in __init__
+    ssl_context = outbound_ssl_context(settings)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ffcore/core/egress.py:359: in outbound_ssl_context
+    if settings.outbound_ca_file is not None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = McpServiceSettings(service_token=SecretStr('**********'), offline=False, egress_allowlist=[], allowed_internal_hosts=[...ternal_api_url='http://backend:8000', log_level='INFO', sql_demo_database_url=None, sql_max_rows=500, sql_timeout_s=20)
+item = 'outbound_ca_file'
+
+    def __getattr__(self, item: str) -> Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+>                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'McpServiceSettings' object has no attribute 'outbound_ca_file'
+
+/opt/venv/lib/python3.12/site-packages/pydantic/main.py:1105: AttributeError
+________ test_hke_215_egress_fields_match_what_the_egress_client_reads _________
+
+    def test_hke_215_egress_fields_match_what_the_egress_client_reads():
+        source = inspect.getsource(egress_module)
+        read = set(re.findall(r"\bsettings\.([a-z_]+)", source))
+>       assert read == EGRESS_FIELDS
+E       AssertionError: assert {'allowed_int...ound_ca_file'} == frozenset({'a...', 'offline'})
+E         
+E         Extra items in the left set:
+E         'outbound_ca_file'
+E         Use -v to get more diff
+
+tests/unit/test_hke_208_settings_classes.py:104: AssertionError
+=============================== warnings summary ===============================
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/unit/test_17_ldap.py::test_17_ldap_authenticate_by_account_name_email_and_upn
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_hke_208_settings_classes.py::test_hke_mcp_service_settings_build_the_egress_clients
+FAILED tests/unit/test_hke_208_settings_classes.py::test_hke_mcp_service_settings_read_the_proxy_from_the_environment
+FAILED tests/unit/test_hke_208_settings_classes.py::test_hke_215_egress_fields_match_what_the_egress_client_reads
+3 failed, 2854 passed, 2 warnings in 267.86s (0:04:27)

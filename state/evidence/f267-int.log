@@ -1,0 +1,186 @@
+........FF.............................................................. [ 84%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+______________ test_267_every_call_never_reuses_an_approved_twin _______________
+
+database_url = 'postgresql+psycopg://ffcore:dummy-not-secret-postgres@postgres:5432/ffcore_test_97a598815582'
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+make_project = <function make_project.<locals>.make at 0x7fb287624400>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_97a598815582) at 0x7fb287387fe0>
+
+    def test_267_every_call_never_reuses_an_approved_twin(database_url, app_settings, make_project, pg):
+        project = make_project()
+        run_id = seed_run(pg, project, definition())
+        first = _run(database_url, lambda s: _open(s, app_settings, project, run_id))
+        pg.execute(
+            "UPDATE approvals SET status = 'approved', resolved_at = now() WHERE id = %s",
+            (first.approval.id,),
+        )
+        asked = _run(
+            database_url,
+            lambda s: _open(s, app_settings, project, run_id, call="call-2", every_call=True),
+        )
+        assert not asked.reused and asked.approval.id != first.approval.id
+>       assert _status(pg, asked.approval.id) == "pending"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_07_service.py:288: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_97a598815582) at 0x7fb287387fe0>
+approval_id = UUID('ca80ff38-ab3c-4bb3-b81f-a5270b98db78')
+
+    def _status(pg, approval_id):
+>       return pg.execute("SELECT status FROM approvals WHERE id = %s", (approval_id,)).fetchone()[0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/integration/test_07_service.py:52: TypeError
+_______________ test_267_verify_binds_arguments_to_the_approval ________________
+
+database_url = 'postgresql+psycopg://ffcore:dummy-not-secret-postgres@postgres:5432/ffcore_test_97a598815582'
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+make_project = <function make_project.<locals>.make at 0x7fb2870c0180>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_97a598815582) at 0x7fb2873d1c40>
+
+    def test_267_verify_binds_arguments_to_the_approval(database_url, app_settings, make_project, pg):
+        project = make_project()
+        run_id = seed_run(pg, project, definition())
+        opened = _run(database_url, lambda s: _open(s, app_settings, project, run_id))
+        approval_id = str(opened.approval.id)
+    
+        def verify(arguments, *, approval=approval_id, call="call-1", action="mcp-sql__run_sql",
+                   run=run_id):  # fmt: skip
+            return _run(
+                database_url,
+                lambda s: approvals.verify_bound(
+                    s,
+                    run_id=run,
+                    approval_id=approval,
+                    tool_call_id=call,
+                    action=action,
+                    arguments=arguments,
+                ),
+            )
+    
+>       assert verify(ARGS) is True
+E       AssertionError: assert False is True
+E        +  where False = <function test_267_verify_binds_arguments_to_the_approval.<locals>.verify at 0x7fb2874214e0>({'sql': 'SELECT count(*) FROM invoices', 'reason': '[EMAIL_ADDRESS] asked'})
+
+tests/integration/test_07_service.py:314: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_07_service.py::test_267_every_call_never_reuses_an_approved_twin
+FAILED tests/integration/test_07_service.py::test_267_verify_binds_arguments_to_the_approval
+2 failed, 83 passed in 498.50s (0:08:18)
+--- Logging error ---
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/logging/__init__.py", line 1164, in emit
+    self.flush()
+  File "/usr/local/lib/python3.12/logging/__init__.py", line 1144, in flush
+    self.stream.flush()
+ValueError: I/O operation on closed file.
+Call stack:
+  File "/usr/local/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/usr/local/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/lifespan/on.py", line 86, in main
+    await app(scope, self.receive, self.send)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/middleware/proxy_headers.py", line 30, in __call__
+    return await self.app(scope, receive, send)
+  File "/work/backend/tests/mcp_fixture.py", line 68, in app
+    await inner(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 49, in __call__
+    await self.app(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 692, in app
+    await self.lifespan(scope, receive, send)
+  File "/opt/venv/lib/python3.12/site-packages/starlette/routing.py", line 661, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "/usr/local/lib/python3.12/contextlib.py", line 217, in __aexit__
+    await anext(self.gen)
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/streamable_http_manager.py", line 166, in run
+    logger.info("StreamableHTTP session manager shutting down")
+Message: 'StreamableHTTP session manager shutting down'
+Arguments: ()
+--- Logging error ---
+Traceback (most recent call last):
+  File "/opt/venv/lib/python3.12/site-packages/anyio/streams/memory.py", line 118, in receive
+    return self.receive_nowait()
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/anyio/streams/memory.py", line 113, in receive_nowait
+    raise WouldBlock
+anyio._core._exceptions.WouldBlock
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/streamable_http_manager.py", line 357, in run_server
+    await serve_loop(
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/runner.py", line 499, in serve_loop
+    await serve_connection(
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/runner.py", line 465, in serve_connection
+    await dispatcher.run(runner.on_request, runner.on_notify, task_status=task_status)
+  File "/opt/venv/lib/python3.12/site-packages/mcp/shared/jsonrpc_dispatcher.py", line 510, in run
+    async with anyio.create_task_group() as tg:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 851, in __aexit__
+    raise exc_val
+  File "/opt/venv/lib/python3.12/site-packages/mcp/shared/jsonrpc_dispatcher.py", line 517, in run
+    async for item in self._read_stream:
+  File "/opt/venv/lib/python3.12/site-packages/mcp/shared/_context_streams.py", line 89, in __anext__
+    return await self.receive()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/mcp/shared/_context_streams.py", line 71, in receive
+    ctx, item = await self._inner.receive()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/anyio/streams/memory.py", line 126, in receive
+    await receive_event.wait()
+  File "/opt/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/local/lib/python3.12/asyncio/locks.py", line 212, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7fb1adfdfc50 by <Task pending name='Task-2566' coro=<LifespanOn.main() running at /opt/venv/lib/python3.12/site-packages/uvicorn/lifespan/on.py:86>>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/logging/__init__.py", line 1163, in emit
+    stream.write(msg + self.terminator)
+ValueError: I/O operation on closed file.
+Call stack:
+  File "/usr/local/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+  File "/usr/local/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/usr/local/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/opt/venv/lib/python3.12/site-packages/uvicorn/server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+  File "/usr/local/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+  File "/opt/venv/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    retval = await self._coro
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/streamable_http_manager.py", line 372, in run_server
+    await self._discard_session(session_id, http_transport)
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/streamable_http_manager.py", line 395, in _discard_session
+    await transport.terminate()
+  File "/opt/venv/lib/python3.12/site-packages/mcp/server/streamable_http.py", line 855, in terminate
+    logger.info(f"Terminating session: {self.mcp_session_id}")
+Message: 'Terminating session: b1c80079a3894802ba188bdab236d259'
+Arguments: ()

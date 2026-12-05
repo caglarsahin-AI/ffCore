@@ -1,0 +1,110 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collected 14 items
+
+tests/integration/test_263_source_text_filter.py ......F.....F.          [100%]
+
+=================================== FAILURES ===================================
+___________ test_263_prsim_folder_on_the_path_refused_by_the_engine ____________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****..._p0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_263_prsim_folder_on_the_p0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_54597eaf937d) at 0x7fbb4447b830>
+
+    def test_263_prsim_folder_on_the_path_refused_by_the_engine(src_world, pg):
+        w = src_world
+        _prsim_fs(w)
+        source = create_fs_source(w)  # the root is not personnel data; the API lets it through
+        sync(w, source["id"])
+        raw, *_ = drain(w)
+>       assert {e["code"] for e in raw["errors"]} == {"prsim_requires_ner"}
+E       AssertionError: assert set() == {'prsim_requires_ner'}
+E         
+E         Extra items in the right set:
+E         'prsim_requires_ner'
+E         Use -v to get more diff
+
+tests/integration/test_263_source_text_filter.py:243: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 14:30:11,380 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:30:11,418 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=517
+2026-12-05 14:30:11,967 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:30:11,996 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=389
+2026-12-05 14:30:12,570 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:30:12,604 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=391
+2026-12-05 14:30:13,284 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:30:13,330 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=485
+2026-12-05 14:30:13,457 INFO ffcore.access access method=POST path=/api/v1/projects/9c8837b3-e7fd-45cb-95cb-fc1068ed5675/knowledge-bases status=201 ms=115
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=517
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=389
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=391
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=485
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9c8837b3-e7fd-45cb-95cb-fc1068ed5675/knowledge-bases status=201 ms=115
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 14:30:13,581 INFO ffcore.access access method=POST path=/api/v1/projects/9c8837b3-e7fd-45cb-95cb-fc1068ed5675/data-sources status=201 ms=120
+2026-12-05 14:30:13,689 INFO ffcore.access access method=POST path=/api/v1/projects/9c8837b3-e7fd-45cb-95cb-fc1068ed5675/data-sources/8acf89eb-d3f4-4ef8-a06f-cf2c5ca9f0cd/sync status=202 ms=105
+2026-12-05 14:30:13,808 INFO ffcore.sources source_raw source=8acf89eb-d3f4-4ef8-a06f-cf2c5ca9f0cd run=d3510485-5942-4141-b8a5-e033684644da status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9c8837b3-e7fd-45cb-95cb-fc1068ed5675/data-sources status=201 ms=120
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9c8837b3-e7fd-45cb-95cb-fc1068ed5675/data-sources/8acf89eb-d3f4-4ef8-a06f-cf2c5ca9f0cd/sync status=202 ms=105
+INFO     ffcore.sources:engine.py:455 source_raw source=8acf89eb-d3f4-4ef8-a06f-cf2c5ca9f0cd run=d3510485-5942-4141-b8a5-e033684644da status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+___________ test_263_confluence_prsim_space_refused_without_pii_ner ____________
+
+atl = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...ac0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_263_confluence_prsim_spac0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_54597eaf937d) at 0x7fbb34457e90>
+
+    def test_263_confluence_prsim_space_refused_without_pii_ner(atl, pg):
+        w = atl
+        _prsim_space(w)
+        for key, text_filter in (("ik", None), ("ik-regex", "pii_regex")):
+            source = create_source(w, key=key, text_filter=text_filter)
+            sync(w, source["id"])
+            raw, *_ = drain(w)
+>           assert {e["code"] for e in raw["errors"]} == {"prsim_requires_ner"}, raw
+E           AssertionError: {'status': 'completed', 'prune_decision': 'none', 'count_before': 1, 'count_after': 1, ...}
+E           assert set() == {'prsim_requires_ner'}
+E             
+E             Extra items in the right set:
+E             'prsim_requires_ner'
+E             Use -v to get more diff
+
+tests/integration/test_263_source_text_filter.py:360: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 14:30:30,216 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:30:30,241 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=261
+2026-12-05 14:30:30,623 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:30:30,660 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=283
+2026-12-05 14:30:31,021 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:30:31,042 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=241
+2026-12-05 14:30:31,441 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:30:31,469 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=293
+2026-12-05 14:30:31,620 INFO ffcore.access access method=POST path=/api/v1/projects/bf6aa80b-52e5-477f-9c3a-9d656af998c2/knowledge-bases status=201 ms=148
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=261
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=283
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=241
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=293
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/bf6aa80b-52e5-477f-9c3a-9d656af998c2/knowledge-bases status=201 ms=148
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 14:30:31,824 INFO ffcore.access access method=POST path=/api/v1/projects/bf6aa80b-52e5-477f-9c3a-9d656af998c2/data-sources status=201 ms=131
+2026-12-05 14:30:31,934 INFO ffcore.access access method=POST path=/api/v1/projects/bf6aa80b-52e5-477f-9c3a-9d656af998c2/data-sources/d85bc07c-41d4-4470-9657-1c253eff6dc9/sync status=202 ms=106
+2026-12-05 14:30:34,474 INFO ffcore.sources source_raw source=d85bc07c-41d4-4470-9657-1c253eff6dc9 run=a4955324-2e8b-4315-9eb8-9c6bfba376c4 status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/bf6aa80b-52e5-477f-9c3a-9d656af998c2/data-sources status=201 ms=131
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/bf6aa80b-52e5-477f-9c3a-9d656af998c2/data-sources/d85bc07c-41d4-4470-9657-1c253eff6dc9/sync status=202 ms=106
+INFO     ffcore.sources:engine.py:455 source_raw source=d85bc07c-41d4-4470-9657-1c253eff6dc9 run=a4955324-2e8b-4315-9eb8-9c6bfba376c4 status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+=========================== short test summary info ============================
+FAILED tests/integration/test_263_source_text_filter.py::test_263_prsim_folder_on_the_path_refused_by_the_engine
+FAILED tests/integration/test_263_source_text_filter.py::test_263_confluence_prsim_space_refused_without_pii_ner
+=================== 2 failed, 12 passed in 64.78s (0:01:04) ====================

@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+____________ ERROR collecting tests/unit/test_266_context_budget.py ____________
+ImportError while importing test module '/work/backend/tests/unit/test_266_context_budget.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_266_context_budget.py:12: in <module>
+    from ffcore.runtime.prompting import (
+E   ImportError: cannot import name 'BudgetError' from 'ffcore.runtime.prompting' (/work/backend/ffcore/runtime/prompting.py)
+=========================== short test summary info ============================
+ERROR tests/unit/test_266_context_budget.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.63s

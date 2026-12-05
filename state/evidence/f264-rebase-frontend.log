@@ -1,0 +1,216 @@
+
+> ffcore-frontend@0.1.0 gen:api
+> cp ../backend/openapi/03a.yaml mocks/openapi-03a.yaml && openapi-typescript mocks/openapi-03a.yaml -o lib/api/schema.d.ts && openapi-typescript ../backend/openapi/04a.yaml -o lib/api/schema-04a.d.ts && openapi-typescript ../backend/openapi/05a.yaml -o lib/api/schema-05a.d.ts && openapi-typescript ../backend/openapi/06a.yaml -o lib/api/schema-06a.d.ts && openapi-typescript ../backend/openapi/07.yaml -o lib/api/schema-07.d.ts && openapi-typescript ../backend/openapi/09.yaml -o lib/api/schema-09.d.ts && openapi-typescript ../backend/openapi/03c.yaml -o lib/api/schema-03c.d.ts && openapi-typescript ../backend/openapi/06b.yaml -o lib/api/schema-06b.d.ts && openapi-typescript ../backend/openapi/05b.yaml -o lib/api/schema-05b.d.ts && openapi-typescript ../backend/openapi/14.yaml -o lib/api/schema-14.d.ts && openapi-typescript ../backend/openapi/16.yaml -o lib/api/schema-16.d.ts && openapi-typescript ../backend/openapi/17.yaml -o lib/api/schema-17.d.ts && openapi-typescript ../backend/openapi/15.yaml -o lib/api/schema-15.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 mocks/openapi-03a.yaml → lib/api/schema.d.ts [451.5ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/04a.yaml → lib/api/schema-04a.d.ts [321.4ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/05a.yaml → lib/api/schema-05a.d.ts [271.2ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/06a.yaml → lib/api/schema-06a.d.ts [689.7ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/07.yaml → lib/api/schema-07.d.ts [139.2ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/09.yaml → lib/api/schema-09.d.ts [1.5s]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/03c.yaml → lib/api/schema-03c.d.ts [1.7s]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/06b.yaml → lib/api/schema-06b.d.ts [330.7ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/05b.yaml → lib/api/schema-05b.d.ts [467.8ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/14.yaml → lib/api/schema-14.d.ts [390.4ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/16.yaml → lib/api/schema-16.d.ts [338.4ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/17.yaml → lib/api/schema-17.d.ts [272.8ms]
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi/15.yaml → lib/api/schema-15.d.ts [271.3ms]
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+
+
+> ffcore-frontend@0.1.0 check:api
+> node scripts/check-api.mjs
+
+API contract copies and generated types are current.
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/w/frontend[39m
+
+ [32m✓[39m tests/unit/test_10a_8_messages_keys.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 7013[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects literal text in JSX [33m 6783[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10ab_12_attr_literals.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 21508[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects a literal aria-label [33m 7579[2mms[22m[39m
+     [33m[2m✓[22m[39m finds no literal attribute text in the source tree (SidebarRail included) [33m 13616[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c2_4_eval_items.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1997[2mms[22m[39m
+     [33m[2m✓[22m[39m shows every item of the page with its result, scores, note and run link [33m 815[2mms[22m[39m
+     [33m[2m✓[22m[39m asks the endpoint for the chosen status and starts again from the first page [33m 303[2mms[22m[39m
+     [33m[2m✓[22m[39m pages with the endpoint's offset and stops at the last page [33m 827[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10a_3_no_hardcoded_colors.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 25837[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects export const A = () => <div className="bg-white p-2" />; [33m 8029[2mms[22m[39m
+     [33m[2m✓[22m[39m finds no violation in the source tree [33m 17320[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c3_3_server_detail.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3211[2mms[22m[39m
+     [33m[2m✓[22m[39m lists every operation, the unpublishable ones with their reason and no selection [33m 868[2mms[22m[39m
+     [33m[2m✓[22m[39m saves the selection and the tool names, then publishes [33m 597[2mms[22m[39m
+     [33m[2m✓[22m[39m shows an alias conflict with its message and keeps the edits [33m 355[2mms[22m[39m
+     [33m[2m✓[22m[39m tests the upstream and shows the answer [33m 353[2mms[22m[39m
+     [33m[2m✓[22m[39m replaces the document and shows a refused one with its message [33m 479[2mms[22m[39m
+ [32m✓[39m tests/unit/test_16_3_2_data_sources.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 3641[2mms[22m[39m
+     [33m[2m✓[22m[39m lets a developer sync now but not delete past the limit [33m 301[2mms[22m[39m
+     [33m[2m✓[22m[39m asks an admin to confirm a forced delete with the limit and the last refused run [33m 847[2mms[22m[39m
+     [33m[2m✓[22m[39m shows a refused prune and a run's errors in the run list [33m 436[2mms[22m[39m
+     [33m[2m✓[22m[39m edits the ACL mapping from the reported groups and warns about unmapped groups and * [33m 506[2mms[22m[39m
+     [33m[2m✓[22m[39m puts each wide table in a named region a keyboard can scroll (axe scrollable-region-focusable) [33m 466[2mms[22m[39m
+     [33m[2m✓[22m[39m leaves a network folder's empty include list to the API default (every file) [33m 454[2mms[22m[39m
+     [33m[2m✓[22m[39m sends only re-entered credentials when a source is changed [33m 350[2mms[22m[39m
+ [32m✓[39m tests/unit/test_16_3_2_r2.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1431[2mms[22m[39m
+     [33m[2m✓[22m[39m links an item to its source only for http(s) addresses [33m 651[2mms[22m[39m
+     [33m[2m✓[22m[39m puts a schedule_invalid refusal under the Time field it names [33m 453[2mms[22m[39m
+     [33m[2m✓[22m[39m gives the form's text areas the inputs' background [33m 323[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c2_8_overview_usage.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 2634[2mms[22m[39m
+     [33m[2m✓[22m[39m shows usage, pending approvals and the newest runs to an analyst, without alerts or a run total [33m 1060[2mms[22m[39m
+     [33m[2m✓[22m[39m adds open alerts for a developer [33m 367[2mms[22m[39m
+     [33m[2m✓[22m[39m shows usage by day and by model for the chosen range [33m 603[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a range that ends before it starts, without asking the backend [33m 572[2mms[22m[39m
+[90mstderr[2m | tests/unit/test_11_2_chat_screen.test.tsx[2m > [22m[2mtest_11_2_chat_screen[2m > [22m[2mdeletes the open conversation after confirmation and goes back to a new one
+[22m[39mThe current testing environment is not configured to support act(...)
+
+ [32m✓[39m tests/unit/test_11_2_chat_screen.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1628[2mms[22m[39m
+     [33m[2m✓[22m[39m streams an answer with a tool card and opens the cited chunk [33m 353[2mms[22m[39m
+     [33m[2m✓[22m[39m deletes the open conversation after confirmation and goes back to a new one [33m 644[2mms[22m[39m
+[90mstderr[2m | tests/unit/test_11_3_chat_actions.test.tsx[2m > [22m[2mtest_11_3_chat_actions[2m > [22m[2msends the user's vote as source chat, with an optional note
+[22m[39mThe current testing environment is not configured to support act(...)
+
+[90mstderr[2m | tests/unit/test_11_3_chat_actions.test.tsx[2m > [22m[2mtest_11_3_chat_actions[2m > [22m[2msends the user's vote as source chat, with an optional note
+[22m[39mThe current testing environment is not configured to support act(...)
+
+[90mstderr[2m | tests/unit/test_11_3_chat_actions.test.tsx[2m > [22m[2mtest_11_3_chat_actions[2m > [22m[2msends the user's vote as source chat, with an optional note
+[22m[39mThe current testing environment is not configured to support act(...)
+
+ [32m✓[39m tests/unit/test_11_3_chat_actions.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 8800[2mms[22m[39m
+     [33m[2m✓[22m[39m lets an authorized member approve inline and follows the run from stream_after [33m 709[2mms[22m[39m
+     [33m[2m✓[22m[39m shows analyst/read who approves instead of buttons, then goes on when someone else decides [33m 3191[2mms[22m[39m
+     [33m[2m✓[22m[39m shows user/edit who approves instead of buttons, then goes on when someone else decides [33m 3172[2mms[22m[39m
+     [33m[2m✓[22m[39m finishes an answer once after the stream drops mid-answer (Last-Event-ID) [33m 1108[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c2_2_quotas_alerts.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1784[2mms[22m[39m
+     [33m[2m✓[22m[39m shows each limit as set and the quota's last warning [33m 334[2mms[22m[39m
+     [33m[2m✓[22m[39m sends only the limits that were filled [33m 515[2mms[22m[39m
+     [33m[2m✓[22m[39m creates a rule from the kinds the backend emits; e-mail needs recipients [33m 326[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10ab_11_same_origin.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 2899[2mms[22m[39m
+     [33m[2m✓[22m[39m rewrites /api/v1 to the backend, so the browser only sees the console origin [33m 967[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps absolute backend addresses out of browser code [33m 1907[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c2_3_retention.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1915[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the policies, the dry-run default and past runs [33m 859[2mms[22m[39m
+     [33m[2m✓[22m[39m starts the real deletion only from the confirmation, which says the dry-run setting does not apply [33m 672[2mms[22m[39m
+ [32m✓[39m tests/unit/test_15_2_channels.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3039[2mms[22m[39m
+     [33m[2m✓[22m[39m adds a Mattermost channel with its addresses and token, and shows no key [33m 1104[2mms[22m[39m
+     [33m[2m✓[22m[39m trusts e-mail/password accounts only when the box is ticked [33m 715[2mms[22m[39m
+     [33m[2m✓[22m[39m puts an address refusal on the server field [33m 520[2mms[22m[39m
+     [33m[2m✓[22m[39m lists only the agent's channels and links to the Channels screen [33m 415[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c3_2_server_form.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 2516[2mms[22m[39m
+     [33m[2m✓[22m[39m lists the project's servers with source, status and published count [33m 385[2mms[22m[39m
+     [33m[2m✓[22m[39m creates an OpenAPI server with its document and the chosen settings [33m 862[2mms[22m[39m
+     [33m[2m✓[22m[39m puts 05b refusals on their field: key taken, address refused, unsafe document path [33m 488[2mms[22m[39m
+ [32m✓[39m tests/unit/test_17_3_identity_screens.test.tsx [2m([22m[2m25 tests[22m[2m)[22m[33m 2166[2mms[22m[39m
+     [33m[2m✓[22m[39m is a labelled, focusable scroll region even without a remove button [33m 537[2mms[22m[39m
+ [32m✓[39m tests/unit/test_15_1_widget.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 873[2mms[22m[39m
+     [33m[2m✓[22m[39m lists channels with unmatched users; adding is an admin's [33m 365[2mms[22m[39m
+ [32m✓[39m tests/unit/test_14_memory_notes.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 2093[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the items the answer used and forgets one with a click [33m 757[2mms[22m[39m
+     [33m[2m✓[22m[39m says, with the code, that a forget failed and keeps the item (P3) [33m 401[2mms[22m[39m
+[90mstderr[2m | tests/unit/test_14_memory_page.test.tsx[2m > [22m[2mtest_14_memory_page[2m > [22m[2mdeletes one item at once and every item only after the confirmation
+[22m[39mThe current testing environment is not configured to support act(...)
+
+ [32m✓[39m tests/unit/test_14_memory_page.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1819[2mms[22m[39m
+     [33m[2m✓[22m[39m lists the active items with kind, text, learned date and use count; archived ones apart [33m 581[2mms[22m[39m
+     [33m[2m✓[22m[39m deletes one item at once and every item only after the confirmation [33m 653[2mms[22m[39m
+ [32m✓[39m tests/unit/test_15_3_channels.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1234[2mms[22m[39m
+     [33m[2m✓[22m[39m adds a Slack channel with its workspace and both tokens [33m 600[2mms[22m[39m
+ [32m✓[39m tests/unit/test_f264_monthly_schedule.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 2430[2mms[22m[39m
+     [33m[2m✓[22m[39m sends a monthly schedule with the day and the time [33m 1322[2mms[22m[39m
+     [33m[2m✓[22m[39m opens a monthly source's form with its day and time [33m 308[2mms[22m[39m
+     [33m[2m✓[22m[39m puts a schedule.day refusal under the day field [33m 610[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c1_7_compare_view.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1127[2mms[22m[39m
+     [33m[2m✓[22m[39m warns when the configurations differ and shows each exam's completeness [33m 410[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10ab_10_contract_copy.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1041[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps the frontend copy byte-identical to the backend contract [33m 1027[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c3_4_calls_monitor.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1268[2mms[22m[39m
+     [33m[2m✓[22m[39m lists every call with its status and code, denied apart from error [33m 518[2mms[22m[39m
+     [33m[2m✓[22m[39m is a tab of the server page [33m 390[2mms[22m[39m
+ [32m✓[39m tests/unit/test_16_3_2_document_source.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1290[2mms[22m[39m
+     [33m[2m✓[22m[39m names the source of a synced document and refuses its manual delete with the reason [33m 1279[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c3_5_read_only.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 2749[2mms[22m[39m
+     [33m[2m✓[22m[39m disables every change of an admin in read mode, with the read-only reason [33m 1674[2mms[22m[39m
+     [33m[2m✓[22m[39m shows a developer the same page with every change disabled as admin-only [33m 560[2mms[22m[39m
+     [33m[2m✓[22m[39m lets an admin in edit mode change the server [33m 331[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c2_1_api_keys.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1620[2mms[22m[39m
+     [33m[2m✓[22m[39m creates a key with the chosen scopes and shows the raw key once [33m 1099[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10a_6_write_gate.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 426[2mms[22m[39m
+     [33m[2m✓[22m[39m leaves the button active in edit mode [33m 393[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c1_6_eval_run_view.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1061[2mms[22m[39m
+     [33m[2m✓[22m[39m shows failed, incomplete, n/N, not-run reasons and errors as written (nothing invented) [33m 593[2mms[22m[39m
+     [33m[2m✓[22m[39m fails loudly when the summary cannot be read, naming the field [33m 381[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bsse_2_panel_poll.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 651[2mms[22m[39m
+     [33m[2m✓[22m[39m reads the run with GET once the stream stalls and shows the server status while reconnecting [33m 344[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c3_6_tool_form_kind.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 915[2mms[22m[39m
+     [33m[2m✓[22m[39m offers no kind choice and registers an MCP server [33m 909[2mms[22m[39m
+ [32m✓[39m tests/unit/test_11_3_portal_tab.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 685[2mms[22m[39m
+     [33m[2m✓[22m[39m saves the portal settings with PATCH, on a published agent too [33m 498[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c1_5_suite_form.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 748[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the approve_tools switch with its explanation and the default dataset name [33m 566[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c2_6_read_only.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 810[2mms[22m[39m
+ [32m✓[39m tests/unit/test_16_3_2_source_link.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 218[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c2_5_run_page_poll.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 513[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps reading after the first GET fails, shows the failure, then the run once the backend answers [33m 301[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10af_17_form_save_gate.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 436[2mms[22m[39m
+     [33m[2m✓[22m[39m disables the model form's Save in a read-only project and enables it in an edit one [33m 345[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10af_18_messages_parse.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 228[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bsse_1_stall.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 275[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c1_8_gate_failure.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 273[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bp2_6_sse.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 141[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10ab_13_query_states.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 350[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c1_3_eval_stream.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 401[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10ab_5_error_mapping.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 154[2mms[22m[39m
+ [32m✓[39m tests/unit/test_14_memory_settings.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 994[2mms[22m[39m
+     [33m[2m✓[22m[39m saves the project default with PUT and says where the values come from [33m 499[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bp1_13_upload_client.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 140[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10ab_7_session.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 134[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bp1_17_readiness_read.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 198[2mms[22m[39m
+ [32m✓[39m tests/unit/test_11_3_portal_accent.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 105[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c1_2_eval_summary.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 76[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10a_5_role_menu_visibility.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 78[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bp2_14_agent_definition.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bp2_18_run_view.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bp1_14_knowledge_status.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bp1_16_polling.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10af_15_model_form.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bp2_19_run_contract.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c1_9_from_run_form.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 176[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10ab_6_role_screens.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10ab_14_unauthenticated.test.tsx [2m([22m[2m24 tests[22m[2m)[22m[32m 140[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10ab_4_project_access.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m tests/unit/test_18_17_tr_values.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c1_1_eval_contract.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bp2_17_agent_versions.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bp2_16_error_codes.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10bp1_15_messages.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10af_14_error_codes.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c3_1_contract.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/unit/test_11_1_chat_view.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10af_13_provider_config.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c1_4_eval_gate.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c2_7_governance_contract.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/unit/test_10c2_9_nav_icons.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 10[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m73 passed[39m[22m[90m (73)[39m
+[2m      Tests [22m [1m[32m422 passed[39m[22m[90m (422)[39m
+[2m   Start at [22m 14:45:54
+[2m   Duration [22m 89.97s[2m (transform 165.59s, setup 0ms, import 259.09s, tests 120.39s, environment 101.32s)[22m
+

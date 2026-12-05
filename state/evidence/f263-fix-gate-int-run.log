@@ -1,0 +1,7 @@
+=== f263 83ecffd6 2026-12-05 17:43:09 :: tests/integration/test_263_source_text_filter.py tests/integration/test_16_1_api.py tests/integration/test_16_1_sync.py tests/integration/test_16_2_atlassian.py tests/integration/test_16_2_r2.py tests/integration/test_15_1_migration.py tests/integration/test_15_2_migration.py tests/integration/test_16_1_migration.py tests/integration/test_57_alembic_merge.py
+ Container ffcore-f263-mcp-sql-1  Healthy
+up exit=0
+======================== 69 passed in 472.46s (0:07:52) ========================
+pytest exit=0
+ Volume ffcore-f263_model_cache  Removed
+done

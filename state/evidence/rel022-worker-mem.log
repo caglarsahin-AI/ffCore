@@ -1,0 +1,23 @@
+mem limit: 6442450944 (6,144 MiB), cpus=7
+start (imports)                          cgroup.current=36 MiB cgroup.peak=36 MiB proc.maxrss=53 MiB
+Device set to use cpu
+/opt/venv/lib/python3.12/site-packages/torch/ao/nn/quantized/modules/utils.py:72: UserWarning: torch.quantize_per_tensor, torch.quantize_per_channel and other quantized tensor creation functions that produce tensors with dtype torch.quint8, torch.qint8, and torch.qint32 are deprecated and will be removed in a future PyTorch release. Please see https://github.com/pytorch/pytorch/issues/184982 for more information. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/quantized/Quantizer.cpp:111.)
+  qweight = torch.quantize_per_tensor(
+model loaded int8 (19.0 s)               cgroup.current=1,674 MiB cgroup.peak=1,674 MiB proc.maxrss=1,496 MiB
+masked   1,000 chars (0.4 s, PERSON=32)  cgroup.current=1,715 MiB cgroup.peak=1,718 MiB proc.maxrss=1,496 MiB
+masked  10,000 chars (3.2 s, PERSON=324) cgroup.current=1,736 MiB cgroup.peak=1,757 MiB proc.maxrss=1,496 MiB
+masked  50,000 chars (10.8 s, PERSON=1619) cgroup.current=1,809 MiB cgroup.peak=1,828 MiB proc.maxrss=1,496 MiB
+masked 200,000 chars (43.4 s, PERSON=6658) cgroup.current=1,962 MiB cgroup.peak=1,965 MiB proc.maxrss=1,496 MiB
+end                                      cgroup.current=1,962 MiB cgroup.peak=1,965 MiB proc.maxrss=1,496 MiB
+
+# Note (rel022, 2026-12-05): dedicated run, image ffcore/backend:0.0.0-main with rel/0.2.2 backend code
+# mounted, --memory 6g (= WORKER_MEM_LIMIT default), --network none, ffcore_model_cache mounted read-only,
+# real akdeniz27/bert-base-turkish-cased-ner @ 99995f7d (int8, LocalNer.load). Synthetic text, invented names.
+# Code path: the ingest worker does not load the NER model; PiiNerFilter calls the API's
+# POST /api/v1/internal/guardrails/ner (ingest_mask.py, HttpNer). The model resident set is in the
+# backend (API) container, which has no mem_limit in deploy/docker-compose.yml. The worker's own
+# samples during the integration run are in rel022-int.log.workermem.
+
+# Integration stack (ffcore-rel022): the worker service crash-looped at start (ModelMissing BAAI/bge-m3,
+# the project's own model_cache volume is empty by design, .env.test 'test stacks run without NER weights'),
+# so no worker samples could be taken during the integration run; rel022-int.log.workermem is empty.

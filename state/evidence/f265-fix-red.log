@@ -1,0 +1,22 @@
+3 files left unchanged
+All checks passed!
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+___________________ test_265_call_without_usage_has_no_cost ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f26b8568c20>
+
+    def test_265_call_without_usage_has_no_cost(monkeypatch):
+        for usage in (None, {}, {"prompt_tokens": 3}, {"completion_tokens": 2}):
+            turn, quota = _turn_with_usage(monkeypatch, usage)
+>           assert (turn.cost_usd, turn.cost_unknown) == (None, "usage_not_reported"), usage
+E           AssertionError: None
+E           assert (Decimal('0'), None) == (None, 'usage_not_reported')
+E             
+E             At index 0 diff: Decimal('0') != None
+E             Use -v to get more diff
+
+tests/unit/test_06a_model_adapter.py:139: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_06a_model_adapter.py::test_265_call_without_usage_has_no_cost
+1 failed, 2 passed in 3.24s

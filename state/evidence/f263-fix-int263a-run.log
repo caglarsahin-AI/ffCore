@@ -1,0 +1,7 @@
+=== f263 2760216c 2026-12-05 17:23:55 :: tests/integration/test_263_source_text_filter.py
+ Container ffcore-f263-mcp-search-1  Healthy
+up exit=0
+============================= 14 passed in 42.88s ==============================
+pytest exit=0
+ Volume ffcore-f263_langfuse_postgres_data  Removed
+done

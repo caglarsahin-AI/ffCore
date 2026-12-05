@@ -1,0 +1,124 @@
+........................................................................ [ 67%]
+...F..............................                                       [100%]
+=================================== FAILURES ===================================
+____________ test_09_r3_major1_item_cut_every_tick_ends_with_a_code ____________
+
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_5423c018fbdd) at 0x7fb8e7d52750>
+project = UUID('2566fbd6-e461-4912-aad6-59b29cd99ee9')
+database = <module 'ffcore.core.db' from '/work/backend/ffcore/core/db.py'>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    def test_09_r3_major1_item_cut_every_tick_ends_with_a_code(pg, project, database, app_settings):
+        import time
+    
+        from ffcore.evaluation.engine import MAX_ATTEMPTS
+        from ffcore.evaluation.runner import Budget
+    
+        ev_id = _judged_exam(pg, project, n=2)
+    
+        def tick():
+            budget = Budget(20, deadline=time.monotonic() + 0.2 * T, call_s=0.05 * T)
+            _advance(database, app_settings, ev_id, judge=_Judge(delay=2.0 * T), budget=budget)
+            return _ev(pg, ev_id)
+    
+        for n in range(1, MAX_ATTEMPTS):
+>           status, plan, _ = tick()
+                              ^^^^^^
+
+tests/integration/test_09_advance.py:443: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_09_advance.py:439: in tick
+    _advance(database, app_settings, ev_id, judge=_Judge(delay=2.0 * T), budget=budget)
+tests/integration/test_09_advance.py:139: in _advance
+    asyncio.run(go())
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/test_09_advance.py:127: in go
+    await advance_eval(
+ffcore/evaluation/runner.py:575: in advance_eval
+    await session.commit()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/session.py:1308: in commit
+    await greenlet_spawn(self.sync_session.commit)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:199: in greenlet_spawn
+    result = context.switch(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:2095: in commit
+    trans.commit(_to_root=True)
+<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction.commit>:2: in commit
+    return target(fn, self, _to_root=_to_root)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py:137: in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:1330: in commit
+    self._prepare_impl()
+<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction._prepare_impl>:2: in _prepare_impl
+    return target(fn, self)
+           ^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py:137: in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:1304: in _prepare_impl
+    self.session.flush()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4543: in flush
+    self._flush(objects)
+<sqlalchemy generated warned() wrapper for sqlalchemy.orm.session.Session._flush>:2: in _flush
+    return target(fn, self, objects=objects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/deprecations.py:281: in warned
+    return fn(*args, **kwargs)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4686: in _flush
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4647: in _flush
+    flush_context.execute()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py:467: in execute
+    rec.execute(self)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py:643: in execute
+    util.preloaded.orm_persistence._save_obj(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py:84: in _save_obj
+    _emit_update_statements(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py:916: in _emit_update_statements
+    c = connection.execute(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1463: in execute
+    return meth(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/sql/elements.py:533: in _execute_on_connection
+    return connection._execute_clauseelement(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1683: in _execute_clauseelement
+    ret = self._execute_context(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1804: in _execute_context
+    conn = self._revalidate_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:690: in _revalidate_connection
+    self._invalid_transaction()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <sqlalchemy.engine.base.Connection object at 0x7fb8e7b8ea20>
+
+    def _invalid_transaction(self) -> NoReturn:
+>       raise exc.PendingRollbackError(
+            "Can't reconnect until invalid %stransaction is rolled "
+            "back.  Please rollback() fully before proceeding"
+            % ("savepoint " if self._nested_transaction is not None else ""),
+            code="8s2b",
+        )
+E       sqlalchemy.exc.PendingRollbackError: Can't reconnect until invalid transaction is rolled back.  Please rollback() fully before proceeding (Background on this error at: https://sqlalche.me/e/21/8s2b)
+
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:680: PendingRollbackError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 13:43:18,109 INFO ffcore.evaluation eval_tick_out_of_time eval_run=ef9a5b4a-1ec4-4840-a256-2ad35c77feef item=q1 cuts=1
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.evaluation:runner.py:564 eval_tick_out_of_time eval_run=ef9a5b4a-1ec4-4840-a256-2ad35c77feef item=q1 cuts=1
+=========================== short test summary info ============================
+FAILED tests/integration/test_09_advance.py::test_09_r3_major1_item_cut_every_tick_ends_with_a_code
+1 failed, 105 passed in 153.77s (0:02:33)

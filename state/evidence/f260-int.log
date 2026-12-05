@@ -1,0 +1,89 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collecting ... collected 63 items
+
+tests/integration/test_12_egress.py::test_12_e1_allowlisted_host_passes_the_proxy SKIPPED [  1%]
+tests/integration/test_12_egress.py::test_12_e1_host_outside_the_allowlist_is_refused SKIPPED [  3%]
+tests/integration/test_12_egress.py::test_12_e1_allowlisted_name_on_a_private_address_is_refused SKIPPED [  4%]
+tests/integration/test_12_egress.py::test_12_r2_allowlisted_name_in_the_benchmark_range_is_refused SKIPPED [  6%]
+tests/integration/test_12_egress.py::test_12_r2_connect_to_the_benchmark_range_is_refused SKIPPED [  7%]
+tests/integration/test_12_egress.py::test_12_e1_no_direct_way_out_without_the_proxy SKIPPED [  9%]
+tests/integration/test_12_egress.py::test_12_e1_outside_names_do_not_resolve_on_the_app_network SKIPPED [ 11%]
+tests/integration/test_12_egress.py::test_12_e1_litellm_reaches_an_allowlisted_provider_through_the_proxy SKIPPED [ 12%]
+tests/integration/test_12_egress.py::test_12_e1_litellm_cannot_reach_a_provider_outside_the_allowlist SKIPPED [ 14%]
+tests/integration/test_12_egress.py::test_hke_208_backend_client_reaches_an_allowlisted_host_through_the_proxy SKIPPED [ 15%]
+tests/integration/test_12_egress.py::test_hke_208_proxy_refusal_reaches_the_backend_as_egress_proxy_denied[http://api.denied.test:9999/v1/models] SKIPPED [ 17%]
+tests/integration/test_12_egress.py::test_hke_208_proxy_refusal_reaches_the_backend_as_egress_proxy_denied[http://rebind.test:9999/v1/models] SKIPPED [ 19%]
+tests/integration/test_12_egress.py::test_hke_208_proxy_refusal_reaches_the_backend_as_egress_proxy_denied[http://bench.test:9999/v1/models] SKIPPED [ 20%]
+tests/integration/test_12_egress.py::test_hke_208_refused_connect_tunnel_is_egress_proxy_denied SKIPPED [ 22%]
+tests/integration/test_12_egress.py::test_hke_208_host_outside_the_backend_allowlist_never_reaches_the_proxy SKIPPED [ 23%]
+tests/integration/test_12_egress.py::test_hke_208_without_the_proxy_the_backend_still_has_no_way_out SKIPPED [ 25%]
+tests/integration/test_12_egress.py::test_hke_208_internal_host_stays_direct SKIPPED [ 26%]
+tests/integration/test_03b_egress_dns.py::test_03b_2_unresolvable_host_is_request_failed_with_the_system_resolver SKIPPED [ 28%]
+tests/integration/test_08t_26_builtin_egress_key.py::test_08t_26_builtin_chain_stores_as_shown PASSED [ 30%]
+tests/integration/test_08t_26_builtin_egress_key.py::test_08t_26b_panel_reports_builtin_egress_pii PASSED [ 31%]
+tests/integration/test_134_egress_real_engine.py::test_134_llmaas_every_message_tokenized_and_idempotent PASSED [ 33%]
+tests/integration/test_134_egress_real_engine.py::test_134_airgap_has_no_egress_stage PASSED [ 34%]
+tests/integration/test_fsp_4_egress_names_real_engine.py::test_fsp_4_real_engine_connector_names_allowed PASSED [ 36%]
+tests/integration/test_fsp_4_egress_names_real_engine.py::test_fsp_4_real_engine_key_in_chunk_blocks PASSED [ 38%]
+tests/integration/test_fsp_4_egress_names_real_engine.py::test_fsp_4_real_engine_without_names_blocks PASSED [ 39%]
+tests/integration/test_16_2_atlassian.py::test_16_2_project_admin_registers_and_credentials_stay_masked PASSED [ 41%]
+tests/integration/test_16_2_atlassian.py::test_16_2_confluence_full_then_delta_asks_only_for_the_changed_page PASSED [ 42%]
+tests/integration/test_16_2_atlassian.py::test_16_2_confluence_full_prunes_three_deleted_pages PASSED [ 44%]
+tests/integration/test_16_2_atlassian.py::test_16_2_lost_space_and_cut_listing_delete_nothing PASSED [ 46%]
+tests/integration/test_16_2_atlassian.py::test_16_2_silver_and_gold_never_ask_atlassian PASSED [ 47%]
+tests/integration/test_16_2_atlassian.py::test_16_2_restricted_page_is_not_opened_by_the_space_mapping PASSED [ 49%]
+tests/integration/test_16_2_atlassian.py::test_16_2_shared_attachment_is_downloaded_once_and_big_files_never PASSED [ 50%]
+tests/integration/test_16_2_atlassian.py::test_16_2_jira_issues_become_documents_without_person_names PASSED [ 52%]
+tests/integration/test_16_1_sync.py::test_16_1_full_then_delta_reindexes_only_the_changed_file PASSED [ 53%]
+tests/integration/test_16_1_sync.py::test_16_1_delta_without_changes_touches_nothing PASSED [ 55%]
+tests/integration/test_16_1_sync.py::test_16_1_full_removes_three_deleted_files_from_every_layer PASSED [ 57%]
+tests/integration/test_16_1_sync.py::test_16_1_mass_disappearance_is_refused_with_an_alert_then_forced PASSED [ 58%]
+tests/integration/test_16_1_sync.py::test_16_1_count_that_moves_deletes_nothing_even_forced PASSED [ 60%]
+tests/integration/test_16_1_sync.py::test_16_1_listing_cut_in_the_middle_deletes_nothing PASSED [ 61%]
+tests/integration/test_16_1_sync.py::test_16_1_delta_never_deletes PASSED [ 63%]
+tests/integration/test_16_1_sync.py::test_16_1_item_errors_are_isolated_and_listed PASSED [ 65%]
+tests/integration/test_16_1_sync.py::test_16_1_unmapped_items_are_admin_only_and_folders_narrow PASSED [ 66%]
+tests/integration/test_16_1_sync.py::test_16_1_gold_and_silver_full_never_ask_the_source PASSED [ 68%]
+tests/integration/test_16_1_sync.py::test_16_1_one_active_run_per_source PASSED [ 69%]
+tests/integration/test_16_1_sync.py::test_16_1_cancel_a_queued_run PASSED [ 71%]
+tests/integration/test_16_2_r2.py::test_16_2_r2_restricted_comments_never_reach_the_index PASSED [ 73%]
+tests/integration/test_16_2_r2.py::test_16_2_r2_scheduled_run_is_full_once_a_week PASSED [ 74%]
+tests/integration/test_03a_providers.py::test_03a_7_provider_config_encrypted_at_rest PASSED [ 76%]
+tests/integration/test_03a_providers.py::test_03a_7_api_masks_secrets PASSED [ 77%]
+tests/integration/test_03a_providers.py::test_03a_7_audit_masks_secrets PASSED [ 79%]
+tests/integration/test_03a_providers.py::test_03a_7_patch_keeps_masked_secret PASSED [ 80%]
+tests/integration/test_03a_providers.py::test_03a_7_config_validated_per_driver PASSED [ 82%]
+tests/integration/test_03a_providers.py::test_03a_8_provider_requires_projects PASSED [ 84%]
+tests/integration/test_03a_providers.py::test_03a_8_unknown_project_rejected PASSED [ 85%]
+tests/integration/test_03a_providers.py::test_03a_provider_key_unique_and_delete PASSED [ 87%]
+tests/integration/test_03a_providers.py::test_03a_provider_event_not_sent_on_rollback PASSED [ 88%]
+tests/integration/test_03a_providers.py::test_03a_9_test_without_saving PASSED [ 90%]
+tests/integration/test_03a_providers.py::test_03a_9_failed_test_does_not_block_save PASSED [ 92%]
+tests/integration/test_03a_providers.py::test_03a_9_stored_config_test PASSED [ 93%]
+tests/integration/test_03a_providers.py::test_03a_9_unresolvable_host_is_a_failed_test PASSED [ 95%]
+tests/integration/test_03a_providers.py::test_03a_9_unsupported_driver_explicit PASSED [ 96%]
+tests/integration/test_03a_providers.py::test_03a_9_offline_rejects_external_test PASSED [ 98%]
+tests/integration/test_03a_providers.py::test_03a_provider_drivers_listed PASSED [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/integration/test_12_egress.py:48: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:54: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:58: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:62: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:66: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:73: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:79: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:119: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:126: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:167: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [3] tests/integration/test_12_egress.py:173: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:184: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:193: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:201: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_12_egress.py:209: NOT_RUN: needs RUN_EGRESS_TESTS=1 and the egress test stack (module docstring)
+SKIPPED [1] tests/integration/test_03b_egress_dns.py: NOT_RUN: needs RUN_DNS_TESTS=1
+================== 45 passed, 18 skipped in 299.21s (0:04:59) ==================

@@ -1,0 +1,86 @@
+ Network ffcore-f260_default  Creating
+ Network ffcore-f260_default  Created
+ Volume "ffcore-f260_langfuse_clickhouse_data"  Creating
+ Volume "ffcore-f260_langfuse_clickhouse_data"  Created
+ Volume "ffcore-f260_langfuse_clickhouse_logs"  Creating
+ Volume "ffcore-f260_langfuse_clickhouse_logs"  Created
+ Volume "ffcore-f260_model_cache"  Creating
+ Volume "ffcore-f260_model_cache"  Created
+ Volume "ffcore-f260_langfuse_postgres_data"  Creating
+ Volume "ffcore-f260_langfuse_postgres_data"  Created
+ Volume "ffcore-f260_postgres_data"  Creating
+ Volume "ffcore-f260_postgres_data"  Created
+ Volume "ffcore-f260_redis_data"  Creating
+ Volume "ffcore-f260_redis_data"  Created
+ Volume "ffcore-f260_knowledge_storage"  Creating
+ Volume "ffcore-f260_knowledge_storage"  Created
+ Volume "ffcore-f260_langfuse_minio_data"  Creating
+ Volume "ffcore-f260_langfuse_minio_data"  Created
+FF...................................................................... [ 39%]
+........................................................................ [ 78%]
+.......................................                                  [100%]
+=================================== FAILURES ===================================
+____________ test_hke_mcp_service_settings_build_the_egress_clients ____________
+
+    def test_hke_mcp_service_settings_build_the_egress_clients():
+        settings = _mcp_settings()
+        assert settings.egress_proxy_url == ""
+>       SafeOutboundClient(timeout=TIMEOUT, settings=settings)
+
+tests/unit/test_hke_208_settings_classes.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/core/egress.py:546: in __init__
+    self._transport = _EgressTransport(
+ffcore/core/egress.py:454: in __init__
+    ssl_context = outbound_ssl_context(settings)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = McpServiceSettings(service_token=SecretStr('**********'), offline=False, egress_allowlist=[], allowed_internal_hosts=[...ternal_api_url='http://backend:8000', log_level='INFO', sql_demo_database_url=None, sql_max_rows=500, sql_timeout_s=20)
+
+    def outbound_ssl_context(settings: Settings) -> ssl.SSLContext:
+        """The trust for outbound https: the image's system trust store (httpcore2 default), plus
+        OUTBOUND_CA_FILE when set (FOLLOWUP-260; added, never a replacement). Not SSL_CERT_FILE: the
+        clients run with trust_env=False, so the trust is a named setting, not the environment."""
+        context = httpx2.create_ssl_context(trust_env=False)
+        if settings.outbound_ca_file is not None:
+>           context.load_verify_locations(cafile=settings.outbound_ca_file)
+E           FileNotFoundError: [Errno 2] No such file or directory
+
+ffcore/core/egress.py:360: FileNotFoundError
+______ test_hke_mcp_service_settings_read_the_proxy_from_the_environment _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd10c30d340>
+
+    def test_hke_mcp_service_settings_read_the_proxy_from_the_environment(monkeypatch):
+        monkeypatch.setenv("EGRESS_PROXY_URL", "http://egress-proxy:3128")
+        settings = _mcp_settings()
+        assert settings.egress_proxy_url == "http://egress-proxy:3128"
+>       client = SafeOutboundClient(timeout=TIMEOUT, settings=settings)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_hke_208_settings_classes.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/core/egress.py:546: in __init__
+    self._transport = _EgressTransport(
+ffcore/core/egress.py:454: in __init__
+    ssl_context = outbound_ssl_context(settings)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = McpServiceSettings(service_token=SecretStr('**********'), offline=False, egress_allowlist=[], allowed_internal_hosts=[...ternal_api_url='http://backend:8000', log_level='INFO', sql_demo_database_url=None, sql_max_rows=500, sql_timeout_s=20)
+
+    def outbound_ssl_context(settings: Settings) -> ssl.SSLContext:
+        """The trust for outbound https: the image's system trust store (httpcore2 default), plus
+        OUTBOUND_CA_FILE when set (FOLLOWUP-260; added, never a replacement). Not SSL_CERT_FILE: the
+        clients run with trust_env=False, so the trust is a named setting, not the environment."""
+        context = httpx2.create_ssl_context(trust_env=False)
+        if settings.outbound_ca_file is not None:
+>           context.load_verify_locations(cafile=settings.outbound_ca_file)
+E           FileNotFoundError: [Errno 2] No such file or directory
+
+ffcore/core/egress.py:360: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/unit/test_hke_208_settings_classes.py::test_hke_mcp_service_settings_build_the_egress_clients
+FAILED tests/unit/test_hke_208_settings_classes.py::test_hke_mcp_service_settings_read_the_proxy_from_the_environment
+2 failed, 181 passed in 36.99s

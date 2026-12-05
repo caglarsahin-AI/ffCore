@@ -1,0 +1,25 @@
+ Network ffcore-f260_default  Creating
+ Network ffcore-f260_default  Created
+ Volume "ffcore-f260_knowledge_storage"  Creating
+ Volume "ffcore-f260_knowledge_storage"  Created
+ Volume "ffcore-f260_langfuse_postgres_data"  Creating
+ Volume "ffcore-f260_langfuse_postgres_data"  Created
+ Volume "ffcore-f260_langfuse_clickhouse_data"  Creating
+ Volume "ffcore-f260_langfuse_clickhouse_data"  Created
+ Volume "ffcore-f260_langfuse_clickhouse_logs"  Creating
+ Volume "ffcore-f260_langfuse_clickhouse_logs"  Created
+ Volume "ffcore-f260_langfuse_minio_data"  Creating
+ Volume "ffcore-f260_langfuse_minio_data"  Created
+ Volume "ffcore-f260_postgres_data"  Creating
+ Volume "ffcore-f260_postgres_data"  Created
+ Volume "ffcore-f260_redis_data"  Creating
+ Volume "ffcore-f260_redis_data"  Created
+ Volume "ffcore-f260_model_cache"  Creating
+ Volume "ffcore-f260_model_cache"  Created
+All checks passed!
+656 files left unchanged
+All checks passed!
+..............................................----------------------------------------.......................... [ 39%]
+........................................................................ [ 78%]
+........................................                                 [100%]
+184 passed in 36.87s

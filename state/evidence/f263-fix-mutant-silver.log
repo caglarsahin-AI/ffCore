@@ -1,0 +1,69 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collected 14 items
+
+tests/integration/test_263_source_text_filter.py ........F.....          [100%]
+
+=================================== FAILURES ===================================
+________ test_263_silver_refuses_personnel_data_when_the_filter_is_gone ________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...on0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_263_silver_refuses_person0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_af62389d01c4) at 0x7fcbd433e450>
+fake_ner = None
+
+    def test_263_silver_refuses_personnel_data_when_the_filter_is_gone(src_world, pg, fake_ner):
+        """R-022-8: raw read PRSIM items under pii_ner, then the filter is NULL (any way: here the
+        database); the silver run reloads the source and refuses them, writing no chunk."""
+        w = src_world
+        _prsim_fs(w)
+        source = create_fs_source(w, text_filter="pii_ner")
+        sync(w, source["id"])
+        raw = _raw_only(w)
+        assert raw["status"] == "completed" and raw["added"] == 1
+        pg.execute("UPDATE data_sources SET text_filter = NULL WHERE id = %s", (source["id"],))
+        (silver, *_) = drain(w)
+>       assert {e["code"] for e in silver["errors"]} == {"prsim_requires_ner"}, silver
+E       AssertionError: {'status': 'completed', 'listed': 1, 'added': 1, 'updated': 0, ...}
+E       assert set() == {'prsim_requires_ner'}
+E         
+E         Extra items in the right set:
+E         'prsim_requires_ner'
+E         Use -v to get more diff
+
+tests/integration/test_263_source_text_filter.py:277: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 14:33:33,284 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:33:33,306 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=172
+2026-12-05 14:33:33,501 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:33:33,522 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=132
+2026-12-05 14:33:33,690 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:33:33,704 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=109
+2026-12-05 14:33:33,865 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 14:33:33,880 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=111
+2026-12-05 14:33:33,941 INFO ffcore.access access method=POST path=/api/v1/projects/00501894-c10c-48a6-97d7-63d39aa0c796/knowledge-bases status=201 ms=58
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=172
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=132
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=109
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=111
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/00501894-c10c-48a6-97d7-63d39aa0c796/knowledge-bases status=201 ms=58
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 14:33:34,022 INFO ffcore.access access method=POST path=/api/v1/projects/00501894-c10c-48a6-97d7-63d39aa0c796/data-sources status=201 ms=76
+2026-12-05 14:33:34,101 INFO ffcore.access access method=POST path=/api/v1/projects/00501894-c10c-48a6-97d7-63d39aa0c796/data-sources/bda95529-fc7d-4609-9c3f-c38684f12be8/sync status=202 ms=74
+2026-12-05 14:33:34,169 INFO ffcore.sources source_raw source=bda95529-fc7d-4609-9c3f-c38684f12be8 run=0ebadfad-66f2-44e0-bcf4-a73b09b7d60d status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-05 14:33:34,261 INFO ffcore.knowledge.ingest gold document=3b1464ef-74ea-4e75-bbf0-45f8d0bddfbd reused=0 embedded=1
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/00501894-c10c-48a6-97d7-63d39aa0c796/data-sources status=201 ms=76
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/00501894-c10c-48a6-97d7-63d39aa0c796/data-sources/bda95529-fc7d-4609-9c3f-c38684f12be8/sync status=202 ms=74
+INFO     ffcore.sources:engine.py:455 source_raw source=bda95529-fc7d-4609-9c3f-c38684f12be8 run=0ebadfad-66f2-44e0-bcf4-a73b09b7d60d status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=3b1464ef-74ea-4e75-bbf0-45f8d0bddfbd reused=0 embedded=1
+=========================== short test summary info ============================
+FAILED tests/integration/test_263_source_text_filter.py::test_263_silver_refuses_personnel_data_when_the_filter_is_gone
+======================== 1 failed, 13 passed in 43.75s =========================

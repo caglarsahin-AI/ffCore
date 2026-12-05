@@ -1,0 +1,68 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collecting ... collected 5 items
+
+tests/integration/test_263_source_text_filter.py::test_263_default_is_no_filter_and_unknown_name_refused PASSED [ 20%]
+tests/integration/test_263_source_text_filter.py::test_263_pii_ner_masks_silver_chunks_and_keeps_raw PASSED [ 40%]
+tests/integration/test_263_source_text_filter.py::test_263_without_filter_nothing_is_masked PASSED [ 60%]
+tests/integration/test_263_source_text_filter.py::test_263_prsim_needs_pii_ner FAILED [ 80%]
+tests/integration/test_263_source_text_filter.py::test_263_filter_is_locked_after_the_first_sync PASSED [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_263_prsim_needs_pii_ner _________________________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****..._ner0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_263_prsim_needs_pii_ner0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_2b50a905b79e) at 0x7f572871c320>
+fake_ner = None
+
+    def test_263_prsim_needs_pii_ner(src_world, pg, fake_ner):
+        w = src_world
+        (w["base"] / "prsim").mkdir()
+        write_tree(w["base"] / "prsim", {"ozluk.md": document_text("Özlük", f"Personel {NAME}.")})
+        for text_filter in (None, "pii_regex"):
+            refused = w["super"].post(
+                sources_url(w),
+                json={
+                    "key": f"prsim-{text_filter or 'none'}".replace("_", "-"),
+                    "name": "PRSIM",
+                    "kb_id": w["kb"],
+                    "kind": "fs",
+                    "config": {"root": "prsim"},
+                    "text_filter": text_filter,
+                },
+            )
+>           assert refused.status_code == 400 and _code(refused) == "prsim_requires_ner"
+E           assert (422 == 400)
+E            +  where 422 = <Response [422 Unprocessable Content]>.status_code
+
+tests/integration/test_263_source_text_filter.py:127: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 12:38:13,558 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 12:38:13,579 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=168
+2026-12-05 12:38:13,824 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 12:38:13,845 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=192
+2026-12-05 12:38:14,085 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 12:38:14,101 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=182
+2026-12-05 12:38:14,360 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-05 12:38:14,378 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=187
+2026-12-05 12:38:14,477 INFO ffcore.access access method=POST path=/api/v1/projects/63cde10c-55e8-4ea1-bf56-52c148a5e719/knowledge-bases status=201 ms=95
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=168
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=192
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=182
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=187
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/63cde10c-55e8-4ea1-bf56-52c148a5e719/knowledge-bases status=201 ms=95
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 12:38:14,565 INFO ffcore.access access method=POST path=/api/v1/projects/63cde10c-55e8-4ea1-bf56-52c148a5e719/data-sources status=422 ms=81
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/63cde10c-55e8-4ea1-bf56-52c148a5e719/data-sources status=422 ms=81
+=========================== short test summary info ============================
+FAILED tests/integration/test_263_source_text_filter.py::test_263_prsim_needs_pii_ner
+========================= 1 failed, 4 passed in 23.34s =========================

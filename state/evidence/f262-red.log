@@ -1,0 +1,243 @@
+All checks passed!
+656 files already formatted
+FFFFFFFFFFFFFF                                                           [100%]
+=================================== FAILURES ===================================
+_________________ test_f262_1_code_revisions_equal_models_txt __________________
+
+    def test_f262_1_code_revisions_equal_models_txt():
+        pinned = _pinned_in_models_txt()
+>       assert models.REVISIONS == pinned
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'ffcore.knowledge.models' has no attribute 'REVISIONS'. Did you mean: 'NER_REVISIONS'?
+
+tests/unit/test_f262_model_revisions.py:74: AttributeError
+________ test_f262_2_unpinned_model_name_is_refused_not_fetched_at_main ________
+
+empty_cache = PosixPath('/tmp/pytest-of-root/pytest-0/test_f262_2_unpinned_model_nam0')
+
+    def test_f262_2_unpinned_model_name_is_refused_not_fetched_at_main(empty_cache):
+>       with pytest.raises(models.ModelRevisionUnpinned) as raised:
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'ffcore.knowledge.models' has no attribute 'ModelRevisionUnpinned'
+
+tests/unit/test_f262_model_revisions.py:87: AttributeError
+____________ test_f262_3_check_refuses_an_unpinned_configured_model ____________
+
+empty_cache = PosixPath('/tmp/pytest-of-root/pytest-0/test_f262_3_check_refuses_an_u0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8bae6df2f0>
+capsys = <_pytest.capture.CaptureFixture object at 0x7f8bae6df350>
+
+    def test_f262_3_check_refuses_an_unpinned_configured_model(empty_cache, monkeypatch, capsys):
+        monkeypatch.setenv("EMBED_MODEL", "acme/other-embedder")
+        assert models.main(["check"]) == 1
+        out = capsys.readouterr().out
+>       assert "model_revision_unpinned" in out and "acme/other-embedder" in out
+E       AssertionError: assert ('model_revision_unpinned' in 'missing  acme/other-embedder  (/tmp/pytest-of-root/pytest-0/test_f262_3_check_refuses_an_u0/hf/hub)\nmissing  BAAI/bg...issing  akdeniz27/bert-base-turkish-cased-ner  (/tmp/pytest-of-root/pytest-0/test_f262_3_check_refuses_an_u0/hf/hub)\n')
+
+tests/unit/test_f262_model_revisions.py:101: AssertionError
+__________ test_f262_4_download_refuses_unpinned_before_any_download ___________
+
+empty_cache = PosixPath('/tmp/pytest-of-root/pytest-0/test_f262_4_download_refuses_u0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8bae762c30>
+capsys = <_pytest.capture.CaptureFixture object at 0x7f8bae763290>
+
+    def test_f262_4_download_refuses_unpinned_before_any_download(empty_cache, monkeypatch, capsys):
+        calls = _fake_hub(monkeypatch, empty_cache)
+        monkeypatch.setenv("RERANK_MODEL", "acme/other-reranker")
+        assert models.main(["download"]) == 1
+>       assert calls == [], "nothing is downloaded when a configured model has no pinned commit"
+E       AssertionError: nothing is downloaded when a configured model has no pinned commit
+E       assert [('BAAI/bge-m...r/det', ...})] == []
+E         
+E         Left contains 6 more items, first extra item: ('BAAI/bge-m3', 'main', {})
+E         Use -v to get more diff
+
+tests/unit/test_f262_model_revisions.py:108: AssertionError
+----------------------------- Captured stdout call -----------------------------
+download BAAI/bge-m3@main -> /tmp/pytest-of-root/pytest-0/test_f262_4_download_refuses_u0/hf/hub
+download acme/other-reranker@main -> /tmp/pytest-of-root/pytest-0/test_f262_4_download_refuses_u0/hf/hub
+download docling-project/docling-models@v2.3.0 -> /tmp/pytest-of-root/pytest-0/test_f262_4_download_refuses_u0/hf/hub
+download docling-project/docling-layout-heron@main -> /tmp/pytest-of-root/pytest-0/test_f262_4_download_refuses_u0/hf/hub
+download akdeniz27/bert-base-turkish-cased-ner@99995f7d2be4b3a28c74f0d36ee97f8c04ee0571 (NER) -> /tmp/pytest-of-root/pytest-0/test_f262_4_download_refuses_u0/hf/hub
+download PaddleOCR tr -> /tmp/pytest-of-root/pytest-0/test_f262_4_download_refuses_u0/models/paddleocr
+missing  BAAI/bge-m3  (/tmp/pytest-of-root/pytest-0/test_f262_4_download_refuses_u0/hf/hub)
+missing  acme/other-reranker  (/tmp/pytest-of-root/pytest-0/test_f262_4_download_refuses_u0/hf/hub)
+missing  docling-project/docling-models  (/tmp/pytest-of-root/pytest-0/test_f262_4_download_refuses_u0/hf/hub)
+missing  docling-project/docling-layout-heron  (/tmp/pytest-of-root/pytest-0/test_f262_4_download_refuses_u0/hf/hub)
+____________ test_f262_5_hf_path_reads_the_pinned_snapshot_not_main ____________
+
+empty_cache = PosixPath('/tmp/pytest-of-root/pytest-0/test_f262_5_hf_path_reads_the_0')
+
+    def test_f262_5_hf_path_reads_the_pinned_snapshot_not_main(empty_cache):
+>       pinned = models.REVISIONS[EMBED]
+                 ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'ffcore.knowledge.models' has no attribute 'REVISIONS'. Did you mean: 'NER_REVISIONS'?
+
+tests/unit/test_f262_model_revisions.py:116: AttributeError
+_________________ test_f262_6_a_main_only_snapshot_is_missing __________________
+
+empty_cache = PosixPath('/tmp/pytest-of-root/pytest-0/test_f262_6_a_main_only_snapsh0')
+
+    def test_f262_6_a_main_only_snapshot_is_missing(empty_cache):
+        _snapshot(RERANK, "b" * 40, ref="main")
+>       with pytest.raises(models.ModelMissing) as raised:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ModelMissing
+
+tests/unit/test_f262_model_revisions.py:124: Failed
+__________ test_f262_7_docling_ref_must_resolve_to_the_pinned_commit ___________
+
+empty_cache = PosixPath('/tmp/pytest-of-root/pytest-0/test_f262_7_docling_ref_must_r0')
+
+    def test_f262_7_docling_ref_must_resolve_to_the_pinned_commit(empty_cache):
+        repo = "docling-project/docling-models"
+>       ref = models.DOCLING_REFS[repo]
+              ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'ffcore.knowledge.models' has no attribute 'DOCLING_REFS'. Did you mean: 'DOCLING_REPOS'?
+
+tests/unit/test_f262_model_revisions.py:131: AttributeError
+____________ test_f262_8_docling_refs_are_the_ones_docling_asks_for ____________
+
+    def test_f262_8_docling_refs_are_the_ones_docling_asks_for():
+>       assert set(models.DOCLING_REFS) == set(models.DOCLING_REPOS)
+                   ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'ffcore.knowledge.models' has no attribute 'DOCLING_REFS'. Did you mean: 'DOCLING_REPOS'?
+
+tests/unit/test_f262_model_revisions.py:144: AttributeError
+______________ test_f262_9_download_writes_what_the_runtime_finds ______________
+
+empty_cache = PosixPath('/tmp/pytest-of-root/pytest-0/test_f262_9_download_writes_wh0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8bae7619a0>
+
+    def test_f262_9_download_writes_what_the_runtime_finds(empty_cache, monkeypatch):
+        """After `download()`, our lookup and Docling's (snapshot_download at its own ref,
+        local_files_only) both land on the pinned snapshot, with the real huggingface_hub."""
+        with monkeypatch.context() as patch:
+            calls = _fake_hub(patch, empty_cache)
+>           assert models.main(["download"]) == 0
+E           AssertionError: assert 1 == 0
+E            +  where 1 = <function main at 0x7f8badcc39c0>(['download'])
+E            +    where <function main at 0x7f8badcc39c0> = models.main
+
+tests/unit/test_f262_model_revisions.py:165: AssertionError
+----------------------------- Captured stdout call -----------------------------
+download BAAI/bge-m3@main -> /tmp/pytest-of-root/pytest-0/test_f262_9_download_writes_wh0/hf/hub
+download BAAI/bge-reranker-v2-m3@main -> /tmp/pytest-of-root/pytest-0/test_f262_9_download_writes_wh0/hf/hub
+download docling-project/docling-models@v2.3.0 -> /tmp/pytest-of-root/pytest-0/test_f262_9_download_writes_wh0/hf/hub
+download docling-project/docling-layout-heron@main -> /tmp/pytest-of-root/pytest-0/test_f262_9_download_writes_wh0/hf/hub
+download akdeniz27/bert-base-turkish-cased-ner@99995f7d2be4b3a28c74f0d36ee97f8c04ee0571 (NER) -> /tmp/pytest-of-root/pytest-0/test_f262_9_download_writes_wh0/hf/hub
+download PaddleOCR tr -> /tmp/pytest-of-root/pytest-0/test_f262_9_download_writes_wh0/models/paddleocr
+missing  BAAI/bge-m3  (/tmp/pytest-of-root/pytest-0/test_f262_9_download_writes_wh0/hf/hub)
+missing  BAAI/bge-reranker-v2-m3  (/tmp/pytest-of-root/pytest-0/test_f262_9_download_writes_wh0/hf/hub)
+missing  docling-project/docling-models  (/tmp/pytest-of-root/pytest-0/test_f262_9_download_writes_wh0/hf/hub)
+missing  docling-project/docling-layout-heron  (/tmp/pytest-of-root/pytest-0/test_f262_9_download_writes_wh0/hf/hub)
+___________________________ test_f262_10_parse_only ____________________________
+
+    def test_f262_10_parse_only():
+>       assert models.GROUPS == ("embed", "rerank", "docling", "ner", "paddle")
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'ffcore.knowledge.models' has no attribute 'GROUPS'
+
+tests/unit/test_f262_model_revisions.py:215: AttributeError
+__________ test_f262_11_only_downloads_the_subset_and_names_the_rest ___________
+
+empty_cache = PosixPath('/tmp/pytest-of-root/pytest-0/test_f262_11_only_downloads_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8bae7614c0>
+capsys = <_pytest.capture.CaptureFixture object at 0x7f8bae768710>
+
+    def test_f262_11_only_downloads_the_subset_and_names_the_rest(empty_cache, monkeypatch, capsys):
+        calls = _fake_hub(monkeypatch, empty_cache)
+>       assert models.main(["download", "--only", "docling,ner,paddle"]) == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = <function main at 0x7f8badcc39c0>(['download', '--only', 'docling,ner,paddle'])
+E        +    where <function main at 0x7f8badcc39c0> = models.main
+
+tests/unit/test_f262_model_revisions.py:227: AssertionError
+----------------------------- Captured stdout call -----------------------------
+download BAAI/bge-m3@main -> /tmp/pytest-of-root/pytest-0/test_f262_11_only_downloads_th0/hf/hub
+download BAAI/bge-reranker-v2-m3@main -> /tmp/pytest-of-root/pytest-0/test_f262_11_only_downloads_th0/hf/hub
+download docling-project/docling-models@v2.3.0 -> /tmp/pytest-of-root/pytest-0/test_f262_11_only_downloads_th0/hf/hub
+download docling-project/docling-layout-heron@main -> /tmp/pytest-of-root/pytest-0/test_f262_11_only_downloads_th0/hf/hub
+download akdeniz27/bert-base-turkish-cased-ner@99995f7d2be4b3a28c74f0d36ee97f8c04ee0571 (NER) -> /tmp/pytest-of-root/pytest-0/test_f262_11_only_downloads_th0/hf/hub
+download PaddleOCR tr -> /tmp/pytest-of-root/pytest-0/test_f262_11_only_downloads_th0/models/paddleocr
+missing  BAAI/bge-m3  (/tmp/pytest-of-root/pytest-0/test_f262_11_only_downloads_th0/hf/hub)
+missing  BAAI/bge-reranker-v2-m3  (/tmp/pytest-of-root/pytest-0/test_f262_11_only_downloads_th0/hf/hub)
+missing  docling-project/docling-models  (/tmp/pytest-of-root/pytest-0/test_f262_11_only_downloads_th0/hf/hub)
+missing  docling-project/docling-layout-heron  (/tmp/pytest-of-root/pytest-0/test_f262_11_only_downloads_th0/hf/hub)
+_____________ test_f262_12_only_embed_skips_docling_ner_and_paddle _____________
+
+empty_cache = PosixPath('/tmp/pytest-of-root/pytest-0/test_f262_12_only_embed_skips_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8bae7611c0>
+capsys = <_pytest.capture.CaptureFixture object at 0x7f8bae763140>
+
+    def test_f262_12_only_embed_skips_docling_ner_and_paddle(empty_cache, monkeypatch, capsys):
+        calls = _fake_hub(monkeypatch, empty_cache)
+>       assert models.main(["download", "--only", "embed"]) == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = <function main at 0x7f8badcc39c0>(['download', '--only', 'embed'])
+E        +    where <function main at 0x7f8badcc39c0> = models.main
+
+tests/unit/test_f262_model_revisions.py:237: AssertionError
+----------------------------- Captured stdout call -----------------------------
+download BAAI/bge-m3@main -> /tmp/pytest-of-root/pytest-0/test_f262_12_only_embed_skips_0/hf/hub
+download BAAI/bge-reranker-v2-m3@main -> /tmp/pytest-of-root/pytest-0/test_f262_12_only_embed_skips_0/hf/hub
+download docling-project/docling-models@v2.3.0 -> /tmp/pytest-of-root/pytest-0/test_f262_12_only_embed_skips_0/hf/hub
+download docling-project/docling-layout-heron@main -> /tmp/pytest-of-root/pytest-0/test_f262_12_only_embed_skips_0/hf/hub
+download akdeniz27/bert-base-turkish-cased-ner@99995f7d2be4b3a28c74f0d36ee97f8c04ee0571 (NER) -> /tmp/pytest-of-root/pytest-0/test_f262_12_only_embed_skips_0/hf/hub
+download PaddleOCR tr -> /tmp/pytest-of-root/pytest-0/test_f262_12_only_embed_skips_0/models/paddleocr
+missing  BAAI/bge-m3  (/tmp/pytest-of-root/pytest-0/test_f262_12_only_embed_skips_0/hf/hub)
+missing  BAAI/bge-reranker-v2-m3  (/tmp/pytest-of-root/pytest-0/test_f262_12_only_embed_skips_0/hf/hub)
+missing  docling-project/docling-models  (/tmp/pytest-of-root/pytest-0/test_f262_12_only_embed_skips_0/hf/hub)
+missing  docling-project/docling-layout-heron  (/tmp/pytest-of-root/pytest-0/test_f262_12_only_embed_skips_0/hf/hub)
+__________ test_f262_13_unknown_group_is_refused_with_the_known_list ___________
+
+empty_cache = PosixPath('/tmp/pytest-of-root/pytest-0/test_f262_13_unknown_group_is_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8bae763110>
+capsys = <_pytest.capture.CaptureFixture object at 0x7f8bae761d00>
+
+    def test_f262_13_unknown_group_is_refused_with_the_known_list(empty_cache, monkeypatch, capsys):
+        calls = _fake_hub(monkeypatch, empty_cache)
+>       assert models.main(["download", "--only", "embed,bge"]) == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = <function main at 0x7f8badcc39c0>(['download', '--only', 'embed,bge'])
+E        +    where <function main at 0x7f8badcc39c0> = models.main
+
+tests/unit/test_f262_model_revisions.py:246: AssertionError
+----------------------------- Captured stdout call -----------------------------
+download BAAI/bge-m3@main -> /tmp/pytest-of-root/pytest-0/test_f262_13_unknown_group_is_0/hf/hub
+download BAAI/bge-reranker-v2-m3@main -> /tmp/pytest-of-root/pytest-0/test_f262_13_unknown_group_is_0/hf/hub
+download docling-project/docling-models@v2.3.0 -> /tmp/pytest-of-root/pytest-0/test_f262_13_unknown_group_is_0/hf/hub
+download docling-project/docling-layout-heron@main -> /tmp/pytest-of-root/pytest-0/test_f262_13_unknown_group_is_0/hf/hub
+download akdeniz27/bert-base-turkish-cased-ner@99995f7d2be4b3a28c74f0d36ee97f8c04ee0571 (NER) -> /tmp/pytest-of-root/pytest-0/test_f262_13_unknown_group_is_0/hf/hub
+download PaddleOCR tr -> /tmp/pytest-of-root/pytest-0/test_f262_13_unknown_group_is_0/models/paddleocr
+missing  BAAI/bge-m3  (/tmp/pytest-of-root/pytest-0/test_f262_13_unknown_group_is_0/hf/hub)
+missing  BAAI/bge-reranker-v2-m3  (/tmp/pytest-of-root/pytest-0/test_f262_13_unknown_group_is_0/hf/hub)
+missing  docling-project/docling-models  (/tmp/pytest-of-root/pytest-0/test_f262_13_unknown_group_is_0/hf/hub)
+missing  docling-project/docling-layout-heron  (/tmp/pytest-of-root/pytest-0/test_f262_13_unknown_group_is_0/hf/hub)
+_________________ test_f262_14_makefile_passes_only_to_the_cli _________________
+
+    def test_f262_14_makefile_passes_only_to_the_cli():
+        makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+>       assert (
+            "models:\n\tcd backend && HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 "
+            "python -m ffcore.knowledge.models download$(if $(ONLY), --only $(ONLY))\n"
+        ) in makefile
+E       assert 'models:\n\tcd backend && HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 python -m ffcore.knowledge.models download$(if $(ONLY), --only $(ONLY))\n' in '# Hedefler tools konteynerinde koşar; host\'a make/Node kurulmaz (K-00-0003, K-00-0005):\n#   docker compose run --rm...r "$(EVAL_OUT)",) $(if $(EXCLUDE_SOURCES),--exclude-sources $(EXCLUDE_SOURCES),) $(if $(WARMUP),--warmup $(WARMUP),)\n'
+
+tests/unit/test_f262_model_revisions.py:255: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_1_code_revisions_equal_models_txt
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_2_unpinned_model_name_is_refused_not_fetched_at_main
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_3_check_refuses_an_unpinned_configured_model
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_4_download_refuses_unpinned_before_any_download
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_5_hf_path_reads_the_pinned_snapshot_not_main
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_6_a_main_only_snapshot_is_missing
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_7_docling_ref_must_resolve_to_the_pinned_commit
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_8_docling_refs_are_the_ones_docling_asks_for
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_9_download_writes_what_the_runtime_finds
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_10_parse_only - Att...
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_11_only_downloads_the_subset_and_names_the_rest
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_12_only_embed_skips_docling_ner_and_paddle
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_13_unknown_group_is_refused_with_the_known_list
+FAILED tests/unit/test_f262_model_revisions.py::test_f262_14_makefile_passes_only_to_the_cli
+14 failed in 0.72s

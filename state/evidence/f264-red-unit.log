@@ -1,0 +1,385 @@
+All checks passed!
+658 files already formatted
+........................................................................ [ 35%]
+........................................................................ [ 71%]
+....................................FFFFFFFFFFFFF........                [100%]
+=================================== FAILURES ===================================
+_________________________ test_f264_monthly_is_a_kind __________________________
+
+    def test_f264_monthly_is_a_kind():
+>       assert "monthly" in schedule.KINDS
+E       AssertionError: assert 'monthly' in ('manual', 'hourly', 'daily', 'weekly')
+E        +  where ('manual', 'hourly', 'daily', 'weekly') = schedule.KINDS
+
+tests/unit/test_f264_monthly_schedule.py:20: AssertionError
+_________ test_f264_monthly_refusals_are_coded[bad0-day must be 1-28] __________
+
+bad = {'kind': 'monthly', 'day': 0, 'at': '02:00'}, message = 'day must be 1-28'
+
+    @pytest.mark.parametrize(
+        ("bad", "message"),
+        [
+            ({"kind": "monthly", "day": 0, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": 29, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": -1, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "at": "02:00"}, "monthly takes ['at', 'day'], got ['at']"),
+            ({"kind": "monthly", "day": 5}, "monthly takes ['at', 'day'], got ['day']"),
+            ({"kind": "monthly", "day": 5, "at": "02:00", "weekday": 1}, "monthly takes"),
+            ({"kind": "weekly", "weekday": 1, "day": 5, "at": "02:00"}, "weekly takes"),
+            ({"kind": "daily", "day": 5, "at": "02:00"}, "daily takes"),
+            ({"kind": "hourly", "minute": 5, "day": 5}, "hourly takes"),
+            ({"kind": "manual", "day": 5}, "manual takes"),
+        ],
+    )
+    def test_f264_monthly_refusals_are_coded(bad, message):
+        with pytest.raises(ValueError) as caught:
+            schedule.Schedule.model_validate(bad)
+        causes = [e["ctx"]["error"] for e in caught.value.errors() if "error" in e.get("ctx", {})]
+        assert causes and isinstance(causes[0], schedule.ScheduleInvalid), caught.value
+        assert causes[0].code == "schedule_invalid"
+>       assert causes[0].message.startswith(message), causes[0].message
+E       AssertionError: kind must be one of manual, hourly, daily, weekly
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7f635c481a10>('day must be 1-28')
+E        +    where <built-in method startswith of str object at 0x7f635c481a10> = 'kind must be one of manual, hourly, daily, weekly'.startswith
+E        +      where 'kind must be one of manual, hourly, daily, weekly' = ScheduleInvalid('kind must be one of manual, hourly, daily, weekly').message
+
+tests/unit/test_f264_monthly_schedule.py:47: AssertionError
+_________ test_f264_monthly_refusals_are_coded[bad1-day must be 1-28] __________
+
+bad = {'kind': 'monthly', 'day': 29, 'at': '02:00'}
+message = 'day must be 1-28'
+
+    @pytest.mark.parametrize(
+        ("bad", "message"),
+        [
+            ({"kind": "monthly", "day": 0, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": 29, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": -1, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "at": "02:00"}, "monthly takes ['at', 'day'], got ['at']"),
+            ({"kind": "monthly", "day": 5}, "monthly takes ['at', 'day'], got ['day']"),
+            ({"kind": "monthly", "day": 5, "at": "02:00", "weekday": 1}, "monthly takes"),
+            ({"kind": "weekly", "weekday": 1, "day": 5, "at": "02:00"}, "weekly takes"),
+            ({"kind": "daily", "day": 5, "at": "02:00"}, "daily takes"),
+            ({"kind": "hourly", "minute": 5, "day": 5}, "hourly takes"),
+            ({"kind": "manual", "day": 5}, "manual takes"),
+        ],
+    )
+    def test_f264_monthly_refusals_are_coded(bad, message):
+        with pytest.raises(ValueError) as caught:
+            schedule.Schedule.model_validate(bad)
+        causes = [e["ctx"]["error"] for e in caught.value.errors() if "error" in e.get("ctx", {})]
+        assert causes and isinstance(causes[0], schedule.ScheduleInvalid), caught.value
+        assert causes[0].code == "schedule_invalid"
+>       assert causes[0].message.startswith(message), causes[0].message
+E       AssertionError: kind must be one of manual, hourly, daily, weekly
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7f635c481dd0>('day must be 1-28')
+E        +    where <built-in method startswith of str object at 0x7f635c481dd0> = 'kind must be one of manual, hourly, daily, weekly'.startswith
+E        +      where 'kind must be one of manual, hourly, daily, weekly' = ScheduleInvalid('kind must be one of manual, hourly, daily, weekly').message
+
+tests/unit/test_f264_monthly_schedule.py:47: AssertionError
+_________ test_f264_monthly_refusals_are_coded[bad2-day must be 1-28] __________
+
+bad = {'kind': 'monthly', 'day': -1, 'at': '02:00'}
+message = 'day must be 1-28'
+
+    @pytest.mark.parametrize(
+        ("bad", "message"),
+        [
+            ({"kind": "monthly", "day": 0, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": 29, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": -1, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "at": "02:00"}, "monthly takes ['at', 'day'], got ['at']"),
+            ({"kind": "monthly", "day": 5}, "monthly takes ['at', 'day'], got ['day']"),
+            ({"kind": "monthly", "day": 5, "at": "02:00", "weekday": 1}, "monthly takes"),
+            ({"kind": "weekly", "weekday": 1, "day": 5, "at": "02:00"}, "weekly takes"),
+            ({"kind": "daily", "day": 5, "at": "02:00"}, "daily takes"),
+            ({"kind": "hourly", "minute": 5, "day": 5}, "hourly takes"),
+            ({"kind": "manual", "day": 5}, "manual takes"),
+        ],
+    )
+    def test_f264_monthly_refusals_are_coded(bad, message):
+        with pytest.raises(ValueError) as caught:
+            schedule.Schedule.model_validate(bad)
+        causes = [e["ctx"]["error"] for e in caught.value.errors() if "error" in e.get("ctx", {})]
+        assert causes and isinstance(causes[0], schedule.ScheduleInvalid), caught.value
+        assert causes[0].code == "schedule_invalid"
+>       assert causes[0].message.startswith(message), causes[0].message
+E       AssertionError: kind must be one of manual, hourly, daily, weekly
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7f635c482070>('day must be 1-28')
+E        +    where <built-in method startswith of str object at 0x7f635c482070> = 'kind must be one of manual, hourly, daily, weekly'.startswith
+E        +      where 'kind must be one of manual, hourly, daily, weekly' = ScheduleInvalid('kind must be one of manual, hourly, daily, weekly').message
+
+tests/unit/test_f264_monthly_schedule.py:47: AssertionError
+_ test_f264_monthly_refusals_are_coded[bad3-monthly takes ['at', 'day'], got ['at']] _
+
+bad = {'kind': 'monthly', 'at': '02:00'}
+message = "monthly takes ['at', 'day'], got ['at']"
+
+    @pytest.mark.parametrize(
+        ("bad", "message"),
+        [
+            ({"kind": "monthly", "day": 0, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": 29, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": -1, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "at": "02:00"}, "monthly takes ['at', 'day'], got ['at']"),
+            ({"kind": "monthly", "day": 5}, "monthly takes ['at', 'day'], got ['day']"),
+            ({"kind": "monthly", "day": 5, "at": "02:00", "weekday": 1}, "monthly takes"),
+            ({"kind": "weekly", "weekday": 1, "day": 5, "at": "02:00"}, "weekly takes"),
+            ({"kind": "daily", "day": 5, "at": "02:00"}, "daily takes"),
+            ({"kind": "hourly", "minute": 5, "day": 5}, "hourly takes"),
+            ({"kind": "manual", "day": 5}, "manual takes"),
+        ],
+    )
+    def test_f264_monthly_refusals_are_coded(bad, message):
+        with pytest.raises(ValueError) as caught:
+            schedule.Schedule.model_validate(bad)
+        causes = [e["ctx"]["error"] for e in caught.value.errors() if "error" in e.get("ctx", {})]
+        assert causes and isinstance(causes[0], schedule.ScheduleInvalid), caught.value
+        assert causes[0].code == "schedule_invalid"
+>       assert causes[0].message.startswith(message), causes[0].message
+E       AssertionError: kind must be one of manual, hourly, daily, weekly
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7f635c481d10>("monthly takes ['at', 'day'], got ['at']")
+E        +    where <built-in method startswith of str object at 0x7f635c481d10> = 'kind must be one of manual, hourly, daily, weekly'.startswith
+E        +      where 'kind must be one of manual, hourly, daily, weekly' = ScheduleInvalid('kind must be one of manual, hourly, daily, weekly').message
+
+tests/unit/test_f264_monthly_schedule.py:47: AssertionError
+_ test_f264_monthly_refusals_are_coded[bad4-monthly takes ['at', 'day'], got ['day']] _
+
+bad = {'kind': 'monthly', 'day': 5}
+message = "monthly takes ['at', 'day'], got ['day']"
+
+    @pytest.mark.parametrize(
+        ("bad", "message"),
+        [
+            ({"kind": "monthly", "day": 0, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": 29, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": -1, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "at": "02:00"}, "monthly takes ['at', 'day'], got ['at']"),
+            ({"kind": "monthly", "day": 5}, "monthly takes ['at', 'day'], got ['day']"),
+            ({"kind": "monthly", "day": 5, "at": "02:00", "weekday": 1}, "monthly takes"),
+            ({"kind": "weekly", "weekday": 1, "day": 5, "at": "02:00"}, "weekly takes"),
+            ({"kind": "daily", "day": 5, "at": "02:00"}, "daily takes"),
+            ({"kind": "hourly", "minute": 5, "day": 5}, "hourly takes"),
+            ({"kind": "manual", "day": 5}, "manual takes"),
+        ],
+    )
+    def test_f264_monthly_refusals_are_coded(bad, message):
+        with pytest.raises(ValueError) as caught:
+            schedule.Schedule.model_validate(bad)
+        causes = [e["ctx"]["error"] for e in caught.value.errors() if "error" in e.get("ctx", {})]
+        assert causes and isinstance(causes[0], schedule.ScheduleInvalid), caught.value
+        assert causes[0].code == "schedule_invalid"
+>       assert causes[0].message.startswith(message), causes[0].message
+E       AssertionError: kind must be one of manual, hourly, daily, weekly
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7f635c482610>("monthly takes ['at', 'day'], got ['day']")
+E        +    where <built-in method startswith of str object at 0x7f635c482610> = 'kind must be one of manual, hourly, daily, weekly'.startswith
+E        +      where 'kind must be one of manual, hourly, daily, weekly' = ScheduleInvalid('kind must be one of manual, hourly, daily, weekly').message
+
+tests/unit/test_f264_monthly_schedule.py:47: AssertionError
+___________ test_f264_monthly_refusals_are_coded[bad5-monthly takes] ___________
+
+bad = {'kind': 'monthly', 'day': 5, 'at': '02:00', 'weekday': 1}
+message = 'monthly takes'
+
+    @pytest.mark.parametrize(
+        ("bad", "message"),
+        [
+            ({"kind": "monthly", "day": 0, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": 29, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": -1, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "at": "02:00"}, "monthly takes ['at', 'day'], got ['at']"),
+            ({"kind": "monthly", "day": 5}, "monthly takes ['at', 'day'], got ['day']"),
+            ({"kind": "monthly", "day": 5, "at": "02:00", "weekday": 1}, "monthly takes"),
+            ({"kind": "weekly", "weekday": 1, "day": 5, "at": "02:00"}, "weekly takes"),
+            ({"kind": "daily", "day": 5, "at": "02:00"}, "daily takes"),
+            ({"kind": "hourly", "minute": 5, "day": 5}, "hourly takes"),
+            ({"kind": "manual", "day": 5}, "manual takes"),
+        ],
+    )
+    def test_f264_monthly_refusals_are_coded(bad, message):
+        with pytest.raises(ValueError) as caught:
+            schedule.Schedule.model_validate(bad)
+        causes = [e["ctx"]["error"] for e in caught.value.errors() if "error" in e.get("ctx", {})]
+        assert causes and isinstance(causes[0], schedule.ScheduleInvalid), caught.value
+        assert causes[0].code == "schedule_invalid"
+>       assert causes[0].message.startswith(message), causes[0].message
+E       AssertionError: kind must be one of manual, hourly, daily, weekly
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7f635c482910>('monthly takes')
+E        +    where <built-in method startswith of str object at 0x7f635c482910> = 'kind must be one of manual, hourly, daily, weekly'.startswith
+E        +      where 'kind must be one of manual, hourly, daily, weekly' = ScheduleInvalid('kind must be one of manual, hourly, daily, weekly').message
+
+tests/unit/test_f264_monthly_schedule.py:47: AssertionError
+___________ test_f264_monthly_refusals_are_coded[bad6-weekly takes] ____________
+
+bad = {'kind': 'weekly', 'weekday': 1, 'day': 5, 'at': '02:00'}
+message = 'weekly takes'
+
+    @pytest.mark.parametrize(
+        ("bad", "message"),
+        [
+            ({"kind": "monthly", "day": 0, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": 29, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": -1, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "at": "02:00"}, "monthly takes ['at', 'day'], got ['at']"),
+            ({"kind": "monthly", "day": 5}, "monthly takes ['at', 'day'], got ['day']"),
+            ({"kind": "monthly", "day": 5, "at": "02:00", "weekday": 1}, "monthly takes"),
+            ({"kind": "weekly", "weekday": 1, "day": 5, "at": "02:00"}, "weekly takes"),
+            ({"kind": "daily", "day": 5, "at": "02:00"}, "daily takes"),
+            ({"kind": "hourly", "minute": 5, "day": 5}, "hourly takes"),
+            ({"kind": "manual", "day": 5}, "manual takes"),
+        ],
+    )
+    def test_f264_monthly_refusals_are_coded(bad, message):
+        with pytest.raises(ValueError) as caught:
+            schedule.Schedule.model_validate(bad)
+        causes = [e["ctx"]["error"] for e in caught.value.errors() if "error" in e.get("ctx", {})]
+>       assert causes and isinstance(causes[0], schedule.ScheduleInvalid), caught.value
+E       AssertionError: 1 validation error for Schedule
+E         day
+E           Extra inputs are not permitted [type=extra_forbidden, input_value=5, input_type=int]
+E             For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+E       assert ([])
+
+tests/unit/test_f264_monthly_schedule.py:45: AssertionError
+____________ test_f264_monthly_refusals_are_coded[bad7-daily takes] ____________
+
+bad = {'kind': 'daily', 'day': 5, 'at': '02:00'}, message = 'daily takes'
+
+    @pytest.mark.parametrize(
+        ("bad", "message"),
+        [
+            ({"kind": "monthly", "day": 0, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": 29, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": -1, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "at": "02:00"}, "monthly takes ['at', 'day'], got ['at']"),
+            ({"kind": "monthly", "day": 5}, "monthly takes ['at', 'day'], got ['day']"),
+            ({"kind": "monthly", "day": 5, "at": "02:00", "weekday": 1}, "monthly takes"),
+            ({"kind": "weekly", "weekday": 1, "day": 5, "at": "02:00"}, "weekly takes"),
+            ({"kind": "daily", "day": 5, "at": "02:00"}, "daily takes"),
+            ({"kind": "hourly", "minute": 5, "day": 5}, "hourly takes"),
+            ({"kind": "manual", "day": 5}, "manual takes"),
+        ],
+    )
+    def test_f264_monthly_refusals_are_coded(bad, message):
+        with pytest.raises(ValueError) as caught:
+            schedule.Schedule.model_validate(bad)
+        causes = [e["ctx"]["error"] for e in caught.value.errors() if "error" in e.get("ctx", {})]
+>       assert causes and isinstance(causes[0], schedule.ScheduleInvalid), caught.value
+E       AssertionError: 1 validation error for Schedule
+E         day
+E           Extra inputs are not permitted [type=extra_forbidden, input_value=5, input_type=int]
+E             For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+E       assert ([])
+
+tests/unit/test_f264_monthly_schedule.py:45: AssertionError
+___________ test_f264_monthly_refusals_are_coded[bad8-hourly takes] ____________
+
+bad = {'kind': 'hourly', 'minute': 5, 'day': 5}, message = 'hourly takes'
+
+    @pytest.mark.parametrize(
+        ("bad", "message"),
+        [
+            ({"kind": "monthly", "day": 0, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": 29, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": -1, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "at": "02:00"}, "monthly takes ['at', 'day'], got ['at']"),
+            ({"kind": "monthly", "day": 5}, "monthly takes ['at', 'day'], got ['day']"),
+            ({"kind": "monthly", "day": 5, "at": "02:00", "weekday": 1}, "monthly takes"),
+            ({"kind": "weekly", "weekday": 1, "day": 5, "at": "02:00"}, "weekly takes"),
+            ({"kind": "daily", "day": 5, "at": "02:00"}, "daily takes"),
+            ({"kind": "hourly", "minute": 5, "day": 5}, "hourly takes"),
+            ({"kind": "manual", "day": 5}, "manual takes"),
+        ],
+    )
+    def test_f264_monthly_refusals_are_coded(bad, message):
+        with pytest.raises(ValueError) as caught:
+            schedule.Schedule.model_validate(bad)
+        causes = [e["ctx"]["error"] for e in caught.value.errors() if "error" in e.get("ctx", {})]
+>       assert causes and isinstance(causes[0], schedule.ScheduleInvalid), caught.value
+E       AssertionError: 1 validation error for Schedule
+E         day
+E           Extra inputs are not permitted [type=extra_forbidden, input_value=5, input_type=int]
+E             For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+E       assert ([])
+
+tests/unit/test_f264_monthly_schedule.py:45: AssertionError
+___________ test_f264_monthly_refusals_are_coded[bad9-manual takes] ____________
+
+bad = {'kind': 'manual', 'day': 5}, message = 'manual takes'
+
+    @pytest.mark.parametrize(
+        ("bad", "message"),
+        [
+            ({"kind": "monthly", "day": 0, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": 29, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "day": -1, "at": "02:00"}, "day must be 1-28"),
+            ({"kind": "monthly", "at": "02:00"}, "monthly takes ['at', 'day'], got ['at']"),
+            ({"kind": "monthly", "day": 5}, "monthly takes ['at', 'day'], got ['day']"),
+            ({"kind": "monthly", "day": 5, "at": "02:00", "weekday": 1}, "monthly takes"),
+            ({"kind": "weekly", "weekday": 1, "day": 5, "at": "02:00"}, "weekly takes"),
+            ({"kind": "daily", "day": 5, "at": "02:00"}, "daily takes"),
+            ({"kind": "hourly", "minute": 5, "day": 5}, "hourly takes"),
+            ({"kind": "manual", "day": 5}, "manual takes"),
+        ],
+    )
+    def test_f264_monthly_refusals_are_coded(bad, message):
+        with pytest.raises(ValueError) as caught:
+            schedule.Schedule.model_validate(bad)
+        causes = [e["ctx"]["error"] for e in caught.value.errors() if "error" in e.get("ctx", {})]
+>       assert causes and isinstance(causes[0], schedule.ScheduleInvalid), caught.value
+E       AssertionError: 1 validation error for Schedule
+E         day
+E           Extra inputs are not permitted [type=extra_forbidden, input_value=5, input_type=int]
+E             For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+E       assert ([])
+
+tests/unit/test_f264_monthly_schedule.py:45: AssertionError
+_________________________ test_f264_monthly_last_slot __________________________
+
+    def test_f264_monthly_last_slot():
+>       monthly = schedule.Schedule(kind="monthly", day=15, at="02:30")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 2 validation errors for Schedule
+E       kind
+E         Value error, kind must be one of manual, hourly, daily, weekly [type=value_error, input_value='monthly', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/value_error
+E       day
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=15, input_type=int]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_f264_monthly_schedule.py:51: ValidationError
+____________________________ test_f264_monthly_due _____________________________
+
+    def test_f264_monthly_due():
+>       monthly = schedule.Schedule(kind="monthly", day=1, at="02:00")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 2 validation errors for Schedule
+E       kind
+E         Value error, kind must be one of manual, hourly, daily, weekly [type=value_error, input_value='monthly', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/value_error
+E       day
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/unit/test_f264_monthly_schedule.py:67: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/test_f264_monthly_schedule.py::test_f264_monthly_is_a_kind
+FAILED tests/unit/test_f264_monthly_schedule.py::test_f264_monthly_refusals_are_coded[bad0-day must be 1-28]
+FAILED tests/unit/test_f264_monthly_schedule.py::test_f264_monthly_refusals_are_coded[bad1-day must be 1-28]
+FAILED tests/unit/test_f264_monthly_schedule.py::test_f264_monthly_refusals_are_coded[bad2-day must be 1-28]
+FAILED tests/unit/test_f264_monthly_schedule.py::test_f264_monthly_refusals_are_coded[bad3-monthly takes ['at', 'day'], got ['at']]
+FAILED tests/unit/test_f264_monthly_schedule.py::test_f264_monthly_refusals_are_coded[bad4-monthly takes ['at', 'day'], got ['day']]
+FAILED tests/unit/test_f264_monthly_schedule.py::test_f264_monthly_refusals_are_coded[bad5-monthly takes]
+FAILED tests/unit/test_f264_monthly_schedule.py::test_f264_monthly_refusals_are_coded[bad6-weekly takes]
+FAILED tests/unit/test_f264_monthly_schedule.py::test_f264_monthly_refusals_are_coded[bad7-daily takes]
+FAILED tests/unit/test_f264_monthly_schedule.py::test_f264_monthly_refusals_are_coded[bad8-hourly takes]
+FAILED tests/unit/test_f264_monthly_schedule.py::test_f264_monthly_refusals_are_coded[bad9-manual takes]
+FAILED tests/unit/test_f264_monthly_schedule.py::test_f264_monthly_last_slot
+FAILED tests/unit/test_f264_monthly_schedule.py::test_f264_monthly_due - pyda...
+13 failed, 188 passed, 2664 deselected in 48.39s
