@@ -54,7 +54,13 @@ def test_16_1_roles(src_world):
     source = created.json()
     assert source["created_by"] and source["status"] == "active" and source["items"] == 0
     # K-16-0003: the default is a daily run out of office hours (UTC).
-    assert source["schedule"] == {"kind": "daily", "minute": None, "at": "02:00", "weekday": None}
+    assert source["schedule"] == {
+        "kind": "daily",
+        "minute": None,
+        "at": "02:00",
+        "weekday": None,
+        "day": None,  # FOLLOWUP-264: monthly's day, additive
+    }
     assert source["effective_prune_max_ratio"] == 0.2
     assert w["developer"].get(sources_url(w)).json()["data"][0]["key"] == "paylasim"
     # Deleting a source is the admin's.
