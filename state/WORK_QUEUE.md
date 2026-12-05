@@ -103,6 +103,7 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | 15 | DONE 2026-12-05 (dalga 10; 15-1 widget + 15-2 Mattermost + 15-3 Slack/Teams; gate-d10d) | 06a, 07, 11, 17; isci-c |
 | fix/259-model-gateway-problem | MERGED 2026-12-04 bc09007d (bakım koordinatörü, kullanıcı "Evet, düzelt"); kapı `state/evidence/f259-gate.log` + `f259-int-models.log` | FOLLOWUP-259; touch-zone: backend/ffcore/api/{models,schemas}.py, services/litellm_reconcile.py, openapi/03a.yaml, tests (03a models), frontend models listesi + messages, docs; sürüm `0.2.1` |
 | rel/0.2.2 | MERGED 2026-12-05 b46d3047 (bakım koordinatörü; kullanıcı "Yes, merge and gate"); kapı: lint `rel022-lint.log`, unit+contract 2912×2 `rel022-unit-{llmaas,airgap}.log`, entegrasyon 1600 passed / 72 skipped `rel022-int.log`, frontend 425 `rel022-frontend.log`, NER belleği `rel022-worker-mem.log`; inceleme `rv022-260..267.md` hepsi APPROVE | FOLLOWUP-260..267 kapandı; açılan FOLLOWUP-268..271; etiket `0.2.2` |
+| rel/0.2.3 | PLANLANDI 2026-12-05 (bakım koordinatörü; kullanıcı "B, 0.2.3'ü iste") | FOLLOWUP-273 (işçi oturumu) + 274 (işçi oturumu), inceleme ayrı oturum; test/kod/docs üç commit; kapı sonrası merge, etiket `0.2.3`, PayCore'a bildirim |
 
 ## Kapılar
 
