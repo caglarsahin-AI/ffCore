@@ -397,7 +397,9 @@ paths:
       tags:
       - tools
       summary: Change an action's settings
-      description: enabled, needs_approval, max_calls_per_run and timeout_s; discovery never changes them.
+      description: 'enabled, needs_approval, approve_every_call, max_calls_per_run and timeout_s; discovery
+
+        never changes them.'
       operationId: update_tool_action_api_v1_projects__project_id__tools__tool_id__actions__action_name__patch
       parameters:
       - name: project_id
@@ -1007,6 +1009,9 @@ components:
         needs_approval:
           type: boolean
           title: Needs Approval
+        approve_every_call:
+          type: boolean
+          title: Approve Every Call
         enabled:
           type: boolean
           title: Enabled
@@ -1038,6 +1043,7 @@ components:
       - description
       - input_schema
       - needs_approval
+      - approve_every_call
       - enabled
       - max_calls_per_run
       - timeout_s
@@ -1052,6 +1058,9 @@ components:
         needs_approval:
           type: boolean
           title: Needs Approval
+        approve_every_call:
+          type: boolean
+          title: Approve Every Call
         max_calls_per_run:
           anyOf:
           - type: integer

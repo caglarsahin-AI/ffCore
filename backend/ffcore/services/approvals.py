@@ -196,6 +196,7 @@ async def open_for_interrupt(
     now: datetime,
     settings: Settings,
     reason_from_model: str | None = None,
+    every_call: bool = False,
 ) -> Opened:
     """The approval for one interrupted tool call. `arguments` are the masked ones (06a writes
     them through the guardrail before the interrupt); raw values never come here.
@@ -203,6 +204,8 @@ async def open_for_interrupt(
     Idempotent per (run_id, tool_call_id): a resumed graph that interrupts again gets the same
     row. The same action with the same arguments approved earlier in this run is not asked
     again (brief 07 step 6); the caller records `approval_reused` on the run, never silently.
+    `every_call` (the action's `approve_every_call`, FOLLOWUP-267) asks every call again: no
+    twin answers for it.
     """
     if assign_to not in APPROVER_ROLES:
         raise ValueError(f"assign_to must be one of {APPROVER_ROLES}, got {assign_to!r}")
@@ -212,16 +215,20 @@ async def open_for_interrupt(
     if existing is not None:
         return Opened(existing, reused=False)
     digest = args_hash(arguments)
-    twin = await session.scalar(
-        select(Approval)
-        .where(
-            Approval.run_id == run_id,
-            Approval.action == action,
-            Approval.args_hash == digest,
-            Approval.status == "approved",
+    twin = (
+        None
+        if every_call
+        else await session.scalar(
+            select(Approval)
+            .where(
+                Approval.run_id == run_id,
+                Approval.action == action,
+                Approval.args_hash == digest,
+                Approval.status == "approved",
+            )
+            .order_by(Approval.resolved_at.desc())
+            .limit(1)
         )
-        .order_by(Approval.resolved_at.desc())
-        .limit(1)
     )
     if twin is not None:
         return Opened(twin, reused=True)
@@ -241,6 +248,29 @@ async def open_for_interrupt(
     session.add(row)
     await session.flush()
     return Opened(row, reused=False)
+
+
+async def verify_bound(
+    session: AsyncSession,
+    *,
+    run_id: uuid.UUID,
+    approval_id: str | None,
+    tool_call_id: str,
+    action: str,
+    arguments: dict,
+) -> bool:
+    """Whether the arguments about to run are the approved ones (FOLLOWUP-267 b): the approval
+    of this run (by id; by tool call for a checkpoint written without the id) names the same
+    action and its `args_hash` is the hash of `arguments`. Only the binding is checked; the
+    decision itself is the graph's (06a resume or the 07 routes).
+    """
+    where = [Approval.run_id == run_id]
+    if approval_id is not None:
+        where.append(Approval.id == uuid.UUID(approval_id))
+    else:
+        where.append(Approval.tool_call_id == tool_call_id)
+    row = await session.scalar(select(Approval).where(*where))
+    return row is not None and row.action == action and row.args_hash == args_hash(arguments)
 
 
 async def expire_due(
@@ -355,7 +385,15 @@ class RunApprovalGate:
         self._session, self._settings = session, settings
         self._project_id, self._run_id = project_id, run_id
 
-    async def open(self, *, tool_call_id: str, action: str, arguments: dict, assign_to: str):
+    async def open(
+        self,
+        *,
+        tool_call_id: str,
+        action: str,
+        arguments: dict,
+        assign_to: str,
+        every_call: bool = False,
+    ):
         from ffcore.runtime.state import ApprovalTicket
 
         opened = await open_for_interrupt(
@@ -369,6 +407,7 @@ class RunApprovalGate:
             created_by="system:runtime",
             now=datetime.now(UTC),
             settings=self._settings,
+            every_call=every_call,
         )
         # Committed before the interrupt: the queue shows it while the run waits.
         await self._session.commit()
@@ -376,6 +415,18 @@ class RunApprovalGate:
             approval_id=str(opened.approval.id),
             expires_at=opened.approval.expires_at.isoformat(),
             reused=opened.reused,
+        )
+
+    async def verify(
+        self, *, approval_id: str | None, tool_call_id: str, action: str, arguments: dict
+    ) -> bool:
+        return await verify_bound(
+            self._session,
+            run_id=self._run_id,
+            approval_id=approval_id,
+            tool_call_id=tool_call_id,
+            action=action,
+            arguments=arguments,
         )
 
 

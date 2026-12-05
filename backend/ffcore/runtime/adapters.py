@@ -410,6 +410,8 @@ class McpBinding:
     needs_approval: bool
     max_calls: int | None
     timeout_s: int | None
+    # FOLLOWUP-267: ask on every call, never reuse an approved twin (default: reuse).
+    approve_every_call: bool = False
 
 
 class AgentTools:
@@ -509,6 +511,7 @@ class AgentTools:
                     action.needs_approval,
                     action.max_calls_per_run,
                     action.timeout_s,
+                    action.approve_every_call,
                 )
                 schemas.append(
                     {
@@ -533,6 +536,10 @@ class AgentTools:
     def needs_approval(self, name):
         binding = self._mcp.get(name)
         return binding is not None and binding.needs_approval
+
+    def approve_every_call(self, name):
+        binding = self._mcp.get(name)
+        return binding is not None and binding.approve_every_call
 
     def max_calls(self, name):
         binding = self._mcp.get(name)

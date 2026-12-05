@@ -515,8 +515,14 @@ async def tool_guard(state: RunState, runtime: Runtime[RunContext]) -> dict:
             raise StopRun(RunStatus.failed, "approval_gate_missing", detail=name)
         # 07: the approval record (idempotent per tool call); an approved twin answers.
         ticket = await ctx.approvals.open(
-            tool_call_id=call["id"], action=name, arguments=masked, assign_to=assign_to
+            tool_call_id=call["id"],
+            action=name,
+            arguments=masked,
+            assign_to=assign_to,
+            every_call=ctx.tools.approve_every_call(name),
         )
+        # FOLLOWUP-267 (b): `tools` checks what runs against this approval's args_hash.
+        pending["approval_id"] = ticket.approval_id
         if ticket.reused:
             pending["kind"] = "approved"
             await ctx.events.record(
@@ -635,6 +641,21 @@ async def _search_tool(ctx: RunContext, state: RunState, arguments: dict) -> tup
     return text or "No matching passages.", _source_payload(hits)
 
 
+async def _check_approved_arguments(ctx: RunContext, pending: dict) -> None:
+    """FOLLOWUP-267 (b): an approved call runs only with the arguments its approval hashed; any
+    other arguments fail the run (`approval_args_mismatch`, the run's `error` event) unrun."""
+    if ctx.approvals is None:
+        raise StopRun(RunStatus.failed, "approval_gate_missing", detail=pending["name"])
+    bound = await ctx.approvals.verify(
+        approval_id=pending.get("approval_id"),
+        tool_call_id=pending["id"],
+        action=pending["name"],
+        arguments=pending["arguments"],
+    )
+    if not bound:
+        raise StopRun(RunStatus.failed, "approval_args_mismatch", detail=pending["name"])
+
+
 async def tools(state: RunState, runtime: Runtime[RunContext]) -> dict:
     ctx = runtime.context
     await ctx.boundary("tools")
@@ -647,6 +668,8 @@ async def tools(state: RunState, runtime: Runtime[RunContext]) -> dict:
     elif name == SEARCH_TOOL:
         text, new_sources = await _search_tool(ctx, state, pending["arguments"])
     else:
+        if pending["kind"] == "approved":
+            await _check_approved_arguments(ctx, pending)
         outcome = await ctx.tools.call(name, pending["arguments"])
         text, truncated, is_error = outcome.text, outcome.truncated, outcome.is_error
         error_code = outcome.error_code
