@@ -39,6 +39,9 @@ class RunState(TypedDict, total=False):
     # and whether the run may teach memory once it is completed (memory on, not opted out).
     memory_ids: list[str]
     memory_extract: bool
+    # FOLLOWUP-266: how many history messages follow the system message (oldest first); the
+    # tool loop's budget check drops them in pairs when the prompt grows past the room.
+    history_messages: int
 
 
 @dataclass

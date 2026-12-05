@@ -33,7 +33,9 @@ from ffcore.runtime.contracts import RunEventType, RunStatus, SseEvent
 from ffcore.runtime.definition import DEFAULT_APPROVER, approval_name
 from ffcore.runtime.prompting import (
     DECLINE_PATTERN,
+    BudgetError,
     Source,
+    check_loop,
     fit_history,
     fit_sources,
     plan_budget,
@@ -118,7 +120,10 @@ async def prepare(state: RunState, runtime: Runtime[RunContext]) -> dict:
     await ctx.boundary("prepare")
     d = ctx.definition
     system = system_message(ctx.system)
-    budget = plan_budget(d, system, ctx.tools.schemas())
+    try:
+        budget = plan_budget(d, system, ctx.tools.schemas())
+    except BudgetError as exc:
+        raise StopRun(RunStatus.failed, exc.code, exc.message) from exc
     ctx.budget = budget
     history = fit_history(budget, ctx.history, d.context_policy.history_turns)
     memory_block, memory_ids, memory_note = await _memory(ctx, state["question"], budget)
@@ -145,6 +150,7 @@ async def prepare(state: RunState, runtime: Runtime[RunContext]) -> dict:
         "cost": {"usd": "0", "unknown": []},
         "memory_ids": memory_ids,
         "memory_extract": memory_note.get("memory") == "on",
+        "history_messages": len(history),
     }
 
 
@@ -370,7 +376,24 @@ async def model(state: RunState, runtime: Runtime[RunContext]) -> dict:
         if ready:
             await ctx.events.live(SseEvent.token, {"text": ready})
 
-    outgoing = await _egress_messages(ctx, state["messages"])
+    # FOLLOWUP-266: every call checks the whole prompt again (tool results grow it); what drops
+    # is in a `budget` event, a prompt that cannot fit ends the run with a code.
+    check = check_loop(
+        d, state["messages"], ctx.tools.schemas(), state.get("history_messages") or 0
+    )
+    if check.dropped_turns or not check.fits:
+        await ctx.events.record(RunEventType.budget, check.event(), iteration=iteration)
+    if not check.fits:
+        raise StopRun(
+            RunStatus.failed,
+            "context_budget_exceeded",
+            f"the prompt ({check.total} tokens) exceeds the room of context_tokens "
+            f"{d.limits.context_tokens} ({check.limit} after tool schemas and output reserve)",
+            partial=state.get("answer"),
+            limit="context_tokens",
+        )
+    messages = check.messages
+    outgoing = await _egress_messages(ctx, messages)
     try:
         turn = await ctx.model.call(
             outgoing,
@@ -423,7 +446,8 @@ async def model(state: RunState, runtime: Runtime[RunContext]) -> dict:
         ]
     return {
         "iteration": iteration,
-        "messages": [*state["messages"], assistant],
+        "messages": [*messages, assistant],
+        "history_messages": check.history_messages,
         "answer": turn.content,
         "usage": usage,
         "cost": cost,
