@@ -141,7 +141,7 @@ Uygulama sırası: ana sayfa ve ürün özetleri (4 Aralık 2026, yapıldı), FF
 
 ## Bekleyen site ve sunum eklemeleri (kurs karşılaştırması, 5 Aralık 2026)
 
-Kaynak: `pazarlama/kurs-karsilastirmasi.md` (microsoft/ai-agents-for-beginners altı dersi ile FFCore kodu). Kullanıcı kararı: geliştirme tamamlanınca site ve sunum güncellenir. Hiçbiri henüz sitede ya da destede değil.
+Kaynak: `pazarlama/kurs-karsilastirmasi.md` (microsoft/ai-agents-for-beginners altı dersi ile FFCore kodu). Kullanıcı kararı: geliştirme tamamlanınca site ve sunum güncellenir. Hiçbiri henüz sitede ya da destede değil. Sürüm kararı (5 Aralık 2026): K1, K2, K3 0.2.2'de; K4, K5, K6 0.3.0'da.
 
 **Geliştirme bitince eklenecek (aday numarası rapordaki gibi; yayından önce kodda yeniden doğrula):**
 

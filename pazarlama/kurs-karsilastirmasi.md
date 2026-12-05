@@ -6,6 +6,10 @@ Kapsam: kursun altı dersi (6 güvenilir agent, 10 üretim ve değerlendirme, 11
 
 Bu dosya bir aday listesidir. `state/BLOCKERS.md` numarası verilmedi (tek yazar kuralı, yazma kancası bu oturumu reddetti). Numarayı ve sürüm atamasını bakım koordinatörü yapar.
 
+## Kullanıcı kararı (5 Aralık 2026)
+
+"K1-K3, 0.2.2'ye": K1, K2 ve K3 0.2.2 sürümüne girer. K4, K5 ve K6 0.3.0'a kalır. Karar bakım koordinatörüne iletildi; kayıt numaraları ondan gelir.
+
 ## Sonuç
 
 FFCore, kursun "platform yapmalı" dediği başlıkların çoğunu karşılıyor. Erişim sınırı, onay, maskeleme, hafıza yaşam döngüsü ve sınav kapısı kursun anlattığından ileride. Taramada üç gerçek kusur ve iki değerli eksik çıktı. Çoklu agent, A2A, kod sandbox'ı ve bilgi grafiği PLAN'da bilinçli olarak kapsam dışı. Kurs bunu değiştirecek bir gerekçe vermiyor.
