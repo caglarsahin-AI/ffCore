@@ -77,7 +77,7 @@ Every call opens its own MCP session; sessions are never shared between calls or
 `POST .../tools/{tool_id}/discover` runs MCP `tools/list` with the tool's identity.
 
 - **A new action** arrives disabled and needing approval (`enabled=false`,
-  `needs_approval=true`). An admin turns it on.
+  `needs_approval=true`, `approve_every_call=false`). An admin turns it on.
 - **An existing action** keeps its settings; its description and input schema are refreshed.
 - **An action the server no longer lists** becomes `status=missing` and is disabled. It is not
   deleted.
@@ -87,8 +87,11 @@ Every call opens its own MCP session; sessions are never shared between calls or
   - `egress_*`: the outbound policy refused the endpoint.
 
 `PATCH .../tools/{tool_id}/actions/{name}` sets `enabled`, `needs_approval`,
-`max_calls_per_run` and `timeout_s`. Discovery never changes them. `needs_approval` is honoured
-by the agent runtime (06a, 07).
+`approve_every_call`, `max_calls_per_run` and `timeout_s`. Discovery never changes them.
+`needs_approval` is honoured by the agent runtime (06a, 07). `approve_every_call` (default
+`false`) applies when the action needs approval, from `needs_approval` or the agent's
+`approval.actions`: every call is asked again, even one identical to a call approved earlier in
+the same run (docs/onaylar.md). The console's action table shows it as "Ask every call".
 
 ## Test call
 

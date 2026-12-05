@@ -113,6 +113,9 @@ class ToolRunner(Protocol):
 
     def needs_approval(self, name: str) -> bool: ...
 
+    # FOLLOWUP-267: True asks on every call; False lets an approved twin in the run answer.
+    def approve_every_call(self, name: str) -> bool: ...
+
     def max_calls(self, name: str) -> int | None: ...
 
     async def call(self, name: str, arguments: dict[str, Any]) -> ToolOutcome: ...
@@ -143,8 +146,20 @@ class ApprovalGate(Protocol):
     """07 (services.approvals.RunApprovalGate): opens the approval of one tool call."""
 
     async def open(
-        self, *, tool_call_id: str, action: str, arguments: dict[str, Any], assign_to: str
+        self,
+        *,
+        tool_call_id: str,
+        action: str,
+        arguments: dict[str, Any],
+        assign_to: str,
+        every_call: bool = False,
     ) -> ApprovalTicket: ...
+
+    async def verify(
+        self, *, approval_id: str | None, tool_call_id: str, action: str, arguments: dict[str, Any]
+    ) -> bool:
+        """FOLLOWUP-267: the arguments about to run hash to the approval's `args_hash`."""
+        ...
 
 
 class MemoryPort(Protocol):

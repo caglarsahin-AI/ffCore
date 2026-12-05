@@ -6,6 +6,7 @@ asked twice in a run (`approval_reused`), and an expired approval closes its wai
 """
 
 import asyncio
+import hashlib
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -283,3 +284,66 @@ def test_07_unknown_approval_404(team):
     project_id, c = team
     response = c["analyst"].post(_url(project_id, uuid.uuid4(), "approve"), json={})
     assert (response.status_code, response.json()["error"]["code"]) == (404, "approval_not_found")
+
+
+# --- FOLLOWUP-267 (K3): asking on every call, and the executed arguments bound to the approval.
+
+
+def test_267_every_call_asks_again_for_the_same_call(team, pg, harness, use_queue):
+    project_id, c = team
+    publish(pg, project_id, APPROVAL)
+    model = ScriptedModel(
+        turn(tools=[(SQL_TOOL, ARGS)]), turn(tools=[(SQL_TOOL, ARGS)]), turn("2.")
+    )
+    tools = _tools()
+    tools.every_call = {SQL_TOOL}
+    ports = Ports(model, tools=tools, guard=MaskingGuard())
+    use_queue(InlineQueue(harness, ports))
+    run_id = post_run(c["owner"], project_id)[0][2]["run_id"]
+    [(first, *_)] = _approvals(pg, run_id)
+    assert c["analyst"].post(_url(project_id, first, "approve"), json={}).status_code == 200
+    # The identical second call waits for a new approval instead of reusing the first.
+    assert run_row(pg, run_id)["status"] == "waiting_approval"
+    rows = _approvals(pg, run_id)
+    assert len(rows) == 2 and rows[1][1] == "pending" and rows[1][0] != first
+    assert ports.tools.called == [(SQL_TOOL, MASKED)]
+    assert c["analyst"].post(_url(project_id, rows[1][0], "approve"), json={}).status_code == 200
+    assert run_row(pg, run_id)["status"] == "completed"
+    assert ports.tools.called == [(SQL_TOOL, MASKED), (SQL_TOOL, MASKED)]
+    types = [t for _, t, _ in events(pg, run_id)]
+    assert types.count("approval_requested") == 2 and "approval_reused" not in types
+
+
+def test_267_arguments_not_matching_the_approval_are_refused(team, pg, harness, use_queue):
+    project_id, c = team
+    run_id, _, ports, _ = _waiting(team, pg, harness, use_queue)
+    [(approval_id, *_)] = _approvals(pg, run_id)
+    # What the approver sees is no longer what would run: the record names other arguments.
+    other = hashlib.sha256(b'{"sql":"DELETE FROM invoices"}').hexdigest()
+    pg.execute("UPDATE approvals SET args_hash = %s WHERE id = %s", (other, approval_id))
+    assert c["analyst"].post(_url(project_id, approval_id, "approve"), json={}).status_code == 200
+    row = run_row(pg, run_id)
+    assert (row["status"], row["error_code"]) == ("failed", "approval_args_mismatch")
+    assert ports.tools.called == []
+    error = [p for _, t, p in events(pg, run_id) if t == "error"][0]
+    assert error["code"] == "approval_args_mismatch" and error["detail"] == SQL_TOOL
+    assert "tool_result" not in [t for _, t, _ in events(pg, run_id)]
+
+
+def test_267_matching_arguments_run_after_approval(team, pg, harness, use_queue):
+    # The binding check passes for the approved call itself (the masked arguments that run are
+    # the ones hashed into the approval) and for a reused twin.
+    project_id, c = team
+    run_id, _, ports, _ = _waiting(
+        team,
+        pg,
+        harness,
+        use_queue,
+        turn(tools=[(SQL_TOOL, ARGS)]),
+        turn(tools=[(SQL_TOOL, ARGS)]),
+        turn("2."),
+    )
+    [(approval_id, *_)] = _approvals(pg, run_id)
+    assert c["analyst"].post(_url(project_id, approval_id, "approve"), json={}).status_code == 200
+    assert run_row(pg, run_id)["status"] == "completed"
+    assert ports.tools.called == [(SQL_TOOL, MASKED), (SQL_TOOL, MASKED)]

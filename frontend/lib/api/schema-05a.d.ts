@@ -94,7 +94,8 @@ export interface paths {
         head?: never;
         /**
          * Change an action's settings
-         * @description enabled, needs_approval, max_calls_per_run and timeout_s; discovery never changes them.
+         * @description enabled, needs_approval, approve_every_call, max_calls_per_run and timeout_s; discovery
+         *     never changes them.
          */
         patch: operations["update_tool_action_api_v1_projects__project_id__tools__tool_id__actions__action_name__patch"];
         trace?: never;
@@ -365,6 +366,8 @@ export interface components {
             };
             /** Needs Approval */
             needs_approval: boolean;
+            /** Approve Every Call */
+            approve_every_call: boolean;
             /** Enabled */
             enabled: boolean;
             /** Max Calls Per Run */
@@ -388,6 +391,8 @@ export interface components {
             enabled?: boolean;
             /** Needs Approval */
             needs_approval?: boolean;
+            /** Approve Every Call */
+            approve_every_call?: boolean;
             /** Max Calls Per Run */
             max_calls_per_run?: number | null;
             /** Timeout S */

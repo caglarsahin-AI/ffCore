@@ -99,12 +99,17 @@ class ScriptedTools:
     results: dict[str, ToolOutcome] = field(default_factory=dict)
     called: list[tuple[str, dict]] = field(default_factory=list)
     limits: dict[str, int] = field(default_factory=dict)
+    # FOLLOWUP-267: actions that ask on every call (never an approved twin).
+    every_call: set[str] = field(default_factory=set)
 
     def schemas(self):
         return self.schema
 
     def needs_approval(self, name):
         return name in self.approval
+
+    def approve_every_call(self, name):
+        return name in self.every_call
 
     def max_calls(self, name):
         return self.limits.get(name)

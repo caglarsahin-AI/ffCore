@@ -87,6 +87,8 @@ class ToolAction(Timestamps, Base):
     description: Mapped[str | None] = mapped_column(Text)
     input_schema: Mapped[dict] = mapped_column(JSONB)
     needs_approval: Mapped[bool] = mapped_column(Boolean)
+    # FOLLOWUP-267: when it needs approval, ask on every call (never reuse an approved twin).
+    approve_every_call: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     enabled: Mapped[bool] = mapped_column(Boolean)
     max_calls_per_run: Mapped[int | None] = mapped_column(Integer)
     timeout_s: Mapped[int | None] = mapped_column(Integer)

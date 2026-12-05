@@ -91,6 +91,8 @@ class ToolActionOut(Strict):
     description: str | None
     input_schema: dict[str, Any]
     needs_approval: bool
+    # FOLLOWUP-267: ask on every call; an approved twin in the run is never reused.
+    approve_every_call: bool
     enabled: bool
     max_calls_per_run: int | None
     timeout_s: int | None
@@ -122,6 +124,7 @@ class ToolList(Strict):
 class ToolActionUpdate(Patch):
     enabled: bool = Field(default=None)
     needs_approval: bool = Field(default=None)
+    approve_every_call: bool = Field(default=None)
     max_calls_per_run: Annotated[int, Field(gt=0, le=1000)] | None = Field(default=None)
     timeout_s: Annotated[int, Field(ge=1, le=600)] | None = Field(default=None)
 

@@ -287,3 +287,26 @@ def test_06a_mcp_forward_user_signs_for_the_run_user(
     for audience in ("fixture", loopback.obo_audience):
         claims = verify_on_behalf_of(token, audience=audience, settings=loopback)
         assert claims.sub == str(user_id) and claims.project_id == str(project)
+
+
+# --- FOLLOWUP-267 (K3): the registry flag reaches the run through AgentTools.load.
+
+
+def test_267_registry_flag_asks_on_every_call(harness, pg, project, mcp_server, loopback):
+    tool_id = register(pg, loopback, project, mcp_server.url, {"echo": {"needs_approval": True}})
+    pg.execute(
+        "UPDATE tool_actions SET approve_every_call = true WHERE tool_id = %s AND name = 'echo'",
+        (tool_id,),
+    )
+    run_id = seed_run(pg, project, agent(["echo"]))
+    same = (ECHO, {"text": "merhaba"})
+    model = ScriptedModel(turn(tools=[same]), turn(tools=[same]), turn("Tamam."))
+    ports = Ports(model, tools_factory=real_tools(loopback))
+    assert harness.run(run_id, ports) == "waiting_approval"
+    approved = {"decision": "approved", "comment": None}
+    assert harness.run(run_id, ports, approved) == "waiting_approval"
+    assert len(_calls(mcp_server, run_id)) == 1
+    assert harness.run(run_id, ports, approved) == "completed"
+    assert len(_calls(mcp_server, run_id)) == 2
+    assert len(_payloads(pg, run_id, "approval_requested")) == 2
+    assert _payloads(pg, run_id, "approval_reused") == []

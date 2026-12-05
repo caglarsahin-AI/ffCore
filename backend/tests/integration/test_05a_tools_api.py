@@ -445,3 +445,21 @@ def test_05a_business_header_name_accepted(world):
     response = world["admin"].post(tools_url(world), json=_tool(auth=auth))
     assert response.status_code == 201, response.text
     assert response.json()["auth"] == {"type": "header", "name": "X-Api-Key", "value": "***"}
+
+
+# --- FOLLOWUP-267 (K3): "ask on every call" is an action setting next to needs_approval.
+
+
+def test_267_action_approve_every_call_defaults_off_and_is_admin_set(world, mcp_server, loopback):
+    tool = _discover(world, _registered(world, mcp_server))
+    actions = {a["name"]: a for a in tool["actions"]}
+    assert all(a["approve_every_call"] is False for a in actions.values())
+    url = tools_url(world, tool["id"]) + "/actions/echo"
+    assert world["analyst"].patch(url, json={"approve_every_call": True}).status_code == 403
+    edited = world["admin"].patch(url, json={"approve_every_call": True})
+    assert edited.status_code == 200, edited.text
+    body = edited.json()
+    assert body["approve_every_call"] is True and body["needs_approval"] is True
+    # Discovery never changes it.
+    again = {a["name"]: a for a in _discover(world, tool)["actions"]}
+    assert again["echo"]["approve_every_call"] is True
