@@ -8,12 +8,19 @@ the answer from the newest source and to name an older one that differs, with it
 The system prompt has three parts kept apart in the trace (02): `platform_rules` (Langfuse prompt
 `platform_rules`), `runtime_profile` (reserved, empty) and `user_instructions` (the agent's own).
 
-Budget: `context_tokens − (system + tool schemas + output reserve)` is shared between history,
-RAG and memory by `context_policy`; over a share, parts are dropped in `trim_order`: history
-loses its oldest turns, RAG its lowest-ranked chunks (chunks are never cut), memory (14) its
-items. Everything dropped is listed in the `budget` and `sources` events (C13, no silent trim).
+Budget: `context_tokens − (system + tool schemas + output reserve)` is what is left (`left`).
+Each of history, RAG and memory gets its `context_policy` share, at most `left`; when the three
+together exceed `left`, the shares give way in `trim_order` (the first named loses tokens first,
+FOLLOWUP-266), so the parts together never exceed `left`. Over a share, parts are dropped:
+history loses its oldest turns, RAG its lowest-ranked chunks (chunks are never cut), memory (14)
+its items. Tool schemas over `tools_schema_max_tokens` are refused (`tools_schema_too_large`),
+never cut. Before every model call the whole prompt is checked again (`check_loop`): growing
+tool results first push out the oldest history turns; RAG and memory stay (the model may have
+cited them), and a prompt that still does not fit ends the run (`context_budget_exceeded`).
+Everything dropped is listed in the `budget` and `sources` events (C13, no silent trim).
 """
 
+import json
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -54,6 +61,15 @@ class Source:
         }
 
 
+class BudgetError(ValueError):
+    """The definition's context budget cannot hold the run; the run ends at start with `code`."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(f"{code}: {message}")
+        self.code = code
+        self.message = message
+
+
 @dataclass
 class Budget:
     context_tokens: int
@@ -61,13 +77,46 @@ class Budget:
     shares: dict[str, int]
     used: dict[str, int] = field(default_factory=dict)
     dropped: dict[str, list[Any]] = field(default_factory=dict)
+    left: int = 0
+    tools_tokens: int = 0
+    trim_order: list[str] = field(default_factory=list)
+    # Tokens each share gave way so that the three together fit `left` (FOLLOWUP-266).
+    trimmed: dict[str, int] = field(default_factory=dict)
 
     def event(self) -> dict[str, Any]:
         return {
             "planned": {"context_tokens": self.context_tokens, "fixed": self.fixed_tokens}
-            | {f"{k}_share": v for k, v in self.shares.items()},
+            | {f"{k}_share": v for k, v in self.shares.items()}
+            | {
+                "left": self.left,
+                "trim_order": self.trim_order,
+                "trimmed_shares": self.trimmed,
+            },
             "used": self.used,
             "dropped": self.dropped,
+        }
+
+
+@dataclass
+class LoopCheck:
+    """The whole prompt before one model call (FOLLOWUP-266)."""
+
+    messages: list[dict[str, Any]]
+    history_messages: int
+    dropped_turns: int
+    total: int
+    limit: int
+
+    @property
+    def fits(self) -> bool:
+        return self.total <= self.limit
+
+    def event(self) -> dict[str, Any]:
+        return {
+            "phase": "loop",
+            "used": {"total": self.total, "limit": self.limit},
+            "dropped": {"history_turns": self.dropped_turns},
+            "fits": self.fits,
         }
 
 
@@ -128,22 +177,89 @@ def sources_block(sources: list[Source]) -> str:
     return "\n\n".join(lines)
 
 
+def schema_tokens(tools_schema: list[dict]) -> int:
+    return approx_tokens(str(tools_schema)) if tools_schema else 0
+
+
+def messages_tokens(messages: list[dict[str, Any]]) -> int:
+    """The estimate of a message list: every text and every tool call's JSON."""
+    total = 0
+    for message in messages:
+        content = message.get("content") or ""
+        # Content that is not text is counted as its JSON; egress then refuses it with its code.
+        total += approx_tokens(content if isinstance(content, str) else json.dumps(content))
+        if message.get("tool_calls"):
+            total += approx_tokens(json.dumps(message["tool_calls"]))
+    return total
+
+
 def plan_budget(definition: AgentDefinition, system: str, tools_schema: list[dict]) -> Budget:
     policy = definition.context_policy
-    tools_tokens = approx_tokens(str(tools_schema)) if tools_schema else 0
+    tools_tokens = schema_tokens(tools_schema)
+    if tools_tokens > policy.tools_schema_max_tokens:
+        raise BudgetError(
+            "tools_schema_too_large",
+            f"the tool schemas ({tools_tokens} tokens) exceed tools_schema_max_tokens "
+            f"{policy.tools_schema_max_tokens}",
+        )
     fixed = approx_tokens(system) + tools_tokens + policy.output_reserve_tokens
     left = definition.limits.context_tokens - fixed
     if left <= 0:
-        raise ValueError(
-            f"context_configuration_invalid: the fixed part ({fixed} tokens) leaves nothing of "
-            f"context_tokens {definition.limits.context_tokens}"
+        raise BudgetError(
+            "context_configuration_invalid",
+            f"the fixed part ({fixed} tokens) leaves nothing of "
+            f"context_tokens {definition.limits.context_tokens}",
         )
     shares = {
         "history": min(policy.history_max_tokens, left),
         "rag": min(policy.rag_max_tokens, left),
         "memory": min(policy.memory_max_tokens, left),
     }
-    return Budget(definition.limits.context_tokens, fixed, shares)
+    excess, trimmed = sum(shares.values()) - left, {}
+    for part in policy.trim_order:
+        if excess <= 0:
+            break
+        cut = min(shares[part], excess)
+        if cut:
+            shares[part] -= cut
+            trimmed[part] = cut
+            excess -= cut
+    return Budget(
+        definition.limits.context_tokens,
+        fixed,
+        shares,
+        left=left,
+        tools_tokens=tools_tokens,
+        trim_order=list(policy.trim_order),
+        trimmed=trimmed,
+    )
+
+
+def check_loop(
+    definition: AgentDefinition,
+    messages: list[dict[str, Any]],
+    tools_schema: list[dict],
+    history_messages: int,
+) -> LoopCheck:
+    """Before every model call: the messages, the tool schemas and the output reserve together
+    within `context_tokens`. Over it, the oldest history turns (`messages[1:1+history_messages]`,
+    user + assistant pairs) drop first; RAG (in the user message) and memory (in the system
+    message) are already in front of the model and may be cited, and tool results are never cut,
+    so a prompt that still does not fit is reported as not fitting (the caller ends the run)."""
+    policy = definition.context_policy
+    limit = (
+        definition.limits.context_tokens
+        - policy.output_reserve_tokens
+        - schema_tokens(tools_schema)
+    )
+    out = list(messages)
+    total, dropped = messages_tokens(out), 0
+    while total > limit and history_messages >= 2:
+        del out[1:3]
+        history_messages -= 2
+        dropped += 1
+        total = messages_tokens(out)
+    return LoopCheck(out, history_messages, dropped, total, limit)
 
 
 def fit_sources(budget: Budget, sources: list[Source]) -> list[Source]:

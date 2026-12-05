@@ -1315,6 +1315,9 @@ components:
         needs_approval:
           type: boolean
           title: Needs Approval
+        approve_every_call:
+          type: boolean
+          title: Approve Every Call
         enabled:
           type: boolean
           title: Enabled
@@ -1346,6 +1349,7 @@ components:
       - description
       - input_schema
       - needs_approval
+      - approve_every_call
       - enabled
       - max_calls_per_run
       - timeout_s

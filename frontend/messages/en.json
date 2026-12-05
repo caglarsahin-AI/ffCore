@@ -595,7 +595,7 @@
     "pruneRefused": "More items would be deleted than the source's limit allows; nothing was deleted.",
     "countMismatch": "The source's count did not match the listing; nothing was deleted.",
     "kbDeleted": "The source's knowledge base was deleted.",
-    "scheduleInvalid": "The schedule is not valid (hourly needs a minute 0-59; daily and weekly need a time HH:MM; weekly a day).",
+    "scheduleInvalid": "The schedule is not valid (hourly needs a minute 0-59; daily, weekly and monthly need a time HH:MM; weekly a weekday; monthly a day 1-28).",
     "prsimRequiresNer": "This folder holds personnel data; it is not indexed until name masking (NER) is turned on.",
     "fsSourceSuperadminOnly": "Only the installation superadmin can register a network folder or change what it reads.",
     "knowledgeBaseHasSources": "An active data source feeds this knowledge base; pause or delete the source first.",
@@ -948,6 +948,9 @@
     "needsApproval": "Needs approval",
     "enabledFor": "{action} is on",
     "needsApprovalFor": "{action} needs approval",
+    "approveEveryCall": "Ask every call",
+    "approveEveryCallFor": "{action} asks for approval on every call",
+    "approveEveryCallHint": "When the action needs approval: ask again for every call. Off: an identical call already approved in the same run is not asked again.",
     "maxCalls": "Calls per run",
     "timeout": "Timeout",
     "seconds": "{value} s",
@@ -2164,7 +2167,8 @@
       "manual": "Manual",
       "hourly": "Hourly at :{minute}",
       "daily": "Daily at {at} UTC",
-      "weekly": "Weekly on {weekday, select, 0 {Monday} 1 {Tuesday} 2 {Wednesday} 3 {Thursday} 4 {Friday} 5 {Saturday} other {Sunday}} at {at} UTC"
+      "weekly": "Weekly on {weekday, select, 0 {Monday} 1 {Tuesday} 2 {Wednesday} 3 {Thursday} 4 {Friday} 5 {Saturday} other {Sunday}} at {at} UTC",
+      "monthly": "Monthly on day {day} at {at} UTC"
     },
     "form": {
       "add": "Add a data source",
@@ -2235,11 +2239,14 @@
         "manual": "Manual",
         "hourly": "Hourly",
         "daily": "Daily",
-        "weekly": "Weekly"
+        "weekly": "Weekly",
+        "monthly": "Monthly"
       },
       "minute": "Minute",
       "weekday": "Day",
       "weekdays": "{weekday, select, 0 {Monday} 1 {Tuesday} 2 {Wednesday} 3 {Thursday} 4 {Friday} 5 {Saturday} other {Sunday}}",
+      "day": "Day of month",
+      "dayHint": "1-28: every month has these days.",
       "at": "Time",
       "atHint": "UTC.",
       "sync_mode": "Sync mode",
@@ -2255,7 +2262,19 @@
       "pruneRatioHint": "Largest share of items one sync may delete without confirmation; empty keeps {ratio}.",
       "ratioInvalid": "Enter a number above 0 and at most 1.",
       "save": "Save",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "text_filter": "Text filter",
+      "textFilters": {
+        "none": "None",
+        "pii_regex": "Personal data patterns (pii_regex)",
+        "pii_ner": "Personal data patterns and person names (pii_ner)"
+      },
+      "textFilterHints": {
+        "none": "Text is indexed as read. A personnel-data source needs pii_ner.",
+        "pii_regex": "E-mail, phone, national id, IBAN and card numbers are masked before indexing; the source copy is kept as read.",
+        "pii_ner": "Person names are masked too (name recognition model). Required for personnel data."
+      },
+      "textFilterLocked": "Fixed once the source has read anything or a sync is queued; register a new source to use another filter."
     },
     "back": "Data sources",
     "detailDescription": "What this source reads, how it syncs, its runs and items, and who may read its documents.",

@@ -134,7 +134,8 @@ class LiteLLMModel:
                 if turn.fallback is not None and target.fallback_id
                 else (target.id, turn.model)
             )
-            await _quota_step(
+            # FOLLOWUP-265: the run's cost is the gate's price, the same as the usage row's.
+            turn.cost_usd = await _quota_step(
                 self._quota.commit(
                     call_id=turn.call_id,
                     model_id=answered[0],
@@ -142,6 +143,12 @@ class LiteLLMModel:
                     usage=turn.usage or {},
                 )
             )
+            turn.cost_unknown = None if turn.cost_usd is not None else "pricing_missing"
+            reported = turn.usage or {}
+            if reported.get("prompt_tokens") is None or reported.get("completion_tokens") is None:
+                # R-022-20: no token counts is no cost, not a priced 0 (the quota still counts
+                # what was reported).
+                turn.cost_usd, turn.cost_unknown = None, "usage_not_reported"
         return turn
 
     async def _call(self, target, messages, params, on_token) -> ModelTurn:
@@ -410,6 +417,8 @@ class McpBinding:
     needs_approval: bool
     max_calls: int | None
     timeout_s: int | None
+    # FOLLOWUP-267: ask on every call, never reuse an approved twin (default: reuse).
+    approve_every_call: bool = False
 
 
 class AgentTools:
@@ -509,6 +518,7 @@ class AgentTools:
                     action.needs_approval,
                     action.max_calls_per_run,
                     action.timeout_s,
+                    action.approve_every_call,
                 )
                 schemas.append(
                     {
@@ -533,6 +543,10 @@ class AgentTools:
     def needs_approval(self, name):
         binding = self._mcp.get(name)
         return binding is not None and binding.needs_approval
+
+    def approve_every_call(self, name):
+        binding = self._mcp.get(name)
+        return binding is not None and binding.approve_every_call
 
     def max_calls(self, name):
         binding = self._mcp.get(name)

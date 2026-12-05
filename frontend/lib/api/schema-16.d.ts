@@ -336,6 +336,11 @@ export interface components {
             sync_mode: components["schemas"]["SyncMode"];
             /** Prune Max Ratio */
             prune_max_ratio?: number | null;
+            /**
+             * Text Filter
+             * @description Named text filter for silver, gold and metadata (pii_regex, pii_ner); none by default. A personnel-data source needs pii_ner. Fixed once the source has read anything (text_filter_locked).
+             */
+            text_filter?: ("pii_regex" | "pii_ner") | null;
         };
         /** DataSourceList */
         DataSourceList: {
@@ -382,6 +387,13 @@ export interface components {
             prune_max_ratio: number | null;
             /** Effective Prune Max Ratio */
             effective_prune_max_ratio: number;
+            /** Text Filter */
+            text_filter: ("pii_regex" | "pii_ner") | null;
+            /**
+             * Text Filter Locked
+             * @description The text filter can no longer change (409 text_filter_locked): the source has read an item, has synced, or has a queued or running sync.
+             */
+            text_filter_locked: boolean;
             status: components["schemas"]["SourceStatus"];
             /** Last Sync At */
             last_sync_at: string | null;
@@ -428,6 +440,16 @@ export interface components {
              */
             clear_prune_max_ratio: boolean;
             status?: components["schemas"]["SourceStatus"] | null;
+            /**
+             * Text Filter
+             * @description Named text filter for silver, gold and metadata (pii_regex, pii_ner); none by default. A personnel-data source needs pii_ner. Fixed once the source has read anything (text_filter_locked).
+             */
+            text_filter?: ("pii_regex" | "pii_ner") | null;
+            /**
+             * Clear Text Filter
+             * @default false
+             */
+            clear_text_filter: boolean;
         };
         /**
          * Deployment
@@ -472,10 +494,15 @@ export interface components {
             at?: string | null;
             /** Weekday */
             weekday?: number | null;
+            /** Day */
+            day?: number | null;
         };
         /** SourceAttachmentOut */
         SourceAttachmentOut: {
-            /** Name */
+            /**
+             * Name
+             * @description The attachment's name; `Ek <n>` for a personnel-data item (the silver name).
+             */
             name: string;
             /** Size */
             size: number | null;
@@ -515,7 +542,10 @@ export interface components {
             external_id: string;
             /** External Url */
             external_url: string | null;
-            /** Title */
+            /**
+             * Title
+             * @description The item's title; for a personnel-data item the document's masked title or else the external id.
+             */
             title: string | null;
             /** External Updated At */
             external_updated_at: string | null;

@@ -15,7 +15,7 @@ import type { InvokeResult, Tool, ToolAction } from "@/lib/api/tools-queries";
 
 const CHECK = "size-4 accent-primary disabled:opacity-50";
 
-// Discovered actions: on/off and "needs approval" per action (05a). Only admin + edit may change
+// Discovered actions: on/off, "needs approval" and "ask on every call" (FOLLOWUP-267) per action (05a). Only admin + edit may change
 // them (D3, K-10bp2-0002); everyone else reads the same table with the switches disabled.
 export function ToolActions({ projectId, tool, canChange }: { projectId: string; tool: Tool; canChange: boolean }) {
   const t = useTranslations("Tools");
@@ -25,7 +25,7 @@ export function ToolActions({ projectId, tool, canChange }: { projectId: string;
 
   if (tool.actions.length === 0) return <EmptyState title={t("noActionsTitle")} body={t("noActionsBody")} />;
 
-  const change = (action: ToolAction, body: { enabled?: boolean; needs_approval?: boolean }) =>
+  const change = (action: ToolAction, body: { enabled?: boolean; needs_approval?: boolean; approve_every_call?: boolean }) =>
     update.mutate({ action: action.name, body }, { onError: report });
 
   return (
@@ -38,6 +38,7 @@ export function ToolActions({ projectId, tool, canChange }: { projectId: string;
               <TableHead>{t("actionDescription")}</TableHead>
               <TableHead>{t("enabled")}</TableHead>
               <TableHead>{t("needsApproval")}</TableHead>
+              <TableHead title={t("approveEveryCallHint")}>{t("approveEveryCall")}</TableHead>
               <TableHead className="text-right">{t("maxCalls")}</TableHead>
               <TableHead className="text-right">{t("timeout")}</TableHead>
               <TableHead />
@@ -73,6 +74,16 @@ export function ToolActions({ projectId, tool, canChange }: { projectId: string;
                     checked={action.needs_approval}
                     onChange={(e) => change(action, { needs_approval: e.target.checked })}
                     data-testid="action-needs-approval"
+                  />
+                </TableCell>
+                <TableCell>
+                  <input
+                    type="checkbox"
+                    className={CHECK}
+                    aria-label={t("approveEveryCallFor", { action: action.name })}
+                    checked={action.approve_every_call}
+                    onChange={(e) => change(action, { approve_every_call: e.target.checked })}
+                    data-testid="action-approve-every-call"
                   />
                 </TableCell>
                 <TableCell className="text-right font-mono">{action.max_calls_per_run ?? t("none")}</TableCell>

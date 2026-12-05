@@ -179,6 +179,29 @@ def test_03c_12_unpriced_call_flagged_not_zero(database_url, pg, catalog, llm_se
     assert (requests, unpriced) == (1, 1)  # cost unknown is said, not hidden in a 0
 
 
+def test_265_turn_carries_the_priced_cost(database_url, pg, catalog, llm_settings):
+    """FOLLOWUP-265: the run's call carries the cost the gate priced (the usage row's)."""
+    project_id = catalog.project()
+    catalog.model(project_id, catalog.provider([project_id]), pricing=PRICED)
+    run_reconcile(database_url, llm_settings)
+
+    (turn,) = _run(database_url, llm_settings, project_id, uuid.uuid4())
+
+    assert (turn.cost_usd, turn.cost_unknown) == (Decimal(39), None)
+    ((*_, cost, _requests, _unpriced),) = _usage(pg, project_id)
+    assert cost == turn.cost_usd
+
+
+def test_265_unpriced_turn_says_why(database_url, pg, catalog, llm_settings):
+    project_id = catalog.project()
+    catalog.model(project_id, catalog.provider([project_id]), pricing='{"input_per_1m": 3}')
+    run_reconcile(database_url, llm_settings)
+
+    (turn,) = _run(database_url, llm_settings, project_id, uuid.uuid4())
+
+    assert (turn.cost_usd, turn.cost_unknown) == (None, "pricing_missing")
+
+
 def test_03c_12_usage_write_failure_counted(monkeypatch):
     """K-03c-0008 (2): a lost row never breaks the call and is counted."""
 

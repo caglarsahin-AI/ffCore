@@ -14,6 +14,7 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Any
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
@@ -299,6 +300,7 @@ async def _complete(
     run.confidence = final.get("confidence")
     usage = final.get("usage") or {}
     run.tokens_in, run.tokens_out = usage.get("prompt_tokens"), usage.get("completion_tokens")
+    unknown = _cost_fields(run, final)
     run.ended_at = _now()
     _timing_fields(run, final.get("timing") or {})
     if run.conversation_id is not None:
@@ -313,6 +315,8 @@ async def _complete(
                 ],
             )
         )
+    # Written with the run's end, so a reader of the finished run sees why its cost is NULL.
+    await _cost_unknown_event(events, unknown)
     await session.commit()
     await events.live(
         SseEvent.done,
@@ -329,6 +333,30 @@ async def _complete(
         # 14 (K-14-0003 S1): only now, after `done` and the commit, so the answer never waits
         # for memory and the job reads the finished turn.
         await memory_jobs.enqueue_after_done(settings, run.id)
+
+
+def _cost_fields(run: Run, final: dict) -> list[dict]:
+    """FOLLOWUP-265: `runs.cost_usd` is the sum of the run's priced calls. One call without
+    a cost (FOLLOWUP-69) leaves it NULL, never 0; the calls that have none are returned.
+    A run with no recorded cost at all (it stopped before setup) stays NULL."""
+    cost = final.get("cost")
+    if cost is None:
+        return []
+    unknown = list(cost.get("unknown") or [])
+    run.cost_usd = None if unknown else Decimal(cost["usd"])
+    return unknown
+
+
+async def _cost_unknown_event(events: RunEventWriter, unknown: list[dict]) -> None:
+    if unknown:
+        await events.record(
+            RunEventType.progress,
+            {
+                "stage": "cost_unknown",
+                "reasons": sorted({u["reason"] for u in unknown}),
+                "models": sorted({u["model"] for u in unknown}),
+            },
+        )
 
 
 async def _stop(
@@ -351,8 +379,11 @@ async def _stop(
     if reference:
         run.reference_id = uuid.UUID(str(reference))
     run.ended_at = _now()
+    unknown = _cost_fields(run, final)
     if run.started_at is not None:
         _timing_fields(run, final.get("timing") or {})
+    # Written with the run's end, so a reader of the finished run sees why its cost is NULL.
+    await _cost_unknown_event(events, unknown)
     await session.commit()
     payload = {
         "code": stop.code,

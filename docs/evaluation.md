@@ -46,7 +46,7 @@ direct questions only makes quality look better than it is.
 | `semantic` | cosine similarity of answer and `answer` ≥ `threshold` (default 0.8; bge-m3 dense) |
 | `llm_judge` | the rubric judge gives ≥ `pass_min` of 5 (default 4) |
 | `sql_result` | the rows of the agent's last executed `run_sql`, read again, equal `sql_result` (order-free) |
-| `latency_cost` | the run stays within `max_ms` / `max_usd` |
+| `latency_cost` | the run stays within `max_ms` / `max_usd` (cost: the run's `cost_usd`, docs/agentlar.md "Run cost"; a run without a known cost is `not_measured`, never a pass) |
 
 Unanswerable items (`answerable: false`) are scored only by holding back: the agent must not
 answer them. An item passes when every scorer that ran passed; a scorer error fails the item,

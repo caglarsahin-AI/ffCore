@@ -12,6 +12,7 @@ A sync request queues one run; a second request while a run of the same source i
 running is 409 `sync_running` (one active run per source, D3).
 """
 
+from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
@@ -133,8 +134,16 @@ def _source_error(exc: SourceError) -> ApiError:
     return invalid(exc.code, exc.detail)
 
 
-def _validate(kind: str, deployment: str | None, config: dict, secret: dict | None, settings):
-    """The driver for (kind, deployment), the validated configuration and credentials."""
+def _validate(
+    kind: str,
+    deployment: str | None,
+    config: dict,
+    secret: dict | None,
+    settings,
+    text_filter: str | None = None,
+):
+    """The driver for (kind, deployment), the validated configuration and credentials.
+    A personnel-data folder needs the pii_ner text filter (FOLLOWUP-263, karar 5)."""
     try:
         driver = registry.driver_for(kind, deployment, settings)
     except SourceError as exc:
@@ -144,10 +153,11 @@ def _validate(kind: str, deployment: str | None, config: dict, secret: dict | No
             root = paths.check_root(str(config.get("root", "")))
         except SourceError as exc:
             raise _source_error(exc) from None
-        if raw_staging.personnel_data(f"fs:{root}", f"{root}/x"):
+        if text_filter != "pii_ner" and raw_staging.personnel_data(f"fs:{root}", f"{root}/x"):
             raise invalid(
                 "prsim_requires_ner",
-                "This folder holds personnel data; it is indexed once names are masked (08).",
+                "This folder holds personnel data; it is indexed only with the pii_ner "
+                "text filter (names masked).",
             )
     try:
         normalized = driver.config_model.model_validate(config).model_dump(mode="json")
@@ -235,6 +245,8 @@ async def _out(session, source: DataSource, settings: Settings) -> DataSourceOut
         sync_mode=source.sync_mode,
         prune_max_ratio=source.prune_max_ratio,
         effective_prune_max_ratio=source.prune_max_ratio or settings.prune_max_ratio,
+        text_filter=source.text_filter,
+        text_filter_locked=await _text_filter_locked(session, source, active is not None),
         status=source.status,
         last_sync_at=source.last_sync_at,
         last_error=source.last_error,
@@ -289,7 +301,9 @@ async def create_source(
     if kb is None:
         raise not_found("knowledge_base")
     deployment = body.deployment.value if body.deployment else None
-    _, config, secret = _validate(body.kind.value, deployment, body.config, body.secret, settings)
+    _, config, secret = _validate(
+        body.kind.value, deployment, body.config, body.secret, settings, body.text_filter
+    )
     taken = await session.scalar(
         select(DataSource.id).where(
             DataSource.project_id == project_id,
@@ -311,6 +325,7 @@ async def create_source(
         schedule=body.schedule.model_dump(exclude_none=True),
         sync_mode=body.sync_mode.value,
         prune_max_ratio=body.prune_max_ratio,
+        text_filter=body.text_filter,
         status="active",
         created_by=actor.actor_id,
     )
@@ -341,17 +356,25 @@ async def update_source(
     source = await _source(session, project_id, source_id)
     if policy.config_change_needs_registrar(body.model_dump()):
         await _require_registrar(request, actor, project_id, source.kind)
-    if body.config is not None or body.secret is not None:
+    text_filter = source.text_filter
+    if body.clear_text_filter:
+        text_filter = None
+    elif body.text_filter is not None:
+        text_filter = body.text_filter
+    if text_filter != source.text_filter:
+        await _text_filter_unlocked(session, source)
+    if body.config is not None or body.secret is not None or text_filter != source.text_filter:
         stored = decrypt_json(source.secret_encrypted, settings) if source.secret_encrypted else {}
         secret = stored
         if body.secret is not None:
             secret = {k: (stored.get(k) if v == MASK else v) for k, v in body.secret.items()}
         config = body.config if body.config is not None else dict(source.config)
         _, config, secret = _validate(
-            source.kind, source.deployment, config, secret or None, settings
+            source.kind, source.deployment, config, secret or None, settings, text_filter
         )
         source.config = config
         source.secret_encrypted = encrypt_json(secret, settings) if secret else None
+        source.text_filter = text_filter
     if body.name is not None:
         source.name = body.name
     if body.schedule is not None:
@@ -365,6 +388,42 @@ async def update_source(
     if body.status is not None:
         source.status = body.status.value
     return await _out(session, source, settings)
+
+
+async def _text_filter_locked(session, source: DataSource, active: bool | None = None) -> bool:
+    """FOLLOWUP-263: the filter is fixed once the source has read anything; a change would
+    leave the earlier documents under the old filter without saying so. A queued or running
+    sync locks it too (rv022 R-022-8): the run may write items under the filter it loaded.
+    `DataSourceOut.text_filter_locked` is this rule (R-022-12)."""
+    if source.last_sync_at is not None:
+        return True
+    if active is None:
+        active = (
+            await session.scalar(
+                select(SyncRun.id)
+                .where(
+                    SyncRun.data_source_id == source.id,
+                    SyncRun.status.in_(("queued", "running")),
+                )
+                .limit(1)
+            )
+            is not None
+        )
+    if active:
+        return True
+    read = await session.scalar(
+        select(SourceItem.id).where(SourceItem.data_source_id == source.id).limit(1)
+    )
+    return read is not None
+
+
+async def _text_filter_unlocked(session, source: DataSource) -> None:
+    if await _text_filter_locked(session, source):
+        raise conflict(
+            "text_filter_locked",
+            "The text filter is fixed once the source has read anything or a sync is "
+            "queued; register a new source to use another filter.",
+        )
 
 
 @router.delete(
@@ -571,7 +630,7 @@ async def list_items(
     total = await session.scalar(select(func.count()).select_from(SourceItem).where(*conditions))
     rows = (
         await session.execute(
-            select(SourceItem, Document.status)
+            select(SourceItem, Document.status, Document.meta)
             .outerjoin(Document, Document.id == SourceItem.document_id)
             .where(*conditions)
             .order_by(SourceItem.external_id)
@@ -579,7 +638,7 @@ async def list_items(
             .offset(offset)
         )
     ).all()
-    ids = [item.id for item, _ in rows]
+    ids = [item.id for item, _, _ in rows]
     ledgers: dict = {}
     if ids:
         for ledger in (
@@ -589,21 +648,20 @@ async def list_items(
                 .order_by(SourceAttachment.name)
             )
         ).all():
-            ledgers.setdefault(ledger.source_item_id, []).append(
-                SourceAttachmentOut(
-                    name=ledger.name,
-                    size=ledger.size,
-                    gate0_status=ledger.gate0_status,
-                    gate0_reason=ledger.gate0_reason,
-                    shared=ledger.shared_from is not None,
-                )
-            )
+            ledgers.setdefault(ledger.source_item_id, []).append(ledger)
+    personnel = {
+        item.id
+        for item, _, _ in rows
+        if raw_staging.personnel_data(
+            f"{source.kind}:{(item.acl_source or {}).get('space', 'default')}", item.external_id
+        )
+    }
     data = [
         SourceItemOut(
             id=item.id,
             external_id=item.external_id,
             external_url=item.external_url,
-            title=item.title,
+            title=_masked_title(item, meta) if item.id in personnel else item.title,
             external_updated_at=item.external_updated_at,
             state=item.state,
             gate0_status=item.gate0_status,
@@ -613,11 +671,52 @@ async def list_items(
             document_status=document_status,
             default_admin=bool((item.acl_source or {}).get("default_admin")),
             updated_at=item.updated_at,
-            attachments=ledgers.get(item.id, []),
+            attachments=_attachments_out(item, ledgers.get(item.id, []), item.id in personnel),
         )
-        for item, document_status in rows
+        for item, document_status, meta in rows
     ]
     return SourceItemList(data=data, total=total or 0)
+
+
+def _masked_title(item: SourceItem, meta: dict | None) -> str:
+    """rv022 R-022-9: a personnel-data item shows the title its document was masked to
+    (pii_ner); without one, the external id only. The ledger keeps the raw title."""
+    meta = meta or {}
+    if str(meta.get("text_filter") or "").startswith("pii_ner@") and meta.get("title"):
+        return str(meta["title"])
+    return item.external_id
+
+
+def _attachments_out(
+    item: SourceItem, ledgers: list[SourceAttachment], personnel: bool
+) -> list[SourceAttachmentOut]:
+    """A personnel-data item's attachments show as `Ek <n>` (rv022 R-022-9), numbered as silver
+    numbers them (the item's downloaded names in order, ingest `_attachment_texts`); one silver
+    does not convert (skipped, shared from another item) follows after them. Raw and the
+    ledger keep the real names; the API does not show them."""
+    shown: dict = {}
+    if personnel:
+        silver = list((item.acl_source or {}).get("attachments", []))
+        rest = len(silver)
+        for ledger in ledgers:
+            own = ledger.shared_from is None and ledger.raw_path is not None
+            name = Path(ledger.raw_path).name if own else None
+            if name in silver:
+                shown[ledger.id] = silver.index(name) + 1
+            else:
+                rest += 1
+                shown[ledger.id] = rest
+        ledgers = sorted(ledgers, key=lambda x: shown[x.id])
+    return [
+        SourceAttachmentOut(
+            name=f"Ek {shown[ledger.id]}" if personnel else ledger.name,
+            size=ledger.size,
+            gate0_status=ledger.gate0_status,
+            gate0_reason=ledger.gate0_reason,
+            shared=ledger.shared_from is not None,
+        )
+        for ledger in ledgers
+    ]
 
 
 def _mapping_out(row: AclMapping) -> AclMappingOut:

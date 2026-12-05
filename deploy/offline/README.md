@@ -7,7 +7,7 @@ this git repository, not against anything inside the archive.
 | File | Where it runs | What it does |
 |---|---|---|
 | `images.txt` | (list) | every image: registry digest (checked after `docker pull`) and image id (checked after `docker load`) |
-| `models.txt` | (list) | every model weight file: Hugging Face revision, path, SHA-256, size |
+| `models.txt` | (list) | every model weight file: Hugging Face revision (commit), path, SHA-256, size; `make models` downloads exactly these commits (`REVISIONS` in `backend/ffcore/knowledge/models.py`, kept equal by a unit test), `ONLY=` takes a subset |
 | `save.sh` | preparation machine | pull + provenance check, build ids printed for `images.txt`, `docker save`, `models.tar` (only the `models.txt` files), `manifest.sha256` |
 | `load.sh` | server | `sha256sum -c` (transport), `docker load`, `models.tar` into the host models directory, then `verify.sh` |
 | `verify.sh` | server | loaded image ids and model files against `images.txt` / `models.txt`; a hub model directory or snapshot file not in `models.txt` fails (named, never deleted) |

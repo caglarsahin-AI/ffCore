@@ -4,6 +4,96 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-05 · release · Version 0.2.2 (FOLLOWUP-260 to 267)
+
+- **What:** PayCore's incremental sync moves onto FFCore data sources, plus three agent fixes.
+  The entries below for 262, 265, 266 and 267 give the detail; the four without an entry of their
+  own are:
+  - **Corporate CA (FOLLOWUP-260):** `OUTBOUND_CA_FILE` (optional, PEM) adds a CA to the
+    backend's outbound https trust, for Confluence/Jira/SharePoint Server behind a corporate CA.
+    A missing file is `outbound_ca_file_missing`, a file that does not load is
+    `outbound_ca_file_invalid`, both at startup. Every service with the shared app environment
+    needs the file mounted ([veri-kaynaklari.md](veri-kaynaklari.md)).
+  - **Preflight hosts (FOLLOWUP-261):** `scripts/m3_preflight.py --extra-internal-hosts a,b`
+    accepts the in-network hosts named in `ALLOWED_INTERNAL_HOSTS`; IP addresses, stack services
+    and names without a dot are refused.
+  - **Text filter per data source (FOLLOWUP-263):** a data source carries a named text filter
+    (`text_filter`: none, `pii_regex`, `pii_ner`). Personnel data (`prsim/` folder, `PRSIM`
+    space) is read only with `pii_ner`; the filter is fixed once the source has read anything or
+    a sync is queued (`text_filter_locked`, 409). A file name under `prsim/` is not masked.
+  - **Monthly schedule (FOLLOWUP-264):** a data source schedule may be `monthly` with `day` 1-28
+    and `at` (UTC).
+- **Upgrading from 0.2.1:** two Alembic revisions (`16_0002` adds `data_sources.text_filter`,
+  `05a_0002` adds `tool_actions.approve_every_call`); run the migrations as usual. Set
+  `FFCORE_VERSION=0.2.2`, check out tag `0.2.2` and rebuild the images. A model volume filled at
+  `main` before 262 needs `make models` again (see the 262 entry). `OUTBOUND_CA_FILE` stays empty
+  unless a corporate CA is needed. API clients that ignore unknown fields need no change.
+- **Masking memory:** `pii_ner` runs the name model in the backend (API) container; the ingest
+  worker calls it. Measured peak about 2 GB (model loaded about 1.7 GB, int8, 200,000 characters
+  in 43 s); the backend has no memory limit in the compose file.
+
+## 2026-12-05 · 07 · Approval on every call, approved arguments bound (FOLLOWUP-267)
+
+- **What:** a tool action has a new setting `approve_every_call` (default `false`; API
+  `ToolActionOut` / `ToolActionUpdate`, console action table "Ask every call"). When on, an action
+  that needs approval is asked on every call; an identical call approved earlier in the run no
+  longer answers for it (`approval_reused` is not written for that action). With the default the
+  behaviour is unchanged.
+- **What:** an approved tool call runs only if its arguments hash to the approval's `args_hash`.
+  Otherwise the tool is not called and the run fails with the new error code
+  `approval_args_mismatch`. Normal runs never meet it: the approved arguments are the ones that
+  run.
+- **Upgrading:** one Alembic revision (`05a_0002`, adds `tool_actions.approve_every_call` with
+  default `false`); run the migrations as usual. API clients that ignore unknown fields need no
+  change.
+
+## 2026-12-05 · FOLLOWUP-266 · The context budget holds as a whole
+
+- **What:** history, RAG and memory together no longer exceed what is left of
+  `limits.context_tokens` after the system prompt, tool schemas and output reserve; when their
+  shares add up to more, they give way in `context_policy.trim_order` (until now the field was
+  accepted but not used). Tool schemas over `context_policy.tools_schema_max_tokens` (default
+  1500) end the run with `tools_schema_too_large` (until now not checked). Before every model call
+  of the tool loop the prompt is checked again: the oldest history turns drop, a `budget` event
+  with `phase: "loop"` says so, and a prompt that still does not fit ends the run with
+  `context_budget_exceeded` instead of reaching the model too long. The planned `budget` event
+  adds `left`, `trim_order` and `trimmed_shares`. A fixed part that leaves nothing now fails the
+  run with `context_configuration_invalid` instead of `run_error`.
+- **What to do:** agents with many or long tool descriptions may now stop at start: raise
+  `tools_schema_max_tokens` (and `context_tokens` if the model allows) in the definition. Event
+  readers that ignore unknown fields need no change. Guide: `docs/agentlar.md`, "The context
+  budget".
+
+## 2026-12-05 · fix/265 · A finished run carries its model cost (FOLLOWUP-265)
+
+- **What:** `runs.cost_usd` (the run's `cost_usd` in the API) is now written when a run ends: the
+  sum of its model calls priced from `models.pricing`, the same price as the usage report. Before,
+  it was always empty, so an exam criterion with `max_usd` was always `not_measured`; it is now
+  measured. A call on a model without a price leaves the cost empty, never 0, and says why: the
+  `llm_call` event gets `cost_usd` and `cost_unknown` (additive), and the run ends with a
+  `progress` event `stage: cost_unknown` (docs/agentlar.md "Run cost").
+- **Upgrading:** no migration and no new configuration. Runs from before keep an empty cost.
+  Event readers that ignore unknown fields and `progress` stages need no change.
+
+## 2026-12-05 · fix · `make models` at the pinned commits, `ONLY=` subset (FOLLOWUP-262)
+
+- **What:** `make models` downloads every Hugging Face weight at the commit
+  `deploy/offline/models.txt` records, not at `main` (bge-m3, reranker, Docling layout) or the
+  tag `v2.3.0` (Docling tables), so `deploy/offline/verify.sh --models` no longer fails when
+  upstream moves. The runtime looks the weights up at the same commits; Docling's own refs are
+  written pointing at them (`model_revision_mismatch` otherwise). An `EMBED_MODEL` or
+  `RERANK_MODEL` without a pinned commit is `model_revision_unpinned`, never fetched at `main`.
+  `make models ONLY=embed,rerank,docling,ner,paddle` downloads a subset and names what it skips;
+  an unknown name is `model_group_unknown`.
+- **Upgrading:** a `model_cache` filled from `models.txt` (offline archive, or `make models` before
+  upstream moved) already holds these commits; nothing to do. A volume whose `main` snapshot
+  differs from `models.txt` now reports `model_missing`: run `make models` again (only the
+  missing groups with `ONLY=`). `make models` deletes nothing, so the old snapshot directories
+  left by the earlier `main` download stay; `deploy/offline/verify.sh --models` names them (and
+  `save.sh` stops on them). Delete only those `snapshots/<old-commit>` directories, never
+  `blobs/` (the pinned snapshot shares the unchanged files' blobs), then run
+  `verify.sh --models` again. See [bilgi-tabani.md](bilgi-tabani.md#model-weights-offline).
+
 ## 2026-12-04 · release · Version 0.2.1 (FOLLOWUP-259)
 
 - **What:** a model the LLM gateway will not serve now says so. `GET/POST/PATCH

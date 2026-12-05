@@ -8,6 +8,7 @@ through the ports, so tests run the real graph with scripted ports.
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Any, Protocol, TypedDict
 
 from ffcore.runtime.definition import AgentDefinition
@@ -31,10 +32,16 @@ class RunState(TypedDict, total=False):
     # Milliseconds spent per kind, for the "where did the time go" fields (B1).
     timing: dict[str, int]
     usage: dict[str, int]
+    # FOLLOWUP-265: the priced calls' sum (`usd`, a decimal string) and the calls that
+    # have no cost ({model, reason}); any of those leaves `runs.cost_usd` NULL.
+    cost: dict[str, Any]
     # 14: ids of the memory items in the system message (the recorded copy masks their text)
     # and whether the run may teach memory once it is completed (memory on, not opted out).
     memory_ids: list[str]
     memory_extract: bool
+    # FOLLOWUP-266: how many history messages follow the system message (oldest first); the
+    # tool loop's budget check drops them in pairs when the prompt grows past the room.
+    history_messages: int
 
 
 @dataclass
@@ -56,6 +63,10 @@ class ModelTurn:
     queue_ms: int = 0
     # LiteLLM's call id (x-litellm-call-id); None when LiteLLM did not send it (K-06a-0007).
     call_id: str | None = None
+    # FOLLOWUP-265: the quota gate's price of the call (`models.pricing` x tokens, 03c U2),
+    # or why there is none (`pricing_missing`, FOLLOWUP-69); never a 0 for unknown.
+    cost_usd: Decimal | None = None
+    cost_unknown: str | None = None
 
 
 @dataclass
@@ -102,6 +113,9 @@ class ToolRunner(Protocol):
 
     def needs_approval(self, name: str) -> bool: ...
 
+    # FOLLOWUP-267: True asks on every call; False lets an approved twin in the run answer.
+    def approve_every_call(self, name: str) -> bool: ...
+
     def max_calls(self, name: str) -> int | None: ...
 
     async def call(self, name: str, arguments: dict[str, Any]) -> ToolOutcome: ...
@@ -132,8 +146,20 @@ class ApprovalGate(Protocol):
     """07 (services.approvals.RunApprovalGate): opens the approval of one tool call."""
 
     async def open(
-        self, *, tool_call_id: str, action: str, arguments: dict[str, Any], assign_to: str
+        self,
+        *,
+        tool_call_id: str,
+        action: str,
+        arguments: dict[str, Any],
+        assign_to: str,
+        every_call: bool = False,
     ) -> ApprovalTicket: ...
+
+    async def verify(
+        self, *, approval_id: str | None, tool_call_id: str, action: str, arguments: dict[str, Any]
+    ) -> bool:
+        """FOLLOWUP-267: the arguments about to run hash to the approval's `args_hash`."""
+        ...
 
 
 class MemoryPort(Protocol):

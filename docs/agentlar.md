@@ -20,7 +20,7 @@ API contract: `backend/openapi/06a.yaml` (paths under `/api/v1/projects/{project
 | `guardrail_policy_key` | Guardrail policy (package 08), default `default`. |
 | `structured_output` | A JSON schema the final answer must match (checked at save and at the end of the run). |
 | `limits` | `max_tool_calls`, `max_turns`, `run_timeout_s` (≤ `RUN_TIMEOUT_S`; time spent waiting for an approval or an answer does not count), `context_tokens`, `output_tokens`. |
-| `context_policy` | Shares of the context budget for history, RAG and memory, and the trim order. |
+| `context_policy` | Shares of the context budget: `history_turns`, `history_max_tokens`, `rag_max_tokens`, `memory_max_tokens`, `tools_schema_max_tokens`, `output_reserve_tokens` and `trim_order` (which share gives way first). See "The context budget" under Runs. |
 | `answer_rules` | `cite_sources`, `unknown_reply`, `confidence_formula` (`cited` or `max`), `confidence_threshold`, `show_confidence`, `max_answer_tokens`. |
 | `reasoning` | `none` (default) or `model_default`. |
 | `runtime_profile` | Reserved; the first version has one value, `default`. Any other value is refused (422). |
@@ -254,6 +254,32 @@ outcome label, confidence).
   `output.pre`; otherwise tokens stream as they are written.
 - A model fallback happens only with an active `chat-fallback` model; it is a `fallback` event.
 
+### The context budget
+
+`prepare` plans the budget (FOLLOWUP-266). The fixed part is the system prompt, the tool schemas
+and `output_reserve_tokens`; what `limits.context_tokens` leaves after it (`left`) is shared:
+
+- Tool schemas over `tools_schema_max_tokens` end the run at start with `tools_schema_too_large`;
+  they are never cut. A fixed part that leaves nothing is `context_configuration_invalid`.
+- History, RAG and memory each get their `*_max_tokens` share, at most `left`. When the three
+  together exceed `left`, the shares give way in `trim_order`: the first named loses tokens
+  first, then the next, until the three fit. With the default `["history", "rag", "memory"]`
+  history gives way before the sources.
+- Within a share, history loses its oldest turns (beyond `history_turns` as well; there is no
+  summary yet, FOLLOWUP-88), RAG its lowest-ranked chunks (never cut in half), memory its items.
+
+The `budget` event (`phase: "planned"`) shows the plan: `planned` has `context_tokens`, `fixed`,
+`left`, the three `*_share` values, `trim_order` and `trimmed_shares` (tokens each share gave
+way); `used` and `dropped` show what went in and what was left out.
+
+Before every model call the whole prompt (messages, tool schemas, output reserve) is checked
+again, since tool results make it grow. The oldest history turns drop first; RAG and memory stay,
+because the model has already seen and may have cited them, and a tool result is never cut. When
+something drops, a `budget` event with `phase: "loop"` (and the call's `iteration`) says so:
+`used: {total, limit}`, `dropped: {history_turns}`, `fits`. A prompt that still does not fit ends
+the run with `context_budget_exceeded` (partial output kept). The token counts are the same
+estimate as everywhere in the platform (words and characters, not the model's tokenizer).
+
 ### Workers, queues and the model slot (C10)
 
 Runs are arq jobs: `agent-worker` serves `llm-interactive` (chat, test panel), `agent-worker-bg`
@@ -316,6 +342,21 @@ step, and LiteLLM's generation under the `agent.model` span. `run_events` holds 
 order; `llm_call` events carry `litellm_call_id`. Platform rules come from the Langfuse prompt
 `platform_rules` (seeded by `make seed-prompts` from `backend/prompts/platform_rules.md`).
 
+## Run cost
+
+A finished run (completed, or ended by a stop such as a limit or a cancel) carries the cost of its model
+calls in `runs.cost_usd` (USD, the run's `cost_usd` in the API). Each call is priced the way the
+quota gate and the usage report price it: the model's `pricing` (per 1M input and output tokens)
+times the call's tokens, the fallback's price when the fallback answered. Each `llm_call` event
+carries the call's `cost_usd` (a decimal string). A call on a model without a price leaves the
+run's `cost_usd` empty (`null`), never 0: its `llm_call` event says `cost_unknown:
+"pricing_missing"` and the run ends with a `progress` event `{"stage": "cost_unknown",
+"reasons": [...], "models": [...]}`. Other reasons: `usage_not_reported` (LiteLLM reported no
+input or output token count for the call; the quota still counts what was reported),
+`cost_not_reported` (the call reported no cost) and `cost_not_recorded` (a run resumed from a checkpoint written before 0.2.2). A run that
+stopped before it was set up has no cost. Runs from before 0.2.2 keep `null`. The evaluation's
+`latency_cost` scorer reads this value for `max_usd` (docs/evaluation.md).
+
 ## Error codes
 
 Every stop is a coded `error` event and the run's `error_code`; nothing ends silently.
@@ -333,6 +374,9 @@ Every stop is a coded `error` event and the run's `error_code`; nothing ends sil
 | `knowledge_base_not_found`, `search_http_<status>` or the search API's own code | the knowledge search failed |
 | `tool_not_found`, `tool_not_discovered`, `tool_action_unavailable`, `tool_name_invalid`, `tool_needs_run_user` | an agent's MCP tool or action cannot be used (05a registry); the run ends at start |
 | `structured_output_invalid` | the final answer does not match `structured_output` |
+| `tools_schema_too_large` | the agent's tool schemas are over `context_policy.tools_schema_max_tokens`; the run ends at start |
+| `context_configuration_invalid` | the system prompt, tool schemas and output reserve leave nothing of `context_tokens`; the run ends at start |
+| `context_budget_exceeded` | before a model call the prompt does not fit `context_tokens`, even with every history turn dropped (usually a large tool result) |
 | `cancelled`, `abandoned` | explicit cancel; nobody listening past the grace time |
 | `worker_retries_exhausted` | the worker was stopped three times during the run |
 | `source_deleted` | a document the run showed as a source was deleted while the run was still going or waiting; the run does not continue with its text |

@@ -43,8 +43,10 @@ test-ner-latency:
 # 04a: the one step that downloads model weights (bge-m3, reranker, Docling, PaddleOCR tr) into
 # the model_cache volume. It connects out (airgap: HF_ENDPOINT = the internal mirror) and is
 # run by the user, once per installation; everything else is offline (r1 MAJOR-6, K-04a-0020).
+# FOLLOWUP-262: at the commits deploy/offline/models.txt pins; ONLY=embed,rerank,docling,ner,paddle
+# takes a subset (the rest is named as skipped).
 models:
-	cd backend && HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 python -m ffcore.knowledge.models download
+	cd backend && HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 python -m ffcore.knowledge.models download$(if $(ONLY), --only $(ONLY))
 
 # Every weight and where it is looked for; offline; exit 1 when one is missing.
 models-check:

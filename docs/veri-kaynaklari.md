@@ -46,11 +46,14 @@ cancelled; a running raw run stops between two items (no deletion, no cursor mov
 
 ## Schedule
 
-A source syncs on one of four fixed choices (no cron strings): `manual`, `hourly` (minute),
-`daily` (`HH:MM`), `weekly` (weekday 0 = Monday, `HH:MM`). Times are **UTC**. An invalid schedule
-(`25:00`, `2am`, an unknown kind, a missing or extra field, minute outside 0-59) is
-`422 schedule_invalid`; the message starts with the field (`schedule.at: …`) and the console shows
-it under that field. The default for a
+A source syncs on one of five fixed choices (no cron strings): `manual`, `hourly` (minute),
+`daily` (`HH:MM`), `weekly` (weekday 0 = Monday, `HH:MM`), `monthly` (day 1-28, `HH:MM`; for
+example `{"kind": "monthly", "day": 1, "at": "02:00"}`). Days 29-31 are not offered because not
+every month has them. Times are **UTC**. An invalid schedule (`25:00`, `2am`, an unknown kind, a
+missing or extra field, minute outside 0-59, day outside 1-28) is `422 schedule_invalid`; the
+message starts with the field (`schedule.at: …`, `schedule.day: day must be 1-28`) and the console
+shows it under that field. A monthly source's slot is that day of each month; before this month's
+slot has come, the last slot is last month's. The default for a
 new source is `daily` at `02:00` UTC (out of office hours; ingest slows chat on CPU). A scheduled
 run is a raw **delta**, except when the source's last completed full run is
 `FULL_SYNC_EVERY_DAYS` old (default 7; `0` = never): then that scheduled run is a **full** run
@@ -104,6 +107,32 @@ A downloaded attachment is converted with its page and joins the page's text und
 `Ek: <file name>`; a data dump (log, stack trace, JSON) is recorded `data_dump:<kind>` and not
 indexed, while the page still is.
 
+## Text filter
+
+A source may carry a named **text filter** (`text_filter`, FOLLOWUP-263), the same filters as
+`ingest-raw`: `pii_regex` masks e-mail addresses, phone numbers, national ids, IBANs and card
+numbers; `pii_ner` masks those and person names (the name recognition model in the ingest
+worker). Silver, chunks and the document metadata (title, breadcrumb, attachment names) are
+masked; the raw layer keeps what the source returned. The default is none.
+
+- A personnel-data source (a PRSIM Jira project or Confluence space, a `prsim…` folder) is read
+  only with `pii_ner`; any other choice is `422 prsim_requires_ner`.
+- The filter is fixed once the source has read anything or while a sync is queued or running
+  (`409 text_filter_locked`; the source shows it as `text_filter_locked`): changing it would
+  leave the earlier documents under the old filter without saying so. Register a new source for
+  another filter. Each run checks the filter again: a personnel-data item reaches silver only
+  while the source's filter is `pii_ner` (`prsim_requires_ner` otherwise), and a reindex refuses
+  a personnel-data document written without a filter.
+- Raw and the item ledger keep the source's titles and attachment names; the item list
+  (`GET …/items`) shows a personnel-data item with its masked title (or its id) and its
+  attachments as `Ek <n>`, numbered as in silver.
+- A file name is not masked: for a `fs` source the path under the root
+  (`prsim/<file name>`) becomes the document name and shows in search results, chat sources
+  and the item list. Name files in a personnel-data folder without person names.
+- Choosing or clearing it needs the kind's registrar, like a change of what the source reads.
+- Each document records the filter it was written with (`metadata.text_filter`,
+  `<name>@<version>`); a reindex from raw applies the same one.
+
 ## Permissions (ACL)
 
 The source reports groups for each item; `acl_mappings` maps a group to one platform role or one
@@ -153,7 +182,8 @@ A delta lists files whose modification time is newer than the cursor and compare
 A file that keeps an old modification time (moved, renamed, copied with its original date, e.g.
 `cp -p`, `robocopy /COPY:DAT`) is not seen by a delta; scheduled runs are deltas, so run a
 **full** sync after such a change (it also finds deleted files). A folder named like a personnel-data source
-(`prsim…`) is refused (`prsim_requires_ner`) until names are masked (08).
+(`prsim…`) is refused (`prsim_requires_ner`) unless the source's text filter is `pii_ner`
+("Text filter" above).
 
 ## Confluence
 
@@ -171,7 +201,43 @@ A credential that does not fit the deployment is refused (`422 secret_invalid`);
 that points at the platform itself is `400 endpoint_is_platform`. Cloud needs outbound HTTP:
 refused with `OFFLINE=true` (`source_kind_unavailable`); with the egress overlay the sync
 worker goes through the forward proxy (add the site to `EGRESS_ALLOWLIST`). A Server/Data
-Center host inside the network goes into `ALLOWED_INTERNAL_HOSTS`.
+Center host inside the network goes into `ALLOWED_INTERNAL_HOSTS`. On the PayCore server the M3
+preflight then needs the same hosts: `scripts/m3_preflight.py --extra-internal-hosts <the hosts>`.
+
+**Corporate CA (https).** Outbound calls trust the image's system trust store only; the
+environment's `SSL_CERT_FILE` is not read. A Data Center host whose certificate a corporate CA
+signed fails the TLS check until the CA bundle is given with `OUTBOUND_CA_FILE` (FOLLOWUP-260).
+The bundle is added to the system store, not used instead of it. Every service that takes the
+shared app environment (`x-app-env` in `deploy/docker-compose.yml`) reads the setting and needs
+the mount: mount it read-only into each one listed below, then set
+`OUTBOUND_CA_FILE=/etc/ffcore/corp-ca.pem`:
+
+```yaml
+# compose.override.yaml (the operator's file, not in the repository)
+services:
+  backend:          # connection test, the console's counts
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  sync-worker:      # the sync runs
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  agent-worker:     # tools that call the same host (the Jira tool, an MCP server)
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  agent-worker-bg:
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  worker:
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  channel-listener: # when it runs (channels, 15)
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  migrate:          # runs before the backend starts; without the mount the stack does not start
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  tools:            # docker compose run --rm tools ... (dev and ops commands)
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+```
+
+The setting is shared by every service, so a container without the mount stops at start-up
+(`outbound_ca_file_missing`) instead of failing later in a call; a file that is not a PEM bundle
+(empty, DER, the wrong file) stops it the same way (`outbound_ca_file_invalid`). The same applies
+to Jira. `OUTBOUND_CA_FILE` covers the backend's outbound https calls only: the SMTP
+notification (`services/notify.py`) and LiteLLM's calls to model providers do not use it.
 
 **Cloud attachments.** Confluence Cloud attachments are **not downloaded in this release**.
 Confluence Cloud answers an attachment download with a redirect to its media host, and no source
@@ -354,7 +420,7 @@ of a source whose knowledge base is gone fails `kb_deleted` and writes nothing.
 
 | Method and path | Purpose |
 |---|---|
-| `GET`, `POST /data-sources` | list, register (`kind`, `config`, `secret`, `schedule`, `sync_mode`, `prune_max_ratio`) |
+| `GET`, `POST /data-sources` | list, register (`kind`, `config`, `secret`, `schedule`, `sync_mode`, `prune_max_ratio`, `text_filter`) |
 | `GET`, `PATCH`, `DELETE /data-sources/{id}` | read, change (kind, deployment and knowledge base are fixed), delete |
 | `POST /{id}/test` | reach the source, return its item count or an error code |
 | `POST /{id}/sync` | `{layer, mode, force_prune}` → 202 with the queued run |
@@ -373,7 +439,7 @@ Error codes: `path_outside_base` (400), `fs_source_superadmin_only` (403),
 `config_invalid`, `secret_required`, `secret_unexpected`, `secret_invalid`, `schedule_invalid`,
 `fs_root_missing`, `prsim_requires_ner`, `force_prune_requires_full`, `acl_mapping_target`,
 `acl_mapping_duplicate`, `acl_mapping_user_not_member` (422), `data_source_key_taken`,
-`data_source_paused`, `data_source_has_items`, `sync_running`, `sync_run_finished`,
+`text_filter_locked`, `data_source_paused`, `data_source_has_items`, `sync_running`, `sync_run_finished`,
 `knowledge_base_has_sources` (409), `queue_unavailable` (503). Run errors (in the run row):
 `prune_refused` (with the count, ratio, limit and source count; a delta adds `cursor kept`),
 `kb_deleted`, `count_failed`, `listing_failed`, `prune_failed`, `raw_failed`, `run_abandoned`.
@@ -395,6 +461,7 @@ writes new ones), `pagination_loop`, `foreign_url` for the run.
 | `ATTACHMENT_MIN_DATE` | empty | Kapı 0 date rule for attachments (`YYYY-MM-DD`) |
 | `FULL_SYNC_EVERY_DAYS` | `7` | a scheduled run is full when the last full is this old; `0` = never |
 | `ARQ_QUEUE_SYNC` | `sync` | the sync worker's queue (test runs use another) |
+| `OUTBOUND_CA_FILE` | empty | corporate CA bundle (PEM) outbound https trusts on top of the system store; a missing file stops the start |
 | `SYNC_WORKER_MEM_LIMIT` | `2g` | sync-worker container memory (a file is read whole, up to 500 MB) |
 
 ## Services

@@ -17,6 +17,7 @@ import hashlib
 import json
 import re
 import time
+from decimal import Decimal
 from typing import Any
 
 from jsonschema import Draft202012Validator
@@ -32,7 +33,9 @@ from ffcore.runtime.contracts import RunEventType, RunStatus, SseEvent
 from ffcore.runtime.definition import DEFAULT_APPROVER, approval_name
 from ffcore.runtime.prompting import (
     DECLINE_PATTERN,
+    BudgetError,
     Source,
+    check_loop,
     fit_history,
     fit_sources,
     plan_budget,
@@ -117,7 +120,10 @@ async def prepare(state: RunState, runtime: Runtime[RunContext]) -> dict:
     await ctx.boundary("prepare")
     d = ctx.definition
     system = system_message(ctx.system)
-    budget = plan_budget(d, system, ctx.tools.schemas())
+    try:
+        budget = plan_budget(d, system, ctx.tools.schemas())
+    except BudgetError as exc:
+        raise StopRun(RunStatus.failed, exc.code, exc.message) from exc
     ctx.budget = budget
     history = fit_history(budget, ctx.history, d.context_policy.history_turns)
     memory_block, memory_ids, memory_note = await _memory(ctx, state["question"], budget)
@@ -141,8 +147,10 @@ async def prepare(state: RunState, runtime: Runtime[RunContext]) -> dict:
         "pending_tool": None,
         "timing": {},
         "usage": {"prompt_tokens": 0, "completion_tokens": 0},
+        "cost": {"usd": "0", "unknown": []},
         "memory_ids": memory_ids,
         "memory_extract": memory_note.get("memory") == "on",
+        "history_messages": len(history),
     }
 
 
@@ -368,7 +376,24 @@ async def model(state: RunState, runtime: Runtime[RunContext]) -> dict:
         if ready:
             await ctx.events.live(SseEvent.token, {"text": ready})
 
-    outgoing = await _egress_messages(ctx, state["messages"])
+    # FOLLOWUP-266: every call checks the whole prompt again (tool results grow it); what drops
+    # is in a `budget` event, a prompt that cannot fit ends the run with a code.
+    check = check_loop(
+        d, state["messages"], ctx.tools.schemas(), state.get("history_messages") or 0
+    )
+    if check.dropped_turns or not check.fits:
+        await ctx.events.record(RunEventType.budget, check.event(), iteration=iteration)
+    if not check.fits:
+        raise StopRun(
+            RunStatus.failed,
+            "context_budget_exceeded",
+            f"the prompt ({check.total} tokens) exceeds the room of context_tokens "
+            f"{d.limits.context_tokens} ({check.limit} after tool schemas and output reserve)",
+            partial=state.get("answer"),
+            limit="context_tokens",
+        )
+    messages = check.messages
+    outgoing = await _egress_messages(ctx, messages)
     try:
         turn = await ctx.model.call(
             outgoing,
@@ -386,6 +411,7 @@ async def model(state: RunState, runtime: Runtime[RunContext]) -> dict:
     usage = dict(state.get("usage") or {})
     for key in ("prompt_tokens", "completion_tokens"):
         usage[key] = usage.get(key, 0) + int((turn.usage or {}).get(key) or 0)
+    cost = add_cost(state.get("cost"), turn)
     await ctx.events.record(
         RunEventType.llm_call,
         {
@@ -393,6 +419,8 @@ async def model(state: RunState, runtime: Runtime[RunContext]) -> dict:
             "litellm_call_id": turn.call_id,
             "finish_reason": turn.finish_reason,
             "usage": turn.usage,
+            "cost_usd": str(turn.cost_usd) if turn.cost_usd is not None else None,
+            "cost_unknown": None if turn.cost_usd is not None else _cost_reason(turn),
             "ms": turn.ms,
             "queue_ms": turn.queue_ms,
             "tool_calls": [c.name for c in turn.tool_calls],
@@ -418,11 +446,30 @@ async def model(state: RunState, runtime: Runtime[RunContext]) -> dict:
         ]
     return {
         "iteration": iteration,
-        "messages": [*state["messages"], assistant],
+        "messages": [*messages, assistant],
+        "history_messages": check.history_messages,
         "answer": turn.content,
         "usage": usage,
+        "cost": cost,
         "timing": _add_time(state, "model", turn.ms),
     }
+
+
+def _cost_reason(turn) -> str:
+    return turn.cost_unknown or "cost_not_reported"
+
+
+def add_cost(cost: dict[str, Any] | None, turn) -> dict[str, Any]:
+    """FOLLOWUP-265: the run's cost so far plus this call. A checkpoint from before the
+    cost was kept has no `cost`: what it spent is unknown (`cost_not_recorded`), not 0."""
+    if cost is None:
+        cost = {"usd": "0", "unknown": [{"model": turn.model, "reason": "cost_not_recorded"}]}
+    out = {"usd": cost["usd"], "unknown": list(cost.get("unknown") or [])}
+    if turn.cost_usd is None:
+        out["unknown"].append({"model": turn.model, "reason": _cost_reason(turn)})
+    else:
+        out["usd"] = str(Decimal(out["usd"]) + turn.cost_usd)
+    return out
 
 
 def _unanswered(state: RunState) -> list[dict[str, Any]]:
@@ -515,8 +562,14 @@ async def tool_guard(state: RunState, runtime: Runtime[RunContext]) -> dict:
             raise StopRun(RunStatus.failed, "approval_gate_missing", detail=name)
         # 07: the approval record (idempotent per tool call); an approved twin answers.
         ticket = await ctx.approvals.open(
-            tool_call_id=call["id"], action=name, arguments=masked, assign_to=assign_to
+            tool_call_id=call["id"],
+            action=name,
+            arguments=masked,
+            assign_to=assign_to,
+            every_call=ctx.tools.approve_every_call(name),
         )
+        # FOLLOWUP-267 (b): `tools` checks what runs against this approval's args_hash.
+        pending["approval_id"] = ticket.approval_id
         if ticket.reused:
             pending["kind"] = "approved"
             await ctx.events.record(
@@ -635,6 +688,21 @@ async def _search_tool(ctx: RunContext, state: RunState, arguments: dict) -> tup
     return text or "No matching passages.", _source_payload(hits)
 
 
+async def _check_approved_arguments(ctx: RunContext, pending: dict) -> None:
+    """FOLLOWUP-267 (b): an approved call runs only with the arguments its approval hashed; any
+    other arguments fail the run (`approval_args_mismatch`, the run's `error` event) unrun."""
+    if ctx.approvals is None:
+        raise StopRun(RunStatus.failed, "approval_gate_missing", detail=pending["name"])
+    bound = await ctx.approvals.verify(
+        approval_id=pending.get("approval_id"),
+        tool_call_id=pending["id"],
+        action=pending["name"],
+        arguments=pending["arguments"],
+    )
+    if not bound:
+        raise StopRun(RunStatus.failed, "approval_args_mismatch", detail=pending["name"])
+
+
 async def tools(state: RunState, runtime: Runtime[RunContext]) -> dict:
     ctx = runtime.context
     await ctx.boundary("tools")
@@ -647,6 +715,8 @@ async def tools(state: RunState, runtime: Runtime[RunContext]) -> dict:
     elif name == SEARCH_TOOL:
         text, new_sources = await _search_tool(ctx, state, pending["arguments"])
     else:
+        if pending["kind"] == "approved":
+            await _check_approved_arguments(ctx, pending)
         outcome = await ctx.tools.call(name, pending["arguments"])
         text, truncated, is_error = outcome.text, outcome.truncated, outcome.is_error
         error_code = outcome.error_code

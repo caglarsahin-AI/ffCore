@@ -4,6 +4,7 @@ Profile differences are configuration values, never `if profile` branches (PLAN 
 """
 
 import os
+import ssl
 from datetime import date
 from functools import lru_cache
 from typing import Annotated, Literal
@@ -50,6 +51,23 @@ def _plain_proxy_origin(value: str) -> str:
 # reads (Settings, services/mcp_server_common.McpServiceSettings) declares a field of this type
 # (K-HKE-0010: a class without it broke mcp-sql).
 EgressProxyUrl = Annotated[str, AfterValidator(_plain_proxy_origin)]
+
+
+def check_outbound_ca_file(path: str) -> None:
+    """FOLLOWUP-260: OUTBOUND_CA_FILE names a PEM bundle in this container, checked once at
+    start-up (an empty, DER or wrong file would otherwise fail every outbound call)."""
+    if not os.path.isfile(path):
+        raise ValueError(
+            "outbound_ca_file_missing: OUTBOUND_CA_FILE does not name a file in this "
+            "container (mount the corporate CA bundle, docs/veri-kaynaklari.md)"
+        )
+    try:
+        ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).load_verify_locations(cafile=path)
+    except (ssl.SSLError, OSError) as error:
+        raise ValueError(
+            "outbound_ca_file_invalid: OUTBOUND_CA_FILE is not a PEM CA bundle "
+            f"({error}; docs/veri-kaynaklari.md)"
+        ) from error
 
 
 class Settings(BaseSettings):
@@ -278,6 +296,10 @@ class Settings(BaseSettings):
     ldap_id_attr: str = "objectGUID"
     # Enterprise CA bundle for ldaps (12 PENDING_ENV); unset: the system trust store.
     ldap_ca_file: str | None = None
+    # FOLLOWUP-260: an extra CA bundle every outbound https call trusts (on top of the image's
+    # system trust store, not instead of it): Confluence/Jira Data Center behind a corporate CA.
+    # Unset: the system store only (SSL_CERT_FILE is not read, trust_env=False).
+    outbound_ca_file: str | None = None
     # Connect and each directory answer.
     ldap_timeout_s: int = Field(default=10, gt=0)
     # A new directory account joins this project as user/read (a project key); unset: none.
@@ -398,6 +420,7 @@ class Settings(BaseSettings):
         "ldap_bind_password",
         "ldap_user_base",
         "ldap_ca_file",
+        "outbound_ca_file",
         "default_project_for_new_users",
         "oidc_issuer",
         "oidc_client_id",
@@ -431,6 +454,12 @@ class Settings(BaseSettings):
                 "transcriber, and this build has none; leave it false (videos are recorded as "
                 "video_disabled and can be reconverted later with the video preset)"
             )
+        return self
+
+    @model_validator(mode="after")
+    def _outbound_ca_exists(self) -> "Settings":
+        if self.outbound_ca_file is not None:
+            check_outbound_ca_file(self.outbound_ca_file)
         return self
 
     @model_validator(mode="after")

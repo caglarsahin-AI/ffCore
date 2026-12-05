@@ -261,7 +261,8 @@ async def update_tool_action(
     session: SessionDep,
     resource_id: ToolIdDep,
 ):
-    """enabled, needs_approval, max_calls_per_run and timeout_s; discovery never changes them."""
+    """enabled, needs_approval, approve_every_call, max_calls_per_run and timeout_s; discovery
+    never changes them."""
     tool = await _get(session, project_id, tool_id)
     action = await _action(session, tool, action_name)
     for field, value in body.model_dump(exclude_unset=True).items():

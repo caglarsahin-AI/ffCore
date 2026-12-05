@@ -536,6 +536,8 @@ export interface components {
             };
             /** Needs Approval */
             needs_approval: boolean;
+            /** Approve Every Call */
+            approve_every_call: boolean;
             /** Enabled */
             enabled: boolean;
             /** Max Calls Per Run */

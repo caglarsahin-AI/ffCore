@@ -844,9 +844,16 @@ async def check_reindex_silver(
     for _, filename, meta in rows:
         meta = meta or {}
         label = str(meta.get("text_filter") or "")
-        if label.startswith("pii_regex@") and raw_staging.personnel_data(
-            str(meta.get("source") or ""), filename
-        ):
+        personnel_data = raw_staging.personnel_data(str(meta.get("source") or ""), filename)
+        if personnel_data and not label:
+            # rv022 R-022-8: a personnel-data record without a filter label would be reconverted
+            # with names unmasked; no flag opens that (the M3 mode is pii_regex, labelled).
+            raise ReindexRefused(
+                "prsim_requires_ner",
+                f"{filename} is personnel data written without a text filter; ingest it again "
+                "with pii_ner",
+            )
+        if label.startswith("pii_regex@") and personnel_data:
             if not accept_personnel_data:
                 raise ReindexRefused(
                     "prsim_requires_ner",

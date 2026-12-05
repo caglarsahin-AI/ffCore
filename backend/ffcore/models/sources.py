@@ -71,6 +71,9 @@ class DataSource(Timestamps, Base):
             "prune_max_ratio IS NULL OR (prune_max_ratio > 0 AND prune_max_ratio <= 1)",
             name="prune_max_ratio",
         ),
+        CheckConstraint(
+            "text_filter IS NULL OR text_filter IN ('pii_regex', 'pii_ner')", name="text_filter"
+        ),
         Index(
             "uq_data_sources_project_key_live",
             "project_id",
@@ -98,6 +101,9 @@ class DataSource(Timestamps, Base):
     )
     sync_mode: Mapped[str] = mapped_column(Text, server_default=sql_text("'delta'"))
     prune_max_ratio: Mapped[float | None] = mapped_column(Float)
+    # FOLLOWUP-263: the named text filter (19) silver, gold and the metadata get; raw
+    # stays as read. NULL: none. Fixed once the source has synced (text_filter_locked).
+    text_filter: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(Text, server_default=sql_text("'active'"))
     last_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_error: Mapped[str | None] = mapped_column(Text)
