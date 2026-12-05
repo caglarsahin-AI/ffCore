@@ -1,7 +1,7 @@
 """05a-2: tool_actions.approve_every_call (FOLLOWUP-267)
 
 Revision ID: 05a_0002
-Revises: 15_0002
+Revises: 16_0002
 Create Date: 2026-12-05
 
 - `tool_actions.approve_every_call`: an action that needs approval asks on every call; an approved
@@ -15,7 +15,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "05a_0002"
-down_revision = "15_0002"
+down_revision = "16_0002"  # 0.2.2: above FOLLOWUP-263, one head
 branch_labels = None
 depends_on = None
 

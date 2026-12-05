@@ -12,10 +12,10 @@ def _column(db):
 def test_267_migration_approve_every_call_round_trip(scratch_db):
     db = scratch_db
     heads = [line for line in db.run("heads").splitlines() if line.strip()]
-    assert len(heads) == 1
+    assert len(heads) == 1 and heads[0].startswith("05a_0002")  # above 16_0002 (0.2.2)
     nullable, default = _column(db)
     assert nullable == "NO" and default == "false"
-    db.alembic("downgrade", "15_0002")
+    db.alembic("downgrade", "16_0002")
     assert _column(db) is None
     assert "tool_actions" in db.tables()
     db.alembic("upgrade", "heads")

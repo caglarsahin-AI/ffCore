@@ -164,7 +164,7 @@ def test_263_filter_is_locked_after_the_first_sync(src_world, fake_ner):
 def test_263_migration_16_0002_round_trip(scratch_db):
     db = scratch_db
     heads = [line for line in db.run("heads").splitlines() if line.strip()]
-    assert len(heads) == 1 and heads[0].startswith("16_0002")
+    assert len(heads) == 1 and heads[0].startswith("05a_0002")  # FOLLOWUP-267 above 16_0002
 
     def columns():
         return {

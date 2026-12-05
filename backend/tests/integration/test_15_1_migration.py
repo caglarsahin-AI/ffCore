@@ -20,8 +20,9 @@ def _columns(db, table) -> set[str]:
 def test_15_1_migration_schema_and_roundtrip(scratch_db):
     db = scratch_db
     heads = [line for line in db.run("heads").splitlines() if line.strip()]
-    # 15_0002 (15-2, channel_threads) sits above 15_0001, 16_0002 (FOLLOWUP-263) above it: one head.
-    assert len(heads) == 1 and "16_0002" in heads[0]
+    # 15_0002 (15-2, channel_threads) sits above 15_0001, 16_0002 (FOLLOWUP-263) above it and
+    # 05a_0002 (FOLLOWUP-267) above that: one head.
+    assert len(heads) == 1 and "05a_0002" in heads[0]
     assert {"channels", "channel_bindings", "channel_identities"} <= db.tables()
     assert {"ck_channels_kind", "ck_channels_status"} <= _checks(db, "channels")
     assert {"ck_channel_bindings_scope", "ck_channel_bindings_room"} <= _checks(

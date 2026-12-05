@@ -51,7 +51,7 @@ def test_16_1_migration_round_trip(scratch_db):
     # 17_0001 sits above 16_0001 (17-1 rebase), 15_0001 above 17_0001 (15-1) and 15_0002 above
     # 15_0001 (15-2), 16_0002 (FOLLOWUP-263, a column) above 15_0002: one head, and their tables go
     # down with it.
-    assert len(heads) == 1 and heads[0].startswith("16_0002")
+    assert len(heads) == 1 and heads[0].startswith("05a_0002")  # FOLLOWUP-267 above 16_0002
     schema = db.tables()
     assert TABLES <= schema
     db.run("downgrade", "14_0001")
