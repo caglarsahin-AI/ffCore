@@ -171,7 +171,43 @@ A credential that does not fit the deployment is refused (`422 secret_invalid`);
 that points at the platform itself is `400 endpoint_is_platform`. Cloud needs outbound HTTP:
 refused with `OFFLINE=true` (`source_kind_unavailable`); with the egress overlay the sync
 worker goes through the forward proxy (add the site to `EGRESS_ALLOWLIST`). A Server/Data
-Center host inside the network goes into `ALLOWED_INTERNAL_HOSTS`.
+Center host inside the network goes into `ALLOWED_INTERNAL_HOSTS`. On the PayCore server the M3
+preflight then needs the same hosts: `scripts/m3_preflight.py --extra-internal-hosts <the hosts>`.
+
+**Corporate CA (https).** Outbound calls trust the image's system trust store only; the
+environment's `SSL_CERT_FILE` is not read. A Data Center host whose certificate a corporate CA
+signed fails the TLS check until the CA bundle is given with `OUTBOUND_CA_FILE` (FOLLOWUP-260).
+The bundle is added to the system store, not used instead of it. Every service that takes the
+shared app environment (`x-app-env` in `deploy/docker-compose.yml`) reads the setting and needs
+the mount: mount it read-only into each one listed below, then set
+`OUTBOUND_CA_FILE=/etc/ffcore/corp-ca.pem`:
+
+```yaml
+# compose.override.yaml (the operator's file, not in the repository)
+services:
+  backend:          # connection test, the console's counts
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  sync-worker:      # the sync runs
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  agent-worker:     # tools that call the same host (the Jira tool, an MCP server)
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  agent-worker-bg:
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  worker:
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  channel-listener: # when it runs (channels, 15)
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  migrate:          # runs before the backend starts; without the mount the stack does not start
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+  tools:            # docker compose run --rm tools ... (dev and ops commands)
+    volumes: ["/etc/pki/corp-ca.pem:/etc/ffcore/corp-ca.pem:ro"]
+```
+
+The setting is shared by every service, so a container without the mount stops at start-up
+(`outbound_ca_file_missing`) instead of failing later in a call; a file that is not a PEM bundle
+(empty, DER, the wrong file) stops it the same way (`outbound_ca_file_invalid`). The same applies
+to Jira. `OUTBOUND_CA_FILE` covers the backend's outbound https calls only: the SMTP
+notification (`services/notify.py`) and LiteLLM's calls to model providers do not use it.
 
 **Cloud attachments.** Confluence Cloud attachments are **not downloaded in this release**.
 Confluence Cloud answers an attachment download with a redirect to its media host, and no source
@@ -395,6 +431,7 @@ writes new ones), `pagination_loop`, `foreign_url` for the run.
 | `ATTACHMENT_MIN_DATE` | empty | Kapı 0 date rule for attachments (`YYYY-MM-DD`) |
 | `FULL_SYNC_EVERY_DAYS` | `7` | a scheduled run is full when the last full is this old; `0` = never |
 | `ARQ_QUEUE_SYNC` | `sync` | the sync worker's queue (test runs use another) |
+| `OUTBOUND_CA_FILE` | empty | corporate CA bundle (PEM) outbound https trusts on top of the system store; a missing file stops the start |
 | `SYNC_WORKER_MEM_LIMIT` | `2g` | sync-worker container memory (a file is read whole, up to 500 MB) |
 
 ## Services
