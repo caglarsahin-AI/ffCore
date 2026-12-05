@@ -2255,7 +2255,19 @@
       "pruneRatioHint": "Largest share of items one sync may delete without confirmation; empty keeps {ratio}.",
       "ratioInvalid": "Enter a number above 0 and at most 1.",
       "save": "Save",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "text_filter": "Text filter",
+      "textFilters": {
+        "none": "None",
+        "pii_regex": "Personal data patterns (pii_regex)",
+        "pii_ner": "Personal data patterns and person names (pii_ner)"
+      },
+      "textFilterHints": {
+        "none": "Text is indexed as read. A personnel-data source needs pii_ner.",
+        "pii_regex": "E-mail, phone, national id, IBAN and card numbers are masked before indexing; the source copy is kept as read.",
+        "pii_ner": "Person names are masked too (name recognition model). Required for personnel data."
+      },
+      "textFilterLocked": "Fixed once the source has read anything or a sync is queued; register a new source to use another filter."
     },
     "back": "Data sources",
     "detailDescription": "What this source reads, how it syncs, its runs and items, and who may read its documents.",

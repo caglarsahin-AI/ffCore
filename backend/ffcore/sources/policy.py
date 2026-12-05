@@ -20,8 +20,9 @@ REGISTRATION = {
     "jira": PROJECT_ADMIN,
     "sharepoint": PROJECT_ADMIN,
 }
-# Fields of an update that change what the source reads or how it authenticates.
-READS = ("config", "secret")
+# Fields of an update that change what the source reads or how it authenticates. The text
+# filter decides whether a personnel-data source is read at all (FOLLOWUP-263).
+READS = ("config", "secret", "text_filter")
 
 
 def registrar(kind: str) -> str:
@@ -30,4 +31,6 @@ def registrar(kind: str) -> str:
 
 
 def config_change_needs_registrar(update: dict) -> bool:
-    return any(update.get(field) is not None for field in READS)
+    return any(update.get(field) is not None for field in READS) or bool(
+        update.get("clear_text_filter")
+    )

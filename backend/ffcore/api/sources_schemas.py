@@ -7,6 +7,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from ffcore.knowledge.ingest_mask import TextFilterName
 from ffcore.sources.schedule import Schedule
 
 KEY_PATTERN = r"^[a-z0-9][a-z0-9-]{1,62}$"
@@ -61,6 +62,12 @@ class DataSourceCreate(BaseModel):
     schedule: Schedule = Field(default_factory=lambda: Schedule(kind="daily", at="02:00"))
     sync_mode: SyncMode = SyncMode.delta
     prune_max_ratio: float | None = Field(default=None, gt=0, le=1)
+    text_filter: TextFilterName | None = Field(
+        default=None,
+        description="Named text filter for silver, gold and metadata (pii_regex, pii_ner); "
+        "none by default. A personnel-data source needs pii_ner. Fixed once the source has "
+        "read anything (text_filter_locked).",
+    )
 
 
 class DataSourceUpdate(BaseModel):
@@ -76,6 +83,13 @@ class DataSourceUpdate(BaseModel):
     prune_max_ratio: float | None = Field(default=None, gt=0, le=1)
     clear_prune_max_ratio: bool = False
     status: SourceStatus | None = None
+    text_filter: TextFilterName | None = Field(
+        default=None,
+        description="Named text filter for silver, gold and metadata (pii_regex, pii_ner); "
+        "none by default. A personnel-data source needs pii_ner. Fixed once the source has "
+        "read anything (text_filter_locked).",
+    )
+    clear_text_filter: bool = False
 
 
 class ActiveRun(BaseModel):
@@ -99,6 +113,11 @@ class DataSourceOut(BaseModel):
     sync_mode: SyncMode
     prune_max_ratio: float | None
     effective_prune_max_ratio: float
+    text_filter: TextFilterName | None
+    text_filter_locked: bool = Field(
+        description="The text filter can no longer change (409 text_filter_locked): the source "
+        "has read an item, has synced, or has a queued or running sync."
+    )
     status: SourceStatus
     last_sync_at: datetime | None
     last_error: str | None
@@ -175,7 +194,9 @@ class SyncRunList(BaseModel):
 
 
 class SourceAttachmentOut(BaseModel):
-    name: str
+    name: str = Field(
+        description="The attachment's name; `Ek <n>` for a personnel-data item (the silver name)."
+    )
     size: int | None
     gate0_status: str | None
     gate0_reason: str | None
@@ -186,7 +207,10 @@ class SourceItemOut(BaseModel):
     id: UUID
     external_id: str
     external_url: str | None
-    title: str | None
+    title: str | None = Field(
+        description="The item's title; for a personnel-data item the document's masked title "
+        "or else the external id."
+    )
     external_updated_at: datetime | None
     state: str
     gate0_status: str | None

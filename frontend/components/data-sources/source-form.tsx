@@ -31,7 +31,9 @@ type ScheduleKind = (typeof SCHEDULE_KINDS)[number];
 // Settings entered one value per line.
 type ListKey = "include_globs" | "exclude_globs" | "space_keys" | "site_ids" | "drive_names" | "folder_paths";
 type Deployment = "server" | "cloud";
-type Field = "key" | "name" | "kb_id" | "config" | "secret" | "schedule" | "minute" | "at" | "prune_max_ratio";
+type Field = "key" | "name" | "kb_id" | "config" | "secret" | "schedule" | "minute" | "at" | "prune_max_ratio" | "text_filter";
+// FOLLOWUP-263: the named text filter (19); "" is none.
+type TextFilter = "" | "pii_regex" | "pii_ner";
 type Errors = Partial<Record<Field, string>>;
 type Secrets = { token: string; email: string; api_token: string; tenant_id: string; client_id: string; client_secret: string };
 const EMPTY_SECRETS: Secrets = { token: "", email: "", api_token: "", tenant_id: "", client_id: "", client_secret: "" };
@@ -44,6 +46,8 @@ const FIELD_OF: Record<string, Field> = {
   secret_invalid: "secret",
   secret_unexpected: "secret",
   schedule_invalid: "schedule",
+  prsim_requires_ner: "text_filter",
+  text_filter_locked: "text_filter",
 };
 
 // `schedule_invalid` names its field first ("schedule.at: …", r2 MINOR-2): the error goes under
@@ -92,6 +96,7 @@ type Values = {
   weekday: string;
   sync_mode: "full" | "delta";
   prune_max_ratio: string; // empty: the installation default
+  text_filter: TextFilter;
 };
 
 function initial(source?: DataSource): Values {
@@ -119,6 +124,7 @@ function initial(source?: DataSource): Values {
     weekday: String(s?.weekday ?? 0),
     sync_mode: source?.sync_mode ?? "delta",
     prune_max_ratio: source?.prune_max_ratio == null ? "" : String(source.prune_max_ratio),
+    text_filter: (source?.text_filter ?? "") as TextFilter,
   };
 }
 
@@ -237,6 +243,10 @@ export function SourceForm({
             body: {
               ...settings,
               clear_prune_max_ratio: values.prune_max_ratio === "",
+              // Sent only when changed: the filter is a field that changes what the source reads
+              // (its kind's registrar) and is fixed once the source has read anything (text_filter_locked).
+              clear_text_filter: values.text_filter === "" && source.text_filter != null,
+              ...(values.text_filter !== "" && values.text_filter !== source.text_filter ? { text_filter: values.text_filter } : {}),
               ...(secretChanged ? { secret: secretBody(values, secrets) } : {}),
             },
           })
@@ -247,6 +257,7 @@ export function SourceForm({
             kind: values.kind,
             deployment: atlassian ? values.deployment : null,
             secret: secretBody(values, secrets),
+            text_filter: values.text_filter === "" ? null : values.text_filter,
           });
       toast.success(tState("saved"));
       onDone(saved);
@@ -434,6 +445,26 @@ export function SourceForm({
           placeholder={String(DEFAULT_PRUNE_MAX_RATIO)}
           onChange={(prune_max_ratio) => set({ prune_max_ratio })}
         />
+        <FieldShell
+          id="ds-text-filter"
+          label={t("text_filter")}
+          hint={source?.text_filter_locked ? t("textFilterLocked") : t(`textFilterHints.${values.text_filter || "none"}`)}
+          error={errors.text_filter}
+        >
+          {(a11y) => (
+            <select
+              {...a11y}
+              className={SELECT}
+              value={values.text_filter}
+              disabled={Boolean(source?.text_filter_locked)}
+              onChange={(e) => set({ text_filter: e.target.value as TextFilter })}
+            >
+              <option value="">{t("textFilters.none")}</option>
+              <option value="pii_regex">{t("textFilters.pii_regex")}</option>
+              <option value="pii_ner">{t("textFilters.pii_ner")}</option>
+            </select>
+          )}
+        </FieldShell>
       </div>
       <div className="flex gap-2">
         <WriteGate projectId={projectId}>

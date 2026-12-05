@@ -2255,7 +2255,19 @@
       "pruneRatioHint": "Bir senkronun onaysız silebileceği en büyük öğe oranı; boşsa {ratio} kalır.",
       "ratioInvalid": "0'dan büyük, en çok 1 olan bir sayı girin.",
       "save": "Kaydet",
-      "cancel": "Vazgeç"
+      "cancel": "Vazgeç",
+      "text_filter": "Metin süzgeci",
+      "textFilters": {
+        "none": "Yok",
+        "pii_regex": "Kişisel veri kalıpları (pii_regex)",
+        "pii_ner": "Kişisel veri kalıpları ve kişi adları (pii_ner)"
+      },
+      "textFilterHints": {
+        "none": "Metin okunduğu gibi indekslenir. Personel verisi içeren kaynak pii_ner ister.",
+        "pii_regex": "E-posta, telefon, kimlik no, IBAN ve kart numaraları indekslenmeden önce maskelenir; kaynağın kopyası okunduğu gibi kalır.",
+        "pii_ner": "Kişi adları da maskelenir (ad tanıma modeli). Personel verisi için zorunlu."
+      },
+      "textFilterLocked": "Kaynak bir şey okuduktan ya da bir senkron kuyruğa alındıktan sonra sabittir; başka süzgeç için yeni kaynak kaydedin."
     },
     "back": "Veri kaynakları",
     "detailDescription": "Kaynağın ne okuduğu, nasıl senkronlandığı, koşuları ve öğeleri, belgelerini kimin okuyabileceği.",

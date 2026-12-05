@@ -1194,6 +1194,16 @@ components:
             exclusiveMinimum: 0.0
           - type: 'null'
           title: Prune Max Ratio
+        text_filter:
+          anyOf:
+          - type: string
+            enum:
+            - pii_regex
+            - pii_ner
+          - type: 'null'
+          title: Text Filter
+          description: Named text filter for silver, gold and metadata (pii_regex, pii_ner); none by default.
+            A personnel-data source needs pii_ner. Fixed once the source has read anything (text_filter_locked).
       additionalProperties: false
       type: object
       required:
@@ -1263,6 +1273,19 @@ components:
         effective_prune_max_ratio:
           type: number
           title: Effective Prune Max Ratio
+        text_filter:
+          anyOf:
+          - type: string
+            enum:
+            - pii_regex
+            - pii_ner
+          - type: 'null'
+          title: Text Filter
+        text_filter_locked:
+          type: boolean
+          title: Text Filter Locked
+          description: 'The text filter can no longer change (409 text_filter_locked): the source has
+            read an item, has synced, or has a queued or running sync.'
         status:
           $ref: '#/components/schemas/SourceStatus'
         last_sync_at:
@@ -1309,6 +1332,8 @@ components:
       - sync_mode
       - prune_max_ratio
       - effective_prune_max_ratio
+      - text_filter
+      - text_filter_locked
       - status
       - last_sync_at
       - last_error
@@ -1363,6 +1388,20 @@ components:
           anyOf:
           - $ref: '#/components/schemas/SourceStatus'
           - type: 'null'
+        text_filter:
+          anyOf:
+          - type: string
+            enum:
+            - pii_regex
+            - pii_ner
+          - type: 'null'
+          title: Text Filter
+          description: Named text filter for silver, gold and metadata (pii_regex, pii_ner); none by default.
+            A personnel-data source needs pii_ner. Fixed once the source has read anything (text_filter_locked).
+        clear_text_filter:
+          type: boolean
+          title: Clear Text Filter
+          default: false
       additionalProperties: false
       type: object
       title: DataSourceUpdate
@@ -1434,6 +1473,7 @@ components:
         name:
           type: string
           title: Name
+          description: The attachment's name; `Ek <n>` for a personnel-data item (the silver name).
         size:
           anyOf:
           - type: integer
@@ -1518,6 +1558,8 @@ components:
           - type: string
           - type: 'null'
           title: Title
+          description: The item's title; for a personnel-data item the document's masked title or else
+            the external id.
         external_updated_at:
           anyOf:
           - type: string
