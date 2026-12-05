@@ -18,6 +18,7 @@ Kural (16 Kasım 2026): yeni madde ≤ 600 karakter, gerekçe ayrıntısı PR no
 - Bellek · [PayCore entegrasyonu]
 - Yığın kararları · [PayCore entegrasyonu]
 - Reddedilen · [PayCore entegrasyonu]
+- 2026-12-05 · PayCore artımlı senkron FFCore veri kaynaklarında, 0.2.2 kapsamı · [PayCore entegrasyonu]
 - (A3, 27 Ekim) PoC'de giriş kalır ama küçülür · [Kimlik ve roller]
 - (A4, 27 Ekim) LiteLLM team/sanal anahtar/`end_user` bütçesi kullanılmaz · [Kimlik ve roller]
 - (A2) API anahtarları, kotalar, retention, uyarılar, bildirim ayarları 03c'dir · [Kimlik ve roller]
@@ -322,6 +323,8 @@ Brief'lerde yazmayan ama planı şekillendiren kararlar. Koordinatör oturumu bu
 - **Bellek:** sunucu belleği artırılır; buna rağmen modeller yalnızca API sürecinde, bütçe tablosu ölçülür (00i).
 - **Yığın kararları (PayCore seed'i):** Qdrant + bge-m3 sparse birincil (pgvector ürün varsayılanı kalır); **embedding süreç içi `FlagEmbedding` dense+sparse, C10 tersine** (Ollama sparse üretmez, U14 doğrulanacak); DuckDB belge deposu PoC'de `KnowledgeStore` bağdaştırıcısıyla sarılır, Postgres göçü 04b (`DEBT-1`); LiteLLM ve arq + Redis eklenir, PayCore Jira kuyruğu arq'a taşınır; Langfuse v3 (v2'de gönderilmiş iz yok); PaddleOCR; güven formülü seed'de `max` (PayCore ölçümü) ama rozet yine kapalı; PoC'de iki agent (`always` doküman asistanı, tek çağrılı onaylı SQL), `mode: tool` GPU/llmaas'ta ölçülür (PayCore CPU ölçümü: 165-320 sn/soru).
 - **Reddedilen (v10):** FFCore'u PoC'den çıkarıp yalnızca PayCore Faz 1'i bitirmek (başka soruya cevap); tek kök paycoreLLM (sahiplik ve TH taşınabilirliği); Postgres kuyruğunu korumak (Redis zaten gerekli); LiteLLM'i çıkarmak (iki çağrı yolu oluşur).
+
+- **PayCore artımlı senkron FFCore veri kaynaklarında, 0.2.2 (2026-12-05, kullanıcı kararı):** PayCore K-G3 sonucu artımlı Confluence/Jira senkronu FFCore 16 veri kaynaklarına geçer; PayCore `paycore-sync` yalnız ilk ham arşiv. 0.2.2 kapsamı, sıra: FOLLOWUP-260 (kurum CA'sı), 261 (preflight ek iç adresler), 263 (veri kaynağı başına `text_filter`, `pii_ner` ile PRSIM reddi kalkar), 264 (`monthly` zamanlama, gün 1-28), 262 (model commit sabitleme). Çift kayıt: senkrona geçen alanın ilk yüklemesi veri kaynağının ilk full koşusu; aynı bilgi tabanında staging belgesi sahiplenme mekanizması yok. PayCore ilk kurulumu 0.2.1 ile yapar.
 
 ## Veri ve güvenlik
 
