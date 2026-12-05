@@ -18,8 +18,19 @@ and the expiry. There is no second state machine.
    `expired` and closes the run as `failed` with the code `approval_expired`.
 
 The same action with the same arguments in the same run is not asked twice once approved. The
-run records `approval_reused` with the approval's id; nothing is skipped silently. A run whose
-worker has no approval queue fails with `approval_gate_missing` instead of running the call.
+run records `approval_reused` with the approval's id; nothing is skipped silently. An action with
+`approve_every_call` (05a action setting, default off; docs/araclar.md) is asked on every call:
+no earlier approval answers for it, each call opens its own pending approval and no
+`approval_reused` is written. A run whose worker has no approval queue fails with
+`approval_gate_missing` instead of running the call.
+
+An approved call runs only with the arguments it was approved for. Right before the tool is
+called, the arguments about to run are hashed the same way (`args_hash`, SHA-256 of the
+canonical JSON) and compared with the approval's `args_hash`; the approval is looked up in the
+run by its id (or by the tool call, for a run checkpointed before this check). On any difference
+the tool is not called and the run fails with `approval_args_mismatch` (status `failed`, an
+`error` event naming the action in `detail`). This holds for an approval decided in the queue,
+through `POST .../runs/{run_id}/resume`, and for a reused twin.
 
 ## Who sees and who decides
 

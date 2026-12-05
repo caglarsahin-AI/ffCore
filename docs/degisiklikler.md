@@ -4,6 +4,21 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-05 · 07 · Approval on every call, approved arguments bound (FOLLOWUP-267)
+
+- **What:** a tool action has a new setting `approve_every_call` (default `false`; API
+  `ToolActionOut` / `ToolActionUpdate`, console action table "Ask every call"). When on, an action
+  that needs approval is asked on every call; an identical call approved earlier in the run no
+  longer answers for it (`approval_reused` is not written for that action). With the default the
+  behaviour is unchanged.
+- **What:** an approved tool call runs only if its arguments hash to the approval's `args_hash`.
+  Otherwise the tool is not called and the run fails with the new error code
+  `approval_args_mismatch`. Normal runs never meet it: the approved arguments are the ones that
+  run.
+- **Upgrading:** one Alembic revision (`05a_0002`, adds `tool_actions.approve_every_call` with
+  default `false`); run the migrations as usual. API clients that ignore unknown fields need no
+  change.
+
 ## 2026-12-04 · release · Version 0.2.1 (FOLLOWUP-259)
 
 - **What:** a model the LLM gateway will not serve now says so. `GET/POST/PATCH
