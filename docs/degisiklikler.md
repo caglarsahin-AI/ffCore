@@ -4,6 +4,30 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-05 · FOLLOWUP-274 · Backup and restore with other compose service names
+
+- **What:** `deploy/backup.sh` and `deploy/restore.sh` read every compose service they drive
+  from an environment variable: `FFCORE_SVC_POSTGRES`, `FFCORE_SVC_LANGFUSE_POSTGRES`,
+  `FFCORE_SVC_BACKEND`, `FFCORE_SVC_QDRANT`, `FFCORE_SVC_LANGFUSE_WEB`,
+  `FFCORE_SVC_LANGFUSE_WORKER`, `FFCORE_SVC_LANGFUSE_CLICKHOUSE`, `FFCORE_SVC_LANGFUSE_MINIO`.
+  Unset, each is the `compose.yaml` name as before. A value that is not a compose service name
+  (a space, a shell character, empty) stops the script with exit 2 before any command runs.
+  Every run first prints the resolved compose command and names; `--dry-run` prints every
+  command. `FFCORE_COMPOSE` takes several `-f`, `-p` and `--profile` options; a path with a
+  space in it does not work there (use `COMPOSE_FILE`); one of spaces only is exit 2. Example
+  with `ffcore-*` names in
+  [kurulum.md](kurulum.md#another-compose-command-or-other-service-names).
+- **What:** Qdrant is no longer skipped silently. `backup.sh` asks compose (`config --services`,
+  `ps`; in `--dry-run` too) before writing anything: a running Qdrant service is backed up, one
+  defined but not running stops the backup with exit 1 (`vectors would be missing`), no such
+  service asks the backend's `VECTOR_BACKEND`: `qdrant` is exit 1, `pgvector` prints
+  `no <name> service: pgvector, no qdrant_storage.tar`. A failing `compose
+  config` or `compose ps` stops the backup instead of being ignored. `restore.sh` names each
+  volume the backup does not have and why.
+- **Upgrading:** nothing to do for a stack with the default names. A stack with other names sets
+  the variables in the shell that runs the scripts, checks them with `--dry-run`, and needs no
+  wrapper script of its own.
+
 ## 2026-12-05 · release · Version 0.2.2 (FOLLOWUP-260 to 267)
 
 - **What:** PayCore's incremental sync moves onto FFCore data sources, plus three agent fixes.
