@@ -4,6 +4,17 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-05 · fix/265 · A finished run carries its model cost (FOLLOWUP-265)
+
+- **What:** `runs.cost_usd` (the run's `cost_usd` in the API) is now written when a run ends: the
+  sum of its model calls priced from `models.pricing`, the same price as the usage report. Before,
+  it was always empty, so an exam criterion with `max_usd` was always `not_measured`; it is now
+  measured. A call on a model without a price leaves the cost empty, never 0, and says why: the
+  `llm_call` event gets `cost_usd` and `cost_unknown` (additive), and the run ends with a
+  `progress` event `stage: cost_unknown` (docs/agentlar.md "Run cost").
+- **Upgrading:** no migration and no new configuration. Runs from before keep an empty cost.
+  Event readers that ignore unknown fields and `progress` stages need no change.
+
 ## 2026-12-04 · release · Version 0.2.1 (FOLLOWUP-259)
 
 - **What:** a model the LLM gateway will not serve now says so. `GET/POST/PATCH
