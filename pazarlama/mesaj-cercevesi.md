@@ -139,6 +139,34 @@ Site ve deste metinleri konuşur gibi okunmalı; makine çevirisi ya da yapay ze
 
 Uygulama sırası: ana sayfa ve ürün özetleri (4 Aralık 2026, yapıldı), FFCore (4 Aralık 2026, yapıldı), FFEngine, FF Governance ve iletişim (4 Aralık 2026, yapıldı). FFCore ve FFEngine desteleri de aynı gün eşitlendi (izleyicinin gördüğü metin; konuşmacı notları, katalog etiketleri ve örnek sohbetler dışında). Gizlilik bildirimi hukuki metin olduğu için dokunulmadı. Terim: sitede "soyağacı" ve "çalışma durumu" ("veri soyu", "koşu durumu" değil). Derleme (`site/build.py`, `lint_text`) görünen metinde noktalı virgül ve klişe söz bulursa uyarı basar, durdurmaz; liste `CLICHE` sözlüğünde. Gizlilik bildirimindeki üç noktalı virgül de düzeltildi (anlam aynı).
 
+## Bekleyen site ve sunum eklemeleri (kurs karşılaştırması, 5 Aralık 2026)
+
+Kaynak: `pazarlama/kurs-karsilastirmasi.md` (microsoft/ai-agents-for-beginners altı dersi ile FFCore kodu). Kullanıcı kararı: geliştirme tamamlanınca site ve sunum güncellenir. Hiçbiri henüz sitede ya da destede değil.
+
+**Geliştirme bitince eklenecek (aday numarası rapordaki gibi; yayından önce kodda yeniden doğrula):**
+
+| Aday | Geliştirme | Site (FFCore sayfası, EN ve TR) | Sunum (FFCore destesi) |
+|---|---|---|---|
+| K1 | Koşu başına maliyet yazılır | İzleme bölümüne "her koşunun maliyetini görürsünüz" cümlesi; koşu ayrıntı ekran görüntüsü yenilenir | İzleme slaytına maliyet satırı |
+| K3 | Eylem başına "her çağrıda onay" | Onay bölümüne "onay tek işlem için geçerlidir" cümlesi | Güvenlik slaytındaki onay maddesi |
+| K4 | Denetim kaydında hash zinciri | Güvenlik bölümüne "denetim kaydı sonradan değiştirilirse fark edilir" cümlesi | Güvenlik slaytı; bankacılık dinleyicisi için konuşmacı notu |
+| K5 | Prompt injection kuralı | Koruma bölümüne girdi süzgeci cümlesi | Koruma slaytı |
+| K6 | Başarısız koşu sınava eklenir | Sınav bölümünde "hatalı koşuyu sınav sorusuna çevirin" cümlesi | Sınav slaytı |
+| K2 | Bağlam bütçesi düzeltmesi | Eklenmez (iç düzeltme) | Eklenmez |
+
+**Bugün söylenebilir, kodla doğrulandı, sitede geçip geçmediğine bakılacak:**
+
+- Bir kullanıcının hafızasını yalnız kendisi okur. Yönetici yalnız sayıları görür.
+- Onayı yalnız konsolda oturum açmış, yetkisi yeten kişi verir. API anahtarı ya da servis hesabı onay veremez.
+- Denetim kaydı veritabanı düzeyinde değiştirilemez ve silinemez.
+- Yeni keşfedilen araç eylemi kapalı ve onaylı başlar.
+- Agent'ın yeni sürümü sınavı geçmeden yayına çıkmaz. Geri alma tek adımdır.
+- MCP sunucularındaki araçlar FFCore'a entegre olur. OpenAPI belgesi MCP aracı olarak yayımlanır.
+
+**Söylenmeyecek (kodda yok ya da kapsam dışı):** çoklu agent, A2A, kod çalıştırma, bilgi grafiği, canlı trafikte A/B, OpenTelemetry dışa aktarımı, imzalı makbuz.
+
+**Kursun kendisi:** müşteri eğitimi için bağlantı olarak verilebilir (MIT lisanslı, Türkçe çevirisi var). Microsoft görseli ve markası kullanılmaz.
+
 ## Kullanılmayan sözler
 
 "ajan", "sohbet botu", "çağrı merkezi", "yapay zekâ ajanı", "dijital çalışan", "kiralayın", "bağlı" (yerine "entegre"), modeli her zaman dışarıda gösteren
