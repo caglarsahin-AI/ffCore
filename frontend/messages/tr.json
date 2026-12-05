@@ -561,8 +561,9 @@
     "sourceReindexed": "Alıntılanan parça artık bilgi tabanında yok (belge yeniden indekslenmiş).",
     "sourceNotVisible": "Alıntılanan belge size görünür değil (belge erişim listesi).",
     "dataSourceKeyTaken": "Bu anahtar projenin başka bir veri kaynağında kullanılıyor.",
-    "dataSourceHasItems": "Bu kaynaktan hâlâ belge geliyor; silmeden önce tam koşuyla kaldırın.",
+    "dataSourceHasItems": "Bu kaynaktan hâlâ belge geliyor; silmeden önce kaynağı boşaltın.",
     "dataSourcePaused": "Kaynak duraklatıldı; senkronlamak için sürdürün.",
+    "dataSourceScheduled": "Kaynak bir takvimle senkronlanıyor; boşaltmadan önce duraklatın ya da takvimini Elle yapın.",
     "syncRunning": "Bu kaynağın bir senkronu zaten sırada ya da çalışıyor.",
     "syncRunFinished": "Koşu zaten bitti.",
     "runNotQueued": "Koşu artık sırada değil.",
@@ -2324,6 +2325,15 @@
       "confirm": "Sil ve senkronla",
       "cancel": "Vazgeç"
     },
+    "empty": {
+      "action": "Kaynağı boşalt",
+      "title": "{name} boşaltılsın mı?",
+      "body": "Bu işlem kaynağın bilgi tabanına getirdiği {count, plural, one {# öğenin} other {# öğenin}} tümünü siler: belgeler, arama indeksi, dönüştürülmüş metin ve saklanan kopyalar. Kaynak sisteme bağlanılmaz. Koşu kayıtları, denetim izi ve öğe defteri (silindi olarak) kalır. Ardından kaynak silinebilir.",
+      "scheduled": "Bu kaynak bir takvimle senkronlanıyor ve her şeyi yeniden okur. Önce duraklatın ya da takvimini Elle yapın.",
+      "confirm": "Kaynağı boşalt",
+      "cancel": "Vazgeç",
+      "queued": "Boşaltma sıraya alındı."
+    },
     "runs": {
       "emptyTitle": "Henüz koşu yok",
       "emptyBody": "Kaynağı bir kez senkronlayın; her katmanın koşusu burada listelenir.",
@@ -2339,6 +2349,7 @@
         "full": "tam"
       },
       "forced": "zorlanmış",
+      "emptied": "Boşaltıldı",
       "status": "Durum",
       "statuses": {
         "queued": "Sırada",

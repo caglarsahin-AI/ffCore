@@ -201,6 +201,10 @@ class SyncRun(Base):
     trigger: Mapped[str] = mapped_column(Text, nullable=False)
     requested_by: Mapped[str] = mapped_column(Text, nullable=False)
     force_prune: Mapped[bool] = mapped_column(Boolean, server_default=sql_text("false"))
+    # FOLLOWUP-273: an emptying run deletes every item of the source without asking it.
+    empty: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=sql_text("false"), default=False
+    )
     status: Mapped[str] = mapped_column(Text, server_default=sql_text("'queued'"))
     cancel_requested: Mapped[bool] = mapped_column(Boolean, server_default=sql_text("false"))
     created_at: Mapped[datetime] = mapped_column(

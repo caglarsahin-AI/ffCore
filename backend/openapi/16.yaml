@@ -269,11 +269,10 @@ paths:
       tags:
       - data-sources
       summary: Delete a data source
-      description: 'Only a source without indexed items is deleted (409 data_source_has_items): its documents
+      description: 'Only a source without indexed items is deleted (409 data_source_has_items): empty
+        it first
 
-        leave the index through a full run (narrow the filter, or empty the folder) so the safe
-
-        delete rule applies; deleting the source never removes documents silently.'
+        (`POST .../empty`); deleting the source never removes documents silently.'
       operationId: delete_source_api_v1_projects__project_id__data_sources__source_id__delete
       parameters:
       - name: project_id
@@ -423,6 +422,82 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SyncRequest'
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncRunOut'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/v1/projects/{project_id}/data-sources/{source_id}/empty:
+    post:
+      tags:
+      - data-sources
+      summary: Empty a data source
+      description: 'FOLLOWUP-273: queues an emptying run. It never contacts or lists the source (it works
+        when
+
+        the source system is unreachable or gone): every item the source brought is deleted in the
+
+        safe delete order (vector store first; nothing else when that fails, `prune_failed`), the
+
+        ledger keeps its rows marked deleted, and the run records `deleted`. Then `DELETE` is 204.
+
+        The source must be paused or have a manual schedule (409 `data_source_scheduled`: a schedule
+
+        would read everything again); another queued or running run is 409 `sync_running`.'
+      operationId: empty_source_api_v1_projects__project_id__data_sources__source_id__empty_post
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Source Id
       responses:
         '202':
           description: Successful Response
@@ -1732,6 +1807,13 @@ components:
         force_prune:
           type: boolean
           title: Force Prune
+        empty:
+          type: boolean
+          title: Empty
+          description: 'An emptying run (POST .../empty): it never asks the source and deletes every item
+            the source brought; `deleted` and `count_before` are the active items before it, `count_after`
+            the active items after it (0).'
+          default: false
         status:
           type: string
           title: Status
