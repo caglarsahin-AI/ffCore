@@ -272,7 +272,7 @@ def r_pains(sec, lang, rel, page):
     return '<section class="sec alt"><div class="wrap"><h2>%s</h2><div class="grid" style="gap:14px">%s</div>%s</div></section>' % (t(sec["h2"], lang, "h2"), "".join(rows), sec_img(sec, lang, rel).replace('class="sec-img"', 'class="sec-img below"'))
 
 def r_steps(sec, lang, rel, page):
-    steps = "".join('<div class="step"><div class="n">%d</div><h4>%s</h4><p>%s</p></div>' % (i + 1, t(s["t"], lang, "step"), t(s.get("d"), lang, "step")) for i, s in enumerate(sec["items"]))
+    steps = "".join('<div class="step"><div class="n">%02d</div><h4>%s</h4><p>%s</p></div>' % (i + 1, t(s["t"], lang, "step"), t(s.get("d"), lang, "step")) for i, s in enumerate(sec["items"]))
     dia = '<div class="frame" style="margin-top:22px"><div class="in">%s</div></div>' % part(sec["part"]) if sec.get("part") else ""
     return '<section class="sec"%s><div class="wrap"><h2>%s</h2>%s%s<div class="steps">%s</div>%s</div></section>' % (
         ' id="%s"' % sec["anchor"] if sec.get("anchor") else "", t(sec["h2"], lang, "h2"), '<p class="intro">%s</p>' % t(sec["intro"], lang) if sec.get("intro") else "", sec_img(sec, lang, rel), steps, dia)
@@ -357,10 +357,10 @@ def head(page, lang, rel):
     return ('<meta charset="utf-8">' + buildinfo.meta_tags(BUILD) + '<meta name="viewport" content="width=device-width, initial-scale=1"><title>%s</title><meta name="description" content="%s">%s'
             '<link rel="canonical" href="%s">%s<meta property="og:type" content="website"><meta property="og:site_name" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:locale" content="%s">'
             '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s">'
-            '<link rel="icon" href="%s"><link rel="apple-touch-icon" href="%s"><link rel="stylesheet" href="%sassets/site.css">'
+            '<link rel="icon" href="%s"><link rel="apple-touch-icon" href="%s"><link rel="preload" href="%sassets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="%sassets/site.css">'
             '<script type="application/ld+json">%s</script>') % (
         H.escape(title), desc, robots, page_url(page, lang), alts, S["name"], H.escape(title), desc, page_url(page, lang), og, {"en": "en_US", "tr": "tr_TR"}[lang],
-        H.escape(title), desc, og, rel + S["favicon"], rel + S.get("apple_icon", S["favicon"]), rel, json.dumps(ld, ensure_ascii=False))
+        H.escape(title), desc, og, rel + S["favicon"], rel + S.get("apple_icon", S["favicon"]), rel, rel, json.dumps(ld, ensure_ascii=False))
 
 def brand_img(rel):
     """Şirket lockup'ı (Axentra TECHNOLOGY), tema başına iki PNG; CSS .t-dark/.t-light birini gösterir (kullanıcı kararı 1 Aralık 2026)."""
@@ -422,6 +422,7 @@ def main():
     shutil.copy(os.path.join(HERE, "src", "site.css"), os.path.join(dist, "assets", "site.css"))
     shutil.copy(os.path.join(HERE, "src", "site.js"), os.path.join(dist, "assets", "site.js"))
     shutil.copytree(os.path.join(HERE, "src", "img"), os.path.join(dist, "assets", "img"))
+    shutil.copytree(os.path.join(HERE, "src", "fonts"), os.path.join(dist, "assets", "fonts"))
     urls = []
     for page in PAGES:
         for lang in LANGS:

@@ -1,4 +1,4 @@
-/* Axentra · FF ürün ailesi sitesi · küçük yardımcılar: tema, mobil menü, form ön seçimi, gönderildi notu. JS olmadan site çalışır. */
+/* Axentra · FF ürün ailesi sitesi · küçük yardımcılar: tema, mobil menü, form ön seçimi, gönderildi notu, kaydırınca açılma. JS olmadan site çalışır. */
 (function () {
   var root = document.documentElement;
   function readTheme() { try { return localStorage.getItem('ff-theme'); } catch (e) { return null; } }
@@ -32,6 +32,21 @@
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) stopped = true;
     setInterval(function () { if (!stopped && !hold && !document.hidden) show((cur + 1) % ps.length); }, (parseFloat(s.getAttribute('data-wait')) || 5) * 1000);
   });
+  // kaydırınca açılma (5 Aralık 2026): bölüm içeriği ekrana girerken bir kez yükselerek belirir. Izgara çocukları sırayla gelir.
+  // Yükleme anında ekranda olanlar gizlenmez (titreme olmasın). "Hareketi azalt" ayarında ve ?reveal=0 ile kapalıdır (ekran görüntüsü için).
+  if ('IntersectionObserver' in window && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) && new URLSearchParams(location.search).get('reveal') !== '0') {
+    var GROUPS = 'prows starts plain3 grid steps aud'.split(' '), STAGGER = { plain3: 1, grid: 1, steps: 1, aud: 1 }, items = [];
+    Array.prototype.forEach.call(document.querySelectorAll('.sec > .wrap > *, .statement > .wrap > *, .cta-band > .wrap > *'), function (el) {
+      var g = null; for (var i = 0; i < GROUPS.length; i++) if (el.classList.contains(GROUPS[i])) g = GROUPS[i];
+      if (!g) { items.push(el); return; }
+      Array.prototype.forEach.call(el.children, function (c, j) { if (STAGGER[g]) c.style.setProperty('--rv-d', Math.min(j, 5) * 80 + 'ms'); items.push(c); });
+    });
+    var vh = window.innerHeight, io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    items.forEach(function (el) { if (el.getBoundingClientRect().top < vh) return; el.classList.add('rv'); io.observe(el); });
+    root.classList.add('js-rv');
+  }
   var mb = document.getElementById('menu-btn'), nav = document.getElementById('nav');
   if (mb && nav) mb.addEventListener('click', function () { var open = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', open ? 'true' : 'false'); });
   var q = new URLSearchParams(location.search);
