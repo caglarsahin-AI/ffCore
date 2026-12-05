@@ -4,6 +4,23 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-05 · FOLLOWUP-266 · The context budget holds as a whole
+
+- **What:** history, RAG and memory together no longer exceed what is left of
+  `limits.context_tokens` after the system prompt, tool schemas and output reserve; when their
+  shares add up to more, they give way in `context_policy.trim_order` (until now the field was
+  accepted but not used). Tool schemas over `context_policy.tools_schema_max_tokens` (default
+  1500) end the run with `tools_schema_too_large` (until now not checked). Before every model call
+  of the tool loop the prompt is checked again: the oldest history turns drop, a `budget` event
+  with `phase: "loop"` says so, and a prompt that still does not fit ends the run with
+  `context_budget_exceeded` instead of reaching the model too long. The planned `budget` event
+  adds `left`, `trim_order` and `trimmed_shares`. A fixed part that leaves nothing now fails the
+  run with `context_configuration_invalid` instead of `run_error`.
+- **What to do:** agents with many or long tool descriptions may now stop at start: raise
+  `tools_schema_max_tokens` (and `context_tokens` if the model allows) in the definition. Event
+  readers that ignore unknown fields need no change. Guide: `docs/agentlar.md`, "The context
+  budget".
+
 ## 2026-12-04 · release · Version 0.2.1 (FOLLOWUP-259)
 
 - **What:** a model the LLM gateway will not serve now says so. `GET/POST/PATCH
