@@ -103,7 +103,7 @@ sections:
         - {icon: lock, t: {en: Your data stays with you, tr: Veri sizde kalır}, p: {en: "Data, rules and records stay in your company. The model runs in the cloud or on your own servers.", tr: "Veri, kurallar ve kayıtlar kurumda kalır. Model bulutta ya da kendi sunucunuzda çalışır."}}
         - {icon: user, t: {en: Access by permission, tr: Yetkiye göre erişim}, p: {en: "Users sign in with your enterprise directory, and the assistant works only with data the user's role can see.", tr: "Kullanıcı kurumsal girişle oturum açar, asistan yalnız kullanıcının yetkisinin gördüğü veriyle çalışır."}}
         - {icon: mask, t: {en: Personal data protection, tr: Kişisel veri koruması}, p: {en: "Personal data is masked on ingestion and in every request to a provider. Masking cannot be switched off.", tr: "Kişisel veri içeri alınırken ve sağlayıcıya giden her istekte maskelenir. Maskeleme kapatılamaz."}}
-        - {icon: chart, cls: violet, t: {en: Every step logged, tr: Her adım kayıtlı}, p: {en: "Every request, tool call and approval is traced, and you see the cost of each answer.", tr: "Her istek, araç çağrısı ve onay izlenir. Maliyeti cevap başına görürsünüz."}}
+        - {icon: chart, cls: violet, t: {en: Every step logged, tr: Her adım kayıtlı}, p: {en: "Every request, tool call and approval is traced, and the cost of each answer is recorded.", tr: "Her istek, araç çağrısı ve onay izlenir. Her cevabın maliyeti kaydedilir."}}
         - {icon: cite, cls: warm, t: {en: Cited answers, tr: Kaynaklı cevap}, p: {en: "Each answer names its document, section and date. If there is no source, the assistant says it does not know.", tr: "Her cevap belgesini, bölümünü ve tarihini gösterir. Kaynak yoksa asistan bilmediğini söyler."}}
         - {icon: check, cls: green, t: {en: Approved transactions, tr: Onaylı işlem}, p: {en: "Money and data movements wait for an authorised person. The decision and its time are on record.", tr: "Para ve veri hareketi yetkili kişiyi bekler. Karar ve zamanı kaydedilir."}}
 
@@ -122,8 +122,8 @@ sections:
       points:
         - en: "<b>Knowledge base.</b> It holds documents, FAQs and policies with document-level access, and syncs on a schedule from Confluence, Jira, SharePoint and network folders."
           tr: "<b>Bilgi tabanı.</b> Belgeleri, SSS'leri ve politikaları belge düzeyinde erişimle tutar. Confluence, Jira, SharePoint ve ağ klasöründen düzenli olarak eşitlenir."
-        - en: "<b>Tools.</b> Assistants reach your systems through OpenAPI and read your reporting data with read-only SQL. Each action has its own approval rule."
-          tr: "<b>Araçlar.</b> Asistanlar sistemlerinize OpenAPI ile ulaşır, raporlama verinizi salt okunur SQL ile okur. Her eylemin kendi onay kuralı vardır."
+        - en: "<b>Tools.</b> Assistants reach your systems through OpenAPI and read your reporting data with read-only SQL. Each action has its own approval rule. You can ask for approval on every call, and an approved action runs only with the values that were approved."
+          tr: "<b>Araçlar.</b> Asistanlar sistemlerinize OpenAPI ile ulaşır, raporlama verinizi salt okunur SQL ile okur. Her eylemin kendi onay kuralı vardır. İsterseniz her çağrıda onay istenir. Onaylanan eylem yalnız onaylanan değerlerle çalışır."
         - en: "<b>Model gateway.</b> It is independent of the provider and comes with quotas, spending caps and evaluation sets."
           tr: "<b>Model geçidi.</b> Sağlayıcıdan bağımsızdır. Kota, harcama tavanı ve sınav setleriyle gelir."
 
