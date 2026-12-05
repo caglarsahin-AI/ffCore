@@ -22,6 +22,7 @@ EXPECTED = {
     P + "/{source_id}/items": {"get"},
     P + "/{source_id}/acl-mappings": {"get", "put"},
     P + "/{source_id}/acl-groups": {"get"},  # 16-3-2 S1 (additive)
+    P + "/{source_id}/empty": {"post"},  # FOLLOWUP-273 (additive)
 }
 
 
@@ -48,3 +49,18 @@ def test_16_sync_layers_and_prune_decisions():
     assert schemas["SyncLayer"]["enum"] == ["raw", "silver", "gold"]
     assert schemas["SyncMode"]["enum"] == ["full", "delta"]
     assert schemas["SourceKind"]["enum"] == ["fs", "confluence", "jira", "sharepoint"]
+
+
+def test_273_emptying_run_is_additive():
+    spec = yaml.safe_load(render("16"))
+    schemas = spec["components"]["schemas"]
+    # SyncMode keeps its two values (it is also the source's stored sync_mode); an emptying run
+    # is a raw run marked `empty`, a new field with a default.
+    assert schemas["SyncMode"]["enum"] == ["full", "delta"]
+    assert schemas["SyncRunOut"]["properties"]["empty"]["type"] == "boolean"
+    assert "empty" not in schemas["SyncRequest"]["properties"]
+    empty = spec["paths"][P + "/{source_id}/empty"]["post"]
+    assert "202" in empty["responses"]
+    assert empty["responses"]["202"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/SyncRunOut"
+    }
