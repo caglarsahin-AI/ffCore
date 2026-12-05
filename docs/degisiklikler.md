@@ -4,6 +4,25 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-05 · fix · `make models` at the pinned commits, `ONLY=` subset (FOLLOWUP-262)
+
+- **What:** `make models` downloads every Hugging Face weight at the commit
+  `deploy/offline/models.txt` records, not at `main` (bge-m3, reranker, Docling layout) or the
+  tag `v2.3.0` (Docling tables), so `deploy/offline/verify.sh --models` no longer fails when
+  upstream moves. The runtime looks the weights up at the same commits; Docling's own refs are
+  written pointing at them (`model_revision_mismatch` otherwise). An `EMBED_MODEL` or
+  `RERANK_MODEL` without a pinned commit is `model_revision_unpinned`, never fetched at `main`.
+  `make models ONLY=embed,rerank,docling,ner,paddle` downloads a subset and names what it skips;
+  an unknown name is `model_group_unknown`.
+- **Upgrading:** a `model_cache` filled from `models.txt` (offline archive, or `make models` before
+  upstream moved) already holds these commits; nothing to do. A volume whose `main` snapshot
+  differs from `models.txt` now reports `model_missing`: run `make models` again (only the
+  missing groups with `ONLY=`). `make models` deletes nothing, so the old snapshot directories
+  left by the earlier `main` download stay; `deploy/offline/verify.sh --models` names them (and
+  `save.sh` stops on them). Delete only those `snapshots/<old-commit>` directories, never
+  `blobs/` (the pinned snapshot shares the unchanged files' blobs), then run
+  `verify.sh --models` again. See [bilgi-tabani.md](bilgi-tabani.md#model-weights-offline).
+
 ## 2026-12-04 · release · Version 0.2.1 (FOLLOWUP-259)
 
 - **What:** a model the LLM gateway will not serve now says so. `GET/POST/PATCH

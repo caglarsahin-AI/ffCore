@@ -338,7 +338,54 @@ Weights come from one separate step, run once per installation by an operator. I
 docker compose run --rm tools make models
 ```
 
-`make models-check` lists every weight and where it is, offline; exit 1 when one is missing.
+Every Hugging Face weight is downloaded at an exact commit, never at `main` or a tag
+(FOLLOWUP-262). The commits live in one place, `REVISIONS` in `backend/ffcore/knowledge/models.py`,
+and equal the ones `deploy/offline/models.txt` records with each file's SHA-256 (a unit test keeps
+the two equal):
+
+| Model | Commit |
+|---|---|
+| `BAAI/bge-m3` (`EMBED_MODEL`) | `5617a9f61b028005a4858fdac845db406aefb181` |
+| `BAAI/bge-reranker-v2-m3` (`RERANK_MODEL`) | `953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e` |
+| `docling-project/docling-models` | `fc0f2d45e2218ea24bce5045f58a389aed16dc23` |
+| `docling-project/docling-layout-heron` | `8f39ad3c0b4c58e9c2d2c84a38465abf757272d8` |
+| `akdeniz27/bert-base-turkish-cased-ner` (NER) | `99995f7d2be4b3a28c74f0d36ee97f8c04ee0571` |
+
+PaddleOCR has no upstream revision; its files are pinned by SHA-256 in `models.txt` only. The
+runtime looks the weights up at the same commits. Docling looks its own weights up by the refs it
+names (`v2.3.0`, `main`): `make models` writes those refs pointing at the pinned commits, and a
+ref that names another snapshot is `model_revision_mismatch`. An `EMBED_MODEL` or `RERANK_MODEL`
+with no pinned commit is refused with `model_revision_unpinned` (by `make models`, before
+anything is downloaded, and at start-up); changing the model means adding its commit to
+`REVISIONS` and its files to `models.txt` in one reviewed change.
+
+A volume filled at `main` before these commits were pinned reports `model_missing` until
+`make models` runs again. `make models` adds the pinned snapshots and deletes nothing, so the old
+snapshot directories stay; `deploy/offline/verify.sh --models` names them (every snapshot file
+must be in `models.txt`). Delete only each named `snapshots/<old-commit>` directory, then run
+`verify.sh --models` again:
+
+```bash
+docker compose run --rm --no-deps tools sh -c \
+  'rm -rf /models/huggingface/hub/models--BAAI--bge-m3/snapshots/<commit verify.sh named>'
+```
+
+Leave `blobs/` alone: the pinned snapshot links to the same blobs for every file that did not
+change between the commits, and deleting one breaks it at load time (the directory still exists,
+so the check passes). Unused blobs are harmless; `save.sh` packs only the files `models.txt` lists.
+
+A subset takes `ONLY=` with a comma list of `embed`, `rerank`, `docling`, `ner`, `paddle` (for
+example when the embedding and rerank weights already come from another copy):
+
+```bash
+docker compose run --rm tools make models ONLY=docling,ner,paddle
+```
+
+Without `ONLY` every group is downloaded. Each group left out is printed as `skip` with its
+models; an unknown name is refused with `model_group_unknown` and the known list. After a subset
+download only the downloaded groups are checked; `make models-check` lists every weight and where
+it is, offline; exit 1 when one is missing. `deploy/offline/verify.sh --models` stays the check of
+the files against `models.txt` (SHA-256 and size).
 
 ## Readiness
 

@@ -103,7 +103,10 @@ GPU run's acceptance is one agent turn with a tool call and one approval.
 ## Knowledge base weights
 
 bge-m3, the reranker, Docling and PaddleOCR weights are files in the models directory
-(`models.txt`); the backend never downloads them (`HF_HUB_OFFLINE=1`). Check them on the server:
+(`models.txt`); the backend never downloads them (`HF_HUB_OFFLINE=1`). On the preparation machine
+`make models` downloads them at the commits `models.txt` pins, so `verify.sh --models` matches
+whenever upstream moves; `ONLY=embed,rerank,docling,ner,paddle` takes a subset (pinned commits and
+groups: [bilgi-tabani.md](bilgi-tabani.md#model-weights-offline)). Check them on the server:
 
 ```bash
 docker compose run --rm tools make models-check
