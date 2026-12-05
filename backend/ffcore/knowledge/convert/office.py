@@ -32,12 +32,13 @@ def _converter() -> Any:
     from docling.datamodel.pipeline_options import PdfPipelineOptions, TableFormerMode
     from docling.document_converter import DocumentConverter, PdfFormatOption
 
-    from ffcore.knowledge.models import DOCLING_REPOS, hf_path
+    from ffcore.knowledge.models import DOCLING_REPOS, docling_path
 
     # Docling loads its weights from the hub cache itself (offline by the image's
-    # HF_HUB_OFFLINE=1); checking them first gives the model name and path (r1 MAJOR-6).
-    for repo, revision in DOCLING_REPOS.items():
-        hf_path(repo, revision)
+    # HF_HUB_OFFLINE=1), by its own refs; checking first gives the model name and path (r1
+    # MAJOR-6) and that those refs reach the pinned commit (FOLLOWUP-262).
+    for repo in DOCLING_REPOS:
+        docling_path(repo)
     options = PdfPipelineOptions()
     options.do_ocr = False
     options.do_table_structure = True
