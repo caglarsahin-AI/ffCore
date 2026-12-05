@@ -93,7 +93,7 @@ deposunda `docs/paycore/` altında tutulur.
 |---|---|---|
 | `python -m ffcore.cli ingest-raw` | FFCore | nötr raw-staging ağacını (dosya + `<dosya>.meta.json`) C6 `ingest_from_raw` ile içeri alır; PII maskesi her zaman (`pii_ner` varsayılan: regex + NER kişi adı, 08 tam 1b; `--text-filter pii_regex` kişi verisi olmayan kaynaklar için yalnız regex, NER gerekmez; `--accept-personnel-data` M3 ölçüm kipi `pii_regex`), PRSIM NER ile ya da M3 kipinde; manifest (`--manifest-out`) |
 | `deploy/offline/` | FFCore | `images.txt` (registry digest + image id), `models.txt` (HF revision + SHA-256), `save.sh` / `load.sh` / `verify.sh` |
-| `scripts/m3_preflight.py`, `scripts/m3_gate_check.py` | FFCore | sağlık kontrol listesi (değer basmaz); izlenen S1/rapor dosyası kapısı |
+| `scripts/m3_preflight.py`, `scripts/m3_gate_check.py` | FFCore | sağlık kontrol listesi (değer basmaz); `ALLOWED_INTERNAL_HOSTS` sabit M3 listesidir, 16-2 Confluence/Jira Data Center ana makineleri yalnız `--extra-internal-hosts confluence.example,jira.example` ile adlandırılarak eklenir (en az bir noktalı tam DNS adı; IP, CIDR, joker, yığının compose servis adı ve sabit listedeki ad reddedilir; çıktı yalnız sayıyı basar, FOLLOWUP-261); izlenen S1/rapor dosyası kapısı |
 | `make eval EVAL_OUT=… EXCLUDE_SOURCES=… WARMUP=…` | FFCore | depo dışı rapor, kaynağa göre dışlama (n/N), ayrı ısınma |
 | `scripts/ffcore_stage_raw.py` | paycoreLLM (C14) | PayCore raw → staging; kişi alanları taşınmaz |
 | `scripts/ffcore_seed_paycore.py` | paycoreLLM | proje, ölçüm hesabı, kaynak başına bilgi tabanı, agent'lar |
