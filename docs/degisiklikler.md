@@ -4,6 +4,34 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-05 · release · Version 0.2.2 (FOLLOWUP-260 to 267)
+
+- **What:** PayCore's incremental sync moves onto FFCore data sources, plus three agent fixes.
+  The entries below for 262, 265, 266 and 267 give the detail; the four without an entry of their
+  own are:
+  - **Corporate CA (FOLLOWUP-260):** `OUTBOUND_CA_FILE` (optional, PEM) adds a CA to the
+    backend's outbound https trust, for Confluence/Jira/SharePoint Server behind a corporate CA.
+    A missing file is `outbound_ca_file_missing`, a file that does not load is
+    `outbound_ca_file_invalid`, both at startup. Every service with the shared app environment
+    needs the file mounted ([veri-kaynaklari.md](veri-kaynaklari.md)).
+  - **Preflight hosts (FOLLOWUP-261):** `scripts/m3_preflight.py --extra-internal-hosts a,b`
+    accepts the in-network hosts named in `ALLOWED_INTERNAL_HOSTS`; IP addresses, stack services
+    and names without a dot are refused.
+  - **Text filter per data source (FOLLOWUP-263):** a data source carries a named text filter
+    (`text_filter`: none, `pii_regex`, `pii_ner`). Personnel data (`prsim/` folder, `PRSIM`
+    space) is read only with `pii_ner`; the filter is fixed once the source has read anything or
+    a sync is queued (`text_filter_locked`, 409). A file name under `prsim/` is not masked.
+  - **Monthly schedule (FOLLOWUP-264):** a data source schedule may be `monthly` with `day` 1-28
+    and `at` (UTC).
+- **Upgrading from 0.2.1:** two Alembic revisions (`16_0002` adds `data_sources.text_filter`,
+  `05a_0002` adds `tool_actions.approve_every_call`); run the migrations as usual. Set
+  `FFCORE_VERSION=0.2.2`, check out tag `0.2.2` and rebuild the images. A model volume filled at
+  `main` before 262 needs `make models` again (see the 262 entry). `OUTBOUND_CA_FILE` stays empty
+  unless a corporate CA is needed. API clients that ignore unknown fields need no change.
+- **Masking memory:** `pii_ner` runs the name model in the backend (API) container; the ingest
+  worker calls it. Measured peak about 2 GB (model loaded about 1.7 GB, int8, 200,000 characters
+  in 43 s); the backend has no memory limit in the compose file.
+
 ## 2026-12-05 · 07 · Approval on every call, approved arguments bound (FOLLOWUP-267)
 
 - **What:** a tool action has a new setting `approve_every_call` (default `false`; API
