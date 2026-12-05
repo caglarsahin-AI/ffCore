@@ -12,6 +12,8 @@ user; this package ships none).
 """
 
 import argparse
+import ipaddress
+import re
 import sys
 from pathlib import Path
 
@@ -87,7 +89,8 @@ def read_env(path: Path) -> dict[str, str]:
 # Hosts exempt from the OFFLINE and private-address egress checks (EgressPolicy.check_host): the
 # M3 list is fixed (r1 MINOR-2). FFCore's .env.example list; on the PayCore server
 # compose.ffcore.yml sets it itself. Absent means no exemption (safe); present, it must be the
-# same set, never a wider one.
+# same set, never a wider one. FOLLOWUP-261: `--extra-internal-hosts` names exact host names the
+# list may also hold (16-2 Atlassian Data Center); the output gives their count, never a name.
 INTERNAL_HOSTS = {
     "ffcore": {"litellm", "langfuse-web", "mcp-search", "mcp-sql"},
     "paycore": {
@@ -105,7 +108,84 @@ def _hosts(value: str) -> set[str]:
     return {h.strip() for h in value.split(",") if h.strip()}
 
 
-def check(env: dict[str, str], stack: str = "ffcore") -> list[tuple[str, bool, str]]:
+# The compose services of the stack (deploy/docker-compose.yml; a test keeps them equal). An
+# extra host never names one: the exemption would open the stack's own stores (postgres, redis)
+# to any tool that takes a URL (R-022-5).
+STACK_SERVICES = frozenset(
+    {
+        "agent-worker",
+        "agent-worker-bg",
+        "backend",
+        "channel-listener",
+        "e2e",
+        "fake-llm",
+        "fake-oidc",
+        "frontend",
+        "langfuse-clickhouse",
+        "langfuse-minio",
+        "langfuse-postgres",
+        "langfuse-redis",
+        "langfuse-web",
+        "langfuse-worker",
+        "litellm",
+        "mcp-search",
+        "mcp-sql",
+        "migrate",
+        "postgres",
+        "qdrant",
+        "redis",
+        "sync-worker",
+        "ticket-desk",
+        "tools",
+        "worker",
+    }
+)
+
+_LABEL = re.compile(r"[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?")
+
+
+def _exact_name(host: str) -> bool:
+    # A DNS name with at least one dot, each label RFC 1123; an IP address is not a name.
+    try:
+        ipaddress.ip_address(host)
+        return False
+    except ValueError:
+        pass
+    labels = host.split(".")
+    return len(labels) > 1 and len(host) <= 253 and all(_LABEL.fullmatch(x) for x in labels)
+
+
+def _extra_refused(host: str, stack: str) -> str | None:
+    if host in INTERNAL_HOSTS[stack]:
+        return "extra host already in the M3 list"
+    if host.lower() in STACK_SERVICES:
+        return "extra host is a stack service"
+    if not _exact_name(host):
+        return "extra host not an exact name"
+    return None
+
+
+def _internal_hosts(env: dict[str, str], stack: str, extra: list[str]) -> tuple[bool, str]:
+    for host in extra:
+        refused = _extra_refused(host, stack)
+        if refused:
+            return False, refused
+    if "ALLOWED_INTERNAL_HOSTS" not in env:
+        if extra:
+            return False, "extra hosts named, ALLOWED_INTERNAL_HOSTS absent"
+        return True, "absent, no exemption"
+    same = _hosts(env["ALLOWED_INTERNAL_HOSTS"]) == INTERNAL_HOSTS[stack] | set(extra)
+    if not same:
+        return False, "not the M3 value"
+    if not extra:
+        return True, ""
+    count = len(set(extra))
+    return True, f"{count} extra host{'' if count == 1 else 's'} named"
+
+
+def check(
+    env: dict[str, str], stack: str = "ffcore", extra_hosts: list[str] | None = None
+) -> list[tuple[str, bool, str]]:
     renames = STACK_RENAMES.get(stack, {})
     fixed = STACK_FIXED.get(stack, set())
     out = []
@@ -118,11 +198,8 @@ def check(env: dict[str, str], stack: str = "ffcore") -> list[tuple[str, bool, s
         else:
             ok = env[key].strip().lower() in accepted
             out.append((key, ok, "" if ok else "not the M3 value"))
-    if "ALLOWED_INTERNAL_HOSTS" in env:
-        same = _hosts(env["ALLOWED_INTERNAL_HOSTS"]) == INTERNAL_HOSTS[stack]
-        out.append(("ALLOWED_INTERNAL_HOSTS", same, "" if same else "not the M3 value"))
-    else:
-        out.append(("ALLOWED_INTERNAL_HOSTS", True, "absent, no exemption"))
+    ok, why = _internal_hosts(env, stack, list(extra_hosts or []))
+    out.append(("ALLOWED_INTERNAL_HOSTS", ok, why))
     for key in PRESENT:
         out.append((key, bool(env.get(key)), "" if env.get(key) else "missing"))
     for key in [*(renames.get(k, k) for k in SECRETS), *STACK_SECRETS.get(stack, ())]:
@@ -145,8 +222,17 @@ def main(argv: list[str] | None = None) -> int:
         default="ffcore",
         help="paycore: the shared PayCore server .env (FFCORE_POSTGRES_* names)",
     )
+    parser.add_argument(
+        "--extra-internal-hosts",
+        default=None,
+        help="comma-separated exact host names ALLOWED_INTERNAL_HOSTS may also hold "
+        "(Confluence/Jira Data Center, 16-2); no CIDR, no wildcard",
+    )
     args = parser.parse_args(argv)
-    verdicts = check(read_env(args.env_file), args.stack)
+    extra = None
+    if args.extra_internal_hosts is not None:
+        extra = [h.strip() for h in args.extra_internal_hosts.split(",")]
+    verdicts = check(read_env(args.env_file), args.stack, extra)
     for key, ok, why in verdicts:
         print(f"OK {key}" + (f" ({why})" if why else "") if ok else f"FAIL {key} ({why})")
     failed = sum(1 for _, ok, _ in verdicts if not ok)
