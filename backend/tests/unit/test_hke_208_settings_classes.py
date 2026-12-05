@@ -64,6 +64,7 @@ EGRESS_FIELDS = frozenset(
         "egress_proxy_url",
         "internal_api_url",
         "offline",
+        "outbound_ca_file",
     }
 )
 

@@ -20,6 +20,7 @@ import ipaddress
 import logging
 import math
 import socket
+import ssl
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -350,10 +351,20 @@ class _NoCookieJar(http.cookiejar.CookieJar):
         return None
 
 
+def outbound_ssl_context(settings: Settings) -> ssl.SSLContext:
+    """The trust for outbound https: the image's system trust store (httpcore2 default), plus
+    OUTBOUND_CA_FILE when set (FOLLOWUP-260; added, never a replacement). Not SSL_CERT_FILE: the
+    clients run with trust_env=False, so the trust is a named setting, not the environment."""
+    context = httpx2.create_ssl_context(trust_env=False)
+    if settings.outbound_ca_file is not None:
+        context.load_verify_locations(cafile=settings.outbound_ca_file)
+    return context
+
+
 class _PinnedTransport(httpx2.AsyncHTTPTransport):
-    def __init__(self, backend: _PinnedBackend) -> None:
+    def __init__(self, backend: _PinnedBackend, ssl_context: ssl.SSLContext) -> None:
         # trust_env=False: an environment proxy would dial the proxy, not the checked address.
-        super().__init__(trust_env=False)
+        super().__init__(verify=ssl_context, trust_env=False)
         ssl_context = self._pool._ssl_context
         self._pool = httpcore2.AsyncConnectionPool(ssl_context=ssl_context, network_backend=backend)
 
@@ -416,8 +427,10 @@ class _ProxyTransport(httpx2.AsyncHTTPTransport):
     here, end to end); http targets: an absolute-form request. The proxy resolves the name and
     applies the address rules (deploy/egress/squid.conf `to_private`)."""
 
-    def __init__(self, proxy_url: str, backend: _ProxyOnlyBackend) -> None:
-        super().__init__(trust_env=False)
+    def __init__(
+        self, proxy_url: str, backend: _ProxyOnlyBackend, ssl_context: ssl.SSLContext
+    ) -> None:
+        super().__init__(verify=ssl_context, trust_env=False)
         ssl_context = self._pool._ssl_context
         self._pool = httpcore2.AsyncHTTPProxy(
             proxy_url=proxy_url, ssl_context=ssl_context, network_backend=backend
@@ -438,13 +451,15 @@ class _EgressTransport(httpx2.AsyncBaseTransport):
         inner: httpcore2.AsyncNetworkBackend,
     ) -> None:
         self._policy = policy
-        self._direct = _PinnedTransport(_PinnedBackend(policy, resolver, inner))
+        ssl_context = outbound_ssl_context(settings)
+        self._direct = _PinnedTransport(_PinnedBackend(policy, resolver, inner), ssl_context)
         self._proxy: _ProxyTransport | None = None
         if settings.egress_proxy_url:
             proxy = httpx2.URL(settings.egress_proxy_url)
             self._proxy = _ProxyTransport(
                 settings.egress_proxy_url,
                 _ProxyOnlyBackend(proxy.host, proxy.port or 80, resolver, inner),
+                ssl_context,
             )
 
     def _via_proxy(self, host: str) -> bool:

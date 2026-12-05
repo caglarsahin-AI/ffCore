@@ -37,7 +37,7 @@ from ffcore.core.auth import (
     service_authorization,
     unverified_on_behalf_of_claims,
 )
-from ffcore.core.config import EgressProxyUrl, Settings
+from ffcore.core.config import EgressProxyUrl, Settings, check_outbound_ca_file
 from ffcore.core.egress import EgressError, EgressTimeout, SafeOutboundClient
 from ffcore.core.logging import configure_logging
 
@@ -58,6 +58,9 @@ class McpServiceSettings(BaseSettings):
     allowed_internal_hosts: Annotated[list[str], NoDecode] = []
     # FOLLOWUP-208 (K-HKE-0010): read by SafeOutboundClient; same field as Settings.
     egress_proxy_url: EgressProxyUrl = ""
+    # FOLLOWUP-260: read by SafeOutboundClient; same field as Settings. compose does not pass it
+    # to mcp-search/mcp-sql (they call only the backend), so it stays None there.
+    outbound_ca_file: str | None = None
     internal_api_url: str = "http://backend:8000"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     # mcp-sql only.
@@ -70,6 +73,19 @@ class McpServiceSettings(BaseSettings):
     def _split_commas(cls, value: object) -> object:
         if isinstance(value, str):
             return [item.strip().lower() for item in value.split(",") if item.strip()]
+        return value
+
+    @field_validator("outbound_ca_file", mode="before")
+    @classmethod
+    def _empty_ca_file(cls, value: object) -> object:
+        # compose passes the variable empty when unset; empty means the system store (Settings).
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("outbound_ca_file")
+    @classmethod
+    def _ca_file_exists(cls, value: str | None) -> str | None:
+        if value is not None:
+            check_outbound_ca_file(value)
         return value
 
 
