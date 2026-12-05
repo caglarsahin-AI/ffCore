@@ -89,6 +89,56 @@ item instead of being removed.
 Why: when the service account loses a permission or the mount drops, a naive full scan would
 count the whole knowledge base as "deleted at the source" (PayCore measurement, D4).
 
+## Removing a source
+
+A source is removed in two steps: an **emptying run** deletes everything it brought into the
+knowledge base, then the source itself is deleted. This is the rollback path after a first full
+run, and the way to retire a source. The emptying run never contacts or lists the source system,
+so it works for every kind (network folder, Confluence, Jira, SharePoint) and also when the
+source is unreachable, its credentials have expired or it no longer exists. It does not depend
+on narrowing a filter to zero results (Confluence has no such filter: empty `space_keys` means
+every space).
+
+Steps (project admin; each step is audited):
+
+1. **Stop new runs:** to retire the source, **pause** it (`PATCH` with `status=paused`): a paused
+   source accepts no sync at all (`409 data_source_paused`). Set the schedule to **Manual**
+   instead only when you will empty the source and reopen it: an active manual source has no
+   scheduled run, but any developer can still start **Sync now**, which reads everything again
+   (the cursors are cleared) and refills the source before you delete it. An active source with
+   a schedule is refused (`409 data_source_scheduled`): the next scheduled run would read
+   everything again.
+2. **Empty:** source page → **Empty source**; the confirmation names how many items go. API:
+   `POST /api/v1/projects/{pid}/data-sources/{id}/empty` → `202` with the queued run
+   (`empty: true`). Another queued or running run of the source is refused (`409
+   sync_running`); wait for it or cancel it.
+3. **Check the counts:** the run (Runs tab, marked **Emptied**; `GET …/runs/{run_id}`) ends
+   `completed` with `deleted` = `count_before` = the active items before it and
+   `count_after` = 0; the source's **Items** is 0 and the knowledge base has none of its
+   documents.
+4. **Delete:** source page → **Delete**, or `DELETE /api/v1/projects/{pid}/data-sources/{id}` →
+   `204`.
+
+The emptying run deletes in the safe delete order: the vector store first (if it fails,
+nothing else is touched: the run is `failed` with `prune_failed`, every document stays, and the
+same request can be repeated once the store is back), then the document rows, the runs that
+showed them and their retained text, then silver and raw files. Its cursors are cleared, so a
+sync started afterwards reads the source from the beginning.
+
+What stays: the run rows (the emptying run with its counts included), the audit trail
+(`empty_data_source`, `delete_data_source`), and the item ledger, every row marked `deleted`
+(the Items tab, filter deleted). Nothing of the documents' content stays. The
+`empty_data_source` audit row is written when the run is queued and links it (`after.id` is the
+run's id); the number of items deleted is on that run row, not in the audit row.
+
+**Full rollback independent of FFCore logic:** restore the Postgres dump, the Qdrant snapshot
+(when `VECTOR_BACKEND=qdrant`; with pgvector the vectors are in the Postgres dump) and the
+raw/silver storage, all from the same moment. Take that backup before the first full run with
+`worker` and `sync-worker` stopped and no upload in progress, so the three agree; `backup.sh`
+needs `backend` running (`deploy/backup.sh`,
+`deploy/restore.sh`; [kurulum.md](kurulum.md#backup)). A restore puts back the whole installation
+as it was at that moment, every other source and upload included.
+
 ## Kapı 0 for attachments (before download)
 
 Decided from the listing (name, size, date, type), recorded per attachment in
@@ -378,8 +428,9 @@ sync, items and last error. A running sync refreshes every few seconds.
   the deletion limit (empty keeps the installation default). Saving does not start a run.
   Credentials are never shown again; when editing, they are sent only if typed anew.
 - **Source page:** test the connection (the item count, or a coded error such as
-  `item_path_missing` with the number of files), pause or resume, edit and delete (admin;
-  delete is refused while documents still come from the source).
+  `item_path_missing` with the number of files), pause or resume, edit, **Empty source** and
+  delete (admin; delete is refused while documents still come from the source; see
+  [Removing a source](#removing-a-source)).
 - **Sync now** (developers and above): changes only or full. On a full run a project admin can
   tick **Delete past the limit**; a confirmation names the limit and the last refused run's own
   entry (`N deletions over the limit: ratio r > limit; count c`), and the run is audited.
@@ -428,6 +479,7 @@ of a source whose knowledge base is gone fails `kb_deleted` and writes nothing.
 | `GET`, `PATCH`, `DELETE /data-sources/{id}` | read, change (kind, deployment and knowledge base are fixed), delete |
 | `POST /{id}/test` | reach the source, return its item count or an error code |
 | `POST /{id}/sync` | `{layer, mode, force_prune}` → 202 with the queued run |
+| `POST /{id}/empty` | project admin: queue an emptying run (no request to the source) → 202 with the run (`empty: true`) |
 | `GET /{id}/runs`, `GET /{id}/runs/{run_id}`, `POST …/cancel` | history, one run, cancel |
 | `GET /{id}/items?state=&errors=&skipped=` | items, their document, Kapı 0 and last error |
 | `GET`, `PUT /{id}/acl-mappings` | permission mappings (PUT replaces the list) |
@@ -435,18 +487,19 @@ of a source whose knowledge base is gone fails `kb_deleted` and writes nothing.
 
 Credentials are stored encrypted and returned as `***`; a field sent back as `***` keeps its
 stored value; they never reach logs or audit rows. A source still feeding documents cannot be
-deleted (`409 data_source_has_items`): remove its documents with a full run first (narrow the
-filter or empty the folder), so the safe delete rule applies.
+deleted (`409 data_source_has_items`): empty it first ([Removing a source](#removing-a-source)).
 
 Error codes: `path_outside_base` (400), `fs_source_superadmin_only` (403),
 `source_kind_unavailable`, `deployment_invalid`,
 `config_invalid`, `secret_required`, `secret_unexpected`, `secret_invalid`, `schedule_invalid`,
 `fs_root_missing`, `prsim_requires_ner`, `force_prune_requires_full`, `acl_mapping_target`,
 `acl_mapping_duplicate`, `acl_mapping_user_not_member` (422), `data_source_key_taken`,
-`text_filter_locked`, `data_source_paused`, `data_source_has_items`, `sync_running`, `sync_run_finished`,
+`text_filter_locked`, `data_source_paused`, `data_source_scheduled`, `data_source_has_items`,
+`sync_running`, `sync_run_finished`,
 `knowledge_base_has_sources` (409), `queue_unavailable` (503). Run errors (in the run row):
 `prune_refused` (with the count, ratio, limit and source count; a delta adds `cursor kept`),
-`kb_deleted`, `count_failed`, `listing_failed`, `prune_failed`, `raw_failed`, `run_abandoned`.
+`kb_deleted`, `count_failed`, `listing_failed`, `prune_failed`, `raw_failed`, `empty_failed`,
+`run_abandoned`.
 Confluence/Jira (16-2): `source_auth_failed`, `source_not_found`, `source_query_refused`,
 `source_unavailable`, `source_bad_response`, `rate_limited`, `foreign_url`, `attachment_gone`,
 `attachment_download_failed`, `pagination_loop`, `endpoint_is_platform` (400 at registration).
