@@ -134,7 +134,8 @@ class LiteLLMModel:
                 if turn.fallback is not None and target.fallback_id
                 else (target.id, turn.model)
             )
-            await _quota_step(
+            # FOLLOWUP-265: the run's cost is the gate's price, the same as the usage row's.
+            turn.cost_usd = await _quota_step(
                 self._quota.commit(
                     call_id=turn.call_id,
                     model_id=answered[0],
@@ -142,6 +143,12 @@ class LiteLLMModel:
                     usage=turn.usage or {},
                 )
             )
+            turn.cost_unknown = None if turn.cost_usd is not None else "pricing_missing"
+            reported = turn.usage or {}
+            if reported.get("prompt_tokens") is None or reported.get("completion_tokens") is None:
+                # R-022-20: no token counts is no cost, not a priced 0 (the quota still counts
+                # what was reported).
+                turn.cost_usd, turn.cost_unknown = None, "usage_not_reported"
         return turn
 
     async def _call(self, target, messages, params, on_token) -> ModelTurn:

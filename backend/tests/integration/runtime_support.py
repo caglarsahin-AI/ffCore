@@ -10,6 +10,7 @@ import json
 import os
 import uuid
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Any
 
 import redis.asyncio as aioredis
@@ -23,15 +24,28 @@ from ffcore.services.approvals import RunApprovalGate
 PROMPT = "You answer from the documents."
 
 
-def turn(content="", *, tools=(), usage=(10, 5), fallback=None, ms=40) -> ModelTurn:
+def turn(
+    content="",
+    *,
+    tools=(),
+    usage=(10, 5),
+    fallback=None,
+    ms=40,
+    cost=Decimal(0),
+    cost_unknown=None,
+) -> ModelTurn:
+    # FOLLOWUP-265: a scripted call is priced (0 USD) unless told otherwise; `cost=None` is a
+    # call that reported no cost, `cost_unknown` one whose model has no price.
+    priced = {"cost_usd": None if cost_unknown else cost, "cost_unknown": cost_unknown}
     return ModelTurn(
         content=content,
         tool_calls=[ToolCall(f"call-{uuid.uuid4().hex[:6]}", n, a) for n, a in tools],
         finish_reason="tool_calls" if tools else "stop",
-        usage={"prompt_tokens": usage[0], "completion_tokens": usage[1]},
+        usage=None if usage is None else {"prompt_tokens": usage[0], "completion_tokens": usage[1]},
         fallback=fallback,
         model="p.chat-default",
         ms=ms,
+        **priced,
     )
 
 

@@ -454,9 +454,12 @@ class QuotaGate:
     def hold(self):
         return self._engine.hold(self._rules or [], self.subject)
 
-    async def commit(self, *, call_id: str | None, model_id, model_name: str, usage: dict) -> None:
+    async def commit(
+        self, *, call_id: str | None, model_id, model_name: str, usage: dict
+    ) -> Decimal | None:
         """Counted once per LiteLLM call id (a retried commit never counts twice), then the
-        usage_daily row. A call without a call id is counted and logged (no dedupe key)."""
+        usage_daily row. A call without a call id is counted and logged (no dedupe key).
+        Returns the call's price, None when the model has no price (FOLLOWUP-265)."""
         from ffcore.services import usage as usage_rows
 
         tokens_in = int((usage or {}).get("prompt_tokens") or 0)
@@ -474,7 +477,7 @@ class QuotaGate:
                 raise QuotaUnavailable() from None
             if not first:
                 log.info("quota_commit_duplicate call_id=%s", call_id)
-                return
+                return cost
         await self._engine.commit(
             await self.rules(), self.subject, Usage(tokens_in, tokens_out, cost)
         )
@@ -488,6 +491,7 @@ class QuotaGate:
             cost_usd=cost,
             redis=self._redis,
         )
+        return cost
 
 
 def _min(a: int | None, b) -> int | None:

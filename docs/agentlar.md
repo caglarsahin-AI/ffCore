@@ -316,6 +316,21 @@ step, and LiteLLM's generation under the `agent.model` span. `run_events` holds 
 order; `llm_call` events carry `litellm_call_id`. Platform rules come from the Langfuse prompt
 `platform_rules` (seeded by `make seed-prompts` from `backend/prompts/platform_rules.md`).
 
+## Run cost
+
+A finished run (completed, or ended by a stop such as a limit or a cancel) carries the cost of its model
+calls in `runs.cost_usd` (USD, the run's `cost_usd` in the API). Each call is priced the way the
+quota gate and the usage report price it: the model's `pricing` (per 1M input and output tokens)
+times the call's tokens, the fallback's price when the fallback answered. Each `llm_call` event
+carries the call's `cost_usd` (a decimal string). A call on a model without a price leaves the
+run's `cost_usd` empty (`null`), never 0: its `llm_call` event says `cost_unknown:
+"pricing_missing"` and the run ends with a `progress` event `{"stage": "cost_unknown",
+"reasons": [...], "models": [...]}`. Other reasons: `usage_not_reported` (LiteLLM reported no
+input or output token count for the call; the quota still counts what was reported),
+`cost_not_reported` (the call reported no cost) and `cost_not_recorded` (a run resumed from a checkpoint written before 0.2.2). A run that
+stopped before it was set up has no cost. Runs from before 0.2.2 keep `null`. The evaluation's
+`latency_cost` scorer reads this value for `max_usd` (docs/evaluation.md).
+
 ## Error codes
 
 Every stop is a coded `error` event and the run's `error_code`; nothing ends silently.
