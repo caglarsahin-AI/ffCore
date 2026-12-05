@@ -17,6 +17,7 @@ import hashlib
 import json
 import re
 import time
+from decimal import Decimal
 from typing import Any
 
 from jsonschema import Draft202012Validator
@@ -141,6 +142,7 @@ async def prepare(state: RunState, runtime: Runtime[RunContext]) -> dict:
         "pending_tool": None,
         "timing": {},
         "usage": {"prompt_tokens": 0, "completion_tokens": 0},
+        "cost": {"usd": "0", "unknown": []},
         "memory_ids": memory_ids,
         "memory_extract": memory_note.get("memory") == "on",
     }
@@ -386,6 +388,7 @@ async def model(state: RunState, runtime: Runtime[RunContext]) -> dict:
     usage = dict(state.get("usage") or {})
     for key in ("prompt_tokens", "completion_tokens"):
         usage[key] = usage.get(key, 0) + int((turn.usage or {}).get(key) or 0)
+    cost = add_cost(state.get("cost"), turn)
     await ctx.events.record(
         RunEventType.llm_call,
         {
@@ -393,6 +396,8 @@ async def model(state: RunState, runtime: Runtime[RunContext]) -> dict:
             "litellm_call_id": turn.call_id,
             "finish_reason": turn.finish_reason,
             "usage": turn.usage,
+            "cost_usd": str(turn.cost_usd) if turn.cost_usd is not None else None,
+            "cost_unknown": None if turn.cost_usd is not None else _cost_reason(turn),
             "ms": turn.ms,
             "queue_ms": turn.queue_ms,
             "tool_calls": [c.name for c in turn.tool_calls],
@@ -421,8 +426,26 @@ async def model(state: RunState, runtime: Runtime[RunContext]) -> dict:
         "messages": [*state["messages"], assistant],
         "answer": turn.content,
         "usage": usage,
+        "cost": cost,
         "timing": _add_time(state, "model", turn.ms),
     }
+
+
+def _cost_reason(turn) -> str:
+    return turn.cost_unknown or "cost_not_reported"
+
+
+def add_cost(cost: dict[str, Any] | None, turn) -> dict[str, Any]:
+    """FOLLOWUP-265: the run's cost so far plus this call. A checkpoint from before the
+    cost was kept has no `cost`: what it spent is unknown (`cost_not_recorded`), not 0."""
+    if cost is None:
+        cost = {"usd": "0", "unknown": [{"model": turn.model, "reason": "cost_not_recorded"}]}
+    out = {"usd": cost["usd"], "unknown": list(cost.get("unknown") or [])}
+    if turn.cost_usd is None:
+        out["unknown"].append({"model": turn.model, "reason": _cost_reason(turn)})
+    else:
+        out["usd"] = str(Decimal(out["usd"]) + turn.cost_usd)
+    return out
 
 
 def _unanswered(state: RunState) -> list[dict[str, Any]]:
