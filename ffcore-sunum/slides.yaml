@@ -11,7 +11,7 @@ deck:
 slides:
   - cover:
       logos: [{lockup: ffcore-lockup-dark.png, text: FFCore}]
-      title: Sistemlerinize entegre YZ asistanları,<br><span class="accent">kontrol sizde</span>
+      title: Kurumsal Yapay Zeka Platformu<br><span class="accent">kontrol sizde</span>
       tag: "Kurumun bilgisiyle cevap veren, herkesin yetkisine göre çalışan YZ asistanlarını<br>her işe veya birime özel oluşturun ve yönetin."
       badges:
         - {text: Kaynaklı cevap, cls: b-orange}

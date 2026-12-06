@@ -59,9 +59,12 @@ GRAD = "color:#FF8A3D"   # vurgu tek renk; destenin düz tasarımı (ffcore-sunu
 def text_card(l1, l2=None):
     return ('<div class="tcard enter"><h3>%s</h3>%s</div>' % (l1, '<h3 style="%s">%s</h3>' % (GRAD, l2) if l2 else ""))
 def end(sub, l1, l2):
-    return ('<div class="end"><div class="e1 step"><img src="%s" alt=""><span>FFCore</span></div><div class="e2 step">%s</div>'
-            '<h1 class="step">%s<br><span style="%s">%s</span></h1><div class="e3 step">fastflowsuite.com</div><div class="e3 step" style="margin-top:14px">contact@fastflowsuite.com</div></div>'
-            % (LOGO, sub, l1, GRAD, l2))
+    # Düzen destenin kapanış slaydıyla aynı (kullanıcı kararı 6 Aralık 2026): üstte üç ürün sırayla, ortada vaat ve iletişim, en altta firma en son.
+    fam = "".join('<img class="step" src="%s%s-lockup-dark.png" alt="">' % (IMG, n) for n in ("ffcore", "ffengine", "ffgov"))
+    return ('<div class="end"><div class="efam">%s</div>'
+            '<h1 class="step"><span class="l1">%s</span><br><span style="%s">%s</span></h1><div class="e3 step">fastflowsuite.com</div><div class="e3 e4 step">contact@fastflowsuite.com</div>'
+            '<div class="eco step"><img src="%saxentra-lockup-dark.png" alt=""></div></div>'
+            % (fam, sub, GRAD, l2, IMG))   # ilk satır ürün tanımı (kullanıcı kararı 6 Aralık 2026), ikinci satır vaadin sonu
 # Ürün ailesi sahnesi (kullanıcı kararı 6 Aralık 2026): üç ürünün logosu ve birer satırlık işi, veri toplamadan başlayarak sırayla belirir.
 AILE_PANEL = '<div class="panel enter fam">%s</div>' % "".join(
     '<div class="frow step"><img src="%s%s-lockup-dark.png" alt=""><span>%s</span></div>' % (IMG, n, t)
@@ -79,7 +82,7 @@ S = [
  ("08-vaat", "aile", "orta", None, text_card(*L["vaat"]), 0, 1.3, 12),
  ("09-aile", "duz", "ust", L["aile_cap"], AILE_PANEL, 1200, 4.6, 14),
  ("10-pilot", "aile", "orta", None, text_card(*L["pilot"]), 0, 1.3, 12),
- ("11-kapanis", "duz", None, None, end(L["sub"], *L["vaat"]), 350, 2.6, 8),
+ ("11-kapanis", "duz", None, None, end(L["sub"], *L["vaat"]), 350, 3.4, 8),
 ]
 BASE = "#0d0e12"   # düz zemin, parıltı yok
 BG = {"net": '<div class="l" style="background:#0d0e12"></div><div class="l" style="background:url(%s) center -40px/auto 3360px no-repeat;opacity:.38"></div>'
@@ -102,11 +105,13 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0d0e12;color:va
  background:#1c1d28;overflow:hidden}
 .tcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:#FF8A3D}
 .tcard h3{font-size:62px;line-height:1.16;font-weight:700;display:block}
-.end{position:absolute;left:70px;right:70px;top:560px;text-align:center}
+.end{position:absolute;left:70px;right:70px;top:470px;text-align:center}
 .end .e1{display:flex;align-items:center;justify-content:center;gap:26px;font-size:84px;font-weight:800;letter-spacing:-1px}.end .e1 img{width:150px;height:150px;border-radius:34px}
 .end .e2{margin-top:44px;font-size:30px;letter-spacing:5px;text-transform:uppercase;color:var(--sub)}
 .end h1{margin-top:44px;font-size:76px;line-height:1.14;font-weight:800;letter-spacing:-1px}
-.end .e3{margin-top:70px;font-size:46px;font-weight:600}
+.end h1 .l1{font-size:58px;white-space:nowrap;letter-spacing:-.6px}.end .e3{margin-top:70px;font-size:46px;font-weight:600}.end .e4{margin-top:14px;font-weight:400;color:var(--sub)}
+.end .efam{display:flex;align-items:center;justify-content:center;gap:48px;margin-bottom:90px}.end .efam img{height:84px;width:auto;display:block}
+.end .eco{margin:90px auto 0;padding-top:44px;border-top:1px solid var(--border);width:560px}.end .eco img{height:104px;width:auto;display:block;margin:0 auto}
 """
 SETUP = """(step) => {
   const ease = 'cubic-bezier(.16,1,.3,1)';

@@ -80,7 +80,7 @@ Süreler seslendirme metninden tahmindir (130 kelime/dk); bağlayıcı değildir
 | 13 | 67–73 | Buna FFCore diyoruz: sistemlerinize entegre YZ asistanları, kontrol sizde. | `08-vaat.mp4` (ürün ailesi arka planı) | Ortada | Sistemlerinize entegre YZ asistanları, kontrol sizde |
 | 14 | 73–82 | İyi bir asistan iyi veriyle başlar. FFEngine verinizi toplar ve standartlaştırır, FF Governance kökenini izler, FFCore asistanlarınıza açar. | `09-aile.mp4` (üç ürünün logosu ve işi, sırayla belirir) | Üstte, küçük | Üç ürün, tek aile · Veriyi toplar ve standartlaştırır · Verinin kökenini izler · Veriyi YZ asistanlarına açar |
 | 15 | 82–86 | Altı haftada, iki senaryoyla, sayılarla gösteriyoruz. | `10-pilot.mp4` (ürün ailesi arka planı) | Ortada | 6 hafta · 2 senaryo, sayılarla gösteriyoruz |
-| 16 | 86–89 | Konuşalım. | `11-kapanis.mp4` | Yok | Logo, vaat, fastflowsuite.com, contact@fastflowsuite.com |
+| 16 | 86–89 | Konuşalım. | `11-kapanis.mp4` | Yok | Üç ürün logosu (FFCore, FFEngine, FF Governance), Kurumsal Yapay Zeka Platformu · kontrol sizde, fastflowsuite.com, contact@fastflowsuite.com, Axentra logosu |
 
 Konuşmacının yeri: "üstte, büyük" karenin üst %60'ı (yaklaşık 110–1120. piksel arası); "üstte, küçük" üst %40'ı (70–850); "ortada" ürün ailesi
 görselinin altı (560–1200). Tahmini toplam süre 89 saniye; ürün ailesi sahnesi (kullanıcı kararı 6 Aralık 2026) yaklaşık 9 saniye ekledi, 90 saniye sınırının hemen altında.
