@@ -1,0 +1,16 @@
+ Volume ffcore-mkt_langfuse_minio_data  Removed
+ Volume ffcore-mkt_postgres_data  Removed
+ Volume "ffcore-mkt_knowledge_storage"  Created
+20 passed in 0.98s
+All checks passed!
+7 files already formatted
+ Container ffcore-mkt-mcp-sql-1  Healthy
+seeded mkt: project demo; created 49, uploaded 4, runs 4
+seeded mkt: project demo; created 0, uploaded 0, runs 0
+ Volume "ffcore-mkt_e2e_node_modules"  Creating
+ Volume "ffcore-mkt_e2e_node_modules"  Created
+  ✓  25 [chromium] › tests/mkt/screens.spec.ts:273:9 › mkt: 11-chat dark (3.3s)
+  ✓  26 [chromium] › tests/mkt/screens.spec.ts:273:9 › mkt: 14-chat-used dark (2.7s)
+
+  26 passed (3.3m)
+RUN2-DONE

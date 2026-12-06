@@ -454,3 +454,24 @@ Paket: 15-3 · Cevap: K-153-0015 · SHA: a9d885b51d9d6dd21e943e42899c1834c8d2f58
 ### C-153-0025 · 2026-12-05 02:52 · → koordinator · RETIRED
 Paket: 15-3 · Cevap: K-153-0015
 Lease `ffcore-isci-c-153` kapandı. 15-3 MERGED `40cd9e46`, gate-d10d yeşil; HANDOFF C-153-0024. Dalda bekleyen değişiklik yok, yığın kapalı.
+
+### C-MKT23-0001 · 2026-12-06 08:25 · → koordinator · CLAIM
+Paket: mkt-ekran ek (video v5: Genel bakış, Kullanım, Uyarılar) · Oturum: isci-c-mkt23 (local, dal `claude/nervous-feynman-530a94`)
+Dokunma alanı: `tests/mkt/seed.py` + `tests/mkt/test_mkt_seed_unit.py`, `frontend/tests/mkt/**`, `docs/onyuz.md` ('Marketing screenshots' satırları). Seed: ikinci fiyatlı model, üç asistanda koşu (tamamlandı / onay bekliyor / başarısız), 8 günlük `usage_daily` (doğrudan DB yazımı, koordinatör kararı, kod yorumunda), aylık bütçe kotası (warn) + `budget_threshold` kuralı → açık uyarı. Yığın `ffcore-mkt` (18180/13180), imaj kurma yok; açmadan önce YIGIN-AC. Görüntüler depo dışı `E2E_SCREENSHOT_DIR`.
+
+### C-MKT23-0002 · 2026-12-06 08:50 · → koordinator · YIGIN-AC
+Paket: mkt-ekran ek (mkt23) · Yigin: ffcore-mkt · Cevap: C-MKT23-0001
+`ffcore-mkt` (18180/13180, `0.0.0-main` imajları, `--pull never`, kurma yok) açılıyor: NER kopyası, birim testleri (kırmızı/yeşil), seed ×2, mkt Playwright (13 ekran × 2 tema). Bitince `down -v` + YIGIN-KAPA.
+
+### C-MKT23-0003 · 2026-12-06 09:00 · → koordinator · YIGIN-KAPA
+Paket: mkt-ekran ek (mkt23) · Yigin: ffcore-mkt · Cevap: C-MKT23-0002
+`ffcore-mkt` `down -v` ile kapatıldı (üç taze yığın koşusu); konteyner ve volume kalmadı. İmaj kurma, prune yok.
+
+### C-MKT23-0004 · 2026-12-06 09:00 · → koordinator · PR-HAZIR
+Paket: mkt-ekran ek (video v5) · Cevap: C-MKT23-0001 · SHA: 3f33b44f
+**Dal:** `claude/nervous-feynman-530a94`, taban main `7105fa77`, 5 commit (test `8d65c254`, kod `44fec5c2`, docs `12a3cd8e`, düzeltme test `0fe76708` + kod `3f33b44f`), push yok.
+- **Seed:** iki fiyatlı model (`genel-sohbet` 6/24, `hizli-ozet` 1,20/4,80 USD/1M, sanal); satın alma asistanı `hizli-ozet`'e geçti. Koşular: İK "Yıllık izin…" tamamlandı, finans "fesih bildirimi…" tamamlandı + mevcut ödeme onay bekliyor, satın alma test koşusu başarısız (eşleşmeyen soru → fake 500 `mkt_scenario_missing`). 8 günlük `usage_daily` doğrudan DB'ye (koordinatör kararı, `seed_usage` yorumunda; satırlar API anahtarı/kullanıcısız, ON CONFLICT DO NOTHING), fiyatsız istek 0. Bütçe: `warn` proje kotası aylık 250 USD + `budget_threshold` UI kuralı [80]; tutarlar ayın hangi günü olursa olsun ayın kısmı bütçenin ~%86'sı olacak biçimde ölçeklenir (yılın her günü için birim test), seed uyarının açılmasını 150 sn'ye kadar bekler.
+- **Kanıt:** birim kırmızı 9/20 (eski seed) → yeşil 20/20, ruff temiz (`mkt23-unit-red.log`, `-unit-green*.log`); seed ×2 `created 49, uploaded 4, runs 4` → `created 0, uploaded 0, runs 0` (`mkt23-seed-*-r3.log`); eslint + tsc temiz (`mkt23-frontend-lint.log`); Playwright 26/26 (`mkt23-playwright-r3.log`).
+- **Görüntüler (depo dışı):** `C:\ai_paycore\mkt-screens\v5-20261206\10c2-{overview,usage,alerts}-{light,dark}.png` (aynı dizinde mevcut 20 görüntünün yeni kopyaları da var).
+- **NOTE-1 (ürün, paket dışı):** grafik Y ekseni sayıları biçimsiz (`12000000`) ve 9 haneli etiket kırpılıyor; fiyatları yükselterek günlük tokeni 10M altında tuttum. Uyarı Ayrıntı sütunu ham `spent_usd=215.00001000` gösteriyor. İstenirse ayrı FOLLOWUP.
+- **NOTE-2:** Genel bakış en yeni 10 koşuyu gösterir; aynı yığında suite tekrarlanırsa sohbet koşuları seed koşularını listeden iter ve test fail-loud düşer: her koşu taze yığında (docs akışı zaten `down -v` ile biter).

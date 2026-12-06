@@ -1,0 +1,17 @@
+ Volume ffcore-mkt_langfuse_clickhouse_logs  Removed
+ Volume ffcore-mkt_knowledge_storage  Removed
+ Volume "ffcore-mkt_langfuse_postgres_data"  Created
+20 passed in 1.28s
+All checks passed!
+7 files already formatted
+ Container ffcore-mkt-mcp-search-1  Healthy
+seeded mkt: project demo; created 49, uploaded 4, runs 4
+seeded mkt: project demo; created 0, uploaded 0, runs 0
+ Volume "ffcore-mkt_e2e_node_modules"  Creating
+ Volume "ffcore-mkt_e2e_node_modules"  Created
+LINT-OK
+  ✓  25 [chromium] › tests/mkt/screens.spec.ts:277:9 › mkt: 11-chat dark (3.6s)
+  ✓  26 [chromium] › tests/mkt/screens.spec.ts:277:9 › mkt: 14-chat-used dark (2.6s)
+
+  26 passed (2.9m)
+RUN3-DONE

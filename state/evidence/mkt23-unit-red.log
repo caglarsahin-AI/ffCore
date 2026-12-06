@@ -1,0 +1,125 @@
+F.F..........FFFFFFF                                                     [100%]
+=================================== FAILURES ===================================
+_____________________________ test_fictional_only ______________________________
+
+    def test_fictional_only():
+>       for name, text in _texts().items():
+                          ^^^^^^^^
+
+tests/mkt/test_mkt_seed_unit.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _texts() -> dict[str, str]:
+        files = sorted((HERE / "belgeler").glob("*.md")) + [
+            HERE / "odeme-openapi.yaml",
+            REPO / "backend" / "tests" / "fakes" / "mkt_tr.json",
+        ]
+        texts = {p.name: p.read_text(encoding="utf-8") for p in files}
+        texts["seed constants"] = json.dumps(
+            [
+                seed.PROJECT,
+                seed.ADMIN,
+                seed.USERS,
+                seed.KBS,
+                seed.AGENTS,
+                seed.MAPPINGS,
+                seed.SUITE,
+>               seed.MODELS,
+                ^^^^^^^^^^^
+                seed.RUNS,
+                seed.BUDGET,
+            ],
+            ensure_ascii=False,
+        )
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'MODELS'. Did you mean: 'MODEL'?
+
+tests/mkt/test_mkt_seed_unit.py:37: AttributeError
+________________________ test_references_hold_together _________________________
+
+    def test_references_hold_together():
+        kb_keys = {kb["key"] for kb in seed.KBS}
+        for kb in seed.KBS:
+            for name, _date in kb["files"]:
+                assert (HERE / "belgeler" / name).is_file(), name
+        spec = yaml.safe_load((HERE / "odeme-openapi.yaml").read_text(encoding="utf-8"))
+        operations = {op["operationId"] for item in spec["paths"].values() for op in item.values()}
+        assert set(seed.MCP["actions"]) == operations
+        for agent in seed.AGENTS:
+            changes = agent["definition"]
+>           assert changes["model"] in {m["key"] for m in seed.MODELS}
+                                                          ^^^^^^^^^^^
+E           AttributeError: module 'tests.mkt.seed' has no attribute 'MODELS'. Did you mean: 'MODEL'?
+
+tests/mkt/test_mkt_seed_unit.py:72: AttributeError
+__________________ test_two_priced_models_used_by_assistants ___________________
+
+    def test_two_priced_models_used_by_assistants():
+>       assert len(seed.MODELS) == 2 and seed.MODELS[0] is seed.MODEL
+                   ^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'MODELS'. Did you mean: 'MODEL'?
+
+tests/mkt/test_mkt_seed_unit.py:192: AttributeError
+________________ test_pricing_differs_compares_values_not_text _________________
+
+    def test_pricing_differs_compares_values_not_text():
+        wanted = {"input_per_1m": "0.60", "output_per_1m": "2.40"}
+>       assert not seed.pricing_differs({"input_per_1m": "0.6000", "output_per_1m": 2.4}, wanted)
+                   ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'pricing_differs'
+
+tests/mkt/test_mkt_seed_unit.py:202: AttributeError
+______________ test_runs_cover_three_assistants_and_three_states _______________
+
+    def test_runs_cover_three_assistants_and_three_states():
+        agents = {a["key"] for a in seed.AGENTS}
+>       assert {r["agent"] for r in seed.RUNS} == agents
+                                    ^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'RUNS'
+
+tests/mkt/test_mkt_seed_unit.py:209: AttributeError
+____________________ test_run_seen_matches_input_and_status ____________________
+
+    def test_run_seen_matches_input_and_status():
+        runs = [{"input": "Soru?", "status": "completed"}]
+>       assert seed.run_seen(runs, "Soru?", "completed")
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'run_seen'
+
+tests/mkt/test_mkt_seed_unit.py:224: AttributeError
+_________________ test_usage_plan_spreads_days_on_both_models __________________
+
+    def test_usage_plan_spreads_days_on_both_models():
+        today = date(2026, 12, 6)
+>       rows = seed.usage_plan(today, "demo")
+               ^^^^^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'usage_plan'
+
+tests/mkt/test_mkt_seed_unit.py:231: AttributeError
+___________ test_usage_plan_crosses_the_budget_threshold_on_any_day ____________
+
+    def test_usage_plan_crosses_the_budget_threshold_on_any_day():
+>       budget = Decimal(seed.BUDGET["monthly_usd"])
+                         ^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'BUDGET'
+
+tests/mkt/test_mkt_seed_unit.py:244: AttributeError
+_______________________ test_open_budget_alert_is_found ________________________
+
+    def test_open_budget_alert_is_found():
+        alert = {"kind": "budget_threshold", "acked_at": None}
+>       assert seed.open_budget_alert([alert])
+               ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'open_budget_alert'
+
+tests/mkt/test_mkt_seed_unit.py:257: AttributeError
+=========================== short test summary info ============================
+FAILED tests/mkt/test_mkt_seed_unit.py::test_fictional_only - AttributeError:...
+FAILED tests/mkt/test_mkt_seed_unit.py::test_references_hold_together - Attri...
+FAILED tests/mkt/test_mkt_seed_unit.py::test_two_priced_models_used_by_assistants
+FAILED tests/mkt/test_mkt_seed_unit.py::test_pricing_differs_compares_values_not_text
+FAILED tests/mkt/test_mkt_seed_unit.py::test_runs_cover_three_assistants_and_three_states
+FAILED tests/mkt/test_mkt_seed_unit.py::test_run_seen_matches_input_and_status
+FAILED tests/mkt/test_mkt_seed_unit.py::test_usage_plan_spreads_days_on_both_models
+FAILED tests/mkt/test_mkt_seed_unit.py::test_usage_plan_crosses_the_budget_threshold_on_any_day
+FAILED tests/mkt/test_mkt_seed_unit.py::test_open_budget_alert_is_found - Att...
+9 failed, 11 passed in 1.34s
