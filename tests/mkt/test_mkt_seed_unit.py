@@ -5,6 +5,8 @@ idempotency is two seeds on one stack (state/evidence/mkt-seed.log)."""
 import json
 import re
 import sys
+from datetime import date, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 import yaml
@@ -24,7 +26,18 @@ def _texts() -> dict[str, str]:
     ]
     texts = {p.name: p.read_text(encoding="utf-8") for p in files}
     texts["seed constants"] = json.dumps(
-        [seed.PROJECT, seed.ADMIN, seed.USERS, seed.KBS, seed.AGENTS, seed.MAPPINGS, seed.SUITE],
+        [
+            seed.PROJECT,
+            seed.ADMIN,
+            seed.USERS,
+            seed.KBS,
+            seed.AGENTS,
+            seed.MAPPINGS,
+            seed.SUITE,
+            seed.MODELS,
+            seed.RUNS,
+            seed.BUDGET,
+        ],
         ensure_ascii=False,
     )
     return texts
@@ -56,7 +69,7 @@ def test_references_hold_together():
     assert set(seed.MCP["actions"]) == operations
     for agent in seed.AGENTS:
         changes = agent["definition"]
-        assert changes["model"] == seed.MODEL["key"]
+        assert changes["model"] in {m["key"] for m in seed.MODELS}
         assert {k["kb_key"] for k in changes.get("knowledge", [])} <= kb_keys
         for tool in changes.get("tools", []):
             assert tool["tool_key"] == seed.MCP["key"]
@@ -65,7 +78,7 @@ def test_references_hold_together():
             tool_key, name = action.split(".")
             assert tool_key == seed.MCP["key"] and seed.MCP["actions"][name] is True
     assert seed.SUITE["agent_key"] in {a["key"] for a in seed.AGENTS if not a["publish"]}
-    assert seed.MODEL["model_id"].startswith("mkt-")  # fake-llm scenario mode
+    assert all(m["model_id"].startswith("mkt-") for m in seed.MODELS)  # fake-llm scenario mode
 
 
 def test_upstream_has_a_fictional_name():
@@ -166,3 +179,81 @@ def test_definition_keeps_the_draft_defaults():
     assert merged["model"] == "y" and merged["limits"] == {"max_turns": 10}
     assert merged["answer_rules"] == {"cite_sources": True, "unknown_reply": "Yok."}
     assert draft["answer_rules"] == {"cite_sources": True}  # the draft itself is not changed
+
+
+# --- video v5 (mkt23): Overview, Usage and Alerts ---
+
+
+def _rules():
+    return json.loads((REPO / "backend/tests/fakes/mkt_tr.json").read_text(encoding="utf-8"))
+
+
+def test_two_priced_models_used_by_assistants():
+    assert len(seed.MODELS) == 2 and seed.MODELS[0] is seed.MODEL
+    for model in seed.MODELS:
+        assert not seed.pricing_differs(model["pricing"], model["pricing"])
+        assert seed.quota_price(model["pricing"], 1_000_000, 0) > 0
+    used = {a["definition"]["model"] for a in seed.AGENTS}
+    assert used == {m["key"] for m in seed.MODELS}
+
+
+def test_pricing_differs_compares_values_not_text():
+    wanted = {"input_per_1m": "0.60", "output_per_1m": "2.40"}
+    assert not seed.pricing_differs({"input_per_1m": "0.6000", "output_per_1m": 2.4}, wanted)
+    assert seed.pricing_differs({"input_per_1m": None, "output_per_1m": None}, wanted)
+    assert seed.pricing_differs({}, wanted)
+
+
+def test_runs_cover_three_assistants_and_three_states():
+    agents = {a["key"] for a in seed.AGENTS}
+    assert {r["agent"] for r in seed.RUNS} == agents
+    assert {r["status"] for r in seed.RUNS} == {"completed", "failed"}  # + the waiting payment
+    rules = _rules()["rules"]
+    for run in seed.RUNS:
+        folded = seed.fold(run["input"])
+        matched = [r["id"] for r in rules if all(k in folded for k in r["keys"])]
+        # completed: the fake answers it; failed: no rule, fake-llm 500 mkt_scenario_missing.
+        assert bool(matched) == (run["status"] == "completed"), (run["input"], matched)
+        assert not any(r.get("tool") for r in rules if r["id"] in matched)
+    draft = next(a for a in seed.AGENTS if not a["publish"])
+    assert all(r["channel"] == "test" for r in seed.RUNS if r["agent"] == draft["key"])
+
+
+def test_run_seen_matches_input_and_status():
+    runs = [{"input": "Soru?", "status": "completed"}]
+    assert seed.run_seen(runs, "Soru?", "completed")
+    assert not seed.run_seen(runs, "Soru?", "failed")
+    assert not seed.run_seen(runs, "Başka?", "completed")
+
+
+def test_usage_plan_spreads_days_on_both_models():
+    today = date(2026, 12, 6)
+    rows = seed.usage_plan(today, "demo")
+    days = sorted({r["date"] for r in rows})
+    assert 5 <= len(days) <= 10 and days[-1] == today
+    assert {r["model"] for r in rows} == {f"demo.{m['key']}" for m in seed.MODELS}
+    assert len(rows) == 2 * len(days)
+    for row in rows:
+        assert row["requests"] > 0 and row["input_tokens"] > row["output_tokens"] > 0
+        model = next(m for m in seed.MODELS if row["model"] == f"demo.{m['key']}")
+        expected = seed.quota_price(model["pricing"], row["input_tokens"], row["output_tokens"])
+        assert row["cost_usd"] == expected.quantize(seed.CENT_MICRO) > 0
+
+
+def test_usage_plan_crosses_the_budget_threshold_on_any_day():
+    budget = Decimal(seed.BUDGET["monthly_usd"])
+    (threshold,) = seed.BUDGET["thresholds"]
+    day = date(2026, 1, 1)
+    while day.year == 2026:
+        rows = seed.usage_plan(day, "demo")
+        month = sum(r["cost_usd"] for r in rows if r["date"].month == day.month)
+        assert threshold <= month / budget * 100 < 100, day
+        assert seed.usage_plan(day, "demo") == rows  # same rows every time (idempotent seed)
+        day += timedelta(days=1)
+
+
+def test_open_budget_alert_is_found():
+    alert = {"kind": "budget_threshold", "acked_at": None}
+    assert seed.open_budget_alert([alert])
+    assert not seed.open_budget_alert([{**alert, "acked_at": "2026-12-06T08:00:00Z"}])
+    assert not seed.open_budget_alert([{**alert, "kind": "service_down"}])

@@ -6,7 +6,7 @@ import { THEMES, selectProject, setLocale, useTheme } from "../e2e/support";
 import type { Theme } from "../e2e/support";
 import { ADMIN, ASKER, api, login, mktData, password, startPaymentsUpstream, trText } from "./data";
 
-// mkt-ekran: the 10 marketing screens in Turkish, light and dark, 1280x800, with the fictional
+// mkt-ekran: the 13 marketing screens in Turkish, light and dark, 1280x800, with the fictional
 // data of `make seed-mkt`. File names are the deck's, written to E2E_SCREENSHOT_DIR (outside the
 // repository). Each screen waits for its seeded content before the picture, so an empty screen
 // fails instead of being saved. Accessibility is the normal suite's job (axe there), not
@@ -40,6 +40,27 @@ async function forgetConversations(question: string) {
   for (const conversation of list.items.filter((c) => c.title === question.slice(0, 60))) {
     await api(cookie, "DELETE", `${base}/${conversation.id}`);
   }
+}
+
+// mkt23 (video v5): the runs the seed made on the three assistants (tests/mkt/seed.py RUNS and
+// PAYMENT_QUESTION); the Overview lists them among its newest runs. Run before the chat screens,
+// whose runs are newer, so a fresh stack shows them all.
+const SEEDED_RUNS = [
+  "Yıllık izin kaç iş günü?",
+  "Tedarikçi sözleşmesi fesih bildirimi kaç gün önceden yapılır?",
+  "Örnek Kırtasiye'den 40 koli A4 kâğıt alımı sözleşme koşullarına uygun mu?",
+  "F-2026-0412 faturası için Örnek Lojistik A.Ş.'ye 12.400 € ödeme yap.",
+];
+// seed.py MODELS, as usage rows name them (`<project_key>.<model_key>`, C1).
+const SEEDED_MODELS = ["demo.genel-sohbet", "demo.hizli-ozet"];
+
+// No request without a price in the 30 days the screens show: the "without price" line stays
+// away. Read from the product's usage summary, as the screens read it.
+async function expectAllPriced() {
+  const cookie = await login(ADMIN);
+  const usage = await api<{ totals: { unpriced_requests: number; cost_usd: string } }>(cookie, "GET", `/projects/${mktData().projectId}/usage`);
+  expect(usage.totals.unpriced_requests).toBe(0);
+  expect(Number(usage.totals.cost_usd)).toBeGreaterThan(0);
 }
 
 async function ask(page: Page, question: string, answers: number) {
@@ -132,6 +153,43 @@ const SCREENS: Screen[] = [
     open: async (page) => {
       await page.goto("/memory");
       await expect(page.getByTestId("memory-item").filter({ hasText: "Tabloları TL cinsinden isterim." })).toBeVisible();
+    },
+  },
+  {
+    name: "10c2-overview",
+    as: ADMIN,
+    open: async (page) => {
+      await page.goto("/overview");
+      const runs = page.getByTestId("overview-runs");
+      for (const input of SEEDED_RUNS) await expect(runs).toContainText(input);
+      for (const status of ["completed", "waiting_approval", "failed"]) await expect(runs).toContainText(trText(`Runs.statuses.${status}`));
+      await expect(page.getByTestId("overview-approvals")).toHaveText(/[1-9]/);
+      await expect(page.getByTestId("overview-alerts")).toHaveText(/[1-9]/);
+      await expect(page.getByTestId("overview-cost")).toHaveText(/\d/);
+      await expect(page.getByTestId("overview-unpriced")).toHaveCount(0);
+      await expectAllPriced();
+    },
+  },
+  {
+    name: "10c2-usage",
+    as: ADMIN,
+    open: async (page) => {
+      await page.goto("/usage");
+      const models = page.getByTestId("usage-by-model");
+      for (const model of SEEDED_MODELS) await expect(models).toContainText(model);
+      // Eight seeded days (seed.py USAGE_DAYS).
+      await expect(page.getByTestId("usage-by-day").locator("tbody tr")).toHaveCount(8);
+      await expectAllPriced();
+    },
+  },
+  {
+    name: "10c2-alerts",
+    as: ADMIN,
+    open: async (page) => {
+      await page.goto("/alerts");
+      const open = page.getByTestId("alerts-open");
+      await expect(open).toContainText(trText("Alerts.kinds.budget_threshold"));
+      await expect(open).toContainText("threshold_percent=80");
     },
   },
   {
