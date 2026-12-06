@@ -170,6 +170,19 @@ export function useSyncDataSource(projectId: string, id: string) {
   });
 }
 
+// FOLLOWUP-273: a project admin queues an emptying run (no request to the source); the source
+// can be deleted once it has finished.
+export function useEmptyDataSource(projectId: string, id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<SyncRun>("POST", `${base(projectId)}/${id}/empty`),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: dataSourceKeys.one(projectId, id) });
+      void client.invalidateQueries({ queryKey: dataSourceKeys.runs(projectId, id) });
+    },
+  });
+}
+
 export function useCancelRun(projectId: string, id: string) {
   const client = useQueryClient();
   return useMutation({

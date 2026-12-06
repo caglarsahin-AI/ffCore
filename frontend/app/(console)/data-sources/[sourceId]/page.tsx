@@ -9,6 +9,7 @@ import { toast } from "sonner";
 
 import { AclEditor } from "@/components/data-sources/acl-editor";
 import { SourceAdminGate } from "@/components/data-sources/admin-gate";
+import { EmptySource } from "@/components/data-sources/empty-source";
 import { ItemTable } from "@/components/data-sources/item-table";
 import { RunTable } from "@/components/data-sources/run-table";
 import { SourceForm } from "@/components/data-sources/source-form";
@@ -108,6 +109,7 @@ function Loaded({ projectId, source }: { projectId: string; source: DataSource }
           {t("edit")}
         </Button>
       </SourceAdminGate>
+      <EmptySource projectId={projectId} source={source} />
       <SourceAdminGate projectId={projectId}>
         <Button variant="outline" onClick={onDelete} disabled={remove.isPending} data-testid="data-source-delete" data-write="">
           {t("delete")}

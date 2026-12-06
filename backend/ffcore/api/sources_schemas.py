@@ -170,6 +170,12 @@ class SyncRunOut(BaseModel):
     trigger: str
     requested_by: str
     force_prune: bool
+    empty: bool = Field(
+        default=False,
+        description="An emptying run (POST .../empty): it never asks the source and deletes "
+        "every item the source brought; `deleted` and `count_before` are the active items "
+        "before it, `count_after` the active items after it (0).",
+    )
     status: str
     cancel_requested: bool
     created_at: datetime

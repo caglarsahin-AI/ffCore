@@ -10,6 +10,9 @@ FS_SOURCES_BASE (400 `path_outside_base`, C5).
 
 A sync request queues one run; a second request while a run of the same source is queued or
 running is 409 `sync_running` (one active run per source, D3).
+
+Removing a source (FOLLOWUP-273): a project admin empties it (`POST .../empty`, an emptying run
+that never asks the source and deletes every item it brought), then deletes it (204).
 """
 
 from pathlib import Path
@@ -439,9 +442,8 @@ async def delete_source(
     settings: SettingsDep,
     resource_id: SourceIdDep,
 ) -> None:
-    """Only a source without indexed items is deleted (409 data_source_has_items): its documents
-    leave the index through a full run (narrow the filter, or empty the folder) so the safe
-    delete rule applies; deleting the source never removes documents silently."""
+    """Only a source without indexed items is deleted (409 data_source_has_items): empty it first
+    (`POST .../empty`); deleting the source never removes documents silently."""
     source = await _source(session, project_id, source_id)
     active = await session.scalar(
         select(func.count())
@@ -455,7 +457,7 @@ async def delete_source(
     if active:
         raise conflict(
             "data_source_has_items",
-            f"{active} documents still come from this source; remove them with a full run first.",
+            f"{active} documents still come from this source; empty it first (POST .../empty).",
         )
     running = await session.scalar(
         select(SyncRun.id).where(
@@ -526,6 +528,59 @@ async def sync_source(
             trigger="manual",
             requested_by=actor.actor_id,
             force_prune=body.force_prune,
+        )
+    except SourceError as exc:
+        raise conflict(exc.code, exc.detail) from None
+    await session.commit()
+    try:
+        await engine.enqueue_run(run, sync_queue=sync_queue, ingest_queue=ingest_queue)
+    except Exception:
+        await engine.fail_queued(run.id, "enqueue_failed")
+        raise ApiError(
+            503, "api_error", "queue_unavailable", "The sync queue is unavailable; try again."
+        ) from None
+    await session.refresh(run)
+    return _run_out(run)
+
+
+@router.post(
+    "/{source_id}/empty",
+    response_model=SyncRunOut,
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Empty a data source",
+)
+@audited("empty_data_source", "data_source")
+async def empty_source(
+    project_id: UUID,
+    source_id: UUID,
+    request: Request,
+    actor: Admin,
+    session: SessionDep,
+    sync_queue: SyncQueueDep,
+    ingest_queue: IngestQueueDep,
+    resource_id: SourceIdDep,
+):
+    """FOLLOWUP-273: queues an emptying run. It never contacts or lists the source (it works when
+    the source system is unreachable or gone): every item the source brought is deleted in the
+    safe delete order (vector store first; nothing else when that fails, `prune_failed`), the
+    ledger keeps its rows marked deleted, and the run records `deleted`. Then `DELETE` is 204.
+    The source must be paused or have a manual schedule (409 `data_source_scheduled`: a schedule
+    would read everything again); another queued or running run is 409 `sync_running`."""
+    source = await _source(session, project_id, source_id)
+    if source.status == "active" and (source.schedule or {}).get("kind", "manual") != "manual":
+        raise conflict(
+            "data_source_scheduled",
+            "This source syncs on a schedule; pause it or set its schedule to manual first.",
+        )
+    try:
+        run = await engine.create_run(
+            session,
+            source,
+            layer="raw",
+            mode="full",
+            trigger="manual",
+            requested_by=actor.actor_id,
+            empty=True,
         )
     except SourceError as exc:
         raise conflict(exc.code, exc.detail) from None

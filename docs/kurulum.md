@@ -135,6 +135,77 @@ deploy/restore.sh --from /backup/ffcore-<date>
 
 The script compares row and file counts with the backup before it starts the stack.
 
+### Another compose command or other service names
+
+Both scripts call `docker compose` with the service names of `compose.yaml`. A stack started
+another way sets two kinds of variables in the shell that runs the script:
+
+- `FFCORE_COMPOSE`: the compose command, exactly as the stack was started, split on spaces
+  (default `docker compose`). Several `-f`, `-p`, `--env-file` and `--profile` options are fine.
+  Write it without quotes inside the value: quotes are not removed, so a path with a space in
+  it does not work here. For such a path, leave the files out of `FFCORE_COMPOSE` and set the
+  variables compose reads itself instead (`COMPOSE_FILE`, separated by `:` on Linux,
+  `COMPOSE_PROJECT_NAME`, `COMPOSE_PROFILES`).
+- `FFCORE_SVC_*`: one per compose service the scripts use; unset means the default.
+
+| Variable | Default | Used by |
+| --- | --- | --- |
+| `FFCORE_SVC_POSTGRES` | `postgres` | backup, restore |
+| `FFCORE_SVC_LANGFUSE_POSTGRES` | `langfuse-postgres` | backup, restore |
+| `FFCORE_SVC_BACKEND` | `backend` | backup, restore |
+| `FFCORE_SVC_QDRANT` | `qdrant` | backup (when it runs), restore (when the backup has it) |
+| `FFCORE_SVC_LANGFUSE_WEB` | `langfuse-web` | backup `--with-traces` |
+| `FFCORE_SVC_LANGFUSE_WORKER` | `langfuse-worker` | backup `--with-traces` |
+| `FFCORE_SVC_LANGFUSE_CLICKHOUSE` | `langfuse-clickhouse` | backup `--with-traces`, restore |
+| `FFCORE_SVC_LANGFUSE_MINIO` | `langfuse-minio` | backup `--with-traces`, restore |
+
+A value must be a compose service name (letters, digits, `.`, `_`, `-`, not starting with `.`
+or `-`); anything else, an empty value included, stops the script with exit 2 before it runs a
+command, and so does an `FFCORE_COMPOSE` of spaces only. Every run prints the compose command
+and the names it resolved first; `--dry-run` then prints every command without running it, so
+check a new setup with it.
+
+Qdrant is decided before anything is written, in `--dry-run` too (the script asks compose
+`config --services` and `ps`, both read only):
+
+- the Qdrant service runs: its volume is backed up (the service stops meanwhile);
+- the service is in the compose configuration but does not run: the backup stops with exit 1
+  (`defined but not running: vectors would be missing`);
+- there is no such service: the script asks the backend for `VECTOR_BACKEND`. `qdrant` stops
+  the backup with exit 1 (`VECTOR_BACKEND=qdrant but no service <name>`: a wrong
+  `FFCORE_SVC_QDRANT` or a `--profile qdrant` missing from `FFCORE_COMPOSE`); `pgvector` (or
+  unset, the default) prints `no <name> service: pgvector, no qdrant_storage.tar` and the backup
+  goes on; any other value, or a backend that does not answer, is exit 1.
+
+`restore.sh` names every volume the backup does not have and why (`qdrant_storage.tar not in
+the backup: ...`).
+
+Example: a stack whose services are named `ffcore-*`, started from two compose files with a
+project name and two profiles:
+
+```bash
+export FFCORE_COMPOSE="docker compose -p paycore --env-file .env -f compose.yaml -f compose.paycore.yml --profile qdrant --profile langfuse"
+export FFCORE_SVC_POSTGRES=ffcore-postgres
+export FFCORE_SVC_LANGFUSE_POSTGRES=ffcore-langfuse-postgres
+export FFCORE_SVC_BACKEND=ffcore-backend
+export FFCORE_SVC_QDRANT=ffcore-qdrant
+export FFCORE_SVC_LANGFUSE_WEB=ffcore-langfuse-web
+export FFCORE_SVC_LANGFUSE_WORKER=ffcore-langfuse-worker
+export FFCORE_SVC_LANGFUSE_CLICKHOUSE=ffcore-langfuse-clickhouse
+export FFCORE_SVC_LANGFUSE_MINIO=ffcore-langfuse-minio
+
+deploy/backup.sh --out /backup/ffcore-$(date +%F) --dry-run   # check the commands
+deploy/backup.sh --out /backup/ffcore-$(date +%F)
+
+$FFCORE_COMPOSE down -v
+deploy/restore.sh --from /backup/ffcore-<date> --dry-run
+deploy/restore.sh --from /backup/ffcore-<date>
+```
+
+The scripts read `deploy/compose-services.sh` next to themselves, so run them from an FFCore
+checkout. Compose resolves relative `-f` paths from the current directory: run the scripts
+from there, or give absolute paths in `FFCORE_COMPOSE`.
+
 ## Update
 
 1. Back up (above).

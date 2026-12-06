@@ -63,6 +63,11 @@ export function RunTable({ projectId, sourceId, running }: { projectId: string; 
                     {t(`layers.${run.layer}`)}
                     <span className="text-muted-foreground">{` · ${t(`modes.${run.mode}`)}`}</span>
                     {run.force_prune && <Badge variant="destructive" className="ml-2">{t("forced")}</Badge>}
+                    {run.empty && (
+                      <Badge variant="destructive" className="ml-2" data-testid={`run-empty-${run.id}`}>
+                        {t("emptied")}
+                      </Badge>
+                    )}
                   </TableCell>
                   <TableCell>
                     <Badge variant={runVariant(run.status)}>{t(`statuses.${run.status as "queued"}`)}</Badge>

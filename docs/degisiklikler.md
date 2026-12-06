@@ -4,6 +4,57 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-06 · release · Version 0.2.3 (FOLLOWUP-273, 274)
+
+- **What:** emptying and removing a data source, and backup/restore for a stack with other
+  compose service names. The two entries below give the detail.
+- **Upgrading from 0.2.2:** one Alembic revision (`16_0003`, adds `sync_runs.empty`); run the
+  migrations as usual. Set `FFCORE_VERSION=0.2.3`, check out tag `0.2.3` and rebuild the images.
+  No change to `compose.yaml`, `.env.example` keys, `deploy/offline/images.txt` or the model
+  list. `deploy/backup.sh` and `deploy/restore.sh` changed and now need the new file
+  `deploy/compose-services.sh` next to them. A stack with other service names sets the
+  `FFCORE_SVC_*` variables and checks them with `--dry-run`.
+
+## 2026-12-05 · FOLLOWUP-273 · Emptying and removing a data source
+
+- **What:** a project admin can empty a data source: `POST
+  /api/v1/projects/{pid}/data-sources/{id}/empty` (console: source page → **Empty source**)
+  queues an emptying run that never contacts or lists the source and deletes every item it
+  brought, in the safe delete order (vector store first; a failure there touches nothing,
+  `prune_failed`). It works for every kind and when the source system is unreachable or gone.
+  Afterwards `DELETE` on the source is `204`. Allowed when the source is paused or its schedule is
+  manual (otherwise `409 data_source_scheduled`, a new code); another queued or running run is
+  `409 sync_running`. The run row has a new field `empty` (`SyncRunOut`, default `false`) and
+  records `deleted` = `count_before` = the active items before it, `count_after` = 0. The
+  `409 data_source_has_items` message now points to emptying instead of narrowing a filter.
+  Steps, what stays and a full rollback from backup: [veri-kaynaklari.md](veri-kaynaklari.md#removing-a-source).
+- **Upgrading:** one Alembic revision (`16_0003`, adds `sync_runs.empty` with default `false`);
+  run the migrations as usual. API clients that ignore unknown fields need no change.
+
+## 2026-12-05 · FOLLOWUP-274 · Backup and restore with other compose service names
+
+- **What:** `deploy/backup.sh` and `deploy/restore.sh` read every compose service they drive
+  from an environment variable: `FFCORE_SVC_POSTGRES`, `FFCORE_SVC_LANGFUSE_POSTGRES`,
+  `FFCORE_SVC_BACKEND`, `FFCORE_SVC_QDRANT`, `FFCORE_SVC_LANGFUSE_WEB`,
+  `FFCORE_SVC_LANGFUSE_WORKER`, `FFCORE_SVC_LANGFUSE_CLICKHOUSE`, `FFCORE_SVC_LANGFUSE_MINIO`.
+  Unset, each is the `compose.yaml` name as before. A value that is not a compose service name
+  (a space, a shell character, empty) stops the script with exit 2 before any command runs.
+  Every run first prints the resolved compose command and names; `--dry-run` prints every
+  command. `FFCORE_COMPOSE` takes several `-f`, `-p` and `--profile` options; a path with a
+  space in it does not work there (use `COMPOSE_FILE`); one of spaces only is exit 2. Example
+  with `ffcore-*` names in
+  [kurulum.md](kurulum.md#another-compose-command-or-other-service-names).
+- **What:** Qdrant is no longer skipped silently. `backup.sh` asks compose (`config --services`,
+  `ps`; in `--dry-run` too) before writing anything: a running Qdrant service is backed up, one
+  defined but not running stops the backup with exit 1 (`vectors would be missing`), no such
+  service asks the backend's `VECTOR_BACKEND`: `qdrant` is exit 1, `pgvector` prints
+  `no <name> service: pgvector, no qdrant_storage.tar`. A failing `compose
+  config` or `compose ps` stops the backup instead of being ignored. `restore.sh` names each
+  volume the backup does not have and why.
+- **Upgrading:** nothing to do for a stack with the default names. A stack with other names sets
+  the variables in the shell that runs the scripts, checks them with `--dry-run`, and needs no
+  wrapper script of its own.
+
 ## 2026-12-05 · release · Version 0.2.2 (FOLLOWUP-260 to 267)
 
 - **What:** PayCore's incremental sync moves onto FFCore data sources, plus three agent fixes.
