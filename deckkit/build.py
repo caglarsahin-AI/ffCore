@@ -9,7 +9,7 @@ Ortak:     deckkit/deck.css, deckkit/parts/*.svg, deckkit/deckkit.py (ikonlar)
 slides.yaml şeması (kısa):
   deck: {title, brand: {logo, text, logo2} | {lockup, text}, foot_right}
   slides:
-    - cover: {logos: [{img, pill}|{img, text}|{lockup, text}], title, tag, badges: [{text, cls}], kpis: [{val, lbl}], notes, foot: [l, r]}
+    - cover: {cls, logos: [{img, pill}|{img, text}|{lockup, text}], title, tag, badges: [{text, cls}], kpis: [{val, lbl}], notes, foot: [l, r]}
     - {title, sub, foot, notes, bg, body: [blok...]}
   bloklar:
     card {t, icon, cls, p | list | ol | html}      cards {cols, style, items: [card...]}
@@ -38,7 +38,10 @@ class Builder:
         self.dir = deck_dir
         self.spec = yaml.safe_load(io.open(os.path.join(deck_dir, "slides.yaml"), encoding="utf-8"))
         self.meta = self.spec.get("deck", {})
-        self.total = len(self.spec["slides"])
+        # appendix: true olan slaytlar sayaca girmez (sonda durmalıdır); sayaçta ve başlıkta "Ek" yazar.
+        ax = [bool(s.get("appendix")) for s in self.spec["slides"]]
+        self.total = len(ax) - sum(ax)
+        assert not any(ax[:self.total]), "appendix slaytları destenin sonunda olmalı"
 
     # ---- parçalar ----
     def part(self, name):
@@ -166,15 +169,15 @@ class Builder:
         badges = "".join('<span class="badge %s">%s</span>' % (b.get("cls", "b-blue"), b["text"]) for b in c.get("badges", []))
         kpis = "".join('<div class="kpi"><div class="val">%s</div><div class="lbl">%s</div></div>' % (k["val"], k["lbl"]) for k in c.get("kpis", []))
         foot = c.get("foot", ["", ""])
-        return ('<section class="slide cover%s"><div class="logos">%s</div><h1>%s</h1><p class="tag">%s</p><div class="meta">%s</div><div class="kpis">%s</div>'
-                '<div class="notes"><b>Not:</b> %s</div><div class="slide-foot"><span>%s</span><span>%s</span></div></section>') % (" active" if n == 1 else "", logos, c["title"], c.get("tag", ""), badges, kpis, c.get("notes", ""), foot[0], foot[1])
+        return ('<section class="slide cover%s%s"><div class="logos">%s</div><h1>%s</h1><p class="tag">%s</p><div class="meta">%s</div><div class="kpis">%s</div>'
+                '<div class="notes"><b>Not:</b> %s</div><div class="slide-foot"><span>%s</span><span>%s</span></div></section>') % ((" " + c["cls"]) if c.get("cls") else "", " active" if n == 1 else "", logos, c["title"], c.get("tag", ""), badges, kpis, c.get("notes", ""), foot[0], foot[1])
 
     def slide(self, s, n):
         extra = ' bg-image" style="--bg-img:url(img/%s)' % s.get("bg_img", self.meta.get("bg_img", "bg-network.jpg")) if s.get("bg") else ''
-        return ('<section class="slide %s%s"><div class="slide-head"><div class="brand">%s</div><div class="slide-num">%02d / %02d</div></div>'
+        return ('<section class="slide %s%s%s"><div class="slide-head"><div class="brand">%s</div><div class="slide-num">%s</div></div>'
                 '<h1 class="t">%s</h1><p class="sub">%s</p><div class="body">%s</div><div class="notes"><b>Not:</b> %s</div>'
-                '<div class="slide-foot"><span>%02d — %s</span><span>%s</span></div></section>') % (
-            " active" if n == 1 else "", extra, self.brand(), n, self.total, s["title"], s.get("sub", ""), self.blocks(s.get("body")), s.get("notes", ""), n, s.get("foot", ""), self.meta.get("foot_right", ""))
+                '<div class="slide-foot"><span>%s — %s</span><span>%s</span></div></section>') % (
+            " active" if n == 1 else "", " appx" if s.get("appendix") else "", extra, self.brand(), "Ek" if s.get("appendix") else "%02d / %02d" % (n, self.total), s["title"], s.get("sub", ""), self.blocks(s.get("body")), s.get("notes", ""), "Ek" if s.get("appendix") else "%02d" % n, s.get("foot", ""), self.meta.get("foot_right", ""))
 
     def extra_css(self):
         """Deste klasöründe style.css varsa ortak deck.css'in üstüne eklenir (desteye özel görünüm; yoksa hiçbir şey değişmez)."""

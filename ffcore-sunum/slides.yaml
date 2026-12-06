@@ -295,9 +295,10 @@ slides:
             - callout: {logo: true, text: "<b>Dürüst notlar:</b> web widget ve mesajlaşma kanalları (Teams, Slack, Mattermost) yol haritasında. Tahmin ve anomali motoru pilotta birlikte kurulur. Asistanlar arası görev devri de yol haritasında."}
 
   - cover:
-      logos: [{lockup: axentra-lockup-dark.png, text: Axentra}]
-      title: fastflowsuite.com<br>contact@fastflowsuite.com
-      tag: '<span style="display:flex;align-items:center;gap:44px;margin-top:34px"><img src="img/ffcore-lockup-dark.png" alt="FFCore" style="height:44px;width:auto;display:block"><img src="img/ffengine-lockup-dark.png" alt="FFEngine" style="height:44px;width:auto;display:block"><img src="img/ffgov-lockup-dark.png" alt="FF Governance" style="height:44px;width:auto;display:block"></span>'
+      cls: end
+      logos: [{lockup: ffcore-lockup-dark.png, text: FFCore}, {lockup: ffengine-lockup-dark.png, text: FFEngine}, {lockup: ffgov-lockup-dark.png, text: FF Governance}]
+      title: fastflowsuite.com<br><span class="mail">contact@fastflowsuite.com</span>
+      tag: '<img src="img/axentra-lockup-dark.png" alt="Axentra Technology">'
       badges: []
       notes: 'Kapanış. İlk adım 60 dakikalık keşif görüşmesi; tarihi toplantıdan çıkmadan belirleyin. Soru gelirse sonraki slayt: Ek · Mimari.'
       foot: [FFCore · Kurumsal Yapay Zeka Platformu, "2026"]
@@ -305,6 +306,7 @@ slides:
   - title: Ek · <span class="accent">Mimari</span> ve model seçenekleri
     sub: Sağlayıcı bir yapılandırma satırıdır ve kalite sınavla ölçülür. Embedding ve kişi verisi tanıma modelleri her zaman kurum içinde çalışır.
     foot: Ek · mimari
+    appendix: true
     notes: Teknik dinleyici varsa.
     body:
       - split:

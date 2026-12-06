@@ -19,6 +19,16 @@ h1.t .accent,.cover h1 .accent{background:none;-webkit-background-clip:border-bo
 /* kapak: ortalanmış ve parıltılı yerine sola dayalı ve düz */
 .cover{background:var(--bg);align-items:flex-start;text-align:left;padding-left:96px;padding-right:96px}
 .cover .logos{filter:none}.cover h1{font-weight:700;font-size:54px}.cover .meta{justify-content:flex-start}
+/* kapanış (6 Aralık 2026): üstte üç ürün sırayla belirir, ortada adres ve e-posta, en altta firma en son belirir. Geçiş yalnız belirme; renk geçişi ve parıltı yok. */
+.cover.end .logos{gap:44px;margin-bottom:56px}.cover.end .ff img.lockup{height:44px}
+.cover.end h1{font-size:36px;font-weight:500;letter-spacing:-.3px;line-height:1.4;margin-bottom:0}.cover.end h1 .mail{font-weight:400;color:var(--sub)}
+.cover.end .tag{margin:56px 0 0;padding-top:24px;border-top:1px solid var(--border);min-width:420px;line-height:0}.cover.end .tag img{height:46px;width:auto;display:block;margin-left:-9px}
+.cover.end .meta,.cover.end .kpis{display:none}
+@keyframes endIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cover.end.active .ff,.cover.end.active h1,.cover.end.active .tag{animation:endIn .6s ease-out both}
+.cover.end.active .ff:nth-child(1){animation-delay:.2s}.cover.end.active .ff:nth-child(2){animation-delay:.7s}.cover.end.active .ff:nth-child(3){animation-delay:1.2s}
+.cover.end.active h1{animation-delay:1.9s}.cover.end.active .tag{animation-delay:2.7s}
+@media print,(prefers-reduced-motion:reduce){.cover.end.active .ff,.cover.end.active h1,.cover.end.active .tag{animation:none}}
 /* büyük cümle slaytı ve geniş tablolar */
 .st{display:flex;flex-direction:column;justify-content:center;flex:1;padding:0 0 10px}
 .st .big{font-size:50px;font-weight:700;letter-spacing:-1.2px;line-height:1.14;max-width:920px}

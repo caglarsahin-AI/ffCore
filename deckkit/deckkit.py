@@ -85,8 +85,8 @@ def orgchart():
 JS = r"""
 const DW=1280,DH=720;function applyScale(){const s=Math.min(innerWidth/DW,innerHeight/DH);document.documentElement.style.setProperty('--slide-scale',s.toFixed(4));}
 addEventListener('resize',applyScale);applyScale();
-const slides=[...document.querySelectorAll('.slide')],total=slides.length;let cur=0;
-function go(i){if(i<0||i>=total)return;slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');document.getElementById('counter').textContent=(cur+1)+' / '+total;document.getElementById('progress').style.width=((cur+1)/total*100)+'%';location.hash=cur+1;}
+const slides=[...document.querySelectorAll('.slide')],total=slides.length,counted=slides.filter(s=>!s.classList.contains('appx')).length;let cur=0;
+function go(i){if(i<0||i>=total)return;slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');document.getElementById('counter').textContent=cur<counted?(cur+1)+' / '+counted:'Ek';document.getElementById('progress').style.width=(Math.min(cur+1,counted)/counted*100)+'%';location.hash=cur+1;}
 const h=parseInt(location.hash.slice(1),10);go(h>=1&&h<=total?h-1:0);
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(Math.min(cur+1,total-1));}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(Math.max(cur-1,0));}else if(e.key==='Home')go(0);else if(e.key==='End')go(total-1);else if(e.key==='n'||e.key==='N')document.body.classList.toggle('show-notes');else if(e.key==='p'||e.key==='P')print();});
 document.getElementById('prev').onclick=()=>go(Math.max(cur-1,0));document.getElementById('next').onclick=()=>go(Math.min(cur+1,total-1));document.getElementById('notesb').onclick=()=>document.body.classList.toggle('show-notes');
