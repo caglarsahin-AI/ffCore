@@ -65,18 +65,28 @@ sunumunun açılışıdır, ürün ekranı örnek slaytlarında.
 Ölçüm ve sınav ürünün güçlü yanıdır ama asansör konuşmasında öne çıkarılmaz; ürün bölümünde (Sınav slaytı)
 kanıt olarak anlatılır.
 
-## Dört dert (sunum 3. slayt, video v4)
+## Beş sorun (sunum 3. slayt, video v5)
 
-Kurumun genel dertleri değil, FFCore'un çözdüğü dertler (kullanıcı kararı, 26-27 Kasım 2026). Sıra sunum ve videoda aynı.
-Başlıklarda kesinlik yok ("gecikebiliyor", "unutulabiliyor"): her kurumda %100 doğru değil. Kartlarda pilot rozeti yok;
-dördü de pilotta kurulabilir, bugünkü durum konuşmacı notunda.
+Kurumun genel sorunları değil, FFCore'un çözdüğü sorunlar. 6 Aralık 2026 kullanıcı kararıyla dört sorun beşe çıktı: "İşler unutulabiliyor"
+(günlük özet bugün üründe hazır değil) ve "Rakipler hızlanırken süreçler yavaş kalabiliyor" çıktı; asistanların tek merkezden takibi,
+ekrandan kurulum ve model maliyeti girdi. Kart etiketi ve slayt başlığı "FFCore'un çözümü" ("cevabı" değil). Sıra sunum ve videoda aynı.
+Kelime "sorun"dur (kullanıcı kararı, 6 Aralık 2026): "sorun" ve "çözüm" çifti; "dert" ve "sıkıntı" başlıkta ve belgelerde kullanılmaz.
+Başlıklar ad öbeğidir ("Dağınık bilgi, geç cevap"), "-abiliyor" eki ve düz hüküm cümlesi yok (kullanıcı kararı, 6 Aralık 2026): ad öbeği sorunu adlandırır, izleyicinin kurumu hakkında kesin iddia kurmaz. 27 Kasım'daki "başlıkta kesinlik yok" ihtiyatı böyle korunur. Sunum ve video aynı beş başlığı kullanır. Beşi de bugün üründe var (6 Aralık 2026'da konsol
+ekran metinleriyle doğrulandı).
 
-| # | Dert (bugün) | FFCore ile | Durum |
+| # | Sorun (bugün) | FFCore'un çözümü | Üründeki karşılığı |
 |---|---|---|---|
-| 1 | Bilgi dağınık, cevap gecikebiliyor: ilgili dosyalara ve kayıtlara tek tek bakılır | Asistana sorulur; entegre sistemlerden ve belgelerden, kaynaklı ve yetkiye göre cevap | Bugün var |
-| 2 | İşler unutulabiliyor | İş listesi asistanı kişiye özel sabah ve akşam özeti hazırlar | Pilotta kurulur (zamanlı çalıştırma ve kanal bugün yok) |
-| 3 | Kişisel veri dışarı gidebiliyor (dışarıdaki YZ araçlarına) | Bulut modeline bile maskeli gider; belge içeri alınırken maskelenir | Bugün var |
-| 4 | Rakipler hızlanırken şirket içi süreçler yavaş kalabiliyor (bilgi geç gelince karar ve iş akışı gecikir) | Asistan bilgiyi getirir, işi hazırlar, şirketin kendi programındaki süreci başlatır (kurum API'si araç olarak); kritik adımda karar yetkilinin, her adım kayıtlı | Bugün var |
+| 1 | Dağınık bilgi, geç cevap: ilgili dosyalara ve kayıtlara tek tek bakılır | Asistana sorulur; entegre sistemlerden ve belgelerden, kaynaklı ve yetkiye göre cevap | Sohbet, bilgi tabanı, belge düzeyinde erişim |
+| 2 | Kontrolsüz veri paylaşımı (dışarıdaki YZ araçlarına) | Bulut modeline bile maskeli gider; belge içeri alınırken maskelenir | Kişi verisi maskesi |
+| 3 | Denetimsiz YZ asistanları: her asistanın kaydı ve yetkisi ayrı ya da yok | Bütün asistanlar tek merkezde; her çalıştırma, araç çağrısı ve onay aynı biçimde kayıtlı; kritik adımda karar yetkilinin | Konsol: Koşular, Onaylar |
+| 4 | Her asistana yeni yazılım işi | Süreci bilen kişi asistanı ekrandan kurgular (model, bilgi tabanı, araçlar), sınavdan geçirip yayına alır; yeniden kod yazılmaz | Konsol: asistan kurulumu, Sınavlar |
+| 5 | Görünmeyen model maliyeti: bütçe aşılınca haber veren yok | Bütün model çağrıları tek geçitten; harcama güne ve modele göre tek ekranda; harcama sınırı ve bütçe uyarısı | Konsol: Kullanım, kotalar, Uyarılar |
+
+Sınırlar: "verimlilik takibi" denmez; ürün kullanım, süre, token, geri bildirim ve harcama gösterir, kazanılan saat ölçmez. Harcama güne ve modele
+göre görünür; asistan başına harcama doğrulanmadı, söylenmez. Fiyatı tanımlanmamış modelin çağrıları harcamaya sayılmaz. "Kod yazmadan" yalnız
+asistanın kurgusu için geçerlidir: yeni bir sistem OpenAPI tanımı ya da salt okunur SQL ile ekrandan araç olur, API'si olmayan sistem entegrasyon işi ister.
+Bu karar, yukarıdaki "ölçüm asansör konuşmasında öne çıkarılmaz" ve "kod yazmadan kurulum kapakta yok" notlarını yalnız sorun slaytı ve video için
+değiştirir; kapak aynı kalır.
 
 FFCore şirketin onay programının yerine geçmez, onu tetikler; "onay mekanizmasını biz kuruyoruz" denmez.
 "Elle sözleşme taranır" denmez (kurumlar dosyalara tek tek bakar). "Geçmiş yazışmalar" denmez: e-posta bugün veri kaynağı değil (ağ klasörü, Confluence, Jira, SharePoint, kurum API'si var).
