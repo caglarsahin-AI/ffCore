@@ -1,0 +1,6 @@
+ImportError while loading conftest 'C:\ai_paycore\ffcore\.claude\worktrees\jovial-bose-28cd3d\backend\tests\unit\conftest.py'.
+tests\unit\conftest.py:3: in <module>
+    from ffcore.core.config import Settings
+ffcore\core\config.py:14: in <module>
+    from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+E   ModuleNotFoundError: No module named 'pydantic_settings'

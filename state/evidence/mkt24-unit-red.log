@@ -1,0 +1,223 @@
+....................FFFFFF                                               [100%]
+=================================== FAILURES ===================================
+____________________ test_locale_comes_from_the_environment ____________________
+
+    def test_locale_comes_from_the_environment():
+>       assert seed.locale_from_env({}) == "tr"
+               ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'locale_from_env'
+
+tests/mkt/test_mkt_seed_unit.py:280: AttributeError
+__________________ test_turkish_content_is_the_module_default __________________
+
+    def test_turkish_content_is_the_module_default():
+>       tr = seed.content("tr")
+             ^^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'content'
+
+tests/mkt/test_mkt_seed_unit.py:291: AttributeError
+__________________ test_locales_keep_the_same_keys_and_shape ___________________
+
+    def test_locales_keep_the_same_keys_and_shape():
+>       tr, en = seed.content("tr"), seed.content("en")
+                 ^^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'content'
+
+tests/mkt/test_mkt_seed_unit.py:297: AttributeError
+____________________ test_english_screens_show_english_text ____________________
+
+    def test_english_screens_show_english_text():
+>       en = seed.content("en")
+             ^^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'content'
+
+tests/mkt/test_mkt_seed_unit.py:310: AttributeError
+________________ test_each_locale_holds_together_with_the_fake _________________
+
+    def test_each_locale_holds_together_with_the_fake():
+>       for locale in seed.LOCALES:
+                      ^^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'LOCALES'
+
+tests/mkt/test_mkt_seed_unit.py:333: AttributeError
+_________________ test_payment_is_in_dollars_in_both_languages _________________
+
+    def test_payment_is_in_dollars_in_both_languages():
+>       for locale in seed.LOCALES:
+                      ^^^^^^^^^^^^
+E       AttributeError: module 'tests.mkt.seed' has no attribute 'LOCALES'
+
+tests/mkt/test_mkt_seed_unit.py:352: AttributeError
+=========================== short test summary info ============================
+FAILED tests/mkt/test_mkt_seed_unit.py::test_locale_comes_from_the_environment
+FAILED tests/mkt/test_mkt_seed_unit.py::test_turkish_content_is_the_module_default
+FAILED tests/mkt/test_mkt_seed_unit.py::test_locales_keep_the_same_keys_and_shape
+FAILED tests/mkt/test_mkt_seed_unit.py::test_english_screens_show_english_text
+FAILED tests/mkt/test_mkt_seed_unit.py::test_each_locale_holds_together_with_the_fake
+FAILED tests/mkt/test_mkt_seed_unit.py::test_payment_is_in_dollars_in_both_languages
+6 failed, 20 passed in 1.56s
+......F....FFFF.F                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_payment_calls_the_payment_tool ______________________
+
+base = 'http://127.0.0.1:41971/v1'
+
+    def test_payment_calls_the_payment_tool(base):
+        tools = [OTHER_TOOL, PAYMENT_TOOL]
+        message = _post(base, model="mkt-tr", messages=user(PAYMENT_QUESTION), tools=tools)["choices"][
+            0
+        ]
+        assert message["finish_reason"] == "tool_calls"
+        (call,) = message["message"]["tool_calls"]
+        assert call["function"]["name"] == "tedarikci-odemeleri__createPayment"
+        body = json.loads(call["function"]["arguments"])["body"]
+>       assert body["tutar"] == 12400 and body["para_birimi"] == "USD"
+E       AssertionError: assert (12400 == 12400 and 'EUR' == 'USD'
+E         
+E         - USD
+E         + EUR)
+
+tests/unit/test_fake_openai_mkt.py:136: AssertionError
+______________________ test_no_euro_left_in_the_scenarios ______________________
+
+    def test_no_euro_left_in_the_scenarios():
+        raw = json.dumps(fake_openai.load_mkt_scenario(), ensure_ascii=False)
+>       assert "€" not in raw and "EUR" not in raw
+E       assert ('€' not in '{"_note": "...wn": true}]}'
+E         
+E         '€' is contained here:
+E           ye 12.400 € ödeme talimatı oluşturuldu."}, {"id": "bilmiyorum", "keys": ["yemekhane"], "unknown": true}]}
+E         ?           +)
+
+tests/unit/test_fake_openai_mkt.py:191: AssertionError
+______________ test_rules_of_both_files_are_loaded_turkish_first _______________
+
+    def test_rules_of_both_files_are_loaded_turkish_first():
+        ids = [rule["id"] for rule in fake_openai.load_mkt_scenario()["rules"]]
+>       assert ids.index("odeme") < ids.index("en-payment")
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'en-payment' is not in list
+
+tests/unit/test_fake_openai_mkt.py:196: ValueError
+_ test_english_questions_get_english_answers[How many working days of annual leave do I get?-words0] _
+
+base = 'http://127.0.0.1:41971/v1'
+question = 'How many working days of annual leave do I get?'
+words = ('14 working days', '[1]')
+
+    @pytest.mark.parametrize(
+        ("question", "words"),
+        [
+            ("How many working days of annual leave do I get?", ("14 working days", "[1]")),
+            (
+                "How many days' notice is needed to terminate the supplier contract?",
+                ("60 days", "[1]"),
+            ),
+        ],
+    )
+    def test_english_questions_get_english_answers(base, question, words):
+>       text = _post(base, model="mkt-tr", messages=user(question))["choices"][0]["message"]["content"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fake_openai_mkt.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+base = 'http://127.0.0.1:41971/v1', status = 200
+body = {'model': 'mkt-tr', 'messages': [{'role': 'system', 'content': 'Platform rules:\n- If the sources do not contain the a...erde yok.\n- Keep the answer short.'}, {'role': 'user', 'content': 'How many working days of annual leave do I get?'}]}
+
+    def _post(base: str, status: int = 200, **body) -> dict:
+        r = httpx.post(f"{base}/chat/completions", json=body, timeout=10)
+>       assert r.status_code == status, r.text
+E       AssertionError: {"error": {"code": "mkt_scenario_missing", "message": "no mkt rule for: How many working days of annual leave do I get?", "type": "server_error"}}
+E       assert 500 == 200
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/unit/test_fake_openai_mkt.py:61: AssertionError
+_ test_english_questions_get_english_answers[How many days' notice is needed to terminate the supplier contract?-words1] _
+
+base = 'http://127.0.0.1:41971/v1'
+question = "How many days' notice is needed to terminate the supplier contract?"
+words = ('60 days', '[1]')
+
+    @pytest.mark.parametrize(
+        ("question", "words"),
+        [
+            ("How many working days of annual leave do I get?", ("14 working days", "[1]")),
+            (
+                "How many days' notice is needed to terminate the supplier contract?",
+                ("60 days", "[1]"),
+            ),
+        ],
+    )
+    def test_english_questions_get_english_answers(base, question, words):
+>       text = _post(base, model="mkt-tr", messages=user(question))["choices"][0]["message"]["content"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_fake_openai_mkt.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+base = 'http://127.0.0.1:41971/v1', status = 200
+body = {'model': 'mkt-tr', 'messages': [{'role': 'system', 'content': 'Platform rules:\n- If the sources do not contain the a...e answer short.'}, {'role': 'user', 'content': "How many days' notice is needed to terminate the supplier contract?"}]}
+
+    def _post(base: str, status: int = 200, **body) -> dict:
+        r = httpx.post(f"{base}/chat/completions", json=body, timeout=10)
+>       assert r.status_code == status, r.text
+E       AssertionError: {"error": {"code": "mkt_scenario_missing", "message": "no mkt rule for: How many days' notice is needed to terminate the supplier contract?", "type": "server_error"}}
+E       assert 500 == 200
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/unit/test_fake_openai_mkt.py:61: AssertionError
+____________ test_english_payment_calls_the_payment_tool_in_dollars ____________
+
+base = 'http://127.0.0.1:41971/v1'
+
+    def test_english_payment_calls_the_payment_tool_in_dollars(base):
+>       message = _post(
+            base, model="mkt-tr", messages=user(EN_PAYMENT_QUESTION), tools=[OTHER_TOOL, EN_PAYMENT_TOOL]
+        )["choices"][0]
+
+tests/unit/test_fake_openai_mkt.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+base = 'http://127.0.0.1:41971/v1', status = 200
+body = {'model': 'mkt-tr', 'messages': [{'role': 'system', 'content': 'Platform rules:\n- If the sources do not contain the a...ier-payments__createPayment', 'parameters': {'type': 'object', 'properties': {'body': {...}}, 'required': ['body']}}}]}
+
+    def _post(base: str, status: int = 200, **body) -> dict:
+        r = httpx.post(f"{base}/chat/completions", json=body, timeout=10)
+>       assert r.status_code == status, r.text
+E       AssertionError: {"error": {"code": "mkt_scenario_missing", "message": "no mkt rule for: Pay $12,400 to Example Logistics Inc. for invoice F-2026-0412.", "type": "server_error"}}
+E       assert 500 == 200
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/unit/test_fake_openai_mkt.py:61: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_fake_openai_mkt.py::test_payment_calls_the_payment_tool
+FAILED tests/unit/test_fake_openai_mkt.py::test_no_euro_left_in_the_scenarios
+FAILED tests/unit/test_fake_openai_mkt.py::test_rules_of_both_files_are_loaded_turkish_first
+FAILED tests/unit/test_fake_openai_mkt.py::test_english_questions_get_english_answers[How many working days of annual leave do I get?-words0]
+FAILED tests/unit/test_fake_openai_mkt.py::test_english_questions_get_english_answers[How many days' notice is needed to terminate the supplier contract?-words1]
+FAILED tests/unit/test_fake_openai_mkt.py::test_english_payment_calls_the_payment_tool_in_dollars
+6 failed, 11 passed in 2.11s
+E501 Line too long (101 > 100)
+ --> backend/tests/unit/test_fake_openai_mkt.py:2:101
+  |
+1 | """fake-llm `mkt-*` scenario mode (mkt-ekran, K-MKT-0001): fixed answers chosen by the last user
+2 | message from backend/tests/fakes/mkt_tr.json and, for the English cut (mkt24), mkt_en.json. A sourced
+  |                                                                                                     ^
+3 | answer, the agent's own "I don't know" reply, one payment tool call and its follow-up; a request
+4 | no rule matches fails with the code `mkt_scenario_missing`. Models without the prefix are
+  |
+
+E501 Line too long (101 > 100)
+   --> backend/tests/unit/test_fake_openai_mkt.py:223:101
+    |
+221 | def test_english_payment_calls_the_payment_tool_in_dollars(base):
+222 |     message = _post(
+223 |         base, model="mkt-tr", messages=user(EN_PAYMENT_QUESTION), tools=[OTHER_TOOL, EN_PAYMENT_TOOL]
+    |                                                                                                     ^
+224 |     )["choices"][0]
+225 |     (call,) = message["message"]["tool_calls"]
+    |
+
+Found 2 errors.
+exit seed=1 fake=1 ruff=1

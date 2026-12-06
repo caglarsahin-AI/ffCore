@@ -1,0 +1,17 @@
+
+=================================== ERRORS ====================================
+______________ ERROR collecting tests/mkt/test_mkt_seed_unit.py _______________
+ImportError while importing test module 'C:\ai_paycore\ffcore\.claude\worktrees\jovial-bose-28cd3d\tests\mkt\test_mkt_seed_unit.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Program Files\Python39\lib\importlib\__init__.py:127: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests\mkt\test_mkt_seed_unit.py:14: in <module>
+    from tests.mkt import seed
+tests\mkt\seed.py:26: in <module>
+    from datetime import UTC, date, datetime, timedelta
+E   ImportError: cannot import name 'UTC' from 'datetime' (C:\Program Files\Python39\lib\datetime.py)
+=========================== short test summary info ===========================
+ERROR tests/mkt/test_mkt_seed_unit.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.35s

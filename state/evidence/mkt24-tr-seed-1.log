@@ -1,0 +1,2 @@
+python -m tests.mkt.seed
+seeded mkt (tr): project demo; created 49, uploaded 4, runs 4

@@ -1,0 +1,33 @@
+ Volume "ffcore-mkt_e2e_node_modules"  Creating
+ Volume "ffcore-mkt_e2e_node_modules"  Created
+ Container ffcore-mkt-redis-1  Running
+ Container ffcore-mkt-fake-oidc-1  Running
+ Container ffcore-mkt-postgres-1  Running
+ Container ffcore-mkt-litellm-1  Running
+ Container ffcore-mkt-migrate-1  Created
+ Container ffcore-mkt-backend-1  Running
+ Container ffcore-mkt-postgres-1  Waiting
+ Container ffcore-mkt-postgres-1  Waiting
+ Container ffcore-mkt-postgres-1  Healthy
+ Container ffcore-mkt-postgres-1  Healthy
+ Container ffcore-mkt-migrate-1  Starting
+ Container ffcore-mkt-migrate-1  Started
+ Container ffcore-mkt-redis-1  Waiting
+ Container ffcore-mkt-litellm-1  Waiting
+ Container ffcore-mkt-migrate-1  Waiting
+ Container ffcore-mkt-postgres-1  Waiting
+ Container ffcore-mkt-redis-1  Healthy
+ Container ffcore-mkt-litellm-1  Healthy
+ Container ffcore-mkt-postgres-1  Healthy
+ Container ffcore-mkt-migrate-1  Exited
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › tests/mkt/screens.spec.ts:295:9 › mkt: 10bp2-agent-wizard-tools light en (1.9s)
+  ✓  2 [chromium] › tests/mkt/screens.spec.ts:295:9 › mkt: 10c2-overview light en (2.4s)
+  ✓  3 [chromium] › tests/mkt/screens.spec.ts:295:9 › mkt: 10c2-usage light en (2.2s)
+  ✓  4 [chromium] › tests/mkt/screens.spec.ts:295:9 › mkt: 10bp2-agent-wizard-tools dark en (1.9s)
+  ✓  5 [chromium] › tests/mkt/screens.spec.ts:295:9 › mkt: 10c2-overview dark en (2.6s)
+  ✓  6 [chromium] › tests/mkt/screens.spec.ts:295:9 › mkt: 10c2-usage dark en (2.2s)
+
+  6 passed (2.0m)
