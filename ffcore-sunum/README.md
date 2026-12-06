@@ -1,6 +1,6 @@
 # FFCore genel tanıtım destesi
 
-- İçerik: `slides.yaml` (22 slayt). Düzenleme burada yapılır; `index.html` üretilmiş çıktıdır, elle düzenlenmez.
+- İçerik: `slides.yaml` (21 slayt). Düzenleme burada yapılır; `index.html` üretilmiş çıktıdır, elle düzenlenmez.
 - Görünüm: `style.css` ortak `deckkit/deck.css`'in üstüne yüklenir (düz tasarım, 3 Aralık 2026: renk geçişi, parıltı, gölge yok; vurgu tek renk).
 - Üretim: `py -3.12 deckkit/build.py ffcore-sunum`
 - Sunum: `index.html` çift tıkla açılır (ok tuşları, N notlar, P yazdır, `#12` ile slayta git).

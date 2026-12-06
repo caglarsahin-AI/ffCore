@@ -124,7 +124,7 @@ slides:
                     - {u: 📷 foto_cezve.jpg}
                     - {tool: "Araç · shopify.get_order #EXP-47990 · 64,90 € · teslim 18.11", a: Grazie. Ho preparato il rimborso completo; un collega lo conferma entro poche ore., appr: İade taslağı onay kuyruğuna gönderildi → <b>Destek müdürü</b>}
           right:
-            - card: {t: Ölçüt, icon: chart, cls: green, list: [İlk cevap süresi (gece dâhil), İnsan dokunuşu oranı, İade kararında politika uyumu]}
+            - card: {t: Ölçüt, icon: chart, cls: green, list: [İlk cevap süresi (gece dahil), İnsan dokunuşu oranı, İade kararında politika uyumu]}
             - card: {t: Sizden gerekenler, icon: check, list: [SSS ve politika metinleri (5 dil), Shopify API erişimi (salt okunur + iade yetkisi onaylı), Haftada 2 saat destek sorumlusu]}
 
   - title: 'Senaryo 2 <span class="badge b-orange">Pilotta kurulur</span><br><span class="accent">Operasyon anomali izleyici</span> ve talep tahmini'
@@ -193,7 +193,7 @@ slides:
           items:
             - {t: Neden FFEngine, list: ["Yeni kaynak eklemek Python yazmak değil, form doldurmak", Tablo yoksa oluşturur; şema değişirse uyarır, sessizce bozulmaz, Büyük tabloları akışla taşır; gece penceresine sığar, "Açık kaynak Airflow üstünde, lisans kilidi yok"]}
             - {t: Pilotta nasıl kurulur, list: ["<b>1. hafta:</b> Shopify sipariş/iade ve ödeme raporları; standart sipariş tablosu", "<b>2. hafta:</b> kargo takip ve ödeme hata serileri; ülke, para birimi, saat dilimi tekleştirilir", "<b>3. hafta+:</b> GA4/reklam, muhasebe; 18-24 ay geçmiş tek seferde"]}
-            - {t: Sınırlar, list: [Kişi verisi raporlama katmanına girmez; gerekirse sahte anahtar, "Raporlama veritabanı sizin kurulumunuzda, salt okunur", "API kaynakları için dışa aktarım mı bağlayıcı mı, keşifte netleşir", FFEngine ayrı üründür; kurulum kalemine dâhil]}
+            - {t: Sınırlar, list: [Kişi verisi raporlama katmanına girmez; gerekirse sahte anahtar, "Raporlama veritabanı sizin kurulumunuzda, salt okunur", "API kaynakları için dışa aktarım mı bağlayıcı mı, keşifte netleşir", FFEngine ayrı üründür; kurulum kalemine dahil]}
 
   - title: 'Canlı demo: <span class="accent">dört ekran, beş dakika</span>'
     sub: "Demo verisi sentetik. SSS ve politika metinlerinizi önceden bilgi tabanına koyarsak etki iki katı: kendi sorularınızı sorarsınız."
@@ -263,7 +263,7 @@ slides:
           - t: Müşteri hizmetleri
             items:
               - [ok, 7/24 çok dilli destek YZ asistanı, "SSS, kargo, iade; Shopify sipariş durumu"]
-              - [ok, İade ve şikâyet işleyici, fotoğraflı hasar → karar taslağı → onay]
+              - [ok, İade ve şikayet işleyici, fotoğraflı hasar → karar taslağı → onay]
               - [ok, Gümrük ve vergi danışmanı, '"Avustralya''ya kuruyemiş girer mi?"']
               - [soon, Destek kalite denetçisi, temsilci cevaplarını politika ve tonla puanlar]
               - [later, Sesli ve WhatsApp kanalı, "aynı YZ asistanı, kanal paketi"]
@@ -326,7 +326,7 @@ slides:
           style: flex:1
           items:
             - {t: Kapsam, icon: check, list: ["Senaryo 1: 7/24 destek + iade/gümrük", Senaryo 2 ya da 3, 'CEO/COO YZ asistanı: haftalık özet, "neden"', "Haftalık karne, 6. haftada karar"]}
-            - {t: Başarı ölçütleri, icon: chart, cls: green, list: ["İlk cevap süresi: gece dâhil dakikalar", "İnsan dokunuşu: konuşmaların yarısından azı", "Anomali: fark etme süresi, yanlış alarm", "Katalog: ürün başına yayın süresi"]}
+            - {t: Başarı ölçütleri, icon: chart, cls: green, list: ["İlk cevap süresi: gece dahil dakikalar", "İnsan dokunuşu: konuşmaların yarısından azı", "Anomali: fark etme süresi, yanlış alarm", "Katalog: ürün başına yayın süresi"]}
             - {t: Sizden gerekenler, icon: user, cls: warm, list: [Shopify API erişimi (salt okunur; iade onaylı), "SSS, politika ve sözleşme metinleri (5 dil)", "18-24 ay sipariş geçmişi, kişi verisi olmadan", Haftada 2 saat ürün sahibi]}
             - {t: Bizden, icon: cloud, list: [AB bölgesinde ayrılmış kurulum ve işletme, Bilgi tabanı hazırlığı ve Shopify araç tanımı, FFEngine akışları; anomali/tahmin araçlarının ilk sürümü, Haftalık ölçüm ve karne]}
 
@@ -391,5 +391,5 @@ slides:
           items:
             - {t: Rakipler, icon: globe, cls: warm, p: 'Sınır ötesi e-ticaret siteleri destek ve içerikte YZ asistanı kullanıyor; müşteri beklentisi "anında, kendi dilimde" oldu. Geç kalan destek maliyetini artırarak yarışır.'}
             - {t: Teknoloji olgunlaştı, icon: bolt, p: "Çok dilli modeller, araç çağrısı ve kaynak gösterme üretim kalitesinde; fark artık modelde değil, kurumun bilgisini ve kurallarını bağlayan platformda."}
-            - {t: Düzenleme, icon: shield, cls: green, p: "GDPR ve AB yapay zekâ kuralları şeffaflık, denetim izi ve insan gözetimi ister; onay kuyruğu, kaynak gösterme ve maske bunu baştan sağlar."}
+            - {t: Düzenleme, icon: shield, cls: green, p: "GDPR ve AB yapay zeka kuralları şeffaflık, denetim izi ve insan gözetimi ister; onay kuyruğu, kaynak gösterme ve maske bunu baştan sağlar."}
       - callout: {logo: true, text: "<b>Kapanış:</b> platform bir kez kurulur, dijital ekip büyür. Keşif görüşmesi için tarih alalım."}

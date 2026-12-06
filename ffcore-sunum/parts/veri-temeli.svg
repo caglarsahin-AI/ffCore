@@ -38,23 +38,17 @@
 
     <rect x="322" y="156" width="140" height="90" rx="11" class="fp2" stroke="#cd8a4b" stroke-width="1.6"/>
     <rect x="322" y="156" width="140" height="6" rx="3" fill="#cd8a4b"/>
-    <text x="392" y="186" text-anchor="middle" font-weight="700" font-size="15">Bronz</text>
-    <text x="392" y="208" text-anchor="middle" font-size="12.5" class="m">kaynağın kopyası,</text>
-    <text x="392" y="226" text-anchor="middle" font-size="12.5" class="m">olduğu gibi</text>
+    <text x="392" y="207" text-anchor="middle" font-weight="700" font-size="16">Bronz</text>
     <line x1="464" y1="201" x2="480" y2="201" stroke="#9db0c2" stroke-width="2" marker-end="url(#vt-ar)"/>
 
     <rect x="484" y="156" width="140" height="90" rx="11" class="fp2" stroke="#c3cad6" stroke-width="1.6"/>
     <rect x="484" y="156" width="140" height="6" rx="3" fill="#c3cad6"/>
-    <text x="554" y="186" text-anchor="middle" font-weight="700" font-size="15">Silver</text>
-    <text x="554" y="208" text-anchor="middle" font-size="12.5" class="m">temiz, tek tanım</text>
-    <text x="554" y="226" text-anchor="middle" font-size="12.5" class="m">para · saat · kod</text>
+    <text x="554" y="207" text-anchor="middle" font-weight="700" font-size="16">Silver</text>
     <line x1="626" y1="201" x2="642" y2="201" stroke="#9db0c2" stroke-width="2" marker-end="url(#vt-ar)"/>
 
     <rect x="646" y="156" width="110" height="90" rx="11" class="fp2" stroke="#e8b931" stroke-width="1.6"/>
     <rect x="646" y="156" width="110" height="6" rx="3" fill="#e8b931"/>
-    <text x="701" y="186" text-anchor="middle" font-weight="700" font-size="15">Gold</text>
-    <text x="701" y="208" text-anchor="middle" font-size="12.5" class="m">raporlama</text>
-    <text x="701" y="226" text-anchor="middle" font-size="12.5" class="m">tabloları</text>
+    <text x="701" y="207" text-anchor="middle" font-weight="700" font-size="16">Gold</text>
     <line x1="758" y1="201" x2="774" y2="201" stroke="#9db0c2" stroke-width="2" marker-end="url(#vt-ar)"/>
 
     <rect x="778" y="156" width="120" height="90" rx="11" class="fp2 ln"/>
@@ -77,9 +71,7 @@
     <line x1="302" y1="345" x2="314" y2="345" stroke="#9db0c2" stroke-width="2" marker-end="url(#vt-ar)"/>
 
     <rect x="390" y="300" width="82" height="90" rx="11" class="fp2 ln" stroke-width="1.6"/>
-    <text x="431" y="330" text-anchor="middle" font-weight="700" font-size="15">Ham</text>
-    <text x="431" y="352" text-anchor="middle" font-size="12.5" class="m">belge,</text>
-    <text x="431" y="370" text-anchor="middle" font-size="12.5" class="m">bayt bayt</text>
+    <text x="431" y="351" text-anchor="middle" font-weight="700" font-size="16">Ham</text>
 
     <g font-size="12.5" font-weight="700">
       <circle cx="347" cy="345" r="29" fill="rgba(74,143,255,.14)" stroke="#4A8FFF" stroke-width="1.6"/>
@@ -95,19 +87,15 @@
 
     <rect x="558" y="300" width="142" height="90" rx="11" class="fp2" stroke="#c3cad6" stroke-width="1.6"/>
     <rect x="558" y="300" width="142" height="6" rx="3" fill="#c3cad6"/>
-    <text x="629" y="328" text-anchor="middle" font-weight="700" font-size="15">Silver</text>
-    <text x="629" y="349" text-anchor="middle" font-size="12.5" class="m">temiz metin,</text>
-    <text x="629" y="366" text-anchor="middle" font-size="12.5" class="m">yetkisiyle</text>
-    <text x="629" y="383" text-anchor="middle" font-size="12.5" fill="#9ec3ff">kişi verisi maskeli</text>
+    <text x="629" y="342" text-anchor="middle" font-weight="700" font-size="16">Silver</text>
+    <text x="629" y="364" text-anchor="middle" font-size="12.5" fill="#9ec3ff">kişi verisi maskeli</text>
 
     <line x1="700" y1="345" x2="708" y2="345" stroke="#9db0c2" stroke-width="2"/>
     <line x1="766" y1="345" x2="774" y2="345" stroke="#9db0c2" stroke-width="2" marker-end="url(#vt-ar)"/>
 
     <rect x="778" y="300" width="120" height="90" rx="11" class="fp2" stroke="#e8b931" stroke-width="1.6"/>
     <rect x="778" y="300" width="120" height="6" rx="3" fill="#e8b931"/>
-    <text x="838" y="330" text-anchor="middle" font-weight="700" font-size="15">Gold</text>
-    <text x="838" y="352" text-anchor="middle" font-size="12.5" class="m">parça + vektör</text>
-    <text x="838" y="370" text-anchor="middle" font-size="12.5" class="m">aranabilir</text>
+    <text x="838" y="351" text-anchor="middle" font-weight="700" font-size="16">Gold</text>
 
     <text x="620" y="445" text-anchor="middle" font-size="13" class="m"><tspan font-weight="700" fill="#9ec3ff">Kapı 0</tspan> kapsam, boyut   ·   <tspan font-weight="700" fill="#9ec3ff">Kapı 1</tspan> boş, kopya, dil   ·   <tspan font-weight="700" fill="#9ec3ff">Kapı 2</tspan> metin kalitesi</text>
 

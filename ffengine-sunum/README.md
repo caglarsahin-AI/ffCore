@@ -13,7 +13,7 @@ Slayt akışı korundu; "Teşekkürler" slaytı son slaytla birleşti.
 Değişenler:
 - **Marka:** "Fast Flow Engine" başlığı ve fastflow logoları kalktı; FF rozeti + Poppins "Engine" lockup'ı geldi. Bitişik "FastFlow" yok;
   ayrı "Fast Flow" yalnız kapanış kutusunda. İletişim `fastflowsuite.com` ve `contact@fastflowsuite.com` (kaynakta ffengine.com idi).
-- **Görseller:** gerçek ekran görüntüleri + yedi vektör çizim (`img/cizim-*.svg`, üreten betik `tools/cizimler.py`). Kaynak destedeki yapay zekâ üretimi
+- **Görseller:** gerçek ekran görüntüleri + yedi vektör çizim (`img/cizim-*.svg`, üreten betik `tools/cizimler.py`). Kaynak destedeki yapay zeka üretimi
   illüstrasyonlar önce çıkarıldı, kullanıcı kararıyla geri kondu, sonra yan yana karşılaştırmada kullanıcı yedisinde de yeni çizimi seçti (3 Aralık 2026).
   Eski illüstrasyonlar `img/il-*.jpg` olarak klasörde duruyor (kullanılmıyor; geri dönmek için slides.yaml'da dosya adını değiştirmek yeter).
   Kaynaktan aynen kalanlar: Airflow sürüm listesi, Python logosu, Airflow slaytının arka planı. Soyağacı ekranı alınmadı (görüntüde "unknown / OM not reachable" yazıyor).

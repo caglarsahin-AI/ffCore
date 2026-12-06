@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """FFEngine destesi için aday vektör çizimler (3 Aralık 2026).
 
-Kaynak destedeki yapay zekâ üretimi illüstrasyonların (img/il-*.jpg) karşısına konacak, elle kodlanmış SVG adayları üretir.
+Kaynak destedeki yapay zeka üretimi illüstrasyonların (img/il-*.jpg) karşısına konacak, elle kodlanmış SVG adayları üretir.
 Desteyi değiştirmez; çıktılar img/cizim-*.svg. Hangisinin kullanılacağına kullanıcı karar verir.
 Çalıştırma: py -3.12 -X utf8 ffengine-sunum/tools/cizimler.py
 Renkler deckkit/deck.css ile aynı. Rastgele yerleşim sabit tohumla üretilir; her çalıştırmada aynı dosya çıkar.

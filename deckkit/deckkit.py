@@ -36,8 +36,7 @@ def svg_from(src, label):
     return m.group(0)
 
 def pic(name, alt, img="img"):
-    return ('<picture><source srcset="%s/%s-dark.png" media="(prefers-color-scheme: dark)">'
-            '<img src="%s/%s-light.png" alt="%s"></picture>') % (img, name, img, name, alt)
+    return '<img src="%s/%s-dark.png" alt="%s">' % (img, name, alt)  # her zaman koyu tema
 
 def card(title, icon, body, cls=""):
     return '<div class="card %s"><h3>%s%s</h3>%s</div>' % (cls, ic(icon) if icon else "", title, body)

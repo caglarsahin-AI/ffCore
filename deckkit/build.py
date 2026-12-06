@@ -49,9 +49,10 @@ class Builder:
         raise FileNotFoundError("parça yok: %s" % name)
 
     def pic(self, name, alt=""):
+        # deste her zaman koyu zeminlidir; ekran görüntüsü de her zaman koyu temadan (kullanıcı kararı, 6 Aralık 2026)
         if name.endswith("-desktop"):
-            base = name[:-8]; return ('<picture><source srcset="img/%s-dark-desktop.png" media="(prefers-color-scheme: dark)"><img src="img/%s-light-desktop.png" alt="%s"></picture>' % (base, base, H.escape(alt)))
-        return ('<picture><source srcset="img/%s-dark.png" media="(prefers-color-scheme: dark)"><img src="img/%s-light.png" alt="%s"></picture>' % (name, name, H.escape(alt)))
+            base = name[:-8]; return '<img src="img/%s-dark-desktop.png" alt="%s">' % (base, H.escape(alt))
+        return '<img src="img/%s-dark.png" alt="%s">' % (name, H.escape(alt))
 
     # ---- bloklar ----
     def blocks(self, items):
