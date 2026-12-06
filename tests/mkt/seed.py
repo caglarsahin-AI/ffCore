@@ -75,17 +75,18 @@ USERS = [
 ASKER = USERS[0]["email"]
 PROVIDER = {"key": "kurum-ici-model", "label": "Kurum içi model sunucusu"}
 # Virtual prices (USD per 1M tokens), entered by hand as an airgap installation does; made up.
+# High enough that a day stays under 10M tokens: the chart's axis labels fit (no 9 digits).
 MODEL = {
     "key": "genel-sohbet",
     "display_name": "Genel sohbet modeli",
     "model_id": "mkt-tr",
-    "pricing": {"input_per_1m": "0.60", "output_per_1m": "2.40"},
+    "pricing": {"input_per_1m": "6.00", "output_per_1m": "24.00"},
 }
 FAST_MODEL = {
     "key": "hizli-ozet",
     "display_name": "Hızlı özet modeli",
     "model_id": "mkt-ozet",
-    "pricing": {"input_per_1m": "0.15", "output_per_1m": "0.60"},
+    "pricing": {"input_per_1m": "1.20", "output_per_1m": "4.80"},
 }
 MODELS = [MODEL, FAST_MODEL]
 # files: (name, source date). The date is the document's own and shows on its chat card.
