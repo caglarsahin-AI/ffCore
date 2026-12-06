@@ -561,8 +561,9 @@
     "sourceReindexed": "The cited passage is no longer in the knowledge base (the document was re-indexed).",
     "sourceNotVisible": "The cited document is not visible to you (document access list).",
     "dataSourceKeyTaken": "This key is already used by another data source of the project.",
-    "dataSourceHasItems": "Documents still come from this source; remove them with a full run before deleting it.",
+    "dataSourceHasItems": "Documents still come from this source; empty it before deleting it.",
     "dataSourcePaused": "The source is paused; resume it to sync.",
+    "dataSourceScheduled": "The source syncs on a schedule; pause it or set its schedule to manual before emptying it.",
     "syncRunning": "A sync of this source is already queued or running.",
     "syncRunFinished": "The run has already finished.",
     "runNotQueued": "The run is no longer queued.",
@@ -2324,6 +2325,15 @@
       "confirm": "Delete and sync",
       "cancel": "Cancel"
     },
+    "empty": {
+      "action": "Empty source",
+      "title": "Empty {name}?",
+      "body": "This deletes all {count, plural, one {# item} other {# items}} this source brought into the knowledge base: documents, their search index, converted text and stored copies. The source system is not contacted. Run rows, the audit trail and the item ledger (marked deleted) stay. Afterwards the source can be deleted.",
+      "scheduled": "This source syncs on a schedule and would read everything again. Pause it or set its schedule to manual first.",
+      "confirm": "Empty source",
+      "cancel": "Cancel",
+      "queued": "Emptying queued."
+    },
     "runs": {
       "emptyTitle": "No runs yet",
       "emptyBody": "Sync the source once; each layer's run is listed here.",
@@ -2339,6 +2349,7 @@
         "full": "full"
       },
       "forced": "forced",
+      "emptied": "Emptied",
       "status": "Status",
       "statuses": {
         "queued": "Queued",

@@ -4,6 +4,22 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-05 · FOLLOWUP-273 · Emptying and removing a data source
+
+- **What:** a project admin can empty a data source: `POST
+  /api/v1/projects/{pid}/data-sources/{id}/empty` (console: source page → **Empty source**)
+  queues an emptying run that never contacts or lists the source and deletes every item it
+  brought, in the safe delete order (vector store first; a failure there touches nothing,
+  `prune_failed`). It works for every kind and when the source system is unreachable or gone.
+  Afterwards `DELETE` on the source is `204`. Allowed when the source is paused or its schedule is
+  manual (otherwise `409 data_source_scheduled`, a new code); another queued or running run is
+  `409 sync_running`. The run row has a new field `empty` (`SyncRunOut`, default `false`) and
+  records `deleted` = `count_before` = the active items before it, `count_after` = 0. The
+  `409 data_source_has_items` message now points to emptying instead of narrowing a filter.
+  Steps, what stays and a full rollback from backup: [veri-kaynaklari.md](veri-kaynaklari.md#removing-a-source).
+- **Upgrading:** one Alembic revision (`16_0003`, adds `sync_runs.empty` with default `false`);
+  run the migrations as usual. API clients that ignore unknown fields need no change.
+
 ## 2026-12-05 · release · Version 0.2.2 (FOLLOWUP-260 to 267)
 
 - **What:** PayCore's incremental sync moves onto FFCore data sources, plus three agent fixes.

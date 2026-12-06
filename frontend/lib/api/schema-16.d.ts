@@ -39,9 +39,8 @@ export interface paths {
         post?: never;
         /**
          * Delete a data source
-         * @description Only a source without indexed items is deleted (409 data_source_has_items): its documents
-         *     leave the index through a full run (narrow the filter, or empty the folder) so the safe
-         *     delete rule applies; deleting the source never removes documents silently.
+         * @description Only a source without indexed items is deleted (409 data_source_has_items): empty it first
+         *     (`POST .../empty`); deleting the source never removes documents silently.
          */
         delete: operations["delete_source_api_v1_projects__project_id__data_sources__source_id__delete"];
         options?: never;
@@ -86,6 +85,31 @@ export interface paths {
         put?: never;
         /** Start a sync run */
         post: operations["sync_source_api_v1_projects__project_id__data_sources__source_id__sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/data-sources/{source_id}/empty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Empty a data source
+         * @description FOLLOWUP-273: queues an emptying run. It never contacts or lists the source (it works when
+         *     the source system is unreachable or gone): every item the source brought is deleted in the
+         *     safe delete order (vector store first; nothing else when that fails, `prune_failed`), the
+         *     ledger keeps its rows marked deleted, and the run records `deleted`. Then `DELETE` is 204.
+         *     The source must be paused or have a manual schedule (409 `data_source_scheduled`: a schedule
+         *     would read everything again); another queued or running run is 409 `sync_running`.
+         */
+        post: operations["empty_source_api_v1_projects__project_id__data_sources__source_id__empty_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -641,6 +665,12 @@ export interface components {
             requested_by: string;
             /** Force Prune */
             force_prune: boolean;
+            /**
+             * Empty
+             * @description An emptying run (POST .../empty): it never asks the source and deletes every item the source brought; `deleted` and `count_before` are the active items before it, `count_after` the active items after it (0).
+             * @default false
+             */
+            empty: boolean;
             /** Status */
             status: string;
             /** Cancel Requested */
@@ -1169,6 +1199,83 @@ export interface operations {
                 "application/json": components["schemas"]["SyncRequest"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncRunOut"];
+                };
+            };
+            /** @description Invalid request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not authenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Role or access mode not sufficient, or cross-origin request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body or parameters failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    empty_source_api_v1_projects__project_id__data_sources__source_id__empty_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             202: {

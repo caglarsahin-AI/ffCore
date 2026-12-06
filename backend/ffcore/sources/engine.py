@@ -19,6 +19,13 @@ Every item error is recorded with its code (never content, never credentials) an
 on. Deletion order: vector store first (a failure deletes nothing: `prune_failed`), then rows,
 runs and retention (`knowledge.removal`), then files; an attachment file another item borrows
 (`shared_from`) moves to the first borrower instead of being removed.
+
+An **emptying run** (FOLLOWUP-273; a raw run with `empty`, on the sync queue) never builds a
+driver, so it never contacts or lists the source: it deletes every active item of the source in
+the same order (`prune_items`), clears the source's cursors (a later sync starts afresh) and
+records `deleted` = `count_before` = the active items before it. It is how a source is removed
+when the source system is unreachable or gone, and for a kind with no filter narrowing to zero
+(Confluence: empty `space_keys` means every space).
 """
 
 import asyncio
@@ -155,8 +162,11 @@ async def create_run(
     trigger: str,
     requested_by: str,
     force_prune: bool = False,
+    empty: bool = False,
 ) -> SyncRun:
     """A queued run, or SyncRunning when the source already has one (partial unique index)."""
+    if empty and (layer, mode) != ("raw", "full"):
+        raise ValueError("an emptying run is a full raw run")
     run = SyncRun(
         id=uuid.uuid4(),
         data_source_id=source.id,
@@ -165,6 +175,7 @@ async def create_run(
         trigger=trigger,
         requested_by=requested_by,
         force_prune=force_prune,
+        empty=empty,
         status="queued",
     )
     try:
@@ -332,6 +343,8 @@ async def run_raw(
 ) -> dict:
     """One raw run (sync worker). Returns the run's counters."""
     run, source = await _begin(run_id, "raw")
+    if run.empty:
+        return await run_empty(run, source, store=store)
     stats = Stats()
     if not await _kb_alive(source):
         stats.error(None, "kb_deleted", "the source's knowledge base was deleted")
@@ -693,7 +706,7 @@ async def _attachments(
     if ctx.run.mode == "full":
         # No longer listed with its record (full run only, like items): released, then removed.
         for ledger in [x for x in existing.values() if x.name not in listed]:
-            await _release(session, ctx, [ledger])
+            await _release(session, [ledger])
             await session.delete(ledger)
     return sorted(names)
 
@@ -738,13 +751,81 @@ async def _download(driver, item: ItemRef, att, target: Path) -> None:
         part.unlink(missing_ok=True)
 
 
+async def run_empty(run: SyncRun, source: DataSource, *, store: VectorStore) -> dict:
+    """FOLLOWUP-273: delete every active item of the source; no driver, no listing."""
+    stats = Stats()
+    try:
+        async with db.session_scope() as session:
+            item_ids = list(
+                (
+                    await session.scalars(
+                        select(SourceItem.id).where(
+                            SourceItem.data_source_id == source.id, SourceItem.state == "active"
+                        )
+                    )
+                ).all()
+            )
+        count_before = len(item_ids)
+        try:
+            stats.deleted = await prune_items(run.id, store, item_ids)
+        except VectorStoreError as exc:
+            # Vector store first: nothing else was touched; the same run can be asked again.
+            stats.error(None, "prune_failed", f"vector store: {exc.code}")
+            await _finish(
+                run.id,
+                stats,
+                status="failed",
+                error="prune_failed",
+                count_before=count_before,
+                prune_decision="prune_failed",
+            )
+            log.warning("source_empty_failed source=%s run=%s", source.id, run.id)
+            return {"status": "failed", "error": "prune_failed", **stats.columns()}
+        async with db.session_scope() as session:
+            await session.execute(
+                SourceSyncState.__table__.delete().where(
+                    SourceSyncState.data_source_id == source.id
+                )
+            )
+            count_after = await session.scalar(
+                select(func.count())
+                .select_from(SourceItem)
+                .where(SourceItem.data_source_id == source.id, SourceItem.state == "active")
+            )
+            await _finish(
+                run.id,
+                stats,
+                status="completed",
+                count_before=count_before,
+                count_after=count_after,
+                prune_decision="done",
+                session=session,
+            )
+            await session.commit()
+    except Exception:
+        log.exception("source_empty_failed source=%s run=%s", source.id, run.id)
+        await fail_queued(run.id, "empty_failed")
+        raise
+    log.warning(
+        "source_emptied source=%s run=%s deleted=%d requested_by=%s",
+        source.id, run.id, stats.deleted, run.requested_by,
+    )  # fmt: skip
+    return {
+        "status": "completed",
+        "prune_decision": "done",
+        "count_before": count_before,
+        "count_after": count_after,
+        **stats.columns(),
+    }
+
+
 def _drop_own_file(ledger: SourceAttachment) -> None:
     if ledger.shared_from is None and ledger.raw_path:
         Path(ledger.raw_path).unlink(missing_ok=True)
 
 
 async def _release(
-    session, ctx: _RawContext, ledgers: list[SourceAttachment], doomed: frozenset = frozenset()
+    session, ledgers: list[SourceAttachment], doomed: frozenset = frozenset()
 ) -> None:
     """An attachment file that others borrow moves to the first borrower (by id) instead of
     being removed; the borrowers point at the heir; the heir's item waits for silver again.
@@ -831,7 +912,7 @@ async def _prune(ctx: _RawContext, store, listing_ok, count_before, count_after)
             )  # fmt: skip
         return decision
     try:
-        ctx.stats.deleted = await prune_items(ctx, store, [active[e] for e in doomed])
+        ctx.stats.deleted = await prune_items(run.id, store, [active[e] for e in doomed])
     except VectorStoreError as exc:
         ctx.stats.error(None, "prune_failed", f"vector store: {exc.code}")
         return prune.PruneDecision("prune_failed", decision.ratio)
@@ -843,7 +924,7 @@ async def _prune(ctx: _RawContext, store, listing_ok, count_before, count_after)
     return decision
 
 
-async def prune_items(ctx: _RawContext, store, item_ids: list[uuid.UUID]) -> int:
+async def prune_items(run_id: uuid.UUID, store, item_ids: list[uuid.UUID]) -> int:
     """Vector store first (raises: nothing else changes), then rows, then files."""
     if not item_ids:
         return 0
@@ -860,11 +941,13 @@ async def prune_items(ctx: _RawContext, store, item_ids: list[uuid.UUID]) -> int
                 )
             ).all()
         )
-        await _release(session, ctx, ledgers, frozenset(item_ids))
+        await _release(session, ledgers, frozenset(item_ids))
+        for ledger in ledgers:
+            ledger.raw_path = None  # its file moved to an heir or goes with the item's tree
         await removal.remove_rows(session, document_ids)
         raw_dirs = [Path(i.raw_path).parent for i in items if i.raw_path]
         for item in items:
-            item.state, item.raw_path, item.last_run_id = "deleted", None, ctx.run.id
+            item.state, item.raw_path, item.last_run_id = "deleted", None, run_id
             item.silver_hash = None
         await session.commit()
     for directory in raw_dirs:

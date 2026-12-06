@@ -142,6 +142,7 @@ const KEYS = {
   data_source_key_taken: "dataSourceKeyTaken",
   data_source_has_items: "dataSourceHasItems",
   data_source_paused: "dataSourcePaused",
+  data_source_scheduled: "dataSourceScheduled",
   sync_running: "syncRunning",
   sync_run_finished: "syncRunFinished",
   run_not_queued: "runNotQueued",
