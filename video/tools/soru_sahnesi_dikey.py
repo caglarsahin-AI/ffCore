@@ -15,9 +15,10 @@ Başlıklar pazarlama/mesaj-cercevesi.md "Beş sorun" tablosuyla aynıdır (ad �
 import os, sys, pathlib, argparse
 from playwright.sync_api import sync_playwright
 
-TITLES_TR = ["Dağınık bilgi, geç cevap", "Kontrolsüz veri paylaşımı", "Denetimsiz YZ asistanları",
+# Sıra (kullanıcı kararı 6 Aralık 2026): video veri sorusuyla açılır; destedeki "Beş sorun" slaydının sırası değişmez.
+TITLES_TR = ["Kontrolsüz veri paylaşımı", "Dağınık bilgi, geç cevap", "Denetimsiz YZ asistanları",
              "Her asistana yeni yazılım işi", "Görünmeyen model maliyeti"]
-TITLES_EN = ["Scattered knowledge, slow answers", "Uncontrolled data sharing", "Unsupervised AI assistants",
+TITLES_EN = ["Uncontrolled data sharing", "Scattered knowledge, slow answers", "Unsupervised AI assistants",
              "A software project for every assistant", "Invisible model costs"]
 ap = argparse.ArgumentParser()
 ap.add_argument("out"); ap.add_argument("--onizleme", action="store_true"); ap.add_argument("--parcali", action="store_true"); ap.add_argument("--dil", choices=["tr", "en"], default="tr")

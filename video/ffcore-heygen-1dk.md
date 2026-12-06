@@ -1,9 +1,9 @@
-# FFCore tanıtım videosu · HeyGen · dikey · yaklaşık 89 saniye · v5.2
+# FFCore tanıtım videosu · HeyGen · dikey · yaklaşık 83 saniye · v5.3
 
-Hedef izleyici: CEO ya da icra kurulu üyesi. Amaç: ilk 22 saniyede "benim sorunum bu" dedirtmek, 60. saniyede
+Hedef izleyici: CEO ya da icra kurulu üyesi. Amaç: ilk 20 saniyede "benim sorunum bu" dedirtmek, 60. saniyede
 "böyle bir şey mümkün mü" sorusunu doğurmak, 75. saniyede görüşme istetmek.
 Ton: yöneticiden yöneticiye; teknik kelime yok, "yapay zeka" kelimesi azaltılmış, "sohbet botu" ve "çağrı merkezi" yok.
-Türkçe için dakikada ~130 kelime; metin 154 kelime, duraklamalarla ~89 saniye. Üst sınır 90 saniye.
+Türkçe için dakikada ~130 kelime; metin 147 kelime, duraklamalarla ~83 saniye. Üst sınır 90 saniye.
 
 v5 (6 Aralık 2026, kullanıcı kararı): dört sorun beşe çıktı, süre 60 saniyeden 75 saniyeye uzadı. "İşler unutulabiliyor"
 (günlük özet bugün üründe hazır değil) ve "Rakipler hızlanırken süreçler yavaş kalabiliyor" çıktı. Üç yeni sorun girdi:
@@ -23,6 +23,9 @@ Arka planlar: soru bölümünde sunumdaki ağ görseli (ürün gösterilmez); "B
 Bütün sahnelerin dikey klipleri `dikey/` altında hazırdır; aşağıdaki sahne planı ve HeyGen ayarları dikey düzeni anlatır.
 `broll/` altındaki yatay (16:9) kareler artık videoda kullanılmaz; sunum ve site aynı çizimleri kendi kaynaklarından üretir.
 
+v5.3 (6 Aralık 2026, kullanıcı kararı): video veri sorusuyla açılır, "Beş soru sorayım" duyurusu kalktı, sorular somut zamana bağlandı;
+soru klipleri yeni sırayla yeniden üretildi (kart 1 Kontrolsüz veri paylaşımı, kart 2 Dağınık bilgi, geç cevap). HeyGen'de altyazı açılır (telefonda sessiz izleme).
+
 v5.2 (6 Aralık 2026, kullanıcı kararı): üç ürünün gücünü anlatan sahne eklendi (veri toplama vurgusuyla): FFEngine toplar ve standartlaştırır,
 FF Governance kökenini izler, FFCore asistanlara açar. Onay ekranı sahnesi çıktı. Klipler Türkçe ve İngilizce.
 
@@ -31,12 +34,11 @@ FF Governance kökenini izler, FFCore asistanlara açar. Onay ekranı sahnesi ç
 
 ## Seslendirme metni (TR)
 
-> Beş soru sorayım.
-> Bir konuyu sorduğunuzda cevap kaç saatte, kaç günde geliyor?
-> Çalışanlarınız hangi belgeyi hangi yapay zeka aracına yüklüyor?
-> Ekipleriniz kendi asistanlarını kurduğunda kim ne yapıyor, takip edebiliyor musunuz?
-> Her yeni asistan için yeniden yazılım projesi mi başlatıyorsunuz?
-> Ve hangi model size kaça mal oluyor, biliyor musunuz?
+> Çalışanlarınız bugün hangi belgeyi hangi yapay zeka aracına yükledi?
+> Basit bir sorunun cevabı şirketinizde kaç günde geliyor?
+> Ekiplerinizin kurduğu asistanlar ne yapıyor, kim izliyor?
+> Her yeni asistan yeni bir yazılım projesi mi demek?
+> Geçen ay hangi model size kaça mal oldu?
 >
 > Çoğu şirkette cevap aynı: kimse tam bilmiyor.
 >
@@ -60,39 +62,41 @@ FF Governance kökenini izler, FFCore asistanlara açar. Onay ekranı sahnesi ç
 
 ## Sahne planı (dikey, 1080×1920)
 
-Her satır HeyGen'de bir sahnedir (16 sahne). Arka plan olarak o satırdaki klip konur; sahnenin süresini ses belirler, klibin fazlası kesilir.
+Her satır HeyGen'de bir sahnedir (15 sahne). Arka plan olarak o satırdaki klip konur; sahnenin süresini ses belirler, klibin fazlası kesilir.
 Süreler seslendirme metninden tahmindir (130 kelime/dk); bağlayıcı değildir.
 
 | # | Yaklaşık sn | Söylenen | Arka plan klibi | Konuşmacı | Ekrandaki yazı |
 |---|---|---|---|---|---|
-| 1 | 0–2 | Beş soru sorayım. | `01-soru-1.mp4` (ilk kare, kart henüz yok) ya da düz ağ görseli | Üstte, büyük | yok |
-| 2 | 2–7 | Bir konuyu sorduğunuzda cevap kaç saatte, kaç günde geliyor? | `01-soru-1.mp4` | Üstte, büyük | Dağınık bilgi, geç cevap |
-| 3 | 7–11 | Çalışanlarınız hangi belgeyi hangi yapay zeka aracına yüklüyor? | `01-soru-2.mp4` | Üstte, büyük | Kontrolsüz veri paylaşımı |
-| 4 | 11–17 | Ekipleriniz kendi asistanlarını kurduğunda kim ne yapıyor, takip edebiliyor musunuz? | `01-soru-3.mp4` | Üstte, büyük | Denetimsiz YZ asistanları |
-| 5 | 17–21 | Her yeni asistan için yeniden yazılım projesi mi başlatıyorsunuz? | `01-soru-4.mp4` | Üstte, büyük | Her asistana yeni yazılım işi |
-| 6 | 21–26 | Ve hangi model size kaça mal oluyor, biliyor musunuz? | `01-soru-5.mp4` | Üstte, büyük | Görünmeyen model maliyeti |
-| 7 | 26–30 | Çoğu şirkette cevap aynı: kimse tam bilmiyor. | `02-teshis.mp4` | Üstte, büyük | Kimse tam bilmiyor. |
-| 8 | 30–41 | Biz başka bir şey öneriyoruz. Sorunuzu bir asistana sorun; … veriden gelsin. | `03-cevap.mp4` (temsili sohbet, baloncuklar sırayla) | Üstte, küçük | Kaynaklı, yetkinize göre cevap |
-| 9 | 41–46 | Kişisel veri, bulut modeline giderken bile maskelensin. | `04-veri.mp4` (veri sınırı çizimi) | Üstte, küçük | Kişisel veri maskeli |
-| 10 | 46–54 | Bütün asistanlar tek merkezde çalışsın; her adım aynı biçimde kayıtlı olsun, kritik adımda kararı yetkili versin. | `05-tek-merkez.mp4` (konsol genel bakış, gerçek ekran) | Üstte, küçük | Bütün asistanlar tek merkezde |
-| 11 | 54–60 | Yeni asistanı süreci bilen kişi ekrandan kursun; yeniden kod yazılmasın. | `06-kurulum.mp4` (konsol asistan kurulumu, gerçek ekran) | Üstte, küçük | Yeni asistan ekrandan kurulur |
-| 12 | 60–67 | Her modelin harcaması tek ekranda görünsün; bütçeyi siz koyun, aşılmadan uyarı gelsin. | `07-harcama.mp4` (konsol kullanım ekranı, gerçek ekran) | Üstte, küçük | Harcama tek ekranda, bütçe sizde |
-| 13 | 67–73 | Buna FFCore diyoruz: sistemlerinize entegre YZ asistanları, kontrol sizde. | `08-vaat.mp4` (ürün ailesi arka planı) | Ortada | Sistemlerinize entegre YZ asistanları, kontrol sizde |
-| 14 | 73–82 | İyi bir asistan iyi veriyle başlar. FFEngine verinizi toplar ve standartlaştırır, FF Governance kökenini izler, FFCore asistanlarınıza açar. | `09-aile.mp4` (üç ürünün logosu ve işi, sırayla belirir) | Üstte, küçük | Üç ürün, tek aile · Veriyi toplar ve standartlaştırır · Verinin kökenini izler · Veriyi YZ asistanlarına açar |
-| 15 | 82–86 | Altı haftada, iki senaryoyla, sayılarla gösteriyoruz. | `10-pilot.mp4` (ürün ailesi arka planı) | Ortada | 6 hafta · 2 senaryo, sayılarla gösteriyoruz |
-| 16 | 86–89 | Konuşalım. | `11-kapanis.mp4` | Yok | Üç ürün logosu (FFCore, FFEngine, FF Governance), Kurumsal Yapay Zeka Platformu · kontrol sizde, fastflowsuite.com, contact@fastflowsuite.com, Axentra logosu |
+| 1 | 0–5 | Çalışanlarınız bugün hangi belgeyi hangi yapay zeka aracına yükledi? | `01-soru-1.mp4` | Üstte, büyük | Kontrolsüz veri paylaşımı |
+| 2 | 5–9 | Basit bir sorunun cevabı şirketinizde kaç günde geliyor? | `01-soru-2.mp4` | Üstte, büyük | Dağınık bilgi, geç cevap |
+| 3 | 9–13 | Ekiplerinizin kurduğu asistanlar ne yapıyor, kim izliyor? | `01-soru-3.mp4` | Üstte, büyük | Denetimsiz YZ asistanları |
+| 4 | 13–17 | Her yeni asistan yeni bir yazılım projesi mi demek? | `01-soru-4.mp4` | Üstte, büyük | Her asistana yeni yazılım işi |
+| 5 | 17–20 | Geçen ay hangi model size kaça mal oldu? | `01-soru-5.mp4` | Üstte, büyük | Görünmeyen model maliyeti |
+| 6 | 20–24 | Çoğu şirkette cevap aynı: kimse tam bilmiyor. | `02-teshis.mp4` | Üstte, büyük | Kimse tam bilmiyor. |
+| 7 | 24–35 | Biz başka bir şey öneriyoruz. Sorunuzu bir asistana sorun; … veriden gelsin. | `03-cevap.mp4` (temsili sohbet, baloncuklar sırayla) | Üstte, küçük | Kaynaklı, yetkinize göre cevap |
+| 8 | 35–40 | Kişisel veri, bulut modeline giderken bile maskelensin. | `04-veri.mp4` (veri sınırı çizimi) | Üstte, küçük | Kişisel veri maskeli |
+| 9 | 40–48 | Bütün asistanlar tek merkezde çalışsın; her adım aynı biçimde kayıtlı olsun, kritik adımda kararı yetkili versin. | `05-tek-merkez.mp4` (konsol genel bakış, gerçek ekran) | Üstte, küçük | Bütün asistanlar tek merkezde |
+| 10 | 48–54 | Yeni asistanı süreci bilen kişi ekrandan kursun; yeniden kod yazılmasın. | `06-kurulum.mp4` (konsol asistan kurulumu, gerçek ekran) | Üstte, küçük | Yeni asistan ekrandan kurulur |
+| 11 | 54–61 | Her modelin harcaması tek ekranda görünsün; bütçeyi siz koyun, aşılmadan uyarı gelsin. | `07-harcama.mp4` (konsol kullanım ekranı, gerçek ekran) | Üstte, küçük | Harcama tek ekranda, bütçe sizde |
+| 12 | 61–67 | Buna FFCore diyoruz: sistemlerinize entegre YZ asistanları, kontrol sizde. | `08-vaat.mp4` (ürün ailesi arka planı) | Ortada | Sistemlerinize entegre YZ asistanları, kontrol sizde |
+| 13 | 67–76 | İyi bir asistan iyi veriyle başlar. FFEngine verinizi toplar ve standartlaştırır, FF Governance kökenini izler, FFCore asistanlarınıza açar. | `09-aile.mp4` (üç ürünün logosu ve işi, sırayla belirir) | Üstte, küçük | Üç ürün, tek aile · Veriyi toplar ve standartlaştırır · Verinin kökenini izler · Veriyi YZ asistanlarına açar |
+| 14 | 76–80 | Altı haftada, iki senaryoyla, sayılarla gösteriyoruz. | `10-pilot.mp4` (ürün ailesi arka planı) | Ortada | 6 hafta · 2 senaryo, sayılarla gösteriyoruz |
+| 15 | 80–83 | Konuşalım. | `11-kapanis.mp4` | Yok | Üç ürün logosu (FFCore, FFEngine, FF Governance), Kurumsal Yapay Zeka Platformu · kontrol sizde, fastflowsuite.com, contact@fastflowsuite.com, Axentra logosu |
 
 Konuşmacının yeri: "üstte, büyük" karenin üst %60'ı (yaklaşık 110–1120. piksel arası); "üstte, küçük" üst %40'ı (70–850); "ortada" ürün ailesi
-görselinin altı (560–1200). Tahmini toplam süre 89 saniye; ürün ailesi sahnesi (kullanıcı kararı 6 Aralık 2026) yaklaşık 9 saniye ekledi, 90 saniye sınırının hemen altında.
-Arka plan kuralı: 1–12. sahnelerde sunumdaki ağ görseli (ürün adı ve logosu görünmez); 13 ve 15'te ürün ailesi görseli; 14 ve 16'da düz zemin.
+görselinin altı (560–1200). Tahmini toplam süre 83 saniye (giriş duyurusu kalkınca kısaldı); ürün ailesi sahnesi (kullanıcı kararı 6 Aralık 2026) yaklaşık 9 saniye ekledi, 90 saniye sınırının hemen altında.
+Arka plan kuralı: 1–11. sahnelerde sunumdaki ağ görseli (ürün adı ve logosu görünmez); 12 ve 14'te ürün ailesi görseli; 13 ve 15'te düz zemin.
 Klipler iki dilde aynı adla durur: `dikey/tr/` ve `dikey/en/`. Onay ekranı sahnesi yoktur (kullanıcı kararı 6 Aralık 2026); "kritik adımda kararı yetkili versin"
 cümlesi genel bakış klibinin üstünde söylenir.
 
 ## Neden bu kurgu
 
-- Beş soru sunumun sorun slaytındaki beş sorunla birebir aynı sırada; video ve sunum aynı hikayeyi anlatır.
-- İlk 22 saniye yalnız soru: CEO kendi şirketini düşünür, ürün adı duymaz.
-- Sıra: önce herkesin hissettiği iki sorun (geç cevap, dışarı giden veri), sonra asistanları yönetmenin üç sorunu (takip, kurulum, maliyet).
+- Beş soru sunumun sorun slaytındaki beş sorunla aynıdır; yalnız ilk ikisinin sırası farklıdır. Video veri sorusuyla açılır: telefonda ilk iki saniye
+  izleyiciyi tutmalıdır ve yönetici için risk sorusu verimsizlik sorusundan daha çok yakalar (kullanıcı kararı 6 Aralık 2026). Sunumda sunan kişi olduğu için sıra değişmez.
+- Giriş duyurusu ("Beş soru sorayım") yoktur; video doğrudan ilk soruyla başlar. Sorular somut zamana bağlanır (bugün, geçen ay): cevaplanamaz olmaları "kimse tam bilmiyor" cümlesini taşır.
+- Çözümlerin sırası değişmedi (önce kaynaklı cevap, sonra maskeleme): "Sorunuzu bir asistana sorun" cümlesi teşhisten çözüme en doğal geçiştir.
+- İlk 20 saniye yalnız soru: CEO kendi şirketini düşünür, ürün adı duymaz.
+- Sıra: önce herkesin hissettiği iki sorun (dışarı giden veri, geç cevap), sonra asistanları yönetmenin üç sorunu (takip, kurulum, maliyet).
 - Beş sorun sırayla çözülür: geç cevap → kaynaklı ve yetkiye göre cevap; dışarı giden veri → maskeleme; dağınık asistanlar → tek merkez,
   aynı biçimde kayıt, kritik adımda yetkili kararı; her asistan yeni yazılım işi → ekrandan kurulum; model maliyeti → tek ekranda harcama, bütçe ve uyarı.
 - Çözümler dilek kipinde ("gelsin", "çalışsın"): sunum dili, özellik listesi değil. Beşi de bugün üründe var; videoda hazır olmayan özellik yok.
@@ -141,16 +145,15 @@ py -3.12 -X utf8 -I video/tools/sahneler_dikey.py <kareler> --dil tr|en
 
 Eski yatay kareler `broll/` altında durur (broll-01..13.png, `tools/build_broll.py`, `tools/render_broll.py`); videoda kullanılmaz.
 
-## EN sürümü (v5-EN, 192 kelime, ~89 sn)
+## EN sürümü (v5-EN, 191 kelime, ~83 sn)
 
 Türkçe sürümle aynı sahne planı ve süreler. Ses: İngilizce, sakin, ~150 kelime/dk.
 
-> Five questions.
-> When you ask a question, how long until the answer arrives?
-> Which documents are your people uploading to which AI tools?
-> When teams build their own assistants, can you track who is doing what?
-> Does every new assistant start a new software project?
-> And do you know what each model is costing you?
+> Which documents did your people upload to which AI tools today?
+> How many days does a simple question take to get answered in your company?
+> What are the assistants your teams built doing, and who is watching?
+> Does every new assistant mean a new software project?
+> What did each model cost you last month?
 >
 > Usually, nobody quite knows.
 >
@@ -172,7 +175,7 @@ Türkçe sürümle aynı sahne planı ve süreler. Ses: İngilizce, sakin, ~150 
 >
 > Let's talk.
 
-Alt başlıklar (EN): "When does the answer come?" · "Where is the data going?" · "Who is doing what?" · "Another software project?" ·
+Alt başlıklar (EN): "Where is the data going?" · "When does the answer come?" · "Who is doing what?" · "Another software project?" ·
 "What does each model cost?" · "Nobody quite knows." · "Sourced answers, within your permissions" · "Personal data masked" ·
 "All assistants in one place" · "A person decides at critical steps" · "New assistants, set up on screen" ·
 "Spending on one screen, your budget" · "Integrated, under your control" · "6 weeks · 2 scenarios · measured" · "Let's talk."
