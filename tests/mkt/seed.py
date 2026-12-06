@@ -1,12 +1,16 @@
 """Fictional seed for the marketing screenshots (mkt-ekran, K-MKT-0001).
 
 One project `demo` ("Örnek Holding") with fictional people, Turkish documents, three assistants,
-a payment waiting for its approval, a memory item, an exam gate and two directory mappings.
+a payment waiting for its approval, a memory item, an exam gate and two directory mappings; for
+the video's Overview, Usage and Alerts screens (mkt23) two priced models, runs on all three
+assistants (completed, waiting for approval, failed), eight days of usage and a monthly budget
+whose alert is open.
 Every name here is made up; nothing belongs to a real person, organisation or PayCore.
 
 Only the product's public API (/api/v1) and its documented CLI, through the 13b seed's own
 client (tests/e2e/scenarios/seed.py): a 409 means "already there" and the resource is looked up
-by key. A second seed changes nothing and reports `created 0, uploaded 0, runs 0`.
+by key. One exception: the past days of usage go straight into `usage_daily` (see seed_usage).
+A second seed changes nothing and reports `created 0, uploaded 0, runs 0`.
 
 Run in the tools container of the mkt stack, from the repository root (docs/onyuz.md):
     MKT_PASSWORD=... python -m tests.mkt.seed      (make seed-mkt)
@@ -18,6 +22,9 @@ The stack needs fake-llm (`test` profile), FAKE_EMBED=1, the NER weights (memory
 import copy
 import os
 import sys
+import time
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 from tests.e2e.scenarios.seed import (
@@ -67,7 +74,20 @@ USERS = [
 # The member who asks in the chat, owns the memory item and started the waiting payment.
 ASKER = USERS[0]["email"]
 PROVIDER = {"key": "kurum-ici-model", "label": "Kurum içi model sunucusu"}
-MODEL = {"key": "genel-sohbet", "display_name": "Genel sohbet modeli", "model_id": "mkt-tr"}
+# Virtual prices (USD per 1M tokens), entered by hand as an airgap installation does; made up.
+MODEL = {
+    "key": "genel-sohbet",
+    "display_name": "Genel sohbet modeli",
+    "model_id": "mkt-tr",
+    "pricing": {"input_per_1m": "0.60", "output_per_1m": "2.40"},
+}
+FAST_MODEL = {
+    "key": "hizli-ozet",
+    "display_name": "Hızlı özet modeli",
+    "model_id": "mkt-ozet",
+    "pricing": {"input_per_1m": "0.15", "output_per_1m": "0.60"},
+}
+MODELS = [MODEL, FAST_MODEL]
 # files: (name, source date). The date is the document's own and shows on its chat card.
 # `chunk_size` is the KB's chunking setting (lower token target): 100 makes each numbered
 # section of the short HR documents its own chunk, so a card's path names the cited section
@@ -136,7 +156,7 @@ AGENTS = [
         "sınavından geçmeden yayınlanmaz.",
         "publish": False,
         "definition": {
-            "model": MODEL["key"],
+            "model": FAST_MODEL["key"],
             "system_prompt": "Sen Örnek Holding'in satın alma asistanısın.",
             "knowledge": [{"kb_key": "tedarikci-sozlesmeleri", "mode": "always", "top_k": 5}],
             "answer_rules": {"unknown_reply": UNKNOWN_REPLY},
@@ -162,6 +182,42 @@ MEMORY_TEXT = "Tabloları TL cinsinden isterim."
 # the finance chat shows the remembered preference (14-chat-used).
 MEMORY_OFF_AGENTS = ["ik-asistani"]
 PAYMENT_QUESTION = "F-2026-0412 faturası için Örnek Lojistik A.Ş.'ye 12.400 € ödeme yap."
+# The Overview's newest runs, next to the waiting payment. `completed`: a fake-llm rule answers
+# it; `failed`: no rule matches, so fake-llm answers 500 mkt_scenario_missing and the run fails.
+# The purchasing assistant is a draft (exam gate), so its run is the builder's test run.
+RUNS = [
+    {
+        "agent": "ik-asistani",
+        "as": "asker",
+        "channel": "chat",
+        "input": "Yıllık izin kaç iş günü?",
+        "status": "completed",
+    },
+    {
+        "agent": "finans-asistani",
+        "as": "asker",
+        "channel": "chat",
+        "input": "Tedarikçi sözleşmesi fesih bildirimi kaç gün önceden yapılır?",
+        "status": "completed",
+    },
+    {
+        "agent": "satin-alma-asistani",
+        "as": "admin",
+        "channel": "test",
+        "input": "Örnek Kırtasiye'den 40 koli A4 kâğıt alımı sözleşme koşullarına uygun mu?",
+        "status": "failed",
+    },
+]
+# The project's monthly USD budget (a `warn` quota: nothing is refused) and the UI alert rule
+# that fires at 80 %; the seeded usage puts the month at about 86 % (usage_plan).
+BUDGET = {"label": "Aylık model bütçesi", "monthly_usd": "250", "thresholds": [80]}
+USAGE_DAYS = 8
+# Day weights, oldest first, and the fast model's share of a day's spend: a lived-in curve.
+USAGE_WEIGHTS = (0.8, 1.1, 0.9, 1.3, 1.0, 0.6, 1.2, 1.1)
+USAGE_FAST_SHARE = Decimal("0.3")
+USAGE_MONTH_SHARE = Decimal("0.86")
+TOKENS_PER_REQUEST = 2400
+CENT_MICRO = Decimal("0.00000001")  # usage_daily.cost_usd is Numeric(18, 8)
 
 _FOLD = str.maketrans("ıçğöşü", "icgosu")
 
@@ -184,6 +240,62 @@ def agent_memory_off(settings: dict) -> bool:
 
 def known_memory(items: list[dict], text: str) -> bool:
     return any(item["text"] == text for item in items)
+
+
+def quota_price(pricing: dict, input_tokens: int, output_tokens: int) -> Decimal:
+    """The product's price of a call (services/quota.py `price`): USD per 1M tokens."""
+    rates = Decimal(str(pricing["input_per_1m"])), Decimal(str(pricing["output_per_1m"]))
+    return (rates[0] * input_tokens + rates[1] * output_tokens) / 1_000_000
+
+
+def pricing_differs(stored: dict, wanted: dict) -> bool:
+    """Compared as numbers: the API may answer "0.6000" for "0.60"."""
+    for key, value in wanted.items():
+        if stored.get(key) is None or Decimal(str(stored[key])) != Decimal(str(value)):
+            return True
+    return False
+
+
+def run_seen(runs: list[dict], text: str, status: str) -> bool:
+    return any(r["input"] == text and r["status"] == status for r in runs)
+
+
+def open_budget_alert(alerts: list[dict]) -> bool:
+    return any(a["kind"] == "budget_threshold" and a["acked_at"] is None for a in alerts)
+
+
+def usage_plan(today: date, project_key: str) -> list[dict]:
+    """USAGE_DAYS of usage ending today, one row per day and model, priced with the models'
+    own prices. Scaled so that this month's days add up to USAGE_MONTH_SHARE of the budget
+    whatever the date, so the 80 % alert is open on the 1st as on the 28th. Same rows for the
+    same day, so a second seed inserts nothing."""
+    days = [today - timedelta(days=USAGE_DAYS - 1 - i) for i in range(USAGE_DAYS)]
+    in_month = sum(
+        Decimal(str(w))
+        for d, w in zip(days, USAGE_WEIGHTS, strict=True)
+        if (d.year, d.month) == (today.year, today.month)
+    )
+    scale = Decimal(BUDGET["monthly_usd"]) * USAGE_MONTH_SHARE / in_month
+    rows = []
+    for day, weight in zip(days, USAGE_WEIGHTS, strict=True):
+        spend = Decimal(str(weight)) * scale
+        for model, share in ((MODEL, 1 - USAGE_FAST_SHARE), (FAST_MODEL, USAGE_FAST_SHARE)):
+            # output = input / 4: input tokens from the day's spend on this model.
+            per_input = quota_price(model["pricing"], 4, 1) / 4
+            input_tokens = int(spend * share / per_input)
+            output_tokens = input_tokens // 4
+            cost = quota_price(model["pricing"], input_tokens, output_tokens)
+            rows.append(
+                {
+                    "date": day,
+                    "model": f"{project_key}.{model['key']}",  # virtual model name (C1)
+                    "input_tokens": input_tokens,
+                    "output_tokens": output_tokens,
+                    "cost_usd": cost.quantize(CENT_MICRO),
+                    "requests": max(1, input_tokens // TOKENS_PER_REQUEST),
+                }
+            )
+    return rows
 
 
 def merge_definition(draft: dict, changes: dict) -> dict:
@@ -273,17 +385,23 @@ def seed_model(admin: Client, pid: str) -> None:
         },
         lambda: admin.find("/providers", PROVIDER["key"]),
     )
-    ensure(
-        admin,
-        f"/projects/{pid}/models",
-        {
-            **MODEL,
+    base = f"/projects/{pid}/models"
+    for model in MODELS:
+        body = {
+            **model,
             "provider_id": provider["id"],
             "category": "llm",
             "upstream_api": "chat",
             "capabilities": {"tool_calls": True},
-        },
-    )
+        }
+        ensure(admin, base, body)
+        # A stack seeded before mkt23 has the chat model without a price.
+        stored = admin.find(base, model["key"])
+        if stored is None:
+            raise SeedError(f"{base}: no model {model['key']}")
+        if pricing_differs(stored["pricing"] or {}, model["pricing"]):
+            admin.call("PATCH", f"{base}/{stored['id']}", json={"pricing": model["pricing"]})
+            admin.created += 1
 
 
 def seed_guardrails(admin: Client, pid: str) -> None:
@@ -450,6 +568,92 @@ def seed_waiting_payment(admin: Client, asker: Client, pid: str) -> int:
     return 1
 
 
+def seed_usage(admin: Client, pid: str) -> None:
+    """Eight days of usage on both models, straight into `usage_daily`.
+
+    Test-data decision of the coordinator (mkt23): the API records usage only as calls happen,
+    today, so past days cannot be made through it; the Usage and Overview screens need a week.
+    Rows carry no API key and no user (a call's own row has its user), so they never meet a
+    real call's row; ON CONFLICT DO NOTHING keeps a second seed from changing them. Only the
+    tools container runs this (DATABASE_URL of the stack)."""
+    from sqlalchemy import create_engine, text
+
+    engine = create_engine(env("DATABASE_URL"))
+    insert = text(
+        "INSERT INTO usage_daily (project_id, date, model, input_tokens, output_tokens, "
+        "cost_usd, requests, unpriced_requests) VALUES (:project_id, :date, :model, "
+        ":input_tokens, :output_tokens, :cost_usd, :requests, 0) ON CONFLICT DO NOTHING"
+    )
+    try:
+        with engine.begin() as conn:
+            for row in usage_plan(datetime.now(UTC).date(), PROJECT["key"]):
+                admin.created += conn.execute(insert, {"project_id": pid, **row}).rowcount
+    finally:
+        engine.dispose()
+
+
+def seed_budget(admin: Client, pid: str) -> None:
+    """A `warn` project quota with the monthly budget and a UI rule at 80 %; the worker's
+    once-a-minute evaluator then opens the alert from the seeded usage. Waits for it."""
+    quotas = f"/projects/{pid}/quotas"
+    if admin.find(quotas, BUDGET["label"], field="label") is None:
+        body = {
+            "scope_type": "project",
+            "label": BUDGET["label"],
+            "budget": {"monthly_usd": BUDGET["monthly_usd"]},
+            "action": "warn",
+        }
+        admin.call("POST", quotas, ok=(201,), json=body)
+        admin.created += 1
+    rules = f"/projects/{pid}/alert-rules"
+    if admin.find(rules, "budget_threshold", field="kind") is None:
+        body = {
+            "kind": "budget_threshold",
+            "channel": "ui",
+            "params": {"thresholds": BUDGET["thresholds"]},
+        }
+        admin.call("POST", rules, ok=(201,), json=body)
+        admin.created += 1
+    alerts = f"/projects/{pid}/alerts"
+    deadline = time.monotonic() + 150  # the evaluator runs once a minute (arq cron)
+    while not open_budget_alert(admin.call("GET", alerts).json()["data"]):
+        if time.monotonic() > deadline:
+            raise SeedError("no open budget_threshold alert after 150 s: is the worker up?")
+        time.sleep(5)
+
+
+def agent_runs(admin: Client, pid: str, agent_id: str) -> list[dict]:
+    params = {"agent_id": agent_id, "limit": 200}
+    return admin.call("GET", f"/projects/{pid}/runs", params=params).json()["items"]
+
+
+def seed_runs(admin: Client, asker: Client, pid: str, agent_ids: dict[str, str]) -> int:
+    """RUNS, each once: a run already there with its input and status is kept."""
+    made = 0
+    for spec in RUNS:
+        found = agent_runs(admin, pid, agent_ids[spec["agent"]])
+        if run_seen(found, spec["input"], spec["status"]):
+            continue
+        body = {"input": spec["input"], "variables": {}, "channel": spec["channel"]}
+        if spec["channel"] == "test":
+            versions = f"/projects/{pid}/agents/{agent_ids[spec['agent']]}/versions"
+            body["version"] = admin.call("GET", versions).json()["items"][0]["version"]
+        client = admin if spec["as"] == "admin" else asker
+        r = client.http.post(
+            f"/projects/{pid}/agents/{spec['agent']}/runs",
+            json=body,
+            headers={"accept": "text/event-stream"},
+            timeout=300,
+        )
+        if r.status_code != 200:
+            raise SeedError(f"run {spec['agent']}: {r.status_code} {r.text[:300]}")
+        found = agent_runs(admin, pid, agent_ids[spec["agent"]])
+        if not run_seen(found, spec["input"], spec["status"]):
+            raise SeedError(f"run {spec['agent']} did not end {spec['status']}: {r.text[-400:]}")
+        made += 1
+    return made
+
+
 def main() -> int:
     password = env("MKT_PASSWORD")
     admin = ensure_superadmin(password)
@@ -458,6 +662,7 @@ def main() -> int:
     seed_people(admin, pid, password)
     asker = Client(ASKER, password)
     seed_model(admin, pid)
+    seed_usage(admin, pid)
     seed_guardrails(admin, pid)
     seed_knowledge(admin, pid)
     seed_payments_tool(admin, pid)
@@ -466,6 +671,8 @@ def main() -> int:
     seed_mappings(admin, pid)
     seed_memory(admin, asker, pid, agent_ids)
     runs = seed_waiting_payment(admin, asker, pid)
+    runs += seed_runs(admin, asker, pid, agent_ids)
+    seed_budget(admin, pid)
     print(
         f"seeded mkt: project {PROJECT['key']}; created {admin.created + asker.created}, "
         f"uploaded {admin.uploads}, runs {runs}"
