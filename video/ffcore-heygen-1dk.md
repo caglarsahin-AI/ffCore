@@ -1,9 +1,9 @@
-# FFCore tanıtım videosu · HeyGen · dikey · yaklaşık 80 saniye · v5.1
+# FFCore tanıtım videosu · HeyGen · dikey · yaklaşık 89 saniye · v5.2
 
 Hedef izleyici: CEO ya da icra kurulu üyesi. Amaç: ilk 22 saniyede "benim sorunum bu" dedirtmek, 60. saniyede
 "böyle bir şey mümkün mü" sorusunu doğurmak, 75. saniyede görüşme istetmek.
 Ton: yöneticiden yöneticiye; teknik kelime yok, "yapay zeka" kelimesi azaltılmış, "sohbet botu" ve "çağrı merkezi" yok.
-Türkçe için dakikada ~130 kelime; metin 136 kelime, duraklamalarla ~75 saniye. Üst sınır 90 saniye.
+Türkçe için dakikada ~130 kelime; metin 154 kelime, duraklamalarla ~89 saniye. Üst sınır 90 saniye.
 
 v5 (6 Aralık 2026, kullanıcı kararı): dört sorun beşe çıktı, süre 60 saniyeden 75 saniyeye uzadı. "İşler unutulabiliyor"
 (günlük özet bugün üründe hazır değil) ve "Rakipler hızlanırken süreçler yavaş kalabiliyor" çıktı. Üç yeni sorun girdi:
@@ -15,13 +15,16 @@ v5.1 (6 Aralık 2026, kullanıcı kararı): video yalnız telefon için, dikey (
 Soru sahnesinde konuşmacı üstte, altta her soruda değişen tek büyük kart vardır; kartta yalnız başlık yazar, alt açıklama (soru cümlesi) yoktur.
 Beş başlık "-abiliyor" eki olmadan, ad öbeği olarak: Dağınık bilgi, geç cevap · Kontrolsüz veri paylaşımı · Denetimsiz YZ asistanları ·
 Her asistana yeni yazılım işi · Görünmeyen model maliyeti (sunumdaki sorun slaydıyla aynı).
-Hazır olan: `dikey/tr/` ve `dikey/en/` altında 14'er klip (her sahne ayrı klip; kısa giriş hareketi, sonra son kare durur) ve `dikey/arka-aile.png`.
+Hazır olan: `dikey/tr/` ve `dikey/en/` altında 15'er klip (her sahne ayrı klip; kısa giriş hareketi, sonra son kare durur) ve `dikey/arka-aile.png`.
 HeyGen'de her soru ayrı sahnedir; sahnenin süresini ses belirler, klibin fazlası kesilir. Böylece seslendirme süresini önceden bilmek gerekmez.
 2. kliptan itibaren her klip bir önceki kartın çıkışıyla başlar; sahneler sırayla dizildiğinde geçiş kesintisiz görünür.
 Arka planlar: soru bölümünde sunumdaki ağ görseli (ürün gösterilmez); "Buna FFCore diyoruz" cümlesinden kapanışa kadar konuşmacı sahnelerinde
 `arka-aile.png` (üstte ürün ailesi görseli, hafif bulanık). Üretim: `tools/soru_sahnesi_dikey.py --parcali`, `tools/aile_arka_plani_dikey.py`, `tools/kodla_mp4.py`.
 Bütün sahnelerin dikey klipleri `dikey/` altında hazırdır; aşağıdaki sahne planı ve HeyGen ayarları dikey düzeni anlatır.
 `broll/` altındaki yatay (16:9) kareler artık videoda kullanılmaz; sunum ve site aynı çizimleri kendi kaynaklarından üretir.
+
+v5.2 (6 Aralık 2026, kullanıcı kararı): üç ürünün gücünü anlatan sahne eklendi (veri toplama vurgusuyla): FFEngine toplar ve standartlaştırır,
+FF Governance kökenini izler, FFCore asistanlara açar. Onay ekranı sahnesi çıktı. Klipler Türkçe ve İngilizce.
 
 Önceki sürümler: v4 (26 Kasım 2026) dört sorun, sunumun sorun slaytına hizalı; v4.1 (27 Kasım 2026) dördüncü sorun
 "yavaş kalan süreç". Ayrıntı git geçmişinde.
@@ -49,13 +52,15 @@ Bütün sahnelerin dikey klipleri `dikey/` altında hazırdır; aşağıdaki sah
 >
 > Buna FFCore diyoruz: sistemlerinize entegre YZ asistanları, kontrol sizde.
 >
+> İyi bir asistan iyi veriyle başlar. FFEngine verinizi toplar ve standartlaştırır, FF Governance kökenini izler, FFCore asistanlarınıza açar.
+>
 > Altı haftada, iki senaryoyla, sayılarla gösteriyoruz.
 >
 > Konuşalım.
 
 ## Sahne planı (dikey, 1080×1920)
 
-Her satır HeyGen'de bir sahnedir (15 sahne). Arka plan olarak o satırdaki klip konur; sahnenin süresini ses belirler, klibin fazlası kesilir.
+Her satır HeyGen'de bir sahnedir (16 sahne). Arka plan olarak o satırdaki klip konur; sahnenin süresini ses belirler, klibin fazlası kesilir.
 Süreler seslendirme metninden tahmindir (130 kelime/dk); bağlayıcı değildir.
 
 | # | Yaklaşık sn | Söylenen | Arka plan klibi | Konuşmacı | Ekrandaki yazı |
@@ -73,12 +78,13 @@ Süreler seslendirme metninden tahmindir (130 kelime/dk); bağlayıcı değildir
 | 11 | 54–60 | Yeni asistanı süreci bilen kişi ekrandan kursun; yeniden kod yazılmasın. | `06-kurulum.mp4` (konsol asistan kurulumu, gerçek ekran) | Üstte, küçük | Yeni asistan ekrandan kurulur |
 | 12 | 60–67 | Her modelin harcaması tek ekranda görünsün; bütçeyi siz koyun, aşılmadan uyarı gelsin. | `07-harcama.mp4` (konsol kullanım ekranı, gerçek ekran) | Üstte, küçük | Harcama tek ekranda, bütçe sizde |
 | 13 | 67–73 | Buna FFCore diyoruz: sistemlerinize entegre YZ asistanları, kontrol sizde. | `08-vaat.mp4` (ürün ailesi arka planı) | Ortada | Sistemlerinize entegre YZ asistanları, kontrol sizde |
-| 14 | 73–77 | Altı haftada, iki senaryoyla, sayılarla gösteriyoruz. | `09-pilot.mp4` (ürün ailesi arka planı) | Ortada | 6 hafta · 2 senaryo, sayılarla gösteriyoruz |
-| 15 | 77–80 | Konuşalım. | `10-kapanis.mp4` | Yok | Logo, vaat, fastflowsuite.com, contact@fastflowsuite.com |
+| 14 | 73–82 | İyi bir asistan iyi veriyle başlar. FFEngine verinizi toplar ve standartlaştırır, FF Governance kökenini izler, FFCore asistanlarınıza açar. | `09-aile.mp4` (üç ürünün logosu ve işi, sırayla belirir) | Üstte, küçük | Üç ürün, tek aile · Veriyi toplar ve standartlaştırır · Verinin kökenini izler · Veriyi YZ asistanlarına açar |
+| 15 | 82–86 | Altı haftada, iki senaryoyla, sayılarla gösteriyoruz. | `10-pilot.mp4` (ürün ailesi arka planı) | Ortada | 6 hafta · 2 senaryo, sayılarla gösteriyoruz |
+| 16 | 86–89 | Konuşalım. | `11-kapanis.mp4` | Yok | Logo, vaat, fastflowsuite.com, contact@fastflowsuite.com |
 
 Konuşmacının yeri: "üstte, büyük" karenin üst %60'ı (yaklaşık 110–1120. piksel arası); "üstte, küçük" üst %40'ı (70–850); "ortada" ürün ailesi
-görselinin altı (560–1200). Tahmini toplam süre 80 saniye; 75 saniye hedefinin üstünde, 90 saniye sınırının altında.
-Arka plan kuralı: 1–12. sahnelerde sunumdaki ağ görseli (ürün adı ve logosu görünmez); 13–14'te ürün ailesi görseli; 15'te düz marka zemini.
+görselinin altı (560–1200). Tahmini toplam süre 89 saniye; ürün ailesi sahnesi (kullanıcı kararı 6 Aralık 2026) yaklaşık 9 saniye ekledi, 90 saniye sınırının hemen altında.
+Arka plan kuralı: 1–12. sahnelerde sunumdaki ağ görseli (ürün adı ve logosu görünmez); 13 ve 15'te ürün ailesi görseli; 14 ve 16'da düz zemin.
 Klipler iki dilde aynı adla durur: `dikey/tr/` ve `dikey/en/`. Onay ekranı sahnesi yoktur (kullanıcı kararı 6 Aralık 2026); "kritik adımda kararı yetkili versin"
 cümlesi genel bakış klibinin üstünde söylenir.
 
@@ -110,12 +116,12 @@ harcama söylenmez (ekran güne ve modele göre gösterir).
 ## Klipler (video/dikey/tr ve video/dikey/en)
 
 `01-soru-1..5.mp4` soru kartları · `02-teshis.mp4` · `03-cevap.mp4` temsili sohbet · `04-veri.mp4` veri sınırı çizimi · `05-tek-merkez.mp4` konsol genel bakış ·
-`06-kurulum.mp4` konsol asistan kurulumu · `07-harcama.mp4` konsol kullanım ekranı · `08-vaat.mp4` · `09-pilot.mp4` · `10-kapanis.mp4` kapanış kartı.
+`06-kurulum.mp4` konsol asistan kurulumu · `07-harcama.mp4` konsol kullanım ekranı · `08-vaat.mp4` · `09-aile.mp4` üç ürün · `10-pilot.mp4` · `11-kapanis.mp4` kapanış kartı.
 `dikey/arka-aile.png` ürün ailesi arka planı (klipsiz konuşmacı sahnesi gerekirse; dilden bağımsız).
 
-İki dilde 14'er klip. İngilizce kliplerde bütün yazılar ve veri sınırı çizimi İngilizcedir (`ffcore-sunum/parts/veri-siniri-en.svg`); 05–07'deki konsol ekranları
-henüz Türkçe arayüzdendir, İngilizce çekim koordinatörden istendi (6 Aralık 2026). Videoda para birimi dolardır: genel bakış kesiti, avro tutarı geçen
-koşu satırını dışarıda bırakır.
+İki dilde 15'er klip. İngilizce kliplerde bütün yazılar, veri sınırı çizimi (`ffcore-sunum/parts/veri-siniri-en.svg`) ve 05–07'deki konsol ekranları
+İngilizcedir (İngilizce arayüz ve İngilizce sorularla ayrı çekim; koordinatör, 6 Aralık 2026). Videoda para birimi dolardır; Türkçe ekranlar da dolarla
+yeniden çekildi, genel bakış kesiti koşu listesini tam gösterir. İngilizce kullanım ekranında model adları hâlâ Türkçe kimliklerdir (`demo.genel-sohbet`).
 
 Sohbet örneği (03, temsili) açıklama gerektirmeyen bir İK sorusudur: "Evlilik izni kaç gün?" → "Evlilik izni 3 iş günüdür." (kaynaklı); ikinci soru
 "Bayram ikramiyesi ne zaman yatacak?" kaynaklarda olmadığı için cevaplanmaz. İngilizcesi: marriage leave / holiday bonus.
@@ -135,7 +141,7 @@ py -3.12 -X utf8 -I video/tools/sahneler_dikey.py <kareler> --dil tr|en
 
 Eski yatay kareler `broll/` altında durur (broll-01..13.png, `tools/build_broll.py`, `tools/render_broll.py`); videoda kullanılmaz.
 
-## EN sürümü (v5-EN, 165 kelime, ~75 sn)
+## EN sürümü (v5-EN, 192 kelime, ~89 sn)
 
 Türkçe sürümle aynı sahne planı ve süreler. Ses: İngilizce, sakin, ~150 kelime/dk.
 
@@ -159,6 +165,8 @@ Türkçe sürümle aynı sahne planı ve süreler. Ses: İngilizce, sakin, ~150 
 > Model spending on one screen; you set the budget and get warned before it runs out.
 >
 > This is FFCore: AI assistants integrated with your systems, under your control.
+>
+> A good assistant starts with good data. FFEngine collects and standardises your data, FF Governance tracks where it came from, and FFCore opens it to your assistants.
 >
 > Six weeks, two scenarios, measured results.
 >

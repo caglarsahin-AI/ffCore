@@ -18,7 +18,7 @@ slides:
         - {text: Yetkiye göre erişim, cls: b-blue}
         - {text: Onaylı işlem, cls: b-green}
         - {text: Model seçimi sizin, cls: b-violet}
-      notes: 'Açılış 30 saniye; asansör konuşması pazarlama/mesaj-cercevesi.md. "Sohbet botu" demeyin; "YZ asistanı" deyin. Vaat kontrol; "herkese bir asistan" vizyonu bir sonraki slaytta. Pilot ve rakamlar kapakta değil, 20. slaytta.'
+      notes: 'Açılış 30 saniye; asansör konuşması pazarlama/mesaj-cercevesi.md. "Sohbet botu" demeyin; "YZ asistanı" deyin. Vaat kontrol; "herkese bir asistan" vizyonu bir sonraki slaytta. Pilot ve rakamlar kapakta değil, Pilot slaydında.'
       foot: [FFCore · Kurumsal Yapay Zeka Platformu, "2026"]
 
   - title: 'Vizyon: herkese <span class="accent">kendi yetkisiyle</span> bir YZ asistanı'
@@ -216,58 +216,9 @@ slides:
             - {t: Mesaj paketi, icon: tag, cls: green, p: Standart mesaj paketleri vardır ve kullanılmayan devreder. Hesap yapan işler mesaj saymaz. Tavan konsolda.}
       - frame: {part: iki-profil, fit: true, bar: "Model nerede çalışırsa çalışsın, kontrol katmanı FFCore'dur: aynı ürün, aynı YZ asistanları"}
 
-  - title: 'Pilot: <span class="accent">6 hafta, iki senaryo</span>, ölçülebilir çıkış kriteri'
-    sub: Çıkış kriterini birlikte yazarız. 6. haftada "devam / genişlet / dur" kararı sayılara dayanır.
-    foot: Pilot
-    notes: Pilot bedeli devam kararında kurulumdan düşülür.
-    body:
-      - part: {name: pilot-takvimi, maxw: 1000}
-      - cards:
-          cols: 4
-          style: flex:1
-          items:
-            - {t: Kapsam, icon: check, list: ["Senaryo 1: çalışan YZ asistanı ya da destek", "Senaryo 2: onaylı işlem ya da yönetim özeti", "Haftalık karne, 6. haftada karar"]}
-            - {t: Başarı ölçütleri, icon: chart, cls: green, list: [İlk cevap süresi, İnsan dokunuşu oranı, Kaynak doğruluğu (sınav), Onay bekleme süresi]}
-            - {t: Sizden gerekenler, icon: user, cls: warm, list: [Politika ve belge metinleri, Sistem API erişimi (salt okunur; işlem onaylı), Haftada 2 saat ürün sahibi]}
-            - {t: Bizden, icon: cloud, list: [Ayrılmış kurulum ve işletme, Bilgi tabanı ve araç tanımları, FFEngine akışları, Haftalık ölçüm ve karne]}
-
-  - title: 'Keşif görüşmesi: <span class="accent">beş soru, bir tarih</span>'
-    sub: Platform bir kez kurulur; her yeni YZ asistanı aynı denetimle eklenir.
-    foot: Sonraki adım
-    bg: true
-    notes: Toplantıdan çıkarken keşif tarihini almış olun.
-    body:
-      - split:
-          left:
-            - card: {t: Beş soru, icon: cite, ol: ["Çalışanlar bilgiyi bugün nereden buluyor ve en çok hangi soru tekrar ediyor?", "Hangi işlemler onaysız yürüyor ve denetimde ne sorulur?", "Yapay zeka harcaması ve çıktısı bugün nasıl ölçülüyor?", "Hangi sistemler var (CRM, ERP, destek, İK) ve raporu kim çekiyor?", "İlk iki senaryo hangi birimden başlasın?"]}
-          right:
-            - frame: {part: takvim, fit: true, bar: Keşif → teknik ön hazırlık → pilot başlar}
-            - callout: {logo: true, text: "<b>FF (Fast Flow) ürün ailesi · İletişim:</b> fastflowsuite.com · contact@fastflowsuite.com"}
-            - callout: {logo: true, text: "<b>Dürüst notlar:</b> web widget ve mesajlaşma kanalları (Teams, Slack, Mattermost) yol haritasında. Tahmin ve anomali motoru pilotta birlikte kurulur. Asistanlar arası görev devri de yol haritasında."}
-
-  - title: Ek · <span class="accent">Mimari</span> ve model seçenekleri
-    sub: Sağlayıcı bir yapılandırma satırıdır ve kalite sınavla ölçülür. Embedding ve kişi verisi tanıma modelleri her zaman kurum içinde çalışır.
-    foot: Ek · mimari
-    notes: Teknik dinleyici varsa.
-    body:
-      - split:
-          left: [{frame: {part: bilesenler, fit: true, bar: FFCore bileşenleri}}]
-          right:
-            - card: {t: "Azure OpenAI, AB bölgesi", icon: cloud, p: "Kurumsal sözleşme, veri eğitimde kullanılmaz."}
-            - card: {t: Anthropic, icon: cite, cls: warm, p: AB veri işleme seçenekleriyle. Uzun belge ve araç kullanımı için.}
-            - card: {t: Açık modeller, icon: server, cls: green, p: "Kendi sunucunuzda, kapalı ağda. Aynı ürün, aynı YZ asistanları."}
-            - callout: {text: Model değişimi YZ asistanı tanımını değiştirmez. Sınav setleri geçişi ölçer.}
-
-  - title: Ek · Her yeteneğin <span class="accent">işe karşılığı</span>
-    sub: "Teknik ekip yeteneği sorar, yönetim kurulu faydayı. Aynı sekiz madde, iki dilde."
-    foot: Ek · yetenek ve fayda
-    notes: "Yalnız üründe olan yetenekler var. KPI kataloğu gibi üründe olmayan başlıkları eklemeyin."
-    body:
-      - html: '<div class="tbl" style="flex:1"><table class="wide"><thead><tr><th>Yetenek</th><th>Size sağladığı</th></tr></thead><tbody><tr><td class="cb">Kaynaklı bilgi tabanı</td><td>Kurum bilgisine anında erişirsiniz. Her cevap belgesi, bölümü ve tarihiyle gelir.</td></tr><tr><td class="cb">Salt okunur SQL</td><td>Sayısal verinizden karar desteği alırsınız. Asistan veriyi değiştiremez.</td></tr><tr><td class="cb">Onay kuyruğu</td><td>Kritik işlemde son söz yetkili kişide kalır.</td></tr><tr><td class="cb">Rol tabanlı erişim</td><td>Mevcut yetki politikanız yapay zekada da geçerli olur.</td></tr><tr><td class="cb">Model geçidi</td><td>Modeli siz seçer ve değiştirirsiniz. Kota ve harcama tavanı maliyeti kontrol altında tutar.</td></tr><tr><td class="cb">Denetim izi</td><td>Kimin ne sorduğu, ne yapıldığı ve kimin onayladığı kayıtlıdır ve denetime hazırdır.</td></tr><tr><td class="cb">Sınav setleri</td><td>Cevap kalitesi ölçülür ve her değişiklik yayına çıkmadan kanıtlanır.</td></tr><tr><td class="cb">Kendi sunucunuzda model</td><td>Altyapı ve model sizin kontrolünüzde kalır, kapalı ağda da.</td></tr></tbody></table></div>'
-
-  - title: 'Ek · <span class="accent">YZ asistanı kataloğu:</span> altı alan, 30 başlık <span class="badge b-green">Bugün kurulur</span> <span class="badge b-orange">Pilotta / 3 ayda</span> <span class="badge b-grey">Yol haritası</span>'
+  - title: '<span class="accent">YZ asistanı kataloğu:</span> altı alan, 30 başlık <span class="badge b-green">Bugün kurulur</span> <span class="badge b-orange">Pilotta / 3 ayda</span> <span class="badge b-grey">Yol haritası</span>'
     sub: "Her başlık toplantıda bir soru açar: bunu bugün kim yapıyor, ne kadar sürüyor?"
-    foot: Ek · YZ asistanı kataloğu
+    foot: YZ asistanı kataloğu
     notes: 'Menü; ilgi gösterilen üç başlığı not alın. "Bugün kurulur": gereken platform yetenekleri hazır, asistan proje içinde birkaç günde tanımlanır; hazır şablon değildir.'
     body:
       - catalog:
@@ -313,3 +264,53 @@ slides:
               - [ok, BT yardım masası, "erişim, kurulum, sık sorunlar"]
               - [ok, KVKK/GDPR talep işleyici, '"verimi sil / ver"; kanıtlı']
               - [soon, Destek kalite denetçisi, politika ve ton puanı]
+
+  - title: 'Pilot: <span class="accent">6 hafta, iki senaryo</span>, ölçülebilir çıkış kriteri'
+    sub: Çıkış kriterini birlikte yazarız. 6. haftada "devam / genişlet / dur" kararı sayılara dayanır.
+    foot: Pilot
+    notes: Pilot bedeli devam kararında kurulumdan düşülür.
+    body:
+      - part: {name: pilot-takvimi, maxw: 1000}
+      - cards:
+          cols: 4
+          style: flex:1
+          items:
+            - {t: Kapsam, icon: check, list: ["Senaryo 1: çalışan YZ asistanı ya da destek", "Senaryo 2: onaylı işlem ya da yönetim özeti", "Haftalık karne, 6. haftada karar"]}
+            - {t: Başarı ölçütleri, icon: chart, cls: green, list: [İlk cevap süresi, İnsan dokunuşu oranı, Kaynak doğruluğu (sınav), Onay bekleme süresi]}
+            - {t: Sizden gerekenler, icon: user, cls: warm, list: [Politika ve belge metinleri, Sistem API erişimi (salt okunur; işlem onaylı), Haftada 2 saat ürün sahibi]}
+            - {t: Bizden, icon: cloud, list: [Ayrılmış kurulum ve işletme, Bilgi tabanı ve araç tanımları, FFEngine akışları, Haftalık ölçüm ve karne]}
+
+  - title: 'Keşif görüşmesi: <span class="accent">beş soru, bir tarih</span>'
+    sub: Platform bir kez kurulur; her yeni YZ asistanı aynı denetimle eklenir.
+    foot: Sonraki adım
+    bg: true
+    notes: Toplantıdan çıkarken keşif tarihini almış olun.
+    body:
+      - split:
+          left:
+            - card: {t: Beş soru, icon: cite, ol: ["Çalışanlar bilgiyi bugün nereden buluyor ve en çok hangi soru tekrar ediyor?", "Hangi işlemler onaysız yürüyor ve denetimde ne sorulur?", "Yapay zeka harcaması ve çıktısı bugün nasıl ölçülüyor?", "Hangi sistemler var (CRM, ERP, destek, İK) ve raporu kim çekiyor?", "İlk iki senaryo hangi birimden başlasın?"]}
+          right:
+            - frame: {part: takvim, fit: true, bar: Keşif → teknik ön hazırlık → pilot başlar}
+            - callout: {logo: true, text: "<b>FF (Fast Flow) ürün ailesi · İletişim:</b> fastflowsuite.com · contact@fastflowsuite.com"}
+            - callout: {logo: true, text: "<b>Dürüst notlar:</b> web widget ve mesajlaşma kanalları (Teams, Slack, Mattermost) yol haritasında. Tahmin ve anomali motoru pilotta birlikte kurulur. Asistanlar arası görev devri de yol haritasında."}
+
+  - cover:
+      logos: [{lockup: axentra-lockup-dark.png, text: Axentra}]
+      title: fastflowsuite.com<br>contact@fastflowsuite.com
+      tag: '<span style="display:flex;align-items:center;gap:44px;margin-top:34px"><img src="img/ffcore-lockup-dark.png" alt="FFCore" style="height:44px;width:auto;display:block"><img src="img/ffengine-lockup-dark.png" alt="FFEngine" style="height:44px;width:auto;display:block"><img src="img/ffgov-lockup-dark.png" alt="FF Governance" style="height:44px;width:auto;display:block"></span>'
+      badges: []
+      notes: 'Kapanış. İlk adım 60 dakikalık keşif görüşmesi; tarihi toplantıdan çıkmadan belirleyin. Soru gelirse sonraki slayt: Ek · Mimari.'
+      foot: [FFCore · Kurumsal Yapay Zeka Platformu, "2026"]
+
+  - title: Ek · <span class="accent">Mimari</span> ve model seçenekleri
+    sub: Sağlayıcı bir yapılandırma satırıdır ve kalite sınavla ölçülür. Embedding ve kişi verisi tanıma modelleri her zaman kurum içinde çalışır.
+    foot: Ek · mimari
+    notes: Teknik dinleyici varsa.
+    body:
+      - split:
+          left: [{frame: {part: bilesenler, fit: true, bar: FFCore bileşenleri}}]
+          right:
+            - card: {t: "Azure OpenAI, AB bölgesi", icon: cloud, p: "Kurumsal sözleşme, veri eğitimde kullanılmaz."}
+            - card: {t: Anthropic, icon: cite, cls: warm, p: AB veri işleme seçenekleriyle. Uzun belge ve araç kullanımı için.}
+            - card: {t: Açık modeller, icon: server, cls: green, p: "Kendi sunucunuzda, kapalı ağda. Aynı ürün, aynı YZ asistanları."}
+            - callout: {text: Model değişimi YZ asistanı tanımını değiştirmez. Sınav setleri geçişi ölçer.}

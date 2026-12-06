@@ -15,7 +15,7 @@ Metinler video/ffcore-heygen-1dk.md sahne planındaki alt başlıklarla aynıdı
 import os, pathlib, argparse
 from playwright.sync_api import sync_playwright
 
-ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--onizleme", action="store_true"); ap.add_argument("--dil", choices=["tr", "en"], default="tr"); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--onizleme", action="store_true"); ap.add_argument("--dil", choices=["tr", "en"], default="tr"); ap.add_argument("--yalniz", default=""); a = ap.parse_args()
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 IMG = (ROOT / "ffcore-sunum" / "img").as_uri() + "/"
 NET = IMG + "bg-network.jpg"
@@ -39,12 +39,18 @@ L = {
             q2="Bayram ikramiyesi ne zaman yatacak?", a2="Bu bilgi kaynaklarımda yok; İK ekibine iletiyorum.",
             teshis="Kimse tam bilmiyor.", cevap="Kaynaklı, yetkinize göre cevap", veri="Kişisel veri maskeli", merkez="Bütün asistanlar tek merkezde",
             kurulum="Yeni asistan ekrandan kurulur", harcama="Harcama tek ekranda, bütçe sizde", vaat=("Sistemlerinize entegre YZ asistanları,", "kontrol sizde"),
-            pilot=("6 hafta · 2 senaryo", "sayılarla gösteriyoruz"), sub="Kurumsal Yapay Zeka Platformu", cizim="veri-siniri"),
+            pilot=("6 hafta · 2 senaryo", "sayılarla gösteriyoruz"),
+            aile_cap="Üç ürün, tek aile", aile=("Veriyi toplar ve standartlaştırır", "Verinin kökenini izler", "Veriyi YZ asistanlarına açar"), sub="Kurumsal Yapay Zeka Platformu", cizim="veri-siniri",
+            merkez_k=[("10c2-overview", 268, 200, 990, 216), ("10c2-overview", 268, 742, 990, 306)], kurulum_k=[("10bp2-agent-wizard-tools", 268, 108, 990, 500)],
+            harcama_k=[("10c2-usage", 268, 268, 990, 306), ("10c2-usage", 268, 986, 990, 160)]),
  "en": dict(q1="How many days of marriage leave do I get?", a1="Marriage leave is <b>3 working days</b>.", src="<b>Source:</b> HR policy › Special leave",
             q2="When will the holiday bonus be paid?", a2="That is not in my sources; I am forwarding it to HR.",
             teshis="Nobody quite knows.", cevap="Sourced answers, within your permissions", veri="Personal data masked", merkez="All assistants in one place",
             kurulum="New assistants, set up on screen", harcama="Spending on one screen, your budget", vaat=("AI assistants integrated with your systems,", "under your control"),
-            pilot=("6 weeks · 2 scenarios", "measured results"), sub="Enterprise AI Agent Platform", cizim="veri-siniri-en"),
+            pilot=("6 weeks · 2 scenarios", "measured results"),
+            aile_cap="Three products, one family", aile=("Collects and standardises your data", "Tracks where the data came from", "Opens the data to AI assistants"), sub="Enterprise AI Agent Platform", cizim="veri-siniri-en",
+            merkez_k=[("10c2-overview-en", 268, 224, 990, 216), ("10c2-overview-en", 268, 766, 990, 196)], kurulum_k=[("10bp2-agent-wizard-tools-en", 268, 108, 990, 524)],
+            harcama_k=[("10c2-usage-en", 268, 268, 990, 306), ("10c2-usage-en", 268, 986, 990, 160)]),
 }[a.dil]
 CHAT = ('<div class="chat" style="zoom:2.25;font-size:13px;gap:10px;padding:10px;width:418px">'
         '<div class="bub u step">%s</div><div class="bub a step">%s<div class="src">%s<span>%s</span></div></div>'
@@ -56,19 +62,24 @@ def end(sub, l1, l2):
     return ('<div class="end"><div class="e1 step"><img src="%s" alt=""><span>FFCore</span></div><div class="e2 step">%s</div>'
             '<h1 class="step">%s<br><span style="%s">%s</span></h1><div class="e3 step">fastflowsuite.com</div><div class="e3 step" style="margin-top:14px">contact@fastflowsuite.com</div></div>'
             % (LOGO, sub, l1, GRAD, l2))
+# Ürün ailesi sahnesi (kullanıcı kararı 6 Aralık 2026): üç ürünün logosu ve birer satırlık işi, veri toplamadan başlayarak sırayla belirir.
+AILE_PANEL = '<div class="panel enter fam">%s</div>' % "".join(
+    '<div class="frow step"><img src="%s%s-lockup-dark.png" alt=""><span>%s</span></div>' % (IMG, n, t)
+    for n, t in zip(("ffengine", "ffgov", "ffcore"), L["aile"]))
 # (dosya adı, arka plan, konuşmacı bölgesi, alt başlık, içerik, adım aralığı ms, hareket süresi sn, toplam süre sn)
-# Onay ekranı sahnesi yok (kullanıcı kararı 6 Aralık 2026). Genel bakış kesiti, koşu listesinin avro tutarı geçen son satırını dışarıda bırakır:
-# videoda para birimi dolardır. Konsol ekranları Türkçe arayüzdendir; İngilizce çekim gelince EN sürümde değiştirilir.
+# Onay ekranı sahnesi yok (kullanıcı kararı 6 Aralık 2026). Konsol kesitleri dile göre seçilir (L içindeki *_k): Türkçe ve İngilizce arayüz ayrı çekimdir,
+# yerleşimleri birkaç piksel farklıdır. Tutarlar dolardır (mkt-ekran çekimi 6 Aralık 2026; görüntüler ffcore-sunum/img).
 S = [
  ("02-teshis", "net", "buyuk", None, text_card(L["teshis"]), 0, 1.3, 8),
  ("03-cevap", "net", "ust", L["cevap"], '<div class="panel enter">%s</div>' % CHAT, 1300, 5.6, 14),
  ("04-veri", "net", "ust", L["veri"], '<div class="panel enter" style="padding:22px 16px">%s</div>' % part(L["cizim"]), 0, 1.3, 12),
- ("05-tek-merkez", "net", "ust", L["merkez"], '<div class="panel enter stack">%s%s</div>' % (crop("10c2-overview", 268, 200, 990, 216, K), crop("10c2-overview", 268, 742, 990, 261, K)), 0, 1.3, 12),
- ("06-kurulum", "net", "ust", L["kurulum"], '<div class="panel enter stack">%s</div>' % crop("10bp2-agent-wizard-tools", 268, 108, 990, 500, K), 0, 1.3, 12),
- ("07-harcama", "net", "ust", L["harcama"], '<div class="panel enter stack">%s%s</div>' % (crop("10c2-usage", 268, 268, 990, 306, K), crop("10c2-usage", 268, 986, 990, 160, K)), 0, 1.3, 12),
+ ("05-tek-merkez", "net", "ust", L["merkez"], '<div class="panel enter stack">%s</div>' % "".join(crop(*c, K) for c in L["merkez_k"]), 0, 1.3, 12),
+ ("06-kurulum", "net", "ust", L["kurulum"], '<div class="panel enter stack">%s</div>' % "".join(crop(*c, K) for c in L["kurulum_k"]), 0, 1.3, 12),
+ ("07-harcama", "net", "ust", L["harcama"], '<div class="panel enter stack">%s</div>' % "".join(crop(*c, K) for c in L["harcama_k"]), 0, 1.3, 12),
  ("08-vaat", "aile", "orta", None, text_card(*L["vaat"]), 0, 1.3, 12),
- ("09-pilot", "aile", "orta", None, text_card(*L["pilot"]), 0, 1.3, 12),
- ("10-kapanis", "duz", None, None, end(L["sub"], *L["vaat"]), 350, 2.6, 8),
+ ("09-aile", "duz", "ust", L["aile_cap"], AILE_PANEL, 1200, 4.6, 14),
+ ("10-pilot", "aile", "orta", None, text_card(*L["pilot"]), 0, 1.3, 12),
+ ("11-kapanis", "duz", None, None, end(L["sub"], *L["vaat"]), 350, 2.6, 8),
 ]
 BASE = "#0d0e12"   # düz zemin, parıltı yok
 BG = {"net": '<div class="l" style="background:#0d0e12"></div><div class="l" style="background:url(%s) center -40px/auto 3360px no-repeat;opacity:.38"></div>'
@@ -85,6 +96,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0d0e12;color:va
 .panel{position:absolute;left:50px;right:50px;top:1040px;border:1.5px solid var(--border);border-radius:14px;background:#1c1d28;padding:18px;overflow:hidden}
 .panel.stack{display:flex;flex-direction:column;gap:14px;align-items:center}
 .panel svg.d{width:100%;height:auto;display:block}
+.panel.fam{padding:14px 44px}.frow{padding:38px 0;border-top:1px solid var(--border)}.frow:first-child{border-top:0}
+.frow img{height:74px;width:auto;display:block}.frow span{display:block;margin-top:18px;font-size:40px;line-height:1.25;color:var(--sub)}
 .tcard{position:absolute;left:60px;right:60px;top:1250px;min-height:340px;border:1.5px solid var(--border);border-radius:14px;padding:56px 56px 56px 72px;display:flex;flex-direction:column;justify-content:center;
  background:#1c1d28;overflow:hidden}
 .tcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:#FF8A3D}
@@ -111,6 +124,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_page(viewport={"width": 1080, "height": 1920})
     for name, bg, zone, cap, content, step, move, total in S:
+        if a.yalniz and name != a.yalniz: continue   # --yalniz <sahne adı>: tek sahne üret
         ph = ""
         if a.onizleme and zone:
             t, w, h = PH[zone]

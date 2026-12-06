@@ -9,7 +9,7 @@ Bu klasör tek başına yeterlidir; başka bir klasöre bağımlılığı yalnı
 | `ffcore-heygen-1dk.md` | Seslendirme metni v5 TR (136 kelime) ve EN (165 kelime), ~75 saniye; kurgu sunumun "Beş gündelik sorun, FFCore'un çözümü" slaytına hizalı, mesajlar pazarlama/mesaj-cercevesi.md'den, dokuz sahnelik plan, HeyGen ayarları |
 | `broll/broll-01..13.png` | 1280×720 B-roll kareleri, koyu zemin, HeyGen'e "Media" olarak eklenir; 09 TR ve 10 EN kapanış kartı (vaat, fastflowsuite.com, contact@fastflowsuite.com); 11-13 video v5 kareleri |
 | `broll/broll.html` | Karelerin kaynağı (tarayıcıda `#1`…`#8` ile açılır) |
-| `dikey/tr/*.mp4`, `dikey/en/*.mp4`, `dikey/arka-aile.png` | Dikey (1080×1920) videonun bütün sahne klipleri (iki dilde 14'er klip) ve ürün ailesi arka planı; video yalnız telefon için dikey üretilir (6 Aralık 2026). Sahne planı `ffcore-heygen-1dk.md` içinde |
+| `dikey/tr/*.mp4`, `dikey/en/*.mp4`, `dikey/arka-aile.png` | Dikey (1080×1920) videonun bütün sahne klipleri (iki dilde 15'er klip) ve ürün ailesi arka planı; video yalnız telefon için dikey üretilir (6 Aralık 2026). Sahne planı `ffcore-heygen-1dk.md` içinde |
 | `ffcore-logo.png` | Marka ikonu (Brand Kit için) |
 | `tools/build_broll.py` | `broll.html`'i üretir; çizimleri önce `ffcore-sunum/parts/`, sonra `deckkit/parts/` içinden okur; logo bu klasördeki `ffcore-logo.png` |
 | `tools/soru_sahnesi_dikey.py`, `tools/sahneler_dikey.py`, `tools/aile_arka_plani_dikey.py`, `tools/kodla_mp4.py` | Dikey soru kliplerini ve ürün ailesi arka planını üretir, kareleri MP4'e çevirir (PyAV; Manim sanal ortamında kurulu) |
