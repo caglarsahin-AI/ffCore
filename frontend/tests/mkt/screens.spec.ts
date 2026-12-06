@@ -63,6 +63,27 @@ async function expectAllPriced() {
   expect(Number(usage.totals.cost_usd)).toBeGreaterThan(0);
 }
 
+// The daily chart's bars grow in (recharts animation): the picture waits until they are drawn
+// and their heights stop changing, or the deck gets an empty chart. The full-page picture would
+// grow the viewport (no scrollbar: a wider chart, drawn again from zero), so the viewport takes
+// the page's height first.
+async function chartSettled(page: Page) {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width: page.viewportSize()!.width, height });
+  const bars = page.locator(".recharts-bar-rectangle path");
+  await expect(bars.first()).toBeVisible();
+  const heights = () => bars.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)).join(","));
+  let last = "";
+  await expect
+    .poll(async () => {
+      const now = await heights();
+      const settled = now === last && /[1-9]/.test(now);
+      last = now;
+      return settled;
+    }, { intervals: [300], timeout: 10_000 })
+    .toBe(true);
+}
+
 async function ask(page: Page, question: string, answers: number) {
   await page.getByTestId("chat-input").fill(question);
   await page.getByTestId("chat-send").click();
@@ -168,6 +189,7 @@ const SCREENS: Screen[] = [
       await expect(page.getByTestId("overview-cost")).toHaveText(/\d/);
       await expect(page.getByTestId("overview-unpriced")).toHaveCount(0);
       await expectAllPriced();
+      await chartSettled(page);
     },
   },
   {
@@ -180,6 +202,7 @@ const SCREENS: Screen[] = [
       // Eight seeded days (seed.py USAGE_DAYS).
       await expect(page.getByTestId("usage-by-day").locator("tbody tr")).toHaveCount(8);
       await expectAllPriced();
+      await chartSettled(page);
     },
   },
   {
