@@ -500,12 +500,15 @@ docker compose -p ffcore-10c3 --env-file .env.test --profile test --profile e2e 
 
 The deck's screenshots in Turkish with fictional data: `make seed-mkt` (`tests/mkt/seed.py`)
 builds the project `demo` ("Örnek Holding") through the API and CLI, idempotently (a second
-seed reports `created 0, uploaded 0, runs 0`); its chat model is fake-llm's `mkt-tr` scenario
-(`backend/tests/fakes/mkt_tr.json`: fixed Turkish answers, an unmatched question fails with
+seed reports `created 0, uploaded 0, runs 0`). The one exception is eight days of usage on its
+two priced models, written straight into `usage_daily` (the API records only today's calls);
+with a monthly budget and an 80 % rule they open the alert of the Alerts screen, so the seed
+waits up to 150 s for the worker's once-a-minute evaluator. Its chat models are fake-llm's
+`mkt-*` scenario (`backend/tests/fakes/mkt_tr.json`: fixed Turkish answers, an unmatched question fails with
 `mkt_scenario_missing`). The suite has its own config, `playwright.mkt.config.ts` (`tests/mkt`),
 so the normal suite and the gate never list it. It needs the memory NER weights (copy them as
 in "Memory tests" above, with `NER_MODEL`/`NER_REVISION` exported) and the payments upstream's
-name in `ALLOWED_INTERNAL_HOSTS`. `MKT_PASSWORD` is any dummy value from the shell. The 20
+name in `ALLOWED_INTERNAL_HOSTS`. `MKT_PASSWORD` is any dummy value from the shell. The 26
 images go to a directory outside the repository (FOLLOWUP-254: marketing material is not kept in
 the repo): `MKT_SCREENS_HOST_DIR` names it on the host, the `e2e` run mounts it at `/screens` and
 `E2E_SCREENSHOT_DIR` points there.
