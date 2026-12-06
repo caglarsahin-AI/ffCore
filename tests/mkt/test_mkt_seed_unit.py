@@ -257,3 +257,167 @@ def test_open_budget_alert_is_found():
     assert seed.open_budget_alert([alert])
     assert not seed.open_budget_alert([{**alert, "acked_at": "2026-12-06T08:00:00Z"}])
     assert not seed.open_budget_alert([{**alert, "kind": "service_down"}])
+
+
+# --- mkt24: English cut (MKT_LOCALE=en), payment in dollars in both languages ---
+
+TURKISH_LETTERS = re.compile("[çğıİöşüÇĞÖŞÜ]")
+
+
+def _all_rules():
+    """Both scenario files, Turkish first, as the fake loads them (first match wins)."""
+    fakes = REPO / "backend/tests/fakes"
+    files = [fakes / "mkt_tr.json", fakes / "mkt_en.json"]
+    return [r for f in files for r in json.loads(f.read_text(encoding="utf-8"))["rules"]]
+
+
+def _first_rule(question: str):
+    folded = seed.fold(question)
+    return next((r for r in _all_rules() if all(k in folded for k in r["keys"])), None)
+
+
+def test_locale_comes_from_the_environment():
+    assert seed.locale_from_env({}) == "tr"
+    assert seed.locale_from_env({"MKT_LOCALE": "en"}) == "en"
+    try:
+        seed.locale_from_env({"MKT_LOCALE": "de"})
+    except seed.SeedError as exc:
+        assert "MKT_LOCALE" in str(exc)
+    else:
+        raise AssertionError("an unknown locale must fail")
+
+
+def test_turkish_content_is_the_module_default():
+    tr = seed.content("tr")
+    assert tr["AGENTS"] == seed.AGENTS and tr["RUNS"] == seed.RUNS and tr["MCP"] == seed.MCP
+    assert tr["PAYMENT_QUESTION"] == seed.PAYMENT_QUESTION and tr["PROJECT"] == seed.PROJECT
+
+
+def test_locales_keep_the_same_keys_and_shape():
+    tr, en = seed.content("tr"), seed.content("en")
+    assert [a["key"] for a in en["AGENTS"]] == [a["key"] for a in tr["AGENTS"]]
+    assert [kb["key"] for kb in en["KBS"]] == [kb["key"] for kb in tr["KBS"]]
+    for kb_en, kb_tr in zip(en["KBS"], tr["KBS"], strict=True):
+        assert kb_en["chunk_size"] == kb_tr["chunk_size"]
+        # The English copy of the cited document, with the Turkish one's source date.
+        assert {d for _, d in kb_en["files"]} <= {d for _, d in kb_tr["files"]}
+        assert all(name.startswith("en/") for name, _ in kb_en["files"])
+    assert [m["key"] for m in en["MODELS"]] == [m["key"] for m in tr["MODELS"]]
+    assert en["PROJECT"]["key"] == tr["PROJECT"]["key"]
+    strip = ("agent", "as", "channel", "status")
+    assert [{k: r[k] for k in strip} for r in en["RUNS"]] == [
+        {k: r[k] for k in strip} for r in tr["RUNS"]
+    ]
+
+
+def test_english_screens_show_english_text():
+    en = seed.content("en")
+    shown = [
+        en["PROJECT"]["name"],
+        en["PROJECT"]["description"],
+        en["MCP"]["name"],
+        en["MCP"]["key"],
+        en["SUITE"]["name"],
+        en["BUDGET"]["label"],
+        en["PROVIDER"]["label"],
+        en["PAYMENT_QUESTION"],
+        *(kb["name"] for kb in en["KBS"]),
+        *(m["display_name"] for m in en["MODELS"]),
+        *(a[f] for a in en["AGENTS"] for f in ("name", "description")),
+        *(a["definition"]["system_prompt"] for a in en["AGENTS"]),
+        *(r["input"] for r in en["RUNS"]),
+    ]
+    for text in shown:
+        assert not TURKISH_LETTERS.search(text), text
+    spec = (HERE / en["MCP"]["spec"]).read_text(encoding="utf-8")
+    assert not TURKISH_LETTERS.search(spec)
+
+
+def test_each_locale_holds_together_with_the_fake():
+    for locale in seed.LOCALES:
+        c = seed.content(locale)
+        spec = yaml.safe_load((HERE / c["MCP"]["spec"]).read_text(encoding="utf-8"))
+        ops = {op["operationId"] for item in spec["paths"].values() for op in item.values()}
+        assert set(c["MCP"]["actions"]) == ops, locale
+        finance = next(a for a in c["AGENTS"] if a["key"] == "finans-asistani")
+        assert finance["definition"]["tools"][0]["tool_key"] == c["MCP"]["key"]
+        assert finance["definition"]["approval"]["actions"] == [f"{c['MCP']['key']}.createPayment"]
+        for run in c["RUNS"]:
+            rule = _first_rule(run["input"])
+            assert (rule is not None) == (run["status"] == "completed"), (locale, run["input"])
+            assert rule is None or "tool" not in rule
+        payment = _first_rule(c["PAYMENT_QUESTION"])
+        assert payment is not None and payment["tool"] == "createPayment", locale
+        props = spec["paths"]["/payments"]["post"]["requestBody"]["content"]["application/json"]
+        assert set(payment["arguments"]["body"]) <= set(props["schema"]["properties"]), locale
+
+
+def test_payment_is_in_dollars_in_both_languages():
+    for locale in seed.LOCALES:
+        question = seed.content(locale)["PAYMENT_QUESTION"]
+        assert "$" in question and "€" not in question and "EUR" not in question, question
+        rule = _first_rule(question)
+        assert "USD" in rule["arguments"]["body"].values()
+        assert "$" in rule["after_tool"] and "€" not in rule["after_tool"]
+    for rule in _all_rules():
+        assert "€" not in json.dumps(rule, ensure_ascii=False), rule["id"]
+
+
+def test_english_documents_are_fictional_english_and_found():
+    # An English question must find its English document, or the agent answers its
+    # unknown_reply without a model call and the seeded runs never reach fake-llm.
+    chunking = _chunking()
+    en = seed.content("en")
+    for kb in en["KBS"]:
+        for name, _date in kb["files"]:
+            text = (HERE / "belgeler" / name).read_text(encoding="utf-8")
+            assert "Fictional sample document" in text, name
+            assert not TURKISH_LETTERS.search(text) and "€" not in text, name
+            settings = chunking.ChunkSettings.from_kb(kb["chunk_size"])
+            chunks = chunking.chunk_markdown(text, breadcrumb=kb["name"], settings=settings)
+            assert all(chunking.approx_tokens(c.body) >= 20 for c in chunks), name
+    hr = (HERE / "belgeler/en/hr-leave-policy.md").read_text(encoding="utf-8")
+    assert "14 working days" in hr and "20 working days" in hr
+    contract = (HERE / "belgeler/en/supplier-agreement.md").read_text(encoding="utf-8")
+    assert "60 days' written notice" in contract and "contract" in contract
+
+
+def test_no_euro_left_in_the_documents():
+    for path in sorted((HERE / "belgeler").rglob("*.md")):
+        assert "€" not in path.read_text(encoding="utf-8"), path.name
+
+
+def test_document_names_are_not_taken_for_secrets():
+    # Kapı 0 refuses an upload whose name the API-token rule matches (`name_secret`, BUG-246);
+    # `leave-and-remote-work-policy.md` was one (mkt24 note), so every seeded name is checked.
+    sys.path.insert(0, str(REPO / "backend"))
+    try:
+        from ffcore.guardrails.rules import find_api_tokens
+    finally:
+        sys.path.pop(0)
+    for locale in seed.LOCALES:
+        for kb in seed.content(locale)["KBS"]:
+            for name, _date in kb["files"]:
+                assert not find_api_tokens(Path(name).name), name
+
+
+def test_english_questions_land_on_their_rule_with_their_sources():
+    # The model sees the question with the retrieved sources in the same user message, so the
+    # English documents' own words must not pull a question onto another rule (mkt24: the
+    # contract's "terminate" took the payment question to the termination answer).
+    en = seed.content("en")
+    kbs = {kb["key"]: kb for kb in en["KBS"]}
+
+    def sources(agent_key: str) -> str:
+        agent = next(a for a in en["AGENTS"] if a["key"] == agent_key)
+        names = [n for k in agent["definition"]["knowledge"] for n, _ in kbs[k["kb_key"]]["files"]]
+        return " ".join((HERE / "belgeler" / n).read_text(encoding="utf-8") for n in names)
+
+    asked = [("finans-asistani", en["PAYMENT_QUESTION"], "en-payment")]
+    wanted = {"en-annual-leave", "en-termination", None}
+    ids = ["en-annual-leave", "en-termination", None]
+    asked += [(r["agent"], r["input"], i) for r, i in zip(en["RUNS"], ids, strict=True)]
+    assert {i for _, _, i in asked} - {"en-payment"} == wanted
+    for agent_key, question, rule_id in asked:
+        rule = _first_rule(f"{sources(agent_key)} {question}")
+        assert (rule and rule["id"]) == rule_id, (question, rule and rule["id"])

@@ -1,0 +1,41 @@
+{
+  "_note": "fake-llm mkt-* scenario, English cut (mkt24): fictional English answers for the English marketing screenshots, read after mkt_tr.json (first match wins). The last user message carries the retrieved sources too, so keys use the question's own words (`how many`) and the payment comes first. Every word in `keys` must appear in the folded last user message. Fictional data only: Example Holding, Example Logistics Inc., example.com.",
+  "rules": [
+    {
+      "id": "en-payment",
+      "keys": [
+        "pay",
+        "invoice",
+        "f-2026-0412"
+      ],
+      "tool": "createPayment",
+      "arguments": {
+        "body": {
+          "invoice_no": "F-2026-0412",
+          "payee": "Example Logistics Inc.",
+          "amount": 12400,
+          "currency": "USD",
+          "description": "October 2026 warehousing service",
+          "contact": "accounts@example.com"
+        }
+      },
+      "after_tool": "A payment order of $12,400 to Example Logistics Inc. was created for invoice F-2026-0412."
+    },
+    {
+      "id": "en-annual-leave",
+      "keys": [
+        "how many",
+        "annual leave"
+      ],
+      "answer": "Under the policy, an employee with one year of service gets 14 working days of annual leave; after five years it rises to 20 working days [1]."
+    },
+    {
+      "id": "en-termination",
+      "keys": [
+        "how many",
+        "terminate"
+      ],
+      "answer": "Under the Supplier Service Agreement, either party may terminate it with 60 days' written notice; services delivered up to the notice date are invoiced [1]."
+    }
+  ]
+}

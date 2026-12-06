@@ -4,20 +4,22 @@ import type { BrowserContext, Locator, Page } from "@playwright/test";
 import { saveScreenshot } from "../e2e/screenshots";
 import { THEMES, selectProject, setLocale, useTheme } from "../e2e/support";
 import type { Theme } from "../e2e/support";
-import { ADMIN, ASKER, api, login, mktData, password, startPaymentsUpstream, trText } from "./data";
+import { ADMIN, ASKER, PAYMENTS_KEY, api, login, mktData, mktLocale, password, startPaymentsUpstream, uiText } from "./data";
+import type { MktLocale } from "./data";
 
 // mkt-ekran: the 13 marketing screens in Turkish, light and dark, 1280x800, with the fictional
-// data of `make seed-mkt`. File names are the deck's, written to E2E_SCREENSHOT_DIR (outside the
-// repository). Each screen waits for its seeded content before the picture, so an empty screen
+// data of `make seed-mkt`. MKT_LOCALE=en (mkt24) takes the English video's three screens
+// (EN_SCREENS) on a stack seeded in English. File names are the deck's (`-en` before `.png` in
+// English), written to E2E_SCREENSHOT_DIR (outside the repository). Each screen waits for its seeded content before the picture, so an empty screen
 // fails instead of being saved. Accessibility is the normal suite's job (axe there), not
 // repeated here.
 
 type Screen = { name: string; as: string; open: (page: Page) => Promise<unknown>; target?: (page: Page) => Locator };
 
 async function signIn(page: Page, context: BrowserContext, baseURL: string, email: string) {
-  await setLocale(context, baseURL, "tr");
+  await setLocale(context, baseURL, mktLocale());
   await page.goto("/login");
-  await page.getByLabel(trText("Login.email")).fill(email);
+  await page.getByLabel(uiText("Login.email")).fill(email);
   await page.locator("#password").fill(password());
   await page.locator('form[data-testid="login-form"] button[type="submit"]').click();
   await expect(page).not.toHaveURL(/\/login$/);
@@ -43,14 +45,24 @@ async function forgetConversations(question: string) {
 }
 
 // mkt23 (video v5): the runs the seed made on the three assistants (tests/mkt/seed.py RUNS and
-// PAYMENT_QUESTION); the Overview lists them among its newest runs. Run before the chat screens,
-// whose runs are newer, so a fresh stack shows them all.
-const SEEDED_RUNS = [
-  "Yıllık izin kaç iş günü?",
-  "Tedarikçi sözleşmesi fesih bildirimi kaç gün önceden yapılır?",
-  "Örnek Kırtasiye'den 40 koli A4 kâğıt alımı sözleşme koşullarına uygun mu?",
-  "F-2026-0412 faturası için Örnek Lojistik A.Ş.'ye 12.400 € ödeme yap.",
-];
+// PAYMENT_QUESTION, content(locale)); the Overview lists them among its newest runs. Run before
+// the chat screens, whose runs are newer, so a fresh stack shows them all.
+const SEEDED_RUNS: Record<MktLocale, string[]> = {
+  tr: [
+    "Yıllık izin kaç iş günü?",
+    "Tedarikçi sözleşmesi fesih bildirimi kaç gün önceden yapılır?",
+    "Örnek Kırtasiye'den 40 koli A4 kâğıt alımı sözleşme koşullarına uygun mu?",
+    "F-2026-0412 faturası için Örnek Lojistik A.Ş.'ye 12.400 $ ödeme yap.",
+  ],
+  en: [
+    "How many working days of annual leave do I get?",
+    "How many days' notice is needed to terminate the supplier contract?",
+    "Does buying 40 boxes of A4 paper from Example Stationery meet the contract terms?",
+    "Pay $12,400 to Example Logistics Inc. for invoice F-2026-0412.",
+  ],
+};
+// mkt24: the English video's screens; the others stay Turkish only.
+const EN_SCREENS = ["10bp2-agent-wizard-tools", "10c2-overview", "10c2-usage"];
 // seed.py MODELS, as usage rows name them (`<project_key>.<model_key>`, C1).
 const SEEDED_MODELS = ["demo.genel-sohbet", "demo.hizli-ozet"];
 
@@ -107,6 +119,7 @@ const SCREENS: Screen[] = [
       await page.goto(`/agents/${mktData().agents["finans-asistani"]}`);
       await page.getByTestId("wizard-tab-tools").click();
       await expect(page.getByText("createPayment").first()).toBeVisible();
+      await expect(page.getByText(PAYMENTS_KEY[mktLocale()], { exact: true })).toBeVisible();
     },
   },
   {
@@ -133,7 +146,7 @@ const SCREENS: Screen[] = [
     as: ADMIN,
     open: async (page) => {
       await page.goto(`/mcp-servers/${mktData().serverId}`);
-      await page.getByRole("tab", { name: trText("McpServers.tabs.monitoring") }).click();
+      await page.getByRole("tab", { name: uiText("McpServers.tabs.monitoring") }).click();
       await expect(page.getByTestId("mcp-calls-requests")).toHaveText(/[1-9]/);
       // K-MKT-0005 (2): successful calls only. Read from the product's calls summary: the tab's
       // own help text names `upstream_http_404` as an example, so the page text cannot tell.
@@ -182,8 +195,9 @@ const SCREENS: Screen[] = [
     open: async (page) => {
       await page.goto("/overview");
       const runs = page.getByTestId("overview-runs");
-      for (const input of SEEDED_RUNS) await expect(runs).toContainText(input);
-      for (const status of ["completed", "waiting_approval", "failed"]) await expect(runs).toContainText(trText(`Runs.statuses.${status}`));
+      for (const input of SEEDED_RUNS[mktLocale()]) await expect(runs).toContainText(input);
+      for (const status of ["completed", "waiting_approval", "failed"]) await expect(runs).toContainText(uiText(`Runs.statuses.${status}`));
+      await expect(page.locator("body")).not.toContainText("€");
       await expect(page.getByTestId("overview-approvals")).toHaveText(/[1-9]/);
       await expect(page.getByTestId("overview-alerts")).toHaveText(/[1-9]/);
       await expect(page.getByTestId("overview-cost")).toHaveText(/\d/);
@@ -201,6 +215,7 @@ const SCREENS: Screen[] = [
       for (const model of SEEDED_MODELS) await expect(models).toContainText(model);
       // Eight seeded days (seed.py USAGE_DAYS).
       await expect(page.getByTestId("usage-by-day").locator("tbody tr")).toHaveCount(8);
+      await expect(page.locator("body")).not.toContainText("€");
       await expectAllPriced();
       await chartSettled(page);
     },
@@ -211,7 +226,7 @@ const SCREENS: Screen[] = [
     open: async (page) => {
       await page.goto("/alerts");
       const open = page.getByTestId("alerts-open");
-      await expect(open).toContainText(trText("Alerts.kinds.budget_threshold"));
+      await expect(open).toContainText(uiText("Alerts.kinds.budget_threshold"));
       await expect(open).toContainText("threshold_percent=80");
     },
   },
@@ -226,7 +241,7 @@ const SCREENS: Screen[] = [
       const cards = page.getByTestId("chat-source-card");
       await expect(cards).toHaveCount(1);
       await expect(cards.first()).toContainText("› 3. Uzaktan çalışma");
-      await expect(cards.first()).toContainText(trText("RunCards.sourceUpdated").replace(" {date}", ""));
+      await expect(cards.first()).toContainText(uiText("RunCards.sourceUpdated").replace(" {date}", ""));
       await ask(page, CHAT_QUESTIONS.unknown, 2);
       await expect(page.getByTestId("chat-answer").nth(1)).toContainText("Bu bilgi belgelerde yok.");
       // K-MKT-0005 (3): memory is off for this assistant (seed), so no "remembered" line.
@@ -248,10 +263,13 @@ const SCREENS: Screen[] = [
   },
 ];
 
-// The deck's names: <screen>-<theme>.png, and <screen>-<theme>-desktop.png for 11, 14 and 17.
+// The deck's names: <screen>-<theme>.png, and <screen>-<theme>-desktop.png for 11, 14 and 17;
+// in English `-en` before `.png` (10c2-overview-dark-en.png), the Turkish names unchanged.
 function fileName(screen: string, theme: Theme): string {
-  return /^(11|14|17)-/.test(screen) ? `${screen}-${theme}-desktop.png` : `${screen}-${theme}.png`;
+  const base = /^(11|14|17)-/.test(screen) ? `${screen}-${theme}-desktop` : `${screen}-${theme}`;
+  return mktLocale() === "en" ? `${base}-en.png` : `${base}.png`;
 }
+const RUN_SCREENS = mktLocale() === "en" ? SCREENS.filter((s) => EN_SCREENS.includes(s.name)) : SCREENS;
 
 test.describe.configure({ mode: "serial" });
 
@@ -273,8 +291,8 @@ test.afterAll(async () => {
 });
 
 for (const theme of THEMES) {
-  for (const screen of SCREENS) {
-    test(`mkt: ${screen.name} ${theme}`, async ({ page, context, baseURL }) => {
+  for (const screen of RUN_SCREENS) {
+    test(`mkt: ${screen.name} ${theme} ${mktLocale()}`, async ({ page, context, baseURL }) => {
       test.setTimeout(240_000);
       await useTheme(page, theme);
       await signIn(page, context, baseURL!, screen.as);

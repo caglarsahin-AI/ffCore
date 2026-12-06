@@ -30,12 +30,12 @@
           "fatura_no": "F-2026-0412",
           "alici": "Örnek Lojistik A.Ş.",
           "tutar": 12400,
-          "para_birimi": "EUR",
+          "para_birimi": "USD",
           "aciklama": "Ekim 2026 depolama hizmeti",
           "iletisim": "muhasebe@example.com"
         }
       },
-      "after_tool": "F-2026-0412 numaralı fatura için Örnek Lojistik A.Ş.'ye 12.400 € ödeme talimatı oluşturuldu."
+      "after_tool": "F-2026-0412 numaralı fatura için Örnek Lojistik A.Ş.'ye 12.400 $ ödeme talimatı oluşturuldu."
     },
     {
       "id": "bilmiyorum",

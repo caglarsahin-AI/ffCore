@@ -10,7 +10,7 @@
 
 ## Madde 4 · Ödeme
 
-Hizmet bedeli aylık faturalandırılır. Fatura, teslim tarihinden itibaren 30 gün içinde ödenir. 10.000 € üzerindeki her ödeme finans biriminin ikinci onayını gerektirir.
+Hizmet bedeli aylık faturalandırılır. Fatura, teslim tarihinden itibaren 30 gün içinde ödenir. 10.000 $ üzerindeki her ödeme finans biriminin ikinci onayını gerektirir.
 
 ## Madde 9 · Fesih
 

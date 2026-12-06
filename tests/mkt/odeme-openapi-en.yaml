@@ -1,0 +1,49 @@
+openapi: "3.0.3"
+info:
+  title: "Supplier payments (fictional example)"
+  version: "1.0.0-mkt"
+  description: "Fictional payments API for the English marketing screenshots (mkt-ekran, mkt24). It describes no real system; createPayment is never called while it waits for its approval."
+paths:
+  /invoices:
+    get:
+      operationId: listInvoices
+      summary: "List open invoices"
+      description: "Lists the unpaid supplier invoices."
+      parameters:
+        - name: supplier
+          in: query
+          required: false
+          description: "Supplier name."
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Invoice list"
+  /payments:
+    post:
+      operationId: createPayment
+      summary: "Create a payment order"
+      description: "Creates a payment order for a supplier invoice."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [invoice_no, payee, amount, currency]
+              properties:
+                invoice_no:
+                  type: string
+                payee:
+                  type: string
+                amount:
+                  type: number
+                currency:
+                  type: string
+                description:
+                  type: string
+                contact:
+                  type: string
+      responses:
+        "201":
+          description: "Payment order created"
