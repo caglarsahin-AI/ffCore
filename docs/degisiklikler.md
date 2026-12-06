@@ -4,6 +4,17 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-06 · release · Version 0.2.3 (FOLLOWUP-273, 274)
+
+- **What:** emptying and removing a data source, and backup/restore for a stack with other
+  compose service names. The two entries below give the detail.
+- **Upgrading from 0.2.2:** one Alembic revision (`16_0003`, adds `sync_runs.empty`); run the
+  migrations as usual. Set `FFCORE_VERSION=0.2.3`, check out tag `0.2.3` and rebuild the images.
+  No change to `compose.yaml`, `.env.example` keys, `deploy/offline/images.txt` or the model
+  list. `deploy/backup.sh` and `deploy/restore.sh` changed and now need the new file
+  `deploy/compose-services.sh` next to them. A stack with other service names sets the
+  `FFCORE_SVC_*` variables and checks them with `--dry-run`.
+
 ## 2026-12-05 · FOLLOWUP-273 · Emptying and removing a data source
 
 - **What:** a project admin can empty a data source: `POST
