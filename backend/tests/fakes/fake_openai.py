@@ -10,8 +10,9 @@ upstream model id LiteLLM sends (the part after "openai/"):
             filled with sample values (TOOL_SAMPLES, else by type); once the last message is a
             tool result: "hello " + the result's first 50 characters; without tools: "hello"
             (plan/18 F3/F4/F11, 10b-poc-2; K-SEN-0025)
-- `mkt-*`  fixed Turkish answers for the marketing screenshots (mkt-ekran), chosen by the last
-            user message from `mkt_tr.json` next to this file: a sourced answer, the agent's own
+- `mkt-*`  fixed answers for the marketing screenshots (mkt-ekran), chosen by the last user
+            message from `mkt_tr.json` and then `mkt_en.json` (the English cut, mkt24) next to
+            this file, first match wins: a sourced answer, the agent's own
             "I don't know" reply (read from the platform rule in the system message), one call
             of the offered `*__createPayment` tool and the answer after its result; a memory
             extraction prompt learns nothing. No matching rule: 500 `mkt_scenario_missing`
@@ -77,7 +78,8 @@ def _tool_turn(body: dict) -> tuple[str, dict | None]:
     return "hello", None
 
 
-MKT_SCENARIO = Path(__file__).with_name("mkt_tr.json")
+# Turkish first, then the English cut's rules (mkt24); one table, first match wins.
+MKT_SCENARIOS = [Path(__file__).with_name(n) for n in ("mkt_tr.json", "mkt_en.json")]
 _FOLD = str.maketrans("ıçğöşü", "icgosu")
 # platform_rules.md: "If the sources do not contain the answer, reply exactly: {{unknown_reply}}"
 _UNKNOWN_RULE = re.compile(r"reply exactly: (.+)")
@@ -93,7 +95,8 @@ class ScenarioError(Exception):
 
 
 def load_mkt_scenario() -> dict:
-    return json.loads(MKT_SCENARIO.read_text(encoding="utf-8"))
+    tables = [json.loads(p.read_text(encoding="utf-8")) for p in MKT_SCENARIOS]
+    return {"rules": [rule for table in tables for rule in table["rules"]]}
 
 
 def _fold(text: str) -> str:

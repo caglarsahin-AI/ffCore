@@ -5,6 +5,9 @@ a payment waiting for its approval, a memory item, an exam gate and two director
 the video's Overview, Usage and Alerts screens (mkt23) two priced models, runs on all three
 assistants (completed, waiting for approval, failed), eight days of usage and a monthly budget
 whose alert is open.
+MKT_LOCALE=en (mkt24) seeds the English cut instead: the same keys, documents and numbers, with
+English names, questions and payments API on the screens the English video shows (Overview,
+Usage, the agent wizard's Tools tab). One language per stack: a fresh stack for each.
 Every name here is made up; nothing belongs to a real person, organisation or PayCore.
 
 Only the product's public API (/api/v1) and its documented CLI, through the 13b seed's own
@@ -13,7 +16,7 @@ by key. One exception: the past days of usage go straight into `usage_daily` (se
 A second seed changes nothing and reports `created 0, uploaded 0, runs 0`.
 
 Run in the tools container of the mkt stack, from the repository root (docs/onyuz.md):
-    MKT_PASSWORD=... python -m tests.mkt.seed      (make seed-mkt)
+    MKT_PASSWORD=... [MKT_LOCALE=en] python -m tests.mkt.seed      (make seed-mkt)
 MKT_PASSWORD (every seeded account, the superadmin included) comes from the shell, never a file.
 The stack needs fake-llm (`test` profile), FAKE_EMBED=1, the NER weights (memory) and
 `erp.ornek.local` in ALLOWED_INTERNAL_HOSTS (the payments server's address).
@@ -116,6 +119,7 @@ MCP = {
     "key": "tedarikci-odemeleri",
     "name": "Tedarikçi ödemeleri",
     "actions": {"listInvoices": False, "createPayment": True},
+    "spec": "odeme-openapi.yaml",
 }
 UNKNOWN_REPLY = "Bu bilgi belgelerde yok."
 AGENTS = [
@@ -182,7 +186,7 @@ MEMORY_TEXT = "Tabloları TL cinsinden isterim."
 # Agents with memory turned off on their own settings row: the HR chat shows sources only,
 # the finance chat shows the remembered preference (14-chat-used).
 MEMORY_OFF_AGENTS = ["ik-asistani"]
-PAYMENT_QUESTION = "F-2026-0412 faturası için Örnek Lojistik A.Ş.'ye 12.400 € ödeme yap."
+PAYMENT_QUESTION = "F-2026-0412 faturası için Örnek Lojistik A.Ş.'ye 12.400 $ ödeme yap."
 # The Overview's newest runs, next to the waiting payment. `completed`: a fake-llm rule answers
 # it; `failed`: no rule matches, so fake-llm answers 500 mkt_scenario_missing and the run fails.
 # The purchasing assistant is a draft (exam gate), so its run is the builder's test run.
@@ -219,6 +223,115 @@ USAGE_FAST_SHARE = Decimal("0.3")
 USAGE_MONTH_SHARE = Decimal("0.86")
 TOKENS_PER_REQUEST = 2400
 CENT_MICRO = Decimal("0.00000001")  # usage_daily.cost_usd is Numeric(18, 8)
+
+LOCALES = ("tr", "en")
+# mkt24: the English cut's text, laid over the Turkish values above by content("en"). Keys,
+# prices and run states stay; the memory item stays Turkish (no English shot shows it). Each KB
+# gets the English copy of the document its runs cite (belgeler/en): an English question finds
+# nothing in a Turkish document, and a documents-only agent then answers its unknown_reply
+# without a model call, so no run would reach fake-llm (the purchasing run would not fail).
+# The MCP key is on the wizard's Tools tab, so it is English too.
+EN = {
+    "PROJECT": {
+        "name": "Example Holding",
+        "description": "Fictional demo company: HR, finance and purchasing assistants.",
+    },
+    "PROVIDER": {"label": "In-house model server"},
+    "MODELS": {"genel-sohbet": "General chat model", "hizli-ozet": "Fast summary model"},
+    "KBS": {"ik-politikalari": "HR policies", "tedarikci-sozlesmeleri": "Supplier contracts"},
+    "KB_FILES": {
+        "ik-politikalari": [("en/hr-leave-policy.md", "2026-01-01")],
+        "tedarikci-sozlesmeleri": [("en/supplier-agreement.md", "2026-01-15")],
+    },
+    "MCP": {
+        "key": "supplier-payments",
+        "name": "Supplier payments",
+        "spec": "odeme-openapi-en.yaml",
+    },
+    "UNKNOWN_REPLY": "This information is not in the documents.",
+    "AGENTS": {
+        "ik-asistani": {
+            "name": "HR assistant",
+            "description": "Answers leave, remote work and benefits questions from the HR "
+            "policies, citing its sources.",
+            "system_prompt": "You are the HR assistant of Example Holding. Answer only from the "
+            "HR policies and cite your sources.",
+        },
+        "finans-asistani": {
+            "name": "Finance assistant",
+            "description": "Answers questions on supplier contracts and prepares payment orders; "
+            "every payment waits for an analyst's approval.",
+            "system_prompt": "You are the finance assistant of Example Holding. Answer from the "
+            "contracts; prepare payment orders only with the tool.",
+        },
+        "satin-alma-asistani": {
+            "name": "Purchasing assistant",
+            "description": "Compares a purchase request with the contract terms. Not published "
+            "until it passes its acceptance exam.",
+            "system_prompt": "You are the purchasing assistant of Example Holding.",
+        },
+    },
+    "SUITE": {"name": "Purchasing assistant acceptance exam"},
+    "BUDGET": {"label": "Monthly model budget"},
+    "PAYMENT_QUESTION": "Pay $12,400 to Example Logistics Inc. for invoice F-2026-0412.",
+    # RUNS' inputs, in RUNS' order: the same agents, channels and expected states.
+    "RUNS": [
+        "How many working days of annual leave do I get?",
+        "How many days' notice is needed to terminate the supplier contract?",
+        "Does buying 40 boxes of A4 paper from Example Stationery meet the contract terms?",
+    ],
+}
+
+
+def locale_from_env(environ=os.environ) -> str:
+    locale = environ.get("MKT_LOCALE") or "tr"
+    if locale not in LOCALES:
+        raise SeedError(f"MKT_LOCALE={locale!r}: one of {', '.join(LOCALES)}")
+    return locale
+
+
+def content(locale: str) -> dict:
+    """What the seed writes in `locale`: the Turkish module values, or EN laid over them."""
+    c = copy.deepcopy(
+        {
+            "PROJECT": PROJECT,
+            "PROVIDER": PROVIDER,
+            "MODELS": MODELS,
+            "KBS": KBS,
+            "MCP": MCP,
+            "AGENTS": AGENTS,
+            "SUITE": SUITE,
+            "BUDGET": BUDGET,
+            "PAYMENT_QUESTION": PAYMENT_QUESTION,
+            "RUNS": RUNS,
+        }
+    )
+    if locale == "tr":
+        return c
+    if locale != "en":
+        raise SeedError(f"no seed content for locale {locale!r}")
+    for key in ("PROJECT", "PROVIDER", "MCP", "SUITE", "BUDGET"):
+        c[key].update(EN[key])
+    for model in c["MODELS"]:
+        model["display_name"] = EN["MODELS"][model["key"]]
+    for kb in c["KBS"]:
+        kb["name"] = EN["KBS"][kb["key"]]
+        kb["files"] = EN["KB_FILES"][kb["key"]]
+    for agent in c["AGENTS"]:
+        text = EN["AGENTS"][agent["key"]]
+        agent["name"], agent["description"] = text["name"], text["description"]
+        definition = agent["definition"]
+        definition["system_prompt"] = text["system_prompt"]
+        definition["answer_rules"]["unknown_reply"] = EN["UNKNOWN_REPLY"]
+        for tool in definition.get("tools", []):
+            tool["tool_key"] = c["MCP"]["key"]
+        if "approval" in definition:
+            definition["approval"]["actions"] = [f"{c['MCP']['key']}.createPayment"]
+    c["PAYMENT_QUESTION"] = EN["PAYMENT_QUESTION"]
+    for run, text in zip(c["RUNS"], EN["RUNS"], strict=True):
+        run["input"] = text
+    return c
+
 
 _FOLD = str.maketrans("ıçğöşü", "icgosu")
 
@@ -374,20 +487,20 @@ def seed_people(admin: Client, pid: str, password: str) -> None:
         ensure(admin, f"/projects/{pid}/members", body)
 
 
-def seed_model(admin: Client, pid: str) -> None:
+def seed_model(admin: Client, pid: str, c: dict) -> None:
     provider = admin.create(
         "/providers",
         {
-            **PROVIDER,
+            **c["PROVIDER"],
             "driver": "openai_compatible",
             "domains": ["model"],
             "config": {"base_url": FAKE_LLM_BASE, "api_key": "dummy-not-secret-e2e"},
             "project_ids": [pid],
         },
-        lambda: admin.find("/providers", PROVIDER["key"]),
+        lambda: admin.find("/providers", c["PROVIDER"]["key"]),
     )
     base = f"/projects/{pid}/models"
-    for model in MODELS:
+    for model in c["MODELS"]:
         body = {
             **model,
             "provider_id": provider["id"],
@@ -425,47 +538,48 @@ def seed_guardrails(admin: Client, pid: str) -> None:
     admin.created += 1
 
 
-def seed_knowledge(admin: Client, pid: str) -> None:
+def seed_knowledge(admin: Client, pid: str, c: dict) -> None:
     base = f"/projects/{pid}/knowledge-bases"
-    for kb in KBS:
+    for kb in c["KBS"]:
         body = {"key": kb["key"], "name": kb["name"], "chunk_size": kb["chunk_size"]}
         admin.create(base, body, lambda k=kb["key"]: admin.find(base, k))
         seed_kb(admin, pid, kb["key"], [(DOCS / name, [], date) for name, date in kb["files"]])
 
 
-def seed_payments_tool(admin: Client, pid: str) -> None:
+def seed_payments_tool(admin: Client, pid: str, c: dict) -> None:
+    mcp = c["MCP"]
     base = f"/projects/{pid}/mcp-servers"
     server = admin.create(
         base,
         {
-            "key": MCP["key"],
-            "name": MCP["name"],
+            "key": mcp["key"],
+            "name": mcp["name"],
             "source_kind": "openapi",
             "upstream_base_url": UPSTREAM,
             "upstream_auth": {"type": "none"},
-            "spec": (HERE / "odeme-openapi.yaml").read_text(encoding="utf-8"),
+            "spec": (HERE / mcp["spec"]).read_text(encoding="utf-8"),
         },
-        lambda: admin.find(base, MCP["key"]),
+        lambda: admin.find(base, mcp["key"]),
     )
     if server["status"] != "active":
         admin.call(
             "PATCH",
             f"{base}/{server['id']}",
-            json={"exposed_operations": list(MCP["actions"]), "status": "active"},
+            json={"exposed_operations": list(mcp["actions"]), "status": "active"},
         )
     tools = f"/projects/{pid}/tools"
     r = admin.call("POST", f"{base}/{server['id']}/tools", ok=(200, 201, 409))
     if r.status_code == 409:
-        tool = admin.find(tools, MCP["key"])
+        tool = admin.find(tools, mcp["key"])
         if tool is None:
-            raise SeedError(f"{base}/{server['id']}/tools: 409 but no tool {MCP['key']}")
+            raise SeedError(f"{base}/{server['id']}/tools: 409 but no tool {mcp['key']}")
     else:
         admin.created += 1
         tool = r.json()
     tool = admin.call("POST", f"{tools}/{tool['id']}/discover").json()
     if tool["status"] != "discovered":
-        raise SeedError(f"discover {MCP['key']}: {tool['status']} {tool.get('last_error_code')}")
-    for action, needs_approval in MCP["actions"].items():
+        raise SeedError(f"discover {mcp['key']}: {tool['status']} {tool.get('last_error_code')}")
+    for action, needs_approval in mcp["actions"].items():
         admin.call(
             "PATCH",
             f"{tools}/{tool['id']}/actions/{action}",
@@ -473,10 +587,10 @@ def seed_payments_tool(admin: Client, pid: str) -> None:
         )
 
 
-def seed_agents(admin: Client, pid: str) -> dict[str, str]:
+def seed_agents(admin: Client, pid: str, c: dict) -> dict[str, str]:
     base = f"/projects/{pid}/agents"
     ids = {}
-    for spec in AGENTS:
+    for spec in c["AGENTS"]:
         agent = admin.create(
             base,
             {
@@ -506,19 +620,20 @@ def seed_agents(admin: Client, pid: str) -> dict[str, str]:
     return ids
 
 
-def seed_exam_gate(admin: Client, pid: str, agent_ids: dict[str, str]) -> None:
+def seed_exam_gate(admin: Client, pid: str, agent_ids: dict[str, str], c: dict) -> None:
     """A suite that gates the draft assistant, with no exam yet: its publish is refused."""
+    suite = c["SUITE"]
     base = f"/projects/{pid}/eval-suites"
     admin.create(
         base,
         {
-            "key": SUITE["key"],
-            "name": SUITE["name"],
-            "agent_id": agent_ids[SUITE["agent_key"]],
+            "key": suite["key"],
+            "name": suite["name"],
+            "agent_id": agent_ids[suite["agent_key"]],
             "scorers": [{"name": "contains"}],
             "pass_threshold": 0.8,
         },
-        lambda: admin.find(base, SUITE["key"], items="items"),
+        lambda: admin.find(base, suite["key"], items="items"),
     )
 
 
@@ -549,14 +664,14 @@ def seed_memory(admin: Client, asker: Client, pid: str, agent_ids: dict[str, str
         asker.created += 1
 
 
-def seed_waiting_payment(admin: Client, asker: Client, pid: str) -> int:
+def seed_waiting_payment(admin: Client, asker: Client, pid: str, question: str) -> int:
     """The finance assistant's payment run, stopped for an analyst's approval; one only."""
     approvals = f"/projects/{pid}/approvals"
     if pending_payment(admin.call("GET", approvals, params={"status": "pending"}).json()["data"]):
         return 0
     r = asker.http.post(
         f"/projects/{pid}/agents/finans-asistani/runs",
-        json={"input": PAYMENT_QUESTION, "variables": {}, "channel": "chat"},
+        json={"input": question, "variables": {}, "channel": "chat"},
         headers={"accept": "text/event-stream"},
         timeout=300,
     )
@@ -593,15 +708,15 @@ def seed_usage(admin: Client, pid: str) -> None:
         engine.dispose()
 
 
-def seed_budget(admin: Client, pid: str) -> None:
+def seed_budget(admin: Client, pid: str, budget: dict) -> None:
     """A `warn` project quota with the monthly budget and a UI rule at 80 %; the worker's
     once-a-minute evaluator then opens the alert from the seeded usage. Waits for it."""
     quotas = f"/projects/{pid}/quotas"
-    if admin.find(quotas, BUDGET["label"], field="label") is None:
+    if admin.find(quotas, budget["label"], field="label") is None:
         body = {
             "scope_type": "project",
-            "label": BUDGET["label"],
-            "budget": {"monthly_usd": BUDGET["monthly_usd"]},
+            "label": budget["label"],
+            "budget": {"monthly_usd": budget["monthly_usd"]},
             "action": "warn",
         }
         admin.call("POST", quotas, ok=(201,), json=body)
@@ -611,7 +726,7 @@ def seed_budget(admin: Client, pid: str) -> None:
         body = {
             "kind": "budget_threshold",
             "channel": "ui",
-            "params": {"thresholds": BUDGET["thresholds"]},
+            "params": {"thresholds": budget["thresholds"]},
         }
         admin.call("POST", rules, ok=(201,), json=body)
         admin.created += 1
@@ -628,10 +743,10 @@ def agent_runs(admin: Client, pid: str, agent_id: str) -> list[dict]:
     return admin.call("GET", f"/projects/{pid}/runs", params=params).json()["items"]
 
 
-def seed_runs(admin: Client, asker: Client, pid: str, agent_ids: dict[str, str]) -> int:
+def seed_runs(admin: Client, asker: Client, pid: str, agent_ids: dict[str, str], c: dict) -> int:
     """RUNS, each once: a run already there with its input and status is kept."""
     made = 0
-    for spec in RUNS:
+    for spec in c["RUNS"]:
         found = agent_runs(admin, pid, agent_ids[spec["agent"]])
         if run_seen(found, spec["input"], spec["status"]):
             continue
@@ -657,26 +772,29 @@ def seed_runs(admin: Client, asker: Client, pid: str, agent_ids: dict[str, str])
 
 def main() -> int:
     password = env("MKT_PASSWORD")
+    locale = locale_from_env()
+    c = content(locale)
     admin = ensure_superadmin(password)
     seed_prompts()
-    pid = admin.create("/projects", PROJECT, lambda: admin.find("/projects", PROJECT["key"]))["id"]
+    project = c["PROJECT"]
+    pid = admin.create("/projects", project, lambda: admin.find("/projects", project["key"]))["id"]
     seed_people(admin, pid, password)
     asker = Client(ASKER, password)
-    seed_model(admin, pid)
+    seed_model(admin, pid, c)
     seed_usage(admin, pid)
     seed_guardrails(admin, pid)
-    seed_knowledge(admin, pid)
-    seed_payments_tool(admin, pid)
-    agent_ids = seed_agents(admin, pid)
-    seed_exam_gate(admin, pid, agent_ids)
+    seed_knowledge(admin, pid, c)
+    seed_payments_tool(admin, pid, c)
+    agent_ids = seed_agents(admin, pid, c)
+    seed_exam_gate(admin, pid, agent_ids, c)
     seed_mappings(admin, pid)
     seed_memory(admin, asker, pid, agent_ids)
-    runs = seed_waiting_payment(admin, asker, pid)
-    runs += seed_runs(admin, asker, pid, agent_ids)
-    seed_budget(admin, pid)
+    runs = seed_waiting_payment(admin, asker, pid, c["PAYMENT_QUESTION"])
+    runs += seed_runs(admin, asker, pid, agent_ids, c)
+    seed_budget(admin, pid, c["BUDGET"])
     print(
-        f"seeded mkt: project {PROJECT['key']}; created {admin.created + asker.created}, "
-        f"uploaded {admin.uploads}, runs {runs}"
+        f"seeded mkt ({locale}): project {project['key']}; "
+        f"created {admin.created + asker.created}, uploaded {admin.uploads}, runs {runs}"
     )
     return 0
 

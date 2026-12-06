@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // mkt-ekran: the marketing screenshots, in Turkish with the fictional data of `make seed-mkt`
-// (tests/mkt/seed.py). A suite of its own: the normal config's testDir is tests/e2e, so neither
+// (tests/mkt/seed.py); `-e MKT_LOCALE=en` takes the English cut (mkt24) on an English-seeded stack. A suite of its own: the normal config's testDir is tests/e2e, so neither
 // `playwright test` nor the gate lists these files. Runs in the compose `e2e` service:
 //   ... run --rm --name erp.ornek.local -e MKT_PASSWORD -v "$MKT_SCREENS_HOST_DIR":/screens \
 //       -e E2E_SCREENSHOT_DIR=/screens e2e npx playwright test -c playwright.mkt.config.ts
@@ -19,7 +19,7 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: `http://localhost:${PORT}`,
-    locale: "tr-TR",
+    locale: process.env.MKT_LOCALE === "en" ? "en-US" : "tr-TR",
     timezoneId: "Europe/Istanbul",
     trace: "retain-on-failure",
   },

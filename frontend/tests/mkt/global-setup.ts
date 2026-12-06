@@ -1,4 +1,4 @@
-import { ADMIN, PROJECT_KEY, api, login } from "./data";
+import { ADMIN, PAYMENTS_KEY, PROJECT_KEY, api, login, mktLocale } from "./data";
 import type { MktData } from "./data";
 
 // Reads back the ids of what `make seed-mkt` made; creates nothing. A stack without the seed
@@ -33,8 +33,8 @@ export default async function globalSetup() {
       "satin-alma-asistani": agentId("satin-alma-asistani"),
     },
     kbId: one(kbs.data, "ik-politikalari", "knowledge base"),
-    serverId: one(servers.data, "tedarikci-odemeleri", "MCP server"),
-    toolId: one(tools.data, "tedarikci-odemeleri", "tool"),
+    serverId: one(servers.data, PAYMENTS_KEY[mktLocale()], "MCP server"),
+    toolId: one(tools.data, PAYMENTS_KEY[mktLocale()], "tool"),
   };
   process.env.MKT_DATA = JSON.stringify(data);
 }

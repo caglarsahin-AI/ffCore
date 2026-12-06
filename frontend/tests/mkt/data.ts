@@ -7,6 +7,17 @@ import { join } from "node:path";
 export const ADMIN = "yonetici@example.com"; // Demo Yönetici, superadmin
 export const ASKER = "deniz.ornek@example.com"; // Deniz Örnek, analyst+edit: chat, memory, approver
 export const PROJECT_KEY = "demo";
+
+// mkt24: the language of the run, MKT_LOCALE (`tr` default, `en` the English cut). The stack must
+// be seeded in the same language (`make seed-mkt` with the same MKT_LOCALE, seed.py content()).
+export type MktLocale = "tr" | "en";
+export function mktLocale(): MktLocale {
+  const value = process.env.MKT_LOCALE || "tr";
+  if (value !== "tr" && value !== "en") throw new Error(`MKT_LOCALE=${value}: tr or en`);
+  return value;
+}
+// seed.py MCP key in each language (shown on the agent wizard's Tools tab).
+export const PAYMENTS_KEY: Record<MktLocale, string> = { tr: "tedarikci-odemeleri", en: "supplier-payments" };
 // seed.py UPSTREAM: http://erp.ornek.local/api, the e2e container's own name (`run --name`).
 export const UPSTREAM_PORT = 80;
 
@@ -14,7 +25,7 @@ export type MktData = {
   projectId: string;
   agents: Record<"ik-asistani" | "finans-asistani" | "satin-alma-asistani", string>;
   kbId: string; // ik-politikalari
-  serverId: string; // tedarikci-odemeleri (05b)
+  serverId: string; // PAYMENTS_KEY (05b)
   toolId: string; // the server added as a tool
 };
 
@@ -30,11 +41,11 @@ export function mktData(): MktData {
   return JSON.parse(raw) as MktData;
 }
 
-// The Turkish UI text, read from the messages file (no text is written in a spec).
-const tr = JSON.parse(readFileSync(join(__dirname, "../../messages/tr.json"), "utf-8")) as Record<string, unknown>;
-export function trText(path: string): string {
-  const value = path.split(".").reduce<unknown>((node, key) => (node as Record<string, unknown>)?.[key], tr);
-  if (typeof value !== "string") throw new Error(`messages/tr.json has no text at ${path}`);
+// The UI text of the run's language, read from the messages file (no text is written in a spec).
+const messages = JSON.parse(readFileSync(join(__dirname, `../../messages/${mktLocale()}.json`), "utf-8")) as Record<string, unknown>;
+export function uiText(path: string): string {
+  const value = path.split(".").reduce<unknown>((node, key) => (node as Record<string, unknown>)?.[key], messages);
+  if (typeof value !== "string") throw new Error(`messages/${mktLocale()}.json has no text at ${path}`);
   return value;
 }
 
@@ -82,8 +93,8 @@ export async function startPaymentsUpstream(): Promise<{ hits: string[]; close: 
     if (req.method === "GET" && url.pathname === "/api/invoices") {
       return send(200, {
         invoices: [
-          { fatura_no: "F-2026-0412", alici: "Örnek Lojistik A.Ş.", tutar: 12400, para_birimi: "EUR" },
-          { fatura_no: "F-2026-0398", alici: "Örnek Temizlik Ltd.", tutar: 3150, para_birimi: "EUR" },
+          { fatura_no: "F-2026-0412", alici: "Örnek Lojistik A.Ş.", tutar: 12400, para_birimi: "USD" },
+          { fatura_no: "F-2026-0398", alici: "Örnek Temizlik Ltd.", tutar: 3150, para_birimi: "USD" },
         ],
       });
     }
