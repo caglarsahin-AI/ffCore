@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""HeyGen B-roll kareleri: FFCore destesinden nötr (müşteri adı yok) 8 kare + 2 kapanış kartı (09 TR, 10 EN), 1280x720.
+"""HeyGen B-roll kareleri: FFCore destesinden nötr (müşteri adı yok) 8 kare + 2 kapanış kartı (09 TR, 10 EN) + 3 kare (11-13, video v5), 1280x720.
 Kare alma: tools/render_broll.py (Playwright, tam 1280x720 görüntü alanı)."""
 import io, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,7 +52,7 @@ FRAMES = [
  ("Kaynaklı cevap · kayıtlı ret · onay", '<div style="flex:1;display:flex;align-items:center;justify-content:center;gap:24px"><div style="width:620px">%s</div><div style="width:460px">%s</div></div>' % (frame(chat, "YZ asistanı · temsili"), frame(appr, "Onay kuyruğu · temsili"))),
  ("Onay kuyruğu", '<div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:960px">%s</div></div>' % frame(shot("10bp2-approval-detail", "Onay ekranı"), "Konsol · onay ekranı: YZ asistanı durdu, yetkili karar verir")),
  ("Kişi verisi modele gitmez", '<div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:900px">%s</div></div>' % boundary),
- ("Dört dert", '<div style="flex:1;display:flex;align-items:center;justify-content:center;gap:18px">%s</div>' % "".join('<div class="card warm" style="width:276px;height:250px;padding:24px 22px;justify-content:flex-start"><div style="font-size:13px;font-weight:700;letter-spacing:1.6px;color:var(--muted);margin-bottom:10px">%s</div><h3 style="font-size:22px;line-height:1.25;margin-bottom:14px;min-height:84px;align-items:flex-start">%s</h3><p style="font-size:16px;line-height:1.5">%s</p></div>' % (n, t, d) for n, t, d in [("1", "Bilgi dağınık, cevap gecikebiliyor", "Bir konuyu sorduğunuzda cevap kaç saatte, kaç günde geliyor?"), ("2", "İşler unutulabiliyor", "Ekibiniz her gün yapacağı işleri kendisi mi hatırlıyor?"), ("3", "Kişisel veri dışarı gidebiliyor", "Hangi belge hangi yapay zekâ aracına yükleniyor?"), ("4", "Rakipler hızlanırken süreçler yavaş kalabiliyor", "Şirket içi süreçleriniz yavaş kalıyor olabilir mi?")])),
+ ("Beş sorun", '<div style="flex:1;display:flex;align-items:center;justify-content:center;gap:14px">%s</div>' % "".join('<div class="card warm" style="width:222px;height:290px;padding:22px 18px;justify-content:flex-start"><div style="font-size:13px;font-weight:700;letter-spacing:1.6px;color:var(--muted);margin-bottom:10px">%s</div><h3 style="font-size:19px;line-height:1.25;margin-bottom:12px;min-height:98px;align-items:flex-start">%s</h3><p style="font-size:15px;line-height:1.45">%s</p></div>' % (n, t, d) for n, t, d in [("1", "Dağınık bilgi, geç cevap", "Bir konuyu sorduğunuzda cevap kaç saatte, kaç günde geliyor?"), ("2", "Kontrolsüz veri paylaşımı", "Hangi belge hangi yapay zeka aracına yükleniyor?"), ("3", "Denetimsiz YZ asistanları", "Ekipler kendi asistanlarını kurduğunda kim ne yapıyor, takip edebiliyor musunuz?"), ("4", "Her asistana yeni yazılım işi", "Her yeni asistan için yeniden yazılım projesi mi başlatıyorsunuz?"), ("5", "Görünmeyen model maliyeti", "Hangi model size kaça mal oluyor, biliyor musunuz?")])),
  ("Geçen hafta ne oldu, neden?", '<div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:900px">%s</div></div>' % frame(anomaly, "Haftalık özet ve neden analisti · temsili")),
  ("6 hafta · 2 senaryo · ölçülebilir çıkış", '<div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:1168px">%s</div></div>' % frame(pilot, "Pilot · 6 hafta · karar toplantısı")),
 ]
@@ -60,18 +60,37 @@ FRAMES = [
 # Kapanış kartları (09 TR, 10 EN): vaat ve iletişim; mesajlar pazarlama/mesaj-cercevesi.md
 SITE, MAIL = "fastflowsuite.com", "contact@fastflowsuite.com"
 def endcard(sub, l1, l2):
-    return ('<div class="logos"><div class="ff"><img src="../../ffcore-sunum/img/ffcore-logo.png" alt="FFCore">FFCore</div></div>'
+    return ('<div class="logos"><div class="ff"><img src="../ffcore-logo.png" alt="FFCore">FFCore</div></div>'
             '<div style="font-size:15px;letter-spacing:2px;text-transform:uppercase;color:var(--sub);margin-bottom:18px">%s</div>'
             '<h1>%s<br><span class="accent">%s</span></h1>'
             '<div style="margin-top:30px;font-size:24px;font-weight:600">%s<span style="color:var(--muted);margin:0 16px">·</span>%s</div>'
             % (sub, l1, l2, SITE, MAIL))
-ENDCARDS = [("tr", endcard("Kurumsal Yapay Zekâ Platformu", "Sistemlerinize entegre YZ asistanları,", "kontrol sizde")),
+ENDCARDS = [("tr", endcard("Kurumsal Yapay Zeka Platformu", "Sistemlerinize entegre YZ asistanları,", "kontrol sizde")),
             ("en", endcard("Enterprise AI Agent Platform", "AI assistants integrated with your systems,", "under your control"))]
 secs = []
 for i, (kick, body) in enumerate(FRAMES, 1):
     secs.append('<section class="slide%s"><div class="body">%s</div></section>' % (" active" if i == 1 else "", body))
 for lang, card in ENDCARDS:  # lang: büyük harf dönüşümü (tr'de i -> İ) karta göre
     secs.append('<section class="slide cover" lang="%s">%s</section>' % (lang, card))
+# Yeni kareler (6 Aralık 2026, v5): kapanış kartlarından SONRA eklenir ki 09 ve 10 numaraları değişmesin -> 11..13.
+# Üçü de gerçek konsol ekranıdır (Türkçe arayüz, kurgusal veri; mkt-ekran çekimi 6 Aralık 2026). 11 ve 13 uzun ekranlardan kesittir.
+# Uyarılar ekranı kare yapılmadı: ayrıntı sütunu ham metin (FOLLOWUP-276); düzelince eklenebilir (görüntü: mkt-screens/v5-20261206).
+def crop(name, x, y, w, h, scale=1.0):
+    # 1280 genişlikli ekran görüntüsünden (x, y, w, h) kesiti; ölçek yalnız büyütme için
+    return ('<div style="width:%dpx;height:%dpx;overflow:hidden;position:relative;border-radius:6px;flex:none">'
+            '<img src="../../ffcore-sunum/img/%s-dark.png" alt="" style="position:absolute;left:%dpx;top:%dpx;width:%dpx;max-width:none;height:auto"></div>'
+            % (round(w * scale), round(h * scale), name, round(-x * scale), round(-y * scale), round(1280 * scale)))
+def stack(*parts):
+    return '<div style="display:flex;flex-direction:column;gap:10px;padding:10px;width:100%%;align-items:center">%s</div>' % "".join(parts)
+FRAMES2 = [
+ '<div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:1010px">%s</div></div>'
+   % frame(stack(crop("10c2-overview", 268, 200, 990, 216), crop("10c2-overview", 268, 742, 990, 306)), "Konsol · genel bakış: kullanım, bekleyen onaylar, açık uyarılar ve en yeni koşular (gerçek ekran, kurgusal veri)"),
+ '<div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:960px">%s</div></div>' % frame(shot("10bp2-agent-wizard-tools", "Asistan kurulum ekranı"), "Konsol · asistan kurulumu: araçlar ve onaylayan ekrandan seçilir"),
+ '<div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:1010px">%s</div></div>'
+   % frame(stack(crop("10c2-usage", 268, 268, 990, 306), crop("10c2-usage", 268, 986, 990, 160)), "Konsol · kullanım: güne ve modele göre token ve harcama (gerçek ekran, kurgusal veri)"),
+]
+for body in FRAMES2:
+    secs.append('<section class="slide"><div class="body">%s</div></section>' % body)
 EXTRA = """
 .slide{padding:28px 56px 40px}.kick{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--sub);margin-bottom:14px;display:flex;align-items:center;gap:10px}
 .kick::before{content:"";width:28px;height:3px;background:var(--gradient);border-radius:2px}
@@ -80,4 +99,4 @@ EXTRA = """
 JS = "const sl=[...document.querySelectorAll('.slide')];const h=parseInt(location.hash.slice(1),10)||1;sl.forEach((s,i)=>s.classList.toggle('active',i===h-1));"
 html = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>FFCore B-roll</title><style>%s%s</style></head><body><div class="deck">%s</div><script>%s</script></body></html>' % (CSS, EXTRA, "".join(secs), JS)
 io.open(os.path.join(OUT, "broll.html"), "w", encoding="utf-8", newline="").write(html)
-print("broll.html", len(html), "frames", len(FRAMES) + len(ENDCARDS))
+print("broll.html", len(html), "frames", len(secs))
