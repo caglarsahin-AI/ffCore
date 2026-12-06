@@ -135,6 +135,12 @@ deploy/restore.sh --from /backup/ffcore-<date>
 
 The script compares row and file counts with the backup before it starts the stack.
 
+`down -v` removes named volumes only. A stack whose data lives in bind mounts (host directories)
+keeps it after `down -v`, and `restore.sh` refuses (`already has N tables; restore needs fresh
+volumes`): stop it with `down`, move those directories aside, create them empty, then restore.
+The restore always brings back the Langfuse database from the backup too, so traces written
+after the backup are gone.
+
 ### Another compose command or other service names
 
 Both scripts call `docker compose` with the service names of `compose.yaml`. A stack started
