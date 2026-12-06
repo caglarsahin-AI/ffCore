@@ -1,0 +1,69 @@
+ tools Pulling 
+ tools Warning 
+#0 building with "default" instance using docker driver
+
+#1 [tools internal] load .dockerignore
+#1 transferring context: 2B done
+#1 DONE 0.0s
+
+#2 [tools internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.52kB done
+#2 DONE 0.0s
+
+#3 [tools internal] load metadata for ghcr.io/astral-sh/uv:0.10.12
+#3 DONE 1.7s
+
+#4 [tools internal] load metadata for docker.io/library/python:3.12.10-slim-bookworm
+#4 DONE 2.4s
+
+#5 [tools base 1/6] FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
+#5 DONE 0.0s
+
+#6 [tools uv 1/1] FROM ghcr.io/astral-sh/uv:0.10.12@sha256:72ab0aeb448090480ccabb99fb5f52b0dc3c71923bffb5e2e26517a1c27b7fec
+#6 DONE 0.0s
+
+#7 [tools internal] load build context
+#7 transferring context: 453.83kB 0.0s done
+#7 DONE 0.0s
+
+#8 [tools base 3/6] RUN apt-get update     && apt-get install -y --no-install-recommends libgomp1 libgl1 libglib2.0-0 libxcb1 make curl     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [tools base 6/6] COPY pyproject.toml uv.lock ./
+#9 CACHED
+
+#10 [tools base 4/6] RUN mkdir -p /models /data/storage && chown 10001 /models /data/storage
+#10 CACHED
+
+#11 [tools base 2/6] COPY --from=uv /uv /usr/local/bin/uv
+#11 CACHED
+
+#12 [tools base 5/6] WORKDIR /app
+#12 CACHED
+
+#13 [tools tools 1/2] RUN uv sync --frozen --no-install-project
+#13 CACHED
+
+#14 [tools tools 2/2] WORKDIR /work
+#14 CACHED
+
+#15 [tools] exporting to image
+#15 exporting layers done
+#15 writing image sha256:265533b539341cd8a6cbea44d1cae6ffd2266551a6dfd8713937803dcd524130 done
+#15 naming to docker.io/ffcore/tools:0.0.0 done
+#15 DONE 0.0s
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert (1 == 1 and False)
+E        +  where 1 = len(['05a_0002 (04a, 12, 06b, 03b, 04b, 17, 11, 16, 03a, 06a, 15, 07, 08, 05b, 05a, 14, 03c, 09) (head)'])
+E        +  and   False = <built-in method startswith of str object at 0x7f4cc0446ee0>('16_0003')
+E        +    where <built-in method startswith of str object at 0x7f4cc0446ee0> = '05a_0002 (04a, 12, 06b, 03b, 04b, 17, 11, 16, 03a, 06a, 15, 07, 08, 05b, 05a, 14, 03c, 09) (head)'.startswith
+
+tests/integration/test_273_migration.py:15: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_273_empty_source.py::test_273_fs_source_is_emptied_without_its_folder_and_then_deleted
+FAILED tests/integration/test_273_empty_source.py::test_273_confluence_is_emptied_while_atlassian_refuses_everything
+FAILED tests/integration/test_273_empty_source.py::test_273_jira_is_emptied_and_deleted
+FAILED tests/integration/test_273_empty_source.py::test_273_refused_while_queued_for_a_developer_and_while_scheduled
+FAILED tests/integration/test_273_empty_source.py::test_273_vector_store_failure_leaves_everything_in_place
+FAILED tests/integration/test_273_migration.py::test_273_migration_sync_run_empty_round_trip
+6 failed in 48.57s

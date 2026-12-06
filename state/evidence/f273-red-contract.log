@@ -1,0 +1,8 @@
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'empty'
+
+tests/contract/test_16_openapi.py:60: KeyError
+=========================== short test summary info ============================
+FAILED tests/contract/test_16_openapi.py::test_16_openapi_paths - AssertionEr...
+FAILED tests/contract/test_16_openapi.py::test_273_emptying_run_is_additive
+2 failed, 3 passed in 14.31s

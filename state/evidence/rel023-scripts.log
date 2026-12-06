@@ -1,0 +1,5 @@
+bash -n ok deploy/backup.sh
+bash -n ok deploy/restore.sh
+bash -n ok deploy/compose-services.sh
+.....................................................................    [100%]
+69 passed in 4.27s

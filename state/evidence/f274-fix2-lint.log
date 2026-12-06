@@ -1,0 +1,9 @@
+ruff check backend scripts data/samples/scripts services tests/deploy
+All checks passed!
+ruff format --check backend scripts data/samples/scripts services tests/deploy
+736 files already formatted
+bash -n ok deploy/backup.sh
+bash -n ok deploy/restore.sh
+bash -n ok deploy/compose-services.sh
+.....................................................................    [100%]
+69 passed in 1.16s

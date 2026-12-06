@@ -1,0 +1,400 @@
+=== MUTANT: run_empty without the SourceSyncState delete
+diff --git a/backend/ffcore/sources/engine.py b/backend/ffcore/sources/engine.py
+index 2da2212a..c5cb0cc7 100644
+--- a/backend/ffcore/sources/engine.py
++++ b/backend/ffcore/sources/engine.py
+@@ -782,11 +782,6 @@ async def run_empty(run: SyncRun, source: DataSource, *, store: VectorStore) ->
+             log.warning("source_empty_failed source=%s run=%s", source.id, run.id)
+             return {"status": "failed", "error": "prune_failed", **stats.columns()}
+         async with db.session_scope() as session:
+-            await session.execute(
+-                SourceSyncState.__table__.delete().where(
+-                    SourceSyncState.data_source_id == source.id
+-                )
+-            )
+             count_after = await session.scalar(
+                 select(func.count())
+                 .select_from(SourceItem)
+F....F..                                                                 [100%]
+=================================== FAILURES ===================================
+______ test_273_fs_source_is_emptied_without_its_folder_and_then_deleted _______
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...d_0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_273_fs_source_is_emptied_0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_990c0127716b) at 0x7f0b9eb54c50>
+
+    def test_273_fs_source_is_emptied_without_its_folder_and_then_deleted(src_world, pg):
+        w = src_world
+        write_tree(w["root"], FILES)
+        source = create_fs_source(w, schedule=MANUAL)
+        full(w, source["id"])
+        assert len(documents(pg, w["kb"])) == 6
+        blocked = w["admin"].delete(sources_url(w, f"/{source['id']}"))
+        assert blocked.status_code == 409
+        assert blocked.json()["error"]["code"] == "data_source_has_items"
+        before = ledger(pg, source["id"])
+        assert cursors(pg, source["id"]) > 0  # raw, silver and gold each kept one
+        shutil.rmtree(w["root"])  # the share is gone: emptying never lists it
+        response = empty(w, source["id"])
+        assert response.status_code == 202, response.text
+        queued = response.json()
+        assert queued["empty"] is True and queued["status"] == "queued"
+        (run,) = drain(w)
+        run = next(r for r in runs(w, source["id"]) if r["id"] == queued["id"])
+        assert_emptied(w, pg, source["id"], before, run, "bos03z")
+>       assert cursors(pg, source["id"]) == 0  # R-023-1: a later sync starts afresh
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 2 == 0
+E        +  where 2 = cursors(<psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_990c0127716b) at 0x7f0b9eb54c50>, 'c052bb9e-4568-4680-bbfd-d7c97241f069')
+
+tests/integration/test_273_empty_source.py:146: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 20:25:47,881 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=254
+2026-12-05 20:25:48,169 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=165
+2026-12-05 20:25:48,402 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=135
+2026-12-05 20:25:48,594 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=121
+2026-12-05 20:25:48,787 INFO ffcore.access access method=POST path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/knowledge-bases status=201 ms=190
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=254
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=165
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=135
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=121
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/knowledge-bases status=201 ms=190
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 20:25:49,109 INFO ffcore.access access method=POST path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources status=201 ms=318
+2026-12-05 20:25:49,183 INFO ffcore.access access method=POST path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources/c052bb9e-4568-4680-bbfd-d7c97241f069/sync status=202 ms=69
+2026-12-05 20:25:49,297 INFO ffcore.sources source_raw source=c052bb9e-4568-4680-bbfd-d7c97241f069 run=721aa6c8-ded0-4561-aa11-da13bf51ba22 status=completed listed=6 added=6 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-05 20:25:49,368 INFO ffcore.knowledge.ingest gold document=f61fd191-166f-4033-9f67-d461b6d136d4 reused=0 embedded=1
+2026-12-05 20:25:49,414 INFO ffcore.knowledge.ingest gold document=6c176e45-39c0-4160-b196-685165c55391 reused=0 embedded=1
+2026-12-05 20:25:49,462 INFO ffcore.knowledge.ingest gold document=37c98a2c-31e1-48c5-978e-24d8d113953a reused=0 embedded=1
+2026-12-05 20:25:49,511 INFO ffcore.knowledge.ingest gold document=2259c0ff-e125-4e29-8cc1-8aefc3111440 reused=0 embedded=1
+2026-12-05 20:25:49,555 INFO ffcore.knowledge.ingest gold document=f96bc26a-9b30-431c-bfed-af20c0e11777 reused=0 embedded=1
+2026-12-05 20:25:49,598 INFO ffcore.knowledge.ingest gold document=3042e7f4-effa-4342-a90a-a24685bb4f81 reused=0 embedded=1
+2026-12-05 20:25:49,682 INFO ffcore.access access method=DELETE path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources/c052bb9e-4568-4680-bbfd-d7c97241f069 status=409 ms=68
+2026-12-05 20:25:49,745 INFO ffcore.access access method=POST path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources/c052bb9e-4568-4680-bbfd-d7c97241f069/empty status=202 ms=58
+2026-12-05 20:25:49,839 WARNING ffcore.sources source_emptied source=c052bb9e-4568-4680-bbfd-d7c97241f069 run=3aa093ea-587b-484b-9b20-bc5ad165d074 deleted=6 requested_by=ec9ce6a6-e491-476f-92ec-0b3c4419eeea
+2026-12-05 20:25:49,892 INFO ffcore.access access method=GET path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources/c052bb9e-4568-4680-bbfd-d7c97241f069/runs status=200 ms=48
+2026-12-05 20:25:49,963 INFO ffcore.access access method=POST path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/knowledge-bases/d2e3475e-0be1-4eec-99a3-7b13b9975b97/search status=200 ms=63
+2026-12-05 20:25:50,016 INFO ffcore.access access method=GET path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources/c052bb9e-4568-4680-bbfd-d7c97241f069 status=200 ms=50
+2026-12-05 20:25:50,056 INFO ffcore.access access method=GET path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources/c052bb9e-4568-4680-bbfd-d7c97241f069/runs status=200 ms=37
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources status=201 ms=318
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources/c052bb9e-4568-4680-bbfd-d7c97241f069/sync status=202 ms=69
+INFO     ffcore.sources:engine.py:468 source_raw source=c052bb9e-4568-4680-bbfd-d7c97241f069 run=721aa6c8-ded0-4561-aa11-da13bf51ba22 status=completed listed=6 added=6 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=f61fd191-166f-4033-9f67-d461b6d136d4 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=6c176e45-39c0-4160-b196-685165c55391 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=37c98a2c-31e1-48c5-978e-24d8d113953a reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=2259c0ff-e125-4e29-8cc1-8aefc3111440 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=f96bc26a-9b30-431c-bfed-af20c0e11777 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=3042e7f4-effa-4342-a90a-a24685bb4f81 reused=0 embedded=1
+INFO     ffcore.access:logging.py:263 access method=DELETE path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources/c052bb9e-4568-4680-bbfd-d7c97241f069 status=409 ms=68
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources/c052bb9e-4568-4680-bbfd-d7c97241f069/empty status=202 ms=58
+WARNING  ffcore.sources:engine.py:804 source_emptied source=c052bb9e-4568-4680-bbfd-d7c97241f069 run=3aa093ea-587b-484b-9b20-bc5ad165d074 deleted=6 requested_by=ec9ce6a6-e491-476f-92ec-0b3c4419eeea
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources/c052bb9e-4568-4680-bbfd-d7c97241f069/runs status=200 ms=48
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/knowledge-bases/d2e3475e-0be1-4eec-99a3-7b13b9975b97/search status=200 ms=63
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources/c052bb9e-4568-4680-bbfd-d7c97241f069 status=200 ms=50
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/40956375-3ee1-4535-9c5d-81f915e0e66d/data-sources/c052bb9e-4568-4680-bbfd-d7c97241f069/runs status=200 ms=37
+_____________ test_273_delta_after_emptying_reads_every_item_again _____________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...g_0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_273_delta_after_emptying_0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_990c0127716b) at 0x7f0b6459b140>
+
+    def test_273_delta_after_emptying_reads_every_item_again(src_world, pg):
+        """R-023-1: the emptied source is reopened (the rollback path); its cursors were cleared, so
+        a delta reads every file again, also files older than the last run's start."""
+        w = src_world
+        write_tree(w["root"], FILES)
+        age_tree(w["root"], 7200)
+        source = create_fs_source(w, schedule=MANUAL)
+        full(w, source["id"])
+        assert len(documents(pg, w["kb"])) == 6 and cursors(pg, source["id"]) > 0
+        assert empty(w, source["id"]).status_code == 202
+        drain(w)
+>       assert documents(pg, w["kb"]) == [] and cursors(pg, source["id"]) == 0
+E       AssertionError: assert ([] == []
+E         
+E         Use -v to get more diff and 2 == 0)
+E        +  where 2 = cursors(<psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_990c0127716b) at 0x7f0b6459b140>, 'eed2ffe4-0a1b-4f41-86c5-1eb145afa842')
+
+tests/integration/test_273_empty_source.py:275: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 20:26:31,437 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=115
+2026-12-05 20:26:31,603 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=111
+2026-12-05 20:26:31,805 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=141
+2026-12-05 20:26:32,019 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=119
+2026-12-05 20:26:32,093 INFO ffcore.access access method=POST path=/api/v1/projects/6f17803d-29d9-4c45-8ed2-1aa58a582f33/knowledge-bases status=201 ms=71
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=115
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=111
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=141
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=119
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/6f17803d-29d9-4c45-8ed2-1aa58a582f33/knowledge-bases status=201 ms=71
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 20:26:32,190 INFO ffcore.access access method=POST path=/api/v1/projects/6f17803d-29d9-4c45-8ed2-1aa58a582f33/data-sources status=201 ms=91
+2026-12-05 20:26:32,270 INFO ffcore.access access method=POST path=/api/v1/projects/6f17803d-29d9-4c45-8ed2-1aa58a582f33/data-sources/eed2ffe4-0a1b-4f41-86c5-1eb145afa842/sync status=202 ms=77
+2026-12-05 20:26:32,430 INFO ffcore.sources source_raw source=eed2ffe4-0a1b-4f41-86c5-1eb145afa842 run=887bee86-c2c0-47b3-acda-e04ae6f96969 status=completed listed=6 added=6 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-05 20:26:32,565 INFO ffcore.knowledge.ingest gold document=b3b9a8d9-d029-41b4-b469-6a5d0fa37a17 reused=0 embedded=1
+2026-12-05 20:26:32,653 INFO ffcore.knowledge.ingest gold document=58703b78-a18c-435f-9e5f-a3c0a447c9a3 reused=0 embedded=1
+2026-12-05 20:26:32,754 INFO ffcore.knowledge.ingest gold document=9a6fddc7-3a72-46a6-bfd8-0e2162a3a2f0 reused=0 embedded=1
+2026-12-05 20:26:32,859 INFO ffcore.knowledge.ingest gold document=3e777e5c-dfaa-479a-beaa-b927099a5e60 reused=0 embedded=1
+2026-12-05 20:26:32,956 INFO ffcore.knowledge.ingest gold document=6b427317-7f7c-4343-b047-41801cfe7248 reused=0 embedded=1
+2026-12-05 20:26:33,059 INFO ffcore.knowledge.ingest gold document=45f77c68-d04c-42cb-a0e9-1833570b3ba4 reused=0 embedded=1
+2026-12-05 20:26:33,264 INFO ffcore.access access method=POST path=/api/v1/projects/6f17803d-29d9-4c45-8ed2-1aa58a582f33/data-sources/eed2ffe4-0a1b-4f41-86c5-1eb145afa842/empty status=202 ms=174
+2026-12-05 20:26:33,454 WARNING ffcore.sources source_emptied source=eed2ffe4-0a1b-4f41-86c5-1eb145afa842 run=4027425a-4174-4bff-98af-eec2c600b2f9 deleted=6 requested_by=4a84c25a-8171-489f-a31f-92bbac8d360e
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/6f17803d-29d9-4c45-8ed2-1aa58a582f33/data-sources status=201 ms=91
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/6f17803d-29d9-4c45-8ed2-1aa58a582f33/data-sources/eed2ffe4-0a1b-4f41-86c5-1eb145afa842/sync status=202 ms=77
+INFO     ffcore.sources:engine.py:468 source_raw source=eed2ffe4-0a1b-4f41-86c5-1eb145afa842 run=887bee86-c2c0-47b3-acda-e04ae6f96969 status=completed listed=6 added=6 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=b3b9a8d9-d029-41b4-b469-6a5d0fa37a17 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=58703b78-a18c-435f-9e5f-a3c0a447c9a3 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=9a6fddc7-3a72-46a6-bfd8-0e2162a3a2f0 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=3e777e5c-dfaa-479a-beaa-b927099a5e60 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=6b427317-7f7c-4343-b047-41801cfe7248 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=45f77c68-d04c-42cb-a0e9-1833570b3ba4 reused=0 embedded=1
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/6f17803d-29d9-4c45-8ed2-1aa58a582f33/data-sources/eed2ffe4-0a1b-4f41-86c5-1eb145afa842/empty status=202 ms=174
+WARNING  ffcore.sources:engine.py:804 source_emptied source=eed2ffe4-0a1b-4f41-86c5-1eb145afa842 run=4027425a-4174-4bff-98af-eec2c600b2f9 deleted=6 requested_by=4a84c25a-8171-489f-a31f-92bbac8d360e
+=========================== short test summary info ============================
+FAILED tests/integration/test_273_empty_source.py::test_273_fs_source_is_emptied_without_its_folder_and_then_deleted
+FAILED tests/integration/test_273_empty_source.py::test_273_delta_after_emptying_reads_every_item_again
+2 failed, 6 passed in 73.04s (0:01:13)
+
+=== MUTANT 2: same engine mutant, delta test without its cursor-count assertion (behaviour only)
+diff --git a/backend/ffcore/sources/engine.py b/backend/ffcore/sources/engine.py
+index 2da2212a..c5cb0cc7 100644
+--- a/backend/ffcore/sources/engine.py
++++ b/backend/ffcore/sources/engine.py
+@@ -782,11 +782,6 @@ async def run_empty(run: SyncRun, source: DataSource, *, store: VectorStore) ->
+             log.warning("source_empty_failed source=%s run=%s", source.id, run.id)
+             return {"status": "failed", "error": "prune_failed", **stats.columns()}
+         async with db.session_scope() as session:
+-            await session.execute(
+-                SourceSyncState.__table__.delete().where(
+-                    SourceSyncState.data_source_id == source.id
+-                )
+-            )
+             count_after = await session.scalar(
+                 select(func.count())
+                 .select_from(SourceItem)
+diff --git a/backend/tests/integration/test_273_empty_source.py b/backend/tests/integration/test_273_empty_source.py
+index 874da7c3..9f16271c 100644
+--- a/backend/tests/integration/test_273_empty_source.py
++++ b/backend/tests/integration/test_273_empty_source.py
+@@ -12,11 +12,15 @@ a vector store failure leaves everything in place. Afterwards `DELETE` is 204.
+ import shutil
+ from pathlib import Path
+ 
++import pytest
++
+ from ffcore.knowledge import removal
+ from ffcore.knowledge.vectorstore.base import VectorStoreError
+ from tests.integration import sources_support, test_16_2_atlassian
+ from tests.integration.conftest import audit_rows
+ from tests.integration.sources_support import (
++    API,
++    age_tree,
+     create_fs_source,
+     document_text,
+     documents,
+@@ -108,6 +112,12 @@ def assert_emptied(w, pg, source_id, before, run, marker):
+     assert [r["id"] for r in listed] == [run["id"]]
+ 
+ 
++def cursors(pg, source_id):
++    return pg.execute(
++        "SELECT count(*) FROM source_sync_state WHERE data_source_id = %s", (source_id,)
++    ).fetchone()[0]
++
++
+ def assert_deletable(w, source_id):
+     response = w["admin"].delete(sources_url(w, f"/{source_id}"))
+     assert response.status_code == 204, response.text
+@@ -124,6 +134,7 @@ def test_273_fs_source_is_emptied_without_its_folder_and_then_deleted(src_world,
+     assert blocked.status_code == 409
+     assert blocked.json()["error"]["code"] == "data_source_has_items"
+     before = ledger(pg, source["id"])
++    assert cursors(pg, source["id"]) > 0  # raw, silver and gold each kept one
+     shutil.rmtree(w["root"])  # the share is gone: emptying never lists it
+     response = empty(w, source["id"])
+     assert response.status_code == 202, response.text
+@@ -132,6 +143,7 @@ def test_273_fs_source_is_emptied_without_its_folder_and_then_deleted(src_world,
+     (run,) = drain(w)
+     run = next(r for r in runs(w, source["id"]) if r["id"] == queued["id"])
+     assert_emptied(w, pg, source["id"], before, run, "bos03z")
++    assert cursors(pg, source["id"]) == 0  # R-023-1: a later sync starts afresh
+     audited = audit_rows(pg, "empty_data_source", "success", project=w["project"])
+     assert [row[0] for row in audited] == [w["admin_id"]]
+     assert_deletable(w, source["id"])
+@@ -247,3 +259,70 @@ def test_273_vector_store_failure_leaves_everything_in_place(src_world, pg, monk
+     drain(w)
+     assert documents(pg, w["kb"]) == []
+     assert_deletable(w, source["id"])
++
++
++def test_273_delta_after_emptying_reads_every_item_again(src_world, pg):
++    """R-023-1: the emptied source is reopened (the rollback path); its cursors were cleared, so
++    a delta reads every file again, also files older than the last run's start."""
++    w = src_world
++    write_tree(w["root"], FILES)
++    age_tree(w["root"], 7200)
++    source = create_fs_source(w, schedule=MANUAL)
++    full(w, source["id"])
++    assert len(documents(pg, w["kb"])) == 6 and cursors(pg, source["id"]) > 0
++    assert empty(w, source["id"]).status_code == 202
++    drain(w)
++    assert documents(pg, w["kb"]) == []
++    shutil.rmtree(w["root"])
++    write_tree(w["root"], FILES)
++    age_tree(w["root"], 7200)  # unchanged files, older than every run: only a fresh delta sees them
++    sync(w, source["id"], mode="delta")
++    raw, *_ = drain(w)
++    assert raw["status"] == "completed" and raw["listed"] == 6, raw
++    assert len(documents(pg, w["kb"])) == 6 and found(w, "admin", "bos04z")
++
++
++def test_273_failure_after_the_vector_step_is_empty_failed_and_unlocks(src_world, pg, monkeypatch):
++    """R-023-2: an unexpected error ends the run `failed/empty_failed` (never left running), the
++    rows stay (one transaction), and the next emptying request is accepted."""
++    w = src_world
++    write_tree(w["root"], FILES)
++    source = create_fs_source(w, schedule=MANUAL)
++    full(w, source["id"])
++
++    async def broken(session, document_ids):
++        raise RuntimeError("injected after the vector step")
++
++    monkeypatch.setattr(removal, "remove_rows", broken)
++    assert empty(w, source["id"]).status_code == 202
++    with pytest.raises(RuntimeError):
++        drain(w)
++    run = next(r for r in runs(w, source["id"]) if r["empty"])
++    assert run["status"] == "failed" and run["error"] == "empty_failed"
++    assert len(documents(pg, w["kb"])) == 6  # the row changes were rolled back
++    assert {row[2] for row in ledger(pg, source["id"])} == {"active"}
++    monkeypatch.undo()
++    again = empty(w, source["id"])
++    assert again.status_code == 202, again.text
++    drain(w)
++    assert documents(pg, w["kb"]) == []
++    assert_deletable(w, source["id"])
++
++
++def test_273_paused_source_of_a_deleted_knowledge_base_is_emptied(src_world, pg):
++    """R-023-2: a paused source whose knowledge base was deleted can no longer sync (kb_deleted);
++    emptying still clears its ledger, and then it can be deleted."""
++    w = src_world
++    write_tree(w["root"], FILES)
++    source = create_fs_source(w, schedule=MANUAL)
++    full(w, source["id"])
++    paused = w["admin"].patch(sources_url(w, f"/{source['id']}"), json={"status": "paused"})
++    assert paused.status_code == 200, paused.text
++    gone = w["admin"].delete(f"{API}/projects/{w['project']}/knowledge-bases/{w['kb']}")
++    assert gone.status_code == 204, gone.text
++    assert w["admin"].get(sources_url(w, f"/{source['id']}")).json()["items"] == 6
++    assert empty(w, source["id"]).status_code == 202
++    (run,) = drain(w)
++    assert run["status"] == "completed" and run["deleted"] == 6, run
++    assert {row[2] for row in ledger(pg, source["id"])} == {"deleted"}
++    assert_deletable(w, source["id"])
+diff --git a/docs/veri-kaynaklari.md b/docs/veri-kaynaklari.md
+index 7a5f0946..b58b109f 100644
+--- a/docs/veri-kaynaklari.md
++++ b/docs/veri-kaynaklari.md
+@@ -101,8 +101,12 @@ every space).
+ 
+ Steps (project admin; each step is audited):
+ 
+-1. **Stop new runs:** set the schedule to **Manual** (or pause the source). An active source
+-   with a schedule is refused (`409 data_source_scheduled`): the next scheduled run would read
++1. **Stop new runs:** to retire the source, **pause** it (`PATCH` with `status=paused`): a paused
++   source accepts no sync at all (`409 data_source_paused`). Set the schedule to **Manual**
++   instead only when you will empty the source and reopen it: an active manual source has no
++   scheduled run, but any developer can still start **Sync now**, which reads everything again
++   (the cursors are cleared) and refills the source before you delete it. An active source with
++   a schedule is refused (`409 data_source_scheduled`): the next scheduled run would read
+    everything again.
+ 2. **Empty:** source page → **Empty source**; the confirmation names how many items go. API:
+    `POST /api/v1/projects/{pid}/data-sources/{id}/empty` → `202` with the queued run
+@@ -123,7 +127,9 @@ sync started afterwards reads the source from the beginning.
+ 
+ What stays: the run rows (the emptying run with its counts included), the audit trail
+ (`empty_data_source`, `delete_data_source`), and the item ledger, every row marked `deleted`
+-(the Items tab, filter deleted). Nothing of the documents' content stays.
++(the Items tab, filter deleted). Nothing of the documents' content stays. The
++`empty_data_source` audit row is written when the run is queued and links it (`after.id` is the
++run's id); the number of items deleted is on that run row, not in the audit row.
+ 
+ **Full rollback independent of FFCore logic:** restore the Postgres dump, the Qdrant snapshot
+ (when `VECTOR_BACKEND=qdrant`; with pgvector the vectors are in the Postgres dump) and the
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_273_delta_after_emptying_reads_every_item_again _____________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...g_0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_273_delta_after_emptying_0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_c6804ed7deb0) at 0x7f009d41cc20>
+
+    def test_273_delta_after_emptying_reads_every_item_again(src_world, pg):
+        """R-023-1: the emptied source is reopened (the rollback path); its cursors were cleared, so
+        a delta reads every file again, also files older than the last run's start."""
+        w = src_world
+        write_tree(w["root"], FILES)
+        age_tree(w["root"], 7200)
+        source = create_fs_source(w, schedule=MANUAL)
+        full(w, source["id"])
+        assert len(documents(pg, w["kb"])) == 6 and cursors(pg, source["id"]) > 0
+        assert empty(w, source["id"]).status_code == 202
+        drain(w)
+        assert documents(pg, w["kb"]) == []
+        shutil.rmtree(w["root"])
+        write_tree(w["root"], FILES)
+        age_tree(w["root"], 7200)  # unchanged files, older than every run: only a fresh delta sees them
+        sync(w, source["id"], mode="delta")
+        raw, *_ = drain(w)
+>       assert raw["status"] == "completed" and raw["listed"] == 6, raw
+E       AssertionError: {'status': 'completed', 'prune_decision': 'none', 'count_before': 6, 'count_after': 6, ...}
+E       assert ('completed' == 'completed'
+E         
+E           completed and 0 == 6)
+
+tests/integration/test_273_empty_source.py:281: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 20:27:52,097 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=322
+2026-12-05 20:27:52,330 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=160
+2026-12-05 20:27:52,597 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=183
+2026-12-05 20:27:52,836 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=139
+2026-12-05 20:27:53,228 INFO ffcore.access access method=POST path=/api/v1/projects/0659f6d1-a261-456d-ad45-084a6fce6d25/knowledge-bases status=201 ms=387
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=322
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=160
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=183
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=139
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/0659f6d1-a261-456d-ad45-084a6fce6d25/knowledge-bases status=201 ms=387
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 20:27:54,115 INFO ffcore.access access method=POST path=/api/v1/projects/0659f6d1-a261-456d-ad45-084a6fce6d25/data-sources status=201 ms=882
+2026-12-05 20:27:54,192 INFO ffcore.access access method=POST path=/api/v1/projects/0659f6d1-a261-456d-ad45-084a6fce6d25/data-sources/1e26bf9e-ee87-4b5f-ac9b-e339bf6cf6f8/sync status=202 ms=73
+2026-12-05 20:27:54,340 INFO ffcore.sources source_raw source=1e26bf9e-ee87-4b5f-ac9b-e339bf6cf6f8 run=5564d66e-caf7-4eff-a279-8ef5545d8834 status=completed listed=6 added=6 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-05 20:27:54,425 INFO ffcore.knowledge.ingest gold document=94291934-3e62-4151-9ca4-2a8606328259 reused=0 embedded=1
+2026-12-05 20:27:54,471 INFO ffcore.knowledge.ingest gold document=ef51d315-d850-45e2-afd2-bba8e33336da reused=0 embedded=1
+2026-12-05 20:27:54,509 INFO ffcore.knowledge.ingest gold document=571fe906-4dd5-45fa-8004-8cb7603d84c2 reused=0 embedded=1
+2026-12-05 20:27:54,551 INFO ffcore.knowledge.ingest gold document=eeaec43e-1d27-41d8-8923-d7823ebebb61 reused=0 embedded=1
+2026-12-05 20:27:54,594 INFO ffcore.knowledge.ingest gold document=a9d615eb-0d8a-46b1-8ea2-8c47e787b78d reused=0 embedded=1
+2026-12-05 20:27:54,631 INFO ffcore.knowledge.ingest gold document=b6879067-ae4d-4869-83db-62f80ee4e9a4 reused=0 embedded=1
+2026-12-05 20:27:54,708 INFO ffcore.access access method=POST path=/api/v1/projects/0659f6d1-a261-456d-ad45-084a6fce6d25/data-sources/1e26bf9e-ee87-4b5f-ac9b-e339bf6cf6f8/empty status=202 ms=61
+2026-12-05 20:27:54,796 WARNING ffcore.sources source_emptied source=1e26bf9e-ee87-4b5f-ac9b-e339bf6cf6f8 run=f55ad326-b04c-4d4e-86b6-bf28e5b569ab deleted=6 requested_by=c3daac80-15ab-40bf-ba82-728d05990c73
+2026-12-05 20:27:54,891 INFO ffcore.access access method=POST path=/api/v1/projects/0659f6d1-a261-456d-ad45-084a6fce6d25/data-sources/1e26bf9e-ee87-4b5f-ac9b-e339bf6cf6f8/sync status=202 ms=87
+2026-12-05 20:27:54,970 INFO ffcore.sources source_raw source=1e26bf9e-ee87-4b5f-ac9b-e339bf6cf6f8 run=856bcb4f-97a6-49bd-9f9e-b099282954fa status=completed listed=0 added=0 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/0659f6d1-a261-456d-ad45-084a6fce6d25/data-sources status=201 ms=882
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/0659f6d1-a261-456d-ad45-084a6fce6d25/data-sources/1e26bf9e-ee87-4b5f-ac9b-e339bf6cf6f8/sync status=202 ms=73
+INFO     ffcore.sources:engine.py:468 source_raw source=1e26bf9e-ee87-4b5f-ac9b-e339bf6cf6f8 run=5564d66e-caf7-4eff-a279-8ef5545d8834 status=completed listed=6 added=6 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=94291934-3e62-4151-9ca4-2a8606328259 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=ef51d315-d850-45e2-afd2-bba8e33336da reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=571fe906-4dd5-45fa-8004-8cb7603d84c2 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=eeaec43e-1d27-41d8-8923-d7823ebebb61 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=a9d615eb-0d8a-46b1-8ea2-8c47e787b78d reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=b6879067-ae4d-4869-83db-62f80ee4e9a4 reused=0 embedded=1
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/0659f6d1-a261-456d-ad45-084a6fce6d25/data-sources/1e26bf9e-ee87-4b5f-ac9b-e339bf6cf6f8/empty status=202 ms=61
+WARNING  ffcore.sources:engine.py:804 source_emptied source=1e26bf9e-ee87-4b5f-ac9b-e339bf6cf6f8 run=f55ad326-b04c-4d4e-86b6-bf28e5b569ab deleted=6 requested_by=c3daac80-15ab-40bf-ba82-728d05990c73
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/0659f6d1-a261-456d-ad45-084a6fce6d25/data-sources/1e26bf9e-ee87-4b5f-ac9b-e339bf6cf6f8/sync status=202 ms=87
+INFO     ffcore.sources:engine.py:468 source_raw source=1e26bf9e-ee87-4b5f-ac9b-e339bf6cf6f8 run=856bcb4f-97a6-49bd-9f9e-b099282954fa status=completed listed=0 added=0 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+=========================== short test summary info ============================
+FAILED tests/integration/test_273_empty_source.py::test_273_delta_after_emptying_reads_every_item_again
+1 failed, 7 deselected in 17.86s

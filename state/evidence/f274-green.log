@@ -1,0 +1,19 @@
+bash -n ok deploy/backup.sh
+bash -n ok deploy/restore.sh
+bash -n ok deploy/compose-services.sh
+
+FFCORE_COMPOSE overrides the compose command (default: docker compose), split on spaces:
+  FFCORE_COMPOSE="docker compose -p paycore -f compose.yaml -f compose.paycore.yml --profile qdrant"
+FFCORE_SVC_POSTGRES, _LANGFUSE_POSTGRES, _BACKEND, _QDRANT, _LANGFUSE_WEB, _LANGFUSE_WORKER,
+_LANGFUSE_CLICKHOUSE, _LANGFUSE_MINIO name the compose services (default: compose.yaml's
+names; deploy/compose-services.sh). --dry-run prints the resolved names and commands.
+set -euo pipefail
+
+
+FFCORE_COMPOSE overrides the compose command (default: docker compose), split on spaces:
+  FFCORE_COMPOSE="docker compose -p paycore -f compose.yaml -f compose.paycore.yml --profile qdrant"
+FFCORE_SVC_POSTGRES, _LANGFUSE_POSTGRES, _BACKEND, _QDRANT, _LANGFUSE_CLICKHOUSE,
+_LANGFUSE_MINIO name the compose services (default: compose.yaml's names;
+deploy/compose-services.sh). --dry-run prints the resolved names and commands.
+....................................................                     [100%]
+52 passed in 1.97s

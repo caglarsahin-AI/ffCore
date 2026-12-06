@@ -1,0 +1,1480 @@
+1 file reformatted
+All checks passed!
+..........FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                     [100%]
+=================================== FAILURES ===================================
+___ test_274_backup_dry_run_uses_the_mapped_names_and_the_multi_file_command ___
+
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_backup_dry_run_uses_t0/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_backup_dry_run_uses_t0')
+
+    def test_274_backup_dry_run_uses_the_mapped_names_and_the_multi_file_command(stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_COMPOSE": PAYCORE_COMPOSE, **PAYCORE}
+        result = run(BACKUP, "--out", str(tmp_path / "out"), "--dry-run", "--with-traces", env=env)
+        assert result.returncode == 0, result.stderr
+>       assert f"compose command: {PAYCORE_COMPOSE}" in result.stdout
+E       AssertionError: assert 'compose command: docker compose -p paycore --env-file .env -f compose.yaml -f compose.paycore.yml --profile qdrant --profile langfuse' in 'backup: ffcore.dump (pg_dump -Fc of the FFCore database)\n    docker compose -p paycore --env-file .env -f compose.ya...profile langfuse exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n'
+E        +  where 'backup: ffcore.dump (pg_dump -Fc of the FFCore database)\n    docker compose -p paycore --env-file .env -f compose.ya...profile langfuse exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n' = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_backup_dry_ru...fuse exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').stdout
+
+tests/unit/test_12_backup_scripts.py:175: AssertionError
+__ test_274_restore_dry_run_uses_the_mapped_names_and_the_multi_file_command ___
+
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_restore_dry_run_uses_0/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_restore_dry_run_uses_0')
+
+    def test_274_restore_dry_run_uses_the_mapped_names_and_the_multi_file_command(stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_COMPOSE": PAYCORE_COMPOSE, **PAYCORE}
+        result = run(RESTORE, "--from", str(_backup_dir(tmp_path)), "--dry-run", env=env)
+        assert result.returncode == 0, result.stderr
+>       assert f"compose command: {PAYCORE_COMPOSE}" in result.stdout
+E       assert 'compose command: docker compose -p paycore --env-file .env -f compose.yaml -f compose.paycore.yml --profile qdrant --profile langfuse' in "restore: start the Postgres services only\n    docker compose -p paycore --env-file .env -f compose.yaml -f compose.p...drant --profile langfuse up -d --wait\nrestore: done; the backend's start-up reconcile rebuilds LiteLLM's model list\n"
+E        +  where "restore: start the Postgres services only\n    docker compose -p paycore --env-file .env -f compose.yaml -f compose.p...drant --profile langfuse up -d --wait\nrestore: done; the backend's start-up reconcile rebuilds LiteLLM's model list\n" = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_restore_dry...e langfuse up -d --wait\nrestore: done; the backend\'s start-up reconcile rebuilds LiteLLM\'s model list\n', stderr='').stdout
+
+tests/unit/test_12_backup_scripts.py:202: AssertionError
+_________ test_274_backup_real_run_calls_docker_with_the_mapped_names __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_backup_real_run_calls0')
+
+    def test_274_backup_real_run_calls_docker_with_the_mapped_names(tmp_path):
+        """Not a dry run: a stub docker that says ffcore-qdrant runs; every call is recorded."""
+        bin_dir = tmp_path / "bin"
+        bin_dir.mkdir()
+        calls = tmp_path / "calls"
+        docker = bin_dir / "docker"
+        docker.write_text(
+            "#!/usr/bin/env bash\n"
+            f'echo "$*" >> {calls}\n'
+            'case " $* " in *" ps --status running --services "*) echo ffcore-qdrant ;; esac\n',
+            encoding="utf-8",
+        )
+        docker.chmod(0o755)
+        env = {**_clean(os.environ), "PATH": f"{bin_dir}:{os.environ['PATH']}"}
+        env.update({"FFCORE_COMPOSE": PAYCORE_COMPOSE, **PAYCORE})
+        out = tmp_path / "out"
+        result = run(BACKUP, "--out", str(out), env=env)
+        assert result.returncode == 0, result.stderr
+        recorded = calls.read_text(encoding="utf-8").splitlines()
+        prefix = PAYCORE_COMPOSE.removeprefix("docker ")
+        assert recorded and all(line.startswith(prefix + " ") for line in recorded), recorded
+        for expected in (
+            "exec -T ffcore-postgres sh -c",
+            "exec -T ffcore-langfuse-postgres sh -c",
+            "exec -T ffcore-backend tar -C /data/storage -cf - .",
+            "stop ffcore-qdrant",
+            "start ffcore-qdrant",
+        ):
+>           assert any(expected in line for line in recorded), expected
+E           AssertionError: exec -T ffcore-postgres sh -c
+E           assert False
+E            +  where False = any(<generator object test_274_backup_real_run_calls_docker_with_the_mapped_names.<locals>.<genexpr> at 0x7f2864e352f0>)
+
+tests/unit/test_12_backup_scripts.py:250: AssertionError
+_______________________ test_274_defaults_are_unchanged ________________________
+
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_defaults_are_unchange0/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_defaults_are_unchange0')
+
+    def test_274_defaults_are_unchanged(stub, tmp_path):
+        env, calls = stub
+        env = _clean(env)
+        backup = run(BACKUP, "--out", str(tmp_path / "out"), "--dry-run", "--with-traces", env=env)
+        assert backup.returncode == 0, backup.stderr
+>       assert "compose command: docker compose\n" in backup.stdout
+E       assert 'compose command: docker compose\n' in 'backup: ffcore.dump (pg_dump -Fc of the FFCore database)\n    docker compose exec -T postgres sh -c pg_dump -U "$POST...  docker compose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n'
+E        +  where 'backup: ffcore.dump (pg_dump -Fc of the FFCore database)\n    docker compose exec -T postgres sh -c pg_dump -U "$POST...  docker compose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n' = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_defaults_are_...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').stdout
+
+tests/unit/test_12_backup_scripts.py:261: AssertionError
+__________ test_274_every_name_is_checked[FFCORE_SVC_BACKEND-script0] __________
+
+script = PosixPath('/work/deploy/backup.sh'), name = 'FFCORE_SVC_BACKEND'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked0/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked0')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_every_name_is...p: manifest.sha256\nbackup: done: /tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked0/out (12K)\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+__________ test_274_every_name_is_checked[FFCORE_SVC_BACKEND-script1] __________
+
+script = PosixPath('/work/deploy/restore.sh'), name = 'FFCORE_SVC_BACKEND'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked1/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked1')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_every_name_...r='restore: postgres already has  tables; restore needs fresh volumes (docker compose down -v, then run this again)\n').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+____ test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_CLICKHOUSE-script0] ____
+
+script = PosixPath('/work/deploy/backup.sh')
+name = 'FFCORE_SVC_LANGFUSE_CLICKHOUSE'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked2/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked2')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_every_name_is...p: manifest.sha256\nbackup: done: /tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked2/out (12K)\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+____ test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_CLICKHOUSE-script1] ____
+
+script = PosixPath('/work/deploy/restore.sh')
+name = 'FFCORE_SVC_LANGFUSE_CLICKHOUSE'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked3/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked3')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_every_name_...r='restore: postgres already has  tables; restore needs fresh volumes (docker compose down -v, then run this again)\n').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+______ test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_MINIO-script0] _______
+
+script = PosixPath('/work/deploy/backup.sh'), name = 'FFCORE_SVC_LANGFUSE_MINIO'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked4/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked4')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_every_name_is...p: manifest.sha256\nbackup: done: /tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked4/out (12K)\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+______ test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_MINIO-script1] _______
+
+script = PosixPath('/work/deploy/restore.sh')
+name = 'FFCORE_SVC_LANGFUSE_MINIO'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked5/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked5')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_every_name_...r='restore: postgres already has  tables; restore needs fresh volumes (docker compose down -v, then run this again)\n').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+_____ test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_POSTGRES-script0] _____
+
+script = PosixPath('/work/deploy/backup.sh')
+name = 'FFCORE_SVC_LANGFUSE_POSTGRES'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked6/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked6')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_every_name_is...p: manifest.sha256\nbackup: done: /tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked6/out (12K)\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+_____ test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_POSTGRES-script1] _____
+
+script = PosixPath('/work/deploy/restore.sh')
+name = 'FFCORE_SVC_LANGFUSE_POSTGRES'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked7/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked7')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_every_name_...r='restore: postgres already has  tables; restore needs fresh volumes (docker compose down -v, then run this again)\n').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+_______ test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_WEB-script0] ________
+
+script = PosixPath('/work/deploy/backup.sh'), name = 'FFCORE_SVC_LANGFUSE_WEB'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked8/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked8')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_every_name_is...p: manifest.sha256\nbackup: done: /tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked8/out (12K)\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+_______ test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_WEB-script1] ________
+
+script = PosixPath('/work/deploy/restore.sh'), name = 'FFCORE_SVC_LANGFUSE_WEB'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked9/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked9')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_every_name_...r='restore: postgres already has  tables; restore needs fresh volumes (docker compose down -v, then run this again)\n').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+______ test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_WORKER-script0] ______
+
+script = PosixPath('/work/deploy/backup.sh')
+name = 'FFCORE_SVC_LANGFUSE_WORKER'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked10/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked10')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_every_name_is...: manifest.sha256\nbackup: done: /tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked10/out (12K)\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+______ test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_WORKER-script1] ______
+
+script = PosixPath('/work/deploy/restore.sh')
+name = 'FFCORE_SVC_LANGFUSE_WORKER'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked11/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked11')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_every_name_...r='restore: postgres already has  tables; restore needs fresh volumes (docker compose down -v, then run this again)\n').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+_________ test_274_every_name_is_checked[FFCORE_SVC_POSTGRES-script0] __________
+
+script = PosixPath('/work/deploy/backup.sh'), name = 'FFCORE_SVC_POSTGRES'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked12/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked12')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_every_name_is...: manifest.sha256\nbackup: done: /tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked12/out (12K)\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+_________ test_274_every_name_is_checked[FFCORE_SVC_POSTGRES-script1] __________
+
+script = PosixPath('/work/deploy/restore.sh'), name = 'FFCORE_SVC_POSTGRES'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked13/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked13')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_every_name_...r='restore: postgres already has  tables; restore needs fresh volumes (docker compose down -v, then run this again)\n').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+__________ test_274_every_name_is_checked[FFCORE_SVC_QDRANT-script0] ___________
+
+script = PosixPath('/work/deploy/backup.sh'), name = 'FFCORE_SVC_QDRANT'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked14/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked14')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_every_name_is...: manifest.sha256\nbackup: done: /tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked14/out (12K)\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+__________ test_274_every_name_is_checked[FFCORE_SVC_QDRANT-script1] ___________
+
+script = PosixPath('/work/deploy/restore.sh'), name = 'FFCORE_SVC_QDRANT'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked15/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_every_name_is_checked15')
+
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    @pytest.mark.parametrize("name", sorted(SERVICES))
+    def test_274_every_name_is_checked(script, name, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), name: "ffcore postgres"}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, env=env)
+>       assert result.returncode == 2
+E       AssertionError: assert 1 == 2
+E        +  where 1 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_every_name_...r='restore: postgres already has  tables; restore needs fresh volumes (docker compose down -v, then run this again)\n').returncode
+
+tests/unit/test_12_backup_scripts.py:300: AssertionError
+______ test_274_an_invalid_name_is_refused_before_anything_runs[script0-] ______
+
+script = PosixPath('/work/deploy/backup.sh'), value = ''
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re0/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re0')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+E             docker compose exec -T postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > ffcore.dump
+E         backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+E             docker compose exec -T langfuse-postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > langfuse.dump
+E         backup: knowledge_storage.tar (backend:/data/storage)
+E             docker compose exec -T backend tar -C /data/storage -cf - . > knowledge_storage.tar
+E         backup: stop qdrant
+E             docker compose stop qdrant
+E         backup: qdrant_storage.tar (qdrant:/qdrant/storage)
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -cf - . > qdrant_storage.tar
+E         backup: start qdrant
+E             docker compose start qdrant
+E         backup: counts.json (rows per table and storage files, compared by restore.sh)
+E             docker compose exec -T postgres psql ... > counts.json
+E         backup: manifest.sha256
+E             sha256sum * > manifest.sha256
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_na...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script0-a b] _____
+
+script = PosixPath('/work/deploy/backup.sh'), value = 'a b'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re1/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re1')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+E             docker compose exec -T postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > ffcore.dump
+E         backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+E             docker compose exec -T langfuse-postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > langfuse.dump
+E         backup: knowledge_storage.tar (backend:/data/storage)
+E             docker compose exec -T backend tar -C /data/storage -cf - . > knowledge_storage.tar
+E         backup: stop qdrant
+E             docker compose stop qdrant
+E         backup: qdrant_storage.tar (qdrant:/qdrant/storage)
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -cf - . > qdrant_storage.tar
+E         backup: start qdrant
+E             docker compose start qdrant
+E         backup: counts.json (rows per table and storage files, compared by restore.sh)
+E             docker compose exec -T postgres psql ... > counts.json
+E         backup: manifest.sha256
+E             sha256sum * > manifest.sha256
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_na...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+_ test_274_an_invalid_name_is_refused_before_anything_runs[script0-x;rm -rf /] _
+
+script = PosixPath('/work/deploy/backup.sh'), value = 'x;rm -rf /'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re2/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re2')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+E             docker compose exec -T postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > ffcore.dump
+E         backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+E             docker compose exec -T langfuse-postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > langfuse.dump
+E         backup: knowledge_storage.tar (backend:/data/storage)
+E             docker compose exec -T backend tar -C /data/storage -cf - . > knowledge_storage.tar
+E         backup: stop qdrant
+E             docker compose stop qdrant
+E         backup: qdrant_storage.tar (qdrant:/qdrant/storage)
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -cf - . > qdrant_storage.tar
+E         backup: start qdrant
+E             docker compose start qdrant
+E         backup: counts.json (rows per table and storage files, compared by restore.sh)
+E             docker compose exec -T postgres psql ... > counts.json
+E         backup: manifest.sha256
+E             sha256sum * > manifest.sha256
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_na...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+___ test_274_an_invalid_name_is_refused_before_anything_runs[script0-$(id)] ____
+
+script = PosixPath('/work/deploy/backup.sh'), value = '$(id)'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re3/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re3')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+E             docker compose exec -T postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > ffcore.dump
+E         backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+E             docker compose exec -T langfuse-postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > langfuse.dump
+E         backup: knowledge_storage.tar (backend:/data/storage)
+E             docker compose exec -T backend tar -C /data/storage -cf - . > knowledge_storage.tar
+E         backup: stop qdrant
+E             docker compose stop qdrant
+E         backup: qdrant_storage.tar (qdrant:/qdrant/storage)
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -cf - . > qdrant_storage.tar
+E         backup: start qdrant
+E             docker compose start qdrant
+E         backup: counts.json (rows per table and storage files, compared by restore.sh)
+E             docker compose exec -T postgres psql ... > counts.json
+E         backup: manifest.sha256
+E             sha256sum * > manifest.sha256
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_na...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script0-`id`] ____
+
+script = PosixPath('/work/deploy/backup.sh'), value = '`id`'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re4/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re4')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+E             docker compose exec -T postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > ffcore.dump
+E         backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+E             docker compose exec -T langfuse-postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > langfuse.dump
+E         backup: knowledge_storage.tar (backend:/data/storage)
+E             docker compose exec -T backend tar -C /data/storage -cf - . > knowledge_storage.tar
+E         backup: stop qdrant
+E             docker compose stop qdrant
+E         backup: qdrant_storage.tar (qdrant:/qdrant/storage)
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -cf - . > qdrant_storage.tar
+E         backup: start qdrant
+E             docker compose start qdrant
+E         backup: counts.json (rows per table and storage files, compared by restore.sh)
+E             docker compose exec -T postgres psql ... > counts.json
+E         backup: manifest.sha256
+E             sha256sum * > manifest.sha256
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_na...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script0-a|b] _____
+
+script = PosixPath('/work/deploy/backup.sh'), value = 'a|b'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re5/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re5')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+E             docker compose exec -T postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > ffcore.dump
+E         backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+E             docker compose exec -T langfuse-postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > langfuse.dump
+E         backup: knowledge_storage.tar (backend:/data/storage)
+E             docker compose exec -T backend tar -C /data/storage -cf - . > knowledge_storage.tar
+E         backup: stop qdrant
+E             docker compose stop qdrant
+E         backup: qdrant_storage.tar (qdrant:/qdrant/storage)
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -cf - . > qdrant_storage.tar
+E         backup: start qdrant
+E             docker compose start qdrant
+E         backup: counts.json (rows per table and storage files, compared by restore.sh)
+E             docker compose exec -T postgres psql ... > counts.json
+E         backup: manifest.sha256
+E             sha256sum * > manifest.sha256
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_na...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script0-a&b] _____
+
+script = PosixPath('/work/deploy/backup.sh'), value = 'a&b'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re6/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re6')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+E             docker compose exec -T postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > ffcore.dump
+E         backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+E             docker compose exec -T langfuse-postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > langfuse.dump
+E         backup: knowledge_storage.tar (backend:/data/storage)
+E             docker compose exec -T backend tar -C /data/storage -cf - . > knowledge_storage.tar
+E         backup: stop qdrant
+E             docker compose stop qdrant
+E         backup: qdrant_storage.tar (qdrant:/qdrant/storage)
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -cf - . > qdrant_storage.tar
+E         backup: start qdrant
+E             docker compose start qdrant
+E         backup: counts.json (rows per table and storage files, compared by restore.sh)
+E             docker compose exec -T postgres psql ... > counts.json
+E         backup: manifest.sha256
+E             sha256sum * > manifest.sha256
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_na...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+_____ test_274_an_invalid_name_is_refused_before_anything_runs[script0--p] _____
+
+script = PosixPath('/work/deploy/backup.sh'), value = '-p'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re7/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re7')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+E             docker compose exec -T postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > ffcore.dump
+E         backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+E             docker compose exec -T langfuse-postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > langfuse.dump
+E         backup: knowledge_storage.tar (backend:/data/storage)
+E             docker compose exec -T backend tar -C /data/storage -cf - . > knowledge_storage.tar
+E         backup: stop qdrant
+E             docker compose stop qdrant
+E         backup: qdrant_storage.tar (qdrant:/qdrant/storage)
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -cf - . > qdrant_storage.tar
+E         backup: start qdrant
+E             docker compose start qdrant
+E         backup: counts.json (rows per table and storage files, compared by restore.sh)
+E             docker compose exec -T postgres psql ... > counts.json
+E         backup: manifest.sha256
+E             sha256sum * > manifest.sha256
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_na...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script0-a/b] _____
+
+script = PosixPath('/work/deploy/backup.sh'), value = 'a/b'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re8/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re8')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+E             docker compose exec -T postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > ffcore.dump
+E         backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+E             docker compose exec -T langfuse-postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > langfuse.dump
+E         backup: knowledge_storage.tar (backend:/data/storage)
+E             docker compose exec -T backend tar -C /data/storage -cf - . > knowledge_storage.tar
+E         backup: stop qdrant
+E             docker compose stop qdrant
+E         backup: qdrant_storage.tar (qdrant:/qdrant/storage)
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -cf - . > qdrant_storage.tar
+E         backup: start qdrant
+E             docker compose start qdrant
+E         backup: counts.json (rows per table and storage files, compared by restore.sh)
+E             docker compose exec -T postgres psql ... > counts.json
+E         backup: manifest.sha256
+E             sha256sum * > manifest.sha256
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_na...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script0-a\nb] ____
+
+script = PosixPath('/work/deploy/backup.sh'), value = 'a\nb'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re9/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re9')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+E             docker compose exec -T postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > ffcore.dump
+E         backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+E             docker compose exec -T langfuse-postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > langfuse.dump
+E         backup: knowledge_storage.tar (backend:/data/storage)
+E             docker compose exec -T backend tar -C /data/storage -cf - . > knowledge_storage.tar
+E         backup: stop qdrant
+E             docker compose stop qdrant
+E         backup: qdrant_storage.tar (qdrant:/qdrant/storage)
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -cf - . > qdrant_storage.tar
+E         backup: start qdrant
+E             docker compose start qdrant
+E         backup: counts.json (rows per table and storage files, compared by restore.sh)
+E             docker compose exec -T postgres psql ... > counts.json
+E         backup: manifest.sha256
+E             sha256sum * > manifest.sha256
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_na...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script0-\xe4] ____
+
+script = PosixPath('/work/deploy/backup.sh'), value = 'ä'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re10/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re10')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+E             docker compose exec -T postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > ffcore.dump
+E         backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+E             docker compose exec -T langfuse-postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > langfuse.dump
+E         backup: knowledge_storage.tar (backend:/data/storage)
+E             docker compose exec -T backend tar -C /data/storage -cf - . > knowledge_storage.tar
+E         backup: stop qdrant
+E             docker compose stop qdrant
+E         backup: qdrant_storage.tar (qdrant:/qdrant/storage)
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -cf - . > qdrant_storage.tar
+E         backup: start qdrant
+E             docker compose start qdrant
+E         backup: counts.json (rows per table and storage files, compared by restore.sh)
+E             docker compose exec -T postgres psql ... > counts.json
+E         backup: manifest.sha256
+E             sha256sum * > manifest.sha256
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_na...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+______ test_274_an_invalid_name_is_refused_before_anything_runs[script1-] ______
+
+script = PosixPath('/work/deploy/restore.sh'), value = ''
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re11/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re11')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: restore: start the Postgres services only
+E             docker compose up -d --wait postgres langfuse-postgres
+E         restore: check the target is fresh (no tables in either database)
+E         restore: ffcore.dump -> postgres (pg_restore)
+E             docker compose exec -T postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < ffcore.dump
+E         restore: langfuse.dump -> langfuse-postgres (pg_restore)
+E             docker compose exec -T langfuse-postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < langfuse.dump
+E         restore: owner functions: no PUBLIC EXECUTE (--no-acl dropped migration 12_0001's revoke)
+E             docker compose exec -T postgres psql < REVOKE EXECUTE ... FROM PUBLIC
+E         restore: ffcore_app grants (app-role.sql) when the role exists
+E             docker compose exec -T postgres psql -f /ffcore/app-role.sql
+E         restore: knowledge_storage.tar -> backend:/data/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar backend -C /data/storage -xf - < knowledge_storage.tar
+E         restore: qdrant_storage.tar -> qdrant:/qdrant/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -xf - < qdrant_storage.tar
+E         restore: langfuse_clickhouse.tar -> langfuse-clickhouse:/var/lib/clickhouse
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-clickhouse -C /var/lib/clickhouse -xf - < langfuse_clickhouse.tar
+E         restore: langfuse_minio.tar -> langfuse-minio:/data
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-minio -C /data -xf - < langfuse_minio.tar
+E         restore: compare counts.json (before the stack starts: the restored data only)
+E             rows per table and storage files against counts.json
+E         restore: start the stack
+E             docker compose up -d --wait
+E         restore: done; the backend's start-up reconcile rebuilds LiteLLM's model list
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_...er compose up -d --wait\nrestore: done; the backend\'s start-up reconcile rebuilds LiteLLM\'s model list\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script1-a b] _____
+
+script = PosixPath('/work/deploy/restore.sh'), value = 'a b'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re12/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re12')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: restore: start the Postgres services only
+E             docker compose up -d --wait postgres langfuse-postgres
+E         restore: check the target is fresh (no tables in either database)
+E         restore: ffcore.dump -> postgres (pg_restore)
+E             docker compose exec -T postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < ffcore.dump
+E         restore: langfuse.dump -> langfuse-postgres (pg_restore)
+E             docker compose exec -T langfuse-postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < langfuse.dump
+E         restore: owner functions: no PUBLIC EXECUTE (--no-acl dropped migration 12_0001's revoke)
+E             docker compose exec -T postgres psql < REVOKE EXECUTE ... FROM PUBLIC
+E         restore: ffcore_app grants (app-role.sql) when the role exists
+E             docker compose exec -T postgres psql -f /ffcore/app-role.sql
+E         restore: knowledge_storage.tar -> backend:/data/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar backend -C /data/storage -xf - < knowledge_storage.tar
+E         restore: qdrant_storage.tar -> qdrant:/qdrant/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -xf - < qdrant_storage.tar
+E         restore: langfuse_clickhouse.tar -> langfuse-clickhouse:/var/lib/clickhouse
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-clickhouse -C /var/lib/clickhouse -xf - < langfuse_clickhouse.tar
+E         restore: langfuse_minio.tar -> langfuse-minio:/data
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-minio -C /data -xf - < langfuse_minio.tar
+E         restore: compare counts.json (before the stack starts: the restored data only)
+E             rows per table and storage files against counts.json
+E         restore: start the stack
+E             docker compose up -d --wait
+E         restore: done; the backend's start-up reconcile rebuilds LiteLLM's model list
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_...er compose up -d --wait\nrestore: done; the backend\'s start-up reconcile rebuilds LiteLLM\'s model list\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+_ test_274_an_invalid_name_is_refused_before_anything_runs[script1-x;rm -rf /] _
+
+script = PosixPath('/work/deploy/restore.sh'), value = 'x;rm -rf /'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re13/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re13')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: restore: start the Postgres services only
+E             docker compose up -d --wait postgres langfuse-postgres
+E         restore: check the target is fresh (no tables in either database)
+E         restore: ffcore.dump -> postgres (pg_restore)
+E             docker compose exec -T postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < ffcore.dump
+E         restore: langfuse.dump -> langfuse-postgres (pg_restore)
+E             docker compose exec -T langfuse-postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < langfuse.dump
+E         restore: owner functions: no PUBLIC EXECUTE (--no-acl dropped migration 12_0001's revoke)
+E             docker compose exec -T postgres psql < REVOKE EXECUTE ... FROM PUBLIC
+E         restore: ffcore_app grants (app-role.sql) when the role exists
+E             docker compose exec -T postgres psql -f /ffcore/app-role.sql
+E         restore: knowledge_storage.tar -> backend:/data/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar backend -C /data/storage -xf - < knowledge_storage.tar
+E         restore: qdrant_storage.tar -> qdrant:/qdrant/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -xf - < qdrant_storage.tar
+E         restore: langfuse_clickhouse.tar -> langfuse-clickhouse:/var/lib/clickhouse
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-clickhouse -C /var/lib/clickhouse -xf - < langfuse_clickhouse.tar
+E         restore: langfuse_minio.tar -> langfuse-minio:/data
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-minio -C /data -xf - < langfuse_minio.tar
+E         restore: compare counts.json (before the stack starts: the restored data only)
+E             rows per table and storage files against counts.json
+E         restore: start the stack
+E             docker compose up -d --wait
+E         restore: done; the backend's start-up reconcile rebuilds LiteLLM's model list
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_...er compose up -d --wait\nrestore: done; the backend\'s start-up reconcile rebuilds LiteLLM\'s model list\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+___ test_274_an_invalid_name_is_refused_before_anything_runs[script1-$(id)] ____
+
+script = PosixPath('/work/deploy/restore.sh'), value = '$(id)'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re14/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re14')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: restore: start the Postgres services only
+E             docker compose up -d --wait postgres langfuse-postgres
+E         restore: check the target is fresh (no tables in either database)
+E         restore: ffcore.dump -> postgres (pg_restore)
+E             docker compose exec -T postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < ffcore.dump
+E         restore: langfuse.dump -> langfuse-postgres (pg_restore)
+E             docker compose exec -T langfuse-postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < langfuse.dump
+E         restore: owner functions: no PUBLIC EXECUTE (--no-acl dropped migration 12_0001's revoke)
+E             docker compose exec -T postgres psql < REVOKE EXECUTE ... FROM PUBLIC
+E         restore: ffcore_app grants (app-role.sql) when the role exists
+E             docker compose exec -T postgres psql -f /ffcore/app-role.sql
+E         restore: knowledge_storage.tar -> backend:/data/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar backend -C /data/storage -xf - < knowledge_storage.tar
+E         restore: qdrant_storage.tar -> qdrant:/qdrant/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -xf - < qdrant_storage.tar
+E         restore: langfuse_clickhouse.tar -> langfuse-clickhouse:/var/lib/clickhouse
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-clickhouse -C /var/lib/clickhouse -xf - < langfuse_clickhouse.tar
+E         restore: langfuse_minio.tar -> langfuse-minio:/data
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-minio -C /data -xf - < langfuse_minio.tar
+E         restore: compare counts.json (before the stack starts: the restored data only)
+E             rows per table and storage files against counts.json
+E         restore: start the stack
+E             docker compose up -d --wait
+E         restore: done; the backend's start-up reconcile rebuilds LiteLLM's model list
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_...er compose up -d --wait\nrestore: done; the backend\'s start-up reconcile rebuilds LiteLLM\'s model list\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script1-`id`] ____
+
+script = PosixPath('/work/deploy/restore.sh'), value = '`id`'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re15/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re15')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: restore: start the Postgres services only
+E             docker compose up -d --wait postgres langfuse-postgres
+E         restore: check the target is fresh (no tables in either database)
+E         restore: ffcore.dump -> postgres (pg_restore)
+E             docker compose exec -T postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < ffcore.dump
+E         restore: langfuse.dump -> langfuse-postgres (pg_restore)
+E             docker compose exec -T langfuse-postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < langfuse.dump
+E         restore: owner functions: no PUBLIC EXECUTE (--no-acl dropped migration 12_0001's revoke)
+E             docker compose exec -T postgres psql < REVOKE EXECUTE ... FROM PUBLIC
+E         restore: ffcore_app grants (app-role.sql) when the role exists
+E             docker compose exec -T postgres psql -f /ffcore/app-role.sql
+E         restore: knowledge_storage.tar -> backend:/data/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar backend -C /data/storage -xf - < knowledge_storage.tar
+E         restore: qdrant_storage.tar -> qdrant:/qdrant/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -xf - < qdrant_storage.tar
+E         restore: langfuse_clickhouse.tar -> langfuse-clickhouse:/var/lib/clickhouse
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-clickhouse -C /var/lib/clickhouse -xf - < langfuse_clickhouse.tar
+E         restore: langfuse_minio.tar -> langfuse-minio:/data
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-minio -C /data -xf - < langfuse_minio.tar
+E         restore: compare counts.json (before the stack starts: the restored data only)
+E             rows per table and storage files against counts.json
+E         restore: start the stack
+E             docker compose up -d --wait
+E         restore: done; the backend's start-up reconcile rebuilds LiteLLM's model list
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_...er compose up -d --wait\nrestore: done; the backend\'s start-up reconcile rebuilds LiteLLM\'s model list\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script1-a|b] _____
+
+script = PosixPath('/work/deploy/restore.sh'), value = 'a|b'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re16/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re16')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: restore: start the Postgres services only
+E             docker compose up -d --wait postgres langfuse-postgres
+E         restore: check the target is fresh (no tables in either database)
+E         restore: ffcore.dump -> postgres (pg_restore)
+E             docker compose exec -T postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < ffcore.dump
+E         restore: langfuse.dump -> langfuse-postgres (pg_restore)
+E             docker compose exec -T langfuse-postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < langfuse.dump
+E         restore: owner functions: no PUBLIC EXECUTE (--no-acl dropped migration 12_0001's revoke)
+E             docker compose exec -T postgres psql < REVOKE EXECUTE ... FROM PUBLIC
+E         restore: ffcore_app grants (app-role.sql) when the role exists
+E             docker compose exec -T postgres psql -f /ffcore/app-role.sql
+E         restore: knowledge_storage.tar -> backend:/data/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar backend -C /data/storage -xf - < knowledge_storage.tar
+E         restore: qdrant_storage.tar -> qdrant:/qdrant/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -xf - < qdrant_storage.tar
+E         restore: langfuse_clickhouse.tar -> langfuse-clickhouse:/var/lib/clickhouse
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-clickhouse -C /var/lib/clickhouse -xf - < langfuse_clickhouse.tar
+E         restore: langfuse_minio.tar -> langfuse-minio:/data
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-minio -C /data -xf - < langfuse_minio.tar
+E         restore: compare counts.json (before the stack starts: the restored data only)
+E             rows per table and storage files against counts.json
+E         restore: start the stack
+E             docker compose up -d --wait
+E         restore: done; the backend's start-up reconcile rebuilds LiteLLM's model list
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_...er compose up -d --wait\nrestore: done; the backend\'s start-up reconcile rebuilds LiteLLM\'s model list\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script1-a&b] _____
+
+script = PosixPath('/work/deploy/restore.sh'), value = 'a&b'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re17/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re17')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: restore: start the Postgres services only
+E             docker compose up -d --wait postgres langfuse-postgres
+E         restore: check the target is fresh (no tables in either database)
+E         restore: ffcore.dump -> postgres (pg_restore)
+E             docker compose exec -T postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < ffcore.dump
+E         restore: langfuse.dump -> langfuse-postgres (pg_restore)
+E             docker compose exec -T langfuse-postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < langfuse.dump
+E         restore: owner functions: no PUBLIC EXECUTE (--no-acl dropped migration 12_0001's revoke)
+E             docker compose exec -T postgres psql < REVOKE EXECUTE ... FROM PUBLIC
+E         restore: ffcore_app grants (app-role.sql) when the role exists
+E             docker compose exec -T postgres psql -f /ffcore/app-role.sql
+E         restore: knowledge_storage.tar -> backend:/data/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar backend -C /data/storage -xf - < knowledge_storage.tar
+E         restore: qdrant_storage.tar -> qdrant:/qdrant/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -xf - < qdrant_storage.tar
+E         restore: langfuse_clickhouse.tar -> langfuse-clickhouse:/var/lib/clickhouse
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-clickhouse -C /var/lib/clickhouse -xf - < langfuse_clickhouse.tar
+E         restore: langfuse_minio.tar -> langfuse-minio:/data
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-minio -C /data -xf - < langfuse_minio.tar
+E         restore: compare counts.json (before the stack starts: the restored data only)
+E             rows per table and storage files against counts.json
+E         restore: start the stack
+E             docker compose up -d --wait
+E         restore: done; the backend's start-up reconcile rebuilds LiteLLM's model list
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_...er compose up -d --wait\nrestore: done; the backend\'s start-up reconcile rebuilds LiteLLM\'s model list\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+_____ test_274_an_invalid_name_is_refused_before_anything_runs[script1--p] _____
+
+script = PosixPath('/work/deploy/restore.sh'), value = '-p'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re18/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re18')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: restore: start the Postgres services only
+E             docker compose up -d --wait postgres langfuse-postgres
+E         restore: check the target is fresh (no tables in either database)
+E         restore: ffcore.dump -> postgres (pg_restore)
+E             docker compose exec -T postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < ffcore.dump
+E         restore: langfuse.dump -> langfuse-postgres (pg_restore)
+E             docker compose exec -T langfuse-postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < langfuse.dump
+E         restore: owner functions: no PUBLIC EXECUTE (--no-acl dropped migration 12_0001's revoke)
+E             docker compose exec -T postgres psql < REVOKE EXECUTE ... FROM PUBLIC
+E         restore: ffcore_app grants (app-role.sql) when the role exists
+E             docker compose exec -T postgres psql -f /ffcore/app-role.sql
+E         restore: knowledge_storage.tar -> backend:/data/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar backend -C /data/storage -xf - < knowledge_storage.tar
+E         restore: qdrant_storage.tar -> qdrant:/qdrant/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -xf - < qdrant_storage.tar
+E         restore: langfuse_clickhouse.tar -> langfuse-clickhouse:/var/lib/clickhouse
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-clickhouse -C /var/lib/clickhouse -xf - < langfuse_clickhouse.tar
+E         restore: langfuse_minio.tar -> langfuse-minio:/data
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-minio -C /data -xf - < langfuse_minio.tar
+E         restore: compare counts.json (before the stack starts: the restored data only)
+E             rows per table and storage files against counts.json
+E         restore: start the stack
+E             docker compose up -d --wait
+E         restore: done; the backend's start-up reconcile rebuilds LiteLLM's model list
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_...er compose up -d --wait\nrestore: done; the backend\'s start-up reconcile rebuilds LiteLLM\'s model list\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script1-a/b] _____
+
+script = PosixPath('/work/deploy/restore.sh'), value = 'a/b'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re19/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re19')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: restore: start the Postgres services only
+E             docker compose up -d --wait postgres langfuse-postgres
+E         restore: check the target is fresh (no tables in either database)
+E         restore: ffcore.dump -> postgres (pg_restore)
+E             docker compose exec -T postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < ffcore.dump
+E         restore: langfuse.dump -> langfuse-postgres (pg_restore)
+E             docker compose exec -T langfuse-postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < langfuse.dump
+E         restore: owner functions: no PUBLIC EXECUTE (--no-acl dropped migration 12_0001's revoke)
+E             docker compose exec -T postgres psql < REVOKE EXECUTE ... FROM PUBLIC
+E         restore: ffcore_app grants (app-role.sql) when the role exists
+E             docker compose exec -T postgres psql -f /ffcore/app-role.sql
+E         restore: knowledge_storage.tar -> backend:/data/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar backend -C /data/storage -xf - < knowledge_storage.tar
+E         restore: qdrant_storage.tar -> qdrant:/qdrant/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -xf - < qdrant_storage.tar
+E         restore: langfuse_clickhouse.tar -> langfuse-clickhouse:/var/lib/clickhouse
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-clickhouse -C /var/lib/clickhouse -xf - < langfuse_clickhouse.tar
+E         restore: langfuse_minio.tar -> langfuse-minio:/data
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-minio -C /data -xf - < langfuse_minio.tar
+E         restore: compare counts.json (before the stack starts: the restored data only)
+E             rows per table and storage files against counts.json
+E         restore: start the stack
+E             docker compose up -d --wait
+E         restore: done; the backend's start-up reconcile rebuilds LiteLLM's model list
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_...er compose up -d --wait\nrestore: done; the backend\'s start-up reconcile rebuilds LiteLLM\'s model list\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script1-a\nb] ____
+
+script = PosixPath('/work/deploy/restore.sh'), value = 'a\nb'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re20/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re20')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: restore: start the Postgres services only
+E             docker compose up -d --wait postgres langfuse-postgres
+E         restore: check the target is fresh (no tables in either database)
+E         restore: ffcore.dump -> postgres (pg_restore)
+E             docker compose exec -T postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < ffcore.dump
+E         restore: langfuse.dump -> langfuse-postgres (pg_restore)
+E             docker compose exec -T langfuse-postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < langfuse.dump
+E         restore: owner functions: no PUBLIC EXECUTE (--no-acl dropped migration 12_0001's revoke)
+E             docker compose exec -T postgres psql < REVOKE EXECUTE ... FROM PUBLIC
+E         restore: ffcore_app grants (app-role.sql) when the role exists
+E             docker compose exec -T postgres psql -f /ffcore/app-role.sql
+E         restore: knowledge_storage.tar -> backend:/data/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar backend -C /data/storage -xf - < knowledge_storage.tar
+E         restore: qdrant_storage.tar -> qdrant:/qdrant/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -xf - < qdrant_storage.tar
+E         restore: langfuse_clickhouse.tar -> langfuse-clickhouse:/var/lib/clickhouse
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-clickhouse -C /var/lib/clickhouse -xf - < langfuse_clickhouse.tar
+E         restore: langfuse_minio.tar -> langfuse-minio:/data
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-minio -C /data -xf - < langfuse_minio.tar
+E         restore: compare counts.json (before the stack starts: the restored data only)
+E             rows per table and storage files against counts.json
+E         restore: start the stack
+E             docker compose up -d --wait
+E         restore: done; the backend's start-up reconcile rebuilds LiteLLM's model list
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_...er compose up -d --wait\nrestore: done; the backend\'s start-up reconcile rebuilds LiteLLM\'s model list\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+____ test_274_an_invalid_name_is_refused_before_anything_runs[script1-\xe4] ____
+
+script = PosixPath('/work/deploy/restore.sh'), value = 'ä'
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re21/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_invalid_name_is_re21')
+
+    @pytest.mark.parametrize(
+        "value", ["", "a b", "x;rm -rf /", "$(id)", "`id`", "a|b", "a&b", "-p", "a/b", "a\nb", "ä"]
+    )
+    @pytest.mark.parametrize("script", [BACKUP, RESTORE])
+    def test_274_an_invalid_name_is_refused_before_anything_runs(script, value, stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "FFCORE_SVC_POSTGRES": value}
+        flag = (
+            ["--out", str(tmp_path / "out")]
+            if script == BACKUP
+            else ["--from", str(_backup_dir(tmp_path))]
+        )
+        result = run(script, *flag, "--dry-run", env=env)
+>       assert result.returncode == 2, result.stdout
+E       AssertionError: restore: start the Postgres services only
+E             docker compose up -d --wait postgres langfuse-postgres
+E         restore: check the target is fresh (no tables in either database)
+E         restore: ffcore.dump -> postgres (pg_restore)
+E             docker compose exec -T postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < ffcore.dump
+E         restore: langfuse.dump -> langfuse-postgres (pg_restore)
+E             docker compose exec -T langfuse-postgres sh -c pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl --exit-on-error < langfuse.dump
+E         restore: owner functions: no PUBLIC EXECUTE (--no-acl dropped migration 12_0001's revoke)
+E             docker compose exec -T postgres psql < REVOKE EXECUTE ... FROM PUBLIC
+E         restore: ffcore_app grants (app-role.sql) when the role exists
+E             docker compose exec -T postgres psql -f /ffcore/app-role.sql
+E         restore: knowledge_storage.tar -> backend:/data/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar backend -C /data/storage -xf - < knowledge_storage.tar
+E         restore: qdrant_storage.tar -> qdrant:/qdrant/storage
+E             docker compose run --rm --no-deps -T --entrypoint tar qdrant -C /qdrant/storage -xf - < qdrant_storage.tar
+E         restore: langfuse_clickhouse.tar -> langfuse-clickhouse:/var/lib/clickhouse
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-clickhouse -C /var/lib/clickhouse -xf - < langfuse_clickhouse.tar
+E         restore: langfuse_minio.tar -> langfuse-minio:/data
+E             docker compose run --rm --no-deps -T --entrypoint tar langfuse-minio -C /data -xf - < langfuse_minio.tar
+E         restore: compare counts.json (before the stack starts: the restored data only)
+E             rows per table and storage files against counts.json
+E         restore: start the stack
+E             docker compose up -d --wait
+E         restore: done; the backend's start-up reconcile rebuilds LiteLLM's model list
+E         
+E       assert 0 == 2
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/restore.sh', '--from', '/tmp/pytest-of-root/pytest-0/test_274_an_invalid_...er compose up -d --wait\nrestore: done; the backend\'s start-up reconcile rebuilds LiteLLM\'s model list\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:319: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_12_backup_scripts.py::test_274_backup_dry_run_uses_the_mapped_names_and_the_multi_file_command
+FAILED tests/unit/test_12_backup_scripts.py::test_274_restore_dry_run_uses_the_mapped_names_and_the_multi_file_command
+FAILED tests/unit/test_12_backup_scripts.py::test_274_backup_real_run_calls_docker_with_the_mapped_names
+FAILED tests/unit/test_12_backup_scripts.py::test_274_defaults_are_unchanged
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_BACKEND-script0]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_BACKEND-script1]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_CLICKHOUSE-script0]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_CLICKHOUSE-script1]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_MINIO-script0]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_MINIO-script1]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_POSTGRES-script0]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_POSTGRES-script1]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_WEB-script0]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_WEB-script1]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_WORKER-script0]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_LANGFUSE_WORKER-script1]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_POSTGRES-script0]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_POSTGRES-script1]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_QDRANT-script0]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_every_name_is_checked[FFCORE_SVC_QDRANT-script1]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script0-]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script0-a b]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script0-x;rm -rf /]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script0-$(id)]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script0-`id`]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script0-a|b]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script0-a&b]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script0--p]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script0-a/b]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script0-a\nb]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script0-\xe4]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script1-]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script1-a b]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script1-x;rm -rf /]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script1-$(id)]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script1-`id`]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script1-a|b]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script1-a&b]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script1--p]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script1-a/b]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script1-a\nb]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_invalid_name_is_refused_before_anything_runs[script1-\xe4]
+42 failed, 10 passed in 2.14s

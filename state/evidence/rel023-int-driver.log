@@ -1,0 +1,8 @@
+=== rel023 624b9d10 2026-12-06 06:28:43 :: tests/integration -q
+ Container ffcore-rel023-mcp-sql-1  Healthy
+up exit=0
+1610 passed, 72 skipped, 5 warnings in 1805.53s (0:30:05)
+pytest exit=0
+worker memory.peak at end: 
+ Volume ffcore-rel023_langfuse_clickhouse_logs  Removed
+done

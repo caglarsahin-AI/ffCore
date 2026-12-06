@@ -1,0 +1,128 @@
+F...F................................................................... [ 62%]
+............................................                             [100%]
+=================================== FAILURES ===================================
+______ test_273_fs_source_is_emptied_without_its_folder_and_then_deleted _______
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...d_0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_273_fs_source_is_emptied_0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_a92fca84b609) at 0x7fe42847f2f0>
+
+    def test_273_fs_source_is_emptied_without_its_folder_and_then_deleted(src_world, pg):
+        w = src_world
+        write_tree(w["root"], FILES)
+        source = create_fs_source(w)
+        full(w, source["id"])
+        assert len(documents(pg, w["kb"])) == 6
+        blocked = w["admin"].delete(sources_url(w, f"/{source['id']}"))
+        assert blocked.status_code == 409
+        assert blocked.json()["error"]["code"] == "data_source_has_items"
+        before = ledger(pg, source["id"])
+        shutil.rmtree(w["root"])  # the share is gone: emptying never lists it
+        response = empty(w, source["id"])
+>       assert response.status_code == 202, response.text
+E       AssertionError: {"error":{"message":"This source syncs on a schedule; pause it or set its schedule to manual first.","type":"conflict_error","code":"data_source_scheduled"}}
+E       assert 409 == 202
+E        +  where 409 = <Response [409 Conflict]>.status_code
+
+tests/integration/test_273_empty_source.py:127: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 19:48:17,503 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=208
+2026-12-05 19:48:17,709 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=123
+2026-12-05 19:48:17,907 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=127
+2026-12-05 19:48:18,104 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=123
+2026-12-05 19:48:18,328 INFO ffcore.access access method=POST path=/api/v1/projects/faae6d16-4042-4c6a-b201-cdb633f67630/knowledge-bases status=201 ms=220
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=208
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=123
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=127
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=123
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/faae6d16-4042-4c6a-b201-cdb633f67630/knowledge-bases status=201 ms=220
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 19:48:18,829 INFO ffcore.access access method=POST path=/api/v1/projects/faae6d16-4042-4c6a-b201-cdb633f67630/data-sources status=201 ms=496
+2026-12-05 19:48:18,916 INFO ffcore.access access method=POST path=/api/v1/projects/faae6d16-4042-4c6a-b201-cdb633f67630/data-sources/4010f490-a9b9-4f2e-ae59-3f5e9f77aa55/sync status=202 ms=83
+2026-12-05 19:48:19,057 INFO ffcore.sources source_raw source=4010f490-a9b9-4f2e-ae59-3f5e9f77aa55 run=91c5d1ba-1072-466d-ab15-1a735df2ce75 status=completed listed=6 added=6 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-05 19:48:19,163 INFO ffcore.knowledge.ingest gold document=764faf42-eaf8-4a5f-a416-2c20a9eb3005 reused=0 embedded=1
+2026-12-05 19:48:19,229 INFO ffcore.knowledge.ingest gold document=a95e6e25-2eec-4441-ac46-2eac78c66a08 reused=0 embedded=1
+2026-12-05 19:48:19,295 INFO ffcore.knowledge.ingest gold document=e92b0221-0067-477d-83ed-93ca40064288 reused=0 embedded=1
+2026-12-05 19:48:19,353 INFO ffcore.knowledge.ingest gold document=22c4aeff-fde3-45b1-a716-148272197cfc reused=0 embedded=1
+2026-12-05 19:48:19,427 INFO ffcore.knowledge.ingest gold document=83c96c3e-a550-476d-ba71-338f5fbc6b38 reused=0 embedded=1
+2026-12-05 19:48:19,536 INFO ffcore.knowledge.ingest gold document=492cbd1e-5db4-4c13-af4c-67ea7a364c74 reused=0 embedded=1
+2026-12-05 19:48:19,710 INFO ffcore.access access method=DELETE path=/api/v1/projects/faae6d16-4042-4c6a-b201-cdb633f67630/data-sources/4010f490-a9b9-4f2e-ae59-3f5e9f77aa55 status=409 ms=146
+2026-12-05 19:48:19,788 INFO ffcore.access access method=POST path=/api/v1/projects/faae6d16-4042-4c6a-b201-cdb633f67630/data-sources/4010f490-a9b9-4f2e-ae59-3f5e9f77aa55/empty status=409 ms=71
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/faae6d16-4042-4c6a-b201-cdb633f67630/data-sources status=201 ms=496
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/faae6d16-4042-4c6a-b201-cdb633f67630/data-sources/4010f490-a9b9-4f2e-ae59-3f5e9f77aa55/sync status=202 ms=83
+INFO     ffcore.sources:engine.py:468 source_raw source=4010f490-a9b9-4f2e-ae59-3f5e9f77aa55 run=91c5d1ba-1072-466d-ab15-1a735df2ce75 status=completed listed=6 added=6 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=764faf42-eaf8-4a5f-a416-2c20a9eb3005 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=a95e6e25-2eec-4441-ac46-2eac78c66a08 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=e92b0221-0067-477d-83ed-93ca40064288 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=22c4aeff-fde3-45b1-a716-148272197cfc reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=83c96c3e-a550-476d-ba71-338f5fbc6b38 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=492cbd1e-5db4-4c13-af4c-67ea7a364c74 reused=0 embedded=1
+INFO     ffcore.access:logging.py:263 access method=DELETE path=/api/v1/projects/faae6d16-4042-4c6a-b201-cdb633f67630/data-sources/4010f490-a9b9-4f2e-ae59-3f5e9f77aa55 status=409 ms=146
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/faae6d16-4042-4c6a-b201-cdb633f67630/data-sources/4010f490-a9b9-4f2e-ae59-3f5e9f77aa55/empty status=409 ms=71
+___________ test_273_vector_store_failure_leaves_everything_in_place ___________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...e_0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_273_vector_store_failure_0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_a92fca84b609) at 0x7fe424112030>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe3b8733830>
+
+    def test_273_vector_store_failure_leaves_everything_in_place(src_world, pg, monkeypatch):
+        w = src_world
+        write_tree(w["root"], FILES)
+        source = create_fs_source(w)
+        full(w, source["id"])
+        before = ledger(pg, source["id"])
+    
+        async def broken(store, document_ids):
+            raise VectorStoreError("vector_store_unavailable", "injected")
+    
+        monkeypatch.setattr(removal, "remove_vectors", broken)
+>       assert empty(w, source["id"]).status_code == 202
+E       AssertionError: assert 409 == 202
+E        +  where 409 = <Response [409 Conflict]>.status_code
+E        +    where <Response [409 Conflict]> = empty({'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...e_0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_273_vector_store_failure_0/sources/paylasim'), ...}, '0cf68108-f6a0-4a20-92f7-853fdef72acd')
+
+tests/integration/test_273_empty_source.py:230: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-05 19:48:48,454 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=111
+2026-12-05 19:48:48,619 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=107
+2026-12-05 19:48:48,792 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=105
+2026-12-05 19:48:48,953 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=104
+2026-12-05 19:48:49,011 INFO ffcore.access access method=POST path=/api/v1/projects/b7cff6e6-95cd-43e0-a6e8-bd984fa017bd/knowledge-bases status=201 ms=55
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=111
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=107
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=105
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=104
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/b7cff6e6-95cd-43e0-a6e8-bd984fa017bd/knowledge-bases status=201 ms=55
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 19:48:49,085 INFO ffcore.access access method=POST path=/api/v1/projects/b7cff6e6-95cd-43e0-a6e8-bd984fa017bd/data-sources status=201 ms=68
+2026-12-05 19:48:49,151 INFO ffcore.access access method=POST path=/api/v1/projects/b7cff6e6-95cd-43e0-a6e8-bd984fa017bd/data-sources/0cf68108-f6a0-4a20-92f7-853fdef72acd/sync status=202 ms=62
+2026-12-05 19:48:49,267 INFO ffcore.sources source_raw source=0cf68108-f6a0-4a20-92f7-853fdef72acd run=686cf93e-daca-43c6-9ff3-9898681cbc1e status=completed listed=6 added=6 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-05 19:48:49,337 INFO ffcore.knowledge.ingest gold document=a5b00237-b813-4704-b2e8-abf807246af8 reused=0 embedded=1
+2026-12-05 19:48:49,379 INFO ffcore.knowledge.ingest gold document=533d1cd7-ddf4-48dd-914c-df4f4df88a44 reused=0 embedded=1
+2026-12-05 19:48:49,420 INFO ffcore.knowledge.ingest gold document=3586b826-cb3b-4cd3-8949-05301d9be2e1 reused=0 embedded=1
+2026-12-05 19:48:49,461 INFO ffcore.knowledge.ingest gold document=efaabfec-d0b2-46c1-b587-c4611456d7bf reused=0 embedded=1
+2026-12-05 19:48:49,500 INFO ffcore.knowledge.ingest gold document=ddc0dc5a-d56f-4f2e-aae4-93ef762e1ceb reused=0 embedded=1
+2026-12-05 19:48:49,544 INFO ffcore.knowledge.ingest gold document=6e797fd8-c9cb-4da5-949c-d6248b0d2bea reused=0 embedded=1
+2026-12-05 19:48:49,642 INFO ffcore.access access method=POST path=/api/v1/projects/b7cff6e6-95cd-43e0-a6e8-bd984fa017bd/data-sources/0cf68108-f6a0-4a20-92f7-853fdef72acd/empty status=409 ms=77
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/b7cff6e6-95cd-43e0-a6e8-bd984fa017bd/data-sources status=201 ms=68
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/b7cff6e6-95cd-43e0-a6e8-bd984fa017bd/data-sources/0cf68108-f6a0-4a20-92f7-853fdef72acd/sync status=202 ms=62
+INFO     ffcore.sources:engine.py:468 source_raw source=0cf68108-f6a0-4a20-92f7-853fdef72acd run=686cf93e-daca-43c6-9ff3-9898681cbc1e status=completed listed=6 added=6 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=a5b00237-b813-4704-b2e8-abf807246af8 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=533d1cd7-ddf4-48dd-914c-df4f4df88a44 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=3586b826-cb3b-4cd3-8949-05301d9be2e1 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=efaabfec-d0b2-46c1-b587-c4611456d7bf reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=ddc0dc5a-d56f-4f2e-aae4-93ef762e1ceb reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:677 gold document=6e797fd8-c9cb-4da5-949c-d6248b0d2bea reused=0 embedded=1
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/b7cff6e6-95cd-43e0-a6e8-bd984fa017bd/data-sources/0cf68108-f6a0-4a20-92f7-853fdef72acd/empty status=409 ms=77
+=============================== warnings summary ===============================
+tests/integration/test_16_3_2_acl_groups.py::test_16_3_2_acl_groups_lists_every_reported_group_with_counts
+  sys:1: SAWarning: SELECT statement has a cartesian product between FROM element(s) "g" and FROM element "source_items".  Apply join condition(s) between each element to resolve.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_273_empty_source.py::test_273_fs_source_is_emptied_without_its_folder_and_then_deleted
+FAILED tests/integration/test_273_empty_source.py::test_273_vector_store_failure_leaves_everything_in_place
+2 failed, 114 passed, 1 warning in 1211.78s (0:20:11)

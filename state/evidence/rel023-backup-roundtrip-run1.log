@@ -1,0 +1,570 @@
+=== rel023 round trip 624b9d10 2026-12-06 06:03:25
+
+##### case (a): no qdrant service, VECTOR_BACKEND=pgvector
+ Volume ffcore-rel023_langfuse_clickhouse_logs  Removed
+ Container ffcore-rel023-mcp-search-1  Healthy
+CHECK ok: up (a)
+backend VECTOR_BACKEND=pgvector
+{"project_id": "fac30e65-46b2-422d-8605-a81fc757a515", "knowledge_base_id": "2710b15f-4da2-4d8c-b0d8-ae0d63daf26d", "document_id": "406ce045-8318-44c3-87cb-e65462aec8b7", "document_sha256": "2a39472059c88a33b33433430c0393cab3fd6590b8b897a2c9cc1e742ca5d6a2"}
+CHECK ok: seed
+backup: compose command: docker compose -p ffcore-rel023 --env-file .env.test --env-file tests/e2e/scenarios/e2e.env -f compose.yaml -f C:/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/s/614804430694/scratchpad/rel023-net.yml
+backup: services: FFCORE_SVC_POSTGRES=postgres FFCORE_SVC_LANGFUSE_POSTGRES=langfuse-postgres FFCORE_SVC_BACKEND=backend FFCORE_SVC_QDRANT=ffcore-qdrant FFCORE_SVC_LANGFUSE_WEB=langfuse-web FFCORE_SVC_LANGFUSE_WORKER=langfuse-worker FFCORE_SVC_LANGFUSE_CLICKHOUSE=langfuse-clickhouse FFCORE_SVC_LANGFUSE_MINIO=langfuse-minio
+backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+backup: knowledge_storage.tar (backend:/data/storage)
+backup: no ffcore-qdrant service: pgvector, no qdrant_storage.tar (backend reports VECTOR_BACKEND=pgvector)
+backup: counts.json (rows per table and storage files, compared by restore.sh)
+backup: manifest.sha256
+backup: done: C:/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/s/614804430694/scratchpad/rel023-backup/a (454K)
+CHECK ok: backup.sh (a)
+counts.json
+ffcore.dump
+knowledge_storage.tar
+langfuse.dump
+manifest.sha256
+{"tables": {"projects" : 1, "agents" : 1, "knowledge_bases" : 1, "documents" : 1, "conversations" : 1, "runs" : 1, "messages" : 2, "audit_events" : 19}, "storage_files": 3}
+
+ Volume ffcore-rel023_langfuse_clickhouse_logs  Removed
+restore: compose command: docker compose -p ffcore-rel023 --env-file .env.test --env-file tests/e2e/scenarios/e2e.env -f compose.yaml -f C:/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/s/614804430694/scratchpad/rel023-net.yml
+restore: services: FFCORE_SVC_POSTGRES=postgres FFCORE_SVC_LANGFUSE_POSTGRES=langfuse-postgres FFCORE_SVC_BACKEND=backend FFCORE_SVC_QDRANT=ffcore-qdrant FFCORE_SVC_LANGFUSE_WEB=langfuse-web FFCORE_SVC_LANGFUSE_WORKER=langfuse-worker FFCORE_SVC_LANGFUSE_CLICKHOUSE=langfuse-clickhouse FFCORE_SVC_LANGFUSE_MINIO=langfuse-minio
+restore: start the Postgres services only
+ Network ffcore-rel023_default  Creating
+ Network ffcore-rel023_default  Created
+ Volume "ffcore-rel023_model_cache"  Creating
+ Volume "ffcore-rel023_model_cache"  Created
+ Volume "ffcore-rel023_knowledge_storage"  Creating
+ Volume "ffcore-rel023_knowledge_storage"  Created
+ Volume "ffcore-rel023_langfuse_clickhouse_data"  Creating
+ Volume "ffcore-rel023_langfuse_clickhouse_data"  Created
+ Volume "ffcore-rel023_langfuse_clickhouse_logs"  Creating
+ Volume "ffcore-rel023_langfuse_clickhouse_logs"  Created
+ Volume "ffcore-rel023_langfuse_minio_data"  Creating
+ Volume "ffcore-rel023_langfuse_minio_data"  Created
+ Volume "ffcore-rel023_langfuse_postgres_data"  Creating
+ Volume "ffcore-rel023_langfuse_postgres_data"  Created
+ Volume "ffcore-rel023_postgres_data"  Creating
+ Volume "ffcore-rel023_postgres_data"  Created
+ Volume "ffcore-rel023_redis_data"  Creating
+ Volume "ffcore-rel023_redis_data"  Created
+ Container ffcore-rel023-langfuse-postgres-1  Creating
+ Container ffcore-rel023-postgres-1  Creating
+ Container ffcore-rel023-langfuse-postgres-1  Created
+ Container ffcore-rel023-postgres-1  Created
+ Container ffcore-rel023-postgres-1  Starting
+ Container ffcore-rel023-langfuse-postgres-1  Starting
+ Container ffcore-rel023-postgres-1  Started
+ Container ffcore-rel023-langfuse-postgres-1  Started
+ Container ffcore-rel023-langfuse-postgres-1  Waiting
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-langfuse-postgres-1  Healthy
+ Container ffcore-rel023-postgres-1  Healthy
+restore: check the target is fresh (no tables in either database)
+restore: ffcore.dump -> postgres (pg_restore)
+restore: langfuse.dump -> langfuse-postgres (pg_restore)
+restore: owner functions: no PUBLIC EXECUTE (--no-acl dropped migration 12_0001's revoke)
+restore: ffcore_app grants (app-role.sql) when the role exists
+restore: knowledge_storage.tar -> backend:/data/storage
+restore: qdrant_storage.tar not in the backup: the backed-up stack had no running qdrant service (pgvector); Qdrant is not restored
+restore: langfuse_clickhouse.tar not in the backup: taken without --with-traces; Langfuse traces are not restored
+restore: langfuse_minio.tar not in the backup: taken without --with-traces; Langfuse media are not restored
+restore: compare counts.json (before the stack starts: the restored data only)
+restore: counts equal: {"tables": {"projects" : 1, "agents" : 1, "knowledge_bases" : 1, "documents" : 1, "conversations" : 1, "runs" : 1, "messages" : 2, "audit_events" : 19}, "storage_files": 3}
+restore: start the stack
+ Container ffcore-rel023-fake-llm-1  Creating
+ Container ffcore-rel023-redis-1  Creating
+ Container ffcore-rel023-ticket-desk-1  Creating
+ Container ffcore-rel023-langfuse-clickhouse-1  Creating
+ Container ffcore-rel023-fake-oidc-1  Creating
+ Container ffcore-rel023-langfuse-redis-1  Creating
+ Container ffcore-rel023-langfuse-minio-1  Creating
+ Container ffcore-rel023-postgres-1  Running
+ Container ffcore-rel023-langfuse-postgres-1  Running
+ Container ffcore-rel023-migrate-1  Creating
+ Container ffcore-rel023-litellm-1  Creating
+ Container ffcore-rel023-langfuse-clickhouse-1  Created
+ Container ffcore-rel023-redis-1  Created
+ Container ffcore-rel023-fake-oidc-1  Created
+ Container ffcore-rel023-litellm-1  Created
+ Container ffcore-rel023-langfuse-redis-1  Created
+ Container ffcore-rel023-ticket-desk-1  Created
+ Container ffcore-rel023-langfuse-minio-1  Created
+ Container ffcore-rel023-langfuse-web-1  Creating
+ Container ffcore-rel023-fake-llm-1  Created
+ Container ffcore-rel023-langfuse-worker-1  Creating
+ Container ffcore-rel023-migrate-1  Created
+ Container ffcore-rel023-backend-1  Creating
+ Container ffcore-rel023-sync-worker-1  Creating
+ Container ffcore-rel023-sync-worker-1  Created
+ Container ffcore-rel023-langfuse-web-1  Created
+ Container ffcore-rel023-langfuse-worker-1  Created
+ Container ffcore-rel023-backend-1  Created
+ Container ffcore-rel023-worker-1  Creating
+ Container ffcore-rel023-channel-listener-1  Creating
+ Container ffcore-rel023-agent-worker-1  Creating
+ Container ffcore-rel023-mcp-search-1  Creating
+ Container ffcore-rel023-mcp-sql-1  Creating
+ Container ffcore-rel023-frontend-1  Creating
+ Container ffcore-rel023-agent-worker-bg-1  Creating
+ Container ffcore-rel023-channel-listener-1  Created
+ Container ffcore-rel023-mcp-search-1  Created
+ Container ffcore-rel023-mcp-sql-1  Created
+ Container ffcore-rel023-agent-worker-1  Created
+ Container ffcore-rel023-frontend-1  Created
+ Container ffcore-rel023-worker-1  Created
+ Container ffcore-rel023-agent-worker-bg-1  Created
+ Container ffcore-rel023-langfuse-minio-1  Starting
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-ticket-desk-1  Starting
+ Container ffcore-rel023-langfuse-clickhouse-1  Starting
+ Container ffcore-rel023-fake-oidc-1  Starting
+ Container ffcore-rel023-langfuse-redis-1  Starting
+ Container ffcore-rel023-fake-llm-1  Starting
+ Container ffcore-rel023-redis-1  Starting
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-postgres-1  Healthy
+ Container ffcore-rel023-migrate-1  Starting
+ Container ffcore-rel023-postgres-1  Healthy
+ Container ffcore-rel023-litellm-1  Starting
+ Container ffcore-rel023-langfuse-minio-1  Started
+ Container ffcore-rel023-fake-llm-1  Started
+ Container ffcore-rel023-ticket-desk-1  Started
+ Container ffcore-rel023-fake-oidc-1  Started
+ Container ffcore-rel023-langfuse-clickhouse-1  Started
+ Container ffcore-rel023-redis-1  Started
+ Container ffcore-rel023-langfuse-redis-1  Started
+ Container ffcore-rel023-langfuse-postgres-1  Waiting
+ Container ffcore-rel023-langfuse-clickhouse-1  Waiting
+ Container ffcore-rel023-langfuse-postgres-1  Waiting
+ Container ffcore-rel023-langfuse-clickhouse-1  Waiting
+ Container ffcore-rel023-langfuse-minio-1  Waiting
+ Container ffcore-rel023-langfuse-redis-1  Waiting
+ Container ffcore-rel023-langfuse-minio-1  Waiting
+ Container ffcore-rel023-langfuse-redis-1  Waiting
+ Container ffcore-rel023-migrate-1  Started
+ Container ffcore-rel023-migrate-1  Waiting
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-redis-1  Waiting
+ Container ffcore-rel023-litellm-1  Started
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-redis-1  Waiting
+ Container ffcore-rel023-litellm-1  Waiting
+ Container ffcore-rel023-migrate-1  Waiting
+ Container ffcore-rel023-langfuse-postgres-1  Healthy
+ Container ffcore-rel023-langfuse-postgres-1  Healthy
+ Container ffcore-rel023-postgres-1  Healthy
+ Container ffcore-rel023-postgres-1  Healthy
+ Container ffcore-rel023-langfuse-minio-1  Healthy
+ Container ffcore-rel023-langfuse-clickhouse-1  Healthy
+ Container ffcore-rel023-langfuse-minio-1  Healthy
+ Container ffcore-rel023-langfuse-clickhouse-1  Healthy
+ Container ffcore-rel023-redis-1  Healthy
+ Container ffcore-rel023-redis-1  Healthy
+ Container ffcore-rel023-langfuse-redis-1  Healthy
+ Container ffcore-rel023-langfuse-worker-1  Starting
+ Container ffcore-rel023-langfuse-redis-1  Healthy
+ Container ffcore-rel023-langfuse-web-1  Starting
+ Container ffcore-rel023-langfuse-web-1  Started
+ Container ffcore-rel023-langfuse-worker-1  Started
+ Container ffcore-rel023-migrate-1  Exited
+ Container ffcore-rel023-sync-worker-1  Starting
+ Container ffcore-rel023-migrate-1  Exited
+ Container ffcore-rel023-sync-worker-1  Started
+ Container ffcore-rel023-litellm-1  Healthy
+ Container ffcore-rel023-backend-1  Starting
+ Container ffcore-rel023-backend-1  Started
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-postgres-1  Healthy
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-agent-worker-bg-1  Starting
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-mcp-search-1  Starting
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-agent-worker-1  Starting
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-channel-listener-1  Starting
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-worker-1  Starting
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-frontend-1  Starting
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-mcp-sql-1  Starting
+ Container ffcore-rel023-agent-worker-1  Started
+ Container ffcore-rel023-agent-worker-bg-1  Started
+ Container ffcore-rel023-channel-listener-1  Started
+ Container ffcore-rel023-mcp-sql-1  Started
+ Container ffcore-rel023-worker-1  Started
+ Container ffcore-rel023-mcp-search-1  Started
+ Container ffcore-rel023-frontend-1  Started
+ Container ffcore-rel023-agent-worker-1  Waiting
+ Container ffcore-rel023-langfuse-minio-1  Waiting
+ Container ffcore-rel023-litellm-1  Waiting
+ Container ffcore-rel023-agent-worker-bg-1  Waiting
+ Container ffcore-rel023-channel-listener-1  Waiting
+ Container ffcore-rel023-langfuse-postgres-1  Waiting
+ Container ffcore-rel023-redis-1  Waiting
+ Container ffcore-rel023-worker-1  Waiting
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-sync-worker-1  Waiting
+ Container ffcore-rel023-fake-llm-1  Waiting
+ Container ffcore-rel023-fake-oidc-1  Waiting
+ Container ffcore-rel023-frontend-1  Waiting
+ Container ffcore-rel023-langfuse-web-1  Waiting
+ Container ffcore-rel023-mcp-search-1  Waiting
+ Container ffcore-rel023-mcp-sql-1  Waiting
+ Container ffcore-rel023-ticket-desk-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-langfuse-clickhouse-1  Waiting
+ Container ffcore-rel023-langfuse-redis-1  Waiting
+ Container ffcore-rel023-langfuse-worker-1  Waiting
+ Container ffcore-rel023-migrate-1  Waiting
+ Container ffcore-rel023-redis-1  Healthy
+ Container ffcore-rel023-ticket-desk-1  Healthy
+ Container ffcore-rel023-frontend-1  Healthy
+ Container ffcore-rel023-langfuse-worker-1  Healthy
+ Container ffcore-rel023-langfuse-web-1  Healthy
+ Container ffcore-rel023-fake-oidc-1  Healthy
+ Container ffcore-rel023-langfuse-clickhouse-1  Healthy
+ Container ffcore-rel023-migrate-1  Exited
+ Container ffcore-rel023-sync-worker-1  Healthy
+ Container ffcore-rel023-langfuse-redis-1  Healthy
+ Container ffcore-rel023-agent-worker-1  Healthy
+ Container ffcore-rel023-langfuse-postgres-1  Healthy
+ Container ffcore-rel023-agent-worker-bg-1  Healthy
+ Container ffcore-rel023-litellm-1  Healthy
+ Container ffcore-rel023-channel-listener-1  Healthy
+ Container ffcore-rel023-worker-1  Healthy
+ Container ffcore-rel023-postgres-1  Healthy
+ Container ffcore-rel023-fake-llm-1  Healthy
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-langfuse-minio-1  Healthy
+ Container ffcore-rel023-mcp-sql-1  Healthy
+ Container ffcore-rel023-mcp-search-1  Healthy
+restore: done; the backend's start-up reconcile rebuilds LiteLLM's model list
+CHECK ok: restore.sh (a)
+CHECK ok: restore (a) says counts equal
+CHECK ok: document 2a39472059c88a33b33433430c0393cab3fd6590b8b897a2c9cc1e742ca5d6a2 back byte for byte
+restore: check the target is fresh (no tables in either database)
+restore: postgres already has 56 tables; restore needs fresh volumes (docker compose -p ffcore-rel023 --env-file .env.test --env-file tests/e2e/scenarios/e2e.env -f compose.yaml -f C:/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/s/614804430694/scratchpad/rel023-net.yml down -v, then run this again)
+CHECK ok: second restore refused (exit 1)
+
+##### case (b): qdrant defined and running (FFCORE_SVC_QDRANT=ffcore-qdrant)
+ Container ffcore-rel023-backend-1  Healthy
+CHECK ok: up (b) with ffcore-qdrant
+create 200 {"result":true,"status":"ok","time":0.4874679}
+upsert 200 {"result":{"operation_id":0,"status":"completed"},"status":"ok","time":0.0242388}
+CHECK ok: qdrant probe collection written
+backup: compose command: docker compose -p ffcore-rel023 --env-file .env.test --env-file tests/e2e/scenarios/e2e.env -f compose.yaml -f C:/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/s/614804430694/scratchpad/rel023-net.yml -f C:/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/s/614804430694/scratchpad/rel023-qdrant.yml --profile qdrant
+backup: services: FFCORE_SVC_POSTGRES=postgres FFCORE_SVC_LANGFUSE_POSTGRES=langfuse-postgres FFCORE_SVC_BACKEND=backend FFCORE_SVC_QDRANT=ffcore-qdrant FFCORE_SVC_LANGFUSE_WEB=langfuse-web FFCORE_SVC_LANGFUSE_WORKER=langfuse-worker FFCORE_SVC_LANGFUSE_CLICKHOUSE=langfuse-clickhouse FFCORE_SVC_LANGFUSE_MINIO=langfuse-minio
+backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+backup: knowledge_storage.tar (backend:/data/storage)
+backup: stop ffcore-qdrant
+ Container ffcore-rel023-ffcore-qdrant-1  Stopping
+ Container ffcore-rel023-ffcore-qdrant-1  Stopped
+backup: qdrant_storage.tar (ffcore-qdrant:/qdrant/storage)
+backup: start ffcore-qdrant
+ Container ffcore-rel023-ffcore-qdrant-1  Starting
+ Container ffcore-rel023-ffcore-qdrant-1  Started
+backup: counts.json (rows per table and storage files, compared by restore.sh)
+backup: manifest.sha256
+backup: done: C:/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/s/614804430694/scratchpad/rel023-backup/b (66M)
+CHECK ok: backup.sh (b)
+total 66850
+-rw-r--r-- 1 caglar.sahin 1049089      173 Dec  6 06:12 counts.json
+-rw-r--r-- 1 caglar.sahin 1049089   200751 Dec  6 06:11 ffcore.dump
+-rw-r--r-- 1 caglar.sahin 1049089    20480 Dec  6 06:11 knowledge_storage.tar
+-rw-r--r-- 1 caglar.sahin 1049089   229534 Dec  6 06:11 langfuse.dump
+-rw-r--r-- 1 caglar.sahin 1049089      409 Dec  6 06:12 manifest.sha256
+-rw-r--r-- 1 caglar.sahin 1049089 67993600 Dec  6 06:11 qdrant_storage.tar
+CHECK ok: qdrant_storage.tar present and not empty
+ Volume ffcore-rel023_postgres_data  Removed
+restore: compose command: docker compose -p ffcore-rel023 --env-file .env.test --env-file tests/e2e/scenarios/e2e.env -f compose.yaml -f C:/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/s/614804430694/scratchpad/rel023-net.yml -f C:/Users/CAGLAR~1.SAH/AppData/Local/Temp/claude/s/614804430694/scratchpad/rel023-qdrant.yml --profile qdrant
+restore: services: FFCORE_SVC_POSTGRES=postgres FFCORE_SVC_LANGFUSE_POSTGRES=langfuse-postgres FFCORE_SVC_BACKEND=backend FFCORE_SVC_QDRANT=ffcore-qdrant FFCORE_SVC_LANGFUSE_WEB=langfuse-web FFCORE_SVC_LANGFUSE_WORKER=langfuse-worker FFCORE_SVC_LANGFUSE_CLICKHOUSE=langfuse-clickhouse FFCORE_SVC_LANGFUSE_MINIO=langfuse-minio
+restore: start the Postgres services only
+ Volume "ffcore-rel023_langfuse_clickhouse_logs"  Creating
+ Volume "ffcore-rel023_langfuse_clickhouse_logs"  Created
+ Volume "ffcore-rel023_model_cache"  Creating
+ Volume "ffcore-rel023_model_cache"  Created
+ Volume "ffcore-rel023_langfuse_postgres_data"  Creating
+ Volume "ffcore-rel023_langfuse_postgres_data"  Created
+ Volume "ffcore-rel023_postgres_data"  Creating
+ Volume "ffcore-rel023_postgres_data"  Created
+ Volume "ffcore-rel023_redis_data"  Creating
+ Volume "ffcore-rel023_redis_data"  Created
+ Volume "ffcore-rel023_knowledge_storage"  Creating
+ Volume "ffcore-rel023_knowledge_storage"  Created
+ Volume "ffcore-rel023_langfuse_clickhouse_data"  Creating
+ Volume "ffcore-rel023_langfuse_clickhouse_data"  Created
+ Volume "ffcore-rel023_langfuse_minio_data"  Creating
+ Volume "ffcore-rel023_langfuse_minio_data"  Created
+ Volume "ffcore-rel023_qdrant_data"  Creating
+ Volume "ffcore-rel023_qdrant_data"  Created
+ Container ffcore-rel023-langfuse-postgres-1  Creating
+ Container ffcore-rel023-postgres-1  Creating
+ Container ffcore-rel023-langfuse-postgres-1  Created
+ Container ffcore-rel023-postgres-1  Created
+ Container ffcore-rel023-langfuse-postgres-1  Starting
+ Container ffcore-rel023-postgres-1  Starting
+ Container ffcore-rel023-langfuse-postgres-1  Started
+ Container ffcore-rel023-postgres-1  Started
+ Container ffcore-rel023-langfuse-postgres-1  Waiting
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-langfuse-postgres-1  Healthy
+ Container ffcore-rel023-postgres-1  Healthy
+restore: check the target is fresh (no tables in either database)
+restore: ffcore.dump -> postgres (pg_restore)
+restore: langfuse.dump -> langfuse-postgres (pg_restore)
+restore: owner functions: no PUBLIC EXECUTE (--no-acl dropped migration 12_0001's revoke)
+restore: ffcore_app grants (app-role.sql) when the role exists
+restore: knowledge_storage.tar -> backend:/data/storage
+restore: qdrant_storage.tar -> ffcore-qdrant:/qdrant/storage
+restore: langfuse_clickhouse.tar not in the backup: taken without --with-traces; Langfuse traces are not restored
+restore: langfuse_minio.tar not in the backup: taken without --with-traces; Langfuse media are not restored
+restore: compare counts.json (before the stack starts: the restored data only)
+restore: counts equal: {"tables": {"projects" : 1, "agents" : 1, "knowledge_bases" : 1, "documents" : 1, "conversations" : 1, "runs" : 1, "messages" : 2, "audit_events" : 19}, "storage_files": 3}
+restore: start the stack
+ Container ffcore-rel023-langfuse-redis-1  Creating
+ Container ffcore-rel023-langfuse-clickhouse-1  Creating
+ Container ffcore-rel023-redis-1  Creating
+ Container ffcore-rel023-qdrant-1  Creating
+ Container ffcore-rel023-langfuse-minio-1  Creating
+ Container ffcore-rel023-ffcore-qdrant-1  Creating
+ Container ffcore-rel023-postgres-1  Running
+ Container ffcore-rel023-langfuse-postgres-1  Running
+ Container ffcore-rel023-migrate-1  Creating
+ Container ffcore-rel023-litellm-1  Creating
+ Container ffcore-rel023-langfuse-minio-1  Created
+ Container ffcore-rel023-redis-1  Created
+ Container ffcore-rel023-langfuse-redis-1  Created
+ Container ffcore-rel023-qdrant-1  Created
+ Container ffcore-rel023-ffcore-qdrant-1  Created
+ Container ffcore-rel023-migrate-1  Created
+ Container ffcore-rel023-sync-worker-1  Creating
+ Container ffcore-rel023-litellm-1  Created
+ Container ffcore-rel023-backend-1  Creating
+ Container ffcore-rel023-langfuse-clickhouse-1  Created
+ Container ffcore-rel023-langfuse-worker-1  Creating
+ Container ffcore-rel023-langfuse-web-1  Creating
+ Container ffcore-rel023-backend-1  Created
+ Container ffcore-rel023-mcp-sql-1  Creating
+ Container ffcore-rel023-worker-1  Creating
+ Container ffcore-rel023-frontend-1  Creating
+ Container ffcore-rel023-agent-worker-bg-1  Creating
+ Container ffcore-rel023-channel-listener-1  Creating
+ Container ffcore-rel023-sync-worker-1  Created
+ Container ffcore-rel023-mcp-search-1  Creating
+ Container ffcore-rel023-agent-worker-1  Creating
+ Container ffcore-rel023-langfuse-worker-1  Created
+ Container ffcore-rel023-langfuse-web-1  Created
+ Container ffcore-rel023-agent-worker-bg-1  Created
+ Container ffcore-rel023-mcp-sql-1  Created
+ Container ffcore-rel023-frontend-1  Created
+ Container ffcore-rel023-mcp-search-1  Created
+ Container ffcore-rel023-channel-listener-1  Created
+ Container ffcore-rel023-agent-worker-1  Created
+ Container ffcore-rel023-worker-1  Created
+ Container ffcore-rel023-qdrant-1  Starting
+ Container ffcore-rel023-langfuse-minio-1  Starting
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-langfuse-redis-1  Starting
+ Container ffcore-rel023-ffcore-qdrant-1  Starting
+ Container ffcore-rel023-redis-1  Starting
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-langfuse-clickhouse-1  Starting
+ Container ffcore-rel023-qdrant-1  Started
+ Container ffcore-rel023-langfuse-redis-1  Started
+ Container ffcore-rel023-postgres-1  Healthy
+ Container ffcore-rel023-migrate-1  Starting
+ Container ffcore-rel023-postgres-1  Healthy
+ Container ffcore-rel023-litellm-1  Starting
+ Container ffcore-rel023-langfuse-minio-1  Started
+ Container ffcore-rel023-redis-1  Started
+ Container ffcore-rel023-langfuse-clickhouse-1  Started
+ Container ffcore-rel023-langfuse-redis-1  Waiting
+ Container ffcore-rel023-langfuse-postgres-1  Waiting
+ Container ffcore-rel023-langfuse-clickhouse-1  Waiting
+ Container ffcore-rel023-langfuse-minio-1  Waiting
+ Container ffcore-rel023-langfuse-postgres-1  Waiting
+ Container ffcore-rel023-langfuse-clickhouse-1  Waiting
+ Container ffcore-rel023-langfuse-minio-1  Waiting
+ Container ffcore-rel023-langfuse-redis-1  Waiting
+ Container ffcore-rel023-ffcore-qdrant-1  Started
+ Container ffcore-rel023-litellm-1  Started
+ Container ffcore-rel023-migrate-1  Started
+ Container ffcore-rel023-migrate-1  Waiting
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-redis-1  Waiting
+ Container ffcore-rel023-litellm-1  Waiting
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-redis-1  Waiting
+ Container ffcore-rel023-migrate-1  Waiting
+ Container ffcore-rel023-langfuse-postgres-1  Healthy
+ Container ffcore-rel023-langfuse-postgres-1  Healthy
+ Container ffcore-rel023-postgres-1  Healthy
+ Container ffcore-rel023-postgres-1  Healthy
+ Container ffcore-rel023-langfuse-minio-1  Healthy
+ Container ffcore-rel023-langfuse-redis-1  Healthy
+ Container ffcore-rel023-langfuse-minio-1  Healthy
+ Container ffcore-rel023-langfuse-redis-1  Healthy
+ Container ffcore-rel023-redis-1  Healthy
+ Container ffcore-rel023-redis-1  Healthy
+ Container ffcore-rel023-langfuse-clickhouse-1  Healthy
+ Container ffcore-rel023-langfuse-worker-1  Starting
+ Container ffcore-rel023-langfuse-clickhouse-1  Healthy
+ Container ffcore-rel023-langfuse-web-1  Starting
+ Container ffcore-rel023-langfuse-web-1  Started
+ Container ffcore-rel023-langfuse-worker-1  Started
+ Container ffcore-rel023-migrate-1  Exited
+ Container ffcore-rel023-sync-worker-1  Starting
+ Container ffcore-rel023-migrate-1  Exited
+ Container ffcore-rel023-sync-worker-1  Started
+ Container ffcore-rel023-litellm-1  Healthy
+ Container ffcore-rel023-backend-1  Starting
+ Container ffcore-rel023-backend-1  Started
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-postgres-1  Healthy
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-mcp-sql-1  Starting
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-mcp-search-1  Starting
+ Container ffcore-rel023-agent-worker-bg-1  Starting
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-worker-1  Starting
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-channel-listener-1  Starting
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-agent-worker-1  Starting
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-frontend-1  Starting
+ Container ffcore-rel023-agent-worker-1  Started
+ Container ffcore-rel023-mcp-search-1  Started
+ Container ffcore-rel023-agent-worker-bg-1  Started
+ Container ffcore-rel023-frontend-1  Started
+ Container ffcore-rel023-worker-1  Started
+ Container ffcore-rel023-mcp-sql-1  Started
+ Container ffcore-rel023-channel-listener-1  Started
+ Container ffcore-rel023-agent-worker-bg-1  Waiting
+ Container ffcore-rel023-frontend-1  Waiting
+ Container ffcore-rel023-langfuse-web-1  Waiting
+ Container ffcore-rel023-mcp-search-1  Waiting
+ Container ffcore-rel023-migrate-1  Waiting
+ Container ffcore-rel023-worker-1  Waiting
+ Container ffcore-rel023-ffcore-qdrant-1  Waiting
+ Container ffcore-rel023-langfuse-redis-1  Waiting
+ Container ffcore-rel023-langfuse-worker-1  Waiting
+ Container ffcore-rel023-litellm-1  Waiting
+ Container ffcore-rel023-qdrant-1  Waiting
+ Container ffcore-rel023-redis-1  Waiting
+ Container ffcore-rel023-sync-worker-1  Waiting
+ Container ffcore-rel023-backend-1  Waiting
+ Container ffcore-rel023-langfuse-clickhouse-1  Waiting
+ Container ffcore-rel023-langfuse-minio-1  Waiting
+ Container ffcore-rel023-langfuse-postgres-1  Waiting
+ Container ffcore-rel023-postgres-1  Waiting
+ Container ffcore-rel023-agent-worker-1  Waiting
+ Container ffcore-rel023-channel-listener-1  Waiting
+ Container ffcore-rel023-mcp-sql-1  Waiting
+ Container ffcore-rel023-langfuse-minio-1  Healthy
+ Container ffcore-rel023-frontend-1  Healthy
+ Container ffcore-rel023-litellm-1  Healthy
+ Container ffcore-rel023-langfuse-clickhouse-1  Healthy
+ Container ffcore-rel023-langfuse-postgres-1  Healthy
+ Container ffcore-rel023-worker-1  Healthy
+ Container ffcore-rel023-langfuse-web-1  Healthy
+ Container ffcore-rel023-langfuse-worker-1  Healthy
+ Container ffcore-rel023-sync-worker-1  Healthy
+ Container ffcore-rel023-postgres-1  Healthy
+ Container ffcore-rel023-qdrant-1  Healthy
+ Container ffcore-rel023-redis-1  Healthy
+ Container ffcore-rel023-channel-listener-1  Healthy
+ Container ffcore-rel023-langfuse-redis-1  Healthy
+ Container ffcore-rel023-backend-1  Healthy
+ Container ffcore-rel023-migrate-1  Exited
+ Container ffcore-rel023-agent-worker-bg-1  Healthy
+ Container ffcore-rel023-agent-worker-1  Healthy
+ Container ffcore-rel023-mcp-search-1  Healthy
+ Container ffcore-rel023-mcp-sql-1  Healthy
+container ffcore-rel023-ffcore-qdrant-1 exited (101)
+CHECK FAILED: restore.sh (b) (exit 1)
+CHECK ok: restore (b) says counts equal
+Traceback (most recent call last):
+  File "/opt/venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/opt/venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/opt/venv/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/opt/venv/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/opt/venv/lib/python3.12/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: [Errno -3] Temporary failure in name resolution
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/opt/venv/lib/python3.12/site-packages/httpx/_api.py", line 195, in get
+    return request(
+           ^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/httpx/_api.py", line 109, in request
+    return client.request(
+           ^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/opt/venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: [Errno -3] Temporary failure in name resolution
+CHECK FAILED: qdrant probe collection restored with its point (exit 1)
+
+##### down -v
+ Volume ffcore-rel023_langfuse_clickhouse_data  Removed
+ROUNDTRIP=RED

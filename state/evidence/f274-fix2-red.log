@@ -1,0 +1,148 @@
+1 file left unchanged
+All checks passed!
+...............................................................FFFFFF    [100%]
+=================================== FAILURES ===================================
+_____ test_274_backend_on_qdrant_without_a_qdrant_service_is_refused[True] _____
+
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_backend_on_qdrant_wit0/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_backend_on_qdrant_wit0')
+dry = True
+
+    @pytest.mark.parametrize("dry", [True, False])
+    def test_274_backend_on_qdrant_without_a_qdrant_service_is_refused(stub, tmp_path, dry):
+        env, calls = stub
+        env = {**_clean(env), **PAYCORE, "FFCORE_SVC_QDRANT": "ffcore_qdrant"}
+        env["STUB_VECTOR_BACKEND"] = "qdrant"
+        out = tmp_path / "out"
+        result = run(BACKUP, "--out", str(out), *(["--dry-run"] if dry else []), env=env)
+>       assert result.returncode == 1, result.stdout
+E       AssertionError: backup: compose command: docker compose
+E         backup: services: FFCORE_SVC_POSTGRES=ffcore-postgres FFCORE_SVC_LANGFUSE_POSTGRES=ffcore-langfuse-postgres FFCORE_SVC_BACKEND=ffcore-backend FFCORE_SVC_QDRANT=ffcore_qdrant FFCORE_SVC_LANGFUSE_WEB=ffcore-langfuse-web FFCORE_SVC_LANGFUSE_WORKER=ffcore-langfuse-worker FFCORE_SVC_LANGFUSE_CLICKHOUSE=ffcore-langfuse-clickhouse FFCORE_SVC_LANGFUSE_MINIO=ffcore-langfuse-minio
+E         backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+E             docker compose exec -T ffcore-postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > ffcore.dump
+E         backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+E             docker compose exec -T ffcore-langfuse-postgres sh -c pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > langfuse.dump
+E         backup: knowledge_storage.tar (ffcore-backend:/data/storage)
+E             docker compose exec -T ffcore-backend tar -C /data/storage -cf - . > knowledge_storage.tar
+E         backup: no ffcore_qdrant service: pgvector, no qdrant_storage.tar (a typo in FFCORE_SVC_QDRANT or a missing --profile shows here)
+E         backup: counts.json (rows per table and storage files, compared by restore.sh)
+E             docker compose exec -T ffcore-postgres psql ... > counts.json
+E         backup: manifest.sha256
+E             sha256sum * > manifest.sha256
+E         
+E       assert 0 == 1
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_backend_on_qd...ec -T ffcore-postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:469: AssertionError
+____ test_274_backend_on_qdrant_without_a_qdrant_service_is_refused[False] _____
+
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_backend_on_qdrant_wit1/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_backend_on_qdrant_wit1')
+dry = False
+
+    @pytest.mark.parametrize("dry", [True, False])
+    def test_274_backend_on_qdrant_without_a_qdrant_service_is_refused(stub, tmp_path, dry):
+        env, calls = stub
+        env = {**_clean(env), **PAYCORE, "FFCORE_SVC_QDRANT": "ffcore_qdrant"}
+        env["STUB_VECTOR_BACKEND"] = "qdrant"
+        out = tmp_path / "out"
+        result = run(BACKUP, "--out", str(out), *(["--dry-run"] if dry else []), env=env)
+>       assert result.returncode == 1, result.stdout
+E       AssertionError: backup: compose command: docker compose
+E         backup: services: FFCORE_SVC_POSTGRES=ffcore-postgres FFCORE_SVC_LANGFUSE_POSTGRES=ffcore-langfuse-postgres FFCORE_SVC_BACKEND=ffcore-backend FFCORE_SVC_QDRANT=ffcore_qdrant FFCORE_SVC_LANGFUSE_WEB=ffcore-langfuse-web FFCORE_SVC_LANGFUSE_WORKER=ffcore-langfuse-worker FFCORE_SVC_LANGFUSE_CLICKHOUSE=ffcore-langfuse-clickhouse FFCORE_SVC_LANGFUSE_MINIO=ffcore-langfuse-minio
+E         backup: ffcore.dump (pg_dump -Fc of the FFCore database)
+E         backup: langfuse.dump (pg_dump -Fc of the Langfuse database)
+E         backup: knowledge_storage.tar (ffcore-backend:/data/storage)
+E         backup: no ffcore_qdrant service: pgvector, no qdrant_storage.tar (a typo in FFCORE_SVC_QDRANT or a missing --profile shows here)
+E         backup: counts.json (rows per table and storage files, compared by restore.sh)
+E         backup: manifest.sha256
+E         backup: done: /tmp/pytest-of-root/pytest-0/test_274_backend_on_qdrant_wit1/out (12K)
+E         
+E       assert 0 == 1
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_backend_on_qd...p: manifest.sha256\nbackup: done: /tmp/pytest-of-root/pytest-0/test_274_backend_on_qdrant_wit1/out (12K)\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:469: AssertionError
+_ test_274_backend_on_pgvector_without_a_qdrant_service_is_the_named_skip[pgvector] _
+
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_backend_on_pgvector_w0/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_backend_on_pgvector_w0')
+value = 'pgvector'
+
+    @pytest.mark.parametrize("value", ["pgvector", ""])
+    def test_274_backend_on_pgvector_without_a_qdrant_service_is_the_named_skip(stub, tmp_path, value):
+        """Empty: the backend's default, pgvector (core/config.py vector_backend)."""
+        env, calls = stub
+        env = {**_clean(env), "STUB_SERVICES": "postgres", "STUB_RUNNING": "postgres"}
+        env["STUB_VECTOR_BACKEND"] = value
+        out = tmp_path / "out"
+        result = run(BACKUP, "--out", str(out), env=env)
+        assert result.returncode == 0, result.stderr
+        assert "no qdrant service: pgvector, no qdrant_storage.tar" in result.stdout
+>       assert f"exec -T backend {VECTOR_QUESTION}" in calls.read_text(encoding="utf-8")
+E       assert 'exec -T backend sh -c echo "${VECTOR_BACKEND-}"' in 'compose config --services\ncompose ps --status running --services\ncompose exec -T postgres sh -c pg_dump -U "$POSTGR...it_events\', (SELECT count(*) FROM audit_events))"\ncompose exec -T backend sh -c find /data/storage -type f | wc -l\n'
+E        +  where 'compose config --services\ncompose ps --status running --services\ncompose exec -T postgres sh -c pg_dump -U "$POSTGR...it_events\', (SELECT count(*) FROM audit_events))"\ncompose exec -T backend sh -c find /data/storage -type f | wc -l\n' = read_text(encoding='utf-8')
+E        +    where read_text = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_backend_on_pgvector_w0/calls').read_text
+
+tests/unit/test_12_backup_scripts.py:490: AssertionError
+__ test_274_backend_on_pgvector_without_a_qdrant_service_is_the_named_skip[] ___
+
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_backend_on_pgvector_w1/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_backend_on_pgvector_w1')
+value = ''
+
+    @pytest.mark.parametrize("value", ["pgvector", ""])
+    def test_274_backend_on_pgvector_without_a_qdrant_service_is_the_named_skip(stub, tmp_path, value):
+        """Empty: the backend's default, pgvector (core/config.py vector_backend)."""
+        env, calls = stub
+        env = {**_clean(env), "STUB_SERVICES": "postgres", "STUB_RUNNING": "postgres"}
+        env["STUB_VECTOR_BACKEND"] = value
+        out = tmp_path / "out"
+        result = run(BACKUP, "--out", str(out), env=env)
+        assert result.returncode == 0, result.stderr
+        assert "no qdrant service: pgvector, no qdrant_storage.tar" in result.stdout
+>       assert f"exec -T backend {VECTOR_QUESTION}" in calls.read_text(encoding="utf-8")
+E       assert 'exec -T backend sh -c echo "${VECTOR_BACKEND-}"' in 'compose config --services\ncompose ps --status running --services\ncompose exec -T postgres sh -c pg_dump -U "$POSTGR...it_events\', (SELECT count(*) FROM audit_events))"\ncompose exec -T backend sh -c find /data/storage -type f | wc -l\n'
+E        +  where 'compose config --services\ncompose ps --status running --services\ncompose exec -T postgres sh -c pg_dump -U "$POSTGR...it_events\', (SELECT count(*) FROM audit_events))"\ncompose exec -T backend sh -c find /data/storage -type f | wc -l\n' = read_text(encoding='utf-8')
+E        +    where read_text = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_backend_on_pgvector_w1/calls').read_text
+
+tests/unit/test_12_backup_scripts.py:490: AssertionError
+________________ test_274_an_unknown_vector_backend_is_refused _________________
+
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_unknown_vector_bac0/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_an_unknown_vector_bac0')
+
+    def test_274_an_unknown_vector_backend_is_refused(stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "STUB_SERVICES": "postgres", "STUB_RUNNING": "postgres"}
+        env["STUB_VECTOR_BACKEND"] = "milvus"
+        out = tmp_path / "out"
+        result = run(BACKUP, "--out", str(out), "--dry-run", env=env)
+>       assert result.returncode == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_an_unknown_ve...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:500: AssertionError
+_________ test_274_a_failing_vector_backend_question_stops_the_backup __________
+
+stub = ({'LANGFUSE_NEXTAUTH_SECRET': 'dummy-not-secret-langfuse-nextauth', 'OLLAMA_MEM_LIMIT': '8g', 'LANGFUSE_REDIS_PASSWORD...s', 'TRANSFORMERS_OFFLINE': '1', ...}, PosixPath('/tmp/pytest-of-root/pytest-0/test_274_a_failing_vector_back0/calls'))
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_274_a_failing_vector_back0')
+
+    def test_274_a_failing_vector_backend_question_stops_the_backup(stub, tmp_path):
+        env, calls = stub
+        env = {**_clean(env), "STUB_SERVICES": "postgres", "STUB_RUNNING": "postgres"}
+        env["STUB_EXEC_FAIL"] = "1"
+        out = tmp_path / "out"
+        result = run(BACKUP, "--out", str(out), "--dry-run", env=env)
+>       assert result.returncode == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = CompletedProcess(args=['bash', '/work/deploy/backup.sh', '--out', '/tmp/pytest-of-root/pytest-0/test_274_a_failing_vec...pose exec -T postgres psql ... > counts.json\nbackup: manifest.sha256\n    sha256sum * > manifest.sha256\n', stderr='').returncode
+
+tests/unit/test_12_backup_scripts.py:510: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_12_backup_scripts.py::test_274_backend_on_qdrant_without_a_qdrant_service_is_refused[True]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_backend_on_qdrant_without_a_qdrant_service_is_refused[False]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_backend_on_pgvector_without_a_qdrant_service_is_the_named_skip[pgvector]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_backend_on_pgvector_without_a_qdrant_service_is_the_named_skip[]
+FAILED tests/unit/test_12_backup_scripts.py::test_274_an_unknown_vector_backend_is_refused
+FAILED tests/unit/test_12_backup_scripts.py::test_274_a_failing_vector_backend_question_stops_the_backup
+6 failed, 63 passed in 2.04s

@@ -1,0 +1,17 @@
+=== rel023 lint 624b9d10 2026-12-06 05:59:58
+== openapi regenerated
+openapi drift exit=0
+== alembic heads
+16_0003 (08, 11, 06a, 15, 07, 09, 12, 17, 14, 16, 03c, 06b, 03a, 05b, 03b, 04a, 05a, 04b) (head)
+== ruff check
+All checks passed!
+== ruff format --check
+739 files already formatted
+lint exit=0
+=== unit+contract DEPLOY_PROFILE=llmaas 06:01:44
+2972 passed, 2 warnings in 297.10s (0:04:57)
+unit llmaas exit=0
+=== unit+contract DEPLOY_PROFILE=airgap 06:06:59
+2972 passed, 2 warnings in 317.86s (0:05:17)
+unit airgap exit=0
+done
