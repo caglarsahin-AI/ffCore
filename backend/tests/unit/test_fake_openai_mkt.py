@@ -1,8 +1,8 @@
-"""fake-llm `mkt-*` scenario mode (mkt-ekran, K-MKT-0001): fixed Turkish answers chosen by the
-last user message from backend/tests/fakes/mkt_tr.json, for the marketing screenshots. A sourced
-answer, the agent's own "I don't know" reply, one payment tool call and its follow-up; a request
-no rule matches fails with the code `mkt_scenario_missing`. Models without the prefix are
-unchanged."""
+"""fake-llm `mkt-*` scenario mode (mkt-ekran, K-MKT-0001): fixed answers chosen by the last user
+message from backend/tests/fakes/mkt_tr.json and, for the English cut (mkt24), mkt_en.json.
+A sourced answer, the agent's own "I don't know" reply, one payment tool call and its follow-up
+(in dollars); a request no rule matches fails with the code `mkt_scenario_missing`. Models
+without the prefix are unchanged."""
 
 import json
 import threading
@@ -35,7 +35,13 @@ OTHER_TOOL = {
     "type": "function",
     "function": {"name": "tedarikci-odemeleri__listInvoices", "parameters": {"type": "object"}},
 }
-PAYMENT_QUESTION = "F-2026-0412 faturası için Örnek Lojistik'e 12.400 € ödeme yap."
+PAYMENT_QUESTION = "F-2026-0412 faturası için Örnek Lojistik A.Ş.'ye 12.400 $ ödeme yap."
+# mkt24: the English cut's questions (tests/mkt/seed.py, locale `en`), answered from mkt_en.json.
+EN_PAYMENT_QUESTION = "Pay $12,400 to Example Logistics Inc. for invoice F-2026-0412."
+EN_PAYMENT_TOOL = {
+    **PAYMENT_TOOL,
+    "function": {**PAYMENT_TOOL["function"], "name": "supplier-payments__createPayment"},
+}
 
 
 def user(text: str) -> list[dict]:
@@ -127,7 +133,7 @@ def test_payment_calls_the_payment_tool(base):
     (call,) = message["message"]["tool_calls"]
     assert call["function"]["name"] == "tedarikci-odemeleri__createPayment"
     body = json.loads(call["function"]["arguments"])["body"]
-    assert body["tutar"] == 12400 and body["para_birimi"] == "EUR"
+    assert body["tutar"] == 12400 and body["para_birimi"] == "USD"
     assert body["fatura_no"] == "F-2026-0412"
     assert body["iletisim"].endswith("@example.com")
     _, chunks = _stream_text(base, model="mkt-tr", messages=user(PAYMENT_QUESTION), tools=tools)
@@ -175,3 +181,59 @@ def test_models_without_the_prefix_unchanged(base):
         message = _post(base, model=model, messages=user("Uzaktan çalışma kaç gün?"))["choices"][0]
         assert message["message"] == {"role": "assistant", "content": "hello"}
     assert _post(base, model="ok-model", messages=user("Bugün hava nasıl?"))["choices"][0]
+
+
+# --- mkt24: English cut, payment in dollars ---
+
+
+def test_no_euro_left_in_the_scenarios():
+    raw = json.dumps(fake_openai.load_mkt_scenario(), ensure_ascii=False)
+    assert "€" not in raw and "EUR" not in raw
+
+
+def test_rules_of_both_files_are_loaded_turkish_first():
+    ids = [rule["id"] for rule in fake_openai.load_mkt_scenario()["rules"]]
+    assert ids.index("odeme") < ids.index("en-payment")
+    assert {"en-annual-leave", "en-termination", "en-payment"} <= set(ids)
+
+
+@pytest.mark.parametrize(
+    ("question", "words"),
+    [
+        ("How many working days of annual leave do I get?", ("14 working days", "[1]")),
+        (
+            "How many days' notice is needed to terminate the supplier contract?",
+            ("60 days", "[1]"),
+        ),
+    ],
+)
+def test_english_questions_get_english_answers(base, question, words):
+    text = _post(base, model="mkt-tr", messages=user(question))["choices"][0]["message"]["content"]
+    assert all(w in text for w in words), text
+
+
+def test_english_purchase_question_fails_like_the_turkish_one(base):
+    question = "Does buying 40 boxes of A4 paper from Example Stationery meet the contract terms?"
+    body = _post(base, status=500, model="mkt-tr", messages=user(question))
+    assert body["error"]["code"] == "mkt_scenario_missing"
+
+
+def test_english_payment_calls_the_payment_tool_in_dollars(base):
+    message = _post(
+        base,
+        model="mkt-tr",
+        messages=user(EN_PAYMENT_QUESTION),
+        tools=[OTHER_TOOL, EN_PAYMENT_TOOL],
+    )["choices"][0]
+    (call,) = message["message"]["tool_calls"]
+    assert call["function"]["name"] == "supplier-payments__createPayment"
+    body = json.loads(call["function"]["arguments"])["body"]
+    assert body["amount"] == 12400 and body["currency"] == "USD"
+    assert body["invoice_no"] == "F-2026-0412" and body["contact"].endswith("@example.com")
+    messages = [
+        *user(EN_PAYMENT_QUESTION),
+        {"role": "assistant", "content": None, "tool_calls": [call]},
+        {"role": "tool", "tool_call_id": call["id"], "content": '{"status": "created"}'},
+    ]
+    after = _post(base, model="mkt-tr", messages=messages, tools=[EN_PAYMENT_TOOL])["choices"][0]
+    assert "$12,400" in after["message"]["content"]
