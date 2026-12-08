@@ -44,7 +44,7 @@ slides:
     foot: Neden Airflow
     bg: true
     bg_img: bg-airflow.jpg
-    notes: "Müşteri Airflow kullanıyorsa bu slaytı hızlı geçin. Kullanmıyorsa Airflow şart değildir: motor AWS Lambda'da ya da tek başına da çalışır (6. slayt)."
+    notes: "Müşteri Airflow kullanıyorsa bu slaytı hızlı geçin. Kullanmıyorsa Airflow şart değildir: motor AWS Lambda'da ya da tek başına da çalışır (5. slayt)."
     body:
       - cards:
           cols: 3
@@ -70,20 +70,6 @@ slides:
           right:
             - frame: {html: '<img class="shot" src="img/cizim-standartsiz-depo.svg" alt="Python ve Airflow ile standartsız büyüyen akışlar">', fit: true, bar: "Standart olmadan büyüyen DAG deposu", bare: true}
       - callout: {text: "<b>FFEngine'in yaklaşımı:</b> Airflow'un orkestrasyon gücünü olduğu gibi kullanır. Airflow'un yapmadığı veri taşıma işini form tabanlı arayüz ve YAML tabanlı standart bir motorla üstlenir."}
-
-  - title: 'Flow Studio: <span class="accent">Airflow içinde form tabanlı arayüz</span>'
-    sub: Python DAG yazmak yerine formdaki seçimlerle veri akışı oluşturulur ya da güncellenir.
-    foot: Flow Studio
-    notes: "Canlı demo varsa bu slaytta ekrana geçin. Flow Studio bir Airflow eklentisidir; ayrı bir sunucu ya da giriş gerektirmez."
-    body:
-      - split:
-          cols: 1.25fr 1fr
-          left: [{frame: {html: '<img class="shot" src="img/flow_studio_ui_v3.png" alt="Flow Studio formu">', fit: true, bar: "Flow Studio · DAG ayarları ve görev yapılandırması (gerçek ekran)"}}]
-          right:
-            - card: {t: Form tabanlı akış tasarımı, icon: check, p: "Merkezi YAML deposu ve Git sürüm kontrolü: kim, neyi, ne zaman değiştirdi sorusu hep cevaplı."}
-            - card: {t: Kaynak ve hedef keşfi, icon: db, p: "Kaynaktaki şema ve tabloları tarar, hedefte tablo yoksa oluşturur (Auto-DDL)."}
-            - card: {t: Gözlemlenebilirlik, icon: chart, p: "Üç faz ayrı izlenir, okunan ve yazılan satır sayısı görünür. Hatalı kayıtlar ayrı kuyruğa (DLQ) düşer."}
-            - card: {t: Kurumsal güvenlik, icon: lock, p: "Bağlantılar Airflow secret'larında tutulur. Erişim role göre verilir, kayıtlar denetime hazırdır."}
 
   - title: 'Mimari: <span class="accent">bağımsız motor, üç çalışma ortamı</span>'
     sub: "Aynı yapılandırma Apache Airflow'da, AWS Lambda'da ya da tek başına çalışır. Form arayüzü Flow Studio, Airflow eklentisidir."
@@ -144,6 +130,20 @@ slides:
           right:
             - frame: {html: '<img class="shot" src="img/informatica-mapping.png" alt="PowerCenter Designer">', bar: "PowerCenter Designer · tek bir eşlemenin görünümü", cap: "Tek bir boyut tablosu için zincirlenmiş dönüşümler; her kolon eşlemesi ayrı ekranda."}
             - card: {t: Mevcut Airflow'unuzu güçlendirir, icon: check, p: "Ayrı bir ekosisteme zorlamaz, analistler de formla akış tanımlayabilir."}
+
+  - title: 'Flow Studio: <span class="accent">Airflow içinde form tabanlı arayüz</span>'
+    sub: Python DAG yazmak yerine formdaki seçimlerle veri akışı oluşturulur ya da güncellenir.
+    foot: Flow Studio
+    notes: "Canlı demo varsa bu slaytta ekrana geçin. Flow Studio bir Airflow eklentisidir; ayrı bir sunucu ya da giriş gerektirmez."
+    body:
+      - split:
+          cols: 1.25fr 1fr
+          left: [{frame: {html: '<img class="shot" src="img/flow_studio_ui_v3.png" alt="Flow Studio formu">', fit: true, bar: "Flow Studio · DAG ayarları ve görev yapılandırması (gerçek ekran)"}}]
+          right:
+            - card: {t: Form tabanlı akış tasarımı, icon: check, p: "Merkezi YAML deposu ve Git sürüm kontrolü: kim, neyi, ne zaman değiştirdi sorusu hep cevaplı."}
+            - card: {t: Kaynak ve hedef keşfi, icon: db, p: "Kaynaktaki şema ve tabloları tarar, hedefte tablo yoksa oluşturur (Auto-DDL)."}
+            - card: {t: Gözlemlenebilirlik, icon: chart, p: "Üç faz ayrı izlenir, okunan ve yazılan satır sayısı görünür. Hatalı kayıtlar ayrı kuyruğa (DLQ) düşer."}
+            - card: {t: Kurumsal güvenlik, icon: lock, p: "Bağlantılar Airflow secret'larında tutulur. Erişim role göre verilir, kayıtlar denetime hazırdır."}
 
   - title: Flow Studio <span class="accent">yetkinlikleri</span>
     sub: "Akış tanımının tamamı tek formdan yönetilir: eşleme, zamanlama ve bildirim. Her değişiklik sürüm geçmişine yazılır."
