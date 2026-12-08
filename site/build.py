@@ -340,6 +340,19 @@ def r_prose(sec, lang, rel, page):
     blocks = "".join("<h2>%s</h2><p>%s</p>" % (t(b["h"], lang, "h"), t(b["p"], lang, "p")) for b in sec["blocks"])
     return '<section class="sec" style="padding-top:8px"><div class="wrap prose">%s</div></section>' % blocks
 
+def r_video(sec, lang, rel, page):
+    """Dikey tanıtım videosu: sayfada yalnız yerel kapak görseli durur; oynat düğmesine basılınca site.js YouTube oynatıcısını (youtube-nocookie.com) yükler.
+    Tıklamadan önce YouTube'a istek gitmez. JS yoksa kapak YouTube sayfasına giden sıradan bağlantıdır. id ve poster dile göre verilir."""
+    vid = T(sec["id"], lang, "video id"); url = "https://www.youtube.com/shorts/" + vid
+    pts = "".join("<li>%s</li>" % t(x, lang, "video point") for x in sec.get("points", []))
+    play = t(sec["play"], lang, "video play")
+    box = ('<a class="vid" href="%s" target="_blank" rel="noopener" data-yt="%s" data-title="%s" aria-label="%s"><img src="%s" alt="" loading="lazy" width="540" height="960">'
+           '<span class="vid-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>'
+           '<span class="vid-len">%s</span></a>') % (url, vid, H.escape(play), H.escape(play), img(rel, T(sec["poster"], lang, "video poster")), t(sec["length"], lang, "video length"))
+    txt = '<div class="vid-txt"><h2>%s</h2><p class="intro">%s</p>%s<p class="cap">%s <a href="%s" target="_blank" rel="noopener">%s</a></p></div>' % (
+        t(sec["h2"], lang, "h2"), t(sec["intro"], lang, "intro"), "<ul>%s</ul>" % pts if pts else "", t(sec["note"], lang, "video note"), url, t(sec["watch"], lang, "video watch"))
+    return '<section class="sec" id="video"><div class="wrap vid-grid">%s%s</div></section>' % (box, txt)
+
 RENDER = {k[2:]: v for k, v in globals().items() if k.startswith("r_") and callable(v)}
 
 # ---------- sayfa iskeleti ----------

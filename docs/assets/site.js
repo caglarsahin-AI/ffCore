@@ -47,6 +47,17 @@
     items.forEach(function (el) { if (el.getBoundingClientRect().top < vh) return; el.classList.add('rv'); io.observe(el); });
     root.classList.add('js-rv');
   }
+  // tanıtım videosu: kapak tıklanınca YouTube oynatıcısı (çerezsiz alan adı) yüklenir; tıklamadan önce YouTube'a istek gitmez. JS yoksa bağlantı YouTube'u açar.
+  Array.prototype.forEach.call(document.querySelectorAll('a.vid[data-yt]'), function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || location.protocol === 'file:') return;   // yeni sekme isteği ve file:// (YouTube gömmeyi reddeder) bağlantı olarak kalır
+      e.preventDefault();
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(a.getAttribute('data-yt')) + '?autoplay=1&rel=0&playsinline=1';
+      f.title = a.getAttribute('data-title') || 'Video'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      var d = document.createElement('div'); d.className = 'vid on'; d.appendChild(f); a.parentNode.replaceChild(d, a);
+    });
+  });
   var mb = document.getElementById('menu-btn'), nav = document.getElementById('nav');
   if (mb && nav) mb.addEventListener('click', function () { var open = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', open ? 'true' : 'false'); });
   var q = new URLSearchParams(location.search);

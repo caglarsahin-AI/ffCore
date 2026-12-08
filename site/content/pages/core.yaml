@@ -26,6 +26,24 @@ sections:
         - {label: {en: How the pilot works, tr: Pilot nasıl işler}, href: "#pilot"}
       image: {src: assets/img/core/approval, theme: true, alt: {en: "Approval screen: the assistant stopped before an action and an authorised person decides", tr: "Onay ekranı: asistan eylemden önce durdu, kararı yetkili kişi verir"}, bar: {en: "Console · approval queue (real screen, test data)", tr: "Konsol · onay kuyruğu (gerçek ekran, test verisi)"}}
 
+  - video:   # 80 saniyelik tanıtım (8 Aralık 2026): YouTube'da barındırılır, kapak yereldir, oynatıcı tıklayınca yüklenir. Metinler videonun seslendirme metninden.
+      id: {en: 9FUkhyj76SU, tr: y7l4sBC_YQI}
+      poster: {en: assets/img/core/video-poster-en.jpg, tr: assets/img/core/video-poster-tr.jpg}
+      length: {en: "1 min 19 s", tr: "1 dk 23 sn"}
+      play: {en: "Play the FFCore intro video", tr: "FFCore tanıtım videosunu oynat"}
+      h2: {en: "FFCore in 80 seconds", tr: "80 saniyede FFCore"}
+      intro:
+        en: "Which documents did your people upload to which AI tool today? What are the assistants your teams built doing, and who is watching?"
+        tr: "Çalışanlarınız bugün hangi belgeyi hangi yapay zeka aracına yükledi? Ekiplerinizin kurduğu asistanlar ne yapıyor, kim izliyor?"
+      points:
+        - {en: "All assistants run in one place and every step is recorded.", tr: "Bütün asistanlar tek merkezde çalışır ve her adım kayıtlıdır."}
+        - {en: "At critical steps an authorised person decides.", tr: "Kritik adımda kararı yetkili verir."}
+        - {en: "We start with a review of your processes and deliver the first two scenarios in six weeks.", tr: "Önce süreçlerinize bakarız, ilk iki senaryoyu altı haftada gösteririz."}
+      note:
+        en: "The video is hosted on YouTube. Nothing is loaded from YouTube until you press play."
+        tr: "Video YouTube'da barındırılır. Oynat düğmesine basana kadar YouTube'dan hiçbir şey yüklenmez."
+      watch: {en: "Watch on YouTube", tr: "YouTube'da izleyin"}
+
   - statement:   # konumlandırma cümlesi: FFCore'un durduğu yer (kullanıcı isteği 3 Aralık 2026; önce dağıtım bölümünün altında küçük nottu). Belirli bir sağlayıcının kurum içi kurulumu adıyla anılmaz (uyum doğrulanmadı)
       text: {en: "Wherever the model runs, FFCore is the control layer.", tr: "Model nerede çalışırsa çalışsın, kontrol katmanı FFCore'dur."}
       sub:

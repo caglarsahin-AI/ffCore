@@ -361,3 +361,17 @@ footer{padding:56px 0 32px}
 /* yazı tipi (5 Aralık 2026): Inter siteyle birlikte barındırılır, dış sunucudan çekilmez; her cihazda aynı görünür. Lisans: fonts/Inter-LICENSE.txt (OFL 1.1) */
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("fonts/InterVariable.woff2") format("woff2")}
 body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-feature-settings:"cv11","ss03";-webkit-font-smoothing:antialiased}
+
+/* tanıtım videosu (8 Aralık 2026): dikey kapak + oynat düğmesi; oynatıcı tıklayınca yüklenir (site.js). Düz tasarım: gölge ve renk geçişi yok. */
+.vid-grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:48px;align-items:center}
+.vid{position:relative;display:block;aspect-ratio:9/16;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#0d0e12;color:#fff}
+.vid img,.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;object-fit:cover}
+.vid-play{position:absolute;left:50%;top:78%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:var(--accent-2);color:#fff;display:flex;align-items:center;justify-content:center;padding-left:4px}
+.vid:hover .vid-play,.vid:focus-visible .vid-play{background:#fff;color:#141a2a}
+.vid:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+.vid-len{position:absolute;right:10px;bottom:10px;font-size:.78rem;font-weight:600;padding:3px 9px;border-radius:999px;background:#0d0e12;color:#f4f1ff;border:1px solid #363852}
+.vid.on .vid-play,.vid.on .vid-len{display:none}
+.vid-txt ul{margin:0 0 20px;padding:0;list-style:none;border-top:1px solid var(--border)}
+.vid-txt li{padding:12px 0;border-bottom:1px solid var(--border);color:var(--sub)}
+.vid-txt .cap{color:var(--muted);font-size:.9rem;margin:0}
+@media (max-width:760px){.vid-grid{grid-template-columns:1fr;gap:28px}.vid{max-width:320px;margin:0 auto;width:100%}}
