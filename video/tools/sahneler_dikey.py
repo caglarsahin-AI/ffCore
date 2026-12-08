@@ -15,7 +15,9 @@ Metinler video/ffcore-heygen-1dk.md sahne planındaki alt başlıklarla aynıdı
 import os, pathlib, argparse
 from playwright.sync_api import sync_playwright
 
-ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--onizleme", action="store_true"); ap.add_argument("--dil", choices=["tr", "en"], default="tr"); ap.add_argument("--yalniz", default=""); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--onizleme", action="store_true"); ap.add_argument("--dil", choices=["tr", "en"], default="tr"); ap.add_argument("--yalniz", default="")
+ap.add_argument("--tam", action="store_true")   # konuşmacısız tam ekran düzen: yalnız alt başlıklı içerik sahneleri, blok dikeyde ortalanır, ad "tam-" ile başlar
+a = ap.parse_args()
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 IMG = (ROOT / "ffcore-sunum" / "img").as_uri() + "/"
 NET = IMG + "bg-network.jpg"
@@ -48,7 +50,7 @@ L = {
             teshis="Nobody quite knows.", cevap="Sourced answers, within your permissions", veri="Personal data masked", merkez="All assistants in one place",
             kurulum="New assistants, set up on screen", harcama="Spending on one screen, your budget", vaat=("AI assistants integrated with your systems,", "under your control"),
             pilot=("6 weeks · 2 scenarios", "measured results"),
-            aile_cap="Three products, one family", aile=("Collects and standardises your data", "Tracks where the data came from", "Opens the data to AI assistants"), sub="Enterprise AI Agent Platform", cizim="veri-siniri-en",
+            aile_cap="Three products, one family", aile=("Collects and standardises your data", "Tracks where the data came from", "Opens the data to AI assistants"), sub="Enterprise AI Platform", cizim="veri-siniri-en",
             merkez_k=[("10c2-overview-en", 268, 224, 990, 216), ("10c2-overview-en", 268, 766, 990, 196)], kurulum_k=[("10bp2-agent-wizard-tools-en", 268, 108, 990, 524)],
             harcama_k=[("10c2-usage-en", 268, 268, 990, 306), ("10c2-usage-en", 268, 986, 990, 160)]),
 }[a.dil]
@@ -130,6 +132,9 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1080, "height": 1920})
     for name, bg, zone, cap, content, step, move, total in S:
         if a.yalniz and name != a.yalniz: continue   # --yalniz <sahne adı>: tek sahne üret
+        if a.tam:
+            if not (zone == "ust" and cap): continue   # tam ekran yalnız seslendirmeyle oynayan içerik sahneleri içindir (avatar kendi sahnesinde tam ekran durur)
+            name, zone = "tam-" + name, None
         ph = ""
         if a.onizleme and zone:
             t, w, h = PH[zone]
@@ -140,6 +145,13 @@ with sync_playwright() as p:
         pg.goto(f.as_uri()); pg.wait_for_timeout(500)
         box = pg.evaluate(SETUP, step)
         assert box["bottom"] <= 1880, (name, box)
+        if a.tam:
+            # alt başlık ve panel birlikte 0–1720 aralığında ortalanır; alttaki 200 piksel HeyGen altyazısına kalır
+            box = pg.evaluate("""() => { const c = document.querySelector('.cap'), p = document.querySelector('.panel');
+              const top = c.offsetTop, bottom = p.offsetTop + p.offsetHeight, d = Math.round((1720 - (bottom - top)) / 2) - top;
+              c.style.top = (c.offsetTop + d) + 'px'; p.style.top = (p.offsetTop + d) + 'px';
+              return {top: c.offsetTop, bottom: p.offsetTop + p.offsetHeight}; }""")
+            assert box["top"] >= 60 and box["bottom"] <= 1720, (name, box)
         seek = lambda ms: pg.evaluate("(t) => document.getAnimations().forEach(x => x.currentTime = t)", ms)
         if a.onizleme:
             seek(60000); pg.screenshot(path=os.path.join(a.out, name + ".png"))

@@ -66,7 +66,7 @@ def endcard(sub, l1, l2):
             '<div style="margin-top:30px;font-size:24px;font-weight:600">%s<span style="color:var(--muted);margin:0 16px">·</span>%s</div>'
             % (sub, l1, l2, SITE, MAIL))
 ENDCARDS = [("tr", endcard("Kurumsal Yapay Zeka Platformu", "Sistemlerinize entegre YZ asistanları,", "kontrol sizde")),
-            ("en", endcard("Enterprise AI Agent Platform", "AI assistants integrated with your systems,", "under your control"))]
+            ("en", endcard("Enterprise AI Platform", "AI assistants integrated with your systems,", "under your control"))]
 secs = []
 for i, (kick, body) in enumerate(FRAMES, 1):
     secs.append('<section class="slide%s"><div class="body">%s</div></section>' % (" active" if i == 1 else "", body))
