@@ -60,7 +60,7 @@ slides:
   - title: Apache Airflow <span class="accent">tek başına yetmiyor</span>
     sub: Orkestrasyonda güçlü, ama veri taşıma işinde standart ve hız konusunda boşluk bırakıyor.
     foot: Airflow'un sınırları
-    notes: "Bu slayt Airflow'u kötülemez; boşluğu tarif eder. Müşterinin kendi DAG deposundan bir örnek varsa onu gösterin."
+    notes: "Bu slayt Airflow'u kötülemez; boşluğu tarif eder. Müşterinin kendi DAG deposundan bir örnek varsa onu gösterin. Mesaj: Airflow'u değiştirmiyoruz, güçlendiriyoruz (kullanıcı kararı 9 Aralık 2026). Sürüm şartı müşteriye dönük metinde yazılmaz (kullanıcı kararı 9 Aralık 2026); müşterinin Airflow sürümü keşifte sorulur."
     body:
       - split:
           cols: 1fr 1fr
@@ -69,7 +69,7 @@ slides:
             - card: {t: '<img src="img/python-logo.png" alt="" style="height:20px;width:auto"> Python eşiği', p: "Akışı yalnız Python bilen veri mühendisleri yazabilir, analist ve iş birimi beklemek zorunda kalır."}
           right:
             - frame: {html: '<img class="shot" src="img/cizim-standartsiz-depo.svg" alt="Python ve Airflow ile standartsız büyüyen akışlar">', fit: true, bar: "Standart olmadan büyüyen DAG deposu", bare: true}
-      - callout: {text: "<b>FFEngine'in yaklaşımı:</b> Airflow'un orkestrasyon gücünü olduğu gibi kullanır. Airflow'un yapmadığı veri taşıma işini form tabanlı arayüz ve YAML tabanlı standart bir motorla üstlenir."}
+      - callout: {text: "<b>FFEngine'in yaklaşımı:</b> Airflow'unuzu güçlendirir. Orkestrasyon gücünü olduğu gibi kullanır, Airflow'un yapmadığı veri taşıma işini form tabanlı arayüz ve YAML tabanlı standart bir motorla, standartlaştırarak üstlenir."}
 
   - title: 'Mimari: <span class="accent">bağımsız motor, üç çalışma ortamı</span>'
     sub: "Aynı yapılandırma Apache Airflow'da, AWS Lambda'da ya da tek başına çalışır. Form arayüzü Flow Studio, Airflow eklentisidir."
