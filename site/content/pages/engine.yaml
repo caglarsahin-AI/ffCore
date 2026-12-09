@@ -60,7 +60,7 @@ sections:
         tr: "Motor çalıştığı ortama bağımlı değildir ve aynı yapılandırma üç ortamda da çalışır. Form arayüzü Flow Studio bir Airflow eklentisidir."
       cols: 3
       items:
-        - {icon: bolt, t: {en: Apache Airflow, tr: Apache Airflow}, p: {en: "It runs as an operator. You define pipelines in a form with Flow Studio, while scheduling, retries and monitoring stay in Airflow.", tr: "Operatör olarak çalışır. Akışları Flow Studio ile formdan tanımlarsınız, zamanlama, yeniden deneme ve izleme Airflow'da kalır."}}
+        - {icon: bolt, t: {en: Apache Airflow, tr: Apache Airflow}, p: {en: "It makes the Airflow you have stronger. It runs as an operator: you define pipelines in a form with Flow Studio, while scheduling, retries and monitoring stay in Airflow.", tr: "Mevcut Airflow'unuzu güçlendirir. Operatör olarak çalışır: akışları Flow Studio ile formdan tanımlarsınız, zamanlama, yeniden deneme ve izleme Airflow'da kalır."}}
         - {icon: cloud, cls: warm, t: {en: AWS Lambda, tr: AWS Lambda}, p: {en: "It runs serverless and event-driven, with the same configuration file.", tr: "Sunucusuz ve olay odaklı çalışır, aynı yapılandırma dosyasını kullanır."}}
         - {icon: server, cls: green, t: {en: Standalone, tr: Bağımsız}, p: {en: "It runs from the command line in Docker, started by hand or on a schedule. You do not need Airflow.", tr: "Docker içinde komut satırından çalışır. Elle ya da zamanlanmış görevle başlatırsınız, Airflow gerekmez."}}
 
