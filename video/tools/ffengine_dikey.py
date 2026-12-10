@@ -21,31 +21,31 @@ CSS = (ROOT / "deckkit" / "deck.css").read_text(encoding="utf-8") + (ROOT / "ffc
 ACC = "#FF8A3D"
 L = {
  "tr": dict(
-    sorular=["Yüksek lisans bedeli", "Yavaş geliştirme", "Standartsız akışlar", "Baştan başlayan yükleme"],
+    sorular=["Yüksek lisans bedeli", "Yavaş aktarım", "Standartsız aktarım", "Baştan başlayan yükleme", "Tercih edilmeyen legacy araçlar"],
     teshis="Pahalı, yavaş, dağınık.", ad="Kurumsal veri entegrasyon motoru", secim=("Açık çekirdek,", "seçim sizde"),
     goc_kart=("Mevcut ETL geliştirmeleriniz", "elle yeniden yazılmaz"),
     c_ekran="Akış ekrandan, birkaç seçimle", bar_ekran="Flow Studio · Airflow için form arayüzü (gerçek ekran)", sec=["Kaynak", "Hedef", "Yükleme yöntemi"],
     c_git="Açık çekirdek, akışlar kendi Git'inizde", git=[("Ekrandaki seçim", "akış tanımı"), ("Tek biçim", "her akış aynı standartta"), ("Kendi Git'iniz", "kim, neyi, ne zaman")], bar_git="Sürüm geçmişi (gerçek ekran)",
-    c_akis="Sabit bellek, bölüm bölüm taşıma", faz=[("Plan", "bölüm planı çıkar"), ("Prepare", "hedef hazırlanır"), ("Run", "veri akışla taşınır")], bolum="Bölüm", tekrar="yalnız bu bölüm yeniden denenir",
+    c_akis="Streaming ile sabit bellek, bölüm bölüm", faz=[("Plan", "bölüm planı çıkar"), ("Prepare", "hedef hazırlanır"), ("Run", "veri streaming ile taşınır")], bolum="Bölüm", tekrar="yalnız bu bölüm yeniden denenir",
     c_ortam="İstediğiniz ortam, tek aktarım motoru", ortam=[("Apache Airflow", "güçlendirilir"), ("AWS Lambda", "sunucusuz"), ("Bağımsız", "Docker, komut satırı")], motor=("FFEngine", "tek aktarım motoru"), kaynak="Kaynak", hedef="Hedef", ayni="aynı tanım",
     c_gov="Köken ve şema değişikliği tek ekranda", gov_etiket="Airflow'da çalışan akışlar için", gov_bar=("Genel bakış (gerçek ekran)", "Şema sapması (gerçek ekran)"),
     c_goc="Migration: elle yeniden yazmak yok", pilot_etiket="Pilotla birlikte gelir",
-    goc=[("Mevcut ETL geliştirmeleriniz", "salt okunur taranır, sizin ağınızda"), ("Dönüşüm aracı", "otomatik · yarı otomatik · elle diye sınıflar"), ("FFEngine'de çalışır", "sürümlü yapılandırma")],
+    goc=[("Mevcut ETL geliştirmeleriniz", "salt okunur taranır, sizin ağınızda"), ("Dönüşüm aracı", "aylar değil, günler içinde çevirir"), ("FFEngine'de çalışır", "sürümlü yapılandırma")],
     c_par="Pilotta eski ve yeni yan yana", eski="Eski sistem", yeni="FFEngine", zincir="seçtiğiniz iş zinciri", karsi="Çıktılar satır satır karşılaştırılır", karar="Kararı sonuca bakarak verirsiniz",
-    son=("Kurumsal veri entegrasyon motoru", "seçim sizde")),
+    son=("Veri aktarımında", "modern tek standart")),
  "en": dict(
-    sorular=["High licence cost", "Slow development", "No common standard", "Loads that start over"],
+    sorular=["High licence cost", "Slow transfers", "No common standard", "Loads that start over", "Legacy tools nobody wants"],
     teshis="Expensive, slow, inconsistent.", ad="Enterprise data integration engine", secim=("Open core,", "your choice"),
     goc_kart=("Your existing ETL jobs", "are not rewritten by hand"),
     c_ekran="Set up on screen, with a few choices", bar_ekran="Flow Studio · form UI for Airflow (real screen)", sec=["Source", "Target", "Load method"],
     c_git="Open core, pipelines in your own Git", git=[("Choices on screen", "pipeline definition"), ("One format", "every pipeline to the same standard"), ("Your own Git", "who, what, when")], bar_git="Revision history (real screen)",
-    c_akis="Constant memory, partition by partition", faz=[("Plan", "partition plan"), ("Prepare", "target made ready"), ("Run", "data moves as a stream")], bolum="Partition", tekrar="only this partition retries",
+    c_akis="Streaming at constant memory, partition by partition", faz=[("Plan", "partition plan"), ("Prepare", "target made ready"), ("Run", "data moves as a stream")], bolum="Partition", tekrar="only this partition retries",
     c_ortam="Any runtime you choose, one transfer engine", ortam=[("Apache Airflow", "made stronger"), ("AWS Lambda", "serverless"), ("Standalone", "Docker, command line")], motor=("FFEngine", "one transfer engine"), kaynak="Source", hedef="Target", ayni="same definition",
     c_gov="Lineage and schema changes on one screen", gov_etiket="For pipelines running on Airflow", gov_bar=("Overview (real screen)", "Schema drift (real screen)"),
     c_goc="Migration: no rewriting by hand", pilot_etiket="Comes with the pilot",
-    goc=[("Your existing ETL jobs", "scanned read-only, inside your network"), ("Conversion tool", "classifies: automatic · semi-automatic · manual"), ("Runs on FFEngine", "versioned configuration")],
+    goc=[("Your existing ETL jobs", "scanned read-only, inside your network"), ("Conversion tool", "converts in days, not months"), ("Runs on FFEngine", "versioned configuration")],
     c_par="In the pilot, old and new side by side", eski="Old system", yeni="FFEngine", zincir="a job chain you choose", karsi="Outputs are compared row by row", karar="You decide on the result",
-    son=("Enterprise data integration engine", "your choice")),
+    son=("For data transfer,", "one modern standard")),
 }[a.dil]
 
 # ---------- kartlar (saydam PNG) ----------
@@ -62,13 +62,13 @@ KART_CSS = """
 :root{--border:#363852;--text:#f4f1ff;--muted:#75728c;--sub:#b9b6cc}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:1920px;overflow:hidden;background:%s;color:var(--text);font-family:'Segoe UI','Inter',system-ui,sans-serif}
-.card{position:absolute;left:60px;right:180px;bottom:730px;min-height:300px;border:1.5px solid var(--border);border-radius:14px;padding:44px 56px 44px 72px;display:flex;flex-direction:column;justify-content:center;background:#1c1d28;overflow:hidden}
+.card{position:absolute;left:60px;right:180px;bottom:620px;min-height:300px;border:1.5px solid var(--border);border-radius:14px;padding:44px 56px 44px 72px;display:flex;flex-direction:column;justify-content:center;background:#1c1d28;overflow:hidden}
 .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:#FF8A3D}
 .card .n{font-size:28px;font-weight:700;letter-spacing:3px;color:var(--muted);margin-bottom:20px}
 .card h3{font-size:66px;line-height:1.14;font-weight:700;text-wrap:balance}
 .card h3.s{font-size:50px;line-height:1.2;font-weight:600}
 .card .lock{height:92px;width:auto;display:block;margin-bottom:26px;align-self:flex-start}
-.dots{position:absolute;left:60px;right:180px;top:1206px;display:grid;gap:16px}
+.dots{position:absolute;left:60px;right:180px;top:1316px;display:grid;gap:16px}
 .dots i{display:block;height:8px;border-radius:4px;background:#363852}.dots i.on{background:#FF8A3D}
 """
 
@@ -177,7 +177,7 @@ with sync_playwright() as p:
         f.write_text('<!doctype html><html lang="%s"><head><meta charset="utf-8"><style>%s</style></head><body>%s</body></html>' % (a.dil, KART_CSS % ("#3a3f55" if a.onizleme else "transparent"), inner), encoding="utf-8", newline="\n")
         pg.goto(f.resolve().as_uri()); pg.wait_for_timeout(300)
         bx = pg.evaluate("() => { const c = document.querySelector('.card'), r = c.getBoundingClientRect(); return {top: Math.round(r.top), bottom: Math.round(r.bottom), over: c.scrollWidth > c.clientWidth + 1}; }")
-        assert bx["top"] >= 790 and bx["bottom"] <= 1192 and not bx["over"], (name, bx)   # yüze ve Shorts alt kaplamasına taşmaz
+        assert bx["top"] >= 900 and bx["bottom"] <= 1302 and not bx["over"], (name, bx)   # yüze ve Shorts alt kaplamasına taşmaz
         pg.screenshot(path=os.path.join(a.out, name + ".png"), omit_background=not a.onizleme)
         f.unlink(); print(name, bx)
     for name, cap, content, step, move, total in KLIP:
