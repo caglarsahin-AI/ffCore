@@ -1,6 +1,32 @@
-# FFEngine tanıtım videosu · HeyGen · dikey · hedef 75–85 saniye · v5 taslak
+# FFEngine tanıtım videosu · HeyGen · dikey · hedef 75–85 saniye · v6 taslak
 
-Durum (9 Aralık 2026): metin v5 ve kesitler hazır; HeyGen kaydı yok. Sıra (kullanıcı kararı 8 Aralık 2026): önce metin, sonra kesitler, en son HeyGen.
+Durum (10 Aralık 2026): Türkçe metin v6 kullanıcı kararlarıyla yazıldı; Türkçe kartlar (8) ve değişen üç klip (akış, migration, kapanış) v6'ya göre yeniden üretildi. İngilizce metin ve kesitler de v6'ya aktarıldı; İngilizce video henüz üretilmedi.
+Türkçe v6 videosu HeyGen'de üretildi ("FFEngine tanıtım - Kyle (TR, v6)", 16 sahne, 1 dk 30 sn). Ondan önce HeyGen'de v5 metniyle bir Türkçe deneme üretildi
+("FFEngine tanıtım - Kyle (TR, v1)", 15 sahne, 1 dk 30 sn; yayın için değil). Sıra (kullanıcı kararı 8 Aralık 2026): önce metin, sonra kesitler, en son HeyGen.
+
+HeyGen kararları (9 Aralık 2026, kullanıcı): konuşmacı Kyle (yabancı durmayan, genç; Iker, Esmond, Elliot ve Diran elendi); ses Burak - Bright & Lively, ton Emphatic;
+kamera geçişlerinde Kyle'ın farklı yerdeki kareleri, aynı kıyafet, yürüyüşün devamı gibi; her soru kendi sahnesinde ve kendi kartıyla.
+
+v6 (10 Aralık 2026, kullanıcının TR v1 izleme notları):
+- Okunuş: ODI, ETL, FFEngine ("FF Engine"), FF Governance, streaming ve AWS İngilizce okunur. ETL'in İngilizce yazımlı okunuş tanımı (EE-TEE-EL) Türkçe seste
+  "Türkçe-İngilizce karışık" duyuldu. Denenecek yol: HeyGen okunuş aracında Türkçe yazımlı karşılık (o di ay, i ti el, ef ef encin, ef ef gavırnıns, striming,
+  ey dabılyu es). Doğrulanmadı; üretimde dinlenecek. Altyazıda kelimeler özgün yazımıyla kalır.
+- 3. soru standarda çevrildi; 4. soru "gece düşen büyük yükleme" yerine "hata alan veri yüklemesi"; 5. soru eklendi (legacy araçlar ve yeni nesil mühendis).
+- Okunuş denemesi (10 Aralık 2026, kullanıcı dinledi): Burak sesinde "streaming" ve "AWS" doğal okunmadı. Seslendirmede "stream yöntemiyle" ve
+  "bulutta çalışır" kullanılır; FF bitişik "efef" okunur. HeyGen okunuş aracında fonetik (IPA) alanı belirleyicidir; yazım alanı İngilizce kurala göre çevrilir.
+- FF okunuşu (kullanıcı kararı 10 Aralık 2026): HeyGen okunuş girişiyle "efef" sesi tutmadı. Seslendirme metnine düz "efef encin" ve "efef gavırnıns"
+  yazılır; bu iki sahnede (FF Engine kartı, FF Governance klibi) HeyGen altyazısı kapalıdır, ad ekrandaki karttan ve logodan okunur. Diğer iki cümlede
+  ürün adı yerine "motor" ve "yeni motora" denir. Aşağıdaki metin okunacak anlamı gösterir; HeyGen'e girilen yazım bu nottaki gibidir.
+- "akışla taşınsın" yerine "stream yöntemiyle taşınsın" (ekran başlığı "Streaming ile sabit bellek" olarak kalır).
+- Airflow kullanmayan için cümle: "Airflow kullanmıyorsanız tek başına ya da bulutta çalışır."
+- Migration: "elle yeniden yazılmaz" sonrası anlatım hızlanır ve en katma değerli kısım olarak vurgulanır. "Her iş otomatik, yarı otomatik ya da elle diye sınıflanır" çıktı.
+- "Aylar sürecek projelerle değil, günler içinde" (kullanıcı kararı 10 Aralık 2026). Dayanak: kullanıcının beyanı, bir firmada dönüşüm denendi ve testlerde günler
+  içinde tamamlandığı görüldü. Deste, site ve repoda bu sürenin yazılı kaydı yok; firma adı ve ölçüm ayrıntısı bu belgede de yok. Cümle "ETL geliştirme aracınızı"
+  değil "ETL geliştirmelerinizi" der: dönüştürülen araç değil, araçtaki işlerdir.
+- Kapanıştaki sessizlik 4 saniyeden 1,5 saniyeye iner.
+- Kapanış sloganı (kullanıcı kararı 10 Aralık 2026): "Veri aktarımında modern tek standart." "Seçim sizde" çıktı.
+- Yerleşim (kullanıcı kararı 10 Aralık 2026): kartlar 110 piksel aşağı indi (kart alt kenarı 1300, ilerleme noktaları 1316); yakın plan kare kullanılabilir.
+  Altyazı buna göre Y 1310'dan Y 1460 civarına iner (HeyGen'de ayarlanır; Shorts alt kaplamasına taşmadığı üretimde bakılır).
 
 v5 (9 Aralık 2026): CDO rolünde bir alt değerlendirme yapıldı (veri ekibinin başında, Informatica ve ODI kullanan alıcı). Sonuç: izler ve ekibine yollar, görüşme istemez.
 Engeller: Airflow'un yerine mi yanına mı geldiği belli değildi; dönüşüm aracının veriye nerede dokunduğu söylenmiyordu; "Çekirdeği açıktır. Seçim sizde." slogan kaldı;
@@ -39,19 +65,20 @@ Düzen FFCore v7 ile aynıdır (YouTube Shorts güvenli bandı; kart %45–60 ba
 ## Seslendirme metni (TR)
 
 > Informatica, ODI ya da DataStage lisansınız bu yıl kaça yenilendi?
-> Yeni bir tabloyu eklemek ekibinizde kaç gün sürüyor?
-> On mühendis aynı akışı kaç farklı biçimde yazıyor?
-> Gece düşen büyük bir yükleme sabah baştan mı başlıyor?
+> Veri aktarımlarınız ne kadar sürüyor?
+> Her mühendis veriyi kendi tarzıyla mı aktarıyor; standardı kim sağlıyor?
+> Hata alan bir veri yüklemesi baştan mı başlıyor?
+> Yeni nesil mühendisler legacy araçlarda çalışmak istiyor mu?
 >
 > Çoğu kurumda cevaplar aynı: pahalı, yavaş, dağınık.
 >
 > Biz başka bir yol öneriyoruz. Akışı ekrandan, birkaç seçimle kurun; motorun standardı kendiliğinden sağlansın, her tablo için yeniden kod yazılmasın.
 >
-> Büyük tablolar belleği doldurmadan, akışla taşınsın; bir bölüm düşerse yalnız o bölüm yeniden denensin.
+> Büyük tablolar belleği doldurmadan, stream yöntemiyle taşınsın; bir bölüm düşerse yalnız o bölüm yeniden denensin.
 >
 > Buna FFEngine diyoruz: kurumsal veri entegrasyon motoru.
 >
-> Airflow kullanıyorsanız onu güçlendiriyoruz; FFEngine onun yapmadığı veri taşıma işini standartlaştırarak üstlenir. Kullanmıyorsanız aynı motor AWS Lambda'da ya da tek başına çalışır.
+> Airflow kullanıyorsanız onu güçlendiriyoruz; motor onun yapmadığı veri taşıma işini standartlaştırarak üstlenir. Airflow kullanmıyorsanız tek başına ya da bulutta çalışır.
 >
 > Çekirdeği açıktır; akışlarınız tedarikçiye özgü dosyalar değil, kendi Git'inizde durur.
 >
@@ -59,28 +86,34 @@ Düzen FFCore v7 ile aynıdır (YouTube Shorts güvenli bandı; kart %45–60 ba
 >
 > Nereden başlamalı? Migration ile. Mevcut ETL geliştirmeleriniz elle yeniden yazılmaz.
 >
-> Dönüşüm aracı onları salt okunur tarar ve sizin ağınızda çalışır; her iş otomatik, yarı otomatik ya da elle diye sınıflanır, eforu baştan görürsünüz.
+> Dönüşüm aracı onları sizin ağınızda tarar ve yeni motora çevirir: aylar sürecek projelerle değil, günler içinde. Eforu daha başlamadan görürsünüz.
 >
 > Pilotta seçtiğiniz bir iş zinciri eskisiyle yan yana koşar; kararı sonuca bakarak verirsiniz.
 >
 > Sizi en çok zorlayan akışı getirin, demoyu onun üzerinden kuralım.
 
+Kapanış ekranı sloganı: "Veri aktarımında modern tek standart."
+
+İngilizce metin v6'ya aktarıldı (10 Aralık 2026). Türkçedeki okunuş çözümleri (stream, bulutta, efef, motor) İngilizceye taşınmadı: onlar Türkçe sesin
+sınırı içindi; İngilizce metin ürün adlarını, "streaming" ve "AWS" kelimelerini olduğu gibi söyler. İngilizce seste okunuş henüz dinlenmedi.
+
 ## Seslendirme metni (EN)
 
 > What did your Informatica, ODI or DataStage licence cost at this year's renewal?
-> How many days does it take your team to add one new table?
-> How many different ways do ten engineers write the same pipeline?
-> When a large load fails overnight, does it start again from the beginning?
+> How long do your data transfers take?
+> Does every engineer move data in their own style? Who keeps the standard?
+> When a data load fails, does it start again from the beginning?
+> Does the next generation of engineers want to work on legacy tools?
 >
 > In most companies the answers are the same: expensive, slow, inconsistent.
 >
 > We propose another way. Set up a pipeline on screen with a few choices; the engine's standard is met by itself, with no new code for each table.
 >
-> Large tables move as a stream, without filling memory; if one partition fails, only that partition retries.
+> Large tables move by streaming, without filling memory; if one partition fails, only that partition retries.
 >
 > This is FFEngine: an enterprise data integration engine.
 >
-> If you run Airflow, we make it stronger; FFEngine takes on the data transfer work Airflow does not do, and standardises it. If you don't, the same engine runs on AWS Lambda or standalone.
+> If you run Airflow, we make it stronger; FFEngine takes on the data transfer work Airflow does not do, and standardises it. If you don't run Airflow, it runs standalone or on AWS.
 >
 > The core is open; your pipelines are not vendor files, they sit in your own Git.
 >
@@ -88,11 +121,13 @@ Düzen FFCore v7 ile aynıdır (YouTube Shorts güvenli bandı; kart %45–60 ba
 >
 > Where do you start? With migration. Your existing ETL jobs are not rewritten by hand.
 >
-> The conversion tool scans them read-only and runs inside your network; each job is classified as automatic, semi-automatic or manual, so you see the effort up front.
+> The conversion tool scans them inside your network and converts them to FFEngine: in days, not in projects that take months. You see the effort before you start.
 >
 > In the pilot, a job chain you choose runs side by side with the old one, and you decide on the result.
 >
 > Bring the pipeline that troubles you most, and we build the demo around it.
+
+Closing screen slogan: "For data transfer, one modern standard."
 
 ## Sahne planı (dikey, 1080×1920; 12 sahne)
 
