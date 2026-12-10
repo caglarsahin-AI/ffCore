@@ -29,6 +29,24 @@ sections:
         - {label: {en: How migration works, tr: Göç nasıl işler}, href: "#migration"}
       image: {src: assets/img/engine/flow_studio_ui_v3.jpg, crop: 16/10, alt: {en: "Flow Studio: DAG settings and task configuration in one form", tr: "Flow Studio: DAG ayarları ve görev yapılandırması tek formda"}, bar: {en: "Flow Studio · form UI for Airflow", tr: "Flow Studio · Airflow için form arayüzü"}}
 
+  - video:   # 90 saniyelik tanıtım (10 Aralık 2026, v6): core sayfasındaki düzenle aynı; kapak kapanış klibinin son karesi. Metinler videonun seslendirme metninden.
+      id: {en: io0RQiZi2Jw, tr: McEeJjBKX90}
+      poster: {en: assets/img/engine/video-poster-en.jpg, tr: assets/img/engine/video-poster-tr.jpg}
+      length: {en: "1 min 29 s", tr: "1 dk 30 sn"}
+      play: {en: "Play the FFEngine intro video", tr: "FFEngine tanıtım videosunu oynat"}
+      h2: {en: "FFEngine in 90 seconds", tr: "90 saniyede FFEngine"}
+      intro:
+        en: "What did your ETL licence cost at this year's renewal? When a data load fails, does it start again from the beginning?"
+        tr: "ETL lisansınız bu yıl kaça yenilendi? Hata alan bir veri yüklemesi baştan mı başlıyor?"
+      points:
+        - {en: "You set up a pipeline on screen with a few choices, and the engine's standard is met by itself.", tr: "Akışı ekrandan birkaç seçimle kurarsınız, motorun standardı kendiliğinden sağlanır."}
+        - {en: "Large tables move without filling memory, and if one partition fails only that partition retries.", tr: "Büyük tablolar belleği doldurmadan taşınır, bir bölüm düşerse yalnız o bölüm yeniden denenir."}
+        - {en: "Your existing ETL jobs are not rewritten by hand, and in the pilot the new runs side by side with the old.", tr: "Mevcut ETL geliştirmeleriniz elle yeniden yazılmaz, pilotta yeni akış eskisiyle yan yana koşar."}
+      note:
+        en: "The video is hosted on YouTube. Nothing is loaded from YouTube until you press play."
+        tr: "Video YouTube'da barındırılır. Oynat düğmesine basana kadar YouTube'dan hiçbir şey yüklenmez."
+      watch: {en: "Watch on YouTube", tr: "YouTube'da izleyin"}
+
   - pains:
       h2: {en: "What slows data teams down", tr: "Veri ekiplerini ne yavaşlatıyor"}
       items:
