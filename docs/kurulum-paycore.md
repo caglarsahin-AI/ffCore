@@ -1,0 +1,159 @@
+# Installation parameters: the PayCore server (consumer example)
+
+The `.env` parameters of FFCore `0.2.3` on its first consumer's server: FFCore runs inside the
+consumer's own compose stack, offline, on CPU. Whoever does the next installation of this shape
+(an agent or a person) reads here which names go into the consumer's `.env`, which value and why.
+
+- General guides: [kurulum.md](kurulum.md), [kurulum-kapali-ag.md](kurulum-kapali-ag.md). How the two
+  repositories connect: [paycore-entegrasyon.md](paycore-entegrasyon.md).
+- The step-by-step procedure is the consumer's runbook (paycoreLLM `docs/paycore/m3-sunucu.md`).
+  This page does not repeat it.
+- **No secret value is on this page**, only names and how to generate them. An agent neither reads
+  nor writes the server's `.env`: the user adds the lines; ask for names and command output, never
+  for values.
+
+**Status (2026-12-11):** names and values come from the consumer's `compose.ffcore.yml` and runbook
+(paycoreLLM `44adaa9`) and were checked against FFCore's `.env.example` and
+`scripts/m3_preflight.py`. The FFCore stack has **not started on the server yet**; what is not
+verified says so.
+
+## Places
+
+| What | Where | Note |
+|---|---|---|
+| Consumer repository | `/opt/llm/paycorellm` | compose runs here and reads `.env` here |
+| Live `.env` | `/opt/llm/paycorellm/.env` | the FFCore lines go here; there is no separate FFCore `.env` |
+| `.env` backup | `/home/svc_dwh/config_files/.env` | the copy the Jenkins `clone` mode restores |
+| FFCore checkout | `/opt/ffcore` | holds no `.env`; `backup.sh` and `restore.sh` run from here |
+| Data | `/opt/data` | bind mounts only, no named volumes: `down -v` deletes no data |
+
+## Settings (not secret)
+
+| Name | Value | Why |
+|---|---|---|
+| `FFCORE_VERSION` | `0.2.3` | image tag; the deploy script reads the version from here |
+| `FFCORE_DIR` | `/opt/ffcore` | the FFCore checkout |
+| `DEPLOY_PROFILE` | `airgap` | no outbound network |
+| `INFERENCE_BACKEND` | `ollama` | CPU inference |
+| `VECTOR_BACKEND` | `qdrant` | FFCore's own `ffcore-qdrant`, not the consumer's |
+| `EMBED_DIM` | `1024` | bge-m3 |
+| `HF_HUB_OFFLINE` | `1` | the consumer's own services read it and the preflight requires it; FFCore's services have it fixed in compose |
+| `GUARDRAIL_EGRESS_ENABLED` | `true` | never `false` on this server |
+| `GUARDRAIL_EGRESS_NER` | `false` | start here; `true` once the NER measurement passes (runbook §5) |
+| `NER_MODEL` | `akdeniz27/bert-base-turkish-cased-ner` | needed from the start: `pii_ner` ingestion uses it whatever `GUARDRAIL_EGRESS_NER` says |
+| `NER_REVISION` | `99995f7d2be4b3a28c74f0d36ee97f8c04ee0571` | the commit in `deploy/offline/models.txt` |
+| `OLLAMA_CONTEXT_LENGTH` | `32768` | same as the consumer's Ollama |
+| `LLM_CALL_TIMEOUT_S` | `600` | CPU inference |
+| `RUN_TIMEOUT_S` | `900` | CPU inference |
+| `LLM_SLOTS` | `1` | CPU inference |
+| `CONSOLE_ORIGINS` | `http://localhost:3010` | console through an SSH tunnel |
+| `ALLOWED_INTERNAL_HOSTS` | `litellm,langfuse-web,mcp-search,mcp-sql,ffcore-qdrant,ollama,<confluence-fqdn>,<jira-fqdn>` | the fixed list plus exactly the hosts given to the preflight's `--extra-internal-hosts`; order does not matter |
+| `FFCORE_OUTBOUND_CA_FILE` | path of a CA PEM file on the server | see "The CA file" below |
+
+**Not in `.env`:** the consumer's compose fixes `OFFLINE`, `EGRESS_ALLOWLIST`, `QDRANT_URL`,
+`OUTBOUND_CA_FILE`, `FFCORE_TEST_HOOKS`, `RETENTION_DRY_RUN`, `RETENTION_AUDIT_DROP_ENABLED`,
+`TRANSFORMERS_OFFLINE`, `LOCAL_LOGIN` and `VIDEO_TRANSCRIPT_ENABLED`.
+
+## Secrets
+
+Write the output only into `.env`: never into a chat, a command argument, a log or another file.
+Every name gets its own value.
+
+| Names | How |
+|---|---|
+| `FFCORE_POSTGRES_PASSWORD`, `FFCORE_REDIS_PASSWORD`, `FFCORE_LITELLM_SALT_KEY`, `SERVICE_TOKEN`, `OBO_JWT_SECRET`, `SECRET_KEY`, `AGENT_DEMO_DB_PASSWORD` | command 1 |
+| `FFCORE_LITELLM_MASTER_KEY`, `FFCORE_LITELLM_INTERNAL_KEY` | command 2: both **start with `sk-`** (`.env.example`) |
+| `FERNET_KEY` | command 3 |
+| `FFCORE_LANGFUSE_PUBLIC_KEY`, `FFCORE_LANGFUSE_SECRET_KEY` | the keys of a new project for FFCore in the consumer's Langfuse |
+| `LANGFUSE_ENCRYPTION_KEY` (exactly 64 hexadecimal characters), `LANGFUSE_POSTGRES_PASSWORD`, `LANGFUSE_CLICKHOUSE_PASSWORD`, `LANGFUSE_MINIO_PASSWORD`, `LANGFUSE_REDIS_PASSWORD`, `LANGFUSE_NEXTAUTH_SECRET`, `LANGFUSE_SALT` | Langfuse's own, mandatory in compose; command 1 if not set yet |
+
+Command 1:
+
+```bash
+openssl rand -hex 32
+```
+
+Command 2. The preflight checks only that the value is present and long enough, not the prefix:
+
+```bash
+echo "sk-$(openssl rand -hex 32)"
+```
+
+Command 3 (32 bytes, url-safe base64; needs no image):
+
+```bash
+python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"
+```
+
+Once data is written, never change `FFCORE_LITELLM_SALT_KEY`, `FERNET_KEY`,
+`LANGFUSE_ENCRYPTION_KEY` or `LANGFUSE_SALT`: what they protect becomes unreadable.
+
+## Check
+
+`compose.yml` also needs `PAYCORE_LLM_VERSION`. It is not in `.env`: the deploy job passes it, and
+a manual run exports it first (the number in the running consumer image's tag):
+
+```bash
+export PAYCORE_LLM_VERSION=<number>
+```
+
+Every mandatory variable filled? This prints no value and names the first missing one. Keep the
+file order of the deploy script:
+
+```bash
+cd /opt/llm/paycorellm && docker compose -f compose.yml -f compose.ffcore.yml -f compose.server.yml --profile server --profile ffcore config --quiet
+```
+
+Then the preflight. It prints `OK`/`FAIL` with names only; the last line must be
+`m3 preflight: OK (0 failed)`:
+
+```bash
+cd /opt/llm/paycorellm && python3 /opt/ffcore/scripts/m3_preflight.py --env-file .env --stack paycore --extra-internal-hosts <confluence-fqdn>,<jira-fqdn>
+```
+
+## Learned on site
+
+### The CA file
+
+A corporate CA file is not always needed. See who issued the Atlassian server's certificate:
+
+```bash
+openssl s_client -connect <confluence-fqdn>:443 -servername <confluence-fqdn> </dev/null 2>/dev/null | openssl x509 -noout -issuer
+```
+
+- **A public CA** (PayCore: GlobalSign): nobody has to supply a file. FFCore adds `OUTBOUND_CA_FILE`
+  to the image's system trust store and never replaces it (`backend/ffcore/core/egress.py`). The
+  consumer's compose still makes the variable mandatory, so point it at the server's own bundle:
+  `/etc/ssl/certs/ca-certificates.crt` or `/etc/pki/tls/certs/ca-bundle.crt`, whichever exists.
+- **An internal CA:** the system team puts the PEM file on the server.
+
+If the path does not exist on the server, docker stops before FFCore starts
+(`create_host_path: false`). If the file is not PEM, FFCore stops with `outbound_ca_file_invalid`.
+
+### The deploy job can delete `.env`
+
+The consumer's Jenkins `clone` mode deleted the repository directory, cloned it again and copied
+`.env` back from the backup, without backing up the live file first. FFCore lines added by hand
+would have been lost at the next `clone`. The user added this line before the delete:
+
+```bash
+if [ -f /opt/llm/paycorellm/.env ]; then cp -p /opt/llm/paycorellm/.env /home/svc_dwh/config_files/.env; fi
+```
+
+On every new installation, first read what the deploy job does to `.env`.
+
+### Langfuse order (not verified)
+
+The two `FFCORE_LANGFUSE_*` keys come from a running Langfuse, but `compose.ffcore.yml` starts no
+service while they are empty. If Langfuse has never run on the server:
+
+1. fill in Langfuse's own secrets;
+2. give the two FFCore keys a temporary value;
+3. start only the Langfuse services and create the project for FFCore;
+4. write the real keys into `.env`, then start FFCore.
+
+### The consumer's image is not FFCore's image
+
+The consumer's build job produces only the consumer's image. The FFCore images come from a separate
+Jenkins job (paycoreLLM `deploy/jenkins/Jenkinsfile.ffcore`); on the server
+`deploy/jenkins/ffcore-deploy.sh` does the work and ends with `verify: OK`.

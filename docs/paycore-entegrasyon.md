@@ -85,7 +85,8 @@ deposunda `docs/paycore/` altında tutulur.
   ```
 
   `compose.server.yml` FFCore dosyasına bağımlı değildir; eski iki dosyalı komutlar çalışır.
-- Kurulum, korpus girişi ve S1 ölçümü: paycoreLLM `docs/paycore/m3-sunucu.md` (19).
+- Kurulum, korpus girişi ve S1 ölçümü: paycoreLLM `docs/paycore/m3-sunucu.md` (19). `.env`
+  parametreleri ve sahada öğrenilenler: [kurulum-paycore.md](kurulum-paycore.md).
 
 ## M3 sunucu paketi (19)
 

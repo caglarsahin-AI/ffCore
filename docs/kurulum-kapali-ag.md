@@ -5,7 +5,8 @@ or vLLM on GPU). Read [kurulum.md](kurulum.md) first: settings, first start, sup
 check, database role, backup, update and rollback are the same. This page adds only what is
 different, on the FFCore side. The full server procedure for the PayCore server (preparation
 machine, transport, corpus, measurement) is the package 19 runbook in the consumer repository
-(`docs/paycore/m3-sunucu.md`); this page does not repeat it.
+(`docs/paycore/m3-sunucu.md`); this page does not repeat it. Its `.env` parameters, with what the
+first installation taught: [kurulum-paycore.md](kurulum-paycore.md).
 
 Every command here was run on a local test stack or with `--dry-run`/`--help` unless it says
 **not verified**.
