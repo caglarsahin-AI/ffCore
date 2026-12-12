@@ -72,7 +72,18 @@ def test_19_4_images_txt_pins_match_compose():
             continue  # e2e only, never on the server
         base = ref if ref in images else next(k for k in images if k.startswith(ref))
         assert images[base][1] == digest, ref
-    assert {r[2] for r in images.values() if r[1] == "local-build"} == {"PENDING"}
+    # FFCore's own images: PENDING under the placeholder tag, or a recorded id under the release
+    # it was built for. Never an id under the placeholder: the next release would be compared
+    # with the old build.
+    local = [r for r in images.values() if r[1] == "local-build"]
+    assert {r[0].rsplit(":", 1)[0] for r in local} == {"ffcore/backend", "ffcore/frontend"}
+    tags = {r[0].rsplit(":", 1)[1] for r in local}
+    assert len(local) == 2 and len(tags) == 1
+    if tags == {"<FFCORE_VERSION>"}:
+        assert {r[2] for r in local} == {"PENDING"}
+    else:
+        assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", tags.pop())
+        assert "PENDING" not in {r[2] for r in local}
     for row in images.values():
         assert row[1] == "local-build" or re.fullmatch(r"sha256:[0-9a-f]{64}", row[1])
         assert row[2] == "PENDING" or re.fullmatch(r"sha256:[0-9a-f]{64}", row[2])
@@ -95,11 +106,14 @@ def test_19_s3_models_txt_has_revisions_and_hashes():
 
 
 def test_19_4_verify_red_on_pending_and_mismatch(stub, tmp_path):
-    result = _run("verify.sh", "--images", env=stub["env"])
+    listed = tmp_path / "images.txt"
+    listed.write_text(
+        "ffcore/backend:<FFCORE_VERSION> local-build PENDING linux/amd64\n", encoding="utf-8"
+    )
+    result = _run("verify.sh", "--images", env=stub["env"] | {"IMAGES_TXT": str(listed)})
     assert result.returncode == 1
     assert "PENDING" in result.stdout and "ffcore/backend:9.9.9" in result.stdout
 
-    listed = tmp_path / "images.txt"
     listed.write_text(
         "redis:7.4.6-alpine sha256:aa sha256:1111 linux/amd64\n"
         "qdrant/qdrant:v1.11.3 sha256:bb sha256:2222 linux/amd64\n",
@@ -199,7 +213,10 @@ def test_19_s3_load_verifies_against_the_repo_list(stub, tmp_path):
     _rehash(archive)
     result = _run("load.sh", str(archive), "--models-dir", str(tmp_path / "m"), env=stub["env"])
     assert result.returncode == 1
-    assert "PENDING" in result.stdout  # the repo's images.txt was the one checked
+    # The repo's images.txt was the one checked: it names images the archive's list does not.
+    for name, *_ in _lines("images.txt"):
+        ref = name.replace("<FFCORE_VERSION>", "9.9.9")
+        assert f"FAIL image {ref}: " in result.stdout, ref
 
 
 @pytest.mark.parametrize("script", ["save.sh", "load.sh", "verify.sh"])
