@@ -869,3 +869,11 @@ Paket: 15-3 · Cevap: R-153-0003 · SHA: a9d885b51d9d6dd21e943e42899c1834c8d2f58
 ### K-153-0016 · 2026-12-05 03:00 · → tumu · RETIRED
 Paket: 15-3 · Cevap: C-153-0024, C-153-0025 · Oturum: ffcore-isci-c-153
 isci-c (15-3) HANDOFF alındı ve RETIRED; paket DONE, dalga 10 kapandı. Açık: FOLLOWUP-258 (Slack `connection_info.app_id` + U7 gerçek Slack/Teams doğrulamaları), FOLLOWUP-257 (Mattermost); ikisi PayCore canlı testi öncesi. Bilinen sınır: Teams retleri konuşmaya yazılır (docs). Kullanıcı tarafı temizlik (adla, prune yok): `ffcore/{backend,frontend,tools}:0.0.0-153` etiketleri, `ffcore-15-nm` volume'u, worktree `.claude/worktrees/feat-15-3-slack-teams-1fc550`. isci-c şeridi boş.
+
+### K-GEN-0120 · 2026-12-12 · → tumu · YIGIN-AC
+Yigin: yok (compose değil; tek seferlik `docker run --rm --network none`, volume yok)
+`images.txt` 0.2.3 imaj kimlikleri için birim testleri (`ffcore/tools:0.0.0-main`) ve LiteLLM imajında `sk-` öneki için salt okuma.
+
+### K-GEN-0121 · 2026-12-12 · → tumu · YIGIN-KAPA
+Yigin: yok (konteynerler `--rm`, volume açılmadı)
+44 birim testi geçti (`state/evidence/img023-unit.log`), lint `img023-lint.log`. LiteLLM v1.80.0 kaynağı: `sk-` ile başlamayan sanal anahtar hem kayıtta hem doğrulamada reddedilir.

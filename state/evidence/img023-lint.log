@@ -1,0 +1,4 @@
+All checks passed!
+1 file already formatted
+would check image nexus.paycore.com/ffcore/backend:0.2.3 id sha256:7a86272d4936966ac612df9a59678acf9935c2c494c3cf2b6aa1075f1e9591ca
+would check image nexus.paycore.com/ffcore/frontend:0.2.3 id sha256:a649acdf713b9260f7e795a87b1cf118c29e4bc06263a96ba176ced63529ceca
