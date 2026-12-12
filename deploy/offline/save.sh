@@ -45,7 +45,7 @@ while read -r image digest want _platform; do
   if [ "$digest" = local-build ]; then
     if [ "$DRY" = 0 ]; then
       got="$(docker image inspect --format '{{.Id}}' "$ref")"
-      echo "images.txt: $image local-build $got (commit this id; was $want)"
+      echo "images.txt: $ref local-build $got (commit this line; was $image $want)"
     else
       echo "+ docker image inspect --format {{.Id}} $ref   # print id for images.txt"
     fi
