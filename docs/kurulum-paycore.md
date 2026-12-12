@@ -12,10 +12,10 @@ consumer's own compose stack, offline, on CPU. Whoever does the next installatio
   nor writes the server's `.env`: the user adds the lines; ask for names and command output, never
   for values.
 
-**Status (2026-12-11):** names and values come from the consumer's `compose.ffcore.yml` and runbook
+**Status (2026-12-12):** names and values come from the consumer's `compose.ffcore.yml` and runbook
 (paycoreLLM `44adaa9`) and were checked against FFCore's `.env.example` and
-`scripts/m3_preflight.py`. The FFCore stack has **not started on the server yet**; what is not
-verified says so.
+`scripts/m3_preflight.py`. On the server `.env` passed the `config --quiet` check below. The FFCore
+stack has **not started there yet**, and the preflight has not run; what is not verified says so.
 
 ## Places
 
@@ -73,7 +73,8 @@ Command 1:
 openssl rand -hex 32
 ```
 
-Command 2. The preflight checks only that the value is present and long enough, not the prefix:
+Command 2. LiteLLM refuses to register or accept `FFCORE_LITELLM_INTERNAL_KEY` without the prefix.
+The preflight checks only that the value is present and long enough, not the prefix:
 
 ```bash
 echo "sk-$(openssl rand -hex 32)"
@@ -124,7 +125,8 @@ openssl s_client -connect <confluence-fqdn>:443 -servername <confluence-fqdn> </
 - **A public CA** (PayCore: GlobalSign): nobody has to supply a file. FFCore adds `OUTBOUND_CA_FILE`
   to the image's system trust store and never replaces it (`backend/ffcore/core/egress.py`). The
   consumer's compose still makes the variable mandatory, so point it at the server's own bundle:
-  `/etc/ssl/certs/ca-certificates.crt` or `/etc/pki/tls/certs/ca-bundle.crt`, whichever exists.
+  `/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem` on the RHEL family (the PayCore server),
+  `/etc/ssl/certs/ca-certificates.crt` on Debian and Ubuntu.
 - **An internal CA:** the system team puts the PEM file on the server.
 
 If the path does not exist on the server, docker stops before FFCore starts
@@ -145,7 +147,9 @@ On every new installation, first read what the deploy job does to `.env`.
 ### Langfuse order (not verified)
 
 The two `FFCORE_LANGFUSE_*` keys come from a running Langfuse, but `compose.ffcore.yml` starts no
-service while they are empty. If Langfuse has never run on the server:
+service while they are empty. On the PayCore server the v3 stack has never run, and an old
+single-container `langfuse:2` still holds port 3000: look for one before the first start. If
+Langfuse v3 has never run on the server:
 
 1. fill in Langfuse's own secrets;
 2. give the two FFCore keys a temporary value;

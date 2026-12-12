@@ -23,8 +23,12 @@ pulls `repo@registry_digest` and tags the result with that name; on the server `
 image id check takes the place of the digest in the reference. This works on both image
 stores (overlay2 and containerd); which one the PayCore server uses is not verified.
 
-`ffcore/backend` and `ffcore/frontend` are built from the release checkout; their ids are
-`PENDING` until `save.sh` prints them and they are committed. `verify.sh` fails on `PENDING`.
+`ffcore/backend` and `ffcore/frontend` are built from the release checkout. Until then their lines
+are `<FFCORE_VERSION>` and `PENDING`, and `verify.sh` fails on `PENDING`. `save.sh` (or the
+consumer's build job) prints the ids; commit them **with the release's tag in place of
+`<FFCORE_VERSION>`**, so that no other release is compared with them. The release tag itself keeps
+`PENDING`: the server takes `images.txt` from that later commit. Put the placeholder and `PENDING`
+back before the next release is tagged.
 
 Signatures (cosign/GPG) are package 12. The transport medium is assumed to stay in the user's
 hands; `manifest.sha256` proves the archive arrived intact, the git lists prove it is the
