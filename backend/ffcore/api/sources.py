@@ -684,10 +684,14 @@ async def cancel_run(
     session: SessionDep,
 ):
     """A queued run is cancelled at once; a running raw run stops between two items (no delete,
-    no cursor move). Silver and gold runs finish their current document."""
+    no cursor move). A silver run finishes its current document, a gold run its current slice; one
+    that waits between two slices is cancelled at once."""
     run = await _run(session, await _source(session, project_id, source_id), run_id)
+    await session.refresh(run, with_for_update=True)  # no worker takes it meanwhile
     if run.status == "queued":
         run.status, run.ended_at = "cancelled", func.now()
+    elif await engine.cancel_waiting(session, run):
+        pass
     elif run.status == "running":
         run.cancel_requested = True
     else:

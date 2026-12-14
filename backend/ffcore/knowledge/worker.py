@@ -8,6 +8,8 @@ document row the API has not committed yet is retried a few times, then fails lo
 import logging
 import uuid
 
+from sqlalchemy.exc import SQLAlchemyError
+
 from ffcore.core import db
 from ffcore.core.config import get_settings
 from ffcore.core.logging import configure_logging
@@ -16,6 +18,7 @@ from ffcore.knowledge.jobs import get_vector_store
 from ffcore.models.knowledge import Document
 
 MAX_ROW_WAIT_TRIES = 5
+MAX_DATABASE_TRIES = 5  # arq's own limit; about ten minutes in all
 log = logging.getLogger("ffcore.knowledge.worker")
 
 
@@ -131,18 +134,28 @@ def _redis_settings():
 
 async def source_layer_job(ctx, run_id: str) -> dict:
     """16 (additive): a data source's silver or gold run; conversion in this worker's pool. A
-    long run goes on in slices (16-6): it puts itself back on the queue."""
+    long run goes on in slices (16-6): it puts itself back on the queue. When the database is
+    away as the job starts, the job is tried again: this message is the only one the run has."""
+    from arq import Retry
+
     from ffcore.sources import engine
 
-    await engine.wait_for_run(ctx, uuid.UUID(run_id))
-    settings = get_settings()
-    return await engine.run_layer(
-        uuid.UUID(run_id),
-        settings=settings,
-        store=get_vector_store(settings),
-        embed_client=ingest.HttpEmbedClient(settings),
-        ingest_queue=jobs.get_queue(settings),
-    )
+    try:
+        await engine.wait_for_run(ctx, uuid.UUID(run_id))
+        settings = get_settings()
+        return await engine.run_layer(
+            uuid.UUID(run_id),
+            settings=settings,
+            store=get_vector_store(settings),
+            embed_client=ingest.HttpEmbedClient(settings),
+            ingest_queue=jobs.get_queue(settings),
+        )
+    except SQLAlchemyError as exc:
+        job_try = ctx.get("job_try", 1)
+        if job_try >= MAX_DATABASE_TRIES:
+            raise
+        log.error("source_layer_database run=%s error=%s", run_id, type(exc).__name__)
+        raise Retry(defer=60 * job_try) from exc
 
 
 class WorkerSettings:

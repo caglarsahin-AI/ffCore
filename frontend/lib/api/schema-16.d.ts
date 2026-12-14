@@ -163,7 +163,8 @@ export interface paths {
         /**
          * Cancel a sync run
          * @description A queued run is cancelled at once; a running raw run stops between two items (no delete,
-         *     no cursor move). Silver and gold runs finish their current document.
+         *     no cursor move). A silver run finishes its current document, a gold run its current slice; one
+         *     that waits between two slices is cancelled at once.
          */
         post: operations["cancel_run_api_v1_projects__project_id__data_sources__source_id__runs__run_id__cancel_post"];
         delete?: never;

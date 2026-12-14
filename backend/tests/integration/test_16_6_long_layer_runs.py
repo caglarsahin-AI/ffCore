@@ -230,9 +230,14 @@ def test_16_6_cancel_between_slices(src_world, monkeypatch):
     step(w)
     run = silver(w, source)
     url = sources_url(w, f"/{source['id']}/runs/{run['id']}/cancel")
-    assert w["admin"].post(url).status_code == 200
-    assert step(w)["status"] == "cancelled" and w["ingest_queue"].jobs == []
+    # It waits for its turn: cancelled at once, and the late message is refused (r1 NOTE 2).
+    answer = w["admin"].post(url)
+    assert answer.status_code == 200 and answer.json()["status"] == "cancelled"
+    with pytest.raises(SourceError) as refused:
+        step(w)
+    assert refused.value.code == "run_not_queued" and w["ingest_queue"].jobs == []
     run = silver(w, source)
+    assert run["ended_at"] is not None and w["admin"].post(url).status_code == 409
     assert (run["status"], run["listed"]) == ("cancelled", 1) and seen == NAMES[:1]
     # The source is free, and the next run takes the rest.
     sync(w, source["id"], layer="silver", mode="delta")
@@ -359,14 +364,21 @@ def test_16_6_a_run_that_goes_on_is_not_abandoned(src_world, pg):
         run = silver(w, source)
         return run["status"], run["error"]
 
+    def last_slice(hours, waiting):
+        progress = {**json.loads(cursor(pg, source)), "waiting": waiting}
+        progress["at"] = (now - timedelta(hours=hours)).isoformat()
+        pg.execute(
+            "UPDATE source_sync_state SET cursor = %s"
+            " WHERE data_source_id = %s AND layer = 'silver'",
+            (json.dumps(progress), source["id"]),
+        )
+
     assert tick() == ("running", None)
-    # No slice for longer than the limit: its worker died.
-    progress = json.loads(cursor(pg, source))
-    progress["at"] = (now - scheduler.ABANDON_AFTER - timedelta(minutes=1)).isoformat()
-    pg.execute(
-        "UPDATE source_sync_state SET cursor = %s WHERE data_source_id = %s AND layer = 'silver'",
-        (json.dumps(progress), source["id"]),
-    )
+    last_slice(12, waiting=False)
+    assert tick() == ("running", None)
+    last_slice(24, waiting=True)  # behind a long row of uploads; its message is still there
+    assert tick() == ("running", None)
+    last_slice(26, waiting=True)  # the message is gone
     assert tick() == ("failed", "run_abandoned")
     # The late message of that run is refused, and a new run starts from the rest.
     with pytest.raises(SourceError):
@@ -452,6 +464,61 @@ def test_16_6_reindex_goes_on_in_slices(src_world, pg, monkeypatch, args):
         "SELECT id FROM documents WHERE kb_id = %s ORDER BY created_at, id", (w["kb"],)
     ).fetchall()
     assert done == [r[0] for r in expected]
+
+
+@pytest.mark.parametrize(("layer", "status"), [("gold", "failed"), ("silver", "timeout")])
+def test_16_6_r1_a_reindex_gives_up_on_one_document_only(src_world, pg, monkeypatch, layer, status):
+    w = src_world
+    raw_only(w)
+    slices(w)
+    first, *others = pg.execute(
+        "SELECT id FROM documents WHERE kb_id = %s ORDER BY created_at, id", (w["kb"],)
+    ).fetchall()
+    name = "_gold" if layer == "gold" else "ingest_document"
+    real = getattr(ingest, name)
+
+    async def document(document_id, **kwargs):
+        if document_id == first[0]:
+            await asyncio.sleep(30)
+        if name == "ingest_document":
+            kwargs["convert"] = convert_without_weights
+        return await real(document_id, **kwargs)
+
+    monkeypatch.setattr(ingest, name, document)
+    monkeypatch.setattr(jobs, "ITEM_TIMEOUT_S", 3)
+    results = reindex(w, monkeypatch, ArqLike(), layer, True)
+    assert results[-1]["finished"] and results[-1]["documents"] == 5
+    rows = dict(
+        pg.execute("SELECT id, status FROM documents WHERE kb_id = %s", (w["kb"],)).fetchall()
+    )
+    assert rows == {first[0]: status, **{row[0]: "indexed" for row in others}}
+    (error,) = pg.execute("SELECT error FROM documents WHERE id = %s", (first[0],)).fetchone()
+    assert error.startswith("item_timeout: ")
+
+
+def test_16_6_r1_a_gold_run_records_the_item_it_gave_up(src_world, pg, monkeypatch):
+    w = src_world
+    source = raw_only(w)
+    slices(w)
+    before, real = cursor(pg, source, "gold"), ingest._gold
+    slow = pg.execute(
+        "SELECT document_id FROM source_items WHERE data_source_id = %s AND external_id = 'b1.md'",
+        (source["id"],),
+    ).fetchone()[0]
+
+    async def gold(document_id, **kwargs):
+        if document_id == slow:
+            await asyncio.sleep(30)
+        return await real(document_id, **kwargs)
+
+    monkeypatch.setattr(ingest, "_gold", gold)
+    monkeypatch.setattr(jobs, "ITEM_TIMEOUT_S", 3)
+    sync(w, source["id"], layer="gold", mode="full")
+    slices(w)
+    (run,) = [r for r in runs(w, source["id"]) if r["layer"] == "gold"]
+    assert (run["status"], run["listed"], run["updated"]) == ("completed", 5, 4)
+    assert [(e["external_id"], e["code"]) for e in run["errors"]] == [("b1.md", "item_timeout")]
+    assert cursor(pg, source, "gold") == before
 
 
 def test_16_6_a_document_uploaded_during_a_reindex_is_not_part_of_it(src_world, pg, monkeypatch):

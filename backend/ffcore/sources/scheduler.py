@@ -27,6 +27,9 @@ log = logging.getLogger("ffcore.sources.scheduler")
 # A first full sync of a large space takes hours (plan/16); the job may run this long.
 JOB_TIMEOUT_S = 12 * 3600
 ABANDON_AFTER = timedelta(seconds=JOB_TIMEOUT_S + 3600)
+# A run that waits between two slices is alive as long as its message: arq keeps one for 24 hours
+# in the queue and then drops it (16-6 r1).
+WAITING_ABANDON_AFTER = timedelta(hours=25)
 SCHEDULE_ACTOR = "system:schedule"
 SIGN_IN_REFUSED = "source_auth_failed"
 
@@ -96,6 +99,11 @@ def get_sync_queue(settings: Settings) -> SyncQueue:
     return _sync_queue
 
 
+async def is_abandoned(session, run: SyncRun, now: datetime) -> bool:
+    at, waiting = await engine.last_activity(session, run)
+    return at < now - (WAITING_ABANDON_AFTER if waiting else ABANDON_AFTER)
+
+
 async def tick(
     *, now: datetime | None = None, settings: Settings | None = None, sync_queue=None
 ) -> dict:
@@ -112,7 +120,7 @@ async def tick(
             )
         ).all()
         for run in stale:
-            if await engine.last_activity(session, run) >= now - ABANDON_AFTER:
+            if not await is_abandoned(session, run, now):
                 continue  # a long silver or gold run that goes on in slices (16-6)
             run.status, run.error, run.ended_at = "failed", "run_abandoned", now
             abandoned += 1
