@@ -1,0 +1,199 @@
+"""16-4 acceptance through the API: a Server/Data Center source with a user name and password.
+
+Register, masked answer, encrypted row, the https rule on create and on PATCH, no password in
+any answer, audit row or log, and one whole sync. A password is refused for an http address
+(loopback too), so the sync test keeps the stored address https and puts an HTTP layer on the
+fake's address under the driver the engine builds; the header stays the driver's own.
+"""
+
+import base64
+import json
+import logging
+
+import pytest
+
+from ffcore.core.secrets import decrypt_json
+from ffcore.sources import engine
+from ffcore.sources.atlassian import AtlassianHttp
+from tests.integration import sources_support, test_16_2_atlassian
+from tests.integration.conftest import audit_rows
+from tests.integration.sources_support import documents, sources_url
+from tests.integration.test_16_2_atlassian import asked, control, create_source, full, page, state
+
+src_world = sources_support.src_world
+atl = test_16_2_atlassian.atl
+USER = "svc-ffcore-16-4"
+PASSWORD = " dummy-not-secret-Şifre-16-4-int "
+BASIC = {"username": USER, "password": PASSWORD}
+MASKED = {"username": "***", "password": "***"}
+HTTPS = "https://wiki.example.test"
+
+
+def register(w, secret, *, kind="confluence", base=HTTPS, deployment="server", key="wiki"):
+    return w["admin"].post(
+        sources_url(w),
+        json={
+            "key": key,
+            "name": key,
+            "kb_id": w["kb"],
+            "kind": kind,
+            "deployment": deployment,
+            "config": {"base_url": base},
+            "secret": secret,
+            "schedule": {"kind": "manual"},
+        },
+    )
+
+
+def patch(w, source_id, **body):
+    return w["admin"].patch(sources_url(w, f"/{source_id}"), json=body)
+
+
+def row(pg, source_id):
+    return pg.execute(
+        "SELECT config, secret_encrypted FROM data_sources WHERE id = %s", (source_id,)
+    ).fetchone()
+
+
+def stored_secret(w, pg, source_id):
+    return decrypt_json(bytes(row(pg, source_id)[1]), w["settings"])
+
+
+def refused(response):
+    assert response.status_code == 422, response.text
+    assert response.json()["error"]["code"] == "secret_invalid"
+    assert PASSWORD.strip() not in response.text and USER not in response.text
+
+
+@pytest.mark.parametrize("kind", ["confluence", "jira"])
+def test_16_4_password_is_masked_encrypted_and_never_logged(src_world, pg, caplog, kind):
+    w = src_world
+    caplog.set_level(logging.DEBUG)
+    created = register(w, BASIC, kind=kind)
+    assert created.status_code == 201, created.text
+    source = created.json()
+    assert source["secret"] == MASKED
+    encrypted = bytes(row(pg, source["id"])[1])
+    assert PASSWORD.strip().encode() not in encrypted and USER.encode() not in encrypted
+    assert stored_secret(w, pg, source["id"]) == BASIC  # the spaces around it are kept
+    kept = patch(w, source["id"], secret=MASKED, name="Wiki")
+    assert kept.status_code == 200 and kept.json()["secret"] == MASKED
+    assert stored_secret(w, pg, source["id"]) == BASIC
+    answers = [
+        created.text,
+        kept.text,
+        w["admin"].get(sources_url(w)).text,
+        w["admin"].get(sources_url(w, f"/{source['id']}")).text,
+    ]
+    rows = [
+        *audit_rows(pg, "create_data_source", "success", project=w["project"]),
+        *audit_rows(pg, "update_data_source", "success", project=w["project"]),
+    ]
+    assert rows
+    header = base64.b64encode(f"{USER}:{PASSWORD}".encode()).decode("ascii")
+    for text in (*answers, *(json.dumps(r, default=str) for r in rows), caplog.text):
+        assert PASSWORD.strip() not in text and USER not in text and header not in text
+
+
+@pytest.mark.parametrize(
+    ("deployment", "secret"),
+    [
+        ("server", {"token": "t", **BASIC}),
+        ("server", {"username": USER}),
+        ("server", {"password": PASSWORD}),
+        ("server", {"username": USER, "password": ""}),
+        ("server", {"email": "a@example.test", "password": PASSWORD}),
+        ("server", {"username": f"{USER}:x", "password": PASSWORD}),
+        ("server", {"username": USER, "password": PASSWORD + "\n"}),
+        ("cloud", BASIC),
+    ],
+)
+def test_16_4_mixed_half_and_misplaced_bodies_are_422(src_world, deployment, secret):
+    refused(register(src_world, secret, deployment=deployment))
+
+
+@pytest.mark.parametrize("kind", ["confluence", "jira"])
+def test_16_4_password_over_http_is_refused_on_create(src_world, kind):
+    for base in ("http://wiki.example.test", "http://127.0.0.1:8090"):
+        refused(register(src_world, BASIC, kind=kind, base=base))
+    token = register(src_world, {"token": "t"}, kind=kind, base="http://wiki.example.test")
+    assert token.status_code == 201, token.text  # a token over http is as before
+
+
+def test_16_4_stored_password_keeps_the_address_https(src_world, pg):
+    w = src_world
+    source = register(w, BASIC).json()
+    plain = {"base_url": "http://wiki.example.test"}
+    refused(patch(w, source["id"], config=plain))  # only the address; the password stays stored
+    refused(patch(w, source["id"], config=plain, secret=MASKED))
+    assert row(pg, source["id"])[0]["base_url"] == HTTPS
+    moved = patch(w, source["id"], config={"base_url": "https://wiki2.example.test"})
+    assert moved.status_code == 200, moved.text
+    assert stored_secret(w, pg, source["id"]) == BASIC
+
+
+def test_16_4_changing_the_method_needs_its_whole_credential(src_world, pg):
+    w = src_world
+    source = register(w, {"token": "dummy-not-secret-pat"}).json()
+    # The stored source has no password to keep, and half a pair is not a method.
+    refused(patch(w, source["id"], secret=MASKED))
+    refused(patch(w, source["id"], secret={"username": USER, "password": "***"}))
+    changed = patch(w, source["id"], secret=BASIC)
+    assert changed.status_code == 200 and changed.json()["secret"] == MASKED
+    assert stored_secret(w, pg, source["id"]) == BASIC  # the old token is gone
+    renewed = patch(w, source["id"], secret={"username": "***", "password": "yeni-parola"})
+    assert renewed.status_code == 200
+    assert stored_secret(w, pg, source["id"]) == {"username": USER, "password": "yeni-parola"}
+    back = patch(w, source["id"], secret={"token": "dummy-not-secret-pat"})
+    assert back.status_code == 200 and back.json()["secret"] == {"token": "***"}
+
+
+def test_16_4_a_stored_http_address_is_refused_at_test_and_run(src_world, pg):
+    """The address became http by a road other than the API: nothing is sent."""
+    w = src_world
+    source = register(w, BASIC).json()
+    pg.execute(
+        "UPDATE data_sources SET config = jsonb_set(config, '{base_url}', %s::jsonb) WHERE id = %s",
+        (json.dumps("http://wiki.example.test"), source["id"]),
+    )
+    tested = w["admin"].post(sources_url(w, f"/{source['id']}/test"))
+    assert tested.status_code == 200 and tested.json()["error_code"] == "secret_invalid"
+    (raw,) = full(w, source["id"])
+    assert raw == {"status": "failed", "error": "secret_invalid"}
+    after = w["admin"].get(sources_url(w, f"/{source['id']}")).json()
+    assert after["last_error"] == "secret_invalid"
+
+
+def test_16_4_confluence_syncs_with_a_password(atl, pg, monkeypatch):
+    w = atl
+    header = "Basic " + base64.b64encode(f"{USER}:{PASSWORD}".encode()).decode("ascii")
+    attachment = {"title": "kilavuz.txt", "content": test_16_2_atlassian.PROSE * 20}
+    pages = [page(0), page(1), page(2, attachments=[attachment])]
+    control(w, "/_state", state(pages, auth=[header]))
+    build = engine.make_driver
+
+    def on_fake(source, settings, http=None):
+        driver = build(source, settings, http)
+        driver._http = AtlassianHttp(
+            w["fake"],
+            driver._http._headers["Authorization"],
+            settings,
+            read_gap=0,
+            download_gap=0,
+        )
+        return driver
+
+    monkeypatch.setattr(engine, "make_driver", on_fake)
+    source = create_source(w, config={"base_url": HTTPS}, secret=BASIC)
+    tested = w["admin"].post(sources_url(w, f"/{source['id']}/test")).json()
+    assert tested["reachable"] is True and tested["count"] == 3
+    raw, silver = full(w, source["id"])
+    assert raw["status"] == "completed" == silver["status"] and raw["added"] == 3
+    assert "/download/attachments/102/kilavuz.txt" in asked(w)
+    assert len(documents(pg, w["kb"])) >= 3
+    # An expired password: the run stops at its first request, and nothing is deleted.
+    control(w, "/_state", state(pages, auth=["Basic another"]))
+    (raw,) = full(w, source["id"])
+    assert raw == {"status": "failed", "error": "source_auth_failed"}
+    assert asked(w) == ["/rest/api/search"]
+    assert len(documents(pg, w["kb"])) >= 3
