@@ -4,6 +4,19 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-14 · 16-5 · Data sources: a schedule every few minutes; a refused sign-in stops it
+
+- **What:** a new schedule kind `{"kind": "minutes", "every": 5 | 10 | 15 | 30}`, aligned to the
+  UTC hour. In the console the sync mode "Changes only" is now called "New and changed"; it reads
+  what it read before, and the API values (`delta`, `full`) are the same.
+- **Every schedule kind:** a source whose raw run ended with `source_auth_failed` is no longer
+  started by its schedule until a person's raw run completes. Before, each slot tried the refused
+  credentials again. The console says so on the source, and the API answers it in the new read-only
+  field `schedule_stopped`.
+- **What to do:** no migration and no new setting. After the upgrade, look for sources marked as
+  stopped: correct their credentials, then use **Sync now**. Details:
+  [veri-kaynaklari.md](veri-kaynaklari.md#schedule).
+
 ## 2026-12-14 · 16-4 · Confluence and Jira Server/Data Center with a user name and password
 
 - **What:** a `deployment: server` source takes either `{"token"}` (as before) or
