@@ -31,6 +31,22 @@ export function isActiveDocument(status: DocumentStatus): boolean {
 type Gate = { status: GateStatus | null; reason: string | null };
 type LayeredDocument = { status: DocumentStatus; gate1: Gate; gate2: Gate };
 
+type Attachment = { gate0: Gate; gate2: Gate };
+export type AttachmentUse = "attachmentUsed" | "attachmentFlagged" | "attachmentRejected" | "attachmentNotRead";
+
+// What became of an attachment: Kapı 0 refused the file, or Kapı 2 decided about its text (04-6).
+export function attachmentUse({ gate0, gate2 }: Attachment): AttachmentUse {
+  if (gate0.status === "skipped" || gate2.status === null) return "attachmentNotRead";
+  if (gate2.status === "skipped") return "attachmentRejected";
+  return gate2.status === "flagged" ? "attachmentFlagged" : "attachmentUsed";
+}
+
+// Kapı 2 flags a body that is weak on its own but indexed because an attachment's text is used.
+export function indexedWithAttachments(document: { gate2: Gate; attachments: Attachment[] }): boolean {
+  const used = document.attachments.some((a) => ["attachmentUsed", "attachmentFlagged"].includes(attachmentUse(a)));
+  return document.gate2.status === "flagged" && used;
+}
+
 // raw → silver (converted text passed Kapı 1) → gold (chunks and vectors). The highest layer the
 // document reached; a skipped or failed document stays on the layer where it stopped.
 export function documentLayer(document: LayeredDocument): Layer {
@@ -59,6 +75,11 @@ const GATE_REASONS = {
   duplicate_of: "duplicateOf",
   data_dump: "dataDump",
   name_secret: "nameSecret",
+  // 04-6: an attachment's row also says why its file was not turned into text.
+  file_missing: "fileMissing",
+  skipped_empty: "noText",
+  error: "conversionFailed",
+  timeout: "conversionTimeout",
 } as const;
 export type GateReasonKey = (typeof GATE_REASONS)[keyof typeof GATE_REASONS];
 export const GATE_REASON_KEYS = Object.values(GATE_REASONS);

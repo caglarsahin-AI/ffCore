@@ -264,6 +264,21 @@ export interface components {
          * @enum {string}
          */
         CheckStatus: "ok" | "failed" | "skipped";
+        /** DocumentAttachmentOut */
+        DocumentAttachmentOut: {
+            /**
+             * Name
+             * @description The name shown in search results; `Ek <n>` for personnel data, never the path or the real name.
+             */
+            name: string;
+            /** Size */
+            size: number;
+            /** Convert Engine */
+            convert_engine: string | null;
+            gate0: components["schemas"]["GateDecision"];
+            /** @description Whether the attachment's text is used; null status: it was not converted. */
+            gate2: components["schemas"]["GateDecision"];
+        };
         /** DocumentList */
         DocumentList: {
             /** Data */
@@ -345,6 +360,11 @@ export interface components {
              * @description The data source the document came from; such a document is removed by the source's runs, not by hand (409 document_from_source).
              */
             data_source_id?: string | null;
+            /**
+             * Attachments
+             * @description The document's attachments as its last conversion left them (04-6).
+             */
+            attachments: components["schemas"]["DocumentAttachmentOut"][];
             /**
              * Created At
              * Format: date-time

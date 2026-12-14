@@ -138,6 +138,19 @@ class GateDecision(BaseModel):
     reason: str | None = Field(description="e.g. boilerplate, data_dump:log, duplicate_of:<id>.")
 
 
+class DocumentAttachmentOut(BaseModel):
+    name: str = Field(
+        description="The name shown in search results; `Ek <n>` for personnel data, never the"
+        " path or the real name."
+    )
+    size: int
+    convert_engine: str | None
+    gate0: GateDecision
+    gate2: GateDecision = Field(
+        description="Whether the attachment's text is used; null status: it was not converted."
+    )
+
+
 class DocumentOut(BaseModel):
     id: UUID
     kb_id: UUID
@@ -179,6 +192,9 @@ class DocumentOut(BaseModel):
         default=None,
         description="The data source the document came from; such a document is removed by"
         " the source's runs, not by hand (409 document_from_source).",
+    )
+    attachments: list[DocumentAttachmentOut] = Field(
+        description="The document's attachments as its last conversion left them (04-6)."
     )
     created_at: datetime
     updated_at: datetime

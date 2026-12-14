@@ -9,7 +9,9 @@ replaced inside one transaction, and ownership of a duplicate text never moves (
 """
 
 import hashlib
+import re
 import uuid
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
@@ -18,7 +20,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ffcore.models.knowledge import Chunk, Document, KnowledgeBase
+from ffcore.models.knowledge import Attachment, Chunk, Document, KnowledgeBase
 
 
 # Defined here, not in the API schemas: the knowledge core does not import the API package
@@ -48,6 +50,23 @@ class NewChunk:
 
 def text_hash(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def _natural(name: str) -> list:
+    """`Ek 2` before `Ek 10`: digits compare as numbers (text and digit parts alternate)."""
+    return [int(p) if p.isdecimal() else p.casefold() for p in re.split(r"([0-9]+)", name)]
+
+
+def current_attachments(rows: Iterable[Attachment]) -> list[Attachment]:
+    """One document's attachments as its last conversion left them, in the order of their shown
+    names. Before 04-6 every conversion added its rows again: one conversion writes all its rows
+    in one transaction (one `created_at`), so the newest time is the current set."""
+    rows = list(rows)
+    newest = max((r.created_at for r in rows), default=None)
+    return sorted(
+        (r for r in rows if r.created_at == newest),
+        key=lambda r: (_natural(r.filename), r.raw_path),
+    )
 
 
 def sparse_to_json(weights: dict[int, float] | None) -> dict[str, float] | None:
@@ -173,6 +192,17 @@ class PgKnowledgeStore:
             .order_by(Document.created_at, Document.id)
             .limit(1)
         )
+
+    async def attachments(
+        self, document_ids: Iterable[uuid.UUID]
+    ) -> dict[uuid.UUID, list[Attachment]]:
+        """The current attachments of each document (`current_attachments`)."""
+        rows: dict[uuid.UUID, list[Attachment]] = {}
+        for row in await self.session.scalars(
+            select(Attachment).where(Attachment.document_id.in_(list(document_ids)))
+        ):
+            rows.setdefault(row.document_id, []).append(row)
+        return {key: current_attachments(value) for key, value in rows.items()}
 
     async def reusable_vectors(
         self, kb_id: uuid.UUID, hashes: list[str], embedding_model: str

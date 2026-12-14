@@ -16,6 +16,9 @@ over from the PayCore deployment); changing one is a decision, not a tuning knob
 `make reindex PROJECT=<key> KB=<key> LAYER=silver|gold [FULL=1]` (tools container) queues the
 job; the worker log shows `reused=N embedded=M`.
 
+A silver rebuild converts a document's attachments again with it, in the order of its first ingest
+(04-6). An attachment whose raw file is gone is recorded as `file_missing` and the rest goes on.
+
 Deleting a document (or its knowledge base) removes its silver file and `.raw.md` at once; raw
 stays on disk (it is the only copy of what the source gave, D3) and is removed by the operator's
 runbook (FOLLOWUP-133).
@@ -170,8 +173,9 @@ documents).
   (docs/guardrail.md "Document names at egress"); every other rule still checks it.
 - Kapı 1 (document): empty, too short (30 tokens; a short body passes when its attachments have
   text), template, duplicate of another document's text (`duplicate_of:<id>`; the first owner
-  keeps it), language not in `ALLOWED_LANGUAGES` (`tr,en`; a text with neither Turkish nor
-  English function words is left to Kapı 2).
+  keeps it; the texts of the usable attachments count too, so the same body with another
+  attachment is another document), language not in `ALLOWED_LANGUAGES` (`tr,en`; a text with
+  neither Turkish nor English function words is left to Kapı 2).
 - Kapı 2 (text quality, document and chunk): empty, title only, too short (20 tokens),
   `boilerplate` (over 60 % link lines), `code_heavy` (over 50 % code lines; outside a
   ```` ``` ```` or `~~~` fence a Markdown heading line, `#` to `######` followed by a space and
@@ -181,6 +185,22 @@ documents).
   never closes the in-fence rule applies), `no_prose`
   (function-word ratio under 0.05, the higher of the Turkish and the English one since
   04b-2 FOLLOWUP-145: flagged from 2000 characters, skipped below).
+- Short records (04-6): the function-word share behind `no_prose` is also measured without the
+  headings, the `- Field: value` lines, the mask tokens (`[PERSON]`) and bare addresses, which diluted it in short
+  tickets. A text under 2000 characters with too few function words is still accepted when it
+  consists of Turkish sentences: they end with a finite verb (`yüklendi`, `gerekiyor`,
+  `rica ederim`; a full stop is not needed), with at least two different verbs, and hold at least
+  half of the words. Tables, link
+  lists, menus, code, logs and other languages stay out. Not recognized: Turkish typed without
+  Turkish letters, and texts made of imperatives only. The rule is the same for documents, chunks
+  and attachments, and has no setting.
+- Weak body, good attachment (04-6): when Kapı 2 rejects the body for any reason and at least one
+  attachment passed its own Kapı 2, the document is indexed with `gate2` `flagged` and the body's
+  reason. The weak body chunk still stays out of the index; the attachment's chunks are searched.
+  The rule is the same for data sources and `ingest-raw` (an upload has no attachments). A Kapı 1
+  rejection (template, duplicate, language) stays final.
+- Attachments are shown with their document in the console and in `DocumentOut.attachments`: shown
+  name (`Ek <n>` for personnel data), converter, Kapı 0 and Kapı 2 with the reason.
 - Data dumps (attachments): `data_dump:encoded|log|stack_trace|structured|tabular`; the owning
   document is still indexed, the attachment is not.
 

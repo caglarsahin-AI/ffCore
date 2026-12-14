@@ -4,6 +4,27 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-14 · 04-6 · Attachment text decides when the body is too weak; rebuilds keep attachments
+
+- **What:** a record whose own text is rejected by Kapı 2 (for example `no_prose`) is now indexed
+  when one of its attachments has usable text: `gate2` is `flagged` with the body's reason. This
+  holds for data sources, `ingest-raw` and every rebuild.
+- **Short records:** short tickets of plain Turkish sentences are no longer rejected as `no_prose`.
+  Fields, headings and masked names around the text do not count against it any more.
+- **Fixed:** rebuilding silver for a knowledge base (console **Rebuild**, `make reindex
+  LAYER=silver`, `make reconvert`) converted documents without their attachments, so the
+  attachments' text left the index. It now keeps them, also for documents that lost them earlier.
+  Until you run this version, do not rebuild silver that way; a full silver run of the data source
+  (`make sync ... LAYER=silver FULL=1`) was and is correct.
+- **Copies:** two records with the same body and different usable attachments are no longer copies.
+- **API:** `DocumentOut` has a new field `attachments` (name, size, converter, `gate0`, `gate2`);
+  the knowledge base's document list shows it. Audit payloads mask it.
+- **What to do:** records skipped before are not judged again by themselves. Rebuild silver once:
+  console, knowledge base page, **Rebuild a layer**, layer `silver`, tick **All documents, not only
+  changed ones**; or `make reindex PROJECT=<key> KB=<key> LAYER=silver FULL=1`; or for one data
+  source `make sync ... LAYER=silver FULL=1`. Nothing is read from the source system again. The
+  texts are converted and embedded again where they changed, which takes CPU time.
+
 ## 2026-12-14 · 16-5 · Data sources: a schedule every few minutes; a refused sign-in stops it
 
 - **What:** a new schedule kind `{"kind": "minutes", "every": 5 | 10 | 15 | 30}`, aligned to the

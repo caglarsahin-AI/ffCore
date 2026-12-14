@@ -125,6 +125,22 @@ def _meta(path: Path) -> dict | str:
     return meta
 
 
+def listed_attachments(path: Path) -> list[str] | None:
+    """The attachment names the document's meta lists, in its order (04-6: a reindex converts the
+    same attachments again); None when the file has no readable meta beside it. Names that leave
+    the directory are refused like in staging; a listed file that is gone is the caller's case."""
+    meta = _meta(path)
+    if isinstance(meta, str):
+        return None
+    names = meta.get("attachments") or []
+    base = Path(os.path.realpath(path.parent))
+    if not isinstance(names, list) or not all(
+        isinstance(a, str) and a == Path(a).name and _inside(base, base / a) for a in names
+    ):
+        raise StagingError("path_outside_base", "an attachment name leaves the directory")
+    return list(names)
+
+
 def iter_staged(
     raw_dir: Path,
     sources: Iterable[str],
