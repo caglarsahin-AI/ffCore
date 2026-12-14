@@ -5,6 +5,7 @@ stub answers `image inspect` from a file and records every other call.
 """
 
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -136,6 +137,64 @@ def test_19_4_verify_red_on_pending_and_mismatch(stub, tmp_path):
         encoding="utf-8",
     )
     assert _run("verify.sh", "--images", env=env).returncode == 0
+
+
+@pytest.fixture
+def containerd_stub(stub, tmp_path):
+    """A docker with the containerd image store: `.Id` is the manifest digest, and the config
+    digest (the id in images.txt) is only in the manifest.json of `docker save`."""
+    saved = tmp_path / "saved"
+    saved.mkdir()
+    docker = tmp_path / "bin" / "docker"
+    docker.write_text(
+        "#!/usr/bin/env bash\n"
+        f'echo "$*" >> {stub["calls"]}\n'
+        'case "$1" in\n'
+        '  info) echo "[[driver-type io.containerd.snapshotter.v1]]" ;;\n'
+        f'  image) echo "sha256:{"e" * 64}" ;;\n'
+        f'  save) cat "{saved}/$(basename "$2").tar" ;;\n'
+        "esac\n",
+        encoding="utf-8",
+    )
+
+    def save(name: str, *configs: str) -> None:
+        manifest = [
+            {"Config": f"blobs/sha256/{c}", "Layers": [f"blobs/sha256/{'f' * 64}"]} for c in configs
+        ]
+        (tmp_path / "manifest.json").write_text(json.dumps(manifest, separators=(",", ":")))
+        with tarfile.open(saved / f"{name}.tar", "w") as tar:
+            tar.add(tmp_path / "manifest.json", arcname="manifest.json")
+
+    return stub["env"], save
+
+
+def test_19_verify_reads_the_config_digest_on_the_containerd_store(containerd_stub, tmp_path):
+    env, save = containerd_stub
+    listed = tmp_path / "images.txt"
+    listed.write_text(f"redis:7 sha256:aa sha256:{'1' * 64} linux/amd64\n", encoding="utf-8")
+    env = env | {"IMAGES_TXT": str(listed), "REGISTRY_PREFIX": "nexus.example.test/"}
+
+    save("redis:7", "1" * 64)
+    result = _run("verify.sh", "--images", env=env)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "OK image nexus.example.test/redis:7" in result.stdout
+
+    save("redis:7", "2" * 64)  # another image under the same tag
+    result = _run("verify.sh", "--images", env=env)
+    assert result.returncode == 1 and "redis:7: id differs" in result.stdout
+
+
+@pytest.mark.parametrize("configs", [None, (), ("1" * 64, "2" * 64)])
+def test_19_verify_fails_when_the_config_digest_is_not_one(containerd_stub, tmp_path, configs):
+    # No archive (docker save failed), no config, or two platforms: never OK, and it says why.
+    env, save = containerd_stub
+    listed = tmp_path / "images.txt"
+    listed.write_text(f"redis:7 sha256:aa sha256:{'1' * 64} linux/amd64\n", encoding="utf-8")
+    if configs is not None:
+        save("redis:7", *configs)
+    result = _run("verify.sh", "--images", env=env | {"IMAGES_TXT": str(listed)})
+    assert result.returncode == 1
+    assert "FAIL image redis:7: config digest not read" in result.stdout
 
 
 def test_19_4_verify_models(stub, tmp_path):
