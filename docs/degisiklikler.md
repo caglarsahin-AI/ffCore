@@ -4,6 +4,13 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-14 · 19 · Server checks run on Python 3.8 and newer
+
+- **What:** `scripts/m3_preflight.py` stopped with a `TypeError` on a server whose `python3` is
+  older than 3.10. It and `scripts/m3_gate_check.py` now run on Python 3.8 and newer, like
+  `scripts/compose_preflight.py`. The checks themselves did not change.
+- **What to do:** nothing. With tag `0.2.3` on such a server, run the preflight in the backend image.
+
 ## 2026-12-14 · 19 · `verify.sh` on the containerd image store
 
 - **What:** `deploy/offline/verify.sh --images` compared the manifest digest with the config digest

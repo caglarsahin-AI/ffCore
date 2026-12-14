@@ -14,9 +14,10 @@ consumer's own compose stack, offline, on CPU. Whoever does the next installatio
 
 **Status (2026-12-14):** names and values come from the consumer's `compose.ffcore.yml` and runbook
 (paycoreLLM `44adaa9`) and were checked against FFCore's `.env.example` and
-`scripts/m3_preflight.py`. On the server `.env` passed the `config --quiet` check below, and the
-images and models are in place and match FFCore's lists (how: containerd, below). The FFCore stack
-has **not started there yet**, and the preflight has not run; what is not verified says so.
+`scripts/m3_preflight.py`. On the server the
+images and models match FFCore's lists, the preflight passed (`0 failed`), all 24 containers are up,
+`/readyz` answers `ready` and the smoke test passed. First setup (administrator, models), the first
+backup and the first synchronization are still to come.
 
 ## Places
 
@@ -113,6 +114,17 @@ Then the preflight. It prints `OK`/`FAIL` with names only; the last line must be
 cd /opt/llm/paycorellm && python3 /opt/ffcore/scripts/m3_preflight.py --env-file .env --stack paycore --extra-internal-hosts <confluence-fqdn>,<jira-fqdn>
 ```
 
+The preflight of tag `0.2.3` needs Python 3.10 or newer: on this server (3.9) it stops with
+`TypeError: unsupported operand type(s) for |`. Later FFCore commits run on Python 3.8 and newer.
+With `0.2.3`, run the script in the FFCore backend image, with `scripts/` and `.env` mounted
+read-only.
+
+The smoke test needs the Ollama overlay named, because here Ollama runs in the consumer's
+`compose.yml` and not in FFCore's overlay. Pass it
+`COMPOSE_FILE=deploy/docker-compose.yml:deploy/docker-compose.ollama.yml` together with
+`COMPOSE_PROFILES=ollama`; without it the test stops with `profile_overlay_mismatch`. The value
+only satisfies that check and does not describe the consumer's stack.
+
 ## Learned on site
 
 ### The CA file
@@ -145,12 +157,13 @@ if [ -f /opt/llm/paycorellm/.env ]; then cp -p /opt/llm/paycorellm/.env /home/sv
 
 On every new installation, first read what the deploy job does to `.env`.
 
-### Langfuse order (not verified)
+### Langfuse first
 
 The two `FFCORE_LANGFUSE_*` keys come from a running Langfuse, but `compose.ffcore.yml` starts no
-service while they are empty. On the PayCore server the v3 stack has never run, and an old
-single-container `langfuse:2` still holds port 3000: look for one before the first start. If
-Langfuse v3 has never run on the server:
+service while they are empty. Before the first start, look for an old Langfuse container: on the
+PayCore server a single-container `langfuse:2` held port 3000. On this server Langfuse v3 was
+started first (six services, health 200) and the user created the FFCore project and its keys in
+it. If Langfuse v3 has never run:
 
 1. fill in Langfuse's own secrets;
 2. give the two FFCore keys a temporary value;
