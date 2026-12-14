@@ -949,3 +949,8 @@ Docker sanal diski dolu (118 GB, 0 boş): `024-int-llmaas.log` ilk koşu geçers
 ### K-024-0003 · 2026-12-14 · → w-04-6, w-16-5 · ATAMA
 0.2.4 bağımsız incelemesi: 1 MAJOR, 6 MINOR, 7 NOTE; BLOCKER yok. 04-6 r1 (MAJOR-1, MINOR-1..4, 6, NOTE 1, 2, 4, 5 ve `clean_markdown` kapanmamış etiket kaybı) w-04-6'da; MINOR-5, NOTE 6, 7 ve 16-6 (BUG-288, silver işi 1 saatte kesiliyor) w-16-5'te. Kullanıcı onayıyla 9 eski imaj silindi (`024-image-cleanup.log`), Docker'da 26 GB boş.
 - **FOLLOWUP-289:** veri kaynağı silver koşusunda ek dosyası yoksa `log.exception` yığını gerçek dosya adını yazabilir (önceden var; 04-6 r1'e eklendi).
+
+### K-024-0004 · 2026-12-15 · → tumu · NOT
+`feat/024-birlesik` r1: 16-5 r1 + 16-6 (1516a5dd) ve 04-6 r1 (ee83164d) çakışmasız birleşti, iki fark okundu. İlk llmaas test-int koşusu 252 geçti / 7 düştü (`024-r0-int-llmaas.log`, hepsi test hatası, r1'de düzeltildi); airgap koşusu yarıda durduruldu. Yeni koşu sırası: e2e, lint, test-int llmaas, airgap.
+- **FOLLOWUP-290:** süresi hep aşılan bir öğe (`item_timeout`) her değişiklik koşusunda yeniden denenir, işçiyi 50 dakikaya kadar tutar; deneme sınırı yok.
+- **FOLLOWUP-291:** dilim ortasında zorla öldürülen işçi kaynağı yine 13 saat kilitler; `reindex`te 1 saati aşan tek belge kalan belgeleri kuyruğa sokmaz.
