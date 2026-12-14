@@ -1,0 +1,92 @@
+...FFFF.........                                                         [100%]
+=================================== FAILURES ===================================
+________ test_19_verify_reads_the_config_digest_on_the_containerd_store ________
+
+containerd_stub = ({'PATH': '/tmp/pytest-of-root/pytest-0/test_19_verify_reads_the_confi0/bin:/opt/venv/bin:/usr/local/bin:/usr/local/sb...', 'PYTHONDONTWRITEBYTECODE': '1', 'LANG': 'C.UTF-8', ...}, <function containerd_stub.<locals>.save at 0x7f30930fc4a0>)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_19_verify_reads_the_confi0')
+
+    def test_19_verify_reads_the_config_digest_on_the_containerd_store(containerd_stub, tmp_path):
+        env, save = containerd_stub
+        listed = tmp_path / "images.txt"
+        listed.write_text(f"redis:7 sha256:aa sha256:{'1' * 64} linux/amd64\n", encoding="utf-8")
+        env = env | {"IMAGES_TXT": str(listed), "REGISTRY_PREFIX": "nexus.example.test/"}
+    
+        save("redis:7", "1" * 64)
+        result = _run("verify.sh", "--images", env=env)
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: FAIL image nexus.example.test/redis:7: id differs from images.txt
+E         verify: FAIL
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['bash', '/work/deploy/offline/verify.sh', '--images'], returncode=1, stdout='FAIL image nexus.example.test/redis:7: id differs from images.txt\nverify: FAIL\n', stderr='').returncode
+
+tests/unit/test_19_offline.py:178: AssertionError
+_________ test_19_verify_fails_when_the_config_digest_is_not_one[None] _________
+
+containerd_stub = ({'PATH': '/tmp/pytest-of-root/pytest-0/test_19_verify_fails_when_the_0/bin:/opt/venv/bin:/usr/local/bin:/usr/local/sb...', 'PYTHONDONTWRITEBYTECODE': '1', 'LANG': 'C.UTF-8', ...}, <function containerd_stub.<locals>.save at 0x7f30930fdbc0>)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_19_verify_fails_when_the_0')
+configs = None
+
+    @pytest.mark.parametrize("configs", [None, (), ("1" * 64, "2" * 64)])
+    def test_19_verify_fails_when_the_config_digest_is_not_one(containerd_stub, tmp_path, configs):
+        # No archive (docker save failed), no config, or two platforms: never OK, and it says why.
+        env, save = containerd_stub
+        listed = tmp_path / "images.txt"
+        listed.write_text(f"redis:7 sha256:aa sha256:{'1' * 64} linux/amd64\n", encoding="utf-8")
+        if configs is not None:
+            save("redis:7", *configs)
+        result = _run("verify.sh", "--images", env=env | {"IMAGES_TXT": str(listed)})
+        assert result.returncode == 1
+>       assert "FAIL image redis:7: config digest not read" in result.stdout
+E       AssertionError: assert 'FAIL image redis:7: config digest not read' in 'FAIL image redis:7: id differs from images.txt\nverify: FAIL\n'
+E        +  where 'FAIL image redis:7: id differs from images.txt\nverify: FAIL\n' = CompletedProcess(args=['bash', '/work/deploy/offline/verify.sh', '--images'], returncode=1, stdout='FAIL image redis:7: id differs from images.txt\nverify: FAIL\n', stderr='').stdout
+
+tests/unit/test_19_offline.py:196: AssertionError
+_______ test_19_verify_fails_when_the_config_digest_is_not_one[configs1] _______
+
+containerd_stub = ({'PATH': '/tmp/pytest-of-root/pytest-0/test_19_verify_fails_when_the_1/bin:/opt/venv/bin:/usr/local/bin:/usr/local/sb...', 'PYTHONDONTWRITEBYTECODE': '1', 'LANG': 'C.UTF-8', ...}, <function containerd_stub.<locals>.save at 0x7f30930fdee0>)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_19_verify_fails_when_the_1')
+configs = ()
+
+    @pytest.mark.parametrize("configs", [None, (), ("1" * 64, "2" * 64)])
+    def test_19_verify_fails_when_the_config_digest_is_not_one(containerd_stub, tmp_path, configs):
+        # No archive (docker save failed), no config, or two platforms: never OK, and it says why.
+        env, save = containerd_stub
+        listed = tmp_path / "images.txt"
+        listed.write_text(f"redis:7 sha256:aa sha256:{'1' * 64} linux/amd64\n", encoding="utf-8")
+        if configs is not None:
+            save("redis:7", *configs)
+        result = _run("verify.sh", "--images", env=env | {"IMAGES_TXT": str(listed)})
+        assert result.returncode == 1
+>       assert "FAIL image redis:7: config digest not read" in result.stdout
+E       AssertionError: assert 'FAIL image redis:7: config digest not read' in 'FAIL image redis:7: id differs from images.txt\nverify: FAIL\n'
+E        +  where 'FAIL image redis:7: id differs from images.txt\nverify: FAIL\n' = CompletedProcess(args=['bash', '/work/deploy/offline/verify.sh', '--images'], returncode=1, stdout='FAIL image redis:7: id differs from images.txt\nverify: FAIL\n', stderr='').stdout
+
+tests/unit/test_19_offline.py:196: AssertionError
+_______ test_19_verify_fails_when_the_config_digest_is_not_one[configs2] _______
+
+containerd_stub = ({'PATH': '/tmp/pytest-of-root/pytest-0/test_19_verify_fails_when_the_2/bin:/opt/venv/bin:/usr/local/bin:/usr/local/sb...', 'PYTHONDONTWRITEBYTECODE': '1', 'LANG': 'C.UTF-8', ...}, <function containerd_stub.<locals>.save at 0x7f30930fd6c0>)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_19_verify_fails_when_the_2')
+configs = ('1111111111111111111111111111111111111111111111111111111111111111', '2222222222222222222222222222222222222222222222222222222222222222')
+
+    @pytest.mark.parametrize("configs", [None, (), ("1" * 64, "2" * 64)])
+    def test_19_verify_fails_when_the_config_digest_is_not_one(containerd_stub, tmp_path, configs):
+        # No archive (docker save failed), no config, or two platforms: never OK, and it says why.
+        env, save = containerd_stub
+        listed = tmp_path / "images.txt"
+        listed.write_text(f"redis:7 sha256:aa sha256:{'1' * 64} linux/amd64\n", encoding="utf-8")
+        if configs is not None:
+            save("redis:7", *configs)
+        result = _run("verify.sh", "--images", env=env | {"IMAGES_TXT": str(listed)})
+        assert result.returncode == 1
+>       assert "FAIL image redis:7: config digest not read" in result.stdout
+E       AssertionError: assert 'FAIL image redis:7: config digest not read' in 'FAIL image redis:7: id differs from images.txt\nverify: FAIL\n'
+E        +  where 'FAIL image redis:7: id differs from images.txt\nverify: FAIL\n' = CompletedProcess(args=['bash', '/work/deploy/offline/verify.sh', '--images'], returncode=1, stdout='FAIL image redis:7: id differs from images.txt\nverify: FAIL\n', stderr='').stdout
+
+tests/unit/test_19_offline.py:196: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_19_offline.py::test_19_verify_reads_the_config_digest_on_the_containerd_store
+FAILED tests/unit/test_19_offline.py::test_19_verify_fails_when_the_config_digest_is_not_one[None]
+FAILED tests/unit/test_19_offline.py::test_19_verify_fails_when_the_config_digest_is_not_one[configs1]
+FAILED tests/unit/test_19_offline.py::test_19_verify_fails_when_the_config_digest_is_not_one[configs2]
+4 failed, 12 passed in 1.38s

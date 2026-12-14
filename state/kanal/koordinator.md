@@ -885,3 +885,11 @@ PayCore Jenkins işi üçüncü taraf imajları aynalamak için yeniden koştu v
 ### K-GEN-0123 · 2026-12-14 · → tumu · YIGIN-KAPA
 Yigin: yok (konteyner `--rm`, volume açılmadı)
 44 birim testi geçti (`state/evidence/img023b-unit.log`), `verify.sh --images --dry-run` yeni kimlikleri basıyor (`img023b-verify.log`). Nexus imajlarının bu kimliklerle eşleştiği burada doğrulanmadı; sunucuda `verify.sh` bakar.
+
+### K-GEN-0124 · 2026-12-14 · → tumu · YIGIN-AC
+Yigin: yok (tek seferlik `docker run --rm --network none`, volume yok)
+PayCore sunucusunda `verify.sh --images` 11/11 FAIL: containerd deposunda `.Id` manifest digest'i. Düzeltme için birim testleri (`ffcore/tools:0.0.0-main`).
+
+### K-GEN-0125 · 2026-12-14 · → tumu · YIGIN-KAPA
+Yigin: yok (konteynerler `--rm`, volume açılmadı)
+`verify.sh` containerd deposunda config digest'ini `docker save` çıktısından okur. Kırmızı 4 (`verify-containerd-red.log`), yeşil 48 (`verify-containerd-green.log`), lint `verify-containerd-lint.log`. Gerçek containerd deposunda koşmadı (yerel Docker overlay2); sunucuda doğrulanacak.
