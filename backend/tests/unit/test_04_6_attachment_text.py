@@ -68,10 +68,12 @@ def test_04_6_document_hash_sees_the_attachments_and_stays_the_same_without_them
 def test_04_6_chunks_of_an_empty_body_carry_the_attachment_breadcrumb():
     kb = SimpleNamespace(chunk_size=400, chunk_overlap=0)
     document = SimpleNamespace(breadcrumb="KB › OPS-1")
-    silver = f"\n\n# Ek: Ek 1\n\n{PROSE}".strip()  # read_silver strips the file's text
+    # Over 60 characters a heading is not a breadcrumb part, the name of an attachment is.
+    name = "yetki talebi ekran görüntüsü açıklaması ve onay yazışması aralık ikinci sürüm.msg"
+    silver = f"\n\n# Ek: {name}\n\n{PROSE}".strip()  # read_silver strips the file's text
     chunks = ingest._chunks_for(kb, document, silver, lambda text: len(text) // 4)
-    assert [c.breadcrumb for c in chunks] == ["KB › OPS-1 › Ek: Ek 1"]
-    assert "# Ek: Ek 1" not in chunks[0].text
+    assert [c.breadcrumb for c in chunks] == [f"KB › OPS-1 › Ek: {name}"]
+    assert "# Ek: " not in chunks[0].text
 
 
 def _sidecar(path, **meta):

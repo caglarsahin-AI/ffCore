@@ -240,6 +240,59 @@ def test_04_6_2b_ingest_raw_and_reindex_keep_ek_n_and_show_no_name(
         assert "raw_path" not in answer and str(tmp_path) not in answer
 
 
+def test_04_6_r1_two_weak_records_with_the_same_named_attachment(src_world, issues, pg):
+    """MAJOR-1: the second one borrowed the first one's file and stayed out with `no_prose`."""
+    w = src_world
+    first, second = document_text("Ek", "formbir"), document_text("Ek", "formiki")
+    assert first != second and len(first) == len(second)  # name and size do not tell them apart
+    source_of_issues(
+        w,
+        {
+            "OPS-1": page(WEAK + "birinci", **{"form.md": (first.encode(), None, RECENT)}),
+            "OPS-2": page(WEAK + "ikinci", **{"form.md": (second.encode(), None, RECENT)}),
+        },
+        issues,
+    )
+    docs = rows(pg, w["kb"])
+    for key, marker, other in (("OPS-1", "formbir", "formiki"), ("OPS-2", "formiki", "formbir")):
+        doc = docs[f"ops/{key}.md"]
+        assert (doc.status, doc.gate2) == ("indexed", ("flagged", "no_prose"))
+        texts = " ".join(text for _, text in doc.chunks)
+        assert marker in texts and other not in texts  # its own content, never the other's
+        assert [a[0] for a in doc.attachments] == ["form.md"]
+
+
+def test_04_6_r1_a_copied_page_with_its_attachment_is_still_a_copy(src_world, issues, pg):
+    w = src_world
+    copy = page(WEAK, **{"form.md": md("kopyaek")})
+    source_of_issues(w, {"OPS-1": copy, "OPS-2": copy}, issues)
+    docs = rows(pg, w["kb"])
+    assert docs["ops/OPS-1.md"].status == "indexed"
+    second = docs["ops/OPS-2.md"]
+    # Kapı 1 decided: no Kapı 2 result beside it.
+    assert second.status == "skipped" and second.gate2 == (None, None)
+
+
+def test_04_6_r1_a_missing_file_in_a_source_silver_run_is_recorded(src_world, issues, pg, caplog):
+    w = src_world
+    source = source_of_issues(
+        w, {"OPS-1": page(WEAK, **{"Zehra_Ak.md": md("kayipek"), "b.md": md("kalanek")})}, issues
+    )
+    (gone,) = Path(w["settings"].knowledge_storage_dir).rglob("Zehra_Ak.md")
+    gone.unlink()
+    caplog.clear()
+    sync(w, source["id"], layer="silver", mode="full")
+    silver = drain(w)[0]
+    assert silver["status"] == "completed" and silver["errors"] == []
+    states = {a[0]: a[1:3] for a in rows(pg, w["kb"])["ops/OPS-1.md"].attachments}
+    assert states["Zehra_Ak.md"] == ("skipped", "file_missing")
+    assert "Zehra" not in caplog.text
+    # The next full raw run reads the file again and silver takes it.
+    sync(w, source["id"], mode="full")
+    drain(w)
+    assert found(w, "admin", "kayipek")
+
+
 @pytest.mark.parametrize("same", [False, True])
 def test_04_6_3_the_same_body_is_a_copy_only_with_the_same_attachment(src_world, issues, pg, same):
     w = src_world
