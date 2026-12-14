@@ -2227,6 +2227,7 @@
       "secret": "Credentials",
       "secretRequired": "Enter every credential field.",
       "secretKept": "The saved credentials are kept; enter new ones only to replace them.",
+      "secretMoved": "The address now points to another server. Enter the credentials again; the saved ones are sent only to the address they were entered for.",
       "signIn": "Sign-in method",
       "signInHints": {
         "token": "The account's own token; needs Confluence 7.9 or Jira 8.14, or later.",

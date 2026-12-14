@@ -164,8 +164,8 @@ function configBody(v: Values): Record<string, unknown> {
   }
 }
 
-// Server / Data Center: a personal access token or a user name and password (sent as typed, never
-// trimmed); Cloud: e-mail + API token; SharePoint: an app registration (client credentials). A
+// Server / Data Center: a personal access token or a user name and password (the user name is
+// trimmed, the password is sent as typed); Cloud: e-mail + API token; SharePoint: an app registration (client credentials). A
 // network folder has no credentials.
 function secretBody(v: Values, s: Secrets): Record<string, string> | null {
   if (v.kind === "fs") return null;
@@ -285,7 +285,10 @@ export function SourceForm({
       onDone(saved);
     } catch (error) {
       const field = error instanceof ApiError ? fieldOf(error) : undefined;
-      if (error instanceof ApiError && field) setErrors({ [field]: `${tErrors(errorMessageKey(error.code))} ${error.message}` });
+      // 16-4 r1: nothing was re-entered, so the address moved to another server; the API asks for the
+      // credentials again instead of sending the saved ones there.
+      if (error instanceof ApiError && error.code === "secret_required" && !secretChanged) setErrors({ secret: t("secretMoved") });
+      else if (error instanceof ApiError && field) setErrors({ [field]: `${tErrors(errorMessageKey(error.code))} ${error.message}` });
       else report(error);
     }
   }
@@ -392,7 +395,7 @@ export function SourceForm({
               {errors.secret}
             </p>
           )}
-          {editing && !secretChanged && (
+          {editing && !secretChanged && !errors.secret && (
             <p className="text-sm text-muted-foreground" data-testid="data-source-secret-kept">
               {t("secretKept")}
             </p>

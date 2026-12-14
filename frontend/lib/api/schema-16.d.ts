@@ -48,7 +48,8 @@ export interface paths {
         /**
          * Update a data source
          * @description Kind, deployment and knowledge base are fixed (register a new source to change them).
-         *     Changing what the source reads (config, credentials) needs its kind's registrar.
+         *     Changing what the source reads (config, credentials) needs its kind's registrar. A
+         *     `base_url` on another origin needs the credentials again (422 secret_required).
          */
         patch: operations["update_source_api_v1_projects__project_id__data_sources__source_id__patch"];
         trace?: never;

@@ -2227,6 +2227,7 @@
       "secret": "Kimlik bilgileri",
       "secretRequired": "Her kimlik alanını doldurun.",
       "secretKept": "Kayıtlı kimlik bilgileri korunur; yalnız değiştirmek için yenisini girin.",
+      "secretMoved": "Adres artık başka bir sunucuyu gösteriyor. Kimlik bilgilerini yeniden girin; kayıtlı olanlar yalnız girildikleri adrese gönderilir.",
       "signIn": "Giriş yöntemi",
       "signInHints": {
         "token": "Hesabın kendi belirteci; Confluence 7.9 ya da Jira 8.14 ve sonrası gerekir.",
