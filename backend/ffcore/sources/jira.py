@@ -106,7 +106,7 @@ class JiraDriver:
             auth_header(spec.deployment, secret),
             settings,
             client=http,
-            stop_on_401=True,
+            stop_on_401=bool(secret.get("password")),
         )
         self._issues: dict[str, dict] = {}
 

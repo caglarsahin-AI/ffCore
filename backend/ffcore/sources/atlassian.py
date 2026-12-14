@@ -6,7 +6,7 @@ before they get here). Server/Data Center authenticates with a personal access t
 a user name and password (Basic, https only; 16-4, for versions without tokens), Cloud with
 e-mail + API token (Basic). The method is the one the secret holds; none is tried after another,
 and a refused sign-in (401, 403) is not repeated: repeated wrong passwords lock accounts. After
-a 401 the Confluence and Jira drivers send nothing more with that credential (`stop_on_401`).
+a 401 a run that signs in with a password sends nothing more with it (`stop_on_401`).
 Links the source returns (`_links.next`, `_links.download`, Jira attachment URLs) are followed
 only on the configured origin (`foreign_url` otherwise): a page cannot send the sync elsewhere.
 
@@ -167,7 +167,9 @@ class AtlassianHttp:
     ) -> None:
         """`stop_on_401` (16-4): once a request with the credential is answered 401, every later
         one is `source_auth_failed` without being sent, so a password changed during a run is not
-        tried again for each item. Off for SharePoint, which renews its token on this object."""
+        tried again for each item. On for a password only: a refused token locks nothing, and one
+        attachment that always answers 401 must not stop such a source (SharePoint also renews
+        its token on this object)."""
         self.base = base_url.rstrip("/")
         self._origins = {_origin(self.base)}
         self._headers = {"Authorization": authorization, "Accept": "application/json"}
