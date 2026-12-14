@@ -56,9 +56,8 @@ if anything.
      source system. Records skipped before are not judged again without it, and until it is done
      a new record is not recognized as a copy of an old one that has attachments.
   - **Time:** step 2 converts every document and attachment again, changed or not; only the
-    embedding of unchanged text is reused. One rebuild is one job with a limit of one hour. When
-    the limit is reached the job stops and the next start begins from the first document. If a
-    knowledge base does not fit, rebuild it per data source, where each run has its own hour.
+    embedding of unchanged text is reused. A long rebuild works in
+    slices and no longer stops after an hour (16-6); uploads come in between.
 
 ## 2026-12-14 · 16-5 · Data sources: a schedule every few minutes; a refused sign-in stops it
 
