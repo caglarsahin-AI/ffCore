@@ -11,6 +11,8 @@ offline, and every secret present and not a placeholder (secrets are made on the
 user; this package ships none).
 """
 
+from __future__ import annotations  # runs on the server's own Python 3.8+
+
 import argparse
 import ipaddress
 import re
@@ -82,7 +84,8 @@ def read_env(path: Path) -> dict[str, str]:
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, _, value = line.partition("=")
-        values[key.strip().removeprefix("export ").strip()] = value.strip().strip("'\"")
+        name = re.sub(r"^export\s+", "", key.strip())
+        values[name] = value.strip().strip("'\"")
     return values
 
 

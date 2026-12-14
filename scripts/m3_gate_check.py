@@ -6,6 +6,8 @@ Runs where git is (the host or the server checkout; the tools container has no g
 tracked file names only, never their contents: it is a gate for the files S1 runs produce.
 """
 
+from __future__ import annotations  # runs on the server's own Python 3.8+
+
 import re
 import subprocess
 import sys
