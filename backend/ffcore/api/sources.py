@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
+import httpx2
 from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import ValidationError
 from sqlalchemy import func, select
@@ -66,6 +67,7 @@ from ffcore.models.sources import (
     SourceItem,
     SyncRun,
 )
+from ffcore.services.external_config import origin
 from ffcore.sources import engine, paths, policy, registry, scheduler
 from ffcore.sources.base import SourceError
 from ffcore.sources.schedule import Schedule
@@ -193,6 +195,21 @@ def _validate(
         except SourceError as exc:
             raise _source_error(exc) from None
     return driver, normalized, clean_secret
+
+
+def _address_moved(stored: dict, config: dict) -> bool:
+    """`base_url` now names another origin (scheme, host, port). A stored address that does not
+    parse has none to compare; a new one that does not parse is refused by `_validate`."""
+    if "base_url" not in stored:
+        return False
+    try:
+        new = origin(str(config.get("base_url") or "").strip())
+    except (httpx2.InvalidURL, ValueError):
+        return False
+    try:
+        return new != origin(stored["base_url"])
+    except (httpx2.InvalidURL, ValueError):
+        return True
 
 
 def _first_error(exc: ValidationError, *, values: bool = True) -> str:
@@ -355,7 +372,8 @@ async def update_source(
     settings: SettingsDep,
 ):
     """Kind, deployment and knowledge base are fixed (register a new source to change them).
-    Changing what the source reads (config, credentials) needs its kind's registrar."""
+    Changing what the source reads (config, credentials) needs its kind's registrar. A
+    `base_url` on another origin needs the credentials again (422 secret_required)."""
     source = await _source(session, project_id, source_id)
     if policy.config_change_needs_registrar(body.model_dump()):
         await _require_registrar(request, actor, project_id, source.kind)
@@ -372,6 +390,14 @@ async def update_source(
         if body.secret is not None:
             secret = {k: (stored.get(k) if v == MASK else v) for k, v in body.secret.items()}
         config = body.config if body.config is not None else dict(source.config)
+        # 16-4 r1 MAJOR-1: a stored credential goes only to the origin it was given for.
+        kept = not body.secret or MASK in body.secret.values()
+        if kept and _address_moved(source.config, config):
+            raise invalid(
+                "secret_required",
+                "The address now points to another server: enter the credentials again. "
+                "The stored ones are sent only to the address they were given for.",
+            )
         _, config, secret = _validate(
             source.kind, source.deployment, config, secret or None, settings, text_filter
         )

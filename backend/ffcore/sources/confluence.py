@@ -91,15 +91,19 @@ class ConfluenceDriver:
 
     @staticmethod
     def check(deployment: str | None, config: dict, secret: dict | None) -> None:
-        check_secret(deployment, secret)
+        check_secret(deployment, config.get("base_url"), secret)
 
     def __init__(self, spec: SourceSpec, secret: dict | None, http, settings: Settings) -> None:
         self._config = ConfluenceConfig.model_validate(spec.config)
-        check_secret(spec.deployment, secret)
+        check_secret(spec.deployment, self._config.base_url, secret)
         self._cloud = spec.deployment == "cloud"
         base = self._config.base_url + ("/wiki" if self._cloud else "")
         self._http = AtlassianHttp(
-            base, auth_header(spec.deployment, secret), settings, client=http
+            base,
+            auth_header(spec.deployment, secret),
+            settings,
+            client=http,
+            stop_on_401=bool(secret.get("password")),
         )
         self._pages: dict[str, dict] = {}
         self._restrictions: dict[str, tuple[frozenset, frozenset] | None] = {}

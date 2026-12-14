@@ -39,6 +39,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
@@ -131,15 +132,30 @@ def _detail(exc: BaseException) -> str:
 
 
 def make_driver(source: DataSource, settings: Settings, http=None):
-    driver_cls = registry.driver_for(source.kind, source.deployment, settings)
-    secret = decrypt_json(source.secret_encrypted, settings) if source.secret_encrypted else None
-    spec = SourceSpec(
-        id=str(source.id),
-        kind=source.kind,
-        deployment=source.deployment,
-        config=dict(source.config),
-    )
-    return driver_cls(spec, secret, http, settings)
+    """The source's driver, or a SourceError: a stored row no driver can be built from ends the
+    run and the connection test with a code. No exception text: it may carry a credential."""
+    try:
+        driver_cls = registry.driver_for(source.kind, source.deployment, settings)
+        secret = (
+            decrypt_json(source.secret_encrypted, settings) if source.secret_encrypted else None
+        )
+        spec = SourceSpec(
+            id=str(source.id),
+            kind=source.kind,
+            deployment=source.deployment,
+            config=dict(source.config),
+        )
+        return driver_cls(spec, secret, http, settings)
+    except SourceError:
+        raise
+    except ValidationError as exc:
+        fields = sorted({str(part) for error in exc.errors() for part in error["loc"][:1]})
+        raise SourceError(
+            "config_invalid", f"the stored configuration is invalid ({', '.join(fields)})"
+        ) from None
+    except Exception as exc:
+        log.error("source_driver_failed source=%s error=%s", source.id, type(exc).__name__)
+        raise SourceError("driver_failed", _detail(exc)) from None
 
 
 def document_filename(source_key: str, external_id: str, rendered_name: str) -> str:
