@@ -957,3 +957,7 @@ Docker sanal diski dolu (118 GB, 0 boş): `024-int-llmaas.log` ilk koşu geçers
 
 ### K-024-0005 · 2026-12-15 · → w-16-5, w-04-6 · ATAMA
 Birleşik dal (7102055d): birim+sözleşme 3276 iki profil, vitest 459, llmaas test-int 284 geçti / 24 atlandı, yeni e2e 8/8 (`024-*.log`). İkinci inceleme: 1 MAJOR (ek dönüştürme olay döngüsünü blokluyor), 4 MINOR, 6 NOTE. 16-6 r1 w-16-5'te, 04-6 r2 w-04-6'da. e2e açık kalan: `test_11_4_screens` (model geçidi) ve `test_16_3_2_1` (örnek klasör) tam yığın ister.
+
+### K-024-0006 · 2026-12-15 · → tumu · NOT
+`feat/024-birlesik` b86bddb4: 16-6 r1 (4ea5f90d) ve 04-6 r2 (fda33bf9) birleşti, farklar okundu. Önceki hâl (7102055d) airgap test-int 284 geçti / 24 atlandı. Son hâlin bütün kapıları koşuyor (`024-*.log`; öncekiler `024-r0-*`, `024-r1-*`).
+- **FOLLOWUP-292:** `reindex_job` dilim başında veritabanı kesilirse yeniden denenmiyor; `CONVERT_TIMEOUT_SECONDS` 840'tan büyükse ek bütçesi `ITEM_TIMEOUT_S`'e sığmayabilir, ayar denetimi yok; `ingest_document_job` mesajı kuyrukta 24 saatte düşer, belge `pending` kalır.
