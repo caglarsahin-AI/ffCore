@@ -17,8 +17,9 @@ Layers (each a `sync_runs` row; one active run per source, a partial unique inde
 
 Every item error is recorded with its code (never content, never credentials) and the others go
 on. Deletion order: vector store first (a failure deletes nothing: `prune_failed`), then rows,
-runs and retention (`knowledge.removal`), then files; an attachment file another item borrows
-(`shared_from`) moves to the first borrower instead of being removed.
+runs and retention (`knowledge.removal`), then files. Every item has its own attachment files;
+only a row from before 04-6 r1 can still borrow one (`shared_from`) until its item is read again,
+and that file moves to the first borrower instead of being removed.
 
 An **emptying run** (FOLLOWUP-273; a raw run with `empty`, on the sync queue) never builds a
 driver, so it never contacts or lists the source: it deletes every active item of the source in
@@ -655,8 +656,9 @@ async def _attachments(
     ctx: _RawContext, session, row: SourceItem, item: ItemRef, raw: RawPayload, item_dir
 ) -> list[str]:
     """Kapı 0 from the listing, then download; returns the names (under doc/) silver converts.
-    An attachment another item already downloaded (same name and size in this source) is
-    `shared_from` that one and not downloaded again."""
+    Every item downloads its own file (04-6 r1): the same name and size is not the same content,
+    and another item's file can have other readers. A row that borrowed one before
+    (`shared_from`) gets its own here."""
     min_date = ctx.settings.attachment_min_date
     doc_dir = item_dir / DOC_DIR
     names: list[str] = []
@@ -696,16 +698,12 @@ async def _attachments(
             ledger.gate0_status, ledger.gate0_reason = "ok", None
             names.append(safe)
             continue
-        owner = await _shared_owner(session, ctx.source.id, row, att.name, att.size)
-        if owner is not None:
-            ledger.shared_from, ledger.raw_path = owner.id, owner.raw_path
-            ledger.gate0_status, ledger.gate0_reason = "ok", "shared_from"
-            continue
         try:
             await _download(ctx.driver, item, att, target)
         except SourceError as exc:
             if exc.code == "attachment_gone":
                 ledger.gate0_status, ledger.gate0_reason, ledger.raw_path = "skipped", "gone", None
+                ledger.shared_from = None
                 continue
             if exc.code == "too_large":
                 ledger.gate0_status, ledger.gate0_reason, ledger.raw_path = (
@@ -713,11 +711,13 @@ async def _attachments(
                     "too_large",
                     None,
                 )
+                ledger.shared_from = None
                 continue
             ctx.stats.error(item.external_id, exc.code, f"attachment: {exc.detail}")
             continue
         ledger.shared_from, ledger.raw_path = None, str(target)
         ledger.gate0_status, ledger.gate0_reason = "ok", None
+        row.silver_hash = None  # a new file, also when the names and the page did not change
         names.append(safe)
     if ctx.run.mode == "full":
         # No longer listed with its record (full run only, like items): released, then removed.
@@ -725,28 +725,6 @@ async def _attachments(
             await _release(session, [ledger])
             await session.delete(ledger)
     return sorted(names)
-
-
-async def _shared_owner(session, source_id, row, name: str, size: int | None):
-    if size is None:
-        return None
-    statement = (
-        select(SourceAttachment)
-        .join(SourceItem, SourceItem.id == SourceAttachment.source_item_id)
-        .where(
-            SourceItem.data_source_id == source_id,
-            SourceItem.state == "active",
-            SourceAttachment.name == name,
-            SourceAttachment.size == size,
-            SourceAttachment.shared_from.is_(None),
-            SourceAttachment.raw_path.is_not(None),
-            SourceAttachment.gate0_status == "ok",
-        )
-        .where(SourceAttachment.source_item_id != row.id)
-        .order_by(SourceAttachment.id)
-        .limit(1)
-    )
-    return await session.scalar(statement)
 
 
 async def _download(driver, item: ItemRef, att, target: Path) -> None:
