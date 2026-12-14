@@ -5,6 +5,7 @@ never a value. Here only synthetic, non-secret values are used.
 """
 
 import importlib.util
+import re
 from pathlib import Path
 
 import pytest
@@ -129,3 +130,18 @@ def test_19_r1_preflight_internal_hosts_match_the_compose_constant(tmp_path):
     other = SAFE | {"ALLOWED_INTERNAL_HOSTS": "litellm"}
     paycore = {k: v for k, v, _ in pf.check(pf.read_env(_write(tmp_path, other)), "paycore")}
     assert paycore["ALLOWED_INTERNAL_HOSTS"] is False
+
+
+@pytest.mark.parametrize("name", ["m3_preflight.py", "m3_gate_check.py", "compose_preflight.py"])
+def test_19_host_scripts_run_on_the_servers_own_python(name):
+    # They run on the host's python3, 3.9 on the PayCore server: annotations stay unevaluated
+    # (`str | None` is 3.10+) and no str method newer than 3.8 is called.
+    source = (REPO / "scripts" / name).read_text(encoding="utf-8")
+    assert "from __future__ import annotations" in source
+    assert not re.search(r"\.remove(pre|suf)fix\(", source)
+
+
+def test_19_preflight_reads_exported_names(tmp_path):
+    path = tmp_path / "env"
+    path.write_text("export A=1\nB='2'\nexport_C=3\n", encoding="utf-8")
+    assert pf.read_env(path) == {"A": "1", "B": "2", "export_C": "3"}
