@@ -30,7 +30,14 @@ _HTML_NAMES = (
     "script|section|select|small|span|strike|strong|style|sub|sup|table|tbody|td|textarea|"
     "tfoot|th|thead|time|title|tr|u|ul"
 )
-_TAG = re.compile(rf"</?(?:{_HTML_NAMES})(?:\s[^>]*)?/?>", re.I)
+# A tag is its name and well-formed attributes, nothing else: `fiyat <p metin ... >` is text with
+# an angle bracket, and "everything up to the next >" removed the text between them (04-6 r1).
+_ATTRIBUTE = (
+    r"""(?:\s+|(?<=["']))(?:[\w:.@-]+\s*=\s*(?:"[^"<>]*"|'[^'<>]*'|[^\s"'<>]+)|"""
+    r"(?:allowfullscreen|checked|compact|disabled|hidden|multiple|noshade|nowrap|open|readonly|"
+    r"required|reversed|selected)(?=[\s/>]))"
+)
+_TAG = re.compile(rf"<(?:/(?:{_HTML_NAMES})|(?:{_HTML_NAMES})(?:{_ATTRIBUTE})*)\s*/?>", re.I)
 _BR = re.compile(r"<br\s*/?>", re.I)
 # A closing cell becomes a space so neighbouring cells do not glue together.
 _CELL = re.compile(r"</(td|th)\s*>", re.I)
