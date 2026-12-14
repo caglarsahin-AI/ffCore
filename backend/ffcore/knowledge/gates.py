@@ -71,6 +71,30 @@ _CODE_LINE = re.compile(
 # A Markdown heading: `#`…`######`, space, text. `#include`, `#!/bin/sh` and a bare `#` are not.
 _HEADING_LINE = re.compile(r"^\s*#{1,6}\s+\S")
 _LINK_LINE = re.compile(r"^\s*[-*|]?\s*(?:\[[^\]]*\]|https?://\S+|\|)")
+# Lines that are not running text, and the mask tokens of the text filter (`[PERSON]`): they carry
+# no function words and diluted the ratio of a short record (04-6, FOLLOWUP-286).
+_FIELD_LINE = re.compile(r"^\s*[-*+]\s+(?:\*\*)?[^\W\d_][\w /()-]{0,38}(?:\*\*)?:(?:\*\*)?(?:\s|$)")
+_MASK_TOKEN = re.compile(r"\[[A-Z][A-Z0-9_]+\](?!\()")
+# Lines whose sentences are not counted: table and delimited rows, `key: value`, log lines.
+_ROW_LINE = re.compile(r"[|;\t]|^\s*(?:[-*+]\s+)?[^\W\d_]+(?: [^\W\d_]+){0,2}\s*:\s")
+_LOG_PREFIX = re.compile(
+    r"^\W*(?:\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}|(?:TRACE|DEBUG|INFO|WARN|WARNING|ERROR|FATAL)\b)"
+)
+_LIST_MARK = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+_SENTENCE_END = re.compile(r"(?<=[.!?…])\s+")
+# The endings of a Turkish finite verb, the last word of a Turkish sentence: past (`-dı`, with
+# its consonant harmony, so that `fiyatı` is not one), `-yor`, `-mış`, `-acak`, `-malı`, `-maz`,
+# `-dır`, passive and ability aorist, and the polite requests.
+_TR_VERB = re.compile(
+    r"(?:\w(?:[fstkçşhp]t|[^\W\d_fstkçşhp]d)[ıiuü](?:m|k|n[ıiuü]z|l[ae]r)?"
+    r"|\wyor(?:um|uz|sun|sunuz|lar|du|dum|duk|lardı)?"
+    r"|\wm[ıiuü]ş(?:t[ıiuü]r?|l[ae]r)?"
+    r"|\w[ae]c[ae](?:k(?:t[ıi]r?|l[ae]r)?|ğ[ıi][mz])"
+    r"|\wm[ae]l[ıi](?:d[ıi]r|y[ıi]z)?|\wm[ae]z(?:l[ae]r)?|\w\w[dt][ıiuü]r"
+    r"|\wl[ıiuü]r|\wbilir|gerekir|\w[ae]r[ıi][mz]|edin(?:iz)?|yok)$"
+)
+_TR_LETTERS = frozenset("çğıöşüÇĞİÖŞÜ")
+_TR_ALPHABET = frozenset("abcdefghijklmnopqrstuvwxyzâîûçğıöşü")
 _TEMPLATE_TITLE = re.compile(r"^\s*(şablon|template|form örneği|örnek form)\b", re.I)
 
 
@@ -90,6 +114,80 @@ def stopword_ratio(text: str, vocabulary: frozenset[str] = TR_STOPWORDS) -> floa
     return sum(w in vocabulary for w in tokens) / len(tokens)
 
 
+def running_text(text: str) -> str:
+    """The text without headings, `- Field: value` lines and mask tokens. Tables, links and code
+    stay: they are content the ratio has to see."""
+    kept, fenced = [], False
+    for line in text.splitlines():
+        if _FENCE_LINE.match(line):
+            fenced = not fenced
+        elif not fenced and (_HEADING_LINE.match(line) or _FIELD_LINE.match(line)):
+            line = ""
+        kept.append(line)
+    return _MASK_TOKEN.sub(" ", "\n".join(kept))
+
+
+def _sentence_blocks(text: str) -> list[str]:
+    """Paragraphs and list items that can hold sentences, each on one line."""
+    blocks, open_block, fenced = [], False, False
+    for line in text.splitlines():
+        if _FENCE_LINE.match(line):
+            fenced, open_block = not fenced, False
+            continue
+        if (
+            fenced
+            or not line.strip()
+            or _LINK_LINE.match(line)
+            or _ROW_LINE.search(line)
+            or _LOG_PREFIX.match(line)
+            or _is_code_line(line, fenced=False)
+        ):
+            open_block = False
+            continue
+        item = _LIST_MARK.match(line)
+        if open_block and not item:
+            blocks[-1] += f" {line.strip()}"
+        else:
+            blocks.append(line[item.end() :] if item else line.strip())
+            open_block = True
+    return blocks
+
+
+def _foreign_letters(tokens: list[str]) -> bool:
+    return not set("".join(tokens)) <= _TR_ALPHABET
+
+
+def _turkish_letters(text: str) -> bool:
+    """Read from the text as written: `tr_lower` turns the `I` of any language into `ı`."""
+    return bool(set(fix_unicode(text)) & _TR_LETTERS) and not _foreign_letters(words(text))
+
+
+def turkish_sentences(text: str, thresholds: GateThresholds = DEFAULT) -> bool:
+    """The running text is made of Turkish sentences, though it may hold no listed function word
+    ("Yazıcı sürücüsü yüklendi, test sayfası alındı."; 04-6, FOLLOWUP-286).
+
+    A sentence ends with a full stop, has at least three words, is not a row of capitalized
+    labels, and its last word has a Turkish verb ending. Two different ones are needed and they
+    hold at least half of the words; a repeated line (a log, a table cell) counts once. A letter
+    outside the Turkish alphabet, or none of `çğıöşü`, means another language."""
+    prose = running_text(text)
+    tokens = words(prose)
+    if approx_tokens(prose) < thresholds.min_chunk_tokens or not _turkish_letters(prose):
+        return False
+    sentences = set()
+    for block in _sentence_blocks(prose):
+        for sentence in _SENTENCE_END.split(block):
+            sentence = sentence.strip()
+            written = _LETTERS.findall(fix_unicode(sentence))
+            if len(written) < 3 or not re.search(r"[^\W\d_][.!?…]+$", sentence):
+                continue
+            capitalized = sum(w[0].isupper() for w in written[1:])
+            found = tuple(tr_lower(w) for w in written)
+            if capitalized * 2 <= len(written) - 1 and _TR_VERB.search(found[-1]):
+                sentences.add(found)
+    return len(sentences) >= 2 and sum(map(len, sentences)) * 2 >= len(tokens)
+
+
 def language_allowed(
     text: str, allowed: tuple[str, ...], thresholds: GateThresholds = DEFAULT
 ) -> bool:
@@ -99,9 +197,12 @@ def language_allowed(
     ratio matches the English one or reaches the minimum ratio (PayCore rule); otherwise it is
     English when English function words reach the minimum; anything else is another language.
     """
+    tr, en = stopword_ratio(text, TR_STOPWORDS), stopword_ratio(text, EN_STOPWORDS)
+    if max(tr, en) < thresholds.min_stopword_ratio and turkish_sentences(text, thresholds):
+        # 04-6: Kapı 2 admits these sentences, so the language is judged here, at any length.
+        return "tr" in allowed
     if len(words(text)) < thresholds.language_min_words:
         return True
-    tr, en = stopword_ratio(text, TR_STOPWORDS), stopword_ratio(text, EN_STOPWORDS)
     if tr == 0 and en == 0:
         # No function words of either language: no measurable language (a link list, a table,
         # or a language without a list here). Kapı 1 does not judge it; Kapı 2 does
@@ -189,12 +290,34 @@ def text_quality(
     # Prose-free content: a large definition table is reference material (flag, keep); a small
     # one is noise (PayCore calibration 2026-09-25).
     # FOLLOWUP-145: English prose counts too (Kapı 1 admits both languages).
-    prose = max(stopword_ratio(body, TR_STOPWORDS), stopword_ratio(body, EN_STOPWORDS))
-    if prose < thresholds.min_stopword_ratio:
+    if not _has_prose(body, thresholds):
         if len(body) >= thresholds.no_prose_flag_chars:
             return FLAGGED, "no_prose"
-        return SKIPPED, "no_prose"
+        if not turkish_sentences(body, thresholds):
+            return SKIPPED, "no_prose"
     return OK, None
+
+
+def _has_prose(body: str, thresholds: GateThresholds) -> bool:
+    """Enough function words in the whole text, or in its running text when that is long enough
+    to measure (04-6): fields and headings around a short record do not count against it.
+
+    In a short running text one chance hit reaches the ratio (Uzbek `o'rnatildi` holds `o`,
+    French `en` and `de` are Turkish words too). So it needs two different function words of one
+    language and the letters of that language."""
+    vocabularies = (TR_STOPWORDS, EN_STOPWORDS)
+    if any(stopword_ratio(body, v) >= thresholds.min_stopword_ratio for v in vocabularies):
+        return True
+    prose = running_text(body)
+    tokens = words(prose)
+    if approx_tokens(prose) < thresholds.min_chunk_tokens or _foreign_letters(tokens):
+        return False
+    return any(
+        stopword_ratio(prose, vocabulary) >= thresholds.min_stopword_ratio
+        and len(vocabulary & set(tokens)) >= 2
+        and (vocabulary is EN_STOPWORDS or _turkish_letters(prose))
+        for vocabulary in vocabularies
+    )
 
 
 def document_quality(
