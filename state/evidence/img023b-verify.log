@@ -1,0 +1,13 @@
+would check image nexus.paycore.com/pgvector/pgvector:0.8.1-pg16 id sha256:4c0c0efbd40e8ff42363074292654a7831cac506fc01a1c89627f1b1040ba341
+would check image nexus.paycore.com/redis:7.4.6-alpine id sha256:5f703438f575677037751d8350dc8ca2b8a1075655247757048c8a86f0fb4f02
+would check image nexus.paycore.com/ghcr.io/berriai/litellm:v1.80.0-stable id sha256:65f487512b8b095eb9551132edf0135928c3e0c1e2c2b5b7bdbf5000e1b3bcc8
+would check image nexus.paycore.com/qdrant/qdrant:v1.11.3 id sha256:0bba6866194d3e149920ceae20c6f4ec67d8ead8994d4972aa95b986b593b20c
+would check image nexus.paycore.com/langfuse/langfuse:3.120.0 id sha256:76439eedf7a19ac5eb6bf5599ce445b7b9debd893eac99b4a0acd606a6533bfb
+would check image nexus.paycore.com/langfuse/langfuse-worker:3.120.0 id sha256:1939a0c9099938ef6950c3298dec265fd3622bdb3975c369774678105710cd15
+would check image nexus.paycore.com/postgres:17.6-alpine id sha256:d741b376874687de90374fd34f55c6b2760e8f7bd7e4ae5cd47f50757fc08cf8
+would check image nexus.paycore.com/clickhouse/clickhouse-server:25.8.2.29 id sha256:c343dfffd629bc749828ab992318ae90311a85b8ed7bc61eb648174b815aca2b
+would check image nexus.paycore.com/cgr.dev/chainguard/minio:e70b2b1e id sha256:58fa5eacd66c85704d92e2c2a7633c0f0d9b7a77814995b169d924176c973d98
+would check image nexus.paycore.com/ubuntu/squid:6.6-24.04_edge id sha256:936d881f97fc6e7af5648d5889f1b0f0bba572528d0258785e735bed93821ad2
+would check image nexus.paycore.com/nginx:1.28.0-alpine id sha256:c318e336065b17ff460aeac6d14bce5d0b13e35f25d5cb1843b635359fc00c9a
+would check image nexus.paycore.com/ffcore/backend:0.2.3 id sha256:089728a7326780a6b87a8ec482e03b359c8bbd036a52d988cb0d86ea66f67a32
+would check image nexus.paycore.com/ffcore/frontend:0.2.3 id sha256:86fb51042cc460f31ea0510048c3e886c84c181c7a81d9fe196798f15445a389

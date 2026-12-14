@@ -877,3 +877,11 @@ Yigin: yok (compose değil; tek seferlik `docker run --rm --network none`, volum
 ### K-GEN-0121 · 2026-12-12 · → tumu · YIGIN-KAPA
 Yigin: yok (konteynerler `--rm`, volume açılmadı)
 44 birim testi geçti (`state/evidence/img023-unit.log`), lint `img023-lint.log`. LiteLLM v1.80.0 kaynağı: `sk-` ile başlamayan sanal anahtar hem kayıtta hem doğrulamada reddedilir.
+
+### K-GEN-0122 · 2026-12-14 · → tumu · YIGIN-AC
+Yigin: yok (tek seferlik `docker run --rm --network none`, volume yok)
+PayCore Jenkins işi üçüncü taraf imajları aynalamak için yeniden koştu ve 0.2.3 imajlarını yeniden derledi; yeni kimliklerle `images.txt` birim testleri (`ffcore/tools:0.0.0-main`).
+
+### K-GEN-0123 · 2026-12-14 · → tumu · YIGIN-KAPA
+Yigin: yok (konteyner `--rm`, volume açılmadı)
+44 birim testi geçti (`state/evidence/img023b-unit.log`), `verify.sh --images --dry-run` yeni kimlikleri basıyor (`img023b-verify.log`). Nexus imajlarının bu kimliklerle eşleştiği burada doğrulanmadı; sunucuda `verify.sh` bakar.
