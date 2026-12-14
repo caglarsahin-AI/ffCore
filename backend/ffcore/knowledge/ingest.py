@@ -18,7 +18,7 @@ import time
 import uuid
 from collections import Counter
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import BinaryIO, Protocol
@@ -28,7 +28,7 @@ from sqlalchemy import delete, literal, or_, select, tuple_
 
 from ffcore.core import db
 from ffcore.core.config import Settings
-from ffcore.knowledge import gates, ingest_mask, raw_staging, scope
+from ffcore.knowledge import gates, ingest_mask, jobs, raw_staging, scope
 from ffcore.knowledge.chunking import (
     BREADCRUMB_SEPARATOR,
     ChunkingError,
@@ -413,9 +413,11 @@ async def _attachment_texts(
     text filter with `_`/`-` read as spaces. Gate 0 and the converter see the real file name;
     `raw_path` is the real file. The rows replace those of the previous conversion (04-6). A file
     gone from raw is a row `file_missing`, not an error: one lost file does not stop the rest, and
-    the log gets the document and the number, never the name (FOLLOWUP-289)."""
+    the log gets the document and the number, never the name (FOLLOWUP-289). The attachments of
+    one document share `jobs.ATTACHMENTS_S` (16-6 r1): the ones not started by then are rows with
+    `timeout`, like a conversion that took too long, and the document is finished without them."""
     await session.execute(delete(Attachment).where(Attachment.document_id == document.id))
-    texts = []
+    texts, end = [], time.monotonic() + jobs.ATTACHMENTS_S
     for n, name in enumerate(names, 1):
         path = raw / name
         if personnel_data:
@@ -441,7 +443,12 @@ async def _attachment_texts(
         if attachment.gate0_status == "skipped":
             continue
         started = time.monotonic()
-        result = convert(path, name, settings)
+        if started >= end:
+            attachment.gate2_status, attachment.gate2_reason = "skipped", TIMEOUT
+            log.error("attachment document=%s n=%d code=timeout not_started", document.id, n)
+            continue
+        # In a thread: the job limit, a cancel and the worker's shutdown are heard meanwhile.
+        result = await asyncio.to_thread(convert, path, name, settings)
         attachment.convert_engine = result.method
         attachment.convert_seconds = round(time.monotonic() - started, 3)
         if result.status != CONVERTED:
@@ -814,6 +821,8 @@ class ReindexReport:
     embedded: int = 0
     # 16-6: where the next slice goes on (opaque); None when the reindex is finished.
     position: str | None = None
+    # 16-6 r1: the documents given up after `jobs.ITEM_TIMEOUT_S`.
+    timeouts: list[uuid.UUID] = field(default_factory=list)
 
 
 class ReindexRefused(Exception):
@@ -957,7 +966,8 @@ async def reindex_gold(
     async def one(document_id: uuid.UUID) -> IngestReport:
         return await _gold(document_id, settings=settings, store=store, embed_client=embed_client)
 
-    report = await _reindex_slice(rows, one, position, slice_s)
+    # `failed`: the next full gold rebuild takes the document again.
+    report = await _reindex_slice(rows, one, position, slice_s, "failed")
     log.info("reindex gold kb=%s reused=%d embedded=%d", kb_id, report.reused, report.embedded)
     return report
 
@@ -978,15 +988,29 @@ def _after(statement, position: str | None):
     return statement.order_by(Document.created_at, Document.id)
 
 
-async def _reindex_slice(rows, one, position: str | None, slice_s: float | None) -> ReindexReport:
+async def _reindex_slice(
+    rows, one, position: str | None, slice_s: float | None, given_up: str = "timeout"
+) -> ReindexReport:
     """16-6: `one` for each (id, created_at) row until `slice_s` is over (None: all of them), at
-    least once. `report.position` then says where the next call goes on."""
+    least once. `report.position` then says where the next call goes on. A document that takes
+    longer than `jobs.ITEM_TIMEOUT_S` gets the status `given_up` and the rest goes on (r1)."""
     report, end = ReindexReport(), None if slice_s is None else time.monotonic() + slice_s
     for n, (document_id, created_at) in enumerate(rows, 1):
-        result = await one(document_id)
         report.documents += 1
-        report.reused += result.reused
-        report.embedded += result.embedded
+        limit = asyncio.timeout(jobs.ITEM_TIMEOUT_S)
+        try:
+            async with limit:
+                result = await one(document_id)
+        except TimeoutError:
+            if not limit.expired():
+                raise
+            report.timeouts.append(document_id)
+            error = f"item_timeout: not finished in {jobs.ITEM_TIMEOUT_S} s"
+            await _set_status(document_id, given_up, error)
+            log.error("reindex document=%s code=item_timeout", document_id)
+        else:
+            report.reused += result.reused
+            report.embedded += result.embedded
         if end is not None and n < len(rows) and time.monotonic() >= end:
             until = position.split("|")[0] if position else rows[-1][1].isoformat()
             report.position = f"{until}|{created_at.isoformat()}|{document_id}"
@@ -1031,7 +1055,8 @@ async def reindex_silver(
             document_id, settings=settings, store=store, embed_client=embed_client, convert=convert
         )
 
-    return await _reindex_slice(rows, one, position, slice_s)
+    # `timeout`: `make reconvert PRESET=timeout` takes the document again.
+    return await _reindex_slice(rows, one, position, slice_s, "timeout")
 
 
 async def chunk_count(session, document_id: uuid.UUID) -> int:

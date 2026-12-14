@@ -18,6 +18,9 @@ INGEST_QUEUE = "ingest"
 INGEST_JOB_TIMEOUT_S = 3600
 SLICE_S = 300
 ITEM_TIMEOUT_S = 3000
+# No attachment of a document is started after this; with the page and the last attachment at
+# their full conversion limit the document is still finished inside ITEM_TIMEOUT_S.
+ATTACHMENTS_S = 1200
 
 
 class JobQueue(Protocol):
