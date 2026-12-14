@@ -36,8 +36,10 @@ type Field = "key" | "name" | "kb_id" | "config" | "secret" | "schedule" | "minu
 // FOLLOWUP-263: the named text filter (19); "" is none.
 type TextFilter = "" | "pii_regex" | "pii_ner";
 type Errors = Partial<Record<Field, string>>;
-type Secrets = { token: string; email: string; api_token: string; tenant_id: string; client_id: string; client_secret: string };
-const EMPTY_SECRETS: Secrets = { token: "", email: "", api_token: "", tenant_id: "", client_id: "", client_secret: "" };
+// 16-4: how a Server / Data Center source signs in; an explicit choice, never guessed from what was typed.
+type SignIn = "token" | "basic";
+type Secrets = { token: string; username: string; password: string; email: string; api_token: string; tenant_id: string; client_id: string; client_secret: string };
+const EMPTY_SECRETS: Secrets = { token: "", username: "", password: "", email: "", api_token: "", tenant_id: "", client_id: "", client_secret: "" };
 
 // 16 codes about one field; anything else (source_kind_unavailable, 403 ...) goes to the toast.
 const FIELD_OF: Record<string, Field> = {
@@ -78,6 +80,7 @@ type Values = {
   kb_id: string;
   kind: SourceKind;
   deployment: Deployment;
+  signIn: SignIn;
   // fs
   root: string;
   include_globs: string;
@@ -102,6 +105,9 @@ type Values = {
   text_filter: TextFilter;
 };
 
+// Stored credentials come back masked ({"<field>": "***"}): their field names tell the method.
+const storedSignIn = (source?: DataSource): SignIn => (source?.secret && "password" in source.secret ? "basic" : "token");
+
 function initial(source?: DataSource): Values {
   const c = source?.config ?? {};
   const s = source?.schedule;
@@ -111,6 +117,7 @@ function initial(source?: DataSource): Values {
     kb_id: source?.kb_id ?? "",
     kind: source?.kind ?? "confluence",
     deployment: source?.deployment ?? "server",
+    signIn: storedSignIn(source),
     root: str(c.root),
     include_globs: text(c.include_globs),
     exclude_globs: text(c.exclude_globs),
@@ -157,12 +164,14 @@ function configBody(v: Values): Record<string, unknown> {
   }
 }
 
-// Server / Data Center: a personal access token; Cloud: e-mail + API token; SharePoint: an app
-// registration (client credentials). A network folder has no credentials.
+// Server / Data Center: a personal access token or a user name and password (sent as typed, never
+// trimmed); Cloud: e-mail + API token; SharePoint: an app registration (client credentials). A
+// network folder has no credentials.
 function secretBody(v: Values, s: Secrets): Record<string, string> | null {
   if (v.kind === "fs") return null;
   if (v.kind === "sharepoint") return { tenant_id: s.tenant_id, client_id: s.client_id, client_secret: s.client_secret };
-  return v.deployment === "cloud" ? { email: s.email, api_token: s.api_token } : { token: s.token };
+  if (v.deployment === "cloud") return { email: s.email, api_token: s.api_token };
+  return v.signIn === "basic" ? { username: s.username.trim(), password: s.password } : { token: s.token };
 }
 
 function missingSecret(v: Values, s: Secrets): boolean {
@@ -214,6 +223,13 @@ export function SourceForm({
   const setSecret = (patch: Partial<Secrets>) => {
     setSecretChanged(true);
     setSecrets((current) => ({ ...current, ...patch }));
+  };
+  // Another method starts with empty fields and needs new credentials; the stored one is kept again.
+  const setSignIn = (signIn: SignIn) => {
+    set({ signIn });
+    setSecrets(EMPTY_SECRETS);
+    setSecretChanged(!editing || signIn !== storedSignIn(source));
+    setErrors((current) => ({ ...current, secret: undefined }));
   };
   const atlassian = values.kind === "confluence" || values.kind === "jira";
 
@@ -382,7 +398,24 @@ export function SourceForm({
             </p>
           )}
           {atlassian && values.deployment === "server" && (
-            <TextField id="ds-token" type="password" label={t("token")} hint={t("tokenHint")} value={secrets.token} onChange={(token) => setSecret({ token })} />
+            <div className={values.signIn === "basic" ? "grid gap-4 md:grid-cols-3" : "grid gap-4 md:grid-cols-2"}>
+              <FieldShell id="ds-sign-in" label={t("signIn")} hint={t(`signInHints.${values.signIn}`)}>
+                {(a11y) => (
+                  <select {...a11y} className={SELECT} value={values.signIn} onChange={(e) => setSignIn(e.target.value as SignIn)}>
+                    <option value="token">{t("signIns.token")}</option>
+                    <option value="basic">{t("signIns.basic")}</option>
+                  </select>
+                )}
+              </FieldShell>
+              {values.signIn === "token" ? (
+                <TextField id="ds-token" type="password" label={t("token")} hint={t("tokenHint")} value={secrets.token} onChange={(token) => setSecret({ token })} />
+              ) : (
+                <>
+                  <TextField id="ds-username" label={t("username")} value={secrets.username} onChange={(username) => setSecret({ username })} />
+                  <TextField id="ds-password" type="password" label={t("password")} hint={t("passwordHint")} value={secrets.password} onChange={(password) => setSecret({ password })} />
+                </>
+              )}
+            </div>
           )}
           {atlassian && values.deployment === "cloud" && (
             <div className="grid gap-4 md:grid-cols-2">

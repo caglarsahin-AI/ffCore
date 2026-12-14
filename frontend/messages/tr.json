@@ -2194,7 +2194,7 @@
       "bothProfiles": "iki profil",
       "deployment": "Kurulum",
       "deploymentHints": {
-        "server": "Kendi Server / Data Center kurulumunuz, kişisel erişim belirteciyle.",
+        "server": "Kendi Server / Data Center kurulumunuz, kişisel erişim belirteciyle ya da kullanıcı adı ve parolayla.",
         "cloud": "Atlassian Cloud (yalnız llmaas), e-posta ve API belirteciyle."
       },
       "deployments": {
@@ -2227,8 +2227,20 @@
       "secret": "Kimlik bilgileri",
       "secretRequired": "Her kimlik alanını doldurun.",
       "secretKept": "Kayıtlı kimlik bilgileri korunur; yalnız değiştirmek için yenisini girin.",
+      "signIn": "Giriş yöntemi",
+      "signInHints": {
+        "token": "Hesabın kendi belirteci; Confluence 7.9 ya da Jira 8.14 ve sonrası gerekir.",
+        "basic": "Kişisel erişim belirteci olmayan sürümler için; parola https adresi ister."
+      },
+      "signIns": {
+        "token": "Kişisel erişim belirteci",
+        "basic": "Kullanıcı adı ve parola"
+      },
       "token": "Kişisel erişim belirteci",
       "tokenHint": "Salt okur bir hesap yeter; belirteç şifreli saklanır ve bir daha gösterilmez.",
+      "username": "Kullanıcı adı",
+      "password": "Parola",
+      "passwordHint": "Salt okur bir hesap yeter; parola şifreli saklanır ve bir daha gösterilmez.",
       "email": "E-posta",
       "api_token": "API belirteci",
       "tenant_id": "Kiracı id'si",
