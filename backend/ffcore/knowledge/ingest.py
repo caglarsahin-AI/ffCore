@@ -405,16 +405,15 @@ async def _attachment_texts(
     convert: Converter,
     text_filter: Callable[[str], Awaitable[str]] | None = None,
     personnel_data: bool = False,
-    record_missing: bool = False,
 ) -> list[tuple[str, str]]:
     """Convert the document's attachments; data dumps and low quality are recorded, not used.
 
     The shown name (attachment row, silver heading, chunk breadcrumb) is inside the personnel-data
     boundary (r1 MAJOR-4): `Ek <n>` in a personnel-data source, otherwise the name through the
     text filter with `_`/`-` read as spaces. Gate 0 and the converter see the real file name;
-    `raw_path` is the real file. The rows replace those of the previous conversion (04-6).
-    `record_missing`: a file gone from raw is a row `file_missing` instead of an error, so one
-    lost file does not stop a knowledge base reindex."""
+    `raw_path` is the real file. The rows replace those of the previous conversion (04-6). A file
+    gone from raw is a row `file_missing`, not an error: one lost file does not stop the rest, and
+    the log gets the document and the number, never the name (FOLLOWUP-289)."""
     await session.execute(delete(Attachment).where(Attachment.document_id == document.id))
     texts = []
     for n, name in enumerate(names, 1):
@@ -425,7 +424,7 @@ async def _attachment_texts(
             shown = await text_filter(re.sub(r"[_-]+", " ", name))
         else:
             shown = name
-        missing = record_missing and not path.is_file()
+        missing = not path.is_file()
         attachment = Attachment(
             id=uuid.uuid4(),
             document_id=document.id,
@@ -541,7 +540,6 @@ async def ingest_document(
         if masking is not None:
             body = await masking(body)
         source = (document.meta or {}).get("source")
-        record_missing = attachments is None
         if attachments is None:
             try:
                 attachments = await _stored_attachments(session, document)
@@ -559,7 +557,6 @@ async def ingest_document(
             masking,
             # The staging rule (source or path), r2 MINOR-r2-1; filename is the tree relpath.
             personnel_data=raw_staging.personnel_data(str(source or ""), document.filename),
-            record_missing=record_missing,
         )
         if masking is not None:
             document.meta = {**document.meta, "text_filter_counts": dict(masking.counts)}
@@ -580,6 +577,8 @@ async def ingest_document(
             allowed_languages=tuple(settings.allowed_languages),
         )
         document.status = "gated"
+        # A Kapı 1 rejection is final: no Kapı 2 result of an earlier conversion stays beside it.
+        document.gate2_status = document.gate2_reason = None
         if document.gate1_status != "skipped":
             document.gate2_status, document.gate2_reason = gates.document_quality(
                 body, title=document.filename, has_attachment_text=bool(extra)

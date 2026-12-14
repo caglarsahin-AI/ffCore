@@ -97,6 +97,8 @@ def source_of_issues(w, pages, issues):
             "kind": "jira",
             "deployment": "server",
             "config": {"project": "OPS"},
+            # The database is shared by the whole test session: no other test's tick starts it.
+            "schedule": {"kind": "manual"},
         },
     )
     assert response.status_code == 201, response.text
@@ -221,7 +223,8 @@ def test_04_6_2b_ingest_raw_and_reindex_keep_ek_n_and_show_no_name(
 
     def crumb_of(doc, marker):
         (crumb,) = {c for c, text in doc.chunks if marker in text}
-        return crumb.rsplit("Ek: ", 1)[1]
+        # `… › Ek: Ek 1 › Ek`: the attachment's shown name, then its own heading.
+        return crumb.split("Ek: ", 1)[1].split(" › ")[0]
 
     assert (crumb_of(before, "zzek"), crumb_of(before, "aaek")) == ("Ek 1", "Ek 2")
     reindex(settings, kb["id"])
@@ -229,6 +232,7 @@ def test_04_6_2b_ingest_raw_and_reindex_keep_ek_n_and_show_no_name(
     (after,) = rows(pg, kb["id"]).values()
     assert after.chunks == before.chunks
     assert sorted(a[0] for a in after.attachments) == ["Ek 1", "Ek 2"]
+    assert not any(n[:-3] in crumb + text for n in names for crumb, text in after.chunks)
 
     url = f"{API}/projects/{world['project']}/knowledge-bases/{kb['id']}/documents"
     listed = world["admin"].get(url)
@@ -238,6 +242,59 @@ def test_04_6_2b_ingest_raw_and_reindex_keep_ek_n_and_show_no_name(
     for answer in (listed.text, one.text):
         assert "Zehra" not in answer and "Ali_Can" not in answer
         assert "raw_path" not in answer and str(tmp_path) not in answer
+
+
+def test_04_6_r1_two_weak_records_with_the_same_named_attachment(src_world, issues, pg):
+    """MAJOR-1: the second one borrowed the first one's file and stayed out with `no_prose`."""
+    w = src_world
+    first, second = document_text("Ek", "formbir"), document_text("Ek", "formiki")
+    assert first != second and len(first) == len(second)  # name and size do not tell them apart
+    source_of_issues(
+        w,
+        {
+            "OPS-1": page(WEAK + "birinci", **{"form.md": (first.encode(), None, RECENT)}),
+            "OPS-2": page(WEAK + "ikinci", **{"form.md": (second.encode(), None, RECENT)}),
+        },
+        issues,
+    )
+    docs = rows(pg, w["kb"])
+    for key, marker, other in (("OPS-1", "formbir", "formiki"), ("OPS-2", "formiki", "formbir")):
+        doc = docs[f"ops/{key}.md"]
+        assert (doc.status, doc.gate2) == ("indexed", ("flagged", "no_prose"))
+        texts = " ".join(text for _, text in doc.chunks)
+        assert marker in texts and other not in texts  # its own content, never the other's
+        assert [a[0] for a in doc.attachments] == ["form.md"]
+
+
+def test_04_6_r1_a_copied_page_with_its_attachment_is_still_a_copy(src_world, issues, pg):
+    w = src_world
+    copy = page(WEAK, **{"form.md": md("kopyaek")})
+    source_of_issues(w, {"OPS-1": copy, "OPS-2": copy}, issues)
+    docs = rows(pg, w["kb"])
+    assert docs["ops/OPS-1.md"].status == "indexed"
+    second = docs["ops/OPS-2.md"]
+    # Kapı 1 decided: no Kapı 2 result beside it.
+    assert second.status == "skipped" and second.gate2 == (None, None)
+
+
+def test_04_6_r1_a_missing_file_in_a_source_silver_run_is_recorded(src_world, issues, pg, caplog):
+    w = src_world
+    source = source_of_issues(
+        w, {"OPS-1": page(WEAK, **{"Zehra_Ak.md": md("kayipek"), "b.md": md("kalanek")})}, issues
+    )
+    (gone,) = Path(w["settings"].knowledge_storage_dir).rglob("Zehra_Ak.md")
+    gone.unlink()
+    caplog.clear()
+    sync(w, source["id"], layer="silver", mode="full")
+    silver = drain(w)[0]
+    assert silver["status"] == "completed" and silver["errors"] == []
+    states = {a[0]: a[1:3] for a in rows(pg, w["kb"])["ops/OPS-1.md"].attachments}
+    assert states["Zehra_Ak.md"] == ("skipped", "file_missing")
+    assert "Zehra" not in caplog.text
+    # The next full raw run reads the file again and silver takes it.
+    sync(w, source["id"], mode="full")
+    drain(w)
+    assert found(w, "admin", "kayipek")
 
 
 @pytest.mark.parametrize("same", [False, True])

@@ -76,6 +76,38 @@ ADMITTED = {
     ),
 }
 
+ADMITTED |= {
+    "one request": record(
+        "Yetki", "Raporlama ekranı için kullanıcıya yetki tanımlanmasını rica ederim"
+    ),
+    "the same verb": record(
+        "Terminal",
+        "Çankaya terminali değiştirildi. Konak terminali değiştirildi. Nilüfer terminali "
+        "değiştirildi.",
+    ),
+    "capitals": record(
+        "YAZICI",
+        "YENİ BİLGİSAYARA YAZICI KURULMASI GEREKİYOR. KULLANICI YAZICI LİSTESİNDE CİHAZI "
+        "GÖREMİYOR.",
+    ),
+    "a foreign name": record(
+        "Ziyaret",
+        "Ziyaretçi Señor Muñoz giriş kartı alamadı. Kart okuyucu yeniden başlatıldı. Geçici kart "
+        "düzenlendi, kayıt kapatılıyor.",
+    ),
+    "requests as nouns": record(
+        "Talep",
+        "Yazıcı sürücüsünün güncellenmesi. Kullanıcı yetkisinin tanımlanması. Kaydın kapatılması.",
+    ),
+    "many fields, English": record(
+        "Printer setup",
+        "The printer driver stopped working again today. Please reinstall printer driver soon.",
+        "Driver reinstalled, printer added again. Test page printed successfully, user informed "
+        "by phone",
+        "Ticket closed.",
+    ),
+}
+
 FIELDS = "\n".join(
     f"- {k}: {v}"
     for k, v in (
@@ -149,6 +181,65 @@ REJECTED = {
         "Imprimanta nu funcționează astăzi. Utilizatorul nu găsește dispozitivul. Vă "
         "rugăm reinstalați driverul. Mulțumim pentru răbdare şi ajutor.",
     ),
+    # Each held by one rule alone (r1 NOTE 1); in a record, so that the length is not the reason.
+    "events, three words a line": record(
+        "Servis",
+        "Yazıcı servisi başlatıldı\nKuyruk tablosu temizlendi\nOturum süresi doldu\n"
+        "Disk alanı azaldı\nYedekleme işi bekliyor\nBağlantı havuzu yenilendi",
+    ),
+    "status menu": record(
+        "Durum",
+        "Siparişler alındı\nFaturalar kesildi\nÖdemeler bekliyor\nİadeler tamamlandı\n"
+        "Kargolar yüklendi\nStoklar güncellendi\nRaporlar hazırlandı\nÇağrılar kapandı",
+    ),
+    "stores and their state": "\n".join(
+        f"{city} {area} mağazası terminal kurulumu {state}"
+        for city, area, state in (
+            ("Ankara", "Çankaya", "tamamlandı"),
+            ("İzmir", "Konak", "bekliyor"),
+            ("Bursa", "Nilüfer", "tamamlandı"),
+            ("Antalya", "Kepez", "bekliyor"),
+            ("Adana", "Seyhan", "tamamlandı"),
+            ("Konya", "Meram", "tamamlandı"),
+        )
+    ),
+    "a repeated sentence": "\n".join(f"{n}: Terminal bağlantısı kuruldu." for n in range(9))
+    + "\n"
+    + " ".join(f"KOD{n}" for n in range(9)),
+    "one sentence in a page of labels": record(
+        "Alanlar",
+        "Terminal kurulumu dün tamamlandı.\nMüşteri Numarası Hesap Kodu İşlem Tarihi Şube Adı "
+        "Cihaz Seri Numarası Sürüm",
+    ),
+    "sentences without a verb": record(
+        "Talep",
+        "Yazıcı kurulum talebi. Kullanıcı bilgisayar adı. Mağaza açılış saati. Ürün birim "
+        "fiyatı. Müşteri hesap numarası.",
+    ),
+    "labels that look like verbs": record(
+        "Alanlar", "Müşteri Hesap Soyadı. Çağrı Sıra Kaydı. Ürün Destek Yardım."
+    ),
+    "German, one shared word": record(
+        "Drucker",
+        "Drucker an Kasse drei defekt. Techniker kommt morgen vorbei. Ersatz bestellt, Filiale "
+        "informiert, Kasse gesperrt.",
+    ),
+    "French, two shared words": record(
+        "Imprimante",
+        "On a réinstallé le pilote hier. Imprimante toujours bloquée, magasin informé, matériel "
+        "commandé ce matin. Technicien attendu demain, clients servis caisse voisine, livraison "
+        "confirmée.",
+    ),
+    "Azerbaijani, past tense": record(
+        "Printer",
+        "Printer siyahıda görünmədi. Sənəd çap edilmədi. Sürücü yenidən quruldu. Sorğu dünən "
+        "bağlandı.",
+    ),
+    "no Turkish letter": record(
+        "Terminal",
+        "Printer kartoteka almashtirildi. Yangi terminal magazinda sinaldi. Ariza bugun yopildi. "
+        "Foydalanuvchi ekrani ochildi.",
+    ),
     "fields with one short sentence": record("Yazıcı", "Çözüldü, kapatıldı."),
 }
 
@@ -220,8 +311,7 @@ DUMPS = {
 @pytest.mark.parametrize("shape", SHAPES)
 def test_04_6_5_the_measured_shapes_come_in(shape):
     text = record("Destek kaydı", *SHAPES[shape])
-    document = gates.document_quality(text, title="DEMO-1.md", has_attachment_text=False)
-    assert document == ("ok", None)
+    assert both_gates(text) == ("ok", None)
     assert gates.text_quality(text, title=None) == ("ok", None)
 
 
@@ -240,11 +330,18 @@ def test_04_6_5_an_empty_description_stays_out():
     assert verdict == ("skipped", "no_prose")
 
 
+def both_gates(text, *, languages=("tr", "en")):
+    """What the pipeline decides for a document: Kapı 1, then Kapı 2."""
+    return gates.combine(
+        gates.gate1(text, title="DEMO-1.md", allowed_languages=languages),
+        gates.document_quality(text, title="DEMO-1.md", has_attachment_text=False),
+    )
+
+
 @pytest.mark.parametrize("name", ADMITTED)
 def test_04_6_5_short_records_are_prose_at_both_levels(name):
     text = ADMITTED[name]
-    document = gates.document_quality(text, title="DEMO-1.md", has_attachment_text=False)
-    assert document == ("ok", None)
+    assert both_gates(text) == ("ok", None)
     assert gates.text_quality(text, title=None) == ("ok", None)  # its only chunk
 
 
@@ -257,6 +354,19 @@ def test_04_6_5_everything_else_stays_out(name):
     ):
         assert verdict[0] == "skipped", verdict
         assert verdict[1] in {"no_prose", "boilerplate", "code_heavy"}
+
+
+@pytest.mark.parametrize("name", ["events, three words a line", "status menu", "list of steps"])
+def test_04_6_r1_the_order_of_the_lines_does_not_decide(name):
+    text = REJECTED.get(name) or ADMITTED[name]
+    lines = text.splitlines()
+    orders = [lines, lines[::-1], sorted(lines), sorted(lines, key=len), lines[3:] + lines[:3]]
+    assert len({gates.turkish_sentences("\n".join(order)) for order in orders}) == 1
+
+
+def test_04_6_r1_turkish_behind_fields_stays_out_where_turkish_is_not_allowed():
+    for name in ("vpn", "printer", "capitals", "one request"):
+        assert both_gates(ADMITTED[name], languages=("en",))[0] == "skipped"
 
 
 def test_04_6_5_turkish_sentences_stay_out_where_turkish_is_not_allowed():

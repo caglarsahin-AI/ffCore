@@ -247,7 +247,7 @@ def test_16_2_restricted_page_is_not_opened_by_the_space_mapping(atl, pg):
     assert found(w, "analyst", "yonetimsirri")
 
 
-def test_16_2_shared_attachment_is_downloaded_once_and_big_files_never(atl, pg):
+def test_16_2_every_page_downloads_its_own_attachment_and_big_files_never(atl, pg):
     w = atl
     shared = {"title": "kilavuz.txt", "content": PROSE * 20}
     huge = {"title": "buyuk.pdf", "content": "x", "size": 600 * 1024 * 1024}
@@ -258,7 +258,10 @@ def test_16_2_shared_attachment_is_downloaded_once_and_big_files_never(atl, pg):
     raw, _ = full(w, source["id"])
     assert raw["status"] == "completed"
     downloads = [p for p in asked(w) if p.startswith("/download/")]
-    assert downloads == ["/download/attachments/100/kilavuz.txt"]
+    assert sorted(downloads) == [
+        "/download/attachments/100/kilavuz.txt",
+        "/download/attachments/101/kilavuz.txt",
+    ]
     rows = pg.execute(
         "SELECT a.name, a.gate0_status, a.gate0_reason, a.shared_from IS NOT NULL"
         " FROM source_attachments a JOIN source_items i ON i.id = a.source_item_id"
@@ -268,7 +271,7 @@ def test_16_2_shared_attachment_is_downloaded_once_and_big_files_never(atl, pg):
     assert rows == [
         ("buyuk.pdf", "skipped", "too_large", False),
         ("kilavuz.txt", "ok", None, False),
-        ("kilavuz.txt", "ok", "shared_from", True),
+        ("kilavuz.txt", "ok", None, False),
     ]
 
 
