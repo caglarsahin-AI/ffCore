@@ -2,10 +2,12 @@
 
 Every request goes through `SafeOutboundClient` (K-16-0002 S4: no SDK, so the egress allowlist,
 the forward proxy and the private-address rule apply; OFFLINE refuses the internet deployments
-before they get here). Server/Data Center authenticates with a personal access token (Bearer),
-Cloud with e-mail + API token (Basic). Links the source returns (`_links.next`,
-`_links.download`, Jira attachment URLs) are followed only on the configured origin
-(`foreign_url` otherwise): a page cannot send the sync elsewhere.
+before they get here). Server/Data Center authenticates with a personal access token (Bearer) or
+a user name and password (Basic, https only; 16-4, for versions without tokens), Cloud with
+e-mail + API token (Basic). The method is the one the secret holds; none is tried after another,
+and a refused sign-in (401, 403) is not repeated: repeated wrong passwords lock accounts.
+Links the source returns (`_links.next`, `_links.download`, Jira attachment URLs) are followed
+only on the configured origin (`foreign_url` otherwise): a page cannot send the sync elsewhere.
 
 Politeness (plan/16 "hız sınırı ve nezaket"): a fixed gap between calls (PayCore measurement:
 0.5 s reads, 0.1 s downloads), at most two calls in flight per source, and on 429/503 the
@@ -19,11 +21,19 @@ import base64
 import json
 import math
 import time
+import unicodedata
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 from ffcore.core.config import Settings
 from ffcore.core.egress import EgressError, EgressTimeout, SafeOutboundClient
@@ -40,10 +50,14 @@ RETRYABLE = (429, 502, 503, 504)
 # NOTE-1 (R-16-0013): a listing longer than this, or a next link / page token seen
 # before, is `pagination_loop`, not a run that follows itself until the job limit.
 MAX_PAGES = 100_000
+# The credential fields of each sign-in method; a secret holds exactly one of these sets.
+PASSWORD_PAIR = {"username", "password"}
+METHODS = ({"token"}, PASSWORD_PAIR, {"email", "api_token"})
 
 
 class AtlassianSecret(BaseModel):
-    """Server/Data Center: `token` (personal access token). Cloud: `email` + `api_token`.
+    """Server/Data Center: `token` (personal access token) or `username` + `password` (16-4).
+    Cloud: `email` + `api_token`. Exactly one method; a password is kept as given, spaces too.
     Plain strings: the API encrypts the dump (Fernet) and masks it in every answer (16-1)."""
 
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
@@ -51,14 +65,27 @@ class AtlassianSecret(BaseModel):
     token: str | None = Field(default=None, min_length=1, max_length=4096, repr=False)
     email: str | None = Field(default=None, max_length=320)
     api_token: str | None = Field(default=None, min_length=1, max_length=4096, repr=False)
+    username: str | None = Field(default=None, max_length=320, repr=False)
+    password: str | None = Field(default=None, min_length=1, max_length=4096, repr=False)
+
+    @field_validator("username", "password")
+    @classmethod
+    def _basic_pair(cls, value: str | None, info: ValidationInfo) -> str | None:
+        """RFC 7617: no control characters, and no colon in the user name (it ends there)."""
+        if value is None:
+            return None
+        if any(unicodedata.category(char) == "Cc" for char in value):
+            raise ValueError("control characters are not allowed")
+        if info.field_name == "username" and (":" in value or not value.strip()):
+            raise ValueError("a user name is not blank and has no colon")
+        return value
 
     @model_validator(mode="after")
-    def _one_scheme(self) -> "AtlassianSecret":
-        pat = self.token is not None
-        basic = self.email is not None and self.api_token is not None
-        if pat == basic:
+    def _one_method(self) -> "AtlassianSecret":
+        if self.model_dump(exclude_none=True).keys() not in METHODS:
             raise ValueError(
-                "give either token (Server/Data Center) or email and api_token (Cloud)"
+                "give token or username and password (Server/Data Center), "
+                "or email and api_token (Cloud), and nothing else"
             )
         return self
 
@@ -79,21 +106,35 @@ class BaseUrl(BaseModel):
         return value.strip().rstrip("/")
 
 
-def check_secret(deployment: str | None, secret: dict | None) -> None:
-    """The credential matches the deployment (422 secret_invalid at registration)."""
+def check_secret(deployment: str | None, base_url: str | None, secret: dict | None) -> None:
+    """The credential matches the deployment, and a password goes only to an https address
+    (422 secret_invalid at registration and on a change; the driver asks again at every run)."""
     if not secret:
         raise SourceError("secret_required", "Atlassian sources need credentials")
     has_token = bool(secret.get("token"))
-    if deployment == "server" and not has_token:
-        raise SourceError("secret_invalid", "Server/Data Center needs a personal access token")
-    if deployment == "cloud" and has_token:
-        raise SourceError("secret_invalid", "Cloud needs email and api_token, not a token")
+    given = {name for name, value in secret.items() if value is not None}
+    has_password = bool(given & PASSWORD_PAIR)
+    if deployment == "server" and has_password:
+        if given != PASSWORD_PAIR:
+            raise SourceError("secret_invalid", "give either a token or a username and password")
+        if urlsplit(base_url or "").scheme != "https":
+            raise SourceError("secret_invalid", "a password is sent only to an https base_url")
+    elif deployment == "server" and not has_token:
+        raise SourceError(
+            "secret_invalid",
+            "Server/Data Center needs a personal access token, or a username and password",
+        )
+    if deployment == "cloud" and (has_token or has_password):
+        raise SourceError(
+            "secret_invalid", "Cloud needs email and api_token, not a token or a password"
+        )
 
 
 def auth_header(deployment: str | None, secret: dict) -> str:
-    if deployment == "server":
+    if deployment == "server" and secret.get("password") is None:
         return f"Bearer {secret['token']}"
-    pair = f"{secret['email']}:{secret['api_token']}".encode()
+    user, key = ("username", "password") if deployment == "server" else ("email", "api_token")
+    pair = f"{secret[user]}:{secret[key]}".encode()
     return "Basic " + base64.b64encode(pair).decode("ascii")
 
 
