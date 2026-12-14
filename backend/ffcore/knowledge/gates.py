@@ -71,10 +71,11 @@ _CODE_LINE = re.compile(
 # A Markdown heading: `#`…`######`, space, text. `#include`, `#!/bin/sh` and a bare `#` are not.
 _HEADING_LINE = re.compile(r"^\s*#{1,6}\s+\S")
 _LINK_LINE = re.compile(r"^\s*[-*|]?\s*(?:\[[^\]]*\]|https?://\S+|\|)")
-# Lines that are not running text, and the mask tokens of the text filter (`[PERSON]`): they carry
-# no function words and diluted the ratio of a short record (04-6, FOLLOWUP-286).
+# Lines that are not running text, the mask tokens of the text filter (`[PERSON]`) and bare
+# addresses: they carry no function words and diluted the ratio of a short record (04-6,
+# FOLLOWUP-286).
 _FIELD_LINE = re.compile(r"^\s*[-*+]\s+(?:\*\*)?[^\W\d_][\w /()-]{0,38}(?:\*\*)?:(?:\*\*)?(?:\s|$)")
-_MASK_TOKEN = re.compile(r"\[[A-Z][A-Z0-9_]+\](?!\()")
+_NOT_WORDS = re.compile(r"\[[A-Z][A-Z0-9_]+\](?!\()|https?://\S+")
 # Lines whose sentences are not counted: table and delimited rows, `key: value`, log lines.
 _ROW_LINE = re.compile(r"[|;\t]|^\s*(?:[-*+]\s+)?[^\W\d_]+(?: [^\W\d_]+){0,2}\s*:\s")
 _LOG_PREFIX = re.compile(
@@ -115,8 +116,8 @@ def stopword_ratio(text: str, vocabulary: frozenset[str] = TR_STOPWORDS) -> floa
 
 
 def running_text(text: str) -> str:
-    """The text without headings, `- Field: value` lines and mask tokens. Tables, links and code
-    stay: they are content the ratio has to see."""
+    """The text without headings, `- Field: value` lines, mask tokens and addresses. Tables,
+    link titles and code stay: they are content the ratio has to see."""
     kept, fenced = [], False
     for line in text.splitlines():
         if _FENCE_LINE.match(line):
@@ -124,11 +125,12 @@ def running_text(text: str) -> str:
         elif not fenced and (_HEADING_LINE.match(line) or _FIELD_LINE.match(line)):
             line = ""
         kept.append(line)
-    return _MASK_TOKEN.sub(" ", "\n".join(kept))
+    return _NOT_WORDS.sub(" ", "\n".join(kept))
 
 
 def _sentence_blocks(text: str) -> list[str]:
-    """Paragraphs and list items that can hold sentences, each on one line."""
+    """Paragraphs and list items that can hold sentences, each on one line. A line that ends with
+    a finite verb ends its block: tickets are written without full stops."""
     blocks, open_block, fenced = [], False, False
     for line in text.splitlines():
         if _FENCE_LINE.match(line):
@@ -149,7 +151,8 @@ def _sentence_blocks(text: str) -> list[str]:
             blocks[-1] += f" {line.strip()}"
         else:
             blocks.append(line[item.end() :] if item else line.strip())
-            open_block = True
+        last = words(line)[-1:]
+        open_block = not (last and _TR_VERB.search(last[0]))
     return blocks
 
 
@@ -166,10 +169,11 @@ def turkish_sentences(text: str, thresholds: GateThresholds = DEFAULT) -> bool:
     """The running text is made of Turkish sentences, though it may hold no listed function word
     ("Yazıcı sürücüsü yüklendi, test sayfası alındı."; 04-6, FOLLOWUP-286).
 
-    A sentence ends with a full stop, has at least three words, is not a row of capitalized
-    labels, and its last word has a Turkish verb ending. Two different ones are needed and they
-    hold at least half of the words; a repeated line (a log, a table cell) counts once. A letter
-    outside the Turkish alphabet, or none of `çğıöşü`, means another language."""
+    A sentence has at least three words, is not a row of capitalized labels, and its last word
+    has a Turkish verb ending. They hold at least half of the words and end with two different
+    verbs; a repeated line (a log, a table cell) counts once, and rows that all end with the same
+    verb are a listing. A letter outside the Turkish alphabet, or none of `çğıöşü`, means another
+    language."""
     prose = running_text(text)
     tokens = words(prose)
     if approx_tokens(prose) < thresholds.min_chunk_tokens or not _turkish_letters(prose):
@@ -179,13 +183,15 @@ def turkish_sentences(text: str, thresholds: GateThresholds = DEFAULT) -> bool:
         for sentence in _SENTENCE_END.split(block):
             sentence = sentence.strip()
             written = _LETTERS.findall(fix_unicode(sentence))
-            if len(written) < 3 or not re.search(r"[^\W\d_][.!?…]+$", sentence):
+            if len(written) < 3 or not re.search(r"[^\W\d_][.!?…]*$", sentence):
                 continue
             capitalized = sum(w[0].isupper() for w in written[1:])
             found = tuple(tr_lower(w) for w in written)
             if capitalized * 2 <= len(written) - 1 and _TR_VERB.search(found[-1]):
                 sentences.add(found)
-    return len(sentences) >= 2 and sum(map(len, sentences)) * 2 >= len(tokens)
+    return len({found[-1] for found in sentences}) >= 2 and sum(map(len, sentences)) * 2 >= len(
+        tokens
+    )
 
 
 def language_allowed(
