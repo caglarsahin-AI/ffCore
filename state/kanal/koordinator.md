@@ -904,3 +904,6 @@ Hata yerelde Python 3.9.13 ile üretildi (`preflight-py39-red.log`), düzeltme a
 
 ### K-GEN-0128 · 2026-12-14 · → tumu · BILGI
 PayCore bildirimi (sunucu, 0.2.3): ilk kurulum tamam, NER P95 144 ms (tek koşu, 32 thread), `GUARDRAIL_EGRESS_NER=true`, boş sistem yedeği alındı (geri yükleme denenmedi). Bulgu: `deploy/backup.sh` git'te 100644, Linux'ta `Permission denied`; `restore.sh` ve `offline/wheels.sh` de öyleydi, üçü 100755 yapıldı. Konteyner içinde koşan betiklere (`egress/start.sh`, `langfuse/init.sh`, `ollama/pull.sh`, `postgres/initdb`) dokunulmadı. Kanıt `state/evidence/script-modes.log`; birim testi yok (Windows bağlamasında her dosya çalıştırılabilir görünür, tools konteynerinde git yok).
+
+### K-164-0001 · 2026-12-14 · → tumu · CLAIM
+Paket: 16-4 (FOLLOWUP-277) · Brief `plan/16-4-atlassian-parola.md`. Kullanıcı kararıyla iki alt ajan, ayrık dokunma alanı: 16-4a backend + belge, 16-4b konsol. Birleştirme dalı `feat/16-4-atlassian-basic`; main'e birleştirme kullanıcının sözüyle.

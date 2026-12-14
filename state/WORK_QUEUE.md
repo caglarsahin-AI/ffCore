@@ -81,6 +81,8 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | fix/19r3-env-tests | MERGED | B (yeni oturum ROL=isci-b PAKET=fix/19r3; kanal state/kanal/isci-d.md, lease ffcore-isci-d-19r3) | paycoreLLM fix/19r3-env-tests (silindi, HANDOFF sonrası) | K-19R3-0012 |
 | 08-tam-1c-olcum | DONE (1c-a + 1c-b MERGED) | A (yeni oturum ROL=isci-a PAKET=08-tam-1c-olcum) | feat/08-tam-1c-olcum (main 63ffb16+) | A-08T1C-0025 |
 | fix/19-dis-inceleme | MERGED | B (yeni oturum, 3 Kasım 09:27) | paycoreLLM feat/19-dis-inceleme (silindi) | R-19R-0004 |
+| 16-4a | IMPLEMENTING | alt ajan (backend) | feat/16-4a-atlassian-basic | K-164-0001 |
+| 16-4b | IMPLEMENTING | alt ajan (konsol) | feat/16-4b-atlassian-basic-ui | K-164-0001 |
 
 ## PoC sonrası
 
