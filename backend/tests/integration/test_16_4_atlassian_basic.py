@@ -2,8 +2,8 @@
 
 Register, masked answer, encrypted row, the https rule on create and on PATCH, no password in
 any answer, audit row or log, and one whole sync. A password is refused for an http address
-(loopback too), so the sync test keeps the stored address https and puts an HTTP layer on the
-fake's address under the driver the engine builds; the header stays the driver's own.
+(loopback too), so the sync tests keep the stored address https and point the HTTP layer of the
+driver the engine builds at the fake; its header and options stay the driver's own.
 """
 
 import base64
@@ -14,7 +14,7 @@ import pytest
 
 from ffcore.core.secrets import decrypt_json
 from ffcore.sources import engine
-from ffcore.sources.atlassian import AtlassianHttp
+from ffcore.sources.atlassian import _origin
 from tests.integration import sources_support, test_16_2_atlassian
 from tests.integration.conftest import audit_rows
 from tests.integration.sources_support import documents, sources_url
@@ -164,26 +164,26 @@ def test_16_4_a_stored_http_address_is_refused_at_test_and_run(src_world, pg):
     assert after["last_error"] == "secret_invalid"
 
 
+def point_at_fake(w, monkeypatch, change=lambda driver: None):
+    build = engine.make_driver
+
+    def on_fake(source, settings, http=None):
+        driver = build(source, settings, http)
+        driver._http.base, driver._http._origins = w["fake"], {_origin(w["fake"])}
+        driver._http._gaps = {"read": 0, "download": 0}
+        change(driver)
+        return driver
+
+    monkeypatch.setattr(engine, "make_driver", on_fake)
+
+
 def test_16_4_confluence_syncs_with_a_password(atl, pg, monkeypatch):
     w = atl
     header = "Basic " + base64.b64encode(f"{USER}:{PASSWORD}".encode()).decode("ascii")
     attachment = {"title": "kilavuz.txt", "content": test_16_2_atlassian.PROSE * 20}
     pages = [page(0), page(1), page(2, attachments=[attachment])]
     control(w, "/_state", state(pages, auth=[header]))
-    build = engine.make_driver
-
-    def on_fake(source, settings, http=None):
-        driver = build(source, settings, http)
-        driver._http = AtlassianHttp(
-            w["fake"],
-            driver._http._headers["Authorization"],
-            settings,
-            read_gap=0,
-            download_gap=0,
-        )
-        return driver
-
-    monkeypatch.setattr(engine, "make_driver", on_fake)
+    point_at_fake(w, monkeypatch)
     source = create_source(w, config={"base_url": HTTPS}, secret=BASIC)
     tested = w["admin"].post(sources_url(w, f"/{source['id']}/test")).json()
     assert tested["reachable"] is True and tested["count"] == 3
@@ -197,3 +197,35 @@ def test_16_4_confluence_syncs_with_a_password(atl, pg, monkeypatch):
     assert raw == {"status": "failed", "error": "source_auth_failed"}
     assert asked(w) == ["/rest/api/search"]
     assert len(documents(pg, w["kb"])) >= 3
+
+
+def test_16_4_a_password_changed_during_a_run_is_refused_once(atl, pg, monkeypatch):
+    w = atl
+    header = "Basic " + base64.b64encode(f"{USER}:{PASSWORD}".encode()).decode("ascii")
+    pages = [page(n) for n in range(6)]
+    control(w, "/_state", state(pages, auth=[header]))
+    changed = []
+
+    def change_after_the_listing(driver):
+        listing = driver.list_changes
+
+        async def list_changes(since):
+            async for item in listing(since):
+                if changed == ["next run"]:
+                    changed.append("done")
+                    control(w, "/_state", state(pages, auth=["Basic another"]))
+                yield item
+
+        driver.list_changes = list_changes
+
+    point_at_fake(w, monkeypatch, change_after_the_listing)
+    source = create_source(w, config={"base_url": HTTPS}, secret=BASIC)
+    full(w, source["id"])
+    assert len(documents(pg, w["kb"])) == 6
+    changed.append("next run")
+    full(w, source["id"])
+    assert changed == ["next run", "done"]
+    assert len(asked(w)) == 1  # six pages and the closing count: one failed sign-in
+    assert len(documents(pg, w["kb"])) == 6  # nothing is deleted
+    after = w["admin"].get(sources_url(w, f"/{source['id']}")).json()
+    assert after["last_error"] == "source_auth_failed"

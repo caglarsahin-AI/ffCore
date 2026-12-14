@@ -3,7 +3,7 @@
 For the Atlassian versions without personal access tokens (Confluence before 7.9, Jira before
 8.14). A password goes only to an https address, loopback included, so a driver built with one
 never reaches the in-process fake by itself: the tests build the driver with an https address
-and then put an HTTP layer on the fake's address under it, with the header the driver made.
+and then point the HTTP layer it made (header and options its own) at the fake's address.
 """
 
 import asyncio
@@ -21,7 +21,7 @@ from ffcore.core.errors import ApiError
 from ffcore.core.secrets import encrypt_json
 from ffcore.models.sources import DataSource
 from ffcore.sources import engine
-from ffcore.sources.atlassian import AtlassianHttp, AtlassianSecret, auth_header
+from ffcore.sources.atlassian import AtlassianHttp, AtlassianSecret, _origin, auth_header
 from ffcore.sources.base import SourceError, SourceSpec
 from ffcore.sources.confluence import ConfluenceDriver
 from ffcore.sources.jira import JiraDriver
@@ -66,9 +66,8 @@ def local(settings):
 
 def on_fake(driver_cls, base, settings, secret=BASIC, **config):
     driver = driver_cls(spec(driver_cls, **config), secret, None, settings)
-    driver._http = AtlassianHttp(
-        base, driver._http._headers["Authorization"], settings, read_gap=0, download_gap=0
-    )
+    driver._http.base, driver._http._origins = base, {_origin(base)}
+    driver._http._gaps = {"read": 0, "download": 0}
     return driver
 
 
@@ -321,7 +320,10 @@ def test_16_4_password_never_reaches_errors_logs_or_repr(fake, local, caplog):
 
 
 class _Refusing(BaseHTTPRequestHandler):
+    """Answers every request with `status` (the first ones with `first`, then `status`)."""
+
     status = 401
+    first: list = []
     seen: list = []
 
     def log_message(self, *args):
@@ -330,7 +332,7 @@ class _Refusing(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         type(self).seen.append(self.headers.get("Authorization"))
         body = json.dumps({"message": "no"}).encode()
-        self.send_response(type(self).status)
+        self.send_response(type(self).first.pop(0) if type(self).first else type(self).status)
         self.send_header("WWW-Authenticate", 'Basic realm="x"')
         self.send_header("Retry-After", "0")
         self.send_header("Content-Length", str(len(body)))
@@ -338,30 +340,180 @@ class _Refusing(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
+@pytest.fixture
+def refusing():
+    _Refusing.status, _Refusing.first, _Refusing.seen = 401, [], []
+    server, base = serving(_Refusing)
+    yield base
+    server.shutdown()
+    server.server_close()
+
+
+async def read_stream(http, **options):
+    async with http.stream("/download/x", **options) as chunks:
+        return b"".join([c async for c in chunks])
+
+
+async def code_of(call):
+    """The call's SourceError code, or None when it succeeds."""
+    try:
+        await call
+    except SourceError as exc:
+        return exc.code
+    return None
+
+
 @pytest.mark.parametrize("driver", DRIVERS)
 @pytest.mark.parametrize("status", [401, 403])
-def test_16_4_a_refused_password_is_sent_once(local, driver, status):
-    _Refusing.status, _Refusing.seen = status, []
-    server, base = serving(_Refusing)
-    try:
-        source = on_fake(driver, base, local)
-        result = asyncio.run(source.test_connection())
-        assert result.error_code == "source_auth_failed"
-        assert _Refusing.seen == [basic(USER, PASSWORD)]  # once, and no other method after it
+def test_16_4_a_refused_password_is_sent_once(local, refusing, driver, status):
+    _Refusing.status = status
+    source = on_fake(driver, refusing, local)
+    result = asyncio.run(source.test_connection())
+    assert result.error_code == "source_auth_failed"
+    assert _Refusing.seen == [basic(USER, PASSWORD)]  # once, and no other method after it
+    asyncio.run(source.aclose())
+    _Refusing.seen = []
+    source = on_fake(driver, refusing, local)
+    assert asyncio.run(code_of(read_stream(source._http))) == "attachment_download_failed"
+    assert _Refusing.seen == [basic(USER, PASSWORD)]
+    asyncio.run(source.aclose())
 
-        async def fetch():
-            async with source._http.stream("/download/x") as chunks:
-                return [c async for c in chunks]
 
-        _Refusing.seen = []
-        with pytest.raises(SourceError) as error:
-            asyncio.run(fetch())
-        assert error.value.code == "attachment_download_failed"
-        assert _Refusing.seen == [basic(USER, PASSWORD)]
-        asyncio.run(source.aclose())
-    finally:
-        server.shutdown()
-        server.server_close()
+# -- after a 401 nothing more is sent with the credential (the password changed during a run) ----
+
+
+def test_16_4_items_after_a_401_do_not_ask_again(fake, local):
+    """The listing was read; then the password changes and every page would ask by itself."""
+    control(fake, "/_state", pages_state(n_old=20, auth=[basic(USER, PASSWORD)]))
+    driver = on_fake(ConfluenceDriver, fake, local)
+
+    async def go():
+        items = await collect(driver.list_changes(None))
+        control(fake, "/_state", pages_state(n_old=20, auth=[basic(USER, "another")]))
+        codes = [await code_of(driver.acl(item, None)) for item in items]
+        codes.append(await code_of(driver.count()))
+        codes.append(await code_of(read_stream(driver._http)))
+        await driver.aclose()
+        return codes
+
+    codes = asyncio.run(go())
+    assert len(codes) == 24 and set(codes) == {"source_auth_failed"}
+    assert len(requests(fake)) == 1
+
+
+@pytest.mark.parametrize("secret", [BASIC, {"token": "t"}], ids=["password", "token"])
+@pytest.mark.parametrize("driver", DRIVERS)
+def test_16_4_a_401_to_a_download_stops_the_rest_too(local, refusing, driver, secret):
+    source = on_fake(driver, refusing, local, secret=secret)
+
+    async def go():
+        codes = [await code_of(read_stream(source._http)) for _ in range(3)]
+        codes.append(await code_of(source.count()))
+        await source.aclose()
+        return codes
+
+    # The first keeps the download's own code; the others were never sent.
+    assert asyncio.run(go()) == ["attachment_download_failed", *["source_auth_failed"] * 3]
+    assert len(_Refusing.seen) == 1
+
+
+@pytest.mark.parametrize("second", ["read", "download"])
+def test_16_4_a_call_waiting_for_its_turn_is_not_sent_after_a_401(local, refusing, second):
+    source = on_fake(ConfluenceDriver, refusing, local)
+    source._http._gaps = {"read": 0.5, "download": 0.5}  # the second call waits in the pacing
+
+    async def go():
+        other = source.count() if second == "read" else read_stream(source._http)
+        codes = await asyncio.gather(code_of(source.count()), code_of(other))
+        await source.aclose()
+        return codes
+
+    assert asyncio.run(go()) == ["source_auth_failed"] * 2
+    assert len(_Refusing.seen) == 1
+
+
+def test_16_4_calls_waiting_for_a_slot_are_not_sent_after_a_401(local, refusing):
+    source = on_fake(ConfluenceDriver, refusing, local)
+
+    async def go():
+        codes = await asyncio.gather(*(code_of(source.count()) for _ in range(8)))
+        await source.aclose()
+        return codes
+
+    assert asyncio.run(go()) == ["source_auth_failed"] * 8
+    # Without a gap both slots can be on the wire before the first answer; never a third.
+    assert len(_Refusing.seen) <= 2
+
+
+@pytest.mark.parametrize("kind", ["read", "download"])
+def test_16_4_a_retry_wait_ends_without_a_request_after_a_401(local, refusing, kind):
+    """One call is told to wait (429); meanwhile another one is refused: no second try."""
+    _Refusing.first = [429]
+    source = on_fake(ConfluenceDriver, refusing, local)
+    waiting, refused = asyncio.Event(), asyncio.Event()
+
+    async def sleep(seconds):
+        waiting.set()
+        await refused.wait()
+
+    source._http._sleep = sleep
+
+    async def go():
+        call = source.count() if kind == "read" else read_stream(source._http)
+        first = asyncio.create_task(code_of(call))
+        await waiting.wait()
+        second = await code_of(source.count())
+        refused.set()
+        codes = [await first, second]
+        await source.aclose()
+        return codes
+
+    assert asyncio.run(go()) == ["source_auth_failed"] * 2
+    assert len(_Refusing.seen) == 2  # the 429 and the 401
+
+
+def test_16_4_a_403_is_about_one_page_and_stops_nothing(local, refusing):
+    _Refusing.status = 403
+    source = on_fake(ConfluenceDriver, refusing, local)
+
+    async def go():
+        codes = [await code_of(source.count()) for _ in range(2)]
+        codes += [await code_of(read_stream(source._http)) for _ in range(2)]
+        await source.aclose()
+        return codes
+
+    assert asyncio.run(go()) == ["source_auth_failed"] * 2 + ["attachment_download_failed"] * 2
+    assert len(_Refusing.seen) == 4
+
+
+def test_16_4_a_stream_without_the_credential_neither_sets_nor_obeys_the_stop(local, refusing):
+    source = on_fake(ConfluenceDriver, refusing, local)
+
+    async def go():
+        codes = [
+            await code_of(read_stream(source._http, authorized=False)),
+            await code_of(source.count()),  # still sent: the stream's 401 was not about it
+            await code_of(read_stream(source._http, authorized=False)),
+            await code_of(source.count()),
+        ]
+        await source.aclose()
+        return codes
+
+    download, auth = "attachment_download_failed", "source_auth_failed"
+    assert asyncio.run(go()) == [download, auth, download, auth]
+    assert _Refusing.seen == [None, basic(USER, PASSWORD), None]
+
+
+def test_16_4_the_stop_is_asked_for_by_the_driver(local, refusing):
+    """SharePoint renews its token after a 401 on the same object: no stop unless asked for."""
+    http = AtlassianHttp(refusing, "Bearer old", local, read_gap=0, download_gap=0)
+
+    async def go():
+        codes = [await code_of(http.get_json("/a")) for _ in range(2)]
+        await http.aclose()
+        return codes
+
+    assert asyncio.run(go()) == ["source_auth_failed"] * 2 and len(_Refusing.seen) == 2
 
 
 def test_16_4_wrong_password_asks_the_fake_once(fake, local):
