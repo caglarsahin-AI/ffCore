@@ -187,7 +187,9 @@ def test_16_5_tick_opens_one_run_per_slot(src_world, pg):
     ],
     ids=lambda v: v["kind"] if isinstance(v, dict) else "",
 )
-def test_16_5_refused_sign_in_stops_every_schedule(src_world, pg, monkeypatch, caplog, schedule, slot):
+def test_16_5_refused_sign_in_stops_every_schedule(
+    src_world, pg, monkeypatch, caplog, schedule, slot
+):
     w = src_world
     source = stopped_source(w, pg, monkeypatch, schedule, slot)
     count = len(runs(w, source["id"]))
