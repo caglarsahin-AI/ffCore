@@ -47,6 +47,8 @@ const CODES = {
   knowledge_base_has_sources: "knowledgeBaseHasSources",
   queue_unavailable: "queueUnavailable",
   run_abandoned: "runAbandoned",
+  run_timeout: "runTimeout",
+  item_timeout: "itemTimeout",
   listing_failed: "listingFailed",
   count_failed: "countFailed",
   prsim_requires_ner: "prsimRequiresNer",
