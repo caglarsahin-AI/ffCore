@@ -250,6 +250,7 @@ def borrow(pg, source_id):
 
 def _ops(w, pg):
     body = {"key": "ops", "name": "OPS", "kb_id": w["kb"], "kind": "jira", "deployment": "server"}
+    body["schedule"] = {"kind": "manual"}  # the test session shares one database
     response = w["admin"].post(sources_url(w), json=body)
     assert response.status_code == 201, response.text
     source = response.json()

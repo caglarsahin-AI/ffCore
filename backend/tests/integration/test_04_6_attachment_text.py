@@ -97,6 +97,8 @@ def source_of_issues(w, pages, issues):
             "kind": "jira",
             "deployment": "server",
             "config": {"project": "OPS"},
+            # The database is shared by the whole test session: no other test's tick starts it.
+            "schedule": {"kind": "manual"},
         },
     )
     assert response.status_code == 201, response.text
@@ -221,7 +223,8 @@ def test_04_6_2b_ingest_raw_and_reindex_keep_ek_n_and_show_no_name(
 
     def crumb_of(doc, marker):
         (crumb,) = {c for c, text in doc.chunks if marker in text}
-        return crumb.rsplit("Ek: ", 1)[1]
+        # `… › Ek: Ek 1 › Ek`: the attachment's shown name, then its own heading.
+        return crumb.split("Ek: ", 1)[1].split(" › ")[0]
 
     assert (crumb_of(before, "zzek"), crumb_of(before, "aaek")) == ("Ek 1", "Ek 2")
     reindex(settings, kb["id"])
@@ -229,6 +232,7 @@ def test_04_6_2b_ingest_raw_and_reindex_keep_ek_n_and_show_no_name(
     (after,) = rows(pg, kb["id"]).values()
     assert after.chunks == before.chunks
     assert sorted(a[0] for a in after.attachments) == ["Ek 1", "Ek 2"]
+    assert not any(n[:-3] in crumb + text for n in names for crumb, text in after.chunks)
 
     url = f"{API}/projects/{world['project']}/knowledge-bases/{kb['id']}/documents"
     listed = world["admin"].get(url)
