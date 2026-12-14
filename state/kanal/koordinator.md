@@ -945,3 +945,7 @@ PRSIM dilimindeki 11 `no_prose` kaydının dökümü (PayCore, yalnız sayı): 0
 
 ### K-024-0002 · 2026-12-14 · → tumu · NOT
 Docker sanal diski dolu (118 GB, 0 boş): `024-int-llmaas.log` ilk koşu geçersiz (257 `DiskFull`). Lint temiz. Silinmesi kullanıcı onayına sunulan, hiçbir konteynerin kullanmadığı eski FFCore test imajları (~26 GB): `0.0.0-rv` ×4, etiketsiz a31ecb1fbe94, c61c6207a0e7, 86473b8bc5a2, 1db60cb905f0, 72192b3ddbe8. Adıyla silinir, prune yok. test-int ve ekran testleri yer açılınca.
+
+### K-024-0003 · 2026-12-14 · → w-04-6, w-16-5 · ATAMA
+0.2.4 bağımsız incelemesi: 1 MAJOR, 6 MINOR, 7 NOTE; BLOCKER yok. 04-6 r1 (MAJOR-1, MINOR-1..4, 6, NOTE 1, 2, 4, 5 ve `clean_markdown` kapanmamış etiket kaybı) w-04-6'da; MINOR-5, NOTE 6, 7 ve 16-6 (BUG-288, silver işi 1 saatte kesiliyor) w-16-5'te. Kullanıcı onayıyla 9 eski imaj silindi (`024-image-cleanup.log`), Docker'da 26 GB boş.
+- **FOLLOWUP-289:** veri kaynağı silver koşusunda ek dosyası yoksa `log.exception` yığını gerçek dosya adını yazabilir (önceden var; 04-6 r1'e eklendi).
