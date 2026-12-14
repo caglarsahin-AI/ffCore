@@ -1,0 +1,14 @@
+before
+100644 6af71033a5a310cfb975b5cf8f23df9ee490742d 0	deploy/backup.sh
+100644 9f9d53d4990dfb5f1de33750fea43a20b71f6a68 0	deploy/offline/wheels.sh
+100644 8afae2d548e184b871f24a5a814071e3be6e8294 0	deploy/restore.sh
+after
+100755 6af71033a5a310cfb975b5cf8f23df9ee490742d 0	deploy/backup.sh
+100755 9f9d53d4990dfb5f1de33750fea43a20b71f6a68 0	deploy/offline/wheels.sh
+100755 8afae2d548e184b871f24a5a814071e3be6e8294 0	deploy/restore.sh
+in a git archive of HEAD:
+drwxrwxr-x root/root         0 2026-12-14 17:55 deploy/
+-rwxrwxr-x root/root      7345 2026-12-14 17:55 deploy/backup.sh
+drwxrwxr-x root/root         0 2026-12-14 17:55 deploy/offline/
+-rwxrwxr-x root/root      2109 2026-12-14 17:55 deploy/offline/wheels.sh
+-rwxrwxr-x root/root      7151 2026-12-14 17:55 deploy/restore.sh
