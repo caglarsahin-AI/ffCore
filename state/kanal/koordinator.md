@@ -961,3 +961,6 @@ Birleşik dal (7102055d): birim+sözleşme 3276 iki profil, vitest 459, llmaas t
 ### K-024-0006 · 2026-12-15 · → tumu · NOT
 `feat/024-birlesik` b86bddb4: 16-6 r1 (4ea5f90d) ve 04-6 r2 (fda33bf9) birleşti, farklar okundu. Önceki hâl (7102055d) airgap test-int 284 geçti / 24 atlandı. Son hâlin bütün kapıları koşuyor (`024-*.log`; öncekiler `024-r0-*`, `024-r1-*`).
 - **FOLLOWUP-292:** `reindex_job` dilim başında veritabanı kesilirse yeniden denenmiyor; `CONVERT_TIMEOUT_SECONDS` 840'tan büyükse ek bütçesi `ITEM_TIMEOUT_S`'e sığmayabilir, ayar denetimi yok; `ingest_document_job` mesajı kuyrukta 24 saatte düşer, belge `pending` kalır.
+
+### K-024-0007 · 2026-12-15 · → tumu · YIGIN-KAPA
+`ffcore-164` `down -v` ile kapandı, `ffcore-164-api` adıyla silindi. 0.2.4 adayı `feat/024-birlesik` b86bddb4: birim+sözleşme 3308, test-int 287 geçti / 24 atlandı (iki profil), vitest 459, tsc/eslint/check:api/ruff temiz, yeni e2e 8/8. Koşulmadı: tam yığın e2e (`test_11_4_screens`, `test_16_3_2_1` küçük yığında düştü: model geçidi ve örnek klasör yok), gerçek Confluence/Jira, son düzeltme turunun bağımsız incelemesi. main'e merge, push ve etiket kullanıcı onayında.
