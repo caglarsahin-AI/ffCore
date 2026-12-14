@@ -2194,7 +2194,7 @@
       "bothProfiles": "both profiles",
       "deployment": "Deployment",
       "deploymentHints": {
-        "server": "Your own Server / Data Center installation, signed in with a personal access token.",
+        "server": "Your own Server / Data Center installation, signed in with a personal access token or a user name and password.",
         "cloud": "Atlassian Cloud (llmaas only), signed in with an e-mail and an API token."
       },
       "deployments": {
@@ -2227,8 +2227,20 @@
       "secret": "Credentials",
       "secretRequired": "Enter every credential field.",
       "secretKept": "The saved credentials are kept; enter new ones only to replace them.",
+      "signIn": "Sign-in method",
+      "signInHints": {
+        "token": "The account's own token; needs Confluence 7.9 or Jira 8.14, or later.",
+        "basic": "For versions without personal access tokens; a password needs an https address."
+      },
+      "signIns": {
+        "token": "Personal access token",
+        "basic": "User name and password"
+      },
       "token": "Personal access token",
       "tokenHint": "A read-only account is enough; the token is stored encrypted and never shown again.",
+      "username": "User name",
+      "password": "Password",
+      "passwordHint": "A read-only account is enough; the password is stored encrypted and never shown again.",
       "email": "E-mail",
       "api_token": "API token",
       "tenant_id": "Tenant id",
