@@ -5,8 +5,9 @@
 #
 #   deploy/offline/verify.sh [--images] [--models <dir>] [--dry-run]
 #
-# --images        every images.txt line: `docker image inspect --format '{{.Id}}'` of
-#                 ${REGISTRY_PREFIX}<image> equals image_id (PENDING is a failure)
+# --images        every images.txt line: the config digest of ${REGISTRY_PREFIX}<image> equals
+#                 image_id (PENDING is a failure). On the classic store that is `.Id`; on the
+#                 containerd store it is read from `docker save` (the whole image: minutes)
 # --models <dir>  every models.txt file under <dir> (the model_cache content: huggingface/,
 #                 paddleocr/) has the listed sha256 and size, and no hub model directory or
 #                 snapshot file outside models.txt is there
@@ -20,7 +21,7 @@ MODELS="${MODELS_TXT:-$HERE/models.txt}"
 PREFIX="${REGISTRY_PREFIX:-}"
 DRY=0 DO_IMAGES=0 MODELS_DIR=""
 
-usage() { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --images) DO_IMAGES=1 ;;
@@ -45,7 +46,26 @@ resolve() {  # <FFCORE_VERSION> in a reference needs the release the user built
   esac
 }
 
+# The containerd image store answers `.Id` with the manifest digest, which changes with every
+# registry copy; the config digest (image_id) is in the manifest.json that `docker save` writes.
+saved_config_digest() {  # <ref>: sha256:<hex>, or a failure when there is not exactly one
+  local manifest configs
+  manifest="$(docker save "$1" | tar -xOf - manifest.json)" || return 1
+  configs="$(grep -oE '"Config":"[^"]*[0-9a-f]{64}[^"]*"' <<<"$manifest" \
+    | grep -oE '[0-9a-f]{64}' | sort -u)" || return 1
+  [ "$(wc -l <<<"$configs")" = 1 ] || return 1
+  printf 'sha256:%s' "$configs"
+}
+
 if [ "$DO_IMAGES" = 1 ]; then
+  CONTAINERD=0
+  if [ "$DRY" = 0 ]; then
+    case "$(docker info --format '{{.DriverStatus}}')" in
+      *io.containerd.snapshotter*)
+        CONTAINERD=1
+        echo "verify: containerd image store, config digests are read from docker save (minutes)" ;;
+    esac
+  fi
   while read -r image _digest want _platform; do
     case "$image" in ''|'#'*) continue ;; esac
     ref="$PREFIX$(resolve "$image")"
@@ -55,6 +75,11 @@ if [ "$DO_IMAGES" = 1 ]; then
       fail=1; continue
     fi
     got="$(docker image inspect --format '{{.Id}}' "$ref" 2>/dev/null || true)"
+    if [ -n "$got" ] && [ "$CONTAINERD" = 1 ]; then
+      if ! got="$(saved_config_digest "$ref" </dev/null)"; then
+        echo "FAIL image $ref: config digest not read from docker save"; fail=1; continue
+      fi
+    fi
     if [ -z "$got" ]; then echo "FAIL image $ref: not loaded"; fail=1
     elif [ "$got" != "$want" ]; then echo "FAIL image $ref: id differs from images.txt"; fail=1
     else echo "OK image $ref"; fi
