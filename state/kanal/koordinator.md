@@ -938,3 +938,10 @@ PRSIM dilimi ek dökümü (PayCore, yalnız üst veri): 78 kaydın 52'sinde ek v
 
 ### K-16-0057 · 2026-12-14 · → tumu · NOT
 PRSIM dilimindeki 11 `no_prose` kaydının dökümü (PayCore, yalnız sayı): 04-6 madde 5 ve ek kuralıyla girmesi beklenen yaklaşık 7; gerçekten boş 1; uzun liste/döküm görünümlü 3 (biri kullanılabilir ekiyle girebilir). Kalan 2 reddin nedeni bilinmiyor. Beklenti, kanıt değil: 0.2.4 sonrası tam silver koşusuyla ölçülür. PRSIM'in tamamı 0.2.4'ten sonra (PayCore koordinatörünün bildirdiği karar; kullanıcı ona bırakmış).
+
+### K-024-0001 · 2026-12-14 · → tumu · NOT
+0.2.4 adayı `feat/024-birlesik` (main'de değil): 16-4 r1 (4b6c562d), 16-5 (0df93236), 04-6 (6e5d467d). Aynı `ffcore-164` yığınında test-int (16, 04, 19, 08t_22) iki profil ve ekran testleri koşuyor. Bağımsız inceleme oturumu kullanıcıya önerildi.
+- **FOLLOWUP-287:** `sync_runs` saklama kuralı yok; 5 dakikalık takvim kaynak başına günde en çok 288 raw satırı ekler.
+
+### K-024-0002 · 2026-12-14 · → tumu · NOT
+Docker sanal diski dolu (118 GB, 0 boş): `024-int-llmaas.log` ilk koşu geçersiz (257 `DiskFull`). Lint temiz. Silinmesi kullanıcı onayına sunulan, hiçbir konteynerin kullanmadığı eski FFCore test imajları (~26 GB): `0.0.0-rv` ×4, etiketsiz a31ecb1fbe94, c61c6207a0e7, 86473b8bc5a2, 1db60cb905f0, 72192b3ddbe8. Adıyla silinir, prune yok. test-int ve ekran testleri yer açılınca.
