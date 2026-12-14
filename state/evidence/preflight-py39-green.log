@@ -1,0 +1,33 @@
+Python 3.9.13
+OK DEPLOY_PROFILE
+OK OFFLINE (absent, compose default)
+FAIL VECTOR_BACKEND (missing)
+FAIL INFERENCE_BACKEND (missing)
+OK EGRESS_ALLOWLIST (absent, compose default)
+FAIL GUARDRAIL_EGRESS_ENABLED (missing)
+FAIL GUARDRAIL_EGRESS_NER (missing)
+OK FFCORE_TEST_HOOKS (absent, compose default)
+OK RETENTION_DRY_RUN (absent, compose default)
+OK RETENTION_AUDIT_DROP_ENABLED (absent, compose default)
+OK JIRA_SUGGESTIONS_ENABLED (absent, compose default)
+FAIL HF_HUB_OFFLINE (missing)
+OK TRANSFORMERS_OFFLINE (absent, compose default)
+FAIL ALLOWED_INTERNAL_HOSTS (extra hosts named, ALLOWED_INTERNAL_HOSTS absent)
+FAIL OLLAMA_CONTEXT_LENGTH (missing)
+FAIL SERVICE_TOKEN (missing)
+FAIL OBO_JWT_SECRET (missing)
+FAIL SECRET_KEY (missing)
+FAIL FERNET_KEY (missing)
+FAIL FFCORE_LITELLM_MASTER_KEY (missing)
+FAIL FFCORE_LITELLM_INTERNAL_KEY (missing)
+FAIL FFCORE_LITELLM_SALT_KEY (missing)
+FAIL FFCORE_POSTGRES_PASSWORD (missing)
+FAIL FFCORE_REDIS_PASSWORD (missing)
+FAIL AGENT_DEMO_DB_PASSWORD (missing)
+FAIL FFCORE_LANGFUSE_PUBLIC_KEY (missing)
+FAIL FFCORE_LANGFUSE_SECRET_KEY (missing)
+m3 preflight: FAIL (19 failed)
+m3 gate check: OK
+........................................................................ [ 88%]
+.........                                                                [100%]
+81 passed in 1.51s

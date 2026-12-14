@@ -1,0 +1,37 @@
+Python 3.9.13
+Traceback (most recent call last):
+  File "C:\ai_paycore\ffcore\scripts\m3_preflight.py", line 158, in <module>
+    def _extra_refused(host: str, stack: str) -> str | None:
+TypeError: unsupported operand type(s) for |: 'type' and 'NoneType'
+...............FF..                                                      [100%]
+=================================== FAILURES ===================================
+_____ test_19_host_scripts_run_on_the_servers_own_python[m3_preflight.py] ______
+
+name = 'm3_preflight.py'
+
+    @pytest.mark.parametrize("name", ["m3_preflight.py", "m3_gate_check.py", "compose_preflight.py"])
+    def test_19_host_scripts_run_on_the_servers_own_python(name):
+        # They run on the host's python3, 3.9 on the PayCore server: annotations stay unevaluated
+        # (`str | None` is 3.10+) and no str method newer than 3.8 is called.
+        source = (REPO / "scripts" / name).read_text(encoding="utf-8")
+>       assert "from __future__ import annotations" in source
+E       assert 'from __future__ import annotations' in '"""19 şart 4: the PayCore server health checklist, before the first `up` and before each\nmeasurement window. The use...lse \'OK\'} ({failed} failed)")\n    return 1 if failed else 0\n\n\nif __name__ == "__main__":\n    sys.exit(main())\n'
+
+tests/unit/test_19_preflight.py:140: AssertionError
+_____ test_19_host_scripts_run_on_the_servers_own_python[m3_gate_check.py] _____
+
+name = 'm3_gate_check.py'
+
+    @pytest.mark.parametrize("name", ["m3_preflight.py", "m3_gate_check.py", "compose_preflight.py"])
+    def test_19_host_scripts_run_on_the_servers_own_python(name):
+        # They run on the host's python3, 3.9 on the PayCore server: annotations stay unevaluated
+        # (`str | None` is 3.10+) and no str method newer than 3.8 is called.
+        source = (REPO / "scripts" / name).read_text(encoding="utf-8")
+>       assert "from __future__ import annotations" in source
+E       assert 'from __future__ import annotations' in '"""19 şart 5: no S1 set or exam report is tracked in this checkout.\n\n    python3 scripts/m3_gate_check.py        (e..." + ("FAIL" if found else "OK"))\n    return 1 if found else 0\n\n\nif __name__ == "__main__":\n    sys.exit(main())\n'
+
+tests/unit/test_19_preflight.py:140: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_19_preflight.py::test_19_host_scripts_run_on_the_servers_own_python[m3_preflight.py]
+FAILED tests/unit/test_19_preflight.py::test_19_host_scripts_run_on_the_servers_own_python[m3_gate_check.py]
+2 failed, 17 passed in 0.90s

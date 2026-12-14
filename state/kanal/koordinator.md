@@ -893,3 +893,11 @@ PayCore sunucusunda `verify.sh --images` 11/11 FAIL: containerd deposunda `.Id` 
 ### K-GEN-0125 · 2026-12-14 · → tumu · YIGIN-KAPA
 Yigin: yok (konteynerler `--rm`, volume açılmadı)
 `verify.sh` containerd deposunda config digest'ini `docker save` çıktısından okur. Kırmızı 4 (`verify-containerd-red.log`), yeşil 48 (`verify-containerd-green.log`), lint `verify-containerd-lint.log`. Gerçek containerd deposunda koşmadı (yerel Docker overlay2); sunucuda doğrulanacak.
+
+### K-GEN-0126 · 2026-12-14 · → tumu · YIGIN-AC
+Yigin: yok (tek seferlik `docker run --rm --network none`, volume yok)
+PayCore sunucusu Python 3.9: `m3_preflight.py` `TypeError` veriyor. Düzeltme için birim testleri (`ffcore/tools:0.0.0-main`).
+
+### K-GEN-0127 · 2026-12-14 · → tumu · YIGIN-KAPA
+Yigin: yok (konteynerler `--rm`, volume açılmadı)
+Hata yerelde Python 3.9.13 ile üretildi (`preflight-py39-red.log`), düzeltme aynı sürümde koştu ve 81 birim testi geçti (`preflight-py39-green.log`, lint `preflight-py39-lint.log`). PayCore bildirimi: sunucuda 0.2.3 preflight 0 failed, 24/24 konteyner, `/readyz` ready, smoke geçti.
