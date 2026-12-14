@@ -5,7 +5,8 @@ the forward proxy and the private-address rule apply; OFFLINE refuses the intern
 before they get here). Server/Data Center authenticates with a personal access token (Bearer) or
 a user name and password (Basic, https only; 16-4, for versions without tokens), Cloud with
 e-mail + API token (Basic). The method is the one the secret holds; none is tried after another,
-and a refused sign-in (401, 403) is not repeated: repeated wrong passwords lock accounts.
+and a refused sign-in (401, 403) is not repeated: repeated wrong passwords lock accounts. After
+a 401 the Confluence and Jira drivers send nothing more with that credential (`stop_on_401`).
 Links the source returns (`_links.next`, `_links.download`, Jira attachment URLs) are followed
 only on the configured origin (`foreign_url` otherwise): a page cannot send the sync elsewhere.
 
@@ -149,7 +150,11 @@ class AtlassianHttp:
         sleep=asyncio.sleep,
         read_gap: float = READ_GAP_S,
         download_gap: float = DOWNLOAD_GAP_S,
+        stop_on_401: bool = False,
     ) -> None:
+        """`stop_on_401` (16-4): once a request with the credential is answered 401, every later
+        one is `source_auth_failed` without being sent, so a password changed during a run is not
+        tried again for each item. Off for SharePoint, which renews its token on this object."""
         self.base = base_url.rstrip("/")
         self._origins = {_origin(self.base)}
         self._headers = {"Authorization": authorization, "Accept": "application/json"}
@@ -165,6 +170,8 @@ class AtlassianHttp:
         self._lock = asyncio.Lock()
         self._slots = asyncio.Semaphore(CONCURRENCY)
         self.requests = 0
+        self._stop_on_401 = stop_on_401
+        self._refused = False
 
     def _http(self, kind: str) -> SafeOutboundClient:
         if kind not in self._clients:
@@ -196,17 +203,31 @@ class AtlassianHttp:
             self._last = time.monotonic()
             self.requests += 1
 
+    def _check_not_refused(self) -> None:
+        if self._refused:
+            raise SourceError(
+                "source_auth_failed",
+                "the source refused the credentials earlier (401); nothing more was sent",
+            )
+
+    def _note_status(self, status: int) -> None:
+        if status == 401 and self._stop_on_401:
+            self._refused = True
+
     async def get_json(self, link: str, params: dict | None = None) -> dict:
         url = self.url(link)
         for attempt in range(1, MAX_TRIES + 1):
             async with self._slots:
+                self._check_not_refused()
                 await self._pace("read")
+                self._check_not_refused()  # another call may have been refused during the wait
                 try:
                     response = await self._http("read").request(
                         "GET", url, headers=self._headers, params=params
                     )
                 except EgressError as exc:
                     raise SourceError(exc.code, "the source could not be reached") from None
+                self._note_status(response.status_code)
             if response.status_code in RETRYABLE and attempt < MAX_TRIES:
                 await self._sleep(_retry_after(response, attempt))
                 continue
@@ -221,16 +242,23 @@ class AtlassianHttp:
     async def stream(
         self, link: str, *, authorized: bool = True
     ) -> AsyncIterator[AsyncIterator[bytes]]:
-        """`authorized=False` (16-3): a pre-authenticated URL gets no source credential."""
+        """`authorized=False` (16-3): a pre-authenticated URL gets no source credential (so a
+        401 there says nothing about it, and an earlier 401 does not stop it)."""
         url = self.url(link)
         headers = {**self._headers, "Accept": "*/*"} if authorized else {"Accept": "*/*"}
         for attempt in range(1, MAX_TRIES + 1):
             async with self._slots:
+                if authorized:
+                    self._check_not_refused()
                 await self._pace("download")
+                if authorized:
+                    self._check_not_refused()
                 try:
                     async with self._http("download").stream(
                         "GET", url, headers=headers
                     ) as response:
+                        if authorized:
+                            self._note_status(response.status_code)
                         if response.status_code in RETRYABLE and attempt < MAX_TRIES:
                             delay = _retry_after(response, attempt)
                         else:

@@ -99,7 +99,11 @@ class ConfluenceDriver:
         self._cloud = spec.deployment == "cloud"
         base = self._config.base_url + ("/wiki" if self._cloud else "")
         self._http = AtlassianHttp(
-            base, auth_header(spec.deployment, secret), settings, client=http
+            base,
+            auth_header(spec.deployment, secret),
+            settings,
+            client=http,
+            stop_on_401=True,
         )
         self._pages: dict[str, dict] = {}
         self._restrictions: dict[str, tuple[frozenset, frozenset] | None] = {}

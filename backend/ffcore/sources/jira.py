@@ -102,7 +102,11 @@ class JiraDriver:
         self._cloud = spec.deployment == "cloud"
         self.count_method = "listing" if self._cloud else "server"
         self._http = AtlassianHttp(
-            self._config.base_url, auth_header(spec.deployment, secret), settings, client=http
+            self._config.base_url,
+            auth_header(spec.deployment, secret),
+            settings,
+            client=http,
+            stop_on_401=True,
         )
         self._issues: dict[str, dict] = {}
 
