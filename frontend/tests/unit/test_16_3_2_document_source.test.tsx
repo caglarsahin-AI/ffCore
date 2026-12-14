@@ -46,6 +46,7 @@ function doc(over: Record<string, unknown> = {}) {
     source: null,
     source_url: null,
     data_source_id: null,
+    attachments: [],
     ...over,
   };
 }
