@@ -4,6 +4,12 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-14 · 12 · `backup.sh` and `restore.sh` are executable
+
+- **What:** `deploy/backup.sh`, `deploy/restore.sh` and `deploy/offline/wheels.sh` had no execute
+  permission in git, so the commands in the guide stopped with `Permission denied` on Linux.
+- **What to do:** nothing. With tag `0.2.3` or older, start them with `bash deploy/backup.sh ...`.
+
 ## 2026-12-14 · 19 · Server checks run on Python 3.8 and newer
 
 - **What:** `scripts/m3_preflight.py` stopped with a `TypeError` on a server whose `python3` is

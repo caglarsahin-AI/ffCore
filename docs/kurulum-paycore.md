@@ -16,8 +16,9 @@ consumer's own compose stack, offline, on CPU. Whoever does the next installatio
 (paycoreLLM `44adaa9`) and were checked against FFCore's `.env.example` and
 `scripts/m3_preflight.py`. On the server the
 images and models match FFCore's lists, the preflight passed (`0 failed`), all 24 containers are up,
-`/readyz` answers `ready` and the smoke test passed. First setup (administrator, models), the first
-backup and the first synchronization are still to come.
+`/readyz` answers `ready` and the smoke test passed. First setup (administrator, models, project
+content) is done and a first backup of the still empty system was written. The first
+synchronization is still to come; no restore has been tried there.
 
 ## Places
 
@@ -41,7 +42,7 @@ backup and the first synchronization are still to come.
 | `EMBED_DIM` | `1024` | bge-m3 |
 | `HF_HUB_OFFLINE` | `1` | the consumer's own services read it and the preflight requires it; FFCore's services have it fixed in compose |
 | `GUARDRAIL_EGRESS_ENABLED` | `true` | never `false` on this server |
-| `GUARDRAIL_EGRESS_NER` | `false` | start here; `true` once the NER measurement passes (runbook §5) |
+| `GUARDRAIL_EGRESS_NER` | `true` | start with `false`; `true` once the NER measurement passes (runbook §5). PayCore: P95 144 ms for 1,000 characters, one run, 32 threads; the limit is 300 ms |
 | `NER_MODEL` | `akdeniz27/bert-base-turkish-cased-ner` | needed from the start: `pii_ner` ingestion uses it whatever `GUARDRAIL_EGRESS_NER` says |
 | `NER_REVISION` | `99995f7d2be4b3a28c74f0d36ee97f8c04ee0571` | the commit in `deploy/offline/models.txt` |
 | `OLLAMA_CONTEXT_LENGTH` | `32768` | same as the consumer's Ollama |
@@ -156,6 +157,14 @@ if [ -f /opt/llm/paycorellm/.env ]; then cp -p /opt/llm/paycorellm/.env /home/sv
 ```
 
 On every new installation, first read what the deploy job does to `.env`.
+
+### Backup
+
+The service names differ from FFCore's own, so `backup.sh` and `restore.sh` need `FFCORE_COMPOSE`
+and the eight `FFCORE_SVC_*` names (`deploy/compose-services.sh`). The first lines of the output
+show the names they use; check them with `--dry-run`. In tag `0.2.3` the two files are not
+executable (`Permission denied`): start them with `bash`, for example
+`bash /opt/ffcore/deploy/backup.sh`.
 
 ### Langfuse first
 
