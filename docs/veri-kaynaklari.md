@@ -99,8 +99,9 @@ A full run deletes the items the source no longer lists only when **all** of the
 
 Deletion order: the vector store first (if it fails nothing else is touched, `prune_failed`),
 then the document rows, the runs that showed them (`source_deleted`) and their retained text,
-then silver and raw files. An attachment file another item borrows (`shared_from`) moves to that
-item instead of being removed.
+then silver and raw files. Every item has its own attachment files. Only a row from before
+0.2.4 can still borrow another item's file (`shared_from`); that file moves to the borrower
+instead of being removed.
 
 Why: when the service account loses a permission or the mount drops, a naive full scan would
 count the whole knowledge base as "deleted at the source" (PayCore measurement, D4).
@@ -166,8 +167,12 @@ Decided from the listing (name, size, date, type), recorded per attachment in
 | `binary`, `out_of_scope` | executables; archives, spreadsheets, csv/tsv, sql, images, wsdl |
 | `too_large` | over 500 MB (5 MB for plain text/log/json/xml/yaml); also checked while streaming |
 | `stale` | older than `ATTACHMENT_MIN_DATE` (unset = no date rule) |
-| `shared_from` | the same name and size was already downloaded for another item of the source |
+| `shared_from` | only rows from before 0.2.4, which borrowed the file of another item with the same name and size; the next full raw run downloads the item's own file |
 | `gone` | the source answered 404 for the file |
+
+Every item downloads its own attachments, also when another item has one with the same name and
+size: that does not prove the same content, and the two items can have different readers. A source
+with many copied attachments therefore takes more disk space and one download per copy.
 
 A downloaded attachment is converted with its page and joins the page's text under
 `Ek: <file name>`; a data dump (log, stack trace, JSON) is recorded `data_dump:<kind>` and not

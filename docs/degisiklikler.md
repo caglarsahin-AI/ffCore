@@ -10,20 +10,41 @@ if anything.
   when one of its attachments has usable text: `gate2` is `flagged` with the body's reason. This
   holds for data sources, `ingest-raw` and every rebuild.
 - **Short records:** short tickets of plain Turkish sentences are no longer rejected as `no_prose`.
-  Fields, headings and masked names around the text do not count against it any more.
+  Fields, headings and masked names around the text do not count against it any more, nor in the
+  language rule (`language_not_allowed`). What is still left out:
+  [bilgi-tabani.md](bilgi-tabani.md), "Short records".
+- **Attachments of a data source:** every record downloads its own attachment. Before, a record
+  whose attachment had the same name and size as another record's borrowed that file
+  (`shared_from`): its own text was not read, even when the content differed. Expect more disk
+  space and downloads where the same file is attached to many records.
+- **Fixed, text after an open tag:** an angle bracket before a letter that is also an HTML tag
+  (`fiyat <p ...`) removed everything up to the next `>`. Only well-formed tags are removed now.
+  `normalizer_config_id` stays `format-v1`: another id would stop the search in every knowledge
+  base until its full rebuild, and queries are not affected. A text that lost a part gets it back
+  when it is converted again.
+- **Fixed, missing attachment file:** a data source's silver run records it as `file_missing` and
+  goes on. Before, the record failed and the log could hold the file's real name.
 - **Fixed:** rebuilding silver for a knowledge base (console **Rebuild**, `make reindex
   LAYER=silver`, `make reconvert`) converted documents without their attachments, so the
   attachments' text left the index. It now keeps them, also for documents that lost them earlier.
   Until you run this version, do not rebuild silver that way; a full silver run of the data source
-  (`make sync ... LAYER=silver FULL=1`) was and is correct.
+  (`make sync ... LAYER=silver MODE=full`) was and is correct.
 - **Copies:** two records with the same body and different usable attachments are no longer copies.
 - **API:** `DocumentOut` has a new field `attachments` (name, size, converter, `gate0`, `gate2`);
   the knowledge base's document list shows it. Audit payloads mask it.
-- **What to do:** records skipped before are not judged again by themselves. Rebuild silver once:
-  console, knowledge base page, **Rebuild a layer**, layer `silver`, tick **All documents, not only
-  changed ones**; or `make reindex PROJECT=<key> KB=<key> LAYER=silver FULL=1`; or for one data
-  source `make sync ... LAYER=silver FULL=1`. Nothing is read from the source system again. The
-  texts are converted and embedded again where they changed, which takes CPU time.
+- **What to do**, once, in this order:
+  1. Run **Sync now** with everything (a full raw run, `make sync ... LAYER=raw MODE=full`) for each
+     Confluence, Jira and SharePoint source. It reads the source system again; records that
+     borrowed an attachment download their own and go through silver.
+  2. Rebuild silver: console, knowledge base page, **Rebuild a layer**, layer `silver`, tick **All
+     documents, not only changed ones**; or `make reindex PROJECT=<key> KB=<key> LAYER=silver
+     FULL=1`; or for one data source `make sync ... LAYER=silver MODE=full`. Nothing is read from the
+     source system. Records skipped before are not judged again without it, and until it is done
+     a new record is not recognized as a copy of an old one that has attachments.
+  - **Time:** step 2 converts every document and attachment again, changed or not; only the
+    embedding of unchanged text is reused. One rebuild is one job with a limit of one hour. When
+    the limit is reached the job stops and the next start begins from the first document. If a
+    knowledge base does not fit, rebuild it per data source, where each run has its own hour.
 
 ## 2026-12-14 · 16-5 · Data sources: a schedule every few minutes; a refused sign-in stops it
 
