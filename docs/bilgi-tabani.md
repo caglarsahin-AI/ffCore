@@ -183,8 +183,8 @@ documents).
   text), template, duplicate of another document's text (`duplicate_of:<id>`; the first owner
   keeps it; the texts of the usable attachments count too, so the same body with another
   attachment is another document), language not in `ALLOWED_LANGUAGES` (`tr,en`; a text with
-  neither Turkish nor English function words is left to Kapı 2; the function words are counted in
-  the running text, see "Short records").
+  neither Turkish nor English function words is left to Kapı 2; when the whole
+  text has too few, its running text may also name the language, see "Short records").
 - Kapı 2 (text quality, document and chunk): empty, title only, too short (20 tokens),
   `boilerplate` (over 60 % link lines), `code_heavy` (over 50 % code lines; outside a
   ```` ``` ```` or `~~~` fence a Markdown heading line, `#` to `######` followed by a space and

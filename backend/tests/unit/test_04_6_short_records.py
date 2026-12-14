@@ -369,6 +369,22 @@ def test_04_6_r1_turkish_behind_fields_stays_out_where_turkish_is_not_allowed():
         assert both_gates(ADMITTED[name], languages=("en",))[0] == "skipped"
 
 
+def test_04_6_r2_function_words_in_the_fields_still_name_the_language():
+    """r2 MINOR-3: accepted before 04-6. The running text holds one listed word, the English
+    `on`; the Turkish ones stand in the field lines."""
+    fields = (
+        "- Açıklama: Kasa ve terminal için destek talebi\n"
+        "- Kapsam: Mağaza ve depo ile saha ekibi\n"
+        "- Not: Bu kayıt daha önce de açıldı\n"
+    )
+    text = fields + (
+        "\nTerminal sayısı on adet, teslim adresi Ankara Çankaya mağazası, sorumlu ekip saha "
+        "destek, teslim tarihi pazartesi sabahı, kurulum süresi yarım gün."
+    )
+    assert both_gates(text) == ("ok", None)
+    assert both_gates(text, languages=("en",)) == ("skipped", "language_not_allowed")
+
+
 def test_04_6_5_turkish_sentences_stay_out_where_turkish_is_not_allowed():
     text = ADMITTED["printer"]
     assert gates.gate1(text, title="T", allowed_languages=("tr", "en")) == ("ok", None)

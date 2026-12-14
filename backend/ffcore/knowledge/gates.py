@@ -171,16 +171,28 @@ def language_allowed(
     Technical Turkish is full of English names, so a page counts as Turkish when its Turkish
     ratio matches the English one or reaches the minimum ratio (PayCore rule); otherwise it is
     English when English function words reach the minimum; anything else is another language.
-    The ratios are those of the running text when it can be measured, as in Kapı 2 (04-6).
+    The whole text decides when it reaches that minimum. Below it, fields and headings may have
+    diluted the words: the whole text or its running text being allowed is enough (04-6).
     """
-    prose = running_text(text)
-    measured = prose if approx_tokens(prose) >= thresholds.min_chunk_tokens else text
-    tr, en = stopword_ratio(measured, TR_STOPWORDS), stopword_ratio(measured, EN_STOPWORDS)
-    if max(tr, en) < thresholds.min_stopword_ratio and turkish_sentences(text, thresholds):
+    tr, en = stopword_ratio(text, TR_STOPWORDS), stopword_ratio(text, EN_STOPWORDS)
+    diluted = max(tr, en) < thresholds.min_stopword_ratio
+    if diluted and turkish_sentences(text, thresholds):
         # 04-6: Kapı 2 admits these sentences, so the language is judged here, at any length.
         return "tr" in allowed
     if len(words(text)) < thresholds.language_min_words:
         return True
+    if _ratios_allowed(tr, en, allowed, thresholds):
+        return True
+    prose = running_text(text)
+    if not diluted or approx_tokens(prose) < thresholds.min_chunk_tokens:
+        return False
+    tr, en = stopword_ratio(prose, TR_STOPWORDS), stopword_ratio(prose, EN_STOPWORDS)
+    return _ratios_allowed(tr, en, allowed, thresholds)
+
+
+def _ratios_allowed(
+    tr: float, en: float, allowed: tuple[str, ...], thresholds: GateThresholds
+) -> bool:
     if tr == 0 and en == 0:
         # No function words of either language: no measurable language (a link list, a table,
         # or a language without a list here). Kapı 1 does not judge it; Kapı 2 does
