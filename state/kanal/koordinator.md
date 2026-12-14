@@ -914,3 +914,8 @@ Paket: 16-4 · Yigin: ffcore-164 (yalnız postgres + redis, `--no-build --pull n
 
 ### K-165-0001 · 2026-12-14 · → tumu · CLAIM
 Paket: 16-5 · Brief `plan/16-5-dakikalik-takvim.md`. Taban `feat/16-4-atlassian-basic`; tek alt ajan.
+
+### K-164-0003 · 2026-12-14 · → tumu · NOT
+16-4 bağımsız incelemesi (alt ajan, 0dd592c4): 1 MAJOR, 2 MINOR. Koordinatör kararı: MAJOR-1 (adres başka kökene taşınınca saklı kimlik bilgisi gitmez, `422 secret_required`), 401 durmasının yalnız parola yöntemine uygulanması, bozuk port ve belge düzeltmeleri bu pakette (r1).
+- **FOLLOWUP-278:** değişen bir ekin indirmesi düşerse önceki metni dizinden çıkıyor (`engine.py` ek yolu); önceki ek, yenisi inene kadar dizinde kalmalı. 16-4 öncesinden.
+- **FOLLOWUP-279:** bütün öğeleri 401 alan tam koşu `completed` yazılıyor ve `last_full` sayılıyor; silmeler ve daralan izinler `FULL_SYNC_EVERY_DAYS` kadar gecikebilir. 16-4 öncesinden.
