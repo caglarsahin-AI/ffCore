@@ -919,3 +919,11 @@ Paket: 16-5 · Brief `plan/16-5-dakikalik-takvim.md`. Taban `feat/16-4-atlassian
 16-4 bağımsız incelemesi (alt ajan, 0dd592c4): 1 MAJOR, 2 MINOR. Koordinatör kararı: MAJOR-1 (adres başka kökene taşınınca saklı kimlik bilgisi gitmez, `422 secret_required`), 401 durmasının yalnız parola yöntemine uygulanması, bozuk port ve belge düzeltmeleri bu pakette (r1).
 - **FOLLOWUP-278:** değişen bir ekin indirmesi düşerse önceki metni dizinden çıkıyor (`engine.py` ek yolu); önceki ek, yenisi inene kadar dizinde kalmalı. 16-4 öncesinden.
 - **FOLLOWUP-279:** bütün öğeleri 401 alan tam koşu `completed` yazılıyor ve `last_full` sayılıyor; silmeler ve daralan izinler `FULL_SYNC_EVERY_DAYS` kadar gecikebilir. 16-4 öncesinden.
+
+### K-046-0001 · 2026-12-14 · → tumu · CLAIM
+Paket: 04-6 (FOLLOWUP-280, 281) · Brief `plan/04-6-ek-metni.md`. Taban main; tek alt ajan.
+- **FOLLOWUP-282 (açık, kullanıcı kararı gerekir):** personel verisi kuralı `prsim` adına sabit (`raw_staging.personnel_data`); kaynak ayarı olmalı. Veri sınırı olduğundan D sınıfı.
+- **FOLLOWUP-283:** konsol ve API, süzgeçsiz PRSIM Jira kaynağını kayıtta uyarmıyor; öğeler koşuda `prsim_requires_ner` ile reddediliyor (sızıntı yok). 282 ile birlikte çözülür.
+
+### K-164-0004 · 2026-12-14 · → tumu · NOT
+16-4 (0dd592c4) test-int 16 ailesi: llmaas 90, airgap 90 geçti (`16-4-int-*.log`). r1 düzeltmeleri sonrası yeniden koşulacak. Yığın ffcore-164 açık.
