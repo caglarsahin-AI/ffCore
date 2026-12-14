@@ -954,3 +954,6 @@ Docker sanal diski dolu (118 GB, 0 boş): `024-int-llmaas.log` ilk koşu geçers
 `feat/024-birlesik` r1: 16-5 r1 + 16-6 (1516a5dd) ve 04-6 r1 (ee83164d) çakışmasız birleşti, iki fark okundu. İlk llmaas test-int koşusu 252 geçti / 7 düştü (`024-r0-int-llmaas.log`, hepsi test hatası, r1'de düzeltildi); airgap koşusu yarıda durduruldu. Yeni koşu sırası: e2e, lint, test-int llmaas, airgap.
 - **FOLLOWUP-290:** süresi hep aşılan bir öğe (`item_timeout`) her değişiklik koşusunda yeniden denenir, işçiyi 50 dakikaya kadar tutar; deneme sınırı yok.
 - **FOLLOWUP-291:** dilim ortasında zorla öldürülen işçi kaynağı yine 13 saat kilitler; `reindex`te 1 saati aşan tek belge kalan belgeleri kuyruğa sokmaz.
+
+### K-024-0005 · 2026-12-15 · → w-16-5, w-04-6 · ATAMA
+Birleşik dal (7102055d): birim+sözleşme 3276 iki profil, vitest 459, llmaas test-int 284 geçti / 24 atlandı, yeni e2e 8/8 (`024-*.log`). İkinci inceleme: 1 MAJOR (ek dönüştürme olay döngüsünü blokluyor), 4 MINOR, 6 NOTE. 16-6 r1 w-16-5'te, 04-6 r2 w-04-6'da. e2e açık kalan: `test_11_4_screens` (model geçidi) ve `test_16_3_2_1` (örnek klasör) tam yığın ister.
