@@ -150,6 +150,10 @@ def test_04_6_r1_the_gates_stay_linear_on_a_long_text_of_short_lines():
         "eşik <a ile\nikinci satır\nüçüncü satır > son",
         'bozuk <a href="x metin devam ediyor > son',
         "a <s b> c",
+        # r2: a valid attribute before the open end does not make the rest a tag.
+        'bağlantı <a href="x" sonra gelen metin 5 > 3',
+        'bağlantı <a href="x metin "alıntı" devam ediyor > son',
+        'bağlantı <a title="x < 5\nikinci satır" > son',
     ],
 )
 def test_04_6_r1_an_open_tag_does_not_remove_the_text_after_it(text):
@@ -167,10 +171,35 @@ def test_04_6_r1_real_tags_are_still_removed():
     assert NORMALIZER_CONFIG_ID == "format-v1"
 
 
+@pytest.mark.parametrize(
+    "tag",
+    [
+        "<table border>",
+        '<a href="https://x.example.test/f.pdf" download>',
+        "<span data-x>",
+        '<span aria-hidden data-row-id class="a">',
+        '<script async src="https://x.example.test/a.js">',
+        '<img alt="a < b" src="b.png">',
+        "<img alt='a > b' src=b.png />",
+        '<div style="width: 4px;\n  color: red">',
+        '<iframe allowfullscreen loading="lazy">',
+    ],
+)
+def test_04_6_r2_valid_tags_with_bare_or_quoted_attributes_are_removed(tag):
+    assert clean_markdown(f"bir {tag} iki").split() == ["bir", "iki"]
+
+
 def test_04_6_r1_cleanup_is_linear_on_open_tags():
     started = time.process_time()
     clean_markdown("<p " * 200_000)
     clean_markdown("<p" + " " * 200_000)
     clean_markdown("<a " + "x=y" * 200_000)
     clean_markdown("<a " + "x=y " * 200_000)
+    # r2: brackets inside quotes, quotes that never close, bare names
+    clean_markdown('<a x="<' * 100_000)
+    clean_markdown("<a x='<\" " * 100_000)
+    clean_markdown("<a " + 'x="<>" ' * 100_000)
+    clean_markdown("<a " + "data-x " * 100_000)
+    clean_markdown("<a " + "data-" * 100_000)
+    clean_markdown('<a x="' + "< " * 200_000)
     assert time.process_time() - started < 20
