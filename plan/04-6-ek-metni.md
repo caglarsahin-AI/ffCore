@@ -15,6 +15,8 @@
 3. **Yinelenme kararı eki de görür.** Gövdeleri aynı, kullanılabilir ekleri farklı iki kayıt birbirinin kopyası sayılmaz. Eki olmayan belgelerin `text_hash`'i değişmez.
 4. **Konsolda görünür.** Belge ayrıntısında eklerin listesi: gösterilen ad (personel verisinde `Ek <n>`), dönüştürücü, Kapı 0 ve Kapı 2 sonucu ile gerekçesi. Ham yol ve gerçek ad dönmez. API alanı additive. Gövdesi yetersiz ama ekiyle giren kayıtta gerekçe, ne olduğunu anlatır.
 
+5. **Kısa kayıtta `no_prose` (ek, 14 Aralık 2026; FOLLOWUP-286).** PayCore'un ilk PRSIM diliminde 78 kaydın 13'ü dışarıda, 11'i `no_prose`. Sentetik ölçüm (`state/evidence/noprose-jira-probe-20261214.log`): (a) başlık ve `- Alan: değer` satırları işlev sözcüğü oranını yarıya indiriyor (0,095 → 0,048, eşik 0,05); (b) düzgün ama kısa Türkçe destek metninde listedeki işlev sözcükleri hiç geçmeyebiliyor (oran 0), yalnız (a) bunu düzeltmez. Kural: oran, düz yazı satırları üzerinden hesaplanır (başlık, alan listesi, maske belirteci dışarıda); kısa metinde oran eşiğin altındaysa ve metin cümlelerden oluşuyorsa reddedilmez. Hem belge hem parça düzeyinde, kaynak türünden bağımsız. Küçük tablo, bağlantı listesi, menü/etiket yığını, kod, günlük ve izin verilmeyen dil bugünkü gibi reddedilir. Yeni eşik ayarı yok.
+
 ## Dokunma alanı
 
 `backend/ffcore/knowledge/{ingest,gates,store}.py`, `backend/ffcore/api/{knowledge,knowledge_schemas}.py`, `backend/openapi/04.yaml` ve üretilen tip, `frontend` bilgi tabanı belge ayrıntısı ve `messages/{en,tr}.json`, `docs/{bilgi-tabani,degisiklikler}.md`, testler (`test_04_6_*`). `sources/**` ve veri kaynağı formu başka dallarda: dokunma.
@@ -27,6 +29,7 @@
 | 2 | Silver yeniden üretimi (full, full değil, ön ayar) sonrası ek parçaları ve sıra aynı; satır çoğalmaz; eksik dosya kodlu | integration |
 | 3 | Aynı gövde, farklı ek: ikisi de dizinde; aynı gövde, aynı ek: kopya | integration |
 | 4 | Belge ayrıntısı ekleri gösterir, personel verisinde gerçek ad ve yol hiçbir yanıtta yok | integration + vitest |
+| 6 | Kısa destek kayıtları (oran 0 ve sulanmış oran) girer; olumsuz örneklerin hepsi ve mevcut kapı testleri aynı sonucu verir; önce/sonra karar tablosu raporda | birim |
 | 5 | Birim + sözleşme iki profilde, lint, vitest, tsc yeşil; OpenAPI güncel | `state/evidence/04-6-*` |
 
 ## Geriye dönük etki
