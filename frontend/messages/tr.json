@@ -602,6 +602,8 @@
     "knowledgeBaseHasSources": "Bu bilgi tabanını etkin bir veri kaynağı besliyor; önce kaynağı duraklatın ya da silin.",
     "queueUnavailable": "Senkron kuyruğuna ulaşılamıyor; biraz sonra yeniden deneyin.",
     "runAbandoned": "Koşu bitmeden durdu (işçi yeniden başladı); yeniden başlatın.",
+    "runTimeout": "Koşu, işçinin süre sınırında durduruldu; yeniden başlatın.",
+    "itemTimeout": "Bu öğenin işlenmesi çok uzun sürdü ve atlandı; sonraki koşu yeniden dener.",
     "listingFailed": "Kaynağın listelemesi başarısız oldu; hiçbir şey silinmedi.",
     "countFailed": "Kaynağın öğe sayısı okunamadı; hiçbir şey silinmedi.",
     "identityProviderUnavailable": "Kurumun giriş hizmetine ulaşılamıyor. Biraz sonra yeniden deneyin; sürerse yöneticinize bildirin.",

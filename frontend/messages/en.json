@@ -602,6 +602,8 @@
     "knowledgeBaseHasSources": "An active data source feeds this knowledge base; pause or delete the source first.",
     "queueUnavailable": "The sync queue is not reachable; try again in a moment.",
     "runAbandoned": "The run stopped without finishing (the worker restarted); start it again.",
+    "runTimeout": "The run was stopped at the worker's time limit; start it again.",
+    "itemTimeout": "This item took too long to process and was skipped; the next run tries it again.",
     "listingFailed": "The source's listing failed, so nothing was deleted.",
     "countFailed": "The source's item count could not be read, so nothing was deleted.",
     "identityProviderUnavailable": "The organisation's sign-in service cannot be reached. Try again later; if it continues, tell your administrator.",

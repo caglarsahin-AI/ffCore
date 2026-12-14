@@ -1,10 +1,10 @@
 """The `sync` queue (C10) and the sync worker's minute tick, importable without a worker.
 
-`tick` fails runs left `running` past the job timeout (`run_abandoned`: the worker died; the
-source can sync again, never silently) and starts a raw run for every active source whose
-schedule slot passed (`schedule.due`): a delta, or a full run when the source's last completed
-full run is FULL_SYNC_EVERY_DAYS old (R-16-0013 MINOR-1: a permission narrowed at the source
-and a deletion only a full run sees reach the index without anyone starting one; D4 applies).
+`tick` fails runs left `running` without a sign of life past the job timeout (`run_abandoned`:
+the worker died; the source can sync again, never silently) and starts a raw run for every active
+source whose schedule slot passed (`schedule.due`): a delta, or a full run when the source's last
+completed full run is FULL_SYNC_EVERY_DAYS old (R-16-0013 MINOR-1: a permission narrowed at the
+source and a deletion only a full run sees reach the index without anyone starting one; D4 applies).
 A source with an active run keeps it (the partial unique index); the slot is taken by that run.
 A source whose last sign-in was refused is not started (16-5, `sign_in_refused`): a schedule every
 few minutes would repeat an expired password until the account is locked.
@@ -112,6 +112,8 @@ async def tick(
             )
         ).all()
         for run in stale:
+            if await engine.last_activity(session, run) >= now - ABANDON_AFTER:
+                continue  # a long silver or gold run that goes on in slices (16-6)
             run.status, run.error, run.ended_at = "failed", "run_abandoned", now
             abandoned += 1
         await session.commit()

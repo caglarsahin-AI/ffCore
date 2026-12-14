@@ -30,11 +30,13 @@ when the source system is unreachable or gone, and for a kind with no filter nar
 
 import asyncio
 import hashlib
+import json
 import logging
 import shutil
+import time
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -46,7 +48,7 @@ from sqlalchemy.exc import IntegrityError
 from ffcore.core import db
 from ffcore.core.config import Settings
 from ffcore.core.secrets import decrypt_json
-from ffcore.knowledge import ingest, raw_staging, removal
+from ffcore.knowledge import ingest, jobs, raw_staging, removal
 from ffcore.knowledge.jobs import JobQueue
 from ffcore.knowledge.vectorstore.base import VectorStore, VectorStoreError
 from ffcore.models.identity import ProjectMember, User
@@ -402,7 +404,7 @@ async def _raw(ctx: _RawContext, *, store: VectorStore, ingest_queue) -> dict:
     since = None
     if run.mode == "delta" and state is not None and state.cursor:
         since = state.cursor if token else datetime.fromisoformat(state.cursor)
-    listing_ok, cancelled = True, False
+    listing_ok, cancelled, listing_error = True, False, None
     try:
         n = 0
         async for item in ctx.driver.list_changes(since):
@@ -413,8 +415,8 @@ async def _raw(ctx: _RawContext, *, store: VectorStore, ingest_queue) -> dict:
             await _raw_item(ctx, item)
     except Exception as exc:  # the listing broke: no deletion, no cursor move
         listing_ok = False
-        code = exc.code if isinstance(exc, SourceError) else "listing_failed"
-        stats.error(None, code, _detail(exc))
+        listing_error = exc.code if isinstance(exc, SourceError) else "listing_failed"
+        stats.error(None, listing_error, _detail(exc))
     if cancelled:
         await _finish(run.id, stats, status="cancelled", count_before=count_before)
         return {"status": "cancelled"}
@@ -454,7 +456,8 @@ async def _raw(ctx: _RawContext, *, store: VectorStore, ingest_queue) -> dict:
             run.id,
             stats,
             status=status,
-            error=None if listing_ok else stats.errors[-1]["code"],
+            # What broke the listing, not what came after it: the schedule reads it (16-5).
+            error=listing_error,
             count_before=count_before,
             count_after=count_after,
             prune_decision=decision.decision,
@@ -1069,6 +1072,106 @@ async def _pending_silver(session, source_id: uuid.UUID) -> bool:
 # --- silver and gold (ingest worker) -------------------------------------------------------
 
 
+class _Cancelled(Exception):
+    """Someone cancelled the run between two items."""
+
+
+@dataclass
+class _Progress:
+    """Where a silver or gold run stands between its slices (16-6, BUG-288). It is kept as JSON
+    in the cursor of the layer's own `source_sync_state` row while the run is active (nothing
+    else reads a silver or gold cursor); the end of the run puts a time back."""
+
+    run: str
+    after: str | None = None  # silver: the last external_id done; gold: `reindex_gold`'s position
+    waiting: bool = False  # between two slices: the next message may take the run
+    at: str = ""  # the last time a slice started or stopped
+    previous: str | None = None  # the cursor before this run
+
+    @classmethod
+    def read(cls, cursor: str | None) -> "_Progress | None":
+        return cls(**json.loads(cursor)) if cursor and cursor.startswith("{") else None
+
+    def write(self) -> str:
+        return json.dumps(asdict(self))
+
+
+async def _claim_layer(run_id: uuid.UUID) -> tuple[SyncRun, DataSource, _Progress, Stats]:
+    """Takes a queued run, or a run waiting between two slices, under the run's row lock: of two
+    messages for one run only one works on it, the other is refused `run_not_queued`."""
+    async with db.session_scope() as session:
+        run = await session.get(SyncRun, run_id, with_for_update=True)
+        if run is None:
+            raise LookupError(f"sync run {run_id} not found")
+        if run.layer not in ("silver", "gold"):
+            raise SourceError("run_not_queued", f"run {run_id} is not a silver or gold run")
+        state = await _cursor(session, run.data_source_id, run.layer)
+        if state is None:
+            state = SourceSyncState(data_source_id=run.data_source_id, layer=run.layer)
+            session.add(state)
+        progress = _Progress.read(state.cursor)
+        if run.status == "queued":
+            # A run that ended without its worker (`run_abandoned`) leaves its progress behind.
+            previous = progress.previous if progress else state.cursor
+            progress = _Progress(run=str(run.id), previous=previous)
+            run.status, run.started_at = "running", _now()
+        elif not (
+            run.status == "running"
+            and progress is not None
+            and progress.run == str(run.id)
+            and progress.waiting
+        ):
+            raise SourceError("run_not_queued", f"run {run_id} is {run.status} ({run.layer})")
+        progress.waiting, progress.at = False, _now().isoformat()
+        state.cursor = progress.write()
+        stats = Stats(**{name: getattr(run, name) for name in Stats().columns()})
+        stats.errors = list(stats.errors or [])
+        source = await session.get(DataSource, run.data_source_id)
+        await session.commit()
+        session.expunge_all()
+    return run, source, progress, stats
+
+
+async def _pause_layer(run: SyncRun, stats: Stats, progress: _Progress) -> None:
+    """The run waits for its next slice: the counters so far are visible, anyone may take it."""
+    async with db.session_scope() as session:
+        row = await session.get(SyncRun, run.id, with_for_update=True)
+        if row.status != "running":
+            raise SourceError("run_not_queued", f"run {run.id} is {row.status}")
+        for name, value in stats.columns().items():
+            setattr(row, name, value)
+        progress.waiting, progress.at = True, _now().isoformat()
+        (await _cursor(session, run.data_source_id, run.layer)).cursor = progress.write()
+        await session.commit()
+
+
+async def _end_layer(
+    run: SyncRun, stats: Stats, progress: _Progress, status: str, error: str | None = None
+) -> dict:
+    async with db.session_scope() as session:
+        if status == "completed" and not _item_errors(stats):
+            await _advance(session, run.data_source_id, run.layer, run.started_at.isoformat())
+        else:
+            state = await _cursor(session, run.data_source_id, run.layer)
+            state.cursor = progress.previous
+        await _finish(run.id, stats, status=status, error=error, session=session)
+        await session.commit()
+    if status == "completed":
+        return {"status": status, **stats.columns()}
+    return {"status": status} if error is None else {"status": status, "error": error}
+
+
+async def last_activity(session, run: SyncRun) -> datetime:
+    """When a running run last showed life: a silver or gold run starts or stops a slice every
+    few minutes, however long it takes as a whole."""
+    if run.layer != "raw":
+        state = await _cursor(session, run.data_source_id, run.layer)
+        progress = _Progress.read(state.cursor) if state is not None else None
+        if progress is not None and progress.run == str(run.id):
+            return datetime.fromisoformat(progress.at)
+    return run.started_at
+
+
 async def run_layer(
     run_id: uuid.UUID,
     *,
@@ -1076,37 +1179,61 @@ async def run_layer(
     store: VectorStore,
     embed_client,
     convert: Callable = ingest.convert_bounded,
+    ingest_queue: JobQueue | None = None,
+    slice_s: float | None = None,
 ) -> dict:
-    async with db.session_scope() as session:
-        layer = await session.scalar(select(SyncRun.layer).where(SyncRun.id == run_id))
-    if layer not in ("silver", "gold"):
-        raise SourceError("run_not_queued", f"run {run_id} is not a silver or gold run")
-    run, source = await _begin(run_id, layer)
-    stats = Stats()
-    if not await _kb_alive(source):
-        stats.error(None, "kb_deleted", "the source's knowledge base was deleted")
-        await _finish(run.id, stats, status="failed", error="kb_deleted")
-        return {"status": "failed", "error": "kb_deleted"}
+    """One silver or gold run, or its next slice: with an `ingest_queue` the run stops between two
+    items after `slice_s` (`jobs.SLICE_S`) and queues itself again, behind what waits there
+    (16-6). Without a queue it runs to its end."""
+    began = time.monotonic()
+    run, source, progress, stats = await _claim_layer(run_id)
+    if ingest_queue is None:
+        slice_s = None
+    elif slice_s is None:
+        slice_s = jobs.SLICE_S
     try:
-        if layer == "gold":
-            await _gold(run, source, stats, settings, store, embed_client)
+        if not await _kb_alive(source):
+            stats.error(None, "kb_deleted", "the source's knowledge base was deleted")
+            return await _end_layer(run, stats, progress, "failed", "kb_deleted")
+        if await _cancel_requested(run.id):
+            raise _Cancelled()
+        if run.layer == "gold":
+            more = await _gold(run, source, stats, settings, store, embed_client, progress, slice_s)
         else:
-            await _silver(run, source, stats, settings, store, embed_client, convert)
+            more = await _silver(
+                run, source, stats, settings, store, embed_client, convert, progress, slice_s
+            )
+    except _Cancelled:
+        return await _end_layer(run, stats, progress, "cancelled")
+    except asyncio.CancelledError:
+        # The worker cancels a job at its time limit, and at its own shutdown; arq runs the job
+        # again only after a shutdown, and that job then takes the waiting run.
+        if time.monotonic() - began >= jobs.INGEST_JOB_TIMEOUT_S - 5:
+            log.error("source_layer_timeout source=%s run=%s", source.id, run.id)
+            stats.error(None, "run_timeout", "the worker's job limit")
+            await _end_layer(run, stats, progress, "failed", "run_timeout")
+        else:
+            await _pause_layer(run, stats, progress)
+        raise
     except Exception as exc:
         code = exc.code if isinstance(exc, SourceError | VectorStoreError) else "layer_failed"
         log.exception("source_layer_failed source=%s run=%s", source.id, run.id)
         stats.error(None, code, _detail(exc))
-        await _finish(run.id, stats, status="failed", error=code)
-        return {"status": "failed", "error": code}
-    async with db.session_scope() as session:
-        if not _item_errors(stats):
-            await _advance(session, source.id, layer, run.started_at.isoformat())
-        await _finish(run.id, stats, status="completed", session=session)
-        await session.commit()
-    return {"status": "completed", **stats.columns()}
+        return await _end_layer(run, stats, progress, "failed", code)
+    if not more:
+        return await _end_layer(run, stats, progress, "completed")
+    await _pause_layer(run, stats, progress)
+    try:
+        await ingest_queue.enqueue(SOURCE_LAYER_JOB, str(run.id))
+    except Exception:
+        log.exception("source_layer_enqueue_failed source=%s run=%s", source.id, run.id)
+        return await _end_layer(run, stats, progress, "failed", "enqueue_failed")
+    log.info("source_layer_slice source=%s run=%s listed=%d", source.id, run.id, stats.listed)
+    return {"status": "running", **stats.columns()}
 
 
-async def _silver_items(source_id: uuid.UUID, full: bool) -> list[SourceItem]:
+async def _silver_items(source_id: uuid.UUID, full: bool, after: str | None) -> list[SourceItem]:
+    """The items a silver run still has to do, in the one order every slice uses."""
     async with db.session_scope() as session:
         statement = select(SourceItem).where(
             SourceItem.data_source_id == source_id,
@@ -1114,6 +1241,8 @@ async def _silver_items(source_id: uuid.UUID, full: bool) -> list[SourceItem]:
             SourceItem.gate0_status == "ok",
             SourceItem.raw_path.is_not(None),
         )
+        if after is not None:
+            statement = statement.where(SourceItem.external_id > after)
         if not full:
             statement = statement.where(
                 SourceItem.silver_hash.is_distinct_from(SourceItem.content_hash)
@@ -1123,26 +1252,42 @@ async def _silver_items(source_id: uuid.UUID, full: bool) -> list[SourceItem]:
     return items
 
 
-async def _silver(run, source, stats, settings, store, embed_client, convert) -> None:
+async def _silver(
+    run, source, stats, settings, store, embed_client, convert, progress, slice_s
+) -> bool:
+    """Works until `slice_s` is over, at least one item; True when items are left. `progress` and
+    `stats` change together, after each item: whatever stops the run finds both right."""
     driver = make_driver(source, settings)
+    end = None if slice_s is None else time.monotonic() + slice_s
     try:
-        for item in await _silver_items(source.id, run.mode == "full"):
-            stats.listed += 1
+        items = await _silver_items(source.id, run.mode == "full", progress.after)
+        for n, item in enumerate(items, 1):
+            if n > 1 and await _cancel_requested(run.id):
+                raise _Cancelled()
+            limit = asyncio.timeout(jobs.ITEM_TIMEOUT_S)
             try:
-                created = await _silver_item(
-                    item, source, driver, settings, store, embed_client, convert
-                )
+                async with limit:
+                    created = await _silver_item(
+                        item, source, driver, settings, store, embed_client, convert
+                    )
             except Exception as exc:
                 known = isinstance(exc, SourceError | VectorStoreError)
                 code = exc.code if known else "ingest_failed"
+                if isinstance(exc, TimeoutError) and limit.expired():
+                    code = "item_timeout"
                 if not isinstance(exc, SourceError):
                     log.exception("source_silver_failed source=%s item=%s", source.id, item.id)
                 stats.error(item.external_id, code, _detail(exc))
-                continue
-            if created:
-                stats.added += 1
             else:
-                stats.updated += 1
+                if created:
+                    stats.added += 1
+                else:
+                    stats.updated += 1
+            stats.listed += 1
+            progress.after = item.external_id
+            if end is not None and n < len(items) and time.monotonic() >= end:
+                return True
+        return False
     finally:
         await driver.aclose()
 
@@ -1226,7 +1371,8 @@ async def _mark_silver(item: SourceItem, document_id: uuid.UUID) -> bool:
     return created
 
 
-async def _gold(run, source, stats, settings, store, embed_client) -> None:
+async def _gold(run, source, stats, settings, store, embed_client, progress, slice_s) -> bool:
+    """One slice of the source's documents; True when documents are left."""
     async with db.session_scope() as session:
         document_ids = list(
             (
@@ -1246,7 +1392,11 @@ async def _gold(run, source, stats, settings, store, embed_client) -> None:
         store=store,
         embed_client=embed_client,
         document_ids=document_ids,
+        position=progress.after,
+        slice_s=slice_s,
     )
-    stats.listed = report.documents
-    stats.updated = report.documents
-    stats.reused = report.reused
+    stats.listed += report.documents
+    stats.updated += report.documents
+    stats.reused += report.reused
+    progress.after = report.position
+    return report.position is not None
