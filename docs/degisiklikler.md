@@ -4,6 +4,21 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-14 · 16-4 · Confluence and Jira Server/Data Center with a user name and password
+
+- **What:** a `deployment: server` source takes either `{"token"}` (as before) or
+  `{"username", "password"}` (HTTP Basic), for versions without personal access tokens (Confluence
+  before 7.9, Jira before 8.14). A password needs an `https` `base_url`: an `http` address is
+  `422 secret_invalid` at registration, on a later change of the address and in a run. The password
+  is stored encrypted and returned as `***`. Cloud sources are unchanged. Not yet tried against a
+  real Confluence 6.x.
+- **API clients:** a `secret` must hold exactly one method. A `token` together with a lone `email`
+  or `api_token` was accepted before (the extra field was ignored) and is now `422 secret_invalid`.
+- **What to do:** nothing for existing sources; no migration and no new setting. Keep a token where
+  the server has them. For a password, use a dedicated read-only account, and pause the source
+  before the password expires: repeated wrong passwords can lock the account. Details:
+  [veri-kaynaklari.md](veri-kaynaklari.md#confluence).
+
 ## 2026-12-14 · 12 · `backup.sh` and `restore.sh` are executable
 
 - **What:** `deploy/backup.sh`, `deploy/restore.sh` and `deploy/offline/wheels.sh` had no execute
