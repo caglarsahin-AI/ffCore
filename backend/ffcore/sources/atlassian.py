@@ -27,6 +27,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 
+import httpx2
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -99,12 +100,24 @@ class BaseUrl(BaseModel):
     @field_validator("base_url")
     @classmethod
     def _url(cls, value: str) -> str:
-        parts = urlsplit(value.strip())
+        value = value.strip()
+        # Before any parsing: urlsplit drops tabs and line breaks, the HTTP client refuses them.
+        if any(unicodedata.category(char)[0] in "CZ" for char in value):
+            raise ValueError("base_url must not contain spaces or control characters")
+        parts = urlsplit(value)
         if parts.scheme not in ("https", "http") or not parts.hostname:
             raise ValueError("base_url must be an http(s) URL")
         if parts.username or parts.password or parts.query or parts.fragment:
             raise ValueError("base_url must not carry credentials, a query or a fragment")
-        return value.strip().rstrip("/")
+        # An address no client can use is refused here, not at the first run (`port` raises on a
+        # number out of range and on no number at all).
+        if parts.port == 0 or ".." in parts.hostname or parts.hostname.startswith("."):
+            raise ValueError("base_url has an invalid host or port")
+        try:
+            httpx2.URL(value)
+        except httpx2.InvalidURL:
+            raise ValueError("base_url has an invalid host or port") from None
+        return value.rstrip("/")
 
 
 def check_secret(deployment: str | None, base_url: str | None, secret: dict | None) -> None:
