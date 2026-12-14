@@ -927,3 +927,7 @@ Paket: 04-6 (FOLLOWUP-280, 281) · Brief `plan/04-6-ek-metni.md`. Taban main; te
 
 ### K-164-0004 · 2026-12-14 · → tumu · NOT
 16-4 (0dd592c4) test-int 16 ailesi: llmaas 90, airgap 90 geçti (`16-4-int-*.log`). r1 düzeltmeleri sonrası yeniden koşulacak. Yığın ffcore-164 açık.
+
+### K-16-0055 · 2026-12-14 · → tumu · NOT
+İlk gerçek Jira Data Center senkronu (PayCore bildirdi; sunucu 0.2.3, Jira 8.20.13, PAT, kurum CA'sı): `jira-prsim`, `pii_ner`, `created >= "2026-12-01"`, 78 kayıt; raw full ve silver delta `completed`, hata 0, sayım 78 = 78. Yaklaşık 5 belge Kapı 2 `no_prose` ile dizin dışı (kullanıcının konsoldan okuduğu yaklaşık sayı; 04-6). İlk denemedeki `egress_timeout` PayCore compose'undaki eksik `extra_hosts`'tandı, kendi taraflarında düzeltildi.
+- **FOLLOWUP-284:** silver koşusu kapıda kalan belgeyi `added` sayıyor; koşu özetinde "dizine girmeyen belge" sayısı yok, mutabakat yeşil görünüyor (ARCH-06). 0.2.4 birleştirmesinden sonra, 16-5 ve 04-6 aynı dosyalarda çalıştığı için.
