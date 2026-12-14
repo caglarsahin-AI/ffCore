@@ -274,19 +274,25 @@ or a field of the other deployment is `422 secret_invalid`.
   registered and when its address is changed later; a run checks again before it sends anything. A
   server with only `http` needs TLS in front of it first. For a certificate from a corporate CA see
   the next paragraph.
+- **The credentials stay with their server.** When `base_url` moves to another origin (scheme, host
+  or port), the credentials must be given again in full, whatever the method: left out or sent
+  back as `***` is `422 secret_required` and nothing is changed. A change of the path keeps them.
 - **Use a dedicated, read-only account** that sees only the spaces or projects the source should
   read: not a person's account, and never an administrator's. Do not use it anywhere else.
 - **A wrong password can lock the account.** After a few failed sign-ins Confluence and Jira ask
   for a CAPTCHA, which FFCore cannot answer, and a directory (AD/LDAP) may lock the account. A
-  refused request (401, 403) is not repeated, and after a 401 a run sends nothing more with that
-  credential. This holds when the password changes in the middle of a run too: the pages not yet
-  read get `source_auth_failed`, nothing is deleted, and the next run with the right password
-  reads them. (A 403 on one page does not stop the others.) But every scheduled run and every
-  connection test is one more failed sign-in. So when the password expires or is about to change,
-  **pause the source or set its schedule to manual first**, change the password, save it in the
-  source, test the connection once, then turn the schedule on again. If a sync is running, let it
-  end or cancel it before the change; otherwise it stops reading at its next request. If the right
-  password is still refused, sign in once in a browser with that account to clear the CAPTCHA, or
+  refused request (401, 403) is not repeated, and after a 401 a run that signs in with a password
+  sends nothing more with it. This holds when the password changes in the middle of a run too: the
+  pages not yet read get `source_auth_failed`, no document is deleted, and the next run with the
+  right password reads them. One exception: when the 401 answers the download of an attachment
+  that had changed, the page is indexed without that attachment's text until the next good run.
+  (A 403 on one page does not stop the others. With a token or on Cloud nothing gets locked, so a
+  401 ends only its own request.) But every scheduled run and every connection test is one more
+  failed sign-in, and so is each source that shares the account. So when the password expires or
+  is about to change, **pause every source that uses this account, or set their schedules to
+  manual, first**, change the password, save it in each of them, test the connection once, then
+  turn the schedules on again. If a sync is running, let it end or cancel it before the change;
+  otherwise it stops reading at its next request. If the right password is still refused, sign in once in a browser with that account to clear the CAPTCHA, or
   ask the directory's administrator to unlock it.
 
 Sign-in with a password has been tested against a simulated server only; it has not yet been tried
@@ -394,7 +400,8 @@ then a coded error (`rate_limited`, `source_unavailable`); a `Retry-After` that 
 finite number of seconds falls back to the exponential wait. A link the source returns that
 points to another host is not followed (`foreign_url`); a next link or page token seen before
 is `pagination_loop`. Wrong credentials are `source_auth_failed` on the connection test and in
-the run; a refused request is not repeated, and after a 401 the run asks the source nothing more.
+the run; a refused request is not repeated, and after a 401 a run that signs in with a
+user name and password asks the source nothing more.
 
 The Jira sample `data/samples/openapi/jira.yaml` (search, get, create, comment) can be published
 as agent tools through the OpenAPI → MCP road (05b); publish create and comment with approval.
@@ -532,8 +539,9 @@ Error codes: `path_outside_base` (400), `fs_source_superadmin_only` (403),
 `sync_running`, `sync_run_finished`,
 `knowledge_base_has_sources` (409), `queue_unavailable` (503). Run errors (in the run row):
 `prune_refused` (with the count, ratio, limit and source count; a delta adds `cursor kept`),
-`kb_deleted`, `count_failed`, `listing_failed`, `prune_failed`, `raw_failed`, `empty_failed`,
-`run_abandoned`.
+`kb_deleted`, `driver_failed` (the source could not be opened with what is stored, for example
+after a change of `FERNET_KEY`; the connection test answers it too), `count_failed`,
+`listing_failed`, `prune_failed`, `raw_failed`, `empty_failed`, `run_abandoned`.
 Confluence/Jira (16-2): `source_auth_failed`, `source_not_found`, `source_query_refused`,
 `source_unavailable`, `source_bad_response`, `rate_limited`, `foreign_url`, `attachment_gone`,
 `attachment_download_failed`, `pagination_loop`, `endpoint_is_platform` (400 at registration).
