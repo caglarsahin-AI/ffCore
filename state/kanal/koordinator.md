@@ -935,3 +935,6 @@ Paket: 04-6 (FOLLOWUP-280, 281) · Brief `plan/04-6-ek-metni.md`. Taban main; te
 ### K-16-0056 · 2026-12-14 · → tumu · NOT
 PRSIM dilimi ek dökümü (PayCore, yalnız üst veri): 78 kaydın 52'sinde ek var; 109 ekin 82'si png, 13'ü xlsx (95'i Kapı 0 `out_of_scope`); çevrilebilir 14 ek 12 kayıtta. 04-6'nın bu dilimdeki üst sınırı 12 kayıt.
 - **FOLLOWUP-285 (açık, kullanıcı kararı gerekir):** görsel ve hesap tablosu eklerini okuma. PaddleOCR `tr` kurulu ama yalnız taranmış PDF'te kullanılıyor; görsel ve xlsx `scope.OUT_OF_SCOPE` ile bilerek dışarıda (PayCore ölçümü: 1.434 PNG'den 46 kullanılabilir parça). Ekran görüntüsünde kart/kişi verisi olabilir ve OCR hatası maskeyi kaçırabilir: veri sınırı, D sınıfı. Açılırsa kaynak başına açık tercih, varsayılan kapalı, önce küçük ölçüm.
+
+### K-16-0057 · 2026-12-14 · → tumu · NOT
+PRSIM dilimindeki 11 `no_prose` kaydının dökümü (PayCore, yalnız sayı): 04-6 madde 5 ve ek kuralıyla girmesi beklenen yaklaşık 7; gerçekten boş 1; uzun liste/döküm görünümlü 3 (biri kullanılabilir ekiyle girebilir). Kalan 2 reddin nedeni bilinmiyor. Beklenti, kanıt değil: 0.2.4 sonrası tam silver koşusuyla ölçülür. PRSIM'in tamamı 0.2.4'ten sonra (PayCore koordinatörünün bildirdiği karar; kullanıcı ona bırakmış).
