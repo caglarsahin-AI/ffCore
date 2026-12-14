@@ -15,7 +15,7 @@ consumer's own compose stack, offline, on CPU. Whoever does the next installatio
 **Status (2026-12-14):** names and values come from the consumer's `compose.ffcore.yml` and runbook
 (paycoreLLM `44adaa9`) and were checked against FFCore's `.env.example` and
 `scripts/m3_preflight.py`. On the server `.env` passed the `config --quiet` check below, and the
-images and models are in place; the image id check is open (containerd, below). The FFCore stack
+images and models are in place and match FFCore's lists (how: containerd, below). The FFCore stack
 has **not started there yet**, and the preflight has not run; what is not verified says so.
 
 ## Places
@@ -173,7 +173,9 @@ give the deploy script that commit; with the old one, `verify.sh` fails on the i
 There `docker image inspect` gives the manifest digest, not the config digest that `images.txt`
 lists. `verify.sh` of the `0.2.3` tag therefore failed with `id differs` on all 11 images, with
 nothing wrong in the images. Use `verify.sh` from a later FFCore commit. The fix has not run on a
-containerd server yet. The preflight and the smoke test do not compare image ids.
+containerd server yet. On the PayCore server the ids were compared by hand through the registry
+(local manifest digest, `docker manifest inspect <repo>@<digest>`, its `config.digest` against
+`images.txt`): all 11 match. The preflight and the smoke test do not compare image ids.
 
 ### Registry and disk
 
