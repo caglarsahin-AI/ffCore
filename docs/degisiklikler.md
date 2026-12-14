@@ -12,6 +12,8 @@ if anything.
   `422 secret_invalid` at registration, on a later change of the address and in a run. The password
   is stored encrypted and returned as `***`. Cloud sources are unchanged. Not yet tried against a
   real Confluence 6.x.
+- **Confluence and Jira, every method:** once the source answers 401, the run sends it nothing
+  more (the remaining items get `source_auth_failed`); before, each item asked again.
 - **API clients:** a `secret` must hold exactly one method. A `token` together with a lone `email`
   or `api_token` was accepted before (the extra field was ignored) and is now `422 secret_invalid`.
 - **What to do:** nothing for existing sources; no migration and no new setting. Keep a token where

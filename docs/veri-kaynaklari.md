@@ -278,11 +278,14 @@ or a field of the other deployment is `422 secret_invalid`.
   read: not a person's account, and never an administrator's. Do not use it anywhere else.
 - **A wrong password can lock the account.** After a few failed sign-ins Confluence and Jira ask
   for a CAPTCHA, which FFCore cannot answer, and a directory (AD/LDAP) may lock the account. A
-  refused request (401, 403) is not repeated, and a run whose first request is refused stops there
-  with `source_auth_failed`; but every scheduled run and every connection test is one more failed
-  sign-in. So when the password expires or is about to change, **pause the source or set its
-  schedule to manual first**, wait for a running sync to end (or cancel it), change the password,
-  save it in the source, test the connection once, then turn the schedule on again. If the right
+  refused request (401, 403) is not repeated, and after a 401 a run sends nothing more with that
+  credential. This holds when the password changes in the middle of a run too: the pages not yet
+  read get `source_auth_failed`, nothing is deleted, and the next run with the right password
+  reads them. (A 403 on one page does not stop the others.) But every scheduled run and every
+  connection test is one more failed sign-in. So when the password expires or is about to change,
+  **pause the source or set its schedule to manual first**, change the password, save it in the
+  source, test the connection once, then turn the schedule on again. If a sync is running, let it
+  end or cancel it before the change; otherwise it stops reading at its next request. If the right
   password is still refused, sign in once in a browser with that account to clear the CAPTCHA, or
   ask the directory's administrator to unlock it.
 
@@ -391,7 +394,7 @@ then a coded error (`rate_limited`, `source_unavailable`); a `Retry-After` that 
 finite number of seconds falls back to the exponential wait. A link the source returns that
 points to another host is not followed (`foreign_url`); a next link or page token seen before
 is `pagination_loop`. Wrong credentials are `source_auth_failed` on the connection test and in
-the run; a refused request is not repeated.
+the run; a refused request is not repeated, and after a 401 the run asks the source nothing more.
 
 The Jira sample `data/samples/openapi/jira.yaml` (search, get, create, comment) can be published
 as agent tools through the OpenAPI → MCP road (05b); publish create and comment with approval.
