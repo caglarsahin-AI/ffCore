@@ -153,6 +153,93 @@ REJECTED = {
 }
 
 
+# Synthetic texts in the sizes measured on real records that were left out (characters, words and
+# function-word ratio of description and comments; no real text was seen). Written as tickets
+# are: greetings, signatures, device names, links, and lines without a full stop.
+_HALF_TABLE = "\n".join(
+    f"| Terminal {n:02d} | Mağaza {n:02d} | Seri numarası 4{n:04d} | Yazılım sürümü |"
+    for n in range(8)
+)
+SHAPES = {
+    "262 characters, 32 words, 0.063": (
+        "Merhaba,\n\nMağazadaki terminal bu sabah açılmadı. Elektrik bağlantısı kontrol edildi, "
+        "sorun görülmedi. Cihaz için yerinde destek rica ederim.\n\nTeşekkürler",
+        "Ekip yönlendirildi, adaptör değiştirildi. Terminal açıldı, deneme satışı yapıldı. "
+        "Kayıt kapatılıyor.",
+    ),
+    "178 characters, 21 words, 0.048": (
+        "Kullanıcı raporlama ekranına giremiyor ve yetki uyarısı alıyor",
+        "Yetki grubu güncellendi. Kullanıcı ekranı açabildi, rapor indirildi. Kayıt kapatıldı.",
+    ),
+    "205 characters, 25 words, 0.080": (
+        "Yeni başlayan personel için e-posta hesabı açılması gerekiyor. Hesap bilgileri birim "
+        "yöneticisine iletilmeli.",
+        "Hesap açıldı ve bilgiler yöneticiye iletildi. Kayıt kapatılıyor.",
+    ),
+    "264 characters, 27 words, 0": (
+        "Merhabalar,\n\nSunucuda disk alanı doldu, yedekleme işi yarıda kesildi\nEski yedeklerin "
+        "silinmesi gerekiyor\n\nİyi çalışmalar",
+        "Eski yedekler arşivlendi, disk alanı genişletildi\nYedekleme işi yeniden başlatıldı, "
+        "başarıyla tamamlandı",
+    ),
+    "190 characters, 17 words, 0": (
+        "Raporlama bağlantısı açılmıyor: https://raporlama.example.test/panel/gunluk?sube=1042",
+        "Sertifika yenilendi, bağlantı kontrol edildi. Kullanıcı bilgilendirildi, rapor ekranı "
+        "açılıyor.",
+    ),
+    "463 characters, 53 words, 0.038": (
+        "Kasada fiş yazıcısı kağıt sıkıştırıyor. Yazıcı kapağı açılıp kağıt rulosu yeniden "
+        "yerleştirildi, sonuç değişmedi. Mağaza yöneticisi yedek yazıcı talep ediyor. Satış "
+        "işlemleri şimdilik yan kasada sürdürülüyor.",
+        "Teknik ekip mağazaya yönlendirildi. Kesici bıçak arızası tespit edildi, yazıcı "
+        "değiştirildi. Arızalı cihaz ve yedek parça formu depoya gönderildi. Deneme satışı "
+        "yapıldı, fiş çıktısı alındı. Mağaza yöneticisi bilgilendirildi, kayıt bu nedenle "
+        "kapatılıyor.",
+    ),
+    "1061 characters, 109 words, 0.055, half a table": (
+        "Aşağıdaki terminallerde yazılım güncellemesi yarıda kalıyor ve cihazlar yeniden "
+        "başlıyor. Mağaza ekipleri gün içinde satış yapamıyor. Bu güncelleme için gece saatleri "
+        "uygun görülüyor.\n\n" + _HALF_TABLE,
+        "Güncelleme gece tekrar başlatıldı. Bütün terminaller yeni sürümle açıldı ve deneme "
+        "satışları yapıldı. Sorun yaşayan mağaza olmadı, ek işlem gerekmedi. "
+        "Mağazalar ve saha ekibi bilgilendirildi, kayıt kapatılıyor.",
+    ),
+}
+DUMP_ROWS = ("Ankara Çankaya", "İzmir Konak", "Bursa Nilüfer", "Antalya Muratpaşa")
+DUMPS = {
+    "44 lines, 0": "\n".join(f"{DUMP_ROWS[n % 4]} Terminal Seri {n * 7919:08d}" for n in range(44)),
+    "status rows": "\n".join(
+        f"{DUMP_ROWS[n % 4]} terminal {n:03d} kurulum tamamlandı" for n in range(44)
+    ),
+    "log without a level": "\n".join(
+        f"servis{n % 3} bağlantı kuruldu oturum {n * 31} açıldı" for n in range(40)
+    ),
+}
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+def test_04_6_5_the_measured_shapes_come_in(shape):
+    text = record("Destek kaydı", *SHAPES[shape])
+    document = gates.document_quality(text, title="DEMO-1.md", has_attachment_text=False)
+    assert document == ("ok", None)
+    assert gates.text_quality(text, title=None) == ("ok", None)
+
+
+@pytest.mark.parametrize("dump", DUMPS)
+def test_04_6_5_a_dump_without_sentences_stays_out(dump):
+    for text in (DUMPS[dump], record("Döküm", DUMPS[dump])):
+        status, reason = gates.text_quality(text, title=None)
+        assert reason == "no_prose"
+        assert status == ("flagged" if len(text) >= 2000 else "skipped")
+    assert not gates.turkish_sentences(DUMPS[dump])
+
+
+def test_04_6_5_an_empty_description_stays_out():
+    text = record("Yazıcı", "-")
+    verdict = gates.document_quality(text, title="DEMO-1.md", has_attachment_text=False)
+    assert verdict == ("skipped", "no_prose")
+
+
 @pytest.mark.parametrize("name", ADMITTED)
 def test_04_6_5_short_records_are_prose_at_both_levels(name):
     text = ADMITTED[name]
