@@ -42,7 +42,22 @@ make sync PROJECT=<project key> SOURCE=<source key> LAYER=gold MODE=full
 ```
 
 `make sync` queues the run like the screen's "Sync now" and prints its id. A queued run can be
-cancelled; a running raw run stops between two items (no deletion, no cursor move).
+cancelled; a running raw run stops between two items (no deletion, no cursor move), a silver run
+after the document it is working on, a gold run after its current slice. What was finished stays;
+the next silver delta does the rest. A new **full** run starts from the beginning.
+
+**Long silver and gold runs.** The ingest worker does one job at a time. A silver or gold run works
+for about five minutes, then goes to the end of the queue and continues when its turn comes again,
+so uploaded documents are not held up for hours. It stays one run in the history: status `running`,
+with counters and errors that grow after every slice, and it ends only after the last one. It may
+take days. In a silver run one item may take up to 50 minutes; above that it is recorded as
+`item_timeout`, the run goes on, and the next run tries the item again. A run that still meets the
+worker's limit of one hour (for example one very large document in a gold run) ends as
+`run_timeout`. When the worker is restarted the
+normal way, the same run goes on afterwards. `make reindex` and **Rebuild a layer** work in slices
+in the same way; they have no run in the history, the worker log shows their progress
+(`reindex_slice`). A single document that takes longer than an hour stops such a rebuild with an
+error in that log.
 
 ## Schedule
 
@@ -64,12 +79,16 @@ otherwise a full run is started by a person. A source
 that has never synced is not started by the schedule: run the first full sync yourself, before
 users rely on the knowledge base. The sync worker checks schedules once a minute; a slot missed
 while it was down runs once. A run left `running` longer than the job limit (13 hours) is failed
-`run_abandoned` so the source can sync again.
+`run_abandoned` so the source can sync again; for a silver or gold run the 13 hours count from its
+last slice, not from its start.
 
 **Every few minutes.** No run starts while the source's previous one is still going; the slots
 missed meanwhile become one run. Each run sends requests to the source even when nothing is new,
 and on a CPU installation converting and indexing new records slows chat: choose the longest
-interval that is fresh enough, and keep `jql`, space keys or folders narrow. A run is one row per
+interval that is fresh enough, and keep `jql`, space keys or folders narrow. An item that fails
+keeps the cursor where it is, so nothing is lost; but while the failure lasts (for example a broken
+attachment), every run reads the same period from the source again. Look at the errors in the run
+history and correct or exclude such an item. A run is one row per
 layer in the source's run history (up to 288 raw runs a day at 5 minutes), and these rows are not
 cleaned up automatically.
 
@@ -78,7 +97,8 @@ source refused the credentials), the schedule starts no more runs of that source
 kind: an expired password tried every few minutes would lock the account. The source's row and its
 page say so (`schedule_stopped` in the API), and the sync worker logs `source_schedule_stopped`.
 To go on, correct the credentials with **Edit**, then use **Sync now**: once a raw run completes,
-the schedule continues. Saving the credentials or testing the connection does not end the stop.
+the schedule continues. A **Sync now** that fails for another reason does not end the stop; a
+completed one is needed. Saving the credentials or testing the connection does not end the stop.
 Other errors (the source is unreachable, a rate limit) do not stop the schedule.
 
 ## Safe delete (full runs)
@@ -559,7 +579,8 @@ Error codes: `path_outside_base` (400), `fs_source_superadmin_only` (403),
 `prune_refused` (with the count, ratio, limit and source count; a delta adds `cursor kept`),
 `kb_deleted`, `driver_failed` (the source could not be opened with what is stored, for example
 after a change of `FERNET_KEY`; the connection test answers it too), `count_failed`,
-`listing_failed`, `prune_failed`, `raw_failed`, `empty_failed`, `run_abandoned`.
+`listing_failed`, `prune_failed`, `raw_failed`, `empty_failed`, `run_abandoned`,
+`run_timeout`, `enqueue_failed` (the queue refused the next slice); `item_timeout` per item.
 Confluence/Jira (16-2): `source_auth_failed`, `source_not_found`, `source_query_refused`,
 `source_unavailable`, `source_bad_response`, `rate_limited`, `foreign_url`, `attachment_gone`,
 `attachment_download_failed`, `pagination_loop`, `endpoint_is_platform` (400 at registration).

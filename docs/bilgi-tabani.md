@@ -14,7 +14,9 @@ over from the PayCore deployment); changing one is a decision, not a tuning knob
 | gold | Postgres `chunks` (+ the vector store) | chunks, vectors, BM25 tsvector | `make reindex LAYER=gold`, from silver |
 
 `make reindex PROJECT=<key> KB=<key> LAYER=silver|gold [FULL=1]` (tools container) queues the
-job; the worker log shows `reused=N embedded=M`.
+job; the worker log shows `reused=N embedded=M`. A long rebuild works in slices of about five
+minutes and lets waiting uploads in between; documents uploaded after it started are not part of it
+(they are new already).
 
 A silver rebuild converts a document's attachments again with it, in the order of its first ingest
 (04-6). An attachment whose raw file is gone is recorded as `file_missing` and the rest goes on.
