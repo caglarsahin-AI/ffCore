@@ -4,6 +4,14 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-14 · 19 · `verify.sh` on the containerd image store
+
+- **What:** `deploy/offline/verify.sh --images` compared the manifest digest with the config digest
+  on a Docker with the containerd image store, and failed for every image. It now reads the config
+  digest from `docker save` there. The classic store is checked as before.
+- **What to do:** on a containerd server, take `verify.sh` from this commit or later; the one in
+  tag `0.2.3` cannot pass. The check reads every image in full and takes minutes.
+
 ## 2026-12-06 · release · Version 0.2.3 (FOLLOWUP-273, 274)
 
 - **What:** emptying and removing a data source, and backup/restore for a stack with other

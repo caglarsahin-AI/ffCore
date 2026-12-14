@@ -12,10 +12,11 @@ consumer's own compose stack, offline, on CPU. Whoever does the next installatio
   nor writes the server's `.env`: the user adds the lines; ask for names and command output, never
   for values.
 
-**Status (2026-12-12):** names and values come from the consumer's `compose.ffcore.yml` and runbook
+**Status (2026-12-14):** names and values come from the consumer's `compose.ffcore.yml` and runbook
 (paycoreLLM `44adaa9`) and were checked against FFCore's `.env.example` and
-`scripts/m3_preflight.py`. On the server `.env` passed the `config --quiet` check below. The FFCore
-stack has **not started there yet**, and the preflight has not run; what is not verified says so.
+`scripts/m3_preflight.py`. On the server `.env` passed the `config --quiet` check below, and the
+images and models are in place; the image id check is open (containerd, below). The FFCore stack
+has **not started there yet**, and the preflight has not run; what is not verified says so.
 
 ## Places
 
@@ -166,3 +167,16 @@ Every run of that job rebuilds `ffcore/backend` and `ffcore/frontend`, also when
 mirror the third-party images (`MIRROR_THIRD_PARTY=true`). The image ids can change and the `0.2.3`
 tags move to the new images. After each run, commit the new ids to `deploy/offline/images.txt` and
 give the deploy script that commit; with the old one, `verify.sh` fails on the ids.
+
+### The server's Docker uses the containerd image store
+
+There `docker image inspect` gives the manifest digest, not the config digest that `images.txt`
+lists. `verify.sh` of the `0.2.3` tag therefore failed with `id differs` on all 11 images, with
+nothing wrong in the images. Use `verify.sh` from a later FFCore commit. The fix has not run on a
+containerd server yet. The preflight and the smoke test do not compare image ids.
+
+### Registry and disk
+
+The internal registry (Nexus) did not proxy the third-party images: the image job mirrored all of
+them. The backend image alone needs about 9.3 GB on the server. `/var` was too small at 49 GB and
+was enlarged to 100 GB; check the free space before the first pull.

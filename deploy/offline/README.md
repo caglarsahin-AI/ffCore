@@ -20,8 +20,14 @@ survives save/load; the registry digest is checked where the registry is reachab
 Compose files refer to every image by the **tag** listed in `images.txt` (never `tag@digest`:
 after `docker load` such a reference does not resolve and the service does not start). `save.sh`
 pulls `repo@registry_digest` and tags the result with that name; on the server `verify.sh`'s
-image id check takes the place of the digest in the reference. This works on both image
-stores (overlay2 and containerd); which one the PayCore server uses is not verified.
+image id check takes the place of the digest in the reference.
+
+`image_id` is always the **config digest**. On the classic image store (overlay2)
+`docker image inspect` gives it as `.Id`. On the containerd image store (the PayCore server) `.Id`
+is the manifest digest, so `verify.sh` reads the config digest from `docker save` instead: no
+registry is needed, but every image is read in full, which takes minutes. `verify.sh` up to 0.2.3
+does not know this and reports `id differs` for every image there. `save.sh` still needs the
+classic store on the preparation machine; on containerd it stops at the first image.
 
 `ffcore/backend` and `ffcore/frontend` are built from the release checkout. Until then their lines
 are `<FFCORE_VERSION>` and `PENDING`, and `verify.sh` fails on `PENDING`. `save.sh` (or the
