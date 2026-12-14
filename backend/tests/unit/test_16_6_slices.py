@@ -247,11 +247,12 @@ def test_16_6_last_activity_is_the_last_slice(world):
     asyncio.run(layer(w))
     old = datetime.now(UTC) - timedelta(hours=40)
     w.run.started_at = old
-    assert asyncio.run(engine.last_activity(Session(w), w.run)) > old + timedelta(hours=39)
+    at, waiting = asyncio.run(engine.last_activity(Session(w), w.run))
+    assert at > old + timedelta(hours=39) and waiting
     # The progress of another run says nothing about this one.
     state = w.rows[SourceSyncState]
     state.cursor = json.dumps({**json.loads(state.cursor), "run": str(uuid.uuid4())})
-    assert asyncio.run(engine.last_activity(Session(w), w.run)) == old
+    assert asyncio.run(engine.last_activity(Session(w), w.run)) == (old, False)
 
 
 def test_16_6_a_slice_and_its_last_item_fit_the_job_limit(worker):
