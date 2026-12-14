@@ -262,6 +262,7 @@ async def _out(session, source: DataSource, settings: Settings) -> DataSourceOut
         config=source.config,
         secret=_masked(source, settings),
         schedule=Schedule.model_validate(source.schedule),
+        schedule_stopped=await _schedule_stopped(session, source),
         sync_mode=source.sync_mode,
         prune_max_ratio=source.prune_max_ratio,
         effective_prune_max_ratio=source.prune_max_ratio or settings.prune_max_ratio,
@@ -280,6 +281,14 @@ async def _out(session, source: DataSource, settings: Settings) -> DataSourceOut
         created_at=source.created_at,
         updated_at=source.updated_at,
     )
+
+
+async def _schedule_stopped(session, source: DataSource) -> str | None:
+    """16-5: the tick's own rule, shown. `last_error` is not enough: a silver run clears it."""
+    if source.status != "active" or (source.schedule or {}).get("kind", "manual") == "manual":
+        return None
+    refused = await scheduler.sign_in_refused(session, [source.id])
+    return scheduler.SIGN_IN_REFUSED if refused else None
 
 
 async def _before(project_id: UUID, source_id: UUID, session, settings, **_):

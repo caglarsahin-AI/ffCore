@@ -407,6 +407,11 @@ export interface components {
                 [key: string]: string;
             } | null;
             schedule: components["schemas"]["Schedule"];
+            /**
+             * Schedule Stopped
+             * @description Why the schedule starts no run of an active source: the source refused the credentials and no raw run has completed since. A person starts that run. Null while the schedule runs, and for a manual or paused source.
+             */
+            schedule_stopped: "source_auth_failed" | null;
             sync_mode: components["schemas"]["SyncMode"];
             /** Prune Max Ratio */
             prune_max_ratio: number | null;
@@ -521,6 +526,8 @@ export interface components {
             weekday?: number | null;
             /** Day */
             day?: number | null;
+            /** Every */
+            every?: (5 | 10 | 15 | 30) | null;
         };
         /** SourceAttachmentOut */
         SourceAttachmentOut: {

@@ -25,14 +25,16 @@ import { useKnowledgeBases } from "@/lib/api/knowledge-queries";
 
 // Same rule as the 16 contract (DataSourceCreate.key).
 const KEY = /^[a-z0-9][a-z0-9-]{1,62}$/;
-const SCHEDULE_KINDS = ["manual", "hourly", "daily", "weekly", "monthly"] as const;
+const SCHEDULE_KINDS = ["manual", "minutes", "hourly", "daily", "weekly", "monthly"] as const;
 // Same background as the inputs (ui/input: transparent on the card, input tint in dark), r2 NOTE-3.
 const TEXTAREA = "min-h-20 rounded-lg border border-input bg-transparent px-2.5 py-1.5 font-mono text-sm text-foreground dark:bg-input/30";
+// 16-5: the only intervals the API takes ({"kind":"minutes","every":...}).
+const EVERY = [5, 10, 15, 30] as const;
 type ScheduleKind = (typeof SCHEDULE_KINDS)[number];
 // Settings entered one value per line.
 type ListKey = "include_globs" | "exclude_globs" | "space_keys" | "site_ids" | "drive_names" | "folder_paths";
 type Deployment = "server" | "cloud";
-type Field = "key" | "name" | "kb_id" | "config" | "secret" | "schedule" | "minute" | "day" | "at" | "prune_max_ratio" | "text_filter";
+type Field = "key" | "name" | "kb_id" | "config" | "secret" | "schedule" | "every" | "minute" | "day" | "at" | "prune_max_ratio" | "text_filter";
 // FOLLOWUP-263: the named text filter (19); "" is none.
 type TextFilter = "" | "pii_regex" | "pii_ner";
 type Errors = Partial<Record<Field, string>>;
@@ -59,6 +61,7 @@ function fieldOf(error: ApiError): Field | undefined {
   const field = FIELD_OF[error.code];
   if (field !== "schedule") return field;
   if (error.message.startsWith("schedule.at:")) return "at";
+  if (error.message.startsWith("schedule.every:")) return "every";
   if (error.message.startsWith("schedule.minute:")) return "minute";
   if (error.message.startsWith("schedule.day:")) return "day";
   return field;
@@ -96,6 +99,7 @@ type Values = {
   folder_paths: string;
   // all
   scheduleKind: ScheduleKind;
+  every: string; // minutes: one of EVERY
   minute: string;
   at: string;
   weekday: string;
@@ -129,6 +133,7 @@ function initial(source?: DataSource): Values {
     drive_names: text(c.drive_names),
     folder_paths: text(c.folder_paths),
     scheduleKind: (s?.kind ?? "daily") as ScheduleKind,
+    every: String(s?.every ?? 15),
     minute: String(s?.minute ?? 0),
     at: s?.at ?? "02:00",
     weekday: String(s?.weekday ?? 0),
@@ -181,6 +186,8 @@ function missingSecret(v: Values, s: Secrets): boolean {
 
 function scheduleBody(v: Values) {
   switch (v.scheduleKind) {
+    case "minutes":
+      return { kind: "minutes", every: EVERY.find((every) => String(every) === v.every) };
     case "hourly":
       return { kind: "hourly", minute: Number(v.minute) };
     case "daily":
@@ -448,6 +455,19 @@ export function SourceForm({
             </select>
           )}
         </FieldShell>
+        {values.scheduleKind === "minutes" && (
+          <FieldShell id="ds-every" label={t("every")} hint={t("everyHint")} error={errors.every}>
+            {(a11y) => (
+              <select {...a11y} className={SELECT} value={values.every} onChange={(e) => set({ every: e.target.value })}>
+                {EVERY.map((every) => (
+                  <option key={every} value={String(every)}>
+                    {t("everyOption", { every })}
+                  </option>
+                ))}
+              </select>
+            )}
+          </FieldShell>
+        )}
         {values.scheduleKind === "hourly" && (
           <TextField id="ds-minute" type="number" label={t("minute")} error={errors.minute} value={values.minute} onChange={(minute) => set({ minute })} />
         )}

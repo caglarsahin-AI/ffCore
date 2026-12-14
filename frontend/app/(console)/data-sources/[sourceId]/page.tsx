@@ -148,6 +148,11 @@ function Loaded({ projectId, source }: { projectId: string; source: DataSource }
         </dl>
         {test.data && <SourceTestResult result={test.data} />}
         {editing && <SourceForm projectId={projectId} source={source} onDone={() => setEditing(false)} />}
+        {source.schedule_stopped && (
+          <p className="rounded-md border border-destructive p-3 text-sm text-destructive" role="alert" data-testid="schedule-stopped">
+            {t(`scheduleStopped.${source.schedule_stopped}.detail`)}
+          </p>
+        )}
         <SyncPanel projectId={projectId} source={source} lastRefused={lastRefused} />
         <Tabs defaultValue="runs">
           <TabsList>

@@ -46,12 +46,13 @@ cancelled; a running raw run stops between two items (no deletion, no cursor mov
 
 ## Schedule
 
-A source syncs on one of five fixed choices (no cron strings): `manual`, `hourly` (minute),
-`daily` (`HH:MM`), `weekly` (weekday 0 = Monday, `HH:MM`), `monthly` (day 1-28, `HH:MM`; for
+A source syncs on one of six fixed choices (no cron strings): `manual`, `minutes` (`every` 5, 10,
+15 or 30; for example `{"kind": "minutes", "every": 15}` runs at :00, :15, :30 and :45),
+`hourly` (minute), `daily` (`HH:MM`), `weekly` (weekday 0 = Monday, `HH:MM`), `monthly` (day 1-28, `HH:MM`; for
 example `{"kind": "monthly", "day": 1, "at": "02:00"}`). Days 29-31 are not offered because not
 every month has them. Times are **UTC**. An invalid schedule (`25:00`, `2am`, an unknown kind, a
-missing or extra field, minute outside 0-59, day outside 1-28) is `422 schedule_invalid`; the
-message starts with the field (`schedule.at: …`, `schedule.day: day must be 1-28`) and the console
+missing or extra field, `every` other than 5, 10, 15 or 30, minute outside 0-59, day outside
+1-28) is `422 schedule_invalid`; the message starts with the field (`schedule.at: …`, `schedule.day: day must be 1-28`) and the console
 shows it under that field. A monthly source's slot is that day of each month; before this month's
 slot has come, the last slot is last month's. The default for a
 new source is `daily` at `02:00` UTC (out of office hours; ingest slows chat on CPU). A scheduled
@@ -64,6 +65,21 @@ that has never synced is not started by the schedule: run the first full sync yo
 users rely on the knowledge base. The sync worker checks schedules once a minute; a slot missed
 while it was down runs once. A run left `running` longer than the job limit (13 hours) is failed
 `run_abandoned` so the source can sync again.
+
+**Every few minutes.** No run starts while the source's previous one is still going; the slots
+missed meanwhile become one run. Each run sends requests to the source even when nothing is new,
+and on a CPU installation converting and indexing new records slows chat: choose the longest
+interval that is fresh enough, and keep `jql`, space keys or folders narrow. A run is one row per
+layer in the source's run history (up to 288 raw runs a day at 5 minutes), and these rows are not
+cleaned up automatically.
+
+**A refused sign-in stops the schedule.** When a raw run ends with `source_auth_failed` (the
+source refused the credentials), the schedule starts no more runs of that source, whatever its
+kind: an expired password tried every few minutes would lock the account. The source's row and its
+page say so (`schedule_stopped` in the API), and the sync worker logs `source_schedule_stopped`.
+To go on, correct the credentials with **Edit**, then use **Sync now**: once a raw run completes,
+the schedule continues. Saving the credentials or testing the connection does not end the stop.
+Other errors (the source is unreachable, a rate limit) do not stop the schedule.
 
 ## Safe delete (full runs)
 
@@ -287,12 +303,14 @@ or a field of the other deployment is `422 secret_invalid`.
   right password reads them. One exception: when the 401 answers the download of an attachment
   that had changed, the page is indexed without that attachment's text until the next good run.
   (A 403 on one page does not stop the others. With a token or on Cloud nothing gets locked, so a
-  401 ends only its own request.) But every scheduled run and every connection test is one more
-  failed sign-in, and so is each source that shares the account. So when the password expires or
-  is about to change, **pause every source that uses this account, or set their schedules to
-  manual, first**, change the password, save it in each of them, test the connection once, then
-  turn the schedules on again. If a sync is running, let it end or cancel it before the change;
-  otherwise it stops reading at its next request. If the right password is still refused, sign in once in a browser with that account to clear the CAPTCHA, or
+  401 ends only its own request.) A run refused at sign-in also [stops the source's
+  schedule](#schedule), but every other source that uses the account, every **Sync now** and every
+  connection test is one more failed sign-in. So when the password expires or is about to change,
+  **pause every source that uses this account, or set their schedules to manual, first**, change
+  the password, save it in each of them, test the connection once, then turn the schedules on
+  again. If a sync is running, let it end or cancel it before the change; otherwise it stops
+  reading at its next request. If the right password is still refused, sign in once in a browser
+  with that account to clear the CAPTCHA, or
   ask the directory's administrator to unlock it.
 
 Sign-in with a password has been tested against a simulated server only; it has not yet been tried
@@ -472,7 +490,7 @@ sync, items and last error. A running sync refreshes every few seconds.
   `item_path_missing` with the number of files), pause or resume, edit, **Empty source** and
   delete (admin; delete is refused while documents still come from the source; see
   [Removing a source](#removing-a-source)).
-- **Sync now** (developers and above): changes only or full. On a full run a project admin can
+- **Sync now** (developers and above): new and changed, or full. On a full run a project admin can
   tick **Delete past the limit**; a confirmation names the limit and the last refused run's own
   entry (`N deletions over the limit: ratio r > limit; count c`), and the run is audited.
 - **Runs:** per layer (read, convert, index) the added, updated, unchanged, deleted and skipped

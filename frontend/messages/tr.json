@@ -2166,10 +2166,17 @@
     },
     "schedule": {
       "manual": "Elle",
+      "minutes": "{every} dakikada bir",
       "hourly": "Saatte bir, :{minute}",
       "daily": "Her gün {at} UTC",
       "weekly": "Her hafta {weekday, select, 0 {pazartesi} 1 {salı} 2 {çarşamba} 3 {perşembe} 4 {cuma} 5 {cumartesi} other {pazar}} {at} UTC",
       "monthly": "Her ayın {day}. günü {at} UTC"
+    },
+    "scheduleStopped": {
+      "source_auth_failed": {
+        "row": "Durdu: kaynak kimlik bilgilerini reddetti. Düzeltin, sonra “Şimdi senkronla”yı kullanın.",
+        "detail": "Zamanlama durdu: kaynak kimlik bilgilerini reddetti, yeniden denemek hesabı kilitleyebilir. “Düzenle” ile kimlik bilgilerini düzeltin, sonra “Şimdi senkronla”yı kullanın. Bu senkron tamamlanınca zamanlama sürer."
+      }
     },
     "form": {
       "add": "Veri kaynağı ekle",
@@ -2251,11 +2258,15 @@
       "scheduleHint": "İlk senkronu her zaman bir kişi başlatır.",
       "scheduleKinds": {
         "manual": "Elle",
+        "minutes": "Birkaç dakikada bir",
         "hourly": "Saatlik",
         "daily": "Günlük",
         "weekly": "Haftalık",
         "monthly": "Aylık"
       },
+      "every": "Aralık",
+      "everyOption": "{every} dakika",
+      "everyHint": "Saat başına hizalıdır (UTC). Her koşu kaynağa istek gönderir; CPU kurulumunda kayıtların işlenmesi sohbeti yavaşlatabilir.",
       "minute": "Dakika",
       "weekday": "Gün",
       "weekdays": "{weekday, select, 0 {Pazartesi} 1 {Salı} 2 {Çarşamba} 3 {Perşembe} 4 {Cuma} 5 {Cumartesi} other {Pazar}}",
@@ -2265,11 +2276,11 @@
       "atHint": "UTC.",
       "sync_mode": "Senkron kipi",
       "syncModeHints": {
-        "delta": "Yalnız son senkrondan beri değişeni okur; silinenleri tam senkron yakalar.",
+        "delta": "Yalnız son senkrondan beri yeni ya da değişmiş olanı okur; silinenleri tam senkron yakalar.",
         "full": "Her seferinde tümünü listeler, kaynakta artık olmayanı siler (önce denetlenir)."
       },
       "syncModes": {
-        "delta": "Yalnız değişenler",
+        "delta": "Yeni ve değişenler",
         "full": "Tam"
       },
       "prune_max_ratio": "Silme sınırı",
@@ -2301,7 +2312,7 @@
     "deleteConfirm": "{name} silinsin mi? Yalnız indekste belgesi kalmamış kaynak silinebilir (önce tam koşuyla kaldırın); koşuları ve öğe kayıtları gider.",
     "syncMode": "Senkron kipi",
     "syncModes": {
-      "delta": "Yalnız değişenler",
+      "delta": "Yeni ve değişenler",
       "full": "Tam"
     },
     "pruneLimit": "Silme sınırı",
@@ -2320,11 +2331,11 @@
     "sync": {
       "mode": "Koşu",
       "modeHints": {
-        "delta": "Yalnız son senkrondan beri değişenler.",
+        "delta": "Yalnız son senkrondan beri yeni ya da değişmiş olanlar.",
         "full": "Tümü; kaynakta artık olmayanı sınır içinde siler."
       },
       "modes": {
-        "delta": "Yalnız değişenler",
+        "delta": "Yeni ve değişenler",
         "full": "Tam"
       },
       "force": "Sınırı aşarak sil",
@@ -2358,7 +2369,7 @@
         "gold": "İndeksleme"
       },
       "modes": {
-        "delta": "değişenler",
+        "delta": "yeni ve değişenler",
         "full": "tam"
       },
       "forced": "zorlanmış",

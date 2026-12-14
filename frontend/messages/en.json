@@ -2166,10 +2166,17 @@
     },
     "schedule": {
       "manual": "Manual",
+      "minutes": "Every {every} minutes",
       "hourly": "Hourly at :{minute}",
       "daily": "Daily at {at} UTC",
       "weekly": "Weekly on {weekday, select, 0 {Monday} 1 {Tuesday} 2 {Wednesday} 3 {Thursday} 4 {Friday} 5 {Saturday} other {Sunday}} at {at} UTC",
       "monthly": "Monthly on day {day} at {at} UTC"
+    },
+    "scheduleStopped": {
+      "source_auth_failed": {
+        "row": "Stopped: the source refused the credentials. Correct them, then use “Sync now”.",
+        "detail": "The schedule has stopped: the source refused the credentials, and trying again could lock the account. Correct the credentials with “Edit”, then use “Sync now”. The schedule goes on once that sync completes."
+      }
     },
     "form": {
       "add": "Add a data source",
@@ -2251,11 +2258,15 @@
       "scheduleHint": "The first sync is always started by a person.",
       "scheduleKinds": {
         "manual": "Manual",
+        "minutes": "Every few minutes",
         "hourly": "Hourly",
         "daily": "Daily",
         "weekly": "Weekly",
         "monthly": "Monthly"
       },
+      "every": "Interval",
+      "everyOption": "{every} minutes",
+      "everyHint": "Aligned to the hour (UTC). Every run sends requests to the source, and on a CPU installation processing records can slow chat.",
       "minute": "Minute",
       "weekday": "Day",
       "weekdays": "{weekday, select, 0 {Monday} 1 {Tuesday} 2 {Wednesday} 3 {Thursday} 4 {Friday} 5 {Saturday} other {Sunday}}",
@@ -2265,11 +2276,11 @@
       "atHint": "UTC.",
       "sync_mode": "Sync mode",
       "syncModeHints": {
-        "delta": "Reads only what changed since the last sync; deletions are caught by a full sync.",
+        "delta": "Reads only what is new or changed since the last sync; deletions are caught by a full sync.",
         "full": "Lists everything each time and deletes what the source no longer has (checked first)."
       },
       "syncModes": {
-        "delta": "Changes only",
+        "delta": "New and changed",
         "full": "Full"
       },
       "prune_max_ratio": "Deletion limit",
@@ -2301,7 +2312,7 @@
     "deleteConfirm": "Delete {name}? Only a source with no indexed documents left can be deleted (remove them with a full run first); its runs and item records go.",
     "syncMode": "Sync mode",
     "syncModes": {
-      "delta": "Changes only",
+      "delta": "New and changed",
       "full": "Full"
     },
     "pruneLimit": "Deletion limit",
@@ -2320,11 +2331,11 @@
     "sync": {
       "mode": "Run",
       "modeHints": {
-        "delta": "Only what changed since the last sync.",
+        "delta": "Only what is new or changed since the last sync.",
         "full": "Everything; deletes what the source no longer has, within the limit."
       },
       "modes": {
-        "delta": "Changes only",
+        "delta": "New and changed",
         "full": "Full"
       },
       "force": "Delete past the limit",
@@ -2358,7 +2369,7 @@
         "gold": "Index"
       },
       "modes": {
-        "delta": "changes",
+        "delta": "new and changed",
         "full": "full"
       },
       "forced": "forced",
