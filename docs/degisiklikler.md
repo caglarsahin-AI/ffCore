@@ -9,6 +9,8 @@ if anything.
 - **What:** a record whose own text is rejected by Kapı 2 (for example `no_prose`) is now indexed
   when one of its attachments has usable text: `gate2` is `flagged` with the body's reason. This
   holds for data sources, `ingest-raw` and every rebuild.
+- **Short records:** short tickets of plain Turkish sentences are no longer rejected as `no_prose`.
+  Fields, headings and masked names around the text do not count against it any more.
 - **Fixed:** rebuilding silver for a knowledge base (console **Rebuild**, `make reindex
   LAYER=silver`, `make reconvert`) converted documents without their attachments, so the
   attachments' text left the index. It now keeps them, also for documents that lost them earlier.
