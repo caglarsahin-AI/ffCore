@@ -4,6 +4,20 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-15 · 16-6 · Long silver and gold runs are no longer cut off after an hour
+
+- **Fixed:** a data source's silver or gold run and `make reindex` (also the console's **Rebuild a
+  layer**) were stopped after one hour, and the source was then blocked for 13 hours. They now work
+  in slices of about five minutes: the rest goes to the end of the queue, so waiting uploads come
+  in between, and the run goes on until everything is done.
+- **Run history:** still one row per run. Its counters grow while it is `running`. New error codes:
+  `run_timeout` (run) and `item_timeout` (one item took more than 50 minutes).
+- **Fixed (16-5):** a refused sign-in also stops the schedule when the same run had a later error.
+- **What to do:** no migration and no new setting. Restart the API, the ingest worker and the sync
+  worker together. A run that was cut off before the upgrade is released after its 13 hours; then
+  start a silver sync again, it does only the rest. Details:
+  [veri-kaynaklari.md](veri-kaynaklari.md#how-a-sync-runs-three-layers).
+
 ## 2026-12-14 · 04-6 · Attachment text decides when the body is too weak; rebuilds keep attachments
 
 - **What:** a record whose own text is rejected by Kapı 2 (for example `no_prose`) is now indexed

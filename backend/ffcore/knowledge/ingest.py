@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import BinaryIO, Protocol
 
 import yaml
-from sqlalchemy import delete, or_, select
+from sqlalchemy import delete, literal, or_, select, tuple_
 
 from ffcore.core import db
 from ffcore.core.config import Settings
@@ -813,6 +813,8 @@ class ReindexReport:
     documents: int = 0
     reused: int = 0
     embedded: int = 0
+    # 16-6: where the next slice goes on (opaque); None when the reindex is finished.
+    position: str | None = None
 
 
 class ReindexRefused(Exception):
@@ -934,11 +936,14 @@ async def reindex_gold(
     store: VectorStore,
     embed_client: EmbedClient,
     document_ids: list[uuid.UUID] | None = None,
+    position: str | None = None,
+    slice_s: float | None = None,
 ) -> ReindexReport:
     """`make reindex LAYER=gold`: from silver only, never raw or the source (D3).
-    `document_ids` (16, additive) narrows the run to a data source's documents."""
+    `document_ids` (16, additive) narrows the run to a data source's documents. `slice_s` and
+    `position`: see `_reindex_slice` (16-6)."""
     async with db.session_scope() as session:
-        statement = select(Document.id).where(
+        statement = select(Document.id, Document.created_at).where(
             Document.kb_id == kb_id,
             Document.deleted_at.is_(None),
             Document.silver_path.is_not(None),
@@ -948,14 +953,45 @@ async def reindex_gold(
         )
         if document_ids is not None:
             statement = statement.where(Document.id.in_(document_ids))
-        ids = list((await session.scalars(statement)).all())
-    report = ReindexReport()
-    for document_id in ids:
-        result = await _gold(document_id, settings=settings, store=store, embed_client=embed_client)
+        rows = (await session.execute(_after(statement, position))).all()
+
+    async def one(document_id: uuid.UUID) -> IngestReport:
+        return await _gold(document_id, settings=settings, store=store, embed_client=embed_client)
+
+    report = await _reindex_slice(rows, one, position, slice_s)
+    log.info("reindex gold kb=%s reused=%d embedded=%d", kb_id, report.reused, report.embedded)
+    return report
+
+
+def _after(statement, position: str | None):
+    """The documents a reindex still has to do, in the one order every slice uses. Documents
+    created after the first slice are not part of it."""
+    if position is not None:
+        until, created_at, document_id = position.split("|")
+        statement = statement.where(
+            Document.created_at <= datetime.fromisoformat(until),
+            tuple_(Document.created_at, Document.id)
+            > tuple_(
+                literal(datetime.fromisoformat(created_at), Document.created_at.type),
+                literal(uuid.UUID(document_id), Document.id.type),
+            ),
+        )
+    return statement.order_by(Document.created_at, Document.id)
+
+
+async def _reindex_slice(rows, one, position: str | None, slice_s: float | None) -> ReindexReport:
+    """16-6: `one` for each (id, created_at) row until `slice_s` is over (None: all of them), at
+    least once. `report.position` then says where the next call goes on."""
+    report, end = ReindexReport(), None if slice_s is None else time.monotonic() + slice_s
+    for n, (document_id, created_at) in enumerate(rows, 1):
+        result = await one(document_id)
         report.documents += 1
         report.reused += result.reused
         report.embedded += result.embedded
-    log.info("reindex gold kb=%s reused=%d embedded=%d", kb_id, report.reused, report.embedded)
+        if end is not None and n < len(rows) and time.monotonic() >= end:
+            until = position.split("|")[0] if position else rows[-1][1].isoformat()
+            report.position = f"{until}|{created_at.isoformat()}|{document_id}"
+            break
     return report
 
 
@@ -970,32 +1006,33 @@ async def reindex_silver(
     accept_personnel_data: bool = False,
     preset: str | None = None,
     document_ids: list[uuid.UUID] | None = None,
+    position: str | None = None,
+    slice_s: float | None = None,
 ) -> ReindexReport:
     """`make reindex LAYER=silver`: reconvert from raw (never the source); then gold. Refused
     as a whole when an M3 personnel-data record is in scope without the flag (r2 NOTE-5).
     With a preset (`make reconvert`) only the documents that problem hit are reconverted.
-    `document_ids` (16, additive) narrows the run to a data source's documents."""
-    await check_reindex_silver(
-        kb_id,
-        full=full,
-        accept_personnel_data=accept_personnel_data,
-        preset=preset,
-        document_ids=document_ids,
-    )
-    async with db.session_scope() as session:
-        scope = _silver_scope(kb_id, full, preset, document_ids).order_by(
-            Document.created_at, Document.id
+    `document_ids` (16, additive) narrows the run to a data source's documents. `slice_s` and
+    `position`: see `_reindex_slice` (16-6); the first slice checks the whole scope."""
+    if position is None:
+        await check_reindex_silver(
+            kb_id,
+            full=full,
+            accept_personnel_data=accept_personnel_data,
+            preset=preset,
+            document_ids=document_ids,
         )
-        ids = [row[0] for row in (await session.execute(scope)).all()]
-    report = ReindexReport()
-    for document_id in ids:
-        result = await ingest_document(
+    async with db.session_scope() as session:
+        scope = _after(_silver_scope(kb_id, full, preset, document_ids), position)
+        found = (await session.execute(scope.add_columns(Document.created_at))).all()
+        rows = [(row[0], row[-1]) for row in found]
+
+    async def one(document_id: uuid.UUID) -> IngestReport:
+        return await ingest_document(
             document_id, settings=settings, store=store, embed_client=embed_client, convert=convert
         )
-        report.documents += 1
-        report.reused += result.reused
-        report.embedded += result.embedded
-    return report
+
+    return await _reindex_slice(rows, one, position, slice_s)
 
 
 async def chunk_count(session, document_id: uuid.UUID) -> int:
