@@ -8,6 +8,7 @@ to the project's members (C15).
 """
 
 import asyncio
+import re
 import uuid
 from datetime import datetime
 from typing import Annotated
@@ -25,6 +26,7 @@ from ffcore.api.common import (
     path_resource,
 )
 from ffcore.api.knowledge_schemas import (
+    DocumentAttachmentOut,
     DocumentList,
     DocumentOut,
     DocumentUpdate,
@@ -50,11 +52,12 @@ from ffcore.core.audit import audited
 from ffcore.core.auth import ROLE_ORDER, Actor, authorize, require_role
 from ffcore.core.config import Settings, get_settings
 from ffcore.core.errors import ApiError
-from ffcore.knowledge import ingest, jobs, removal, report, search, thresholds
+from ffcore.knowledge import ingest, jobs, raw_staging, removal, report, search, thresholds
 from ffcore.knowledge.chunking import ChunkSettings
 from ffcore.knowledge.normalize import normalizer_config_id
+from ffcore.knowledge.store import PgKnowledgeStore
 from ffcore.knowledge.vectorstore.base import VectorFilters, VectorStoreError, metadata_items
-from ffcore.models.knowledge import Chunk, Document, KnowledgeBase
+from ffcore.models.knowledge import Attachment, Chunk, Document, KnowledgeBase
 from ffcore.models.sources import DataSource
 from ffcore.runtime import checkpoints
 from ffcore.services import retention
@@ -91,6 +94,7 @@ DOCUMENT_AUDIT_MASKED = (
     "mime_sniffed",
     "source",  # 16-3: library or space name, as the breadcrumb
     "source_url",  # 16-3: the file path and name at the source
+    "attachments",  # 04-6: attachment names are file names
 )
 
 
@@ -155,7 +159,39 @@ async def _kb_before(
     return await _kb_out(session, kb, acl_for(request, actor))
 
 
-def _document_out(document: Document, chunk_count: int) -> DocumentOut:
+EK_N = re.compile(r"Ek [0-9]+")
+
+
+def _attachments_out(document: Document, rows: list[Attachment]) -> list[DocumentAttachmentOut]:
+    """`rows` as `PgKnowledgeStore.attachments` orders them. The stored name is the shown one
+    (`Ek <n>` for personnel data, else through the text filter); a personnel-data row from before
+    that rule holds the real name and is numbered here, so the name never leaves."""
+    source = str((document.meta or {}).get("source") or "")
+    numbered = raw_staging.personnel_data(source, document.filename) and not all(
+        EK_N.fullmatch(row.filename) for row in rows
+    )
+    return [
+        DocumentAttachmentOut(
+            name=f"Ek {n}" if numbered else row.filename,
+            size=row.size,
+            convert_engine=row.convert_engine,
+            gate0=GateDecision(status=row.gate0_status, reason=row.gate0_reason),
+            gate2=GateDecision(status=row.gate2_status, reason=row.gate2_reason),
+        )
+        for n, row in enumerate(rows, 1)
+    ]
+
+
+async def _documents_out(session, documents: list[Document]) -> list[DocumentOut]:
+    ids = [d.id for d in documents]
+    counts = await _chunk_counts(session, ids)
+    attachments = await PgKnowledgeStore(session).attachments(ids) if ids else {}
+    return [_document_out(d, counts.get(d.id, 0), attachments.get(d.id, [])) for d in documents]
+
+
+def _document_out(
+    document: Document, chunk_count: int, attachments: list[Attachment]
+) -> DocumentOut:
     return DocumentOut(
         id=document.id,
         kb_id=document.kb_id,
@@ -183,6 +219,7 @@ def _document_out(document: Document, chunk_count: int) -> DocumentOut:
         source=document.meta.get("source") if document.source_item_id else None,
         source_url=document.meta.get("source_url") if document.source_item_id else None,
         data_source_id=document.meta.get("data_source_id") if document.source_item_id else None,
+        attachments=_attachments_out(document, attachments),
         created_at=document.created_at,
         updated_at=document.updated_at,
     )
@@ -381,8 +418,7 @@ async def list_documents(
             .order_by(Document.filename)
         )
     ).all()
-    counts = await _chunk_counts(session, [d.id for d in documents])
-    return DocumentList(data=[_document_out(d, counts.get(d.id, 0)) for d in documents])
+    return DocumentList(data=await _documents_out(session, list(documents)))
 
 
 @router.post(
@@ -451,11 +487,13 @@ async def upload_documents(
             document.updated_at_source = updated_at_source
         uploaded.append((document, outcome))
     out = []
+    attachments = await PgKnowledgeStore(session).attachments([d.id for d, _ in uploaded])
     for document, outcome in uploaded:
         # The worker re-reads the row; a job for a row not committed yet retries (worker.py).
         if outcome != "unchanged" and document.status == "pending":
             await queue.enqueue("ingest_document_job", str(document.id))
-        out.append(UploadedDocument(outcome=outcome, document=_document_out(document, 0)))
+        shown = _document_out(document, 0, attachments.get(document.id, []))
+        out.append(UploadedDocument(outcome=outcome, document=shown))
     return UploadResult(data=out)
 
 
@@ -540,8 +578,7 @@ async def get_document(
     session: SessionDep,
 ):
     document = await _managed_document(request, actor, session, project_id, kb_id, document_id)
-    counts = await _chunk_counts(session, [document.id])
-    return _document_out(document, counts.get(document.id, 0))
+    return (await _documents_out(session, [document]))[0]
 
 
 @router.patch("/{kb_id}/documents/{document_id}", response_model=DocumentOut)
@@ -581,8 +618,7 @@ async def update_document(
         document.acl_roles, document.acl_users = roles, users
     await session.flush()
     await session.refresh(document)
-    counts = await _chunk_counts(session, [document.id])
-    return _document_out(document, counts.get(document.id, 0))
+    return (await _documents_out(session, [document]))[0]
 
 
 def _acl_update(document: Document, acl: dict) -> tuple[list[str], list[UUID]]:

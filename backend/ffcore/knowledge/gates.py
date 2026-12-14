@@ -197,6 +197,25 @@ def text_quality(
     return OK, None
 
 
+def document_quality(
+    body: str,
+    *,
+    title: str | None,
+    has_attachment_text: bool,
+    thresholds: GateThresholds = DEFAULT,
+) -> Verdict:
+    """Kapı 2 for a whole document (04-6). A body it rejects, whatever the reason, does not take
+    the document out when an attachment passed its own Kapı 2: the verdict is `flagged` with the
+    body's reason, so the record is indexed and still reported. The chunk gate keeps the weak
+    body text out of the index; the attachment's chunks are searched."""
+    status, reason = text_quality(
+        body, title=title, min_tokens=thresholds.min_doc_tokens, thresholds=thresholds
+    )
+    if status == SKIPPED and has_attachment_text:
+        return FLAGGED, reason
+    return status, reason
+
+
 # --- data dumps: judged by content, not by extension ---
 
 _LOG_LINE = re.compile(

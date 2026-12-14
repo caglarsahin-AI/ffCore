@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import BinaryIO, Protocol
 
 import yaml
-from sqlalchemy import or_, select
+from sqlalchemy import delete, or_, select
 
 from ffcore.core import db
 from ffcore.core.config import Settings
@@ -43,6 +43,7 @@ from ffcore.knowledge.normalize import clean_markdown, normalizer_config_id
 from ffcore.knowledge.store import NewChunk, PgKnowledgeStore, sparse_to_json, text_hash
 from ffcore.knowledge.vectorstore.base import VectorRecord, VectorStore, VectorStoreError
 from ffcore.models.knowledge import Attachment, Chunk, Document, KnowledgeBase
+from ffcore.models.sources import SourceItem
 
 log = logging.getLogger("ffcore.knowledge.ingest")
 
@@ -364,6 +365,37 @@ def read_silver(path: Path) -> str:
     return text.strip()
 
 
+def document_text_hash(body: str, attachments: list[tuple[str, str]]) -> str:
+    """What makes two documents copies (Kapı 1 `duplicate_of`): the body and, when there are any,
+    the texts of the usable attachments (04-6); their names and order are not content. Without an
+    attachment it is the body's hash, as before."""
+    if not attachments:
+        return text_hash(body)
+    parts = [text_hash(body), *sorted(text_hash(text) for _, text in attachments)]
+    return text_hash("\n".join(parts))
+
+
+async def _stored_attachments(session, document: Document) -> list[str]:
+    """The attachment names of a document that is processed again without its caller naming them
+    (a knowledge base reindex, a preset; FOLLOWUP-281), in the order of the first ingest, so that
+    `Ek <n>` stays the same attachment. Asked in this order: the data source item that owns the
+    raw directory, the staging meta beside the raw file (`ingest-raw`), the rows of the last
+    conversion in this directory. An upload has none of them."""
+    raw = Path(document.raw_path)
+    item = await session.scalar(
+        select(SourceItem).where(
+            SourceItem.document_id == document.id, SourceItem.raw_path.is_not(None)
+        )
+    )
+    if item is not None and raw.is_relative_to(Path(item.raw_path).parent):
+        return list((item.acl_source or {}).get("attachments", []))
+    listed = await asyncio.to_thread(raw_staging.listed_attachments, raw)
+    if listed is not None:
+        return listed
+    rows = (await PgKnowledgeStore(session).attachments([document.id])).get(document.id, [])
+    return [Path(r.raw_path).name for r in rows if Path(r.raw_path).parent == raw.parent]
+
+
 async def _attachment_texts(
     session,
     document: Document,
@@ -373,13 +405,17 @@ async def _attachment_texts(
     convert: Converter,
     text_filter: Callable[[str], Awaitable[str]] | None = None,
     personnel_data: bool = False,
+    record_missing: bool = False,
 ) -> list[tuple[str, str]]:
     """Convert the document's attachments; data dumps and low quality are recorded, not used.
 
     The shown name (attachment row, silver heading, chunk breadcrumb) is inside the personnel-data
     boundary (r1 MAJOR-4): `Ek <n>` in a personnel-data source, otherwise the name through the
     text filter with `_`/`-` read as spaces. Gate 0 and the converter see the real file name;
-    `raw_path` is the real file."""
+    `raw_path` is the real file. The rows replace those of the previous conversion (04-6).
+    `record_missing`: a file gone from raw is a row `file_missing` instead of an error, so one
+    lost file does not stop a knowledge base reindex."""
+    await session.execute(delete(Attachment).where(Attachment.document_id == document.id))
     texts = []
     for n, name in enumerate(names, 1):
         path = raw / name
@@ -389,14 +425,19 @@ async def _attachment_texts(
             shown = await text_filter(re.sub(r"[_-]+", " ", name))
         else:
             shown = name
+        missing = record_missing and not path.is_file()
         attachment = Attachment(
             id=uuid.uuid4(),
             document_id=document.id,
             filename=shown,
-            size=path.stat().st_size,
+            size=0 if missing else path.stat().st_size,
             raw_path=str(path),
         )
         session.add(attachment)
+        if missing:
+            attachment.gate0_status, attachment.gate0_reason = "skipped", "file_missing"
+            log.error("attachment document=%s n=%d code=file_missing", document.id, n)
+            continue
         attachment.gate0_status, attachment.gate0_reason = scope.gate0_upload(name, attachment.size)
         if attachment.gate0_status == "skipped":
             continue
@@ -459,6 +500,8 @@ async def ingest_document(
     convert: Converter = convert_bounded,
     attachments: list[str] | None = None,
 ) -> IngestReport:
+    """raw → silver → gold for one document. `attachments`: file names next to the raw file, in
+    order; None (a reindex, a queued job) takes the ones the document already has (04-6)."""
     async with db.session_scope() as session:
         document = await session.get(Document, document_id, with_for_update=True)
         kb = await session.get(KnowledgeBase, document.kb_id)
@@ -498,16 +541,25 @@ async def ingest_document(
         if masking is not None:
             body = await masking(body)
         source = (document.meta or {}).get("source")
+        record_missing = attachments is None
+        if attachments is None:
+            try:
+                attachments = await _stored_attachments(session, document)
+            except raw_staging.StagingError as exc:
+                document.status, document.error = "failed", str(exc)[:1000]
+                await session.commit()
+                return IngestReport(document_id, "failed")
         extra = await _attachment_texts(
             session,
             document,
-            attachments or [],
+            attachments,
             raw.parent,
             settings,
             convert,
             masking,
             # The staging rule (source or path), r2 MINOR-r2-1; filename is the tree relpath.
             personnel_data=raw_staging.personnel_data(str(source or ""), document.filename),
+            record_missing=record_missing,
         )
         if masking is not None:
             document.meta = {**document.meta, "text_filter_counts": dict(masking.counts)}
@@ -516,7 +568,7 @@ async def ingest_document(
         breadcrumb = f"{kb.name}{BREADCRUMB_SEPARATOR}{breadcrumb}"
         document.breadcrumb = breadcrumb
         document.normalizer_config_id = normalizer_config_id(settings)
-        document.text_hash = text_hash(body)
+        document.text_hash = document_text_hash(body, extra)
         store_ = PgKnowledgeStore(session)
         owner = await store_.text_hash_owner(kb.id, document.text_hash, document.id)
         document.duplicate_of = owner
@@ -529,8 +581,8 @@ async def ingest_document(
         )
         document.status = "gated"
         if document.gate1_status != "skipped":
-            document.gate2_status, document.gate2_reason = gates.text_quality(
-                body, title=document.filename, min_tokens=gates.DEFAULT.min_doc_tokens
+            document.gate2_status, document.gate2_reason = gates.document_quality(
+                body, title=document.filename, has_attachment_text=bool(extra)
             )
         full_text = body + "".join(f"\n\n# Ek: {name}\n\n{text}" for name, text in extra)
         silver = silver_path(settings, document)
@@ -557,6 +609,9 @@ async def ingest_document(
 def _chunks_for(kb: KnowledgeBase, document: Document, silver_text: str, count) -> list[NewChunk]:
     settings = ChunkSettings.from_kb(kb.chunk_size, kb.chunk_overlap, count)
     out, seen = [], set()
+    # An empty body leaves the first attachment's heading at the start of the stripped text.
+    if silver_text.startswith("# Ek: "):
+        silver_text = f"\n\n{silver_text}"
     pieces = silver_text.split("\n\n# Ek: ")
     sections = [(document.breadcrumb, pieces[0])]
     for piece in pieces[1:]:

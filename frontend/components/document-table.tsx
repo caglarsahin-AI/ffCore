@@ -13,7 +13,7 @@ import { useReportError } from "@/components/use-report-error";
 import { WriteGate } from "@/components/write-gate";
 import { useDeleteDocument, useDocuments } from "@/lib/api/knowledge-queries";
 import type { KbDocument } from "@/lib/api/knowledge-queries";
-import { documentError, documentLayer, documentsRefetchInterval, gateReason } from "@/lib/knowledge";
+import { attachmentUse, documentError, documentLayer, documentsRefetchInterval, gateReason, indexedWithAttachments } from "@/lib/knowledge";
 
 const STATUS_VARIANT = {
   indexed: "secondary",
@@ -106,6 +106,7 @@ function DocumentRow({
               </details>
             </div>
           )}
+          {document.attachments.length > 0 && <Attachments attachments={document.attachments} />}
         </div>
       </TableCell>
       <TableCell className="align-top">
@@ -122,6 +123,11 @@ function DocumentRow({
             </li>
           ))}
         </ul>
+        {indexedWithAttachments(document) && (
+          <p className="mt-1 text-sm" data-testid="weak-body">
+            {t("weakBody")}
+          </p>
+        )}
         {document.duplicate_of && (
           <a className="text-sm text-primary underline-offset-4 hover:underline" href={`#doc-${document.duplicate_of}`} data-testid="duplicate-link">
             {t("duplicateLink")}
@@ -170,6 +176,36 @@ function DocumentRow({
         )}
       </TableCell>
     </TableRow>
+  );
+}
+
+// 04-6: each attachment with its converter and whether its text is used, or why not.
+function Attachments({ attachments }: { attachments: KbDocument["attachments"] }) {
+  const t = useTranslations("Documents");
+  return (
+    <details className="text-sm" data-testid="document-attachments">
+      <summary className="cursor-pointer text-muted-foreground">{t("attachments", { count: attachments.length })}</summary>
+      <ul className="mt-1 flex flex-col gap-1">
+        {attachments.map((attachment, index) => {
+          const reason = attachment.gate0.reason ?? attachment.gate2.reason;
+          return (
+            <li key={index}>
+              <span className="font-mono break-all">{attachment.name}</span>{" "}
+              <span className="text-muted-foreground">
+                {t(attachmentUse(attachment))}
+                {attachment.convert_engine && (
+                  <>
+                    {" · "}
+                    <span className="font-mono">{attachment.convert_engine}</span>
+                  </>
+                )}
+              </span>
+              {reason && <GateReason reason={reason} />}
+            </li>
+          );
+        })}
+      </ul>
+    </details>
   );
 }
 
