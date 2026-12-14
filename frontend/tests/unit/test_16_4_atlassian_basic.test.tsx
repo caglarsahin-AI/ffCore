@@ -53,7 +53,7 @@ async function addForm(kind: "confluence" | "jira" | "sharepoint" = "confluence"
   return { api, form };
 }
 
-async function editForm(over: Record<string, unknown> = {}, patch: unknown = source(over)) {
+async function editForm(over: Record<string, unknown> = {}, patch: unknown = source(over), locale: "en" | "tr" = "en") {
   const api = stubApi({
     [`GET ${DS}/d1`]: source(over),
     [`GET ${DS}/d1/runs`]: { data: [run()] },
@@ -64,7 +64,7 @@ async function editForm(over: Record<string, unknown> = {}, patch: unknown = sou
     "GET /api/v1/projects/p1/knowledge-bases": { data: [] },
     [`PATCH ${DS}/d1`]: patch,
   });
-  renderGov("admin", "edit", <DataSourcePage />);
+  renderGov("admin", "edit", <DataSourcePage />, { locale });
   fireEvent.click(await screen.findByTestId("data-source-edit"));
   return { api, form: within(await screen.findByTestId("data-source-form")) };
 }
@@ -198,12 +198,43 @@ describe("test_16_4_atlassian_basic", () => {
     expect(await sentBody(api, "PATCH")).not.toHaveProperty("secret");
   });
 
+  it.each(["en", "tr"] as const)("says in %s that a new address needs the credentials again", async (lang) => {
+    const M = { en, tr }[lang];
+    const L = M.DataSources.form;
+    const { api, form } = await editForm(
+      { secret: BASIC },
+      json({ error: { code: "secret_required", type: "invalid_request_error", message: "API TEXT" } }, 422),
+      lang,
+    );
+    type(form, L.base_url, "https://wiki2.example.internal");
+    fireEvent.click(form.getByRole("button", { name: L.save }));
+    expect(await sentBody(api, "PATCH")).not.toHaveProperty("secret");
+    const alert = await form.findByRole("alert");
+    expect(screen.getByTestId("data-source-secret").contains(alert)).toBe(true);
+    expect(alert.textContent).toBe(L.secretMoved);
+    // Not at the same time: "the saved credentials are kept".
+    expect(form.queryByTestId("data-source-secret-kept")).toBeNull();
+  });
+
+  it("saves the new address once the credentials are entered again", async () => {
+    const { api, form } = await editForm({ secret: BASIC });
+    type(form, "Address", "https://wiki2.example.internal");
+    type(form, "User name", "svc");
+    type(form, "Password", "pw");
+    save(form);
+    const body = await sentBody(api, "PATCH");
+    expect(body.secret).toEqual({ username: "svc", password: "pw" });
+    expect(body.config).toMatchObject({ base_url: "https://wiki2.example.internal" });
+  });
+
   it("says a password needs an https address and leaves the refusal to the API", async () => {
     const { api, form } = await editForm(
       { secret: BASIC },
       json({ error: { code: "secret_invalid", type: "invalid_request_error", message: "a password needs an https base_url" } }, 422),
     );
     type(form, "Address", "http://wiki.example.internal");
+    type(form, "User name", "svc");
+    type(form, "Password", "pw");
     const hint = document.getElementById(method(form).getAttribute("aria-describedby")!);
     expect(hint?.textContent).toMatch(/https/);
     save(form);

@@ -401,10 +401,28 @@ def test_16_4_items_after_a_401_do_not_ask_again(fake, local):
     assert len(requests(fake)) == 1
 
 
-@pytest.mark.parametrize("secret", [BASIC, {"token": "t"}], ids=["password", "token"])
+@pytest.mark.parametrize(
+    ("deployment", "secret"),
+    [("server", {"token": "t"}), ("cloud", {"email": "a@example.test", "api_token": "t"})],
+)
 @pytest.mark.parametrize("driver", DRIVERS)
-def test_16_4_a_401_to_a_download_stops_the_rest_too(local, refusing, driver, secret):
-    source = on_fake(driver, refusing, local, secret=secret)
+def test_16_4_a_token_is_asked_again_after_a_401(local, refusing, driver, deployment, secret):
+    """Nothing gets locked: one attachment that always answers 401 must not stop the source."""
+    source = on_fake(driver, refusing, local, secret=secret, deployment=deployment)
+
+    async def go():
+        codes = [await code_of(read_stream(source._http)) for _ in range(2)]
+        codes += [await code_of(source.count()) for _ in range(2)]
+        await source.aclose()
+        return codes
+
+    assert asyncio.run(go()) == ["attachment_download_failed"] * 2 + ["source_auth_failed"] * 2
+    assert len(_Refusing.seen) == 4
+
+
+@pytest.mark.parametrize("driver", DRIVERS)
+def test_16_4_a_401_to_a_download_stops_the_rest_too(local, refusing, driver):
+    source = on_fake(driver, refusing, local)
 
     async def go():
         codes = [await code_of(read_stream(source._http)) for _ in range(3)]

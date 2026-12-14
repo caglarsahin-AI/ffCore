@@ -17,7 +17,7 @@ from ffcore.sources import engine
 from ffcore.sources.atlassian import _origin
 from tests.integration import sources_support, test_16_2_atlassian
 from tests.integration.conftest import audit_rows
-from tests.integration.sources_support import documents, sources_url
+from tests.integration.sources_support import documents, runs, sources_url
 from tests.integration.test_16_2_atlassian import asked, control, create_source, full, page, state
 
 src_world = sources_support.src_world
@@ -120,16 +120,68 @@ def test_16_4_password_over_http_is_refused_on_create(src_world, kind):
     assert token.status_code == 201, token.text  # a token over http is as before
 
 
-def test_16_4_stored_password_keeps_the_address_https(src_world, pg):
+@pytest.mark.parametrize("kind", ["confluence", "jira"])
+@pytest.mark.parametrize(
+    ("deployment", "secret"),
+    [
+        ("server", BASIC),
+        ("server", {"token": "dummy-not-secret-pat"}),
+        ("cloud", {"email": "a@example.test", "api_token": "dummy-not-secret-cloud"}),
+    ],
+)
+def test_16_4_a_stored_credential_stays_with_its_origin(src_world, pg, kind, deployment, secret):
+    w = src_world
+    source = register(w, secret, kind=kind, deployment=deployment).json()
+    before = row(pg, source["id"])
+    masked = dict.fromkeys(secret, "***")
+    for base in (
+        "https://wiki2.example.test",
+        "https://wiki.example.test:8443",
+        "http://wiki.example.test",
+    ):
+        for extra in ({}, {"secret": masked}):
+            answer = patch(w, source["id"], config={"base_url": base}, name="Moved", **extra)
+            assert answer.status_code == 422, answer.text
+            assert answer.json()["error"]["code"] == "secret_required"
+            assert not any(value in answer.text for value in secret.values())
+    assert row(pg, source["id"]) == before
+    assert w["admin"].get(sources_url(w, f"/{source['id']}")).json()["name"] == "wiki"
+    # The same origin (another path, case, the default port written out) keeps it.
+    same = patch(w, source["id"], config={"base_url": "https://WIKI.example.test:443/ctx"})
+    assert same.status_code == 200, same.text
+    assert stored_secret(w, pg, source["id"]) == secret
+    # Given anew in full, it moves with the address.
+    renewed = {name: f"yeni-{value.strip()}" for name, value in secret.items()}
+    moved = patch(
+        w, source["id"], config={"base_url": "https://wiki2.example.test"}, secret=renewed
+    )
+    assert moved.status_code == 200, moved.text
+    assert stored_secret(w, pg, source["id"]) == renewed
+
+
+def test_16_4_a_new_password_for_an_http_address_is_refused_on_patch(src_world, pg):
     w = src_world
     source = register(w, BASIC).json()
-    plain = {"base_url": "http://wiki.example.test"}
-    refused(patch(w, source["id"], config=plain))  # only the address; the password stays stored
-    refused(patch(w, source["id"], config=plain, secret=MASKED))
+    refused(patch(w, source["id"], config={"base_url": "http://wiki.example.test"}, secret=BASIC))
     assert row(pg, source["id"])[0]["base_url"] == HTTPS
-    moved = patch(w, source["id"], config={"base_url": "https://wiki2.example.test"})
-    assert moved.status_code == 200, moved.text
-    assert stored_secret(w, pg, source["id"]) == BASIC
+
+
+@pytest.mark.parametrize("base", ["https://wiki.example.test:99999", "https://wiki.example.test:x"])
+def test_16_4_a_bad_address_is_refused_and_a_stored_one_ends_its_run(src_world, pg, base):
+    w = src_world
+    bad = register(w, BASIC, base=base)
+    assert bad.status_code == 422 and bad.json()["error"]["code"] == "config_invalid", bad.text
+    source = register(w, BASIC).json()
+    pg.execute(
+        "UPDATE data_sources SET config = jsonb_set(config, '{base_url}', %s::jsonb) WHERE id = %s",
+        (json.dumps(base), source["id"]),
+    )
+    tested = w["admin"].post(sources_url(w, f"/{source['id']}/test"))
+    assert tested.status_code == 200 and tested.json()["error_code"] == "config_invalid"
+    (raw,) = full(w, source["id"])
+    assert raw == {"status": "failed", "error": "config_invalid"}
+    (run,) = runs(w, source["id"])
+    assert run["status"] == "failed" and run["error"] == "config_invalid"
 
 
 def test_16_4_changing_the_method_needs_its_whole_credential(src_world, pg):
