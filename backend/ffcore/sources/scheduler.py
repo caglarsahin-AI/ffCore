@@ -6,12 +6,15 @@ schedule slot passed (`schedule.due`): a delta, or a full run when the source's 
 full run is FULL_SYNC_EVERY_DAYS old (R-16-0013 MINOR-1: a permission narrowed at the source
 and a deletion only a full run sees reach the index without anyone starting one; D4 applies).
 A source with an active run keeps it (the partial unique index); the slot is taken by that run.
+A source whose last sign-in was refused is not started (16-5, `sign_in_refused`): a schedule every
+few minutes would repeat an expired password until the account is locked.
 """
 
 import logging
+import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 
 from ffcore.core import db
 from ffcore.core.config import Settings, get_settings
@@ -25,6 +28,7 @@ log = logging.getLogger("ffcore.sources.scheduler")
 JOB_TIMEOUT_S = 12 * 3600
 ABANDON_AFTER = timedelta(seconds=JOB_TIMEOUT_S + 3600)
 SCHEDULE_ACTOR = "system:schedule"
+SIGN_IN_REFUSED = "source_auth_failed"
 
 
 def scheduled_mode(last_full: datetime | None, now: datetime, every_days: int) -> str:
@@ -34,6 +38,30 @@ def scheduled_mode(last_full: datetime | None, now: datetime, every_days: int) -
     if last_full is None or now - last_full >= timedelta(days=every_days):
         return "full"
     return "delta"
+
+
+async def sign_in_refused(session, source_ids) -> set[uuid.UUID]:
+    """The sources among `source_ids` whose schedule is stopped (16-5): of the raw runs that tell
+    something about the credentials, the last one ended `source_auth_failed`. A completed raw run
+    read the source, so it ends the stop; only a person can start it, the schedule does not. Any
+    other failure, a cancelled run, silver and gold (they never ask the source) and an emptying run
+    (it never signs in) change nothing. Read from `sync_runs` each time, so it outlives the
+    worker."""
+    rows = await session.execute(
+        select(SyncRun.data_source_id, SyncRun.status)
+        .where(
+            SyncRun.data_source_id.in_(source_ids),
+            SyncRun.layer == "raw",
+            SyncRun.empty.is_(False),
+            or_(
+                SyncRun.status == "completed",
+                and_(SyncRun.status == "failed", SyncRun.error == SIGN_IN_REFUSED),
+            ),
+        )
+        .distinct(SyncRun.data_source_id)
+        .order_by(SyncRun.data_source_id, SyncRun.started_at.desc())
+    )
+    return {source_id for source_id, status in rows if status == "failed"}
 
 
 class SyncQueue:
@@ -116,14 +144,20 @@ async def tick(
                 )
             )
         ).all()
-        runs = []
+        due = []
         for source in sources:
             try:
                 plan = schedule.Schedule.model_validate(source.schedule or {"kind": "manual"})
             except ValueError:
                 log.error("source_schedule_invalid source=%s", source.id)
                 continue
-            if not schedule.due(plan, last_started.get(source.id), now):
+            if schedule.due(plan, last_started.get(source.id), now):
+                due.append(source)
+        refused = await sign_in_refused(session, [s.id for s in due]) if due else set()
+        stopped = sorted(str(source_id) for source_id in refused)
+        runs = []
+        for source in due:
+            if source.id in refused:
                 continue
             try:
                 runs.append(
@@ -149,6 +183,11 @@ async def tick(
         except Exception:
             log.exception("source_schedule_enqueue_failed run=%s", run.id)
             await engine.fail_queued(run.id, "enqueue_failed")
+    if stopped:
+        # One line a tick while a slot is due; a person's completed raw run ends it.
+        log.warning(
+            "source_schedule_stopped reason=%s sources=%s", SIGN_IN_REFUSED, ",".join(stopped)
+        )
     if abandoned or started:
         log.info("source_tick abandoned=%d started=%d", abandoned, len(started))
-    return {"abandoned": abandoned, "started": started}
+    return {"abandoned": abandoned, "started": started, "stopped": stopped}

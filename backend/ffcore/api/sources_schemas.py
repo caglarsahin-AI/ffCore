@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -110,6 +110,11 @@ class DataSourceOut(BaseModel):
     config: dict[str, Any]
     secret: dict[str, str] | None = Field(description="Credential field names, values ***.")
     schedule: Schedule
+    schedule_stopped: Literal["source_auth_failed"] | None = Field(
+        description="Why the schedule starts no run of an active source: the source refused the "
+        "credentials and no raw run has completed since. A person starts that run. "
+        "Null while the schedule runs, and for a manual or paused source."
+    )
     sync_mode: SyncMode
     prune_max_ratio: float | None
     effective_prune_max_ratio: float
