@@ -161,3 +161,8 @@ Langfuse v3 has never run on the server:
 The consumer's build job produces only the consumer's image. The FFCore images come from a separate
 Jenkins job (paycoreLLM `deploy/jenkins/Jenkinsfile.ffcore`); on the server
 `deploy/jenkins/ffcore-deploy.sh` does the work and ends with `verify: OK`.
+
+Every run of that job rebuilds `ffcore/backend` and `ffcore/frontend`, also when it is run only to
+mirror the third-party images (`MIRROR_THIRD_PARTY=true`). The image ids can change and the `0.2.3`
+tags move to the new images. After each run, commit the new ids to `deploy/offline/images.txt` and
+give the deploy script that commit; with the old one, `verify.sh` fails on the ids.
