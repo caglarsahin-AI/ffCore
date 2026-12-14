@@ -1,7 +1,8 @@
 """16-5: a schedule every few minutes, and a refused sign-in stops the schedule.
 
 The tick runs on an injected clock in the past (`at`), so other sources of the shared database,
-whose runs started on the real clock, are never due in it; `stamp` moves a source's finished runs
+whose runs started on the real clock, are not due in it. Sources other tests left on this clock can
+be: a test looks only at its own source's runs and log line. `stamp` moves a source's finished runs
 to that clock. A refused sign-in is the engine's own failure path: the driver cannot be built, or
 its count fails, with `source_auth_failed`.
 """
@@ -28,7 +29,8 @@ from tests.integration.sources_support import (
 src_world = sources_support.src_world
 
 EVERY_5 = {"kind": "minutes", "every": 5}
-T0 = datetime(2026, 11, 20, 10, 0, 15, tzinfo=UTC)  # a Friday; the tick runs at second 15
+# A Friday, more than 31 days before these tests were written; the tick runs at second 15.
+T0 = datetime(2026, 10, 16, 10, 0, 15, tzinfo=UTC)
 
 INVALID = [
     ({"kind": "minutes", "every": 7}, "schedule.every: every must be 5, 10, 15 or 30"),
@@ -177,18 +179,18 @@ def test_16_5_tick_opens_one_run_per_slot(src_world, pg):
 
 
 @pytest.mark.parametrize(
-    ("schedule", "slot"),
+    ("schedule", "slot", "next_slot"),
     [
-        (EVERY_5, at(5)),
-        ({"kind": "hourly", "minute": 30}, at(30)),
-        ({"kind": "daily", "at": "02:00"}, at(16 * 60)),
-        ({"kind": "weekly", "weekday": 5, "at": "02:00"}, at(16 * 60)),
-        ({"kind": "monthly", "day": 21, "at": "02:00"}, at(16 * 60)),
+        (EVERY_5, at(5), timedelta(minutes=5)),
+        ({"kind": "hourly", "minute": 30}, at(30), timedelta(hours=1)),
+        ({"kind": "daily", "at": "02:00"}, at(16 * 60), timedelta(days=1)),
+        ({"kind": "weekly", "weekday": 5, "at": "02:00"}, at(16 * 60), timedelta(days=7)),
+        ({"kind": "monthly", "day": 17, "at": "02:00"}, at(16 * 60), timedelta(days=31)),
     ],
     ids=lambda v: v["kind"] if isinstance(v, dict) else "",
 )
 def test_16_5_refused_sign_in_stops_every_schedule(
-    src_world, pg, monkeypatch, caplog, schedule, slot
+    src_world, pg, monkeypatch, caplog, schedule, slot, next_slot
 ):
     w = src_world
     source = stopped_source(w, pg, monkeypatch, schedule, slot)
@@ -197,12 +199,16 @@ def test_16_5_refused_sign_in_stops_every_schedule(
     # The state is the run rows' alone: each tick reads it again, whatever worker runs it.
     for later in (timedelta(hours=1), timedelta(days=1), timedelta(days=7), timedelta(days=31)):
         caplog.clear()
-        result, queue = tick(w, slot + later)
-        assert source["id"] in result["stopped"]
-        assert queue.jobs == [] and len(runs(w, source["id"])) == count
-        (line,) = [r.getMessage() for r in caplog.records if "source_schedule_stopped" in r.msg]
-        assert source["id"] in line and "source_auth_failed" in line
-    assert read(w, source)["schedule_stopped"] == "source_auth_failed"
+        result, _ = tick(w, slot + later)
+        assert len(runs(w, source["id"])) == count  # no run, queued or not
+        # The tick reports the stop when it would have started a run: from the next slot on.
+        due = later >= next_slot
+        assert (source["id"] in result["stopped"]) is due
+        lines = [r.getMessage() for r in caplog.records if "source_schedule_stopped" in r.msg]
+        mine = [line for line in lines if source["id"] in line]
+        assert len(mine) == due and all("source_auth_failed" in line for line in mine)
+        # The screen says it all the time.
+        assert read(w, source)["schedule_stopped"] == "source_auth_failed"
     listed = w["admin"].get(sources_url(w)).json()["data"]
     assert [s["schedule_stopped"] for s in listed] == ["source_auth_failed"]
 
