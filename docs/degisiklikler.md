@@ -12,10 +12,14 @@ if anything.
   in between, and the run goes on until everything is done.
 - **Run history:** still one row per run. Its counters grow while it is `running`. New error codes:
   `run_timeout` (run) and `item_timeout` (one item took more than 50 minutes).
+- **Attachments:** the attachments of one document share 20 minutes of conversion; those not
+  started by then are recorded as `timeout` and the document is indexed without them. Before, a
+  record with several slow attachments could use up the whole job limit.
 - **Fixed (16-5):** a refused sign-in also stops the schedule when the same run had a later error.
-- **What to do:** no migration and no new setting. Restart the API, the ingest worker and the sync
-  worker together. A run that was cut off before the upgrade is released after its 13 hours; then
-  start a silver sync again, it does only the rest. Details:
+- **What to do:** no migration and no new setting. Upgrade while no data source run and no rebuild
+  is going: a run of the version before does not go on afterwards. Restart the API, the ingest
+  worker and the sync worker together. A run that was cut off by the upgrade or before it is
+  released after its 13 hours; then start a silver sync again, it does only the rest. Details:
   [veri-kaynaklari.md](veri-kaynaklari.md#how-a-sync-runs-three-layers).
 
 ## 2026-12-14 · 04-6 · Attachment text decides when the body is too weak; rebuilds keep attachments
@@ -52,9 +56,11 @@ if anything.
      borrowed an attachment download their own and go through silver.
   2. Rebuild silver: console, knowledge base page, **Rebuild a layer**, layer `silver`, tick **All
      documents, not only changed ones**; or `make reindex PROJECT=<key> KB=<key> LAYER=silver
-     FULL=1`; or for one data source `make sync ... LAYER=silver MODE=full`. Nothing is read from the
-     source system. Records skipped before are not judged again without it, and until it is done
-     a new record is not recognized as a copy of an old one that has attachments.
+     FULL=1`. Prefer this to a full silver run of the data source (`make sync ... LAYER=silver
+     MODE=full`): while that one runs, maybe for days, the source reads no new records, deletions
+     or narrowed permissions. Nothing is read from the source system. Records skipped before are not
+     judged again without it, and until it is done a new record is not recognized as a copy of an
+     old one that has attachments.
   - **Time:** step 2 converts every document and attachment again, changed or not; only the
     embedding of unchanged text is reused. A long rebuild works in
     slices and no longer stops after an hour (16-6); uploads come in between.

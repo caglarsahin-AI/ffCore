@@ -43,21 +43,32 @@ make sync PROJECT=<project key> SOURCE=<source key> LAYER=gold MODE=full
 
 `make sync` queues the run like the screen's "Sync now" and prints its id. A queued run can be
 cancelled; a running raw run stops between two items (no deletion, no cursor move), a silver run
-after the document it is working on, a gold run after its current slice. What was finished stays;
+after the document it is working on, a gold run after its current slice; a run that waits for its
+next slice is cancelled at once. What was finished stays;
 the next silver delta does the rest. A new **full** run starts from the beginning.
 
 **Long silver and gold runs.** The ingest worker does one job at a time. A silver or gold run works
 for about five minutes, then goes to the end of the queue and continues when its turn comes again,
 so uploaded documents are not held up for hours. It stays one run in the history: status `running`,
 with counters and errors that grow after every slice, and it ends only after the last one. It may
-take days. In a silver run one item may take up to 50 minutes; above that it is recorded as
-`item_timeout`, the run goes on, and the next run tries the item again. A run that still meets the
-worker's limit of one hour (for example one very large document in a gold run) ends as
-`run_timeout`. When the worker is restarted the
-normal way, the same run goes on afterwards. `make reindex` and **Rebuild a layer** work in slices
-in the same way; they have no run in the history, the worker log shows their progress
-(`reindex_slice`). A single document that takes longer than an hour stops such a rebuild with an
-error in that log.
+take days. One item may take up to 50 minutes; above that it is recorded as `item_timeout` and the
+run goes on. The next silver run tries the item again; after a gold run start a full gold run. The
+attachments of one document share 20 minutes: those not started by then are recorded as `timeout`
+on the document, which is indexed without them. A run that still meets the worker's limit of one
+hour ends as `run_timeout`. When the worker is restarted the normal way, the same run goes on
+afterwards. If the database is away when a slice starts, the worker tries again for about ten
+minutes; if it goes away while a slice is at work, or for longer, the run stays `running` until it
+is given up (see Schedule).
+
+While a silver or gold run is active, also between its slices, the source starts no raw run: new
+records, deletions and narrowed permissions wait until it ends. For a rebuild that takes hours or
+days use the knowledge base instead of the source: **Rebuild a layer** or `make reindex` work in
+slices too and do not block any source. They have no run in the history; the worker log shows their
+progress (`reindex_slice`) and a document given up after 50 minutes (`item_timeout`), which is also
+in the document's status.
+
+An attachment whose raw file is gone is `file_missing` on the document; it is not an error of the
+run, so no later delta fetches it again. A full raw run (`LAYER=raw MODE=full`) downloads it.
 
 ## Schedule
 
@@ -80,7 +91,8 @@ that has never synced is not started by the schedule: run the first full sync yo
 users rely on the knowledge base. The sync worker checks schedules once a minute; a slot missed
 while it was down runs once. A run left `running` longer than the job limit (13 hours) is failed
 `run_abandoned` so the source can sync again; for a silver or gold run the 13 hours count from its
-last slice, not from its start.
+last slice, not from its start. While such a run waits in the queue behind other work the limit is
+25 hours, because the queue drops a message after 24.
 
 **Every few minutes.** No run starts while the source's previous one is still going; the slots
 missed meanwhile become one run. Each run sends requests to the source even when nothing is new,
