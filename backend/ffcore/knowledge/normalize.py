@@ -30,12 +30,17 @@ _HTML_NAMES = (
     "script|section|select|small|span|strike|strong|style|sub|sup|table|tbody|td|textarea|"
     "tfoot|th|thead|time|title|tr|u|ul"
 )
-# A tag is its name and well-formed attributes, nothing else: `fiyat <p metin ... >` is text with
-# an angle bracket, and "everything up to the next >" removed the text between them (04-6 r1).
+# A tag is its name and valid attributes, nothing else: `fiyat <p metin ... >` is text with an
+# angle bracket, and "everything up to the next >" removed the text between them (04-6 r1). An
+# attribute without a value is `data-*`, `aria-*` or a name HTML defines as such; any other word
+# keeps the whole tag in the text. A quoted value may hold `<` and `>`, then on one line.
 _ATTRIBUTE = (
-    r"""(?:\s+|(?<=["']))(?:[\w:.@-]+\s*=\s*(?:"[^"<>]*"|'[^'<>]*'|[^\s"'<>]+)|"""
-    r"(?:allowfullscreen|checked|compact|disabled|hidden|multiple|noshade|nowrap|open|readonly|"
-    r"required|reversed|selected)(?=[\s/>]))"
+    r"""(?:\s+|(?<=["']))(?:[\w:.@-]+\s*=\s*(?:"[^"<>]*(?:[<>][^"\n]*)?"|"""
+    r"""'[^'<>]*(?:[<>][^'\n]*)?'|[^\s"'<>]+)|"""
+    r"(?:(?:data|aria)-[\w-]+|allowfullscreen|async|autofocus|autoplay|border|checked|compact|"
+    r"contenteditable|controls|crossorigin|default|defer|disabled|download|formnovalidate|"
+    r"hidden|inert|ismap|itemscope|loop|multiple|muted|nohref|nomodule|noresize|noshade|"
+    r"novalidate|nowrap|open|playsinline|readonly|required|reversed|selected)(?=[\s/>]))"
 )
 _TAG = re.compile(rf"<(?:/(?:{_HTML_NAMES})|(?:{_HTML_NAMES})(?:{_ATTRIBUTE})*)\s*/?>", re.I)
 _BR = re.compile(r"<br\s*/?>", re.I)
