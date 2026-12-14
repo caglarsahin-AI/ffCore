@@ -83,6 +83,7 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | fix/19-dis-inceleme | MERGED | B (yeni oturum, 3 Kasım 09:27) | paycoreLLM feat/19-dis-inceleme (silindi) | R-19R-0004 |
 | 16-4a | IMPLEMENTING | alt ajan (backend) | feat/16-4a-atlassian-basic | K-164-0001 |
 | 16-4b | IMPLEMENTING | alt ajan (konsol) | feat/16-4b-atlassian-basic-ui | K-164-0001 |
+| 16-5 | IMPLEMENTING | alt ajan | feat/16-5-dakikalik-takvim | K-165-0001 |
 
 ## PoC sonrası
 

@@ -907,3 +907,10 @@ PayCore bildirimi (sunucu, 0.2.3): ilk kurulum tamam, NER P95 144 ms (tek koşu,
 
 ### K-164-0001 · 2026-12-14 · → tumu · CLAIM
 Paket: 16-4 (FOLLOWUP-277) · Brief `plan/16-4-atlassian-parola.md`. Kullanıcı kararıyla iki alt ajan, ayrık dokunma alanı: 16-4a backend + belge, 16-4b konsol. Birleştirme dalı `feat/16-4-atlassian-basic`; main'e birleştirme kullanıcının sözüyle.
+
+### K-164-0002 · 2026-12-14 · → tumu · YIGIN-AC
+Paket: 16-4 · Yigin: ffcore-164 (yalnız postgres + redis, `--no-build --pull never`, port yayını yok)
+`feat/16-4-atlassian-basic` (16-4a + 16-4b) için 16 ailesi test-int, iki profil. Log `state/evidence/16-4-int-{llmaas,airgap}.log`.
+
+### K-165-0001 · 2026-12-14 · → tumu · CLAIM
+Paket: 16-5 · Brief `plan/16-5-dakikalik-takvim.md`. Taban `feat/16-4-atlassian-basic`; tek alt ajan.
