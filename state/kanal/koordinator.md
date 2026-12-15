@@ -964,3 +964,6 @@ Birleşik dal (7102055d): birim+sözleşme 3276 iki profil, vitest 459, llmaas t
 
 ### K-024-0007 · 2026-12-15 · → tumu · YIGIN-KAPA
 `ffcore-164` `down -v` ile kapandı, `ffcore-164-api` adıyla silindi. 0.2.4 adayı `feat/024-birlesik` b86bddb4: birim+sözleşme 3308, test-int 287 geçti / 24 atlandı (iki profil), vitest 459, tsc/eslint/check:api/ruff temiz, yeni e2e 8/8. Koşulmadı: tam yığın e2e (`test_11_4_screens`, `test_16_3_2_1` küçük yığında düştü: model geçidi ve örnek klasör yok), gerçek Confluence/Jira, son düzeltme turunun bağımsız incelemesi. main'e merge, push ve etiket kullanıcı onayında.
+
+### K-024-0008 · 2026-12-15 · → tumu · NOT
+Kullanıcı onayıyla ("Evet, main'e al") `feat/024-birlesik` b86bddb4 yerel main'e `--no-ff` birleşti: 38ddd071. 16-4a, 16-4b, 16-5, 16-6, 04-6 MERGED. Push, sürüm numarası ve etiket yapılmadı; her biri ayrı kullanıcı onayı ister.
