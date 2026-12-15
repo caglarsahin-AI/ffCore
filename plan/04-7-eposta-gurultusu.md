@@ -12,7 +12,7 @@
 
 1. Kesme işaretinden (`'` ve `’`) sonraki Türkçe ek İngilizce işlev sözcüğü sayılmaz. Türkçe sayımda `'da`/`'de` bugünkü gibi kalır.
 2. Tek bir rastlantı vuruşu (`on` gibi) metnin dilini "izin verilmeyen" yapmaz. Kapı 2'nin `_has_prose` kuralıyla aynı ölçü: en az iki farklı işlev sözcüğü.
-3. **Karışık kayıt (ek, 15 Aralık 2026; sunucu ölçümü).** Dil kuralının elediği dört gerçek kaydın hiçbirinde ek vuruşu yok (`suffix_as_en=0`). Hepsinde iki oran da 0,05'in altında, İngilizcesi Türkçesinden yüksek; yabancı harf yok, Türkçe harf var; 3, 5, 14 ve 17 farklı Türkçe işlev sözcüğü geçiyor (246-1013 sözcük). Teknik İngilizceyle karışık Türkçe gibi görünüyorlar. Kural: iki oran da eşiğin altındayken yabancı harf yoksa, Türkçeye özgü harf (`ğ ı ş İ`) varsa ve en az üç farklı Türkçe işlev sözcüğü geçiyorsa metin Türkçe sayılır. Kapı 2 değişmez: 2000 karakterden uzun olan `flagged` ile girer, gürültü parçaları parça kapısında kalır. Deneme: `state/evidence/04-7-mixed-language-probe.log`.
+3. **Karışık kayıt (ek, 15 Aralık 2026; sunucu ölçümü).** Dil kuralının elediği dört gerçek kaydın hiçbirinde ek vuruşu yok (`suffix_as_en=0`). Hepsinde iki oran da 0,05'in altında, İngilizcesi Türkçesinden yüksek; yabancı harf yok, Türkçe harf var; 3, 5, 14 ve 17 farklı Türkçe işlev sözcüğü geçiyor (246-1013 sözcük). Teknik İngilizceyle karışık Türkçe gibi görünüyorlar. Kural: iki oran da eşiğin altındayken yabancı harf yoksa, Türkçeye özgü harf (`ğ ı ş İ`) varsa ve en az üç farklı Türkçe işlev sözcüğü geçiyorsa metin Türkçe sayılır. Kapı 2 değişmez: 2000 karakterden uzun olan `flagged` ile girer, 2000 karakterin altındaki günlük parçaları dışarıda kalır, daha uzunu `flagged` ile aranır; günlükle aynı parçaya düşen kısa Türkçe metin elenebilir (bu pakette değişmez, sunucuda ölçülür). Deneme: `state/evidence/04-7-mixed-language-probe.log`.
 4. Başka dildeki metinler (Almanca, Fransızca, Özbekçe, Azerice; mevcut testlerdekiler dahil) bugünkü gibi reddedilir. Yeni eşik ayarı yok.
 
 ## B. E-posta temizliği (FOLLOWUP-295)
@@ -49,3 +49,18 @@ Göç yok. Eski kayıtlar için bir kez "All documents" seçili `silver` yeniden
 ## Felsefe
 
 ARCH-07: her kaynağın arama kalitesine değer katar. ARCH-09: mevcut çevirici, kapı ve `metadata` alanı. ARCH-06/10: silinen sayılır, özgün metin yerinde durur.
+
+## r1 kararları (15 Aralık 2026; R-047-0001, `state/evidence/04-7-review-R-047-0001.md`)
+
+İlke: bir imzanın kalması, bir bulgunun kaybolmasından ucuzdur. Kanıt yoksa satır kalır.
+
+1. **İmza (BLOCKER-1):** kapanıştan önce selam dışında gerçek içerik yoksa kesilmez. İletişim satırı sözcükle değil biçimle tanınır (etiket + değer, yalın adres ya da telefon). Yalnız ad biçimli satırlar ikinci bir kanıt olmadan (gerçek iletişim satırı, gönderenin adı, `[PERSON]`, şirket eki) kesilmez; kanıt yoksa blok kalır.
+2. **Kopya (MAJOR-1):** yalnız Kapı 2'nin `ok` dediği metin başka kopyayı sildirebilir. Sonuç parça düzeyinde sınanır: aranan bir ileti temizlikten sonra aranmaz hâle gelmez.
+3. **Form (MAJOR-2):** kayıt gövdesinde başlık bloğu ancak adres kanıtıyla (`@`, `[EMAIL_ADDRESS]`) ya da ileti ayracıyla posta sayılır. Kanıtsız blokta hiçbir satır çıkmaz, imza kuralı uygulanmaz.
+4. **Dil (MAJOR-3):** bugün (main) geçen hiçbir metin reddedilmez: önceki karar geçiyorsa geçer, yeni kurallar yalnız ek kabul getirir.
+5. **Hız (MAJOR-4):** tarama doğrusal ya da sınırlı; temizlik olay döngüsü dışında koşar. Raporun düşman girdileri teste girer (20.000 satır birkaç saniyenin altında).
+6. **Uyarı (MINOR-1):** yasal uyarıya özgü bir kalıp şart; bulgu bildiren cümle kalır.
+7. **Tarih (MINOR-2):** yorum başlığındaki tarih kullanılır.
+8. **Kopya belge (MINOR-3):** `text_hash` temizlikten önceki (maskeli) metinle hesaplanır; kopya belge kararı bu paketten önceki gibi kalır.
+9. **Yanıt (MINOR-4):** iletiyi yazanın kendi sözüne (alıntı derinliği 0) aynı ileti içindeki yineleme kuralı uygulanmaz.
+10. **Testler (MINOR-5):** sağ çıkan ilk beş mutasyonu yakalayan testler; olumsuz örnekler raporun tablosundan.

@@ -998,3 +998,6 @@ Yeni integration testleri 95341420'de geçti (2/2, llmaas); aynı commit'teki ge
 
 ### K-047-0005 · 2026-12-15 · → tumu · NOT
 PayCore bildirdi (kanıtı görülmedi): 16-4 parolayla girişte "Test connection" gerçek Confluence 6.0.2'ye karşı başarılı (0.2.4); sayfa, kısıt ve ek okuma henüz denenmedi. Kullanıcı bu gece ilk büyük PRSIM yüklemesini 0.2.4'te başlatacak (4.301 kayıt, 702 `.msg`, 67 `.eml`). Ölçüm: 81 belgenin tam silver + gold yeniden üretimi en çok 4 dk 15 sn. 0.2.5 yükseltmesi bu yükleme bitmeden yapılmaz.
+
+### K-047-0006 · 2026-12-15 · → w-04-7, review-04-7 · KARAR
+59c7e8fa: birim+sözleşme 3422, test-int 289 geçti / 24 atlandı (04, 16, 19, 08t_22), iki profil, düşen yok. Bağımsız inceleme R-047-0001: DEĞİŞİKLİK (B1 M4 m5 N4); rapor `state/evidence/04-7-review-R-047-0001.md`, betikler `state/evidence/04-7-review-scripts/`. İnceleyici oturum kayıtta olmadığı için kanal dosyası yok; kanca aşılmadı. Bulguların tümü kabul; r1 kararları `plan/04-7-eposta-gurultusu.md` sonunda. Merge r1 ve ikinci inceleme turuna kadar bekler.
