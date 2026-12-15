@@ -400,6 +400,10 @@ def test_04_7_r2_a_site_is_part_of_a_proven_signature():
         "Bu mesaj gizlidir, yalnızca muhatabı içindir. Mesajın ve eklerinin yetkisiz kullanımı "
         "yasaktır; mesajı kimseyle paylaşmayın, eklerini açmayınız. Yanlışlıkla ulaşan ileti "
         "silinmelidir ve gönderene bildirilmelidir.",
+        "Bu e-posta yalnızca alıcısı içindir. Muhatap değilseniz mesajı imha etmeniz gerekir, "
+        "içeriğini gizli tutunuz, yetkisiz kişilerce kullanılmaması gerekir.",
+        "Bu e-posta yalnızca alıcısı içindir. Yetkisiz iletinin imha edilmesi gerekir, gönderene "
+        "haber vermenizi ve mesajı imha etmenizi rica ederiz.",
     ],
 )
 def test_04_7_r2_a_notice_may_ask_to_delete_the_mail(notice):
@@ -507,9 +511,11 @@ REPORTED = (
     "Bu e-posta ekindeki virüs uyarısı için sorumlu ekip biz değiliz, yasal birim "
     "bilgilendirilmeli.",
     "Bu e-posta gizli müşteri verisi taşır, dağıtılması yasak; lütfen kaydı yetkisiz kullanıcılara "
-    "kapatınız.",
+    "taşıyınız.",
     "Bu e-posta gizli müşteri verisi taşır, dağıtılması yasak; lütfen kaydı kapatın ve yetkisiz "
-    "kullanıcılara bakın.",
+    "olana biz bakarız.",
+    "Bu e-posta gizli müşteri verisi taşır, dağıtılması yasak; portu yetkisiz kullanıcılara "
+    "açmanızı rica ederiz.",
     "Bu e-posta gizli müşteri verisi taşır, dağıtılması yasak; kaydı yetkisiz kullanıcılara "
     "kapatmanızı rica ederiz.",
     "Bu e-posta gizli müşteri verisi taşır, dağıtılması yasak; kaydın yetkisiz kullanıcılara "
