@@ -970,3 +970,8 @@ Kullanıcı onayıyla ("Evet, main'e al") `feat/024-birlesik` b86bddb4 yerel mai
 
 ### K-024-0009 · 2026-12-15 · → tumu · NOT
 Kullanıcı onayıyla ("paycore ve ffcore için yeni etiket ile push u tamamla") 0.2.4 yayınlandı: `df43e006` sürüm notu, `e5b39d21` `FFCORE_VERSION=0.2.4` ve `images.txt` yer tutucusu (`<FFCORE_VERSION>` + `PENDING`), açıklamalı etiket `0.2.4` (8aca709f). main ve etiket `paycore` (Bitbucket) ve `origin` (GitHub) uzak depolarında. Sıradaki: PayCore Jenkins derlemesinden sonra iki imajın id'leri `images.txt`'e yazılır.
+
+### K-024-0010 · 2026-12-15 · → tumu · NOT
+0.2.4 PayCore sunucusunda (PayCore koordinatörü bildirdi): Jira PAT tam raw koşuları bitti, 81 öğe, hata 0. 0.2.3'te reddedilen, tek `.msg` ekli bir kayıt artık dizinde (21 parça). Yalnız PNG ekli, gövdesi ~109 sözcük olan başka bir kayıt hâlâ `no_prose`; 0.2.4 ile yeniden değerlendirildiği henüz kanıtlı değil.
+- **FOLLOWUP-285 (öncelik yükseldi, karar bekliyor):** kullanıcı somut bir kayıt için görsel eklerin neden okunmadığını sordu (PayCore aktardı). Kapsam kararı kullanıcıda; D sınıfı.
+- **FOLLOWUP-293:** konsoldaki "Rebuild a layer" iz bırakmıyor: ne ilerleme, ne bitiş, ne de "All documents" seçili miydi bilgisi görünüyor. İstek yalnız denetim kaydında (`reindex_knowledge_base`), bitiş yalnız işçi log'unda. Kutu seçilmeden `silver` yalnız `failed`/`timeout`/`pending` belgeleri alır, ekran ise bütün belgelerin sayısını "Rebuilding N documents" diye yazar: yanıltıcı (ARCH-06).
