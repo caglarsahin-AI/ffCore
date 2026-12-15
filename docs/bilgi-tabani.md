@@ -10,7 +10,7 @@ over from the PayCore deployment); changing one is a decision, not a tuning knob
 | Layer | Where | Content | Rebuilt |
 |---|---|---|---|
 | raw | `KNOWLEDGE_STORAGE_DIR/raw/{project}/{kb}/{source}/{document}/original.<ext>` | the uploaded or fetched file, byte for byte; the stored name is ours, never the user's | only when the source changes |
-| silver | `KNOWLEDGE_STORAGE_DIR/silver/{project}/{kb}/{source}/{document}.md` (+ `.raw.md`) | converted, cleaned Markdown with a frontmatter (breadcrumb, ACL, gate decisions, converter, `normalizer_config_id`); `.raw.md` is the converter output before cleanup | `make reindex LAYER=silver`, from raw |
+| silver | `KNOWLEDGE_STORAGE_DIR/silver/{project}/{kb}/{source}/{document}.md` (+ `.raw.md`) | converted, cleaned Markdown with a frontmatter (breadcrumb, ACL, gate decisions, converter, `normalizer_config_id`); `.raw.md` is the converter output before cleanup, followed by the attachment texts that the mail cleaning changed, as they were before it | `make reindex LAYER=silver`, from raw |
 | gold | Postgres `chunks` (+ the vector store) | chunks, vectors, BM25 tsvector | `make reindex LAYER=gold`, from silver |
 
 `make reindex PROJECT=<key> KB=<key> LAYER=silver|gold [FULL=1]` (tools container) queues the
@@ -184,7 +184,9 @@ documents).
   keeps it; the texts of the usable attachments count too, so the same body with another
   attachment is another document), language not in `ALLOWED_LANGUAGES` (`tr,en`; a text with
   neither Turkish nor English function words is left to Kapı 2; when the whole
-  text has too few, its running text may also name the language, see "Short records").
+  text has too few, its running text may also name the language, see "Short records"). A Turkish
+  ending after an apostrophe (`ATM'in`, `POS'a`) does not count as an English word, and one chance
+  hit such as `on` (ten) does not make a text in Turkish letters foreign (04-7).
 - Kapı 2 (text quality, document and chunk): empty, title only, too short (20 tokens),
   `boilerplate` (over 60 % link lines), `code_heavy` (over 50 % code lines; outside a
   ```` ``` ```` or `~~~` fence a Markdown heading line, `#` to `######` followed by a space and
@@ -214,6 +216,29 @@ documents).
   reason. The weak body chunk still stays out of the index; the attachment's chunks are searched.
   The rule is the same for data sources and `ingest-raw` (an upload has no attachments). A Kapı 1
   rejection (template, duplicate, language) stays final.
+- Mail noise (04-7): after the mask and the format cleanup, and before the gates, the text of
+  `.msg` and `.eml` files loses what repeats or carries no content. In a record's body the same
+  happens only to a mail that is pasted with its header block (sender, date, and a subject or a
+  recipient; Turkish or English).
+  - **Repeated messages:** over the body and the attachments, in that order, a message is kept
+    once. Copies are compared without line breaks and `>`. Of a quote that is partly the same only
+    the same paragraphs go. A message whose only copy is in a quote stays, with its sender, date
+    and subject; the To and Cc lines go. The same text with another date is another message.
+  - **Signatures and legal notices:** only at the end of a message, only after a known closing
+    (`Saygılarımla`, `Best regards`, `--`) or opening (`Bu e-posta`, `This e-mail`), and only when
+    every line of it is recognized. One line that may be content keeps the whole block.
+  - **When in doubt the text stays:** messages under eight words are not compared by text alone; a
+    short answer that Kapı 2 accepts only together with its quote keeps the quote; a message that
+    would not be indexed by itself takes no other copy away.
+  - **What you see:** an attachment that holds nothing new has `gate2` `skipped` with
+    `duplicate_in_document`. `metadata.mail_clean_counts` counts the removed `quotes`,
+    `signatures` and `notices`. The removed text stays in `.raw.md`, masked like silver, and the
+    file itself stays in raw.
+  - **Limits:** a signature without a closing line stays. When the description repeats a mail
+    without its header, the mail's sender and date are only in `.raw.md`. Mails of different
+    records are not compared.
+
+  The rule has no setting. Documents that exist get it with a silver run over **All documents**.
 - Attachments are shown with their document in the console and in `DocumentOut.attachments`: shown
   name (`Ek <n>` for personnel data), converter, Kapı 0 and Kapı 2 with the reason. The list holds
   the attachments that reached this document. What Kapı 0 refused at the source before the
