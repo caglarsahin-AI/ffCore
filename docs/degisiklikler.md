@@ -4,6 +4,20 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-15 · release · Version 0.2.4 (16-4, 16-5, 16-6, 04-6)
+
+- **What:** Confluence and Jira Server/Data Center with a user name and password (16-4), a
+  schedule every 5, 10, 15 or 30 minutes and the sync mode **New and changed** (16-5), attachment
+  text that decides when a record's own text is weak, and short Turkish records (04-6), and long
+  silver, gold and rebuild runs that work in slices instead of stopping after an hour (16-6). The
+  entries below give the detail.
+- **Upgrading from 0.2.3:** no Alembic revision, no new `.env.example` key and no change to
+  `compose.yaml` or the model list. Set `FFCORE_VERSION=0.2.4`, check out tag `0.2.4`, rebuild the
+  two FFCore images and record their ids in `deploy/offline/images.txt`. Upgrade while no data
+  source run and no rebuild is going, and restart the API, the ingest worker and the sync worker
+  together. Then, once: a full raw sync of each Jira and Confluence source, and a silver rebuild
+  of their knowledge bases with all documents (04-6 "What to do").
+
 ## 2026-12-15 · 16-6 · Long silver and gold runs are no longer cut off after an hour
 
 - **Fixed:** a data source's silver or gold run and `make reindex` (also the console's **Rebuild a
