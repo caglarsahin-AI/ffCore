@@ -37,7 +37,7 @@ Her adımın sonunda "Beklenen" satırı var. O görülmeden sonraki adıma geç
    |---|---|---|
    | `FFCORE_REF` | `X` | git etiketi |
    | `FFCORE_VERSION` | `X` | imaj etiketi, noktalarıyla (`024` değil `0.2.4`) |
-   | `BUILD_MODELS` | `true` | **her sürümde.** Sunucu kurulumu `ffcore/models:X` taşıyıcısını çeker; bu sürüm için yoksa kurulum 3. adımda durur |
+   | `BUILD_MODELS` | `true` | sunucu kurulumu `ffcore/models:<sürüm>` model paketini çeker. `false` ile koştuysa kurulumda eski paket seçilir (Sorun çıkarsa, step 3) |
    | `BUILD_BGE` | `false` | bge-m3 ve reranker sunucudaki kopyadan gelir (`BGE_SOURCE=server`) |
    | `MIRROR_THIRD_PARTY` | `false` | Nexus üçüncü taraf imajları kendisi çekiyor |
    | `BASE_REGISTRY_PREFIX` | boş | |
@@ -81,12 +81,24 @@ kurulum komutuna `FFCORE_TLS=1` eklenir.
    Beklenen: üç dosya; son komut yığını yeniden kaldırır.
 10. **`.env`.** Sunucunun `.env`'inde `FFCORE_VERSION=X` (noktalarıyla). Sürüm notu yeni bir
     `.env` anahtarı söylüyorsa onu da ekleyin.
-11. **Eski FFCore klasörünü kenara alın.** Kurulum betiği `/opt/ffcore` yalnız tam `X`
-    etiketindeyse yeniden kullanır; eski sürümdeyse durur.
+11. **FFCore klasörünü `X`'e getirin.** Kurulum betiği `/opt/ffcore`'u yalnız tam `X`
+    etiketinde ve temizse kullanır; eski sürümdeyse durur. `svc_dwh` `/opt` altında klasör
+    taşıyamadığı için klasör yerinde güncellenir (betik origin'i her koşuda yeniden kaldırır):
 
     ```bash
-    sudo mv /opt/ffcore /opt/ffcore-E
+    git -C /opt/ffcore remote add origin https://git.paycore.com/scm/dwh/ffcore.git
     ```
+
+    ```bash
+    git -C /opt/ffcore fetch origin main --tags
+    ```
+
+    ```bash
+    git -C /opt/ffcore checkout --detach X
+    ```
+
+    Beklenen: `git -C /opt/ffcore describe --tags --exact-match` `X` yazar,
+    `git -C /opt/ffcore status --porcelain` boştur.
 
 12. **Kurulum betiği.** PayCore deposunu güncelleyin (Jenkins deploy işi `git pull` yapıyorsa o
     yeter), sonra:
@@ -127,15 +139,15 @@ kurulum komutuna `FFCORE_TLS=1` eklenir.
 
 | Belirti | Neden | Ne yapılır |
 |---|---|---|
-| step 1: `/opt/ffcore is at E, not X` | eski klasör yerinde | 11. adım |
+| step 1: `/opt/ffcore is at E, not X` | klasör eski etikette | 11. adım |
 | step 1: `IMAGES_COMMIT … is not in /opt/ffcore` | commit Bitbucket'a push edilmemiş | koordinatöre sorun, push edilsin |
 | step 1: `does not descend from X` | yanlış `IMAGES_COMMIT` ya da `FFCORE_REF` | C adımındaki kimliği ve `FFCORE_REF=X`'i kontrol edin |
-| step 3: `ffcore/models:X` çekilemiyor | Jenkins `BUILD_MODELS=false` ile koştu | işi `BUILD_MODELS=true` ile yeniden koşturun; id'ler değişir, B-6 ve C yeniden |
+| step 3: `ffcore/models:X` çekilemiyor | Jenkins `BUILD_MODELS=false` ile koştu | model listesi `E`'den beri değişmediyse (koordinatöre sorun) kurulum komutuna `FFCORE_VERSION=E` ekleyin: bu değişken betikte yalnız model paketinin etiketini seçer, yığının sürümü `.env`'den gelir. Değiştiyse işi `BUILD_MODELS=true` ile yeniden koşturun; id'ler değişir, B-6 ve C yeniden |
 | step 4: `has no images.txt line` | `.env`'deki `FFCORE_VERSION` yanlış yazılmış | `.env`'i düzeltin (10. adım) |
 | step 5: `verify` kırmızı, `PENDING` | `IMAGES_COMMIT` yerine etiket verildi | C adımındaki kimlik |
 | step 5: `verify` kırmızı, id farklı | Jenkins satırlar kaydedildikten sonra yeniden koştu | yeni satırları iletin, C yeniden |
 
-**Geri dönüş:** `.env`'de `FFCORE_VERSION=E`, `/opt/ffcore-E` klasörünü `/opt/ffcore`'a geri
-koyun, `$C up -d --no-build`. Sürüm yeni bir Alembic revizyonu getirdiyse (sürüm notu söyler) eski
+**Geri dönüş:** `.env`'de `FFCORE_VERSION=E`, `/opt/ffcore`'u 11. adımdaki gibi `E` etiketine
+getirin, `$C up -d --no-build`. Sürüm yeni bir Alembic revizyonu getirdiyse (sürüm notu söyler) eski
 sürüme dönmeden önce koordinatöre gelin: veritabanı da geri alınmalı. 9. adımdaki üç yedek birlikte
 tam geri dönüştür (runbook §13).
