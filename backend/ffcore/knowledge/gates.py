@@ -95,6 +95,7 @@ _TR_LETTERS = frozenset("çğıöşüÇĞİÖŞÜ")
 # are German too); about every third Turkish word holds one.
 _TR_ONLY_LETTERS = frozenset("ğışĞİŞ")
 _TR_ONLY_MIN_SHARE = 0.1
+_TR_MIN_DIFFERENT_WORDS = 3
 # A Turkish case ending after an apostrophe (`ATM'in`, `POS'a`) is not the English word (BUG-294).
 _SUFFIX = re.compile(r"(?<=[^\W_])['’][^\W\d_]+")
 _TR_ALPHABET = frozenset("abcdefghijklmnopqrstuvwxyzâîûçğıöşü")
@@ -139,11 +140,17 @@ def _turkish_letters(text: str) -> bool:
     return bool(set(fix_unicode(text)) & _TR_LETTERS)
 
 
-def _turkish_with_chance_hits(text: str) -> bool:
-    """BUG-294: Turkish by its letters, and at most one different English function word (`on` is
-    ten, `at` is horse). Such a hit is no evidence of another language."""
+def _turkish_though_diluted(text: str) -> bool:
+    """BUG-294: too few function words for a ratio, but Turkish by its letters, and either three
+    different Turkish function words (a record mixed with technical English) or at most one
+    different English one (`on` is ten, `at` is horse: no evidence of another language)."""
     tokens = words(text)
-    if _foreign_letters(tokens) or len(EN_STOPWORDS & set(tokens)) > 1:
+    found = set(tokens)
+    if _foreign_letters(tokens) or not set(fix_unicode(text)) & _TR_ONLY_LETTERS:
+        return False
+    if len(TR_STOPWORDS & found) >= _TR_MIN_DIFFERENT_WORDS:
+        return True
+    if len(EN_STOPWORDS & found) > 1:
         return False
     marked = sum(bool(set(w) & _TR_ONLY_LETTERS) for w in _LETTERS.findall(fix_unicode(text)))
     return marked >= len(tokens) * _TR_ONLY_MIN_SHARE
@@ -189,8 +196,8 @@ def language_allowed(
     English when English function words reach the minimum; anything else is another language.
     The whole text decides when it reaches that minimum. Below it, fields and headings may have
     diluted the words: the whole text or its running text being allowed is enough (04-6).
-    A Turkish ending after an apostrophe is no English word, and one chance hit does not make a
-    text in Turkish letters foreign (BUG-294).
+    A Turkish ending after an apostrophe is no English word, and below the minimum neither one
+    chance hit nor technical English around Turkish sentences makes a text foreign (BUG-294).
     """
     english = _SUFFIX.sub("", text)
     tr, en = stopword_ratio(text, TR_STOPWORDS), stopword_ratio(english, EN_STOPWORDS)
@@ -202,8 +209,8 @@ def language_allowed(
         return True
     if _ratios_allowed(tr, en, allowed, thresholds):
         return True
-    if diluted and _turkish_with_chance_hits(english):
-        return "tr" in allowed
+    if diluted and "tr" in allowed and _turkish_though_diluted(english):
+        return True
     prose = running_text(text)
     if not diluted or approx_tokens(prose) < thresholds.min_chunk_tokens:
         return False
