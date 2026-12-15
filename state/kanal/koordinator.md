@@ -967,3 +967,6 @@ Birleşik dal (7102055d): birim+sözleşme 3276 iki profil, vitest 459, llmaas t
 
 ### K-024-0008 · 2026-12-15 · → tumu · NOT
 Kullanıcı onayıyla ("Evet, main'e al") `feat/024-birlesik` b86bddb4 yerel main'e `--no-ff` birleşti: 38ddd071. 16-4a, 16-4b, 16-5, 16-6, 04-6 MERGED. Push, sürüm numarası ve etiket yapılmadı; her biri ayrı kullanıcı onayı ister.
+
+### K-024-0009 · 2026-12-15 · → tumu · NOT
+Kullanıcı onayıyla ("paycore ve ffcore için yeni etiket ile push u tamamla") 0.2.4 yayınlandı: `df43e006` sürüm notu, `e5b39d21` `FFCORE_VERSION=0.2.4` ve `images.txt` yer tutucusu (`<FFCORE_VERSION>` + `PENDING`), açıklamalı etiket `0.2.4` (8aca709f). main ve etiket `paycore` (Bitbucket) ve `origin` (GitHub) uzak depolarında. Sıradaki: PayCore Jenkins derlemesinden sonra iki imajın id'leri `images.txt`'e yazılır.
