@@ -975,3 +975,6 @@ Kullanıcı onayıyla ("paycore ve ffcore için yeni etiket ile push u tamamla")
 0.2.4 PayCore sunucusunda (PayCore koordinatörü bildirdi): Jira PAT tam raw koşuları bitti, 81 öğe, hata 0. 0.2.3'te reddedilen, tek `.msg` ekli bir kayıt artık dizinde (21 parça). Yalnız PNG ekli, gövdesi ~109 sözcük olan başka bir kayıt hâlâ `no_prose`; 0.2.4 ile yeniden değerlendirildiği henüz kanıtlı değil.
 - **FOLLOWUP-285 (öncelik yükseldi, karar bekliyor):** kullanıcı somut bir kayıt için görsel eklerin neden okunmadığını sordu (PayCore aktardı). Kapsam kararı kullanıcıda; D sınıfı.
 - **FOLLOWUP-293:** konsoldaki "Rebuild a layer" iz bırakmıyor: ne ilerleme, ne bitiş, ne de "All documents" seçili miydi bilgisi görünüyor. İstek yalnız denetim kaydında (`reindex_knowledge_base`), bitiş yalnız işçi log'unda. Kutu seçilmeden `silver` yalnız `failed`/`timeout`/`pending` belgeleri alır, ekran ise bütün belgelerin sayısını "Rebuilding N documents" diye yazar: yanıltıcı (ARCH-06).
+
+### K-024-0011 · 2026-12-15 · → tumu · NOT
+PayCore koordinatörü kullanıcının sözünü aktardı: eklerde veri dosyaları (Excel, CSV) ile rar, zip ve exe okunmaz, raw'a da alınmaz. FOLLOWUP-285'ten hesap tabloları çıkar, geriye yalnız görsel ekler kalır. Görsel kapsamı kullanıcıya bu oturumda soruldu, yanıt bekleniyor.
