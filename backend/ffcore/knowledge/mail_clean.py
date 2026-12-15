@@ -11,13 +11,17 @@ another copy of it. The rule everywhere: what is not certain stays.
   contradict (the same alarm mailed twice is two events). Of a quoted piece also single paragraphs
   go. Runs under `MIN_WORDS` words never go on their text alone.
 - A signature or a notice goes only at the end of a piece, when every line of it is recognized.
-- A quote that stays loses its To/Cc lines, like the mail's own header.
+  A signature is known by the form of its lines and needs a proof (contact line, the sender's
+  name, a company): a signature that stays costs less than a finding that goes (r1).
+- A quote that stays loses its To/Cc lines, like the mail's own header, when its header holds an
+  address or stands under a separator. Without that proof a block in a record is a form, not a mail.
+- A copy goes only for one that is searched, judged by the chunks of the text that keeps it.
 """
 
 import re
 from collections import Counter, defaultdict
-from collections.abc import Callable
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 
 # The converters whose text is one e-mail (convert/text_formats.py).
@@ -26,6 +30,7 @@ MAIL_METHODS = frozenset({"extract-msg", "email-stdlib"})
 MIN_WORDS = 8
 MAX_POSITIONS = 16  # places tried for one repeated phrase; keeps the search linear
 MAX_SIGNATURE_LINES = 15
+MAX_NOTICE_LINES = 40
 MIN_NOTICE_WORDS = 12
 
 _QUOTE = re.compile(r"^[ \t]*((?:>[ \t]?)+)")
@@ -52,7 +57,10 @@ _WROTE = re.compile(
 _WROTE_LINES = 4  # mail programs wrap this line
 _REPLY = re.compile(r"^(?:(?:re|fw|fwd|ynt|yan|ilt|i̇lt)\s*:\s*)+", re.I)
 _HEADING = re.compile(r"^#{1,6}\s+\S")
+# `## Comment 1 (2026-12-14)`
+_DATED_HEADING = re.compile(r"^#{1,6}\s.*\((\d{4}-\d{2}-\d{2}[^()]*)\)$")
 _ADDRESS = re.compile(r"@|;|\[(?:EMAIL_ADDRESS|PERSON)\]")
+_MAILBOX = re.compile(r"@|\[EMAIL_ADDRESS\]")
 
 _CLOSING = re.compile(
     r"^(?:saygılar(?:ım(?:ız)?la)?|en iyi dileklerim(?:iz)?le|sevgiler(?:imle)?|selamlar|"
@@ -63,14 +71,40 @@ _CLOSING = re.compile(
     r"sent from my \w+|(?:iphone|android|ipad)\S{0,12} gönderildi)[ ,.!]*$",
     re.I,
 )
-_CONTACT = re.compile(
-    r"\b(?:tel|telefon|gsm|mobile|mobil|phone|fax|faks|cep|dahili|ext|e-?mail|e-?posta|web|adres|"
-    r"address|mah|mahallesi|cad|caddesi|sok|sokak|sk|cd|bulvarı|plaza)\b[.: ]|\bwww\."
-    r"|https?://|\S@\S|\[(?:EMAIL_ADDRESS|TR_PHONE)\]",
+# A greeting is no content, so a closing word below nothing else is a greeting too (r1).
+_GREETING = re.compile(
+    r"^(?:merhaba(?:lar)?|selam(?:lar)?|günaydın|sayın|değerli|sevgili|hi|hello|dear|"
+    r"good (?:morning|afternoon|day))\b(?:\s+\S+){0,4}$",
     re.I,
 )
-_PHONE = re.compile(r"^(?:[MTFGP][:.][ \t]*)?[^\w+(]*(?:\+|\(?0)[\d ()./-]{9,22}$")
+# The parts of a signature by their form, never by one word in a line: label and value, or a bare
+# value, from the first character to the last.
+_PHONE = (
+    r"(?:\[TR_PHONE\]|[+(]{0,2}\d(?:[ ()./-]{0,3}\d){6,14}\)?)(?:\s*(?:dahili|ext)[.: ]*\d{2,6})?"
+)
+_MAIL = r"(?:\[EMAIL_ADDRESS\]|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)"
+_SITE = r"(?:(?:https?://)?(?:[\w-]+\.)+[a-z]{2,}/?)"
+_CONTACT = re.compile(
+    rf"^(?:(?:tel(?:efon)?|gsm|mobile?|mobil|phone|fax|faks|cep|[mtfgp])(?: (?:no|numarası))?"
+    rf"\s?[.:]+\s*{_PHONE}|(?:e-?mail|e-?posta|mail|e)\s?[.:]+\s*{_MAIL}|"
+    r"(?:dahili|ext)\s?[.:]+\s*\d{2,6})$",
+    re.I,
+)
+_BARE_ADDRESS = re.compile(
+    rf"^(?:{_PHONE}|{_MAIL}|(?:web|www|w)\s?[.:]+\s*{_SITE}|(?:https?://|www\.){_SITE})$", re.I
+)
+_STREET = re.compile(
+    r"\b(?:mah|mahallesi|cad|caddesi|sok|sokak|sokağı|bulvarı|blv|plaza|cd|sk)\b", re.I
+)
+_STREET_WORD = re.compile(r"^(?:[A-ZÇĞİÖŞÜ(][\w.:/()-]*|\d[\w/-]*|no[:.]?\d*|[/,-]+)[,;.]*$")
 _COMPANY = re.compile(r"\b(?:A\.\s?Ş|Ltd\. ?Şti|Ltd|Inc|Corp|Co)\.$")
+_TITLE = re.compile(
+    r"\b(?:uzman[ıi]?|müdürü?|müdürlüğü|yöneticisi|mühendisi?|sorumlusu|direktörü?|koordinatörü?|"
+    r"danışmanı?|analisti?|temsilcisi|asistanı?|şefi|lideri|teknisyeni?|geliştiricisi|departmanı|"
+    r"manager|engineer|specialist|director|developer|analyst|consultant|assistant|coordinator|"
+    r"administrator|officer|department)$",
+    re.I,
+)
 _NAME_WORD = re.compile(r"^(?:\[PERSON\]|[A-ZÇĞİÖŞÜ][\w.’'-]*|ve|and|of|&|[-|/,]+)[,;|]*$")
 # A line that may be the matter itself: numbers of things, steps, findings. Never a signature.
 _MATTER = re.compile(
@@ -104,6 +138,24 @@ _STRONG = re.compile(
 _WEAK = re.compile(
     r"e-?posta|elektronik|ileti|mesaj|gönderen|gönderici|alıcı|silin|siliniz|sender|e-?mail|"
     r"message|delete|destroy|received",
+    re.I,
+)
+# What only a notice says: for whom the mail is, what is forbidden, who is not liable.
+_LEGAL = re.compile(
+    r"(?:yalnız(?:ca)?|sadece)\b.{0,80}\b(?:alıcı|muhata[bp]|gönderil|hitap|adres)|"
+    r"(?:kopyalan|dağıtıl|ifşa|çoğaltıl|kullanıl|paylaşıl)\w*.{0,80}(?:yasak|hukuka aykırı)|"
+    r"yanlışlıkla (?:\w+ )?(?:al|ulaş|gel)|"
+    r"sorumlu(?:luk|luğ\w*)?\b.{0,60}(?:kabul etme|değil|tutulamaz|üstlenme)|"
+    r"intended (?:solely|only|exclusively)|solely for|(?:not|are) the intended recipient|"
+    r"received .{0,40}\bin error|strictly prohibited|(?:no|any) (?:liability|responsibility)|"
+    r"not (?:be )?(?:liable|responsible)",
+    re.I,
+)
+# A sentence that tells what happened is a report, whatever words of a notice it holds.
+_REPORTS = re.compile(
+    r"(?:[dt][ıiuü]|yor|m[ıiuü]ş)(?:l[ae]r)?[.!?]?$|"
+    r"\b(?:was|were|has|have|had|is|are) (?:been |being )?(?:rejected|blocked|bounced|returned|"
+    r"quarantined|infected|undeliver\w+)\b|\bfail(?:ed|s|ure)\b",
     re.I,
 )
 _PRINTING = re.compile(
@@ -208,6 +260,8 @@ class _Piece:
     has_header: bool = False
     sender: str = ""
     drop: set[int] = field(default_factory=set)  # To/Cc lines of the header
+    # Shared by the pieces one person wrote in one message (the text between `>` lines).
+    message: object | None = field(default_factory=object)
 
 
 @dataclass(frozen=True)
@@ -216,6 +270,7 @@ class _Kept:
     when: When | None = None
     has_header: bool = False
     sender: str = ""
+    message: object | None = None
 
 
 @dataclass
@@ -225,6 +280,8 @@ class Cleaned:
     # The record already holds all of it: nothing of the mail's own is left.
     repeated: bool = False
     kept: list[_Kept] = field(default_factory=list)
+    # The words of every message that came in, without signature and notice, kept or not.
+    messages: list[list[str]] = field(default_factory=list)
 
 
 def _depth(line: str) -> int:
@@ -250,13 +307,14 @@ def _addressees(text: str) -> bool:
     return all(_ADDRESS.search(w) or _NAME_WORD.match(w.strip("<>()\"',")) for w in text.split())
 
 
-def _header_block(
-    bare: list[str], at: int, stop: int
-) -> tuple[int, dict[str, str], set[int]] | None:
-    """The header block that starts at `at`: (its end, values, its To/Cc lines). It needs a
-    sender, a date and a subject or a recipient: two such labels alone stand in ordinary text."""
+_Header = tuple[int, dict[str, str], set[int]]  # its end, its values, its To/Cc lines
+
+
+def _label_run(bare: list[str], at: int, stop: int) -> tuple[_Header, bool]:
+    """The label lines from `at` on, and whether the sender or a recipient has an address."""
     values: dict[str, str] = {}
     recipients: set[int] = set()
+    addressed = False
     i = end = at
     while i < stop:
         found = _label(bare[i])
@@ -268,7 +326,7 @@ def _header_block(
         if not value:
             # HTML mail: the value is the next line, unless that is the next label.
             j = i + 1 if kind != "to" and i < stop and not bare[i] else i
-            if j < stop and bare[j] and _label(bare[j]) is None:
+            if j < stop and bare[j] and _label(bare[j]) is None and not _HEADING.match(bare[j]):
                 value, lines, i = bare[j], [*lines, *range(i, j + 1)], j + 1
         # A long address list goes on in the next lines.
         while (
@@ -282,32 +340,52 @@ def _header_block(
             lines.append(i)
             i += 1
         values.setdefault(kind, value)
-        if kind == "to" and _addressees(" ".join([value, *(bare[n] for n in lines[1:])])):
+        text = " ".join([value, *(bare[n] for n in lines[1:])])
+        if kind == "to" and _addressees(text):
             recipients.update(lines)
+        addressed = addressed or (kind in ("from", "to") and bool(_MAILBOX.search(text)))
         end = i
         # HTML mail leaves blank lines between the labels.
         if i + 1 < stop and not bare[i] and _label(bare[i + 1]) is not None:
             i += 1
-    if {"from", "date"} <= values.keys() and values.keys() & {"to", "subject"}:
-        return end, values, recipients
-    return None
+    return (end, values, recipients), addressed
 
 
-def _boundary(bare: list[str], at: int, stop: int):
+def _headers(bare: list[str], start: int, stop: int, *, record: bool = False) -> dict[int, _Header]:
+    """The header blocks by their first line. A block needs a sender, a date and a subject or a
+    recipient: two such labels alone stand in ordinary text. Forms have these labels too
+    (`Gönderen/Alıcı/Tarih`): a block without an address or a separator above it keeps all its
+    lines, and in a record's own text it is no mail at all (r1). Label lines that are no header
+    are read once, not again from each of them."""
+    found, i = {}, start
+    while i < stop:
+        if _label(bare[i]) is None:
+            i += 1
+            continue
+        (end, values, recipients), proven = _label_run(bare, i, stop)
+        if {"from", "date"} <= values.keys() and values.keys() & {"to", "subject"}:
+            above = next((n for n in range(i - 1, max(start, i - 3) - 1, -1) if bare[n]), None)
+            proven = proven or (above is not None and bool(_SEPARATOR.match(bare[above])))
+            if proven or not record:
+                found[i] = end, values, recipients if proven else set()
+        i = end
+    return found
+
+
+def _boundary(bare: list[str], at: int, stop: int, headers: dict[int, _Header]):
     """A message header at `at`: (end, date text, sender, To/Cc lines), or None."""
     line = bare[at]
     if not line:
         return None
+    block = headers.get(at)
     if _SEPARATOR.match(line):
         after = at + 1
         while after < stop and not bare[after] and after < at + 3:
             after += 1
-        block = _header_block(bare, after, stop) if after < stop else None
+        block = headers.get(after)
         if block is None:
             return at + 1, "", "", set()
-        end, values, recipients = block
-        return end, values["date"], values["from"], recipients
-    if (block := _header_block(bare, at, stop)) is not None:
+    if block is not None:
         end, values, recipients = block
         return end, values["date"], values["from"], recipients
     if not any(c.isdigit() for c in line) and not line.lower().startswith("on "):
@@ -325,13 +403,15 @@ def _boundary(bare: list[str], at: int, stop: int):
     return None
 
 
-def _pieces(lines: list[str], bare: list[str], start: int, end: int, when, sender) -> list[_Piece]:
+def _pieces(
+    lines: list[str], bare: list[str], start: int, end: int, when, sender, headers
+) -> list[_Piece]:
     """The messages between two lines. The first one is the mail's own text."""
     own = _Piece(start, start, end, quoted=False, when=when, has_header=True, sender=sender)
     pieces, outer, depth, i = [own], own, 0, start
     while i < end:
         current = pieces[-1]
-        if (found := _boundary(bare, i, end)) is not None and i >= current.body:
+        if (found := _boundary(bare, i, end, headers)) is not None and i >= current.body:
             body, date_text, who, recipients = found
             after = next((n for n in range(body, end) if bare[n]), None)
             depth = _depth(lines[i]) if after is None else _depth(lines[after])
@@ -346,11 +426,9 @@ def _pieces(lines: list[str], bare: list[str], start: int, end: int, when, sende
             # `>` starts or ends: an answer between quoted lines belongs to the one who quotes.
             depth, current.end = now, i
             if now == 0:
-                pieces.append(
-                    _Piece(i, i, end, outer.quoted, outer.when, outer.has_header, outer.sender)
-                )
+                pieces.append(replace(outer, start=i, body=i, end=end, drop=set()))
             else:
-                pieces.append(_Piece(i, i, end, True))
+                pieces.append(_Piece(i, i, end, True, message=None))
         i += 1
     return pieces
 
@@ -374,14 +452,16 @@ def _words(bare: list[str], start: int, end: int) -> list[str]:
 
 def _notice_start(bare: list[str], start: int, end: int) -> int | None:
     """Where a legal notice starts that reaches the end of this paragraph. Every sentence of it
-    must speak of confidentiality, liability or the mail itself."""
+    must speak of confidentiality, liability or the mail itself, and one must say what only a
+    notice says."""
     for at in range(start, end):
         if not _NOTICE_START.match(bare[at]):
             continue
         text = " ".join(bare[at:end])
-        sentences = _SENTENCE.split(text)
-        if len(text.split()) >= MIN_NOTICE_WORDS and len(set(_STRONG.findall(text.lower()))) >= 2:
-            if all(_notice_sentence(s) for s in sentences):
+        if len(text.split()) < MIN_NOTICE_WORDS or not _LEGAL.search(text):
+            continue
+        if len(set(_STRONG.findall(text.lower()))) >= 2:
+            if all(_notice_sentence(s) for s in _SENTENCE.split(text)):
                 return at
     return None
 
@@ -391,36 +471,91 @@ def _notice_sentence(sentence: str) -> bool:
         return True  # its title
     if re.search(r"\b(?:hata|error) (?:kodu|no|code)\b|^\s*\d+[.)]\s", sentence, re.I):
         return False
+    if _REPORTS.search(sentence):
+        return False
     return bool(_STRONG.search(sentence)) or len(set(_WEAK.findall(sentence.lower()))) >= 2
 
 
-def _signature_line(line: str) -> bool:
-    if _CLOSING.match(line) or _RULE_LINE.match(line) or _PHONE.match(line):
+def _name_words(text: str) -> set[str]:
+    return {w.casefold() for w in re.findall(r"[^\W\d_]{2,}", text)}
+
+
+def _signature_part(part: str, sender: set[str]) -> str | None:
+    """What a part of a signature is by its form: `contact`, `address`, `street`, `person`,
+    `company`, `title`, `name` (only capital letters speak for it), or None."""
+    if len(part) > 160:
+        return None
+    if _CONTACT.match(part):
+        return "contact"
+    if _BARE_ADDRESS.match(part):
+        return "address"
+    if _MATTER.search(part):
+        return None
+    words = part.split()
+    if _STREET.search(part) and any(c.isdigit() for c in part):
+        return "street" if all(_STREET_WORD.match(word) for word in words) else None
+    if _COMPANY.search(part):
+        rest = _COMPANY.sub("", part).split()
+        return "company" if rest and all(_NAME_WORD.match(word) for word in rest) else None
+    if len(words) > 8 or part[-1] in ".!?:" or any(c.isdigit() for c in part):
+        return None
+    if not all(_NAME_WORD.match(word) for word in words):
+        return None
+    if not part.replace("[PERSON]", "").strip(" ,;") or (
+        _name_words(part) and _name_words(part) <= sender
+    ):
+        return "person"
+    if _TITLE.search(part):
+        return "title"
+    return None if len(words) > 1 and _VERB_END.search(words[-1]) else "name"
+
+
+def _certain(parts: list[str]) -> bool:
+    """The parts below one closing word are a signature: there is a proof, and at most the first
+    of them is known by its capital letters alone (`Yazıcı Bozuk` looks like a name too)."""
+    if not parts:
         return True
-    if _MATTER.search(line) or len(line) > 160:
+    if "name" in parts and (parts.index("name") or parts.count("name") > 1 or "person" in parts):
         return False
-    if _CONTACT.search(line):
-        return not (line[-1] in ".!?" and _VERB_END.search(line))
-    line = _COMPANY.sub("", line).strip() or line
-    words = line.split()
-    if len(words) > 8 or line[-1] in ".!?:" or any(c.isdigit() for c in line):
-        return False
-    if len(words) > 1 and _VERB_END.search(words[-1]):
-        return False
-    return all(_NAME_WORD.match(word) for word in words)
+    if {"contact", "person", "company"} & set(parts):
+        return True
+    return "address" in parts and bool({"name", "title"} & set(parts))
 
 
-def _cut_tail(bare: list[str], start: int, end: int, counts: Counter) -> int:
+def _signature_start(bare: list[str], start: int, end: int, sender: str) -> int | None:
+    """The closing word a signature begins with. Read upwards; the part between two closing words
+    must be a signature by itself."""
+    first, below, count = None, [], 0
+    who = _name_words(sender.split("<")[0])
+    for i in range(end - 1, start - 1, -1):
+        line = bare[i]
+        if not line:
+            continue
+        count += 1
+        if count > MAX_SIGNATURE_LINES:
+            break
+        if _CLOSING.match(line):
+            if not _certain(below):
+                break
+            first, below = i, []
+        elif not _RULE_LINE.match(line):
+            parts = [_signature_part(part, who) for part in re.split(r"\s+\|\s+", line)]
+            if None in parts:
+                break
+            below = parts + below
+    return first
+
+
+def _cut_tail(bare: list[str], start: int, end: int, counts: Counter, sender: str) -> int:
     """The end of a piece's text without the notices and the signature it ends with."""
     while True:
         while end > start and not bare[end - 1]:
             end -= 1
-        paragraphs = _paragraphs(bare, start, end)
-        if not paragraphs:
-            break
-        first, last = paragraphs[-1]
-        at = _notice_start(bare, first, last)
-        if at is None and last - first <= 3 and _PRINTING.match(" ".join(bare[first:last])):
+        first = end
+        while first > max(start, end - MAX_NOTICE_LINES) and bare[first - 1]:
+            first -= 1
+        at = _notice_start(bare, first, end)
+        if at is None and 0 < end - first <= 3 and _PRINTING.match(" ".join(bare[first:end])):
             at = first
         if at is None:
             break
@@ -428,16 +563,13 @@ def _cut_tail(bare: list[str], start: int, end: int, counts: Counter) -> int:
             at -= 1
         counts["notices"] += 1
         end = at
-    first = end
-    for i in range(end - 1, start - 1, -1):
-        if not bare[i]:
-            continue
-        if not _signature_line(bare[i]) or sum(map(bool, bare[i:end])) > MAX_SIGNATURE_LINES:
-            break
-        if _CLOSING.match(bare[i]):
-            first = i
-    if first == end or not any(bare[start:first]):
-        return end  # a text that is all greeting and names may be the answer itself
+    first = _signature_start(bare, start, end, sender)
+    # Below a greeting alone the closing word is a greeting too, and what follows is the matter.
+    if first is None or not any(
+        line and not (_GREETING.match(line) or _CLOSING.match(line) or _RULE_LINE.match(line))
+        for line in bare[start:first]
+    ):
+        return end
     counts["signatures"] += 1
     return first
 
@@ -447,18 +579,42 @@ def _folded(text: str) -> str:
 
 
 def _sections(bare: list[str], start: int, end: int) -> list[_Kept]:
-    """A record's own text by heading: a description or a comment is one message's size."""
+    """A record's own text by heading: a description or a comment is one message's size. A
+    heading that ends with a date (`## Comment 1 (2026-12-14)`) dates its text."""
     starts = [start, *(i for i in range(start + 1, end) if _HEADING.match(bare[i]))]
     parts = []
     for a, b in zip(starts, [*starts[1:], end], strict=True):
         words = _words(bare, a + 1 if _HEADING.match(bare[a]) else a, b)
-        parts.append(_Kept(tuple(words)))
+        dated = _DATED_HEADING.match(bare[a])
+        parts.append(_Kept(tuple(words), read_when(dated.group(1)) if dated else None))
     return [part for part in parts if part.words]
 
 
 def _squeeze(lines: list[str]) -> list[str]:
     """One blank line where a removal left several."""
     return [line for n, line in enumerate(lines) if line.strip() or not n or lines[n - 1].strip()]
+
+
+def _plain(text: str) -> list[str]:
+    return [w for word in text.split() if (w := word.lstrip(">"))]
+
+
+def _runs(texts: Iterable[str]) -> set[tuple[str, ...]]:
+    """Every run of one to three words in these texts."""
+    found = set()
+    for text in texts:
+        words = _plain(text)
+        found.update(tuple(words[i : i + n]) for n in (1, 2, 3) for i in range(len(words) - n + 1))
+    return found
+
+
+def _covered(words: list[str], runs: set[tuple[str, ...]]) -> list[bool]:
+    """Which words stand in these texts together with their neighbours."""
+    size, out = min(3, len(words)), [False] * len(words)
+    for i in range(len(words) - size + 1):
+        if tuple(words[i : i + size]) in runs:
+            out[i : i + size] = [True] * size
+    return out
 
 
 class MailCleaner:
@@ -472,9 +628,14 @@ class MailCleaner:
         self._texts: list[str] = []  # the texts in use, to look a mail's subject up
         # Hash of `MIN_WORDS` words → where they stand: (kept message, first word).
         self._index: dict[int, list[tuple[int, int]]] = defaultdict(list)
+        # Texts in use that no mail has followed yet: most records have no mail, and then nobody
+        # needs to know what of them is searched.
+        self._pending: list[tuple[Cleaned, Callable, Callable | None]] = []
+        self._searched: set[tuple[str, ...]] = set()  # word runs of the searched chunks
 
     def mail(self, text: str) -> Cleaned:
         """The text of one e-mail (`# subject`, From, Date, `## Body`)."""
+        self._settle()
         lines = text.split("\n")
         bare = [_bare(line) for line in lines]
         start, when, sender, subject = 0, None, "", ""
@@ -489,7 +650,8 @@ class MailCleaner:
                 when = read_when(value)
             elif kind == "from":
                 sender = value
-        pieces = _pieces(lines, bare, start, len(lines), when, sender)
+        headers = _headers(bare, start, len(lines))
+        pieces = _pieces(lines, bare, start, len(lines), when, sender, headers)
         done = self._clean(lines, bare, pieces, start)
         # A subject the record does not hold yet is content too.
         subject = _folded(_REPLY.sub("", subject.removeprefix("# ")))
@@ -501,10 +663,11 @@ class MailCleaner:
         lines = text.split("\n")
         bare = [_bare(line) for line in lines]
         pieces, plain, i, fenced = [], 0, 0, False
+        headers = _headers(bare, 0, len(lines), record=True)
         while i < len(lines):
             if bare[i].startswith(("```", "~~~")):
                 fenced = not fenced
-            block = None if fenced or not bare[i] else _header_block(bare, i, len(bare))
+            block = None if fenced else headers.get(i)
             if block is None:
                 i += 1
                 continue
@@ -512,23 +675,51 @@ class MailCleaner:
             end = len(lines) if end is None else end
             if i > plain:
                 pieces.append(_Piece(plain, plain, i, quoted=False))
-            found = _pieces(lines, bare, i, end, None, "")
+            found = _pieces(lines, bare, i, end, None, "", headers)
             pieces += [p for p in found if p.end > p.start]
             i = plain = end
         if not pieces:
             return Cleaned(text, Counter(), kept=_sections(bare, 0, len(lines)))
         if plain < len(lines):
             pieces.append(_Piece(plain, plain, len(lines), quoted=False))
+        self._settle()
         return self._clean(lines, bare, pieces, 0, record=True)
 
-    def keep(self, cleaned: Cleaned, usable: Callable[[str], bool] = lambda text: True) -> None:
-        """`usable` says whether a message would be indexed by itself; one that would not must
-        not take a copy away that is."""
-        for kept in cleaned.kept:
-            if usable(" ".join(kept.words)):
-                self._add(kept)
-        self._texts.append(_folded(cleaned.text))
+    def keep(
+        self,
+        cleaned: Cleaned,
+        usable: Callable[[str], bool] = lambda text: True,
+        searched: Callable[[str], list[str]] | None = None,
+    ) -> None:
+        """Only a copy that is searched may take another one away. `usable` judges a message by
+        itself; `searched` gives the searched chunks of a text, and a message counts only when they
+        hold all of it: a chunk can be refused for the log that is packed with the message."""
+        self._pending.append((cleaned, usable, searched))
         self.counts.update(cleaned.counts)
+
+    def _settle(self) -> None:
+        for cleaned, usable, searched in self._pending:
+            runs = None if searched is None else _runs(searched(cleaned.text))
+            for kept in cleaned.kept:
+                text = " ".join(kept.words)
+                if usable(text) and (runs is None or all(_covered(_plain(text), runs))):
+                    self._add(kept)
+            self._searched |= runs or set()
+            self._texts.append(_folded(cleaned.text))
+        self._pending = []
+
+    def loses(self, cleaned: Cleaned, before: list[str], after: list[str]) -> bool:
+        """A message was searched in `before` and is neither in `after` (the searched chunks of the
+        text without and with the cleaning) nor in the record: a removal also changes what is
+        packed into one chunk."""
+        was, now = _runs(before), _runs(after) | self._searched
+        for message in cleaned.messages:
+            words, run = _plain(" ".join(message)), 0
+            for old, new in zip(_covered(words, was), _covered(words, now), strict=True):
+                run = run + 1 if old and not new else 0
+                if run >= min(3, len(words)):
+                    return True
+        return False
 
     def _add(self, kept: _Kept) -> None:
         self._kept.append(kept)
@@ -538,13 +729,21 @@ class MailCleaner:
             if len(places) < MAX_POSITIONS:
                 places.append((n, at))
 
-    def _match(self, words: list[str], when: When | None) -> tuple[int, _Kept | None]:
+    @staticmethod
+    def _other(kept: _Kept, piece: _Piece) -> bool:
+        """Not the same person's words in the same message: who writes one answer to two questions
+        means it twice."""
+        return piece.message is None or kept.message is not piece.message
+
+    def _match(self, words: list[str], piece: _Piece) -> tuple[int, _Kept | None]:
         """How many of these words, from the first on, stand in a kept message that this one does
         not contradict."""
         best, source = 0, None
         for n, at in self._index.get(hash(tuple(words[:MIN_WORDS])), ()):
             kept = self._kept[n]
-            if when and kept.when and when.contradicts(kept.when):
+            if piece.when and kept.when and piece.when.contradicts(kept.when):
+                continue
+            if not self._other(kept, piece):
                 continue
             length, limit = 0, min(len(words), len(kept.words) - at)
             while length < limit and words[length] == kept.words[at + length]:
@@ -556,25 +755,29 @@ class MailCleaner:
     def _repeated(self, words: list[str], piece: _Piece) -> _Kept | None:
         """The kept message that holds the whole piece."""
         if len(words) >= MIN_WORDS:
-            length, kept = self._match(words, piece.when)
+            length, kept = self._match(words, piece)
             return kept if length == len(words) else None
         # A short text is the same message only with the same sender and date; a masked sender
         # may be anybody.
         if not (words and piece.sender and piece.when) or "[" in piece.sender:
             return None
         same = (tuple(words), piece.when, piece.sender)
-        return next((k for k in self._kept if (k.words, k.when, k.sender) == same), None)
+        found = (k for k in self._kept if (k.words, k.when, k.sender) == same)
+        return next((k for k in found if self._other(k, piece)), None)
 
     def _clean(self, lines, bare, pieces: list[_Piece], start: int, record: bool = False):
         counts: Counter = Counter()
         out = lines[:start]
-        own_left = False
+        own_left, messages = False, []
         kept_at = len(self._kept)
         for piece in pieces:
             is_mail = piece.has_header or piece.quoted
             tail: Counter = Counter()
-            end = _cut_tail(bare, piece.body, piece.end, tail) if piece.has_header else piece.end
+            end = piece.end
+            if piece.has_header:
+                end = _cut_tail(bare, piece.body, piece.end, tail, piece.sender)
             words = _words(bare, piece.body, end)
+            messages.append(words)
             same = self._repeated(words, piece) if is_mail else None
             header = [lines[i] for i in range(piece.start, piece.body) if i not in piece.drop]
             if same is not None:
@@ -595,11 +798,13 @@ class MailCleaner:
                     self._add(kept)
             elif words:
                 # Within one text as well: a chain that quotes a message twice keeps one.
-                self._add(_Kept(tuple(words), piece.when, piece.has_header, piece.sender))
+                self._add(
+                    _Kept(tuple(words), piece.when, piece.has_header, piece.sender, piece.message)
+                )
         # What this text holds becomes known to the record only through `keep`.
         kept = self._forget(kept_at)
         repeated = not own_left and bool(counts)
-        return Cleaned("\n".join(out).strip(), +counts, repeated=repeated, kept=kept)
+        return Cleaned("\n".join(out).strip(), +counts, repeated, kept, messages)
 
     def _without_paragraphs(self, lines, bare, piece: _Piece, end: int) -> tuple[list[str], int]:
         """A quoted message without the paragraphs the record keeps elsewhere."""
@@ -615,7 +820,7 @@ class MailCleaner:
             while stop < len(paragraphs) and len(rest) < MIN_WORDS:
                 rest += _words(bare, *paragraphs[stop])
                 stop += 1
-            length, _ = self._match(rest, piece.when)
+            length, _ = self._match(rest, piece)
             if length < len(rest) or len(rest) < MIN_WORDS:
                 n += 1
                 continue
