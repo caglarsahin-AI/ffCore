@@ -74,6 +74,69 @@ def test_04_7_a_foreign_text_is_still_refused(text):
     )
 
 
+# A.3: Turkish mixed with technical English. The shape of four refused records: both ratios under
+# 0.05, English above Turkish, over 2800 characters, few to many different Turkish words.
+TURKISH_PROSE = {
+    3: "Güncelleme sonrası servis açılmadı ve kayıt bekliyor. Sorun için ayarlar yenilendi, "
+    "bağlantı daha sonra sağlandı.",
+    5: "Güncelleme sonrası servis açılmadı ve kayıt bekliyor. Sorun için ayarlar yenilendi, "
+    "bağlantı daha sonra sağlandı ama uyarı görülüyor.",
+    14: "Bu kayıt için inceleme yapıldı ve sonuç eklendi. Servis daha önce kapanmış, ama neden "
+    "belli değil. Her istek gibi bu da sırada kalıyor, çünkü bağlantı yok ya da çok yavaş. "
+    "Ayarlar en son dün değişti, sonra uyarı ile hata oldu.",
+}
+LOG_LINES = (
+    "Worker thread {n} connection pool timeout host payment gateway retry attempt",
+    "Session handler {n} response parser terminal queue message status pending batch",
+    "Listener socket {n} closed remote peer transaction rollback module loader",
+    "Scheduler task {n} completed with warning cache refresh device registry update",
+    "Adapter channel {n} handshake failure certificate store is missing entry",
+)
+
+
+def log(lines):
+    return "\n".join(LOG_LINES[n % len(LOG_LINES)].format(n=n) for n in range(lines))
+
+
+def mixed(turkish):
+    return f"## Açıklama\n\n{TURKISH_PROSE[turkish]}\n\n## Ek bilgi\n\n{log(50)}"
+
+
+@pytest.mark.parametrize("turkish", TURKISH_PROSE)
+def test_04_7_a_turkish_record_mixed_with_technical_english_passes_gate1(turkish):
+    text = mixed(turkish)
+    found = set(gates.words(text))
+    assert len(found & gates.TR_STOPWORDS) >= 3 and len(found & gates.EN_STOPWORDS) >= 2
+    tr = gates.stopword_ratio(text, gates.TR_STOPWORDS)
+    en = gates.stopword_ratio(text, gates.EN_STOPWORDS)
+    assert tr < en < gates.DEFAULT.min_stopword_ratio and len(text) > 2800
+    assert gates.gate1(text, title="Kayıt", allowed_languages=BOTH) == ("ok", None)
+    assert gates.gate1(text, title="Kayıt", allowed_languages=("tr",)) == ("ok", None)
+    assert not gates.language_allowed(text, ("en",))
+    # Kapı 2 is unchanged: a long text with few function words is taken with a flag.
+    assert gates.document_quality(text, title="Kayıt", has_attachment_text=False) == (
+        "flagged",
+        "no_prose",
+    )
+
+
+NOT_TURKISH = {
+    "English log": log(50),
+    "English log with a Turkish name": f"{log(50)}\nIşıl Yağış",
+    "two Turkish words": f"{log(50)}\nIşık ve bağlantı için",
+    "no Turkish letter": f"{log(50)}\nve ama daha sonra",
+    "a foreign letter": f"{log(50)}\nışık ve ama daha sonra für größere",
+}
+
+
+@pytest.mark.parametrize("text", NOT_TURKISH.values(), ids=NOT_TURKISH.keys())
+def test_04_7_a_log_with_a_little_turkish_is_still_refused(text):
+    assert gates.gate1(text, title="x", allowed_languages=BOTH) == (
+        "skipped",
+        "language_not_allowed",
+    )
+
+
 def test_04_7_an_english_text_stays_english():
     text = "The printer is missing from the list and the driver doesn't start. " * 5
     assert gates.language_allowed(text, ("en",))

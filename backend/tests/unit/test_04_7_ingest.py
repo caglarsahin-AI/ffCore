@@ -1,11 +1,15 @@
 """04-7 B: how ingest uses the mail cleaning: real converter output, the gates, the counts."""
 
 from email.message import EmailMessage
+from types import SimpleNamespace
 
-from ffcore.knowledge import gates, ingest
+import pytest
+
+from ffcore.knowledge import chunking, gates, ingest
 from ffcore.knowledge.convert import text_formats
 from ffcore.knowledge.mail_clean import MAIL_METHODS, MailCleaner
 from ffcore.knowledge.normalize import clean_markdown
+from tests.unit.test_04_7_language import TURKISH_PROSE, log, mixed
 from tests.unit.test_04_7_mail import FIRST, NOTICE, RECORD, SECOND, SIGN, mail, outlook_tr
 
 
@@ -90,3 +94,39 @@ def test_04_7_a_refused_text_takes_no_copy_away():
     assert quality(refused)[0] == "skipped"
     assert use(mails, refused, is_mail=False) == refused
     assert use(mails, mail(FIRST)) == mail(FIRST)
+
+
+# --- A.3: what is searched of a record that Kapı 1 takes though it is mixed with a log ---
+
+
+def chunks_of(text, size):
+    kb = SimpleNamespace(chunk_size=size, chunk_overlap=0)
+    document = SimpleNamespace(breadcrumb="KB › Kayıt")
+    return ingest._chunks_for(kb, document, text, chunking.approx_tokens)
+
+
+def verdicts(chunks, phrase):
+    return {(c.chunk_status, c.chunk_reason) for c in chunks if phrase in c.text}
+
+
+@pytest.mark.parametrize("size", [256, 512])
+@pytest.mark.parametrize("turkish", TURKISH_PROSE)
+def test_04_7_the_turkish_chunk_of_a_mixed_record_is_searched(turkish, size):
+    chunks = chunks_of(mixed(turkish), size)
+    for sentence in TURKISH_PROSE[turkish].split(". "):
+        assert verdicts(chunks, sentence) == {("ok", None)}
+
+
+@pytest.mark.parametrize("turkish", TURKISH_PROSE)
+def test_04_7_log_chunks_under_2000_characters_stay_out(turkish):
+    chunks = chunks_of(mixed(turkish), 256)
+    found = verdicts(chunks, "Worker thread")
+    assert ("skipped", "no_prose") in found and {status for status, _ in found} == {"skipped"}
+
+
+def test_04_7_limits_of_the_chunk_gate_that_this_rule_does_not_change():
+    """Kapı 2 as it is: a log chunk over 2000 characters is searched with a flag, and a short
+    Turkish text packed into one chunk with a log goes with it."""
+    assert ("flagged", "no_prose") in verdicts(chunks_of(mixed(3), 512), "Worker thread")
+    packed = f"## Açıklama\n\n{TURKISH_PROSE[3]}\n\n## Ek bilgi\n\n{log(12)}"
+    assert verdicts(chunks_of(packed, 256), "servis açılmadı") == {("skipped", "no_prose")}
