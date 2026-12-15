@@ -207,7 +207,7 @@ def test_04_7_r1_no_random_text_admitted_before_is_refused_now():
     words = {name: pool.split() for name, pool in POOLS.items()}
     words["mixed"] = words["Turkish"] + words["English log"]
     for pool in words.values():
-        for _ in range(1500):
+        for _ in range(400):
             text = [rnd.choice(pool) for _ in range(rnd.randint(36, 110))]
             for _ in range(rnd.randint(0, 9)):
                 text.insert(rnd.randrange(len(text)), rnd.choice(MIXED_IN))

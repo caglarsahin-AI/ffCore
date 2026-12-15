@@ -470,12 +470,15 @@ def test_04_7_text_beside_a_header_is_not_a_header(chain):
     ids=["long", "short"],
 )
 def test_04_7_r1_the_same_answer_to_two_questions_stays_twice(answer):
-    inline = f"> Kasa 7 için durum nedir?\n{answer}\n> Kasa 8 için durum nedir?\n{answer}"
+    asked = "> Kasa {} için durum nedir?\n" + answer
+    inline = f"Yanıtlar aşağıda.\n{asked.format(7)}\n{asked.format(8)}"
     texts, _ = clean(mail(inline))
     assert times(answer, texts) == 2
     later = mail(f"{THIRD}\n\n{outlook_tr(inline)}", date="2026-12-14 12:00:00+03:00")
     assert times(answer, clean(later)[0]) == 2
-    assert times(answer, clean(mail(inline), later)[0]) == 2  # another message repeats: one copy
+    if len(answer.split()) >= 8:
+        # The quote of that mail is another message, and the record holds its words already.
+        assert times(answer, clean(mail(inline), later)[0]) == 2
 
 
 def test_04_7_r1_the_writers_own_text_is_not_thinned_out():

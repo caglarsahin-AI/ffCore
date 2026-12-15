@@ -1,5 +1,6 @@
 """04-7 B: how ingest uses the mail cleaning: real converter output, the gates, the counts."""
 
+import asyncio
 import threading
 import uuid
 from email.message import EmailMessage
@@ -9,7 +10,7 @@ import pytest
 
 from ffcore.knowledge import chunking, gates, ingest
 from ffcore.knowledge.convert import text_formats
-from ffcore.knowledge.convert.types import CONVERTED, ConversionResult
+from ffcore.knowledge.convert.types import ConversionResult
 from ffcore.knowledge.mail_clean import MAIL_METHODS, MailCleaner
 from ffcore.knowledge.normalize import clean_markdown
 from tests.unit.test_04_7_language import TURKISH_PROSE, log, mixed
@@ -220,7 +221,7 @@ class FakeSession:
         self.rows = [*getattr(self, "rows", []), row]
 
 
-async def attached(tmp_path, monkeypatch, mails):
+def attached(tmp_path, monkeypatch, mails):
     """`_attachment_texts` over made-up mails: (texts, the texts before the cleaning, rows,
     threads the cleaning ran in)."""
     for n, text in enumerate(mails):
@@ -232,11 +233,11 @@ async def attached(tmp_path, monkeypatch, mails):
         return real(*args, **kwargs)
 
     def convert(path, name, settings):
-        return ConversionResult(CONVERTED, "email-stdlib", path.read_text(encoding="utf-8"))
+        return ConversionResult(path.read_text(encoding="utf-8"), "email-stdlib")
 
     monkeypatch.setattr(ingest, "_without_mail_noise", spy)
     session, originals = FakeSession(), []
-    texts = await ingest._attachment_texts(
+    wired = ingest._attachment_texts(
         session,
         SimpleNamespace(id=uuid.uuid4()),
         [f"{n}.eml" for n in range(len(mails))],
@@ -246,19 +247,19 @@ async def attached(tmp_path, monkeypatch, mails):
         mails=MailCleaner(),
         originals=originals,
     )
-    return texts, originals, session.rows, threads
+    return asyncio.run(wired), originals, session.rows, threads
 
 
-async def test_04_7_r1_the_cleaning_runs_outside_the_event_loop(tmp_path, monkeypatch):
-    *_, threads = await attached(tmp_path, monkeypatch, [mail(FIRST), mail(SECOND)])
+def test_04_7_r1_the_cleaning_runs_outside_the_event_loop(tmp_path, monkeypatch):
+    *_, threads = attached(tmp_path, monkeypatch, [mail(FIRST), mail(SECOND)])
     assert len(threads) == 2 and threading.main_thread() not in threads
 
 
-async def test_04_7_r1_copies_are_found_by_the_text_before_the_cleaning(tmp_path, monkeypatch):
+def test_04_7_r1_copies_are_found_by_the_text_before_the_cleaning(tmp_path, monkeypatch):
     """MINOR-3: the same body with the same mail of another day is another document."""
     hashes = set()
     for day in ("14", "20"):
-        texts, originals, rows, _ = await attached(
+        texts, originals, rows, _ = attached(
             tmp_path,
             monkeypatch,
             [mail(FIRST), mail(f"{SECOND}\n\n{outlook_tr(FIRST)}", date=f"2026-12-{day} 12:00")],
@@ -269,8 +270,8 @@ async def test_04_7_r1_copies_are_found_by_the_text_before_the_cleaning(tmp_path
     assert len(hashes) == 2
 
 
-async def test_04_7_r1_a_dropped_mail_is_in_the_originals(tmp_path, monkeypatch):
-    texts, originals, rows, _ = await attached(tmp_path, monkeypatch, [mail(FIRST)] * 2)
+def test_04_7_r1_a_dropped_mail_is_in_the_originals(tmp_path, monkeypatch):
+    texts, originals, rows, _ = attached(tmp_path, monkeypatch, [mail(FIRST)] * 2)
     assert [name for name, _ in texts] == ["0.eml"]
     assert [name for name, _ in originals] == ["0.eml", "1.eml"]
     assert (rows[1].gate2_status, rows[1].gate2_reason) == ("skipped", "duplicate_in_document")
