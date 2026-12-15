@@ -32,6 +32,7 @@ MAX_POSITIONS = 16  # places tried for one repeated phrase; keeps the search lin
 MAX_SIGNATURE_LINES = 15
 MAX_NOTICE_LINES = 40
 MIN_NOTICE_WORDS = 12
+MAX_SEPARATOR = 200  # characters; the pattern is slow on one long run of spaces
 
 _QUOTE = re.compile(r"^[ \t]*((?:>[ \t]?)+)")
 _LABELS = {
@@ -90,9 +91,15 @@ _CONTACT = re.compile(
     r"(?:dahili|ext)\s?[.:]+\s*\d{2,6})$",
     re.I,
 )
-_BARE_ADDRESS = re.compile(
-    rf"^(?:{_PHONE}|{_MAIL}|(?:web|www|w)\s?[.:]+\s*{_SITE}|(?:https?://|www\.){_SITE})$", re.I
+# Without a label only a number that is written like a phone counts: an IP address, a date or a
+# record number is the matter (r2).
+_BARE_PHONE = (
+    r"(?!\(?\d{1,3}(?:\.\d{1,3}){3}\)?$)"
+    r"(?!.*(?<!\d)(?:\d{1,2}[./-]\d{1,2}[./-](?:19|20)\d{2}|(?:19|20)\d{2}[./-]\d{1,2}[./-]\d{1,2})"
+    rf"(?!\d))(?=[+(0\[]){_PHONE}"
 )
+_BARE_ADDRESS = re.compile(rf"^(?:{_BARE_PHONE}|{_MAIL}|(?:web|www|w)\s?[.:]+\s*{_SITE})$", re.I)
+_BARE_SITE = re.compile(rf"^(?:https?://|www\.){_SITE}$", re.I)
 _STREET = re.compile(
     r"\b(?:mah|mahallesi|cad|caddesi|sok|sokak|sokağı|bulvarı|blv|plaza|cd|sk)\b", re.I
 )
@@ -156,6 +163,24 @@ _REPORTS = re.compile(
     r"(?:[dt][ıiuü]|yor|m[ıiuü]ş)(?:l[ae]r)?[.!?]?$|"
     r"\b(?:was|were|has|have|had|is|are) (?:been |being )?(?:rejected|blocked|bounced|returned|"
     r"quarantined|infected|undeliver\w+)\b|\bfail(?:ed|s|ure)\b",
+    re.I,
+)
+# So is one that tells what goes on (not `düşünüyorsanız`, `içeriyor olabilir`) or asks for
+# something (r2).
+_GOES_ON = re.compile(r"(?<=\w)(?<!rica edi)yor(?!(?:lar)?sa| olabilir)|\w(?:malı|meli)\b", re.I)
+_ASKS = re.compile(
+    r"\b(?!için\b)\w+[ıiuü]n(?:[ıiuü]z)?(?=\s*(?:[,;:.!?]|$))|"
+    r"\b(?:kapat|aç|bak|düzelt|kaldır|ekle|engelle|değiştir|incele|yap)y?[ıiuü]n(?:[ıiuü]z)?\b|"
+    r"\b\w+m[ae]n[ıi]z[ıi]\b|\b\w+(?:malı|meli)d[ıi]r\b|"
+    r"\b\w+m[ae]s[ıi](?=\s+(?:gerek|lazım|şart))",
+    re.I,
+)
+# What a notice itself asks for, at the end of the text up to the verb.
+_NOTICE_ASKS = re.compile(
+    r"(?:\b(?:sil|bildir|bilgilendir|ilet|uyar)|\b(?:imha|yok|iade|haberdar) e[dt]|\bhaber ver|"
+    r"\b(?:iletişime|temasa|irtibata) geç|\bkaçın|\bgizli tut|"
+    r"\b(?:aç|oku|kullan|paylaş|kopyala|dağıt|çoğalt|yay|yazdır|sakla|açıkla|değerlendir|al|e[dt])"
+    r"\w{0,4}m[ae][ym])\w*$",
     re.I,
 )
 _PRINTING = re.compile(
@@ -293,6 +318,10 @@ def _bare(line: str) -> str:
     return _QUOTE.sub("", line).strip()
 
 
+def _is_separator(line: str) -> bool:
+    return len(line) <= MAX_SEPARATOR and bool(_SEPARATOR.match(line))
+
+
 def _label(line: str) -> tuple[str, str] | None:
     if len(line) > 4000:
         return None
@@ -365,7 +394,7 @@ def _headers(bare: list[str], start: int, stop: int, *, record: bool = False) ->
         (end, values, recipients), proven = _label_run(bare, i, stop)
         if {"from", "date"} <= values.keys() and values.keys() & {"to", "subject"}:
             above = next((n for n in range(i - 1, max(start, i - 3) - 1, -1) if bare[n]), None)
-            proven = proven or (above is not None and bool(_SEPARATOR.match(bare[above])))
+            proven = proven or (above is not None and _is_separator(bare[above]))
             if proven or not record:
                 found[i] = end, values, recipients if proven else set()
         i = end
@@ -378,7 +407,7 @@ def _boundary(bare: list[str], at: int, stop: int, headers: dict[int, _Header]):
     if not line:
         return None
     block = headers.get(at)
-    if _SEPARATOR.match(line):
+    if _is_separator(line):
         after = at + 1
         while after < stop and not bare[after] and after < at + 3:
             after += 1
@@ -471,7 +500,12 @@ def _notice_sentence(sentence: str) -> bool:
         return True  # its title
     if re.search(r"\b(?:hata|error) (?:kodu|no|code)\b|^\s*\d+[.)]\s", sentence, re.I):
         return False
-    if _REPORTS.search(sentence):
+    if _REPORTS.search(sentence) or _GOES_ON.search(sentence):
+        return False
+    if any(
+        not _NOTICE_ASKS.search(sentence[max(0, asks.end() - 60) : asks.end()])
+        for asks in _ASKS.finditer(sentence)
+    ):
         return False
     return bool(_STRONG.search(sentence)) or len(set(_WEAK.findall(sentence.lower()))) >= 2
 
@@ -481,14 +515,16 @@ def _name_words(text: str) -> set[str]:
 
 
 def _signature_part(part: str, sender: set[str]) -> str | None:
-    """What a part of a signature is by its form: `contact`, `address`, `street`, `person`,
-    `company`, `title`, `name` (only capital letters speak for it), or None."""
+    """What a part of a signature is by its form: `contact`, `address`, `site`, `street`,
+    `person`, `company`, `title`, `name` (only capital letters speak for it), or None."""
     if len(part) > 160:
         return None
     if _CONTACT.match(part):
         return "contact"
     if _BARE_ADDRESS.match(part):
         return "address"
+    if _BARE_SITE.match(part):
+        return "site"
     if _MATTER.search(part):
         return None
     words = part.split()
@@ -512,7 +548,8 @@ def _signature_part(part: str, sender: set[str]) -> str | None:
 
 def _certain(parts: list[str]) -> bool:
     """The parts below one closing word are a signature: there is a proof, and at most the first
-    of them is known by its capital letters alone (`Yazıcı Bozuk` looks like a name too)."""
+    of them is known by its capital letters alone (`Yazıcı Bozuk` looks like a name too). A bare
+    site proves nothing: it is often the page that fails."""
     if not parts:
         return True
     if "name" in parts and (parts.index("name") or parts.count("name") > 1 or "person" in parts):
