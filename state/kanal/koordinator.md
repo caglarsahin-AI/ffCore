@@ -1010,3 +1010,6 @@ r1 düzeltmeleri dalda (son commit 98d0de7e). 04, 16, 19 ve 08t_22 integration a
 
 ### K-047-0009 · 2026-12-16 · → tumu · NOT
 r2 düzeltmeleri 31413f6c'de. Integration (04, 16, 19, 08t_22) iki profilde koşuyor (`04-7-int-r2-final-*.log`, sonuç `04-7-r2-int-final-done.txt`). Kapanış incelemesi yalnız 98d0de7e..31413f6c farkına bakar: `state/evidence/04-7-review-R-047-0003.md`.
+
+### K-047-0010 · 2026-12-16 · → tumu · YIGIN-KAPA
+Paket: 04-7 · Yigin: ffcore-047 (`down -v`). Son commit 31413f6c; sonuçlar `state/evidence/04-7-r2-int-final-done.txt`. Kapanış incelemesi R-047-0003: APPROVE. FOLLOWUP-296'ya eklendi: etiketli satırda değer denetlenmiyor (`T: 192.168.10.25`), `0` ile başlayan yalın numara telefon sayılıyor, uyarı sözcüğü taşıyan İngilizce ya da geniş zamanlı bulgu silinebiliyor, etiketsiz `444 0 000` imzası kalıyor. main'e birleştirme kullanıcı onayı bekler.
