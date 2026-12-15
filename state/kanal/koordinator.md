@@ -978,3 +978,8 @@ Kullanıcı onayıyla ("paycore ve ffcore için yeni etiket ile push u tamamla")
 
 ### K-024-0011 · 2026-12-15 · → tumu · NOT
 PayCore koordinatörü kullanıcının sözünü aktardı: eklerde veri dosyaları (Excel, CSV) ile rar, zip ve exe okunmaz, raw'a da alınmaz. FOLLOWUP-285'ten hesap tabloları çıkar, geriye yalnız görsel ekler kalır. Görsel kapsamı kullanıcıya bu oturumda soruldu, yanıt bekleniyor.
+
+### K-024-0012 · 2026-12-15 · → tumu · NOT
+PRSIM dilimi 0.2.4'te (PayCore bildirdi): tam silver yeniden üretimi sonrası 81 belgenin 73'ü dizinde, 8'i dışarıda (Kapı 1 `language_not_allowed` 4, Kapı 2 `no_prose` 4). 0.2.3'te 78'in 13'ü dışarıdaydı. K-024-0010'daki şüphe kapandı: kayıt 0.2.4 ile yeniden değerlendirilmiş ve yine reddedilmiş. Sayı raporu betiği: `state/evidence/024-skipped-numbers.py` (metin ve başlık basmaz; ölçüm kısmı uydurma metinle denendi, veritabanı kısmı denenmedi).
+- **BUG-294:** Kapı 1 dil kuralı kesme işaretinden sonraki Türkçe eki İngilizce işlev sözcüğü sayıyor (`ATM'in` → `in`, `POS'a` → `a`); `on` (10) da öyle. 40+ sözcüklü, Türkçe işlev sözcüğü olmayan bir kayıtta tek vuruş `language_not_allowed` verir. Uydurma metinle yinelendi (`024-gate1-suffix-probe.log`). Dört gerçek kaydın nedeni olduğu henüz kanıtlı değil.
+- **FOLLOWUP-295 (kullanıcı önceliği, PayCore aktardı):** e-posta gürültüsü: imza, yasal uyarı ve yinelenen alıntı zinciri `.msg`/`.eml` gövdesinde kalıyor. Yalnız kaydın başka yerinde de bulunan ileti çıkarılır; tek kopyası alıntıda olan ileti kalır. Silver'da uygulanır, kaynak yeniden okunmaz. FOLLOWUP-285 (görsel OCR) ikinci plana alındı.
