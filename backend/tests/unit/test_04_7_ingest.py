@@ -153,7 +153,9 @@ def record_of(body, mails, size, *, clean=True):
                 text,
                 quality,
                 is_mail=n > 0,
-                searched=lambda t: ingest._searched_texts(kb, document, t, chunking.approx_tokens),
+                searched=lambda t, **which: ingest._searched_texts(
+                    kb, document, t, chunking.approx_tokens, **which
+                ),
             )
         if text is not None:
             texts.append(text)
@@ -201,6 +203,32 @@ def test_04_7_r1_a_removal_does_not_pack_a_message_with_a_log():
         was = is_searched(record_of(RECORD.format(filler, "x"), [text], size, clean=False), answer)
         now = is_searched(record_of(RECORD.format(filler, "x"), [text], size), answer)
         assert now or not was, size
+
+
+def test_04_7_r1_a_flagged_chunk_does_not_shrink_out_of_the_search():
+    """A log chunk over 2000 characters is searched with a flag. Without the signature it would be
+    under that limit and refused, with the message in it."""
+    prose = " ".join([SECOND.replace("\n\n", " ")] * 16)
+    lines, body = log(60).split("\n"), RECORD.format("x", "y")
+    for n in range(60):
+        long = f"{prose}\n\n## Günlük\n\n{ONE}\n" + "\n".join(lines[:n]) + f"\n\n{SIGN}"
+        was = verdicts(record_of(body, [mail(long)], 512, clean=False), "fiş basmıyor")
+        if was == {("flagged", "no_prose")}:
+            break
+    assert was == {("flagged", "no_prose")}
+    assert is_searched(record_of(body, [mail(long)], 512), "fiş basmıyor")
+
+
+def test_04_7_r1_a_flagged_copy_takes_no_copy_away():
+    """The log around the message is long enough to be searched, but only with a flag."""
+    mails, body = MailCleaner(), RECORD.format(f"{ONE}\n{log(40)}", "Bakılıyor.")
+    assert use(mails, body, is_mail=False) == body
+    assert use(mails, mail(FIRST)) == mail(FIRST)
+    # The same in one chunk of a text that is fine as a whole.
+    prose = "\n\n".join([SECOND.replace("\n\n", " ")] * 16)
+    body = RECORD.format(f"{prose}\n\n{ONE}\n{log(30)}", "Bakılıyor.")
+    assert verdicts(record_of(body, [], 512), "fiş basmıyor") == {("flagged", "no_prose")}
+    assert ("ok", None) in verdicts(record_of(body, [mail(FIRST)], 512), "fiş basmıyor")
 
 
 def quoted_log():

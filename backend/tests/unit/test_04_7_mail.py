@@ -203,6 +203,21 @@ def test_04_7_a_text_the_record_does_not_use_does_not_take_its_copy_away():
     assert "fiş basmıyor" in cleaner.mail(mail(f"{SECOND}\n\n{outlook_tr(FIRST)}")).text
 
 
+def test_04_7_r1_a_short_answer_in_a_text_the_record_does_not_use_stays():
+    cleaner, chain = MailCleaner(), mail(f"{SECOND}\n\n{outlook_tr('Onaylıyorum.')}")
+    cleaner.mail(chain)  # never kept
+    assert "Onaylıyorum." in cleaner.mail(chain).text
+
+
+def test_04_7_r1_a_copy_outside_the_searched_chunks_takes_no_copy_away():
+    later = mail(f"{THIRD}\n\n{outlook_tr(FIRST)}")
+    half = FIRST.rsplit("\n\n", 1)[0]
+    for chunks, stays in (([FIRST], False), ([half], True), ([], True)):
+        cleaner = MailCleaner()
+        cleaner.keep(cleaner.mail(mail(FIRST)), searched=lambda _, found=chunks: found)
+        assert ("fiş basmıyor" in cleaner.mail(later).text) is stays
+
+
 # --- the record's body ---
 
 RECORD = (
@@ -381,6 +396,7 @@ KEPT_TAILS = {
     "a name without proof": "--\nEge Yalçın",
     "a name under the finding": "Teşekkürler,\nYazıcı Bozuk\nDeniz",
     "a finding under the name": f"{SIGN}\nKasa Kapalı",
+    "a word of the matter above a phone": "Teşekkürler,\nHata Listesi\nTel: 0212 000 00 00",
     "a title without proof": "Teşekkürler,\nBilgi Sistemleri Uzmanı",
     "a finding between two closings": "Teşekkürler,\nAccess Denied\nSaygılarımla,\nBeklenen Sonuç",
     "a signature that is too long": "Saygılarımla,\n" + "Tel: 0212 000 00 00\n" * 15 + "Deniz",
@@ -393,6 +409,8 @@ KEPT_TAILS = {
     "relay mx7 and the virus scan failed.",
     "a virus report": "Bu mesaj virüs içeriyor ve yetkisiz erişim denemesi olarak işaretlendi, "
     "alıcı kutusu geçici olarak kapatıldı.",
+    "a mail rule": "Bu e-posta gizli klasöre gider ve yetkisiz gönderen uyarısı verir, alıcı "
+    "listesi elle düzeltilirse ileti normal gelir.",
     "a report inside a notice": f"{NOTICE} Bu mesajın ekindeki virüs alıcı bilgisayarında çalıştı.",
 }
 AFTER_THANKS = (

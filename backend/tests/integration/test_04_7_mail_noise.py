@@ -145,3 +145,22 @@ def test_04_7_5_a_masked_record_stays_masked_and_counts_stay(world, pg, settings
     for _ in range(2):
         reindex(settings, kb["id"])
         assert state(pg, kb["id"]) == first
+
+
+def test_04_7_r1_the_same_mail_of_another_day_is_another_document(world, pg, settings, tmp_path):
+    """The cleaning drops both mails as copies of the body; that does not make the second record
+    a copy of the first one."""
+    kb = create_kb(world, key="posta-kopya")
+    first = MAILS["a-ilk.eml"]
+    items = {
+        "OPS-1": (f"# Yazıcı\n\n{BODY}", {"posta.eml": first}),
+        "OPS-2": (f"# Yazıcı\n\n{BODY}", {"posta.eml": first.replace("14 Dec", "15 Dec")}),
+    }
+    base = tree(tmp_path, "jira:OPS", items)
+    label = ingest_mask.resolve("pii_regex").label.split("@", 1)[0]
+    report = _run(settings, pg, world, kb["key"], base, sources=["jira:OPS"], text_filter=label)
+    assert report.statuses == {"indexed": 2}, report.lines()
+    copies = pg.execute(
+        "SELECT count(*) FROM documents WHERE kb_id = %s AND duplicate_of IS NOT NULL", (kb["id"],)
+    ).fetchone()
+    assert copies == (0,)
