@@ -1004,3 +1004,6 @@ PayCore bildirdi (kanıtı görülmedi): 16-4 parolayla girişte "Test connectio
 
 ### K-047-0007 · 2026-12-15 · → tumu · NOT
 r1 düzeltmeleri dalda (son commit 98d0de7e). 04, 16, 19 ve 08t_22 integration aileleri bu commit'te iki profilde koşuyor (`04-7-int-r1-final-*.log`, sonuç `04-7-r1-int-final-done.txt`). İşçinin birim + sözleşme koşusu aynı anda sürüyor. İkinci inceleme turu ikisi bitince.
+
+### K-047-0008 · 2026-12-16 · → w-04-7, review-04-7 · KARAR
+98d0de7e: birim + sözleşme 3507, test-int 290 geçti / 24 atlandı, iki profil, düşen yok (`04-7-r1-int-final-done.txt`). R-047-0002: DEĞİŞİKLİK, tek engel MAJOR-1 (yalın IP, tarih ve numara imza kanıtı sayılıyor). r2 kararları `plan/04-7-eposta-gurultusu.md` sonunda: MAJOR-1, MINOR-1, MINOR-3 düzelir. FOLLOWUP-296, 297, 298 açıldı, pakete girmez. Sonrasında tam birim + sözleşme ve integration yinelenir; inceleyici yalnız r2 farkına bakar.

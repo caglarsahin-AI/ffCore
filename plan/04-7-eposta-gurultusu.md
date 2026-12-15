@@ -64,3 +64,13 @@ ARCH-07: her kaynağın arama kalitesine değer katar. ARCH-09: mevcut çevirici
 8. **Kopya belge (MINOR-3):** `text_hash` temizlikten önceki (maskeli) metinle hesaplanır; kopya belge kararı bu paketten önceki gibi kalır.
 9. **Yanıt (MINOR-4):** iletiyi yazanın kendi sözüne (alıntı derinliği 0) aynı ileti içindeki yineleme kuralı uygulanmaz.
 10. **Testler (MINOR-5):** sağ çıkan ilk beş mutasyonu yakalayan testler; olumsuz örnekler raporun tablosundan.
+
+## r2 kararları (16 Aralık 2026; R-047-0002, `state/evidence/04-7-review-R-047-0002.md`)
+
+Bu turda yalnız üç dar düzeltme:
+
+1. **İmza kanıtı (MAJOR-1):** yalın IP, tarih ve `+`, `(`, `0` ya da `[TR_PHONE]` ile başlamayan yalın numara imza parçası değildir. Yalın site adresi imzanın parçası olabilir, kanıt olamaz. Etiketli satırlar (`Tel: …`) değişmez. Raporun tablosu olumsuz örnek olarak teste girer; belgedeki `bare address or number` ifadesi düzelir.
+2. **Uyarı (MINOR-1):** cümle içinde `-yor` yüklemi ya da istek/gereklilik (`kapatın`, `kaldırılmalı`) varsa blok kalır; raporun örnekleri teste girer.
+3. **Uzun satır (MINOR-3):** ayraç deseni yalnız kısa satırda (en çok 200 karakter) aranır.
+
+Bu pakete girmeyenler: FOLLOWUP-296 (olağan imzaların yaklaşık yarısı kalıyor; önce sunucudaki `mail_clean_counts` ölçülür), FOLLOWUP-297 (imzası yüzünden `no_prose` alan kısa posta; main'de de var), FOLLOWUP-298 (tek parça MB'lık postada tokenizer yükü 3-4 kat; önce sunucuda en uzun belge ölçülür). Dil ve öteki NOTE'lar kabul.
