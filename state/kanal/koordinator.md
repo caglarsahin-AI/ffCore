@@ -989,3 +989,9 @@ PRSIM dilimi 0.2.4'te (PayCore bildirdi): tam silver yeniden üretimi sonrası 8
 
 ### K-047-0002 · 2026-12-15 · → w-04-7 · KARAR
 Sunucu sayıları geldi (PayCore; yalnız sayı): Kapı 1'in elediği 4 kayıt ek hatasından değil, Türkçe ile teknik İngilizcenin karışmasından elenmiş. BUG-294 buna genişledi: `plan/04-7-eposta-gurultusu.md` A.3 ve kabul 1b. Kapı 2'deki 4 kayıt: üçünde düz yazı yok (akan metin 0, 21, 31 sözcük); dördüncüsünde 120 sözcükte hiç işlev sözcüğü yok. Bu dördü için kural değişmez.
+
+### K-047-0003 · 2026-12-15 · → tumu · YIGIN-AC
+Paket: 04-7 · Yigin: ffcore-047 (yalnız postgres + redis, `--no-build --pull never`, port yayını yok). Ön koşu 95341420 üzerinde, ayrı worktree `.worktrees/int/04-7`; son commit'te yinelenecek. Log `state/evidence/04-7-int-*.log`.
+
+### K-047-0004 · 2026-12-15 · → tumu · NOT
+Yeni integration testleri 95341420'de geçti (2/2, llmaas); aynı commit'teki geniş ön koşu yarıda durduruldu (sonuç yok, `04-7-int-early-family-llmaas-stopped.log`). Son commit 59c7e8fa üzerinde 04, 16, 19 ve 08t_22 aileleri iki profilde koşuyor. Kullanıcının isteğiyle ("testler bitince bağımsız incelemeyi başlat") `review-04-7` oturumu açıldı; `state/evidence/04-7-int-final-done.txt` oluşunca başlar. Rapor: `state/kanal/review-04-7.md`.
