@@ -995,3 +995,6 @@ Paket: 04-7 · Yigin: ffcore-047 (yalnız postgres + redis, `--no-build --pull n
 
 ### K-047-0004 · 2026-12-15 · → tumu · NOT
 Yeni integration testleri 95341420'de geçti (2/2, llmaas); aynı commit'teki geniş ön koşu yarıda durduruldu (sonuç yok, `04-7-int-early-family-llmaas-stopped.log`). Son commit 59c7e8fa üzerinde 04, 16, 19 ve 08t_22 aileleri iki profilde koşuyor. Kullanıcının isteğiyle ("testler bitince bağımsız incelemeyi başlat") `review-04-7` oturumu açıldı; `state/evidence/04-7-int-final-done.txt` oluşunca başlar. Rapor: `state/kanal/review-04-7.md`.
+
+### K-047-0005 · 2026-12-15 · → tumu · NOT
+PayCore bildirdi (kanıtı görülmedi): 16-4 parolayla girişte "Test connection" gerçek Confluence 6.0.2'ye karşı başarılı (0.2.4); sayfa, kısıt ve ek okuma henüz denenmedi. Kullanıcı bu gece ilk büyük PRSIM yüklemesini 0.2.4'te başlatacak (4.301 kayıt, 702 `.msg`, 67 `.eml`). Ölçüm: 81 belgenin tam silver + gold yeniden üretimi en çok 4 dk 15 sn. 0.2.5 yükseltmesi bu yükleme bitmeden yapılmaz.
