@@ -1,5 +1,7 @@
 """04-7 B: how ingest uses the mail cleaning: real converter output, the gates, the counts."""
 
+import threading
+import uuid
 from email.message import EmailMessage
 from types import SimpleNamespace
 
@@ -7,6 +9,7 @@ import pytest
 
 from ffcore.knowledge import chunking, gates, ingest
 from ffcore.knowledge.convert import text_formats
+from ffcore.knowledge.convert.types import CONVERTED, ConversionResult
 from ffcore.knowledge.mail_clean import MAIL_METHODS, MailCleaner
 from ffcore.knowledge.normalize import clean_markdown
 from tests.unit.test_04_7_language import TURKISH_PROSE, log, mixed
@@ -130,3 +133,144 @@ def test_04_7_limits_of_the_chunk_gate_that_this_rule_does_not_change():
     assert ("flagged", "no_prose") in verdicts(chunks_of(mixed(3), 512), "Worker thread")
     packed = f"## Açıklama\n\n{TURKISH_PROSE[3]}\n\n## Ek bilgi\n\n{log(12)}"
     assert verdicts(chunks_of(packed, 256), "servis açılmadı") == {("skipped", "no_prose")}
+
+
+# --- r1 MAJOR-1: a message that is searched before the cleaning is searched after it ---
+
+ONE = FIRST.replace("\n\n", " ")
+
+
+def record_of(body, mails, size, *, clean=True):
+    """The chunks of a record as gold makes them, with or without the cleaning."""
+    kb = SimpleNamespace(chunk_size=size, chunk_overlap=0)
+    document = SimpleNamespace(breadcrumb="KB › Kayıt")
+    cleaner, texts = MailCleaner(), []
+    for n, text in enumerate([body, *mails]):
+        if clean:
+            text = ingest._without_mail_noise(
+                cleaner,
+                text,
+                quality,
+                is_mail=n > 0,
+                searched=lambda t: ingest._searched_texts(kb, document, t, chunking.approx_tokens),
+            )
+        if text is not None:
+            texts.append(text)
+    return [c for t in texts for c in ingest._chunks_for(kb, document, t, chunking.approx_tokens)]
+
+
+def is_searched(chunks, phrase):
+    return any(c.chunk_status != "skipped" and phrase in c.text for c in chunks)
+
+
+@pytest.mark.parametrize("size", [256, 512])
+def test_04_7_r1_a_searched_message_stays_searched(size):
+    """The review's 112 records: the message inside a log in the description, and attached."""
+    lost, dropped = [], 0
+    for before in (0, 5, 10, 15, 20, 30, 40):
+        for after in (0, 10, 20, 40):
+            for sep in ("\n", "\n\n"):
+                head = f"{log(before)}{sep}" if before else ""
+                body = RECORD.format(f"{head}{ONE}{sep}{log(after)}", "Bakılıyor.")
+                was = is_searched(record_of(body, [mail(FIRST)], size, clean=False), "fiş basmıyor")
+                now = record_of(body, [mail(FIRST)], size)
+                assert was
+                if not is_searched(now, "fiş basmıyor"):
+                    lost.append((before, after, sep))
+                dropped += not any("deniz@ornek.test" in c.text for c in now)
+    assert lost == []
+    assert dropped > 0  # a copy in a chunk that is searched still takes the attachment away
+
+
+def test_04_7_r1_a_comment_packed_with_a_log_takes_no_copy_away():
+    """The comment alone is fine text; its chunk is not, because the log is packed with it."""
+    body = RECORD.format(log(22), ONE)
+    assert gates.text_quality(ONE, title=None) == ("ok", None)
+    assert not is_searched(record_of(body, [], 512), "fiş basmıyor")
+    assert is_searched(record_of(body, [mail(FIRST)], 512), "fiş basmıyor")
+
+
+def test_04_7_r1_a_removal_does_not_pack_a_message_with_a_log():
+    """Without the quote between them the answer and the log are one chunk, which is not searched:
+    the mail stays as it is."""
+    answer = "Sensör silindi ve yazıcı bugün açıldı ama uyarı bir kez daha görüldü."
+    filler = " ".join([SECOND.replace("\n\n", " ")] * 3)
+    text = mail(f"{answer}\n\n{outlook_tr(filler)}\n\n{quoted_log()}", subject="Y", sender="E")
+    for size in (64, 128, 256):
+        was = is_searched(record_of(RECORD.format(filler, "x"), [text], size, clean=False), answer)
+        now = is_searched(record_of(RECORD.format(filler, "x"), [text], size), answer)
+        assert now or not was, size
+
+
+def quoted_log():
+    return "\n".join(f"> {line}" for line in log(12).split("\n"))
+
+
+# --- r1: the wiring of the attachments ---
+
+
+class FakeSession:
+    async def execute(self, *_):
+        pass
+
+    async def flush(self):
+        pass
+
+    def add(self, row):
+        self.rows = [*getattr(self, "rows", []), row]
+
+
+async def attached(tmp_path, monkeypatch, mails):
+    """`_attachment_texts` over made-up mails: (texts, the texts before the cleaning, rows,
+    threads the cleaning ran in)."""
+    for n, text in enumerate(mails):
+        (tmp_path / f"{n}.eml").write_text(text, encoding="utf-8")
+    threads, real = [], ingest._without_mail_noise
+
+    def spy(*args, **kwargs):
+        threads.append(threading.current_thread())
+        return real(*args, **kwargs)
+
+    def convert(path, name, settings):
+        return ConversionResult(CONVERTED, "email-stdlib", path.read_text(encoding="utf-8"))
+
+    monkeypatch.setattr(ingest, "_without_mail_noise", spy)
+    session, originals = FakeSession(), []
+    texts = await ingest._attachment_texts(
+        session,
+        SimpleNamespace(id=uuid.uuid4()),
+        [f"{n}.eml" for n in range(len(mails))],
+        tmp_path,
+        SimpleNamespace(text_normalize_tr=True),
+        convert,
+        mails=MailCleaner(),
+        originals=originals,
+    )
+    return texts, originals, session.rows, threads
+
+
+async def test_04_7_r1_the_cleaning_runs_outside_the_event_loop(tmp_path, monkeypatch):
+    *_, threads = await attached(tmp_path, monkeypatch, [mail(FIRST), mail(SECOND)])
+    assert len(threads) == 2 and threading.main_thread() not in threads
+
+
+async def test_04_7_r1_copies_are_found_by_the_text_before_the_cleaning(tmp_path, monkeypatch):
+    """MINOR-3: the same body with the same mail of another day is another document."""
+    hashes = set()
+    for day in ("14", "20"):
+        texts, originals, rows, _ = await attached(
+            tmp_path,
+            monkeypatch,
+            [mail(FIRST), mail(f"{SECOND}\n\n{outlook_tr(FIRST)}", date=f"2026-12-{day} 12:00")],
+        )
+        assert [name for name, _ in originals] == ["0.eml", "1.eml"]
+        assert "fiş basmıyor" in originals[1][1] and "fiş basmıyor" not in texts[1][1]
+        hashes.add(ingest.document_text_hash("gövde", originals))
+    assert len(hashes) == 2
+
+
+async def test_04_7_r1_a_dropped_mail_is_in_the_originals(tmp_path, monkeypatch):
+    texts, originals, rows, _ = await attached(tmp_path, monkeypatch, [mail(FIRST)] * 2)
+    assert [name for name, _ in texts] == ["0.eml"]
+    assert [name for name, _ in originals] == ["0.eml", "1.eml"]
+    assert (rows[1].gate2_status, rows[1].gate2_reason) == ("skipped", "duplicate_in_document")

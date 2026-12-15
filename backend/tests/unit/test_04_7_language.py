@@ -5,6 +5,8 @@ of 40 words and more without a Turkish function word one such hit was `language_
 All texts are made up.
 """
 
+import random
+
 import pytest
 
 from ffcore.knowledge import gates
@@ -141,3 +143,86 @@ def test_04_7_an_english_text_stays_english():
     text = "The printer is missing from the list and the driver doesn't start. " * 5
     assert gates.language_allowed(text, ("en",))
     assert not gates.language_allowed(text, ("tr",))
+
+
+# --- r1 MAJOR-3: what 0.2.4 admits is still admitted ---
+
+
+def allowed_in_024(text, allowed, thresholds=gates.DEFAULT):
+    """`language_allowed` as it was before this package, word for word."""
+    tr = gates.stopword_ratio(text, gates.TR_STOPWORDS)
+    en = gates.stopword_ratio(text, gates.EN_STOPWORDS)
+    diluted = max(tr, en) < thresholds.min_stopword_ratio
+    if diluted and gates.turkish_sentences(text, thresholds):
+        return "tr" in allowed
+    if len(gates.words(text)) < thresholds.language_min_words:
+        return True
+    if gates._ratios_allowed(tr, en, allowed, thresholds):
+        return True
+    prose = gates.running_text(text)
+    if not diluted or gates.approx_tokens(prose) < thresholds.min_chunk_tokens:
+        return False
+    tr = gates.stopword_ratio(prose, gates.TR_STOPWORDS)
+    en = gates.stopword_ratio(prose, gates.EN_STOPWORDS)
+    return gates._ratios_allowed(tr, en, allowed, thresholds)
+
+
+STILL_ADMITTED = {
+    "typed without Turkish letters": "ATM'in ekrani siyah, POS'a baglanti hatasi\n"
+    "HSM'in lambasi kirmizi, ATM'in modem kaydi\nPOS'a kart okutma denemesi basarisiz\n"
+    "HSM'in yedek parcasi, ATM'in kapak kilidi arizali\non adet cihaz listesi\n"
+    "cihaz ekrani hata mesaji rapor listesi tutar alani baglanti kaydi",
+    "two chance hits": "ATM'in ekranı siyah, POS'a bağlantı yok; HSM'in lambası kırmızı\n"
+    "ATM'in modem kaydı, POS'a kart okutma denemesi başarısız\n"
+    "HSM'in yedek parçası, ATM'in kapak kilidi arızalı\n"
+    "on adet cihaz listesi, terminal at kuyruğu\n"
+    "cihaz ekranı hata mesajı rapor listesi tutar alanı bağlantı kaydı",
+}
+
+
+@pytest.mark.parametrize("text", STILL_ADMITTED.values(), ids=STILL_ADMITTED.keys())
+def test_04_7_r1_a_record_admitted_before_is_admitted_now(text):
+    assert len(gates.words(text)) >= gates.DEFAULT.language_min_words
+    assert allowed_in_024(text, BOTH)
+    assert gates.gate1(text, title="Kayıt", allowed_languages=BOTH) == ("ok", None)
+
+
+POOLS = {
+    "Turkish": "Cihaz ekranı hata mesajı rapor listesi tutar alanı bağlantı kaydı",
+    "without Turkish letters": "Cihaz ekrani hata mesaji rapor listesi tutar alani baglanti kaydi",
+    "English log": "connection pool timeout host payment gateway retry attempt session handler",
+    "Italian": "apparecchio stampa video compare errore cassa cliente aspetta negozio chiuso",
+    "German": "Gerät zeigt Anzeige Fehler Verbindung Kasse melden Ergebnis Lösung größer",
+}
+MIXED_IN = (
+    "ATM'in POS'a HSM'an KASA'in ATM’in l'apparecchio don't it's user's on at ve bu ile daha is "
+    "the in a e non da"
+).split()
+
+
+def test_04_7_r1_no_random_text_admitted_before_is_refused_now():
+    """The new rules only add: whatever 0.2.4 admits passes, for every language setting."""
+    rnd = random.Random(47)
+    before = after = 0
+    words = {name: pool.split() for name, pool in POOLS.items()}
+    words["mixed"] = words["Turkish"] + words["English log"]
+    for pool in words.values():
+        for _ in range(1500):
+            text = [rnd.choice(pool) for _ in range(rnd.randint(36, 110))]
+            for _ in range(rnd.randint(0, 9)):
+                text.insert(rnd.randrange(len(text)), rnd.choice(MIXED_IN))
+            text = "".join(w + rnd.choice("     \n") for w in text)
+            for allowed in (BOTH, ("tr",), ("en",)):
+                old, new = allowed_in_024(text, allowed), gates.language_allowed(text, allowed)
+                assert new or not old, (allowed, text)
+                before, after = before + old, after + new
+    assert after > before > 0
+
+
+def test_04_7_r1_two_english_words_are_no_chance_hit():
+    text = f"{PLAIN}\non adet cihaz\nservice is down"
+    assert not allowed_in_024(text, BOTH)
+    assert gates.gate1(text, title="x", allowed_languages=BOTH) == (
+        "skipped",
+        "language_not_allowed",
+    )

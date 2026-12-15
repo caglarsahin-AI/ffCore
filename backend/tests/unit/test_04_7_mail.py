@@ -263,6 +263,53 @@ def test_04_7_an_ordinary_body_is_not_touched(body):
     assert done.text == body and not done.counts
 
 
+FORMS = {
+    "transfer": "Gönderen: Örnek Banka\nAlıcı: Deneme Bankası\nTarih: 14.12.2026\nTutar: 100 TL"
+    "\n\nHavale işlemi karşı tarafa ulaşmadı ve para iade de edilmedi, bu işlem için kontrol rica "
+    "ederiz.",
+    "cargo": "Gönderen: Merkez Depo\nAlıcı: Kadıköy Mağaza\nTarih: 14.12.2026\nKonu: Yedek terminal"
+    f"\n\nKargo teslim edilmedi ve bu konuda bilgi de verilmedi, ne zaman gelir?\n\n{SIGN}",
+    "route": "From: Ankara\nTo: Izmir\nDate: 14.12.2026\n\nThe transfer was not completed and the "
+    "customer is waiting for it.",
+}
+
+
+@pytest.mark.parametrize("form", FORMS.values(), ids=FORMS.keys())
+def test_04_7_r1_a_form_in_a_record_is_not_a_mail(form):
+    body = RECORD.format(form, form)
+    assert clean(body=body) == ([body], {})
+
+
+@pytest.mark.parametrize("form", FORMS.values(), ids=FORMS.keys())
+def test_04_7_r1_a_form_in_a_mail_keeps_its_lines(form):
+    text = clean(mail(f"{SECOND}\n\n{form}"))[0][0]
+    assert form.split("\n\n")[0] in text
+
+
+@pytest.mark.parametrize(
+    "pasted",
+    [
+        outlook_tr(FIRST, who="[PERSON] <[EMAIL_ADDRESS]>"),
+        "-----Original Message-----\nFrom: Deniz\nSent: 14.12.2026 10:15\nTo: Ege\nSubject: Yazıcı"
+        f"\n\n{FIRST}",
+    ],
+    ids=["masked address", "separator"],
+)
+def test_04_7_r1_a_pasted_mail_with_proof_is_a_mail(pasted):
+    body = RECORD.format("Kayıt açıldı.", f"{pasted}\n\n{SIGN}")
+    texts, counts = clean(body=body)
+    assert "Ege" not in texts[0] and "Bilgi Sistemleri" not in texts[0]
+    assert "fiş basmıyor" in texts[0] and counts == {"signatures": 1}
+
+
+@pytest.mark.parametrize("day,kept", [("2026-12-14", False), ("2026-12-16", True)])
+def test_04_7_r1_a_comment_has_the_date_of_its_heading(day, kept):
+    alarm = "Sunucu yanıt vermiyor, bağlantı denemesi üç kez başarısız oldu ve servis durdu."
+    body = RECORD.format("Kayıt açıldı.", alarm)
+    texts, _ = clean(mail(alarm, date=f"{day} 11:00:00+03:00"), body=body)
+    assert bool(texts[1]) is kept
+
+
 # --- signatures and notices ---
 
 
@@ -300,7 +347,11 @@ def test_04_7_masked_headers_are_headers():
         "Teşekkürler,\n\nEge Yalçın | Destek Uzmanı\nÖrnek Mah. Deneme Cad. No: 5 İstanbul\n"
         "M: 0532 000 00 00",
         "Best regards\nSam Sample\nSample Ltd.",
-        "--\nEge Yalçın",
+        "--\nEge Yalçın\nE-posta: ege@ornek.test",
+        "Teşekkürler,\nDeniz",
+        "İyi çalışmalar,\n[PERSON]",
+        "Teşekkürler.\n\nSaygılarımla,\nDeniz Örnek\nGenel Müdür\nTel: 0212 000 00 00 | Ext: 4021",
+        "Kolay gelsin",
     ],
 )
 def test_04_7_usual_signatures_go(sign):
@@ -326,7 +377,46 @@ KEPT_TAILS = {
     "notice with a finding in it": f"{NOTICE} Kasa yedi hâlâ kapalı.",
     "notice with a finding in the next line": f"{NOTICE}\nKurulum yarın.",
     "peripherals": "Çevre birimi çıktı vermiyor, yazdırma kuyruğu dolu.",
+    # r1 BLOCKER-1: a word of a contact line or a capital letter is no proof.
+    "a name without proof": "--\nEge Yalçın",
+    "a name under the finding": "Teşekkürler,\nYazıcı Bozuk\nDeniz",
+    "a finding under the name": f"{SIGN}\nKasa Kapalı",
+    "a title without proof": "Teşekkürler,\nBilgi Sistemleri Uzmanı",
+    "a finding between two closings": "Teşekkürler,\nAccess Denied\nSaygılarımla,\nBeklenen Sonuç",
+    "a signature that is too long": "Saygılarımla,\n" + "Tel: 0212 000 00 00\n" * 15 + "Deniz",
+    # r1 MINOR-1: notices that report something.
+    "a phishing report": "Bu e-posta yetkisiz bir hesaptan gönderilmiş, ekindeki virüs alıcı "
+    "bilgisayarlarında çalışmış görünüyor.",
+    "a delivery error": "Bu ileti gizli etiketi yüzünden iletilemedi. Alıcı sunucusu mesajı "
+    "yetkisiz sayıp geri çeviriyor.",
+    "a bounce": "This message was rejected because the intended recipient is unauthorized on "
+    "relay mx7 and the virus scan failed.",
+    "a virus report": "Bu mesaj virüs içeriyor ve yetkisiz erişim denemesi olarak işaretlendi, "
+    "alıcı kutusu geçici olarak kapatıldı.",
+    "a report inside a notice": f"{NOTICE} Bu mesajın ekindeki virüs alıcı bilgisayarında çalıştı.",
 }
+AFTER_THANKS = (
+    "Access Denied",
+    "Yazıcı Bozuk",
+    "Kasa Kapalı",
+    "Connection Refused",
+    "Ekran görüntüsü: https://portal.ornek.test/log/17",
+    "Log dosyası: https://portal.ornek.test/log/17",
+    "Web servisi 500 dönüyor",
+    "Web: https://portal.ornek.test/log/17",
+    "Yeni adres 10.0.0.7 oldu",
+    "Cep telefonundan da denedik, olmadı",
+    "Kurulum dosyası https://depo.ornek.test/v2",
+    "https://portal.ornek.test",
+    "yeni.kullanici@ornek.test",
+    "Yeni telefon numarası 0212 000 00 00",
+    "01.12.2026",
+    "0800 123 45 67 89",
+    "www.ornek.test adresi de kapalı",
+    "Test ve Canlı",
+    "Atatürk Cad. No: 5 Kapalı",
+)
+KEPT_TAILS |= {f"after thanks: {line}": f"Teşekkürler,\n{line}" for line in AFTER_THANKS}
 
 
 @pytest.mark.parametrize("tail", KEPT_TAILS.values(), ids=KEPT_TAILS.keys())
@@ -334,6 +424,21 @@ def test_04_7_what_is_not_certainly_a_signature_stays(tail):
     text = mail(f"{FIRST}\n\n{tail}")
     texts, counts = clean(text)
     assert texts == [text] and counts == {}
+
+
+GREETED = {
+    "no full stop": "Merhaba,\nİyi çalışmalar,\nWeb sitesi iki gündür açılmıyor\n"
+    "Cep telefonu ile de giriş yapılamıyor",
+    "contact word": "Merhaba,\nKolay gelsin,\nMüşteri adres bilgisi ekranda boş görünüyor",
+    "full stop": "Merhaba,\nİyi günler.\nWeb sitesi dünden beri kapalı.",
+    "no text but the greeting": f"Merhaba Deniz Bey,\n\n{SIGN}",
+}
+
+
+@pytest.mark.parametrize("body", GREETED.values(), ids=GREETED.keys())
+def test_04_7_r1_a_closing_word_used_as_a_greeting_cuts_nothing(body):
+    text = mail(body, subject="Mağaza uygulaması için destek talebi ve bu konuda bilgi")
+    assert clean(text) == ([text], {})
 
 
 def test_04_7_a_text_of_only_greeting_and_names_stays():
@@ -357,6 +462,33 @@ def test_04_7_text_beside_a_header_is_not_a_header(chain):
     texts, _ = clean(mail(FIRST), mail(f"{SECOND}\n\n{chain}"))
     line = {"adresine yazın", "yeniden başlatıldı", "Kayıt 42 açıldı"}
     assert any(phrase in texts[1] for phrase in line)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    ["Evet, bu kasada da aynı hata mesajı sürekli olarak görünüyor maalesef.", "Evet, görülüyor."],
+    ids=["long", "short"],
+)
+def test_04_7_r1_the_same_answer_to_two_questions_stays_twice(answer):
+    inline = f"> Kasa 7 için durum nedir?\n{answer}\n> Kasa 8 için durum nedir?\n{answer}"
+    texts, _ = clean(mail(inline))
+    assert times(answer, texts) == 2
+    later = mail(f"{THIRD}\n\n{outlook_tr(inline)}", date="2026-12-14 12:00:00+03:00")
+    assert times(answer, clean(later)[0]) == 2
+    assert times(answer, clean(mail(inline), later)[0]) == 2  # another message repeats: one copy
+
+
+def test_04_7_r1_the_writers_own_text_is_not_thinned_out():
+    """Only a quote loses single paragraphs: what the sender wrote stays whole."""
+    text = mail(f"{FIRST}\n\nKasa sekiz de aynı durumda.", date="2026-12-14 10:15:00+03:00")
+    texts, counts = clean(mail(FIRST), text)
+    assert texts[1] == text and counts == {}
+
+
+def test_04_7_r1_a_few_equal_words_are_not_the_same_message():
+    asked = "Kasa yedi hâlâ kapalı mı?"
+    texts, _ = clean(mail(asked), mail(f"{SECOND}\n\n{quoted(asked)}"))
+    assert times(asked, texts) == 2
 
 
 # --- dates, repetition, size ---
@@ -398,3 +530,23 @@ def test_04_7_long_mails_stay_linear():
         cleaner.keep(cleaner.mail(text))
         cleaner.mail(f"{mail(SECOND)}\n\n{outlook_tr(text)}")
         assert time.monotonic() - started < 20
+
+
+HOSTILE = {
+    "From lines": "\n".join(["From: a"] * 20000),
+    "To lines": "\n".join(["To: a@b"] * 20000),
+    "Bilgi lines": "\n".join(["Bilgi: x@ornek.test"] * 20000),
+    "label and separator": "\n".join(["-----Original Message-----", "From: a"] * 10000),
+    "notices": "\n\n".join([NOTICE] * 20000),
+    "notice lines": "\n".join([NOTICE] * 20000),
+    "closings": "\n".join(["Teşekkürler,"] * 20000),
+    "phone digits": "Teşekkürler\n" + "\n".join(["Tel: " + "0 " * 70 + "x"] * 20000),
+}
+
+
+@pytest.mark.parametrize("is_mail", [True, False], ids=["mail", "record"])
+@pytest.mark.parametrize("text", HOSTILE.values(), ids=HOSTILE.keys())
+def test_04_7_r1_hostile_mails_are_read_in_seconds(text, is_mail):
+    cleaner, started = MailCleaner(), time.monotonic()
+    cleaner.keep(cleaner.mail(mail(text)) if is_mail else cleaner.record(RECORD.format(text, text)))
+    assert time.monotonic() - started < 5
