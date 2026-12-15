@@ -11,6 +11,7 @@ The worker never loads the embedding model: it asks the API (`POST /internal/emb
 
 import asyncio
 import atexit
+import functools
 import hashlib
 import logging
 import re
@@ -404,7 +405,7 @@ def _without_mail_noise(
     quality: Callable[[str], gates.Verdict],
     *,
     is_mail: bool,
-    searched: Callable[[str], list[str]] | None = None,
+    searched: Callable[..., list[str]] | None = None,
 ) -> str | None:
     """04-7: the text without repeated quotes, signatures and notices; None when the record holds
     all of it already. Runs on masked text and before the gates. A short answer that the gate
@@ -432,22 +433,33 @@ def _without_mail_noise(
     mails.keep(
         done,
         usable=lambda message: gates.text_quality(message, title=None)[0] == "ok",
-        searched=searched,
+        searched=searched and (lambda t: searched(t, good=True)),
     )
     return None if done.repeated else done.text
 
 
 def _searched_texts(
-    kb: KnowledgeBase, document: Document, text: str, count, attachment: str | None = None
+    kb: KnowledgeBase,
+    document: Document,
+    text: str,
+    count,
+    *,
+    attachment: str | None = None,
+    good: bool = False,
 ) -> list[str]:
-    """The chunks of the document's body or of one attachment that Kapı 2 finds good, cut as gold
-    cuts them. A text that cannot be chunked has none; gold then fails the document loudly."""
+    """The chunks of the document's body or of one attachment that are searched, cut as gold cuts
+    them; `good`: without the ones that are searched with a flag. A text that cannot be chunked
+    has none; gold then fails the document loudly."""
     silver = text if attachment is None else f"# Ek: {attachment}\n\n{text}"
     try:
         chunks = _chunks_for(kb, document, silver, count)
     except ChunkingError:
         return []
-    return [c.text for c in chunks if c.chunk_status == "ok"]
+    return [
+        c.text
+        for c in chunks
+        if c.chunk_status == gates.OK or (c.chunk_status == gates.FLAGGED and not good)
+    ]
 
 
 async def _attachment_texts(
@@ -533,7 +545,7 @@ async def _attachment_texts(
                 text,
                 lambda t, title=shown: gates.text_quality(t, title=title),
                 is_mail=result.method in MAIL_METHODS,
-                searched=searched and (lambda t, name=shown: searched(t, attachment=name)),
+                searched=searched and functools.partial(searched, attachment=shown),
             )
             if cleaned is None:
                 attachment.gate2_status = "skipped"
@@ -632,8 +644,8 @@ async def ingest_document(
         document.breadcrumb = breadcrumb
         mails, originals, original_body = MailCleaner(), [], body
 
-        def searched(text: str, attachment: str | None = None) -> list[str]:
-            return _searched_texts(kb, document, text, token_counter(settings), attachment)
+        def searched(text: str, **which) -> list[str]:
+            return _searched_texts(kb, document, text, token_counter(settings), **which)
 
         # In a thread, like the conversion. The first text of the record cannot repeat another one.
         body = (
