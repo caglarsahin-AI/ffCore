@@ -236,15 +236,19 @@ documents).
     to two questions in the same message stays twice.
   - **Signatures:** only at the end of a message, only after a known closing (`Saygılarımla`,
     `Best regards`, `--`), and only when something above the closing is more than a greeting.
-    Every line must have the form of a signature line: a label with its value (`Tel: …`), a bare
-    address or number, a street, a title, a company or a name. One line must prove it: a labelled
-    phone or e-mail, the sender's name, `[PERSON]` or a company ending such as `A.Ş.`; a bare
-    address proves it only together with a name or a title. `Teşekkürler` and then
-    `Yazıcı Bozuk` stays.
+    Every line must have the form of a signature line: a label with its value (`Tel: …`), an
+    e-mail address, a phone number, a site, a street, a title, a company or a name. Without a label
+    a number is a phone only when it starts with `+`, `(`, `0` or is `[TR_PHONE]`. An IP address, a
+    date or any other number without a label is content and keeps the whole block (`Kasa Sunucusu`,
+    then `192.168.10.25`). One line must prove the signature: a labelled phone or e-mail, the
+    sender's name, `[PERSON]` or a company ending such as `A.Ş.`; a phone or an e-mail address
+    without a label proves it only together with a name or a title, and a site without a label
+    never does. `Teşekkürler` and then `Yazıcı Bozuk` stays.
   - **Legal notices:** only at the end of a message, after a known opening (`Bu e-posta`,
     `This e-mail`), with a phrase that only a notice has (`yalnız alıcısı içindir`, `intended
     solely`), and only when every sentence is part of it. A sentence that reports something
-    (`gönderilmiş`, `was rejected`) keeps the whole block.
+    (`gönderilmiş`, `düşüyor`, `was rejected`) keeps the whole block, and so does a Turkish request
+    for anything but what a notice asks (`kapatın`, `kaldırılmalı`; not `siliniz`).
   - **When in doubt the text stays:** a signature that stays costs less than a finding that goes.
     Messages under eight words are not compared by text alone, and a short answer that Kapı 2
     accepts only together with its quote keeps the quote.
@@ -257,7 +261,8 @@ documents).
     `duplicate_in_document`. `metadata.mail_clean_counts` counts the removed `quotes`,
     `signatures` and `notices`. The removed text stays in `.raw.md`, masked like silver, and the
     file itself stays in raw.
-  - **Limits:** a signature without a closing line or without a proof stays. A finding written
+  - **Limits:** a signature without a closing line or without a proof stays, also one whose only phone
+    has no label and starts with another digit (`444 0 000`). A finding written
     like a name directly between the closing and a phone line (`Yazıcı Bozuk`, then `Tel: …`)
     cannot be told from a name and goes. When the description repeats a mail without its header,
     the mail's sender and date are only in `.raw.md`. Two undated quotes that are equal after the
