@@ -1001,3 +1001,6 @@ PayCore bildirdi (kanıtı görülmedi): 16-4 parolayla girişte "Test connectio
 
 ### K-047-0006 · 2026-12-15 · → w-04-7, review-04-7 · KARAR
 59c7e8fa: birim+sözleşme 3422, test-int 289 geçti / 24 atlandı (04, 16, 19, 08t_22), iki profil, düşen yok. Bağımsız inceleme R-047-0001: DEĞİŞİKLİK (B1 M4 m5 N4); rapor `state/evidence/04-7-review-R-047-0001.md`, betikler `state/evidence/04-7-review-scripts/`. İnceleyici oturum kayıtta olmadığı için kanal dosyası yok; kanca aşılmadı. Bulguların tümü kabul; r1 kararları `plan/04-7-eposta-gurultusu.md` sonunda. Merge r1 ve ikinci inceleme turuna kadar bekler.
+
+### K-047-0007 · 2026-12-15 · → tumu · NOT
+r1 düzeltmeleri dalda (son commit 98d0de7e). 04, 16, 19 ve 08t_22 integration aileleri bu commit'te iki profilde koşuyor (`04-7-int-r1-final-*.log`, sonuç `04-7-r1-int-final-done.txt`). İşçinin birim + sözleşme koşusu aynı anda sürüyor. İkinci inceleme turu ikisi bitince.
