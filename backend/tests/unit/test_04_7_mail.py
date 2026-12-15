@@ -374,6 +374,39 @@ def test_04_7_usual_signatures_go(sign):
     assert texts[0].endswith("destek rica ederiz.") and counts == {"signatures": 1}
 
 
+@pytest.mark.parametrize(
+    "phone",
+    ["0212 000 00 00", "+90 (212) 000 00 00", "(0212) 000 00 00", "0.212.000.00.00", "[TR_PHONE]"],
+)
+def test_04_7_r2_a_bare_phone_still_proves_a_signature(phone):
+    texts, counts = clean(mail(f"{FIRST}\n\nSaygılarımla,\nEge Yalçın\nDestek Uzmanı\n{phone}"))
+    assert texts[0].endswith("destek rica ederiz.") and counts == {"signatures": 1}
+
+
+def test_04_7_r2_a_site_is_part_of_a_proven_signature():
+    sign = "Saygılarımla,\nEge Yalçın\nTel: 0212 000 00 00\nhttps://www.ornek.test"
+    texts, counts = clean(mail(f"{FIRST}\n\n{sign}"))
+    assert texts[0].endswith("destek rica ederiz.") and counts == {"signatures": 1}
+
+
+@pytest.mark.parametrize(
+    "notice",
+    [
+        "Bu e-posta gizlidir ve yalnızca alıcısı içindir. Bu mesajı yanlışlıkla aldığınızı "
+        "düşünüyorsanız lütfen göndereni bilgilendirin, yetkisiz kopyalarını silin.",
+        "Bu ileti gizli bilgi içeriyor olabilir ve yalnız alıcısı içindir. Yetkisiz kişilerce "
+        "kopyalanmamalıdır. İletiyi yanlışlıkla aldıysanız derhal imha etmenizi ve gönderene haber "
+        "vermenizi rica ediyoruz.",
+        "Bu mesaj gizlidir, yalnızca muhatabı içindir. Mesajın ve eklerinin yetkisiz kullanımı "
+        "yasaktır; mesajı kimseyle paylaşmayın, eklerini açmayınız. Yanlışlıkla ulaşan ileti "
+        "silinmelidir ve gönderene bildirilmelidir.",
+    ],
+)
+def test_04_7_r2_a_notice_may_ask_to_delete_the_mail(notice):
+    texts, counts = clean(mail(f"{FIRST}\n\n{notice}"))
+    assert texts[0].endswith("destek rica ederiz.") and counts == {"notices": 1}
+
+
 KEPT_TAILS = {
     "content after the signature": f"{SIGN}\n\nNot: Kasa 7 de aynı durumda, seri no 4021.",
     "sentence after the closing": "Saygılarımla\nDeniz Örnek\nYedek cihaz yarın kargoya verilecek.",
@@ -435,6 +468,56 @@ AFTER_THANKS = (
     "Atatürk Cad. No: 5 Kapalı",
 )
 KEPT_TAILS |= {f"after thanks: {line}": f"Teşekkürler,\n{line}" for line in AFTER_THANKS}
+# r2 MAJOR-1: an address, a date or a number under a line that looks like a name is the finding.
+VALUES = (
+    "Kasa Sunucusu\n192.168.10.25",
+    "Yeni Sunucu Adresi\n10.20.30.40",
+    "Yeni Sunucu Adresi\n(10.20.30.40)",
+    "Yedek Sunucu\n0.0.0.0",
+    "Geçiş Tarihi\n14.12.2026",
+    "Geçiş Tarihi\n04.12.2026",
+    "Geçiş Tarihi\n04-12-2026",
+    "Geçiş Tarihi\n(2026-12-04)",
+    "Geçiş Tarihi\n2026-12-14",
+    "Geçiş Aralığı\n04.12.2026 05.12",
+    "Referans Numarası\n4021556789",
+    "İşyeri Numarası\n4021556789",
+    "Mağaza Kadıköy\n40215567",
+    "Günlük Ciro\n1.250.000",
+    "Arızalı Kasa\n012",
+    "Okunan Barkod\n00000000004021556789",
+    "Access Denied\nhttps://portal.ornek.test",
+    "Proxy Error\nwww.ornek.test",
+    "Sistem Yöneticisi\nhttps://portal.ornek.test",
+    "Deniz Örnek\n192.168.10.25",
+    "Deniz Örnek\n04.12.2026",
+    "Deniz Örnek\n4021556789",
+)
+KEPT_TAILS |= {f"value: {text}": f"Teşekkürler,\n{text}" for text in VALUES}
+# r2 MINOR-1: a sentence that tells what happens or asks for something else than the notice does.
+REPORTED = (
+    "Bu e-posta gizli müşteri verisi içeriyor, dağıtılması yasak; lütfen kaydı yetkisiz "
+    "kullanıcılara kapatın.",
+    "Bu ileti yanlışlıkla gelen kutusu yerine gizli klasöre düşüyor, yetkisiz gönderen kuralı "
+    "kaldırılmalı.",
+    "Bu ileti kutusuna yetkisiz kişiler erişebiliyor, erişimin kapatılmasından hangi ekip sorumlu "
+    "değil anlamadık.",
+    "Bu mesaj için imha politikası yanlış: gizli etiketi olan iletiler yalnızca alıcıda silinmeli, "
+    "yasal arşivde kalmalı.",
+    "Bu e-posta ekindeki virüs uyarısı için sorumlu ekip biz değiliz, yasal birim "
+    "bilgilendirilmeli.",
+    "Bu e-posta gizli müşteri verisi taşır, dağıtılması yasak; lütfen kaydı yetkisiz kullanıcılara "
+    "kapatınız.",
+    "Bu e-posta gizli müşteri verisi taşır, dağıtılması yasak; lütfen kaydı kapatın ve yetkisiz "
+    "kullanıcılara bakın.",
+    "Bu e-posta gizli müşteri verisi taşır, dağıtılması yasak; kaydı yetkisiz kullanıcılara "
+    "kapatmanızı rica ederiz.",
+    "Bu e-posta gizli müşteri verisi taşır, dağıtılması yasak; kaydın yetkisiz kullanıcılara "
+    "kapatılması gerekir.",
+    "Bu e-posta gizli müşteri verisi taşır, dağıtılması yasak; yetkisiz gönderen kuralı "
+    "kaldırılmalıdır.",
+)
+KEPT_TAILS |= {f"report {n}": text for n, text in enumerate(REPORTED)}
 
 
 @pytest.mark.parametrize("tail", KEPT_TAILS.values(), ids=KEPT_TAILS.keys())
@@ -561,6 +644,10 @@ HOSTILE = {
     "notices": "\n\n".join([NOTICE] * 20000),
     "notice lines": "\n".join([NOTICE] * 20000),
     "closings": "\n".join(["Teşekkürler,"] * 20000),
+    # r2 MINOR-3: one line, as it stands in a code block.
+    "spaces after dashes": "```\n---" + " " * 100000 + "x\n```",
+    "dashes": "-" * 100000 + "x",
+    "one long word in a notice": f"{NOTICE} Bu mesaj gizli {'a' * 100000}",
     "phone digits": "Teşekkürler\n" + "\n".join(["Tel: " + "0 " * 70 + "x"] * 20000),
 }
 
