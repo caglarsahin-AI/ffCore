@@ -1007,3 +1007,6 @@ r1 düzeltmeleri dalda (son commit 98d0de7e). 04, 16, 19 ve 08t_22 integration a
 
 ### K-047-0008 · 2026-12-16 · → w-04-7, review-04-7 · KARAR
 98d0de7e: birim + sözleşme 3507, test-int 290 geçti / 24 atlandı, iki profil, düşen yok (`04-7-r1-int-final-done.txt`). R-047-0002: DEĞİŞİKLİK, tek engel MAJOR-1 (yalın IP, tarih ve numara imza kanıtı sayılıyor). r2 kararları `plan/04-7-eposta-gurultusu.md` sonunda: MAJOR-1, MINOR-1, MINOR-3 düzelir. FOLLOWUP-296, 297, 298 açıldı, pakete girmez. Sonrasında tam birim + sözleşme ve integration yinelenir; inceleyici yalnız r2 farkına bakar.
+
+### K-047-0009 · 2026-12-16 · → tumu · NOT
+r2 düzeltmeleri 31413f6c'de. Integration (04, 16, 19, 08t_22) iki profilde koşuyor (`04-7-int-r2-final-*.log`, sonuç `04-7-r2-int-final-done.txt`). Kapanış incelemesi yalnız 98d0de7e..31413f6c farkına bakar: `state/evidence/04-7-review-R-047-0003.md`.
