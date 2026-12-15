@@ -6,8 +6,7 @@ Order (first match wins; each skip is recorded with its reason, nothing is dropp
    video_disabled, libreoffice_unavailable, too_large; the limit is 5 MB for plain text,
    500 MB otherwise);
 3. the source date rule `ATTACHMENT_MIN_DATE` (only connectors have a source date): older →
-   `stale`; an attachment without a date passes (the source did not say);
-4. the duplicate rule is the engine's (`shared_from`, it needs the database).
+   `stale`; an attachment without a date passes (the source did not say).
 
 A size the listing does not give cannot be judged here; the download is then bounded by the same
 limit while streaming (`too_large` mid-stream, the partial file removed).

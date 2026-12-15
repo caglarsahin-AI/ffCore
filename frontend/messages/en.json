@@ -602,6 +602,8 @@
     "knowledgeBaseHasSources": "An active data source feeds this knowledge base; pause or delete the source first.",
     "queueUnavailable": "The sync queue is not reachable; try again in a moment.",
     "runAbandoned": "The run stopped without finishing (the worker restarted); start it again.",
+    "runTimeout": "The run was stopped at the worker's time limit; start it again.",
+    "itemTimeout": "This item took too long to process and was skipped; the next run tries it again.",
     "listingFailed": "The source's listing failed, so nothing was deleted.",
     "countFailed": "The source's item count could not be read, so nothing was deleted.",
     "identityProviderUnavailable": "The organisation's sign-in service cannot be reached. Try again later; if it continues, tell your administrator.",
@@ -807,9 +809,19 @@
       "embeddingTruncated": "longer than the embedding model reads",
       "duplicateOf": "same content as another document",
       "dataDump": "data export ({arg}), not prose",
+      "fileMissing": "the stored file is missing",
+      "noText": "no text found in the file",
+      "conversionFailed": "could not be converted to text",
+      "conversionTimeout": "conversion took too long",
       "nameSecret": "file name looks like a secret (API key or token); rename the file"
     },
     "unknownReason": "reason {code}",
+    "attachments": "Attachments ({count})",
+    "attachmentUsed": "text used",
+    "attachmentFlagged": "text used, flagged",
+    "attachmentRejected": "text not used",
+    "attachmentNotRead": "not read",
+    "weakBody": "The record's own text is weak; it is indexed with the text of its attachments.",
     "duplicateLink": "see the original",
     "errorTitle": "Error",
     "details": "Details",
@@ -2166,10 +2178,17 @@
     },
     "schedule": {
       "manual": "Manual",
+      "minutes": "Every {every} minutes",
       "hourly": "Hourly at :{minute}",
       "daily": "Daily at {at} UTC",
       "weekly": "Weekly on {weekday, select, 0 {Monday} 1 {Tuesday} 2 {Wednesday} 3 {Thursday} 4 {Friday} 5 {Saturday} other {Sunday}} at {at} UTC",
       "monthly": "Monthly on day {day} at {at} UTC"
+    },
+    "scheduleStopped": {
+      "source_auth_failed": {
+        "row": "Stopped: the source refused the credentials. Correct them, then use “Sync now”.",
+        "detail": "The schedule has stopped: the source refused the credentials, and trying again could lock the account. Correct the credentials with “Edit”, then use “Sync now”. The schedule goes on once that sync completes."
+      }
     },
     "form": {
       "add": "Add a data source",
@@ -2194,7 +2213,7 @@
       "bothProfiles": "both profiles",
       "deployment": "Deployment",
       "deploymentHints": {
-        "server": "Your own Server / Data Center installation, signed in with a personal access token.",
+        "server": "Your own Server / Data Center installation, signed in with a personal access token or a user name and password.",
         "cloud": "Atlassian Cloud (llmaas only), signed in with an e-mail and an API token."
       },
       "deployments": {
@@ -2227,8 +2246,21 @@
       "secret": "Credentials",
       "secretRequired": "Enter every credential field.",
       "secretKept": "The saved credentials are kept; enter new ones only to replace them.",
+      "secretMoved": "The address now points to another server. Enter the credentials again; the saved ones are sent only to the address they were entered for.",
+      "signIn": "Sign-in method",
+      "signInHints": {
+        "token": "The account's own token; needs Confluence 7.9 or Jira 8.14, or later.",
+        "basic": "For versions without personal access tokens; a password needs an https address."
+      },
+      "signIns": {
+        "token": "Personal access token",
+        "basic": "User name and password"
+      },
       "token": "Personal access token",
       "tokenHint": "A read-only account is enough; the token is stored encrypted and never shown again.",
+      "username": "User name",
+      "password": "Password",
+      "passwordHint": "A read-only account is enough; the password is stored encrypted and never shown again.",
       "email": "E-mail",
       "api_token": "API token",
       "tenant_id": "Tenant id",
@@ -2238,11 +2270,15 @@
       "scheduleHint": "The first sync is always started by a person.",
       "scheduleKinds": {
         "manual": "Manual",
+        "minutes": "Every few minutes",
         "hourly": "Hourly",
         "daily": "Daily",
         "weekly": "Weekly",
         "monthly": "Monthly"
       },
+      "every": "Interval",
+      "everyOption": "{every} minutes",
+      "everyHint": "Aligned to the hour (UTC). Every run sends requests to the source, and on a CPU installation processing records can slow chat.",
       "minute": "Minute",
       "weekday": "Day",
       "weekdays": "{weekday, select, 0 {Monday} 1 {Tuesday} 2 {Wednesday} 3 {Thursday} 4 {Friday} 5 {Saturday} other {Sunday}}",
@@ -2252,11 +2288,11 @@
       "atHint": "UTC.",
       "sync_mode": "Sync mode",
       "syncModeHints": {
-        "delta": "Reads only what changed since the last sync; deletions are caught by a full sync.",
+        "delta": "Reads only what is new or changed since the last sync; deletions are caught by a full sync.",
         "full": "Lists everything each time and deletes what the source no longer has (checked first)."
       },
       "syncModes": {
-        "delta": "Changes only",
+        "delta": "New and changed",
         "full": "Full"
       },
       "prune_max_ratio": "Deletion limit",
@@ -2288,7 +2324,7 @@
     "deleteConfirm": "Delete {name}? Only a source with no indexed documents left can be deleted (remove them with a full run first); its runs and item records go.",
     "syncMode": "Sync mode",
     "syncModes": {
-      "delta": "Changes only",
+      "delta": "New and changed",
       "full": "Full"
     },
     "pruneLimit": "Deletion limit",
@@ -2307,11 +2343,11 @@
     "sync": {
       "mode": "Run",
       "modeHints": {
-        "delta": "Only what changed since the last sync.",
+        "delta": "Only what is new or changed since the last sync.",
         "full": "Everything; deletes what the source no longer has, within the limit."
       },
       "modes": {
-        "delta": "Changes only",
+        "delta": "New and changed",
         "full": "Full"
       },
       "force": "Delete past the limit",
@@ -2345,7 +2381,7 @@
         "gold": "Index"
       },
       "modes": {
-        "delta": "changes",
+        "delta": "new and changed",
         "full": "full"
       },
       "forced": "forced",

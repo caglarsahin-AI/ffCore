@@ -25,19 +25,23 @@ import { useKnowledgeBases } from "@/lib/api/knowledge-queries";
 
 // Same rule as the 16 contract (DataSourceCreate.key).
 const KEY = /^[a-z0-9][a-z0-9-]{1,62}$/;
-const SCHEDULE_KINDS = ["manual", "hourly", "daily", "weekly", "monthly"] as const;
+const SCHEDULE_KINDS = ["manual", "minutes", "hourly", "daily", "weekly", "monthly"] as const;
 // Same background as the inputs (ui/input: transparent on the card, input tint in dark), r2 NOTE-3.
 const TEXTAREA = "min-h-20 rounded-lg border border-input bg-transparent px-2.5 py-1.5 font-mono text-sm text-foreground dark:bg-input/30";
+// 16-5: the only intervals the API takes ({"kind":"minutes","every":...}).
+const EVERY = [5, 10, 15, 30] as const;
 type ScheduleKind = (typeof SCHEDULE_KINDS)[number];
 // Settings entered one value per line.
 type ListKey = "include_globs" | "exclude_globs" | "space_keys" | "site_ids" | "drive_names" | "folder_paths";
 type Deployment = "server" | "cloud";
-type Field = "key" | "name" | "kb_id" | "config" | "secret" | "schedule" | "minute" | "day" | "at" | "prune_max_ratio" | "text_filter";
+type Field = "key" | "name" | "kb_id" | "config" | "secret" | "schedule" | "every" | "minute" | "day" | "at" | "prune_max_ratio" | "text_filter";
 // FOLLOWUP-263: the named text filter (19); "" is none.
 type TextFilter = "" | "pii_regex" | "pii_ner";
 type Errors = Partial<Record<Field, string>>;
-type Secrets = { token: string; email: string; api_token: string; tenant_id: string; client_id: string; client_secret: string };
-const EMPTY_SECRETS: Secrets = { token: "", email: "", api_token: "", tenant_id: "", client_id: "", client_secret: "" };
+// 16-4: how a Server / Data Center source signs in; an explicit choice, never guessed from what was typed.
+type SignIn = "token" | "basic";
+type Secrets = { token: string; username: string; password: string; email: string; api_token: string; tenant_id: string; client_id: string; client_secret: string };
+const EMPTY_SECRETS: Secrets = { token: "", username: "", password: "", email: "", api_token: "", tenant_id: "", client_id: "", client_secret: "" };
 
 // 16 codes about one field; anything else (source_kind_unavailable, 403 ...) goes to the toast.
 const FIELD_OF: Record<string, Field> = {
@@ -57,6 +61,7 @@ function fieldOf(error: ApiError): Field | undefined {
   const field = FIELD_OF[error.code];
   if (field !== "schedule") return field;
   if (error.message.startsWith("schedule.at:")) return "at";
+  if (error.message.startsWith("schedule.every:")) return "every";
   if (error.message.startsWith("schedule.minute:")) return "minute";
   if (error.message.startsWith("schedule.day:")) return "day";
   return field;
@@ -78,6 +83,7 @@ type Values = {
   kb_id: string;
   kind: SourceKind;
   deployment: Deployment;
+  signIn: SignIn;
   // fs
   root: string;
   include_globs: string;
@@ -93,6 +99,7 @@ type Values = {
   folder_paths: string;
   // all
   scheduleKind: ScheduleKind;
+  every: string; // minutes: one of EVERY
   minute: string;
   at: string;
   weekday: string;
@@ -101,6 +108,9 @@ type Values = {
   prune_max_ratio: string; // empty: the installation default
   text_filter: TextFilter;
 };
+
+// Stored credentials come back masked ({"<field>": "***"}): their field names tell the method.
+const storedSignIn = (source?: DataSource): SignIn => (source?.secret && "password" in source.secret ? "basic" : "token");
 
 function initial(source?: DataSource): Values {
   const c = source?.config ?? {};
@@ -111,6 +121,7 @@ function initial(source?: DataSource): Values {
     kb_id: source?.kb_id ?? "",
     kind: source?.kind ?? "confluence",
     deployment: source?.deployment ?? "server",
+    signIn: storedSignIn(source),
     root: str(c.root),
     include_globs: text(c.include_globs),
     exclude_globs: text(c.exclude_globs),
@@ -122,6 +133,7 @@ function initial(source?: DataSource): Values {
     drive_names: text(c.drive_names),
     folder_paths: text(c.folder_paths),
     scheduleKind: (s?.kind ?? "daily") as ScheduleKind,
+    every: String(s?.every ?? 15),
     minute: String(s?.minute ?? 0),
     at: s?.at ?? "02:00",
     weekday: String(s?.weekday ?? 0),
@@ -157,12 +169,14 @@ function configBody(v: Values): Record<string, unknown> {
   }
 }
 
-// Server / Data Center: a personal access token; Cloud: e-mail + API token; SharePoint: an app
-// registration (client credentials). A network folder has no credentials.
+// Server / Data Center: a personal access token or a user name and password (the user name is
+// trimmed, the password is sent as typed); Cloud: e-mail + API token; SharePoint: an app registration (client credentials). A
+// network folder has no credentials.
 function secretBody(v: Values, s: Secrets): Record<string, string> | null {
   if (v.kind === "fs") return null;
   if (v.kind === "sharepoint") return { tenant_id: s.tenant_id, client_id: s.client_id, client_secret: s.client_secret };
-  return v.deployment === "cloud" ? { email: s.email, api_token: s.api_token } : { token: s.token };
+  if (v.deployment === "cloud") return { email: s.email, api_token: s.api_token };
+  return v.signIn === "basic" ? { username: s.username.trim(), password: s.password } : { token: s.token };
 }
 
 function missingSecret(v: Values, s: Secrets): boolean {
@@ -172,6 +186,8 @@ function missingSecret(v: Values, s: Secrets): boolean {
 
 function scheduleBody(v: Values) {
   switch (v.scheduleKind) {
+    case "minutes":
+      return { kind: "minutes", every: EVERY.find((every) => String(every) === v.every) };
     case "hourly":
       return { kind: "hourly", minute: Number(v.minute) };
     case "daily":
@@ -214,6 +230,13 @@ export function SourceForm({
   const setSecret = (patch: Partial<Secrets>) => {
     setSecretChanged(true);
     setSecrets((current) => ({ ...current, ...patch }));
+  };
+  // Another method starts with empty fields and needs new credentials; the stored one is kept again.
+  const setSignIn = (signIn: SignIn) => {
+    set({ signIn });
+    setSecrets(EMPTY_SECRETS);
+    setSecretChanged(!editing || signIn !== storedSignIn(source));
+    setErrors((current) => ({ ...current, secret: undefined }));
   };
   const atlassian = values.kind === "confluence" || values.kind === "jira";
 
@@ -269,7 +292,10 @@ export function SourceForm({
       onDone(saved);
     } catch (error) {
       const field = error instanceof ApiError ? fieldOf(error) : undefined;
-      if (error instanceof ApiError && field) setErrors({ [field]: `${tErrors(errorMessageKey(error.code))} ${error.message}` });
+      // 16-4 r1: nothing was re-entered, so the address moved to another server; the API asks for the
+      // credentials again instead of sending the saved ones there.
+      if (error instanceof ApiError && error.code === "secret_required" && !secretChanged) setErrors({ secret: t("secretMoved") });
+      else if (error instanceof ApiError && field) setErrors({ [field]: `${tErrors(errorMessageKey(error.code))} ${error.message}` });
       else report(error);
     }
   }
@@ -376,13 +402,30 @@ export function SourceForm({
               {errors.secret}
             </p>
           )}
-          {editing && !secretChanged && (
+          {editing && !secretChanged && !errors.secret && (
             <p className="text-sm text-muted-foreground" data-testid="data-source-secret-kept">
               {t("secretKept")}
             </p>
           )}
           {atlassian && values.deployment === "server" && (
-            <TextField id="ds-token" type="password" label={t("token")} hint={t("tokenHint")} value={secrets.token} onChange={(token) => setSecret({ token })} />
+            <div className={values.signIn === "basic" ? "grid gap-4 md:grid-cols-3" : "grid gap-4 md:grid-cols-2"}>
+              <FieldShell id="ds-sign-in" label={t("signIn")} hint={t(`signInHints.${values.signIn}`)}>
+                {(a11y) => (
+                  <select {...a11y} className={SELECT} value={values.signIn} onChange={(e) => setSignIn(e.target.value as SignIn)}>
+                    <option value="token">{t("signIns.token")}</option>
+                    <option value="basic">{t("signIns.basic")}</option>
+                  </select>
+                )}
+              </FieldShell>
+              {values.signIn === "token" ? (
+                <TextField id="ds-token" type="password" label={t("token")} hint={t("tokenHint")} value={secrets.token} onChange={(token) => setSecret({ token })} />
+              ) : (
+                <>
+                  <TextField id="ds-username" label={t("username")} value={secrets.username} onChange={(username) => setSecret({ username })} />
+                  <TextField id="ds-password" type="password" label={t("password")} hint={t("passwordHint")} value={secrets.password} onChange={(password) => setSecret({ password })} />
+                </>
+              )}
+            </div>
           )}
           {atlassian && values.deployment === "cloud" && (
             <div className="grid gap-4 md:grid-cols-2">
@@ -412,6 +455,19 @@ export function SourceForm({
             </select>
           )}
         </FieldShell>
+        {values.scheduleKind === "minutes" && (
+          <FieldShell id="ds-every" label={t("every")} hint={t("everyHint")} error={errors.every}>
+            {(a11y) => (
+              <select {...a11y} className={SELECT} value={values.every} onChange={(e) => set({ every: e.target.value })}>
+                {EVERY.map((every) => (
+                  <option key={every} value={String(every)}>
+                    {t("everyOption", { every })}
+                  </option>
+                ))}
+              </select>
+            )}
+          </FieldShell>
+        )}
         {values.scheduleKind === "hourly" && (
           <TextField id="ds-minute" type="number" label={t("minute")} error={errors.minute} value={values.minute} onChange={(minute) => set({ minute })} />
         )}

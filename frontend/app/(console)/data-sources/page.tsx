@@ -75,7 +75,14 @@ function SourceList({ projectId }: { projectId: string }) {
                       {t(`states.${sourceState(source)}`)}
                     </Badge>
                   </TableCell>
-                  <TableCell>{t(`schedule.${source.schedule.kind as "manual"}`, scheduleValues(source.schedule))}</TableCell>
+                  <TableCell>
+                    {t(`schedule.${source.schedule.kind as "manual"}`, scheduleValues(source.schedule))}
+                    {source.schedule_stopped && (
+                      <p className="max-w-64 text-xs whitespace-normal text-destructive" data-testid="schedule-stopped">
+                        {t(`scheduleStopped.${source.schedule_stopped}.row`)}
+                      </p>
+                    )}
+                  </TableCell>
                   <TableCell>
                     {source.last_sync_at ? format.dateTime(new Date(source.last_sync_at), { dateStyle: "short", timeStyle: "short" }) : t("never")}
                   </TableCell>

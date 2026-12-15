@@ -4,6 +4,107 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-15 · 16-6 · Long silver and gold runs are no longer cut off after an hour
+
+- **Fixed:** a data source's silver or gold run and `make reindex` (also the console's **Rebuild a
+  layer**) were stopped after one hour, and the source was then blocked for 13 hours. They now work
+  in slices of about five minutes: the rest goes to the end of the queue, so waiting uploads come
+  in between, and the run goes on until everything is done.
+- **Run history:** still one row per run. Its counters grow while it is `running`. New error codes:
+  `run_timeout` (run) and `item_timeout` (one item took more than 50 minutes).
+- **Attachments:** the attachments of one document share 20 minutes of conversion; those not
+  started by then are recorded as `timeout` and the document is indexed without them. Before, a
+  record with several slow attachments could use up the whole job limit.
+- **Fixed (16-5):** a refused sign-in also stops the schedule when the same run had a later error.
+- **What to do:** no migration and no new setting. Upgrade while no data source run and no rebuild
+  is going: a run of the version before does not go on afterwards. Restart the API, the ingest
+  worker and the sync worker together. A run that was cut off by the upgrade or before it is
+  released after its 13 hours; then start a silver sync again, it does only the rest. Details:
+  [veri-kaynaklari.md](veri-kaynaklari.md#how-a-sync-runs-three-layers).
+
+## 2026-12-14 · 04-6 · Attachment text decides when the body is too weak; rebuilds keep attachments
+
+- **What:** a record whose own text is rejected by Kapı 2 (for example `no_prose`) is now indexed
+  when one of its attachments has usable text: `gate2` is `flagged` with the body's reason. This
+  holds for data sources, `ingest-raw` and every rebuild.
+- **Short records:** short tickets of plain Turkish sentences are no longer rejected as `no_prose`.
+  Fields, headings and masked names around the text do not count against it any more, nor in the
+  language rule (`language_not_allowed`). What is still left out:
+  [bilgi-tabani.md](bilgi-tabani.md), "Short records".
+- **Attachments of a data source:** every record downloads its own attachment. Before, a record
+  whose attachment had the same name and size as another record's borrowed that file
+  (`shared_from`): its own text was not read, even when the content differed. Expect more disk
+  space and downloads where the same file is attached to many records.
+- **Fixed, text after an open tag:** an angle bracket before a letter that is also an HTML tag
+  (`fiyat <p ...`) removed everything up to the next `>`. Only well-formed tags are removed now.
+  `normalizer_config_id` stays `format-v1`: another id would stop the search in every knowledge
+  base until its full rebuild, and queries are not affected. A text that lost a part gets it back
+  when it is converted again.
+- **Fixed, missing attachment file:** a data source's silver run records it as `file_missing` and
+  goes on. Before, the record failed and the log could hold the file's real name.
+- **Fixed:** rebuilding silver for a knowledge base (console **Rebuild**, `make reindex
+  LAYER=silver`, `make reconvert`) converted documents without their attachments, so the
+  attachments' text left the index. It now keeps them, also for documents that lost them earlier.
+  Until you run this version, do not rebuild silver that way; a full silver run of the data source
+  (`make sync ... LAYER=silver MODE=full`) was and is correct.
+- **Copies:** two records with the same body and different usable attachments are no longer copies.
+- **API:** `DocumentOut` has a new field `attachments` (name, size, converter, `gate0`, `gate2`);
+  the knowledge base's document list shows it. Audit payloads mask it.
+- **What to do**, once, in this order:
+  1. Run **Sync now** with everything (a full raw run, `make sync ... LAYER=raw MODE=full`) for each
+     Confluence, Jira and SharePoint source. It reads the source system again; records that
+     borrowed an attachment download their own and go through silver.
+  2. Rebuild silver: console, knowledge base page, **Rebuild a layer**, layer `silver`, tick **All
+     documents, not only changed ones**; or `make reindex PROJECT=<key> KB=<key> LAYER=silver
+     FULL=1`. Prefer this to a full silver run of the data source (`make sync ... LAYER=silver
+     MODE=full`): while that one runs, maybe for days, the source reads no new records, deletions
+     or narrowed permissions. Nothing is read from the source system. Records skipped before are not
+     judged again without it, and until it is done a new record is not recognized as a copy of an
+     old one that has attachments.
+  - **Time:** step 2 converts every document and attachment again, changed or not; only the
+    embedding of unchanged text is reused. A long rebuild works in
+    slices and no longer stops after an hour (16-6); uploads come in between.
+
+## 2026-12-14 · 16-5 · Data sources: a schedule every few minutes; a refused sign-in stops it
+
+- **What:** a new schedule kind `{"kind": "minutes", "every": 5 | 10 | 15 | 30}`, aligned to the
+  UTC hour. In the console the sync mode "Changes only" is now called "New and changed"; it reads
+  what it read before, and the API values (`delta`, `full`) are the same.
+- **Every schedule kind:** a source whose raw run ended with `source_auth_failed` is no longer
+  started by its schedule until a person's raw run completes. Before, each slot tried the refused
+  credentials again. The console says so on the source, and the API answers it in the new read-only
+  field `schedule_stopped`.
+- **What to do:** no migration and no new setting. After the upgrade, look for sources marked as
+  stopped: correct their credentials, then use **Sync now**. Details:
+  [veri-kaynaklari.md](veri-kaynaklari.md#schedule).
+
+## 2026-12-14 · 16-4 · Confluence and Jira Server/Data Center with a user name and password
+
+- **What:** a `deployment: server` source takes either `{"token"}` (as before) or
+  `{"username", "password"}` (HTTP Basic), for versions without personal access tokens (Confluence
+  before 7.9, Jira before 8.14). A password needs an `https` `base_url`: an `http` address is
+  `422 secret_invalid` at registration, on a later change of the address and in a run. The password
+  is stored encrypted and returned as `***`. Cloud sources are unchanged. Not yet tried against a
+  real Confluence 6.x.
+- **Password sign-in:** once the source answers 401, the run sends nothing more with the password
+  (the remaining items get `source_auth_failed`). Tokens and Cloud behave as before.
+- **Changing the address (every method, Cloud too):** when `base_url` moves to another scheme, host
+  or port, the credentials must be sent again in full; otherwise the change is `422
+  secret_required`. Before, the stored credential went to the new address.
+- **Bad addresses:** a port that is not 1-65535, spaces or control characters in `base_url` are
+  `422 config_invalid`. A source already stored with one fails its connection test and its run with
+  that code; before, the run stayed `running` and blocked the source for 13 hours. Any other
+  failure to open a source ends its run with `driver_failed`.
+- **API clients:** a `secret` must hold exactly one method. A `token` together with a lone `email`
+  or `api_token` was accepted before (the extra field was ignored) and is now `422 secret_invalid`.
+  A source stored that way still runs, and is refused at the next change of its configuration until
+  the secret is sent again with one method.
+- **What to do:** nothing for existing sources; no migration and no new setting. Keep a token where
+  the server has them. For a password, use a dedicated read-only account, and pause every
+  source that uses it before the password expires: repeated wrong passwords can lock the account.
+  Details:
+  [veri-kaynaklari.md](veri-kaynaklari.md#confluence).
+
 ## 2026-12-14 · 12 · `backup.sh` and `restore.sh` are executable
 
 - **What:** `deploy/backup.sh`, `deploy/restore.sh` and `deploy/offline/wheels.sh` had no execute

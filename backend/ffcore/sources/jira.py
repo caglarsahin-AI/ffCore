@@ -94,15 +94,19 @@ class JiraDriver:
 
     @staticmethod
     def check(deployment: str | None, config: dict, secret: dict | None) -> None:
-        check_secret(deployment, secret)
+        check_secret(deployment, config.get("base_url"), secret)
 
     def __init__(self, spec: SourceSpec, secret: dict | None, http, settings: Settings) -> None:
         self._config = JiraConfig.model_validate(spec.config)
-        check_secret(spec.deployment, secret)
+        check_secret(spec.deployment, self._config.base_url, secret)
         self._cloud = spec.deployment == "cloud"
         self.count_method = "listing" if self._cloud else "server"
         self._http = AtlassianHttp(
-            self._config.base_url, auth_header(spec.deployment, secret), settings, client=http
+            self._config.base_url,
+            auth_header(spec.deployment, secret),
+            settings,
+            client=http,
+            stop_on_401=bool(secret.get("password")),
         )
         self._issues: dict[str, dict] = {}
 

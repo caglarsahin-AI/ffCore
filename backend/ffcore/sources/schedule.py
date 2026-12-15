@@ -2,6 +2,8 @@
 
 `schedule` is one of:
 - `{"kind": "manual"}`: only "Sync now", the CLI or the API (the default);
+- `{"kind": "minutes", "every": 5 | 10 | 15 | 30}` (16-5; aligned to the UTC hour: `every` 15 is
+  :00, :15, :30, :45);
 - `{"kind": "hourly", "minute": 0-59}`;
 - `{"kind": "daily", "at": "HH:MM"}`;
 - `{"kind": "weekly", "weekday": 0-6 (Monday 0), "at": "HH:MM"}`;
@@ -16,10 +18,12 @@ uninterrupted before users see the source), so a new source does not start pulli
 """
 
 from datetime import datetime, timedelta
+from typing import Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-KINDS = ("manual", "hourly", "daily", "weekly", "monthly")
+KINDS = ("manual", "minutes", "hourly", "daily", "weekly", "monthly")
+Every = Literal[5, 10, 15, 30]
 
 
 class ScheduleInvalid(ValueError):
@@ -45,6 +49,7 @@ class Schedule(BaseModel):
     at: str | None = None
     weekday: int | None = Field(default=None, ge=0, le=6)
     day: int | None = Field(default=None, ge=1, le=28)
+    every: Every | None = None
 
     @field_validator("kind")
     @classmethod
@@ -76,6 +81,13 @@ class Schedule(BaseModel):
             raise ScheduleInvalid("day must be 1-28")
         return value
 
+    @field_validator("every", mode="before")
+    @classmethod
+    def _every(cls, value):
+        if value is not None and (type(value) is not int or value not in get_args(Every)):
+            raise ScheduleInvalid("every must be 5, 10, 15 or 30")
+        return value
+
     @field_validator("at")
     @classmethod
     def _at(cls, value: str | None) -> str | None:
@@ -95,13 +107,16 @@ class Schedule(BaseModel):
     def _fields(self) -> "Schedule":
         needs = {
             "manual": set(),
+            "minutes": {"every"},
             "hourly": {"minute"},
             "daily": {"at"},
             "weekly": {"at", "weekday"},
             "monthly": {"at", "day"},
         }[self.kind]
         given = {
-            name for name in ("minute", "at", "weekday", "day") if getattr(self, name) is not None
+            name
+            for name in ("minute", "at", "weekday", "day", "every")
+            if getattr(self, name) is not None
         }
         if given != needs:
             raise ScheduleInvalid(
@@ -114,6 +129,8 @@ def last_slot(schedule: Schedule, now: datetime) -> datetime | None:
     """The latest slot at or before `now` (UTC), or None for manual."""
     if schedule.kind == "manual":
         return None
+    if schedule.kind == "minutes":
+        return now.replace(minute=now.minute - now.minute % schedule.every, second=0, microsecond=0)
     if schedule.kind == "hourly":
         slot = now.replace(minute=schedule.minute, second=0, microsecond=0)
         return slot if slot <= now else slot - timedelta(hours=1)

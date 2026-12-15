@@ -602,6 +602,8 @@
     "knowledgeBaseHasSources": "Bu bilgi tabanını etkin bir veri kaynağı besliyor; önce kaynağı duraklatın ya da silin.",
     "queueUnavailable": "Senkron kuyruğuna ulaşılamıyor; biraz sonra yeniden deneyin.",
     "runAbandoned": "Koşu bitmeden durdu (işçi yeniden başladı); yeniden başlatın.",
+    "runTimeout": "Koşu, işçinin süre sınırında durduruldu; yeniden başlatın.",
+    "itemTimeout": "Bu öğenin işlenmesi çok uzun sürdü ve atlandı; sonraki koşu yeniden dener.",
     "listingFailed": "Kaynağın listelemesi başarısız oldu; hiçbir şey silinmedi.",
     "countFailed": "Kaynağın öğe sayısı okunamadı; hiçbir şey silinmedi.",
     "identityProviderUnavailable": "Kurumun giriş hizmetine ulaşılamıyor. Biraz sonra yeniden deneyin; sürerse yöneticinize bildirin.",
@@ -807,9 +809,19 @@
       "embeddingTruncated": "embedding modelinin okuduğundan uzun",
       "duplicateOf": "başka bir belgeyle aynı içerik",
       "dataDump": "veri dökümü ({arg}), düz yazı değil",
+      "fileMissing": "saklanan dosya bulunamadı",
+      "noText": "dosyada metin bulunamadı",
+      "conversionFailed": "metne çevrilemedi",
+      "conversionTimeout": "metne çevirme çok uzun sürdü",
       "nameSecret": "dosya adı bir anahtara benziyor (API anahtarı ya da token); dosyayı yeniden adlandırın"
     },
     "unknownReason": "gerekçe {code}",
+    "attachments": "Ekler ({count})",
+    "attachmentUsed": "metni kullanıldı",
+    "attachmentFlagged": "metni kullanıldı, işaretlendi",
+    "attachmentRejected": "metni kullanılmadı",
+    "attachmentNotRead": "okunmadı",
+    "weakBody": "Kaydın kendi metni yetersiz; eklerinin metniyle indekslendi.",
     "duplicateLink": "asıl belgeye bak",
     "errorTitle": "Hata",
     "details": "Ayrıntı",
@@ -2166,10 +2178,17 @@
     },
     "schedule": {
       "manual": "Elle",
+      "minutes": "{every} dakikada bir",
       "hourly": "Saatte bir, :{minute}",
       "daily": "Her gün {at} UTC",
       "weekly": "Her hafta {weekday, select, 0 {pazartesi} 1 {salı} 2 {çarşamba} 3 {perşembe} 4 {cuma} 5 {cumartesi} other {pazar}} {at} UTC",
       "monthly": "Her ayın {day}. günü {at} UTC"
+    },
+    "scheduleStopped": {
+      "source_auth_failed": {
+        "row": "Durdu: kaynak kimlik bilgilerini reddetti. Düzeltin, sonra “Şimdi senkronla”yı kullanın.",
+        "detail": "Zamanlama durdu: kaynak kimlik bilgilerini reddetti, yeniden denemek hesabı kilitleyebilir. “Düzenle” ile kimlik bilgilerini düzeltin, sonra “Şimdi senkronla”yı kullanın. Bu senkron tamamlanınca zamanlama sürer."
+      }
     },
     "form": {
       "add": "Veri kaynağı ekle",
@@ -2194,7 +2213,7 @@
       "bothProfiles": "iki profil",
       "deployment": "Kurulum",
       "deploymentHints": {
-        "server": "Kendi Server / Data Center kurulumunuz, kişisel erişim belirteciyle.",
+        "server": "Kendi Server / Data Center kurulumunuz, kişisel erişim belirteciyle ya da kullanıcı adı ve parolayla.",
         "cloud": "Atlassian Cloud (yalnız llmaas), e-posta ve API belirteciyle."
       },
       "deployments": {
@@ -2227,8 +2246,21 @@
       "secret": "Kimlik bilgileri",
       "secretRequired": "Her kimlik alanını doldurun.",
       "secretKept": "Kayıtlı kimlik bilgileri korunur; yalnız değiştirmek için yenisini girin.",
+      "secretMoved": "Adres artık başka bir sunucuyu gösteriyor. Kimlik bilgilerini yeniden girin; kayıtlı olanlar yalnız girildikleri adrese gönderilir.",
+      "signIn": "Giriş yöntemi",
+      "signInHints": {
+        "token": "Hesabın kendi belirteci; Confluence 7.9 ya da Jira 8.14 ve sonrası gerekir.",
+        "basic": "Kişisel erişim belirteci olmayan sürümler için; parola https adresi ister."
+      },
+      "signIns": {
+        "token": "Kişisel erişim belirteci",
+        "basic": "Kullanıcı adı ve parola"
+      },
       "token": "Kişisel erişim belirteci",
       "tokenHint": "Salt okur bir hesap yeter; belirteç şifreli saklanır ve bir daha gösterilmez.",
+      "username": "Kullanıcı adı",
+      "password": "Parola",
+      "passwordHint": "Salt okur bir hesap yeter; parola şifreli saklanır ve bir daha gösterilmez.",
       "email": "E-posta",
       "api_token": "API belirteci",
       "tenant_id": "Kiracı id'si",
@@ -2238,11 +2270,15 @@
       "scheduleHint": "İlk senkronu her zaman bir kişi başlatır.",
       "scheduleKinds": {
         "manual": "Elle",
+        "minutes": "Birkaç dakikada bir",
         "hourly": "Saatlik",
         "daily": "Günlük",
         "weekly": "Haftalık",
         "monthly": "Aylık"
       },
+      "every": "Aralık",
+      "everyOption": "{every} dakika",
+      "everyHint": "Saat başına hizalıdır (UTC). Her koşu kaynağa istek gönderir; CPU kurulumunda kayıtların işlenmesi sohbeti yavaşlatabilir.",
       "minute": "Dakika",
       "weekday": "Gün",
       "weekdays": "{weekday, select, 0 {Pazartesi} 1 {Salı} 2 {Çarşamba} 3 {Perşembe} 4 {Cuma} 5 {Cumartesi} other {Pazar}}",
@@ -2252,11 +2288,11 @@
       "atHint": "UTC.",
       "sync_mode": "Senkron kipi",
       "syncModeHints": {
-        "delta": "Yalnız son senkrondan beri değişeni okur; silinenleri tam senkron yakalar.",
+        "delta": "Yalnız son senkrondan beri yeni ya da değişmiş olanı okur; silinenleri tam senkron yakalar.",
         "full": "Her seferinde tümünü listeler, kaynakta artık olmayanı siler (önce denetlenir)."
       },
       "syncModes": {
-        "delta": "Yalnız değişenler",
+        "delta": "Yeni ve değişenler",
         "full": "Tam"
       },
       "prune_max_ratio": "Silme sınırı",
@@ -2288,7 +2324,7 @@
     "deleteConfirm": "{name} silinsin mi? Yalnız indekste belgesi kalmamış kaynak silinebilir (önce tam koşuyla kaldırın); koşuları ve öğe kayıtları gider.",
     "syncMode": "Senkron kipi",
     "syncModes": {
-      "delta": "Yalnız değişenler",
+      "delta": "Yeni ve değişenler",
       "full": "Tam"
     },
     "pruneLimit": "Silme sınırı",
@@ -2307,11 +2343,11 @@
     "sync": {
       "mode": "Koşu",
       "modeHints": {
-        "delta": "Yalnız son senkrondan beri değişenler.",
+        "delta": "Yalnız son senkrondan beri yeni ya da değişmiş olanlar.",
         "full": "Tümü; kaynakta artık olmayanı sınır içinde siler."
       },
       "modes": {
-        "delta": "Yalnız değişenler",
+        "delta": "Yeni ve değişenler",
         "full": "Tam"
       },
       "force": "Sınırı aşarak sil",
@@ -2345,7 +2381,7 @@
         "gold": "İndeksleme"
       },
       "modes": {
-        "delta": "değişenler",
+        "delta": "yeni ve değişenler",
         "full": "tam"
       },
       "forced": "zorlanmış",

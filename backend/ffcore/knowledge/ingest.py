@@ -18,17 +18,17 @@ import time
 import uuid
 from collections import Counter
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import BinaryIO, Protocol
 
 import yaml
-from sqlalchemy import or_, select
+from sqlalchemy import delete, literal, or_, select, tuple_
 
 from ffcore.core import db
 from ffcore.core.config import Settings
-from ffcore.knowledge import gates, ingest_mask, raw_staging, scope
+from ffcore.knowledge import gates, ingest_mask, jobs, raw_staging, scope
 from ffcore.knowledge.chunking import (
     BREADCRUMB_SEPARATOR,
     ChunkingError,
@@ -43,6 +43,7 @@ from ffcore.knowledge.normalize import clean_markdown, normalizer_config_id
 from ffcore.knowledge.store import NewChunk, PgKnowledgeStore, sparse_to_json, text_hash
 from ffcore.knowledge.vectorstore.base import VectorRecord, VectorStore, VectorStoreError
 from ffcore.models.knowledge import Attachment, Chunk, Document, KnowledgeBase
+from ffcore.models.sources import SourceItem
 
 log = logging.getLogger("ffcore.knowledge.ingest")
 
@@ -364,6 +365,37 @@ def read_silver(path: Path) -> str:
     return text.strip()
 
 
+def document_text_hash(body: str, attachments: list[tuple[str, str]]) -> str:
+    """What makes two documents copies (Kapı 1 `duplicate_of`): the body and, when there are any,
+    the texts of the usable attachments (04-6); their names and order are not content. Without an
+    attachment it is the body's hash, as before."""
+    if not attachments:
+        return text_hash(body)
+    parts = [text_hash(body), *sorted(text_hash(text) for _, text in attachments)]
+    return text_hash("\n".join(parts))
+
+
+async def _stored_attachments(session, document: Document) -> list[str]:
+    """The attachment names of a document that is processed again without its caller naming them
+    (a knowledge base reindex, a preset; FOLLOWUP-281), in the order of the first ingest, so that
+    `Ek <n>` stays the same attachment. Asked in this order: the data source item that owns the
+    raw directory, the staging meta beside the raw file (`ingest-raw`), the rows of the last
+    conversion in this directory. An upload has none of them."""
+    raw = Path(document.raw_path)
+    item = await session.scalar(
+        select(SourceItem).where(
+            SourceItem.document_id == document.id, SourceItem.raw_path.is_not(None)
+        )
+    )
+    if item is not None and raw.is_relative_to(Path(item.raw_path).parent):
+        return list((item.acl_source or {}).get("attachments", []))
+    listed = await asyncio.to_thread(raw_staging.listed_attachments, raw)
+    if listed is not None:
+        return listed
+    rows = (await PgKnowledgeStore(session).attachments([document.id])).get(document.id, [])
+    return [Path(r.raw_path).name for r in rows if Path(r.raw_path).parent == raw.parent]
+
+
 async def _attachment_texts(
     session,
     document: Document,
@@ -379,8 +411,13 @@ async def _attachment_texts(
     The shown name (attachment row, silver heading, chunk breadcrumb) is inside the personnel-data
     boundary (r1 MAJOR-4): `Ek <n>` in a personnel-data source, otherwise the name through the
     text filter with `_`/`-` read as spaces. Gate 0 and the converter see the real file name;
-    `raw_path` is the real file."""
-    texts = []
+    `raw_path` is the real file. The rows replace those of the previous conversion (04-6). A file
+    gone from raw is a row `file_missing`, not an error: one lost file does not stop the rest, and
+    the log gets the document and the number, never the name (FOLLOWUP-289). The attachments of
+    one document share `jobs.ATTACHMENTS_S` (16-6 r1): the ones not started by then are rows with
+    `timeout`, like a conversion that took too long, and the document is finished without them."""
+    await session.execute(delete(Attachment).where(Attachment.document_id == document.id))
+    texts, end = [], time.monotonic() + jobs.ATTACHMENTS_S
     for n, name in enumerate(names, 1):
         path = raw / name
         if personnel_data:
@@ -389,19 +426,29 @@ async def _attachment_texts(
             shown = await text_filter(re.sub(r"[_-]+", " ", name))
         else:
             shown = name
+        missing = not path.is_file()
         attachment = Attachment(
             id=uuid.uuid4(),
             document_id=document.id,
             filename=shown,
-            size=path.stat().st_size,
+            size=0 if missing else path.stat().st_size,
             raw_path=str(path),
         )
         session.add(attachment)
+        if missing:
+            attachment.gate0_status, attachment.gate0_reason = "skipped", "file_missing"
+            log.error("attachment document=%s n=%d code=file_missing", document.id, n)
+            continue
         attachment.gate0_status, attachment.gate0_reason = scope.gate0_upload(name, attachment.size)
         if attachment.gate0_status == "skipped":
             continue
         started = time.monotonic()
-        result = convert(path, name, settings)
+        if started >= end:
+            attachment.gate2_status, attachment.gate2_reason = "skipped", TIMEOUT
+            log.error("attachment document=%s n=%d code=timeout not_started", document.id, n)
+            continue
+        # In a thread: the job limit, a cancel and the worker's shutdown are heard meanwhile.
+        result = await asyncio.to_thread(convert, path, name, settings)
         attachment.convert_engine = result.method
         attachment.convert_seconds = round(time.monotonic() - started, 3)
         if result.status != CONVERTED:
@@ -459,6 +506,8 @@ async def ingest_document(
     convert: Converter = convert_bounded,
     attachments: list[str] | None = None,
 ) -> IngestReport:
+    """raw → silver → gold for one document. `attachments`: file names next to the raw file, in
+    order; None (a reindex, a queued job) takes the ones the document already has (04-6)."""
     async with db.session_scope() as session:
         document = await session.get(Document, document_id, with_for_update=True)
         kb = await session.get(KnowledgeBase, document.kb_id)
@@ -498,10 +547,17 @@ async def ingest_document(
         if masking is not None:
             body = await masking(body)
         source = (document.meta or {}).get("source")
+        if attachments is None:
+            try:
+                attachments = await _stored_attachments(session, document)
+            except raw_staging.StagingError as exc:
+                document.status, document.error = "failed", str(exc)[:1000]
+                await session.commit()
+                return IngestReport(document_id, "failed")
         extra = await _attachment_texts(
             session,
             document,
-            attachments or [],
+            attachments,
             raw.parent,
             settings,
             convert,
@@ -516,7 +572,7 @@ async def ingest_document(
         breadcrumb = f"{kb.name}{BREADCRUMB_SEPARATOR}{breadcrumb}"
         document.breadcrumb = breadcrumb
         document.normalizer_config_id = normalizer_config_id(settings)
-        document.text_hash = text_hash(body)
+        document.text_hash = document_text_hash(body, extra)
         store_ = PgKnowledgeStore(session)
         owner = await store_.text_hash_owner(kb.id, document.text_hash, document.id)
         document.duplicate_of = owner
@@ -528,9 +584,11 @@ async def ingest_document(
             allowed_languages=tuple(settings.allowed_languages),
         )
         document.status = "gated"
+        # A Kapı 1 rejection is final: no Kapı 2 result of an earlier conversion stays beside it.
+        document.gate2_status = document.gate2_reason = None
         if document.gate1_status != "skipped":
-            document.gate2_status, document.gate2_reason = gates.text_quality(
-                body, title=document.filename, min_tokens=gates.DEFAULT.min_doc_tokens
+            document.gate2_status, document.gate2_reason = gates.document_quality(
+                body, title=document.filename, has_attachment_text=bool(extra)
             )
         full_text = body + "".join(f"\n\n# Ek: {name}\n\n{text}" for name, text in extra)
         silver = silver_path(settings, document)
@@ -557,6 +615,9 @@ async def ingest_document(
 def _chunks_for(kb: KnowledgeBase, document: Document, silver_text: str, count) -> list[NewChunk]:
     settings = ChunkSettings.from_kb(kb.chunk_size, kb.chunk_overlap, count)
     out, seen = [], set()
+    # An empty body leaves the first attachment's heading at the start of the stripped text.
+    if silver_text.startswith("# Ek: "):
+        silver_text = f"\n\n{silver_text}"
     pieces = silver_text.split("\n\n# Ek: ")
     sections = [(document.breadcrumb, pieces[0])]
     for piece in pieces[1:]:
@@ -758,6 +819,10 @@ class ReindexReport:
     documents: int = 0
     reused: int = 0
     embedded: int = 0
+    # 16-6: where the next slice goes on (opaque); None when the reindex is finished.
+    position: str | None = None
+    # 16-6 r1: the documents given up after `jobs.ITEM_TIMEOUT_S`.
+    timeouts: list[uuid.UUID] = field(default_factory=list)
 
 
 class ReindexRefused(Exception):
@@ -879,11 +944,14 @@ async def reindex_gold(
     store: VectorStore,
     embed_client: EmbedClient,
     document_ids: list[uuid.UUID] | None = None,
+    position: str | None = None,
+    slice_s: float | None = None,
 ) -> ReindexReport:
     """`make reindex LAYER=gold`: from silver only, never raw or the source (D3).
-    `document_ids` (16, additive) narrows the run to a data source's documents."""
+    `document_ids` (16, additive) narrows the run to a data source's documents. `slice_s` and
+    `position`: see `_reindex_slice` (16-6)."""
     async with db.session_scope() as session:
-        statement = select(Document.id).where(
+        statement = select(Document.id, Document.created_at).where(
             Document.kb_id == kb_id,
             Document.deleted_at.is_(None),
             Document.silver_path.is_not(None),
@@ -893,14 +961,60 @@ async def reindex_gold(
         )
         if document_ids is not None:
             statement = statement.where(Document.id.in_(document_ids))
-        ids = list((await session.scalars(statement)).all())
-    report = ReindexReport()
-    for document_id in ids:
-        result = await _gold(document_id, settings=settings, store=store, embed_client=embed_client)
-        report.documents += 1
-        report.reused += result.reused
-        report.embedded += result.embedded
+        rows = (await session.execute(_after(statement, position))).all()
+
+    async def one(document_id: uuid.UUID) -> IngestReport:
+        return await _gold(document_id, settings=settings, store=store, embed_client=embed_client)
+
+    # `failed`: the next full gold rebuild takes the document again.
+    report = await _reindex_slice(rows, one, position, slice_s, "failed")
     log.info("reindex gold kb=%s reused=%d embedded=%d", kb_id, report.reused, report.embedded)
+    return report
+
+
+def _after(statement, position: str | None):
+    """The documents a reindex still has to do, in the one order every slice uses. Documents
+    created after the first slice are not part of it."""
+    if position is not None:
+        until, created_at, document_id = position.split("|")
+        statement = statement.where(
+            Document.created_at <= datetime.fromisoformat(until),
+            tuple_(Document.created_at, Document.id)
+            > tuple_(
+                literal(datetime.fromisoformat(created_at), Document.created_at.type),
+                literal(uuid.UUID(document_id), Document.id.type),
+            ),
+        )
+    return statement.order_by(Document.created_at, Document.id)
+
+
+async def _reindex_slice(
+    rows, one, position: str | None, slice_s: float | None, given_up: str = "timeout"
+) -> ReindexReport:
+    """16-6: `one` for each (id, created_at) row until `slice_s` is over (None: all of them), at
+    least once. `report.position` then says where the next call goes on. A document that takes
+    longer than `jobs.ITEM_TIMEOUT_S` gets the status `given_up` and the rest goes on (r1)."""
+    report, end = ReindexReport(), None if slice_s is None else time.monotonic() + slice_s
+    for n, (document_id, created_at) in enumerate(rows, 1):
+        report.documents += 1
+        limit = asyncio.timeout(jobs.ITEM_TIMEOUT_S)
+        try:
+            async with limit:
+                result = await one(document_id)
+        except TimeoutError:
+            if not limit.expired():
+                raise
+            report.timeouts.append(document_id)
+            error = f"item_timeout: not finished in {jobs.ITEM_TIMEOUT_S} s"
+            await _set_status(document_id, given_up, error)
+            log.error("reindex document=%s code=item_timeout", document_id)
+        else:
+            report.reused += result.reused
+            report.embedded += result.embedded
+        if end is not None and n < len(rows) and time.monotonic() >= end:
+            until = position.split("|")[0] if position else rows[-1][1].isoformat()
+            report.position = f"{until}|{created_at.isoformat()}|{document_id}"
+            break
     return report
 
 
@@ -915,32 +1029,34 @@ async def reindex_silver(
     accept_personnel_data: bool = False,
     preset: str | None = None,
     document_ids: list[uuid.UUID] | None = None,
+    position: str | None = None,
+    slice_s: float | None = None,
 ) -> ReindexReport:
     """`make reindex LAYER=silver`: reconvert from raw (never the source); then gold. Refused
     as a whole when an M3 personnel-data record is in scope without the flag (r2 NOTE-5).
     With a preset (`make reconvert`) only the documents that problem hit are reconverted.
-    `document_ids` (16, additive) narrows the run to a data source's documents."""
-    await check_reindex_silver(
-        kb_id,
-        full=full,
-        accept_personnel_data=accept_personnel_data,
-        preset=preset,
-        document_ids=document_ids,
-    )
-    async with db.session_scope() as session:
-        scope = _silver_scope(kb_id, full, preset, document_ids).order_by(
-            Document.created_at, Document.id
+    `document_ids` (16, additive) narrows the run to a data source's documents. `slice_s` and
+    `position`: see `_reindex_slice` (16-6); the first slice checks the whole scope."""
+    if position is None:
+        await check_reindex_silver(
+            kb_id,
+            full=full,
+            accept_personnel_data=accept_personnel_data,
+            preset=preset,
+            document_ids=document_ids,
         )
-        ids = [row[0] for row in (await session.execute(scope)).all()]
-    report = ReindexReport()
-    for document_id in ids:
-        result = await ingest_document(
+    async with db.session_scope() as session:
+        scope = _after(_silver_scope(kb_id, full, preset, document_ids), position)
+        found = (await session.execute(scope.add_columns(Document.created_at))).all()
+        rows = [(row[0], row[-1]) for row in found]
+
+    async def one(document_id: uuid.UUID) -> IngestReport:
+        return await ingest_document(
             document_id, settings=settings, store=store, embed_client=embed_client, convert=convert
         )
-        report.documents += 1
-        report.reused += result.reused
-        report.embedded += result.embedded
-    return report
+
+    # `timeout`: `make reconvert PRESET=timeout` takes the document again.
+    return await _reindex_slice(rows, one, position, slice_s, "timeout")
 
 
 async def chunk_count(session, document_id: uuid.UUID) -> int:

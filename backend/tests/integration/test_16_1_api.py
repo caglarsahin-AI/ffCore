@@ -60,6 +60,7 @@ def test_16_1_roles(src_world):
         "at": "02:00",
         "weekday": None,
         "day": None,  # FOLLOWUP-264: monthly's day, additive
+        "every": None,  # 16-5: minutes' interval, additive
     }
     assert source["effective_prune_max_ratio"] == 0.2
     assert w["developer"].get(sources_url(w)).json()["data"][0]["key"] == "paylasim"

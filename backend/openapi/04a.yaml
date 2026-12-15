@@ -1183,6 +1183,34 @@ components:
       - failed
       - skipped
       title: CheckStatus
+    DocumentAttachmentOut:
+      properties:
+        name:
+          type: string
+          title: Name
+          description: The name shown in search results; `Ek <n>` for personnel data, never the path or
+            the real name.
+        size:
+          type: integer
+          title: Size
+        convert_engine:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Convert Engine
+        gate0:
+          $ref: '#/components/schemas/GateDecision'
+        gate2:
+          $ref: '#/components/schemas/GateDecision'
+          description: 'Whether the attachment''s text is used; null status: it was not converted.'
+      type: object
+      required:
+      - name
+      - size
+      - convert_engine
+      - gate0
+      - gate2
+      title: DocumentAttachmentOut
     DocumentList:
       properties:
         data:
@@ -1313,6 +1341,12 @@ components:
           title: Data Source Id
           description: The data source the document came from; such a document is removed by the source's
             runs, not by hand (409 document_from_source).
+        attachments:
+          items:
+            $ref: '#/components/schemas/DocumentAttachmentOut'
+          type: array
+          title: Attachments
+          description: The document's attachments as its last conversion left them (04-6).
         created_at:
           type: string
           format: date-time
@@ -1346,6 +1380,7 @@ components:
       - convert_engine
       - convert_seconds
       - chunk_count
+      - attachments
       - created_at
       - updated_at
       title: DocumentOut

@@ -27,7 +27,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
       <QueryProvider>
         <SidebarProvider>
           <AppSidebar />
-          <SidebarInset>
+          <SidebarInset className="min-w-0">
             <SiteHeader />
             <div className="flex flex-1 flex-col p-4 lg:p-6">
               <RouteGuard>{children}</RouteGuard>

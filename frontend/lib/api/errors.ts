@@ -181,6 +181,8 @@ const KEYS = {
   knowledge_base_has_sources: "knowledgeBaseHasSources",
   queue_unavailable: "queueUnavailable",
   run_abandoned: "runAbandoned",
+  run_timeout: "runTimeout",
+  item_timeout: "itemTimeout",
   listing_failed: "listingFailed",
   count_failed: "countFailed",
   // 17 identity (17-3)

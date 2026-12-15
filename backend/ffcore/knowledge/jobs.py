@@ -11,6 +11,17 @@ from ffcore.knowledge.vectorstore.base import VectorStore
 
 INGEST_QUEUE = "ingest"
 
+# The ingest worker runs one job at a time (16-6, BUG-288). A silver or gold run and a reindex
+# work for SLICE_S, then put the rest back at the end of the queue: an upload waits minutes, not
+# hours, and no run meets the job limit. An item gets ITEM_TIMEOUT_S of its own, so a slice and
+# its last item stay under the limit together.
+INGEST_JOB_TIMEOUT_S = 3600
+SLICE_S = 300
+ITEM_TIMEOUT_S = 3000
+# No attachment of a document is started after this; with the page and the last attachment at
+# their full conversion limit the document is still finished inside ITEM_TIMEOUT_S.
+ATTACHMENTS_S = 1200
+
 
 class JobQueue(Protocol):
     async def enqueue(self, function: str, *args) -> str: ...

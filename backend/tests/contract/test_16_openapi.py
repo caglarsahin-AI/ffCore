@@ -64,3 +64,13 @@ def test_273_emptying_run_is_additive():
     assert empty["responses"]["202"]["content"]["application/json"]["schema"] == {
         "$ref": "#/components/schemas/SyncRunOut"
     }
+
+
+def test_16_5_minutes_schedule_and_stop_are_additive():
+    schemas = yaml.safe_load(render("16"))["components"]["schemas"]
+    every = schemas["Schedule"]["properties"]["every"]["anyOf"]
+    assert every == [{"type": "integer", "enum": [5, 10, 15, 30]}, {"type": "null"}]
+    stopped = schemas["DataSourceOut"]["properties"]["schedule_stopped"]
+    assert {"type": "null"} in stopped["anyOf"]
+    for body in ("DataSourceCreate", "DataSourceUpdate"):
+        assert "schedule_stopped" not in schemas[body]["properties"]

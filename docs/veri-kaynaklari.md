@@ -42,16 +42,43 @@ make sync PROJECT=<project key> SOURCE=<source key> LAYER=gold MODE=full
 ```
 
 `make sync` queues the run like the screen's "Sync now" and prints its id. A queued run can be
-cancelled; a running raw run stops between two items (no deletion, no cursor move).
+cancelled; a running raw run stops between two items (no deletion, no cursor move), a silver run
+after the document it is working on, a gold run after its current slice; a run that waits for its
+next slice is cancelled at once. What was finished stays;
+the next silver delta does the rest. A new **full** run starts from the beginning.
+
+**Long silver and gold runs.** The ingest worker does one job at a time. A silver or gold run works
+for about five minutes, then goes to the end of the queue and continues when its turn comes again,
+so uploaded documents are not held up for hours. It stays one run in the history: status `running`,
+with counters and errors that grow after every slice, and it ends only after the last one. It may
+take days. One item may take up to 50 minutes; above that it is recorded as `item_timeout` and the
+run goes on. The next silver run tries the item again; after a gold run start a full gold run. The
+attachments of one document share 20 minutes: those not started by then are recorded as `timeout`
+on the document, which is indexed without them. A run that still meets the worker's limit of one
+hour ends as `run_timeout`. When the worker is restarted the normal way, the same run goes on
+afterwards. If the database is away when a slice starts, the worker tries again for about ten
+minutes; if it goes away while a slice is at work, or for longer, the run stays `running` until it
+is given up (see Schedule).
+
+While a silver or gold run is active, also between its slices, the source starts no raw run: new
+records, deletions and narrowed permissions wait until it ends. For a rebuild that takes hours or
+days use the knowledge base instead of the source: **Rebuild a layer** or `make reindex` work in
+slices too and do not block any source. They have no run in the history; the worker log shows their
+progress (`reindex_slice`) and a document given up after 50 minutes (`item_timeout`), which is also
+in the document's status.
+
+An attachment whose raw file is gone is `file_missing` on the document; it is not an error of the
+run, so no later delta fetches it again. A full raw run (`LAYER=raw MODE=full`) downloads it.
 
 ## Schedule
 
-A source syncs on one of five fixed choices (no cron strings): `manual`, `hourly` (minute),
-`daily` (`HH:MM`), `weekly` (weekday 0 = Monday, `HH:MM`), `monthly` (day 1-28, `HH:MM`; for
+A source syncs on one of six fixed choices (no cron strings): `manual`, `minutes` (`every` 5, 10,
+15 or 30; for example `{"kind": "minutes", "every": 15}` runs at :00, :15, :30 and :45),
+`hourly` (minute), `daily` (`HH:MM`), `weekly` (weekday 0 = Monday, `HH:MM`), `monthly` (day 1-28, `HH:MM`; for
 example `{"kind": "monthly", "day": 1, "at": "02:00"}`). Days 29-31 are not offered because not
 every month has them. Times are **UTC**. An invalid schedule (`25:00`, `2am`, an unknown kind, a
-missing or extra field, minute outside 0-59, day outside 1-28) is `422 schedule_invalid`; the
-message starts with the field (`schedule.at: …`, `schedule.day: day must be 1-28`) and the console
+missing or extra field, `every` other than 5, 10, 15 or 30, minute outside 0-59, day outside
+1-28) is `422 schedule_invalid`; the message starts with the field (`schedule.at: …`, `schedule.day: day must be 1-28`) and the console
 shows it under that field. A monthly source's slot is that day of each month; before this month's
 slot has come, the last slot is last month's. The default for a
 new source is `daily` at `02:00` UTC (out of office hours; ingest slows chat on CPU). A scheduled
@@ -63,7 +90,28 @@ otherwise a full run is started by a person. A source
 that has never synced is not started by the schedule: run the first full sync yourself, before
 users rely on the knowledge base. The sync worker checks schedules once a minute; a slot missed
 while it was down runs once. A run left `running` longer than the job limit (13 hours) is failed
-`run_abandoned` so the source can sync again.
+`run_abandoned` so the source can sync again; for a silver or gold run the 13 hours count from its
+last slice, not from its start. While such a run waits in the queue behind other work the limit is
+25 hours, because the queue drops a message after 24.
+
+**Every few minutes.** No run starts while the source's previous one is still going; the slots
+missed meanwhile become one run. Each run sends requests to the source even when nothing is new,
+and on a CPU installation converting and indexing new records slows chat: choose the longest
+interval that is fresh enough, and keep `jql`, space keys or folders narrow. An item that fails
+keeps the cursor where it is, so nothing is lost; but while the failure lasts (for example a broken
+attachment), every run reads the same period from the source again. Look at the errors in the run
+history and correct or exclude such an item. A run is one row per
+layer in the source's run history (up to 288 raw runs a day at 5 minutes), and these rows are not
+cleaned up automatically.
+
+**A refused sign-in stops the schedule.** When a raw run ends with `source_auth_failed` (the
+source refused the credentials), the schedule starts no more runs of that source, whatever its
+kind: an expired password tried every few minutes would lock the account. The source's row and its
+page say so (`schedule_stopped` in the API), and the sync worker logs `source_schedule_stopped`.
+To go on, correct the credentials with **Edit**, then use **Sync now**: once a raw run completes,
+the schedule continues. A **Sync now** that fails for another reason does not end the stop; a
+completed one is needed. Saving the credentials or testing the connection does not end the stop.
+Other errors (the source is unreachable, a rate limit) do not stop the schedule.
 
 ## Safe delete (full runs)
 
@@ -83,8 +131,9 @@ A full run deletes the items the source no longer lists only when **all** of the
 
 Deletion order: the vector store first (if it fails nothing else is touched, `prune_failed`),
 then the document rows, the runs that showed them (`source_deleted`) and their retained text,
-then silver and raw files. An attachment file another item borrows (`shared_from`) moves to that
-item instead of being removed.
+then silver and raw files. Every item has its own attachment files. Only a row from before
+0.2.4 can still borrow another item's file (`shared_from`); that file moves to the borrower
+instead of being removed.
 
 Why: when the service account loses a permission or the mount drops, a naive full scan would
 count the whole knowledge base as "deleted at the source" (PayCore measurement, D4).
@@ -150,8 +199,12 @@ Decided from the listing (name, size, date, type), recorded per attachment in
 | `binary`, `out_of_scope` | executables; archives, spreadsheets, csv/tsv, sql, images, wsdl |
 | `too_large` | over 500 MB (5 MB for plain text/log/json/xml/yaml); also checked while streaming |
 | `stale` | older than `ATTACHMENT_MIN_DATE` (unset = no date rule) |
-| `shared_from` | the same name and size was already downloaded for another item of the source |
+| `shared_from` | only rows from before 0.2.4, which borrowed the file of another item with the same name and size; the next full raw run downloads the item's own file |
 | `gone` | the source answered 404 for the file |
+
+Every item downloads its own attachments, also when another item has one with the same name and
+size: that does not prove the same content, and the two items can have different readers. A source
+with many copied attachments therefore takes more disk space and one download per copy.
 
 A downloaded attachment is converted with its page and joins the page's text under
 `Ek: <file name>`; a data dump (log, stack trace, JSON) is recorded `data_dump:<kind>` and not
@@ -247,7 +300,7 @@ optional scope.
 | Field | Server/Data Center (`deployment: server`) | Cloud (`deployment: cloud`) |
 |---|---|---|
 | `config.base_url` | `https://wiki.example.org[/context]` | `https://<site>.atlassian.net` |
-| `secret` | `{"token": "<personal access token>"}` | `{"email": "...", "api_token": "..."}` |
+| `secret` | `{"token": "<personal access token>"}` or `{"username": "...", "password": "..."}` | `{"email": "...", "api_token": "..."}` |
 | `config.space_keys` | empty = every space the account sees | same |
 | `config.attachments_enabled` | `true` | same |
 
@@ -257,6 +310,48 @@ refused with `OFFLINE=true` (`source_kind_unavailable`); with the egress overlay
 worker goes through the forward proxy (add the site to `EGRESS_ALLOWLIST`). A Server/Data
 Center host inside the network goes into `ALLOWED_INTERNAL_HOSTS`. On the PayCore server the M3
 preflight then needs the same hosts: `scripts/m3_preflight.py --extra-internal-hosts <the hosts>`.
+
+**Token or password (Server/Data Center).** A source signs in with one method, the one its
+`secret` holds; FFCore never tries the other after a refusal. Half a pair, both methods together,
+or a field of the other deployment is `422 secret_invalid`.
+
+- **Personal access token:** use it where the server has them (Confluence 7.9, Jira 8.14 and
+  newer). A token can be revoked alone, can have its own end date, and is not the account's
+  password.
+- **User name and password** (16-4, HTTP Basic): for older versions, which have no tokens. The
+  password is kept exactly as typed, spaces at its ends included. A user name with a colon, and
+  control characters in either field, are refused. The server must allow Basic sign-in on its REST
+  API; an installation that only lets people in through single sign-on may not.
+- **A password needs https.** Basic sends the password with every request, so `base_url` must be
+  `https`, with no exception. An `http` address is `422 secret_invalid` when the source is
+  registered and when its address is changed later; a run checks again before it sends anything. A
+  server with only `http` needs TLS in front of it first. For a certificate from a corporate CA see
+  the next paragraph.
+- **The credentials stay with their server.** When `base_url` moves to another origin (scheme, host
+  or port), the credentials must be given again in full, whatever the method: left out or sent
+  back as `***` is `422 secret_required` and nothing is changed. A change of the path keeps them.
+- **Use a dedicated, read-only account** that sees only the spaces or projects the source should
+  read: not a person's account, and never an administrator's. Do not use it anywhere else.
+- **A wrong password can lock the account.** After a few failed sign-ins Confluence and Jira ask
+  for a CAPTCHA, which FFCore cannot answer, and a directory (AD/LDAP) may lock the account. A
+  refused request (401, 403) is not repeated, and after a 401 a run that signs in with a password
+  sends nothing more with it. This holds when the password changes in the middle of a run too: the
+  pages not yet read get `source_auth_failed`, no document is deleted, and the next run with the
+  right password reads them. One exception: when the 401 answers the download of an attachment
+  that had changed, the page is indexed without that attachment's text until the next good run.
+  (A 403 on one page does not stop the others. With a token or on Cloud nothing gets locked, so a
+  401 ends only its own request.) A run refused at sign-in also [stops the source's
+  schedule](#schedule), but every other source that uses the account, every **Sync now** and every
+  connection test is one more failed sign-in. So when the password expires or is about to change,
+  **pause every source that uses this account, or set their schedules to manual, first**, change
+  the password, save it in each of them, test the connection once, then turn the schedules on
+  again. If a sync is running, let it end or cancel it before the change; otherwise it stops
+  reading at its next request. If the right password is still refused, sign in once in a browser
+  with that account to clear the CAPTCHA, or
+  ask the directory's administrator to unlock it.
+
+Sign-in with a password has been tested against a simulated server only; it has not yet been tried
+against a real Confluence 6.x.
 
 **Corporate CA (https).** Outbound calls trust the image's system trust store only; the
 environment's `SSL_CERT_FILE` is not read. A Data Center host whose certificate a corporate CA
@@ -329,7 +424,7 @@ download is `attachment_download_failed` (a 404 is `attachment_gone`), never a f
 
 | Field | Value |
 |---|---|
-| `config.base_url`, `secret` | as Confluence |
+| `config.base_url`, `secret` | as Confluence (a token, or a user name and password over https) |
 | `config.jql` | empty = every issue the account sees; otherwise a filter such as `project = OPS`. Leave `ORDER BY` out (`422 config_invalid` `jql_order_by`): the sync orders by `updated` |
 | `config.attachments_enabled` | `true` |
 
@@ -360,7 +455,8 @@ then a coded error (`rate_limited`, `source_unavailable`); a `Retry-After` that 
 finite number of seconds falls back to the exponential wait. A link the source returns that
 points to another host is not followed (`foreign_url`); a next link or page token seen before
 is `pagination_loop`. Wrong credentials are `source_auth_failed` on the connection test and in
-the run.
+the run; a refused request is not repeated, and after a 401 a run that signs in with a
+user name and password asks the source nothing more.
 
 The Jira sample `data/samples/openapi/jira.yaml` (search, get, create, comment) can be published
 as agent tools through the OpenAPI → MCP road (05b); publish create and comment with approval.
@@ -431,7 +527,7 @@ sync, items and last error. A running sync refreshes every few seconds.
   `item_path_missing` with the number of files), pause or resume, edit, **Empty source** and
   delete (admin; delete is refused while documents still come from the source; see
   [Removing a source](#removing-a-source)).
-- **Sync now** (developers and above): changes only or full. On a full run a project admin can
+- **Sync now** (developers and above): new and changed, or full. On a full run a project admin can
   tick **Delete past the limit**; a confirmation names the limit and the last refused run's own
   entry (`N deletions over the limit: ratio r > limit; count c`), and the run is audited.
 - **Runs:** per layer (read, convert, index) the added, updated, unchanged, deleted and skipped
@@ -498,8 +594,10 @@ Error codes: `path_outside_base` (400), `fs_source_superadmin_only` (403),
 `sync_running`, `sync_run_finished`,
 `knowledge_base_has_sources` (409), `queue_unavailable` (503). Run errors (in the run row):
 `prune_refused` (with the count, ratio, limit and source count; a delta adds `cursor kept`),
-`kb_deleted`, `count_failed`, `listing_failed`, `prune_failed`, `raw_failed`, `empty_failed`,
-`run_abandoned`.
+`kb_deleted`, `driver_failed` (the source could not be opened with what is stored, for example
+after a change of `FERNET_KEY`; the connection test answers it too), `count_failed`,
+`listing_failed`, `prune_failed`, `raw_failed`, `empty_failed`, `run_abandoned`,
+`run_timeout`, `enqueue_failed` (the queue refused the next slice); `item_timeout` per item.
 Confluence/Jira (16-2): `source_auth_failed`, `source_not_found`, `source_query_refused`,
 `source_unavailable`, `source_bad_response`, `rate_limited`, `foreign_url`, `attachment_gone`,
 `attachment_download_failed`, `pagination_loop`, `endpoint_is_platform` (400 at registration).

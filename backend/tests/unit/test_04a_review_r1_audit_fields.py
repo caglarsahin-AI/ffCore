@@ -37,6 +37,8 @@ def test_04a_r1_7_document_fields_are_classified():
     # 16-3: the source address carries the file path and name, the source label the
     # library or space name (as the breadcrumb): both stay out of audit payloads.
     assert {"source", "source_url"} <= set(DOCUMENT_AUDIT_MASKED)
+    # 04-6: attachment names are file names, masked like the document's own.
+    assert "attachments" in DOCUMENT_AUDIT_MASKED
 
 
 def test_04a_r1_7_masking_reaches_nested_upload_items():

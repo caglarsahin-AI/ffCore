@@ -48,7 +48,8 @@ export interface paths {
         /**
          * Update a data source
          * @description Kind, deployment and knowledge base are fixed (register a new source to change them).
-         *     Changing what the source reads (config, credentials) needs its kind's registrar.
+         *     Changing what the source reads (config, credentials) needs its kind's registrar. A
+         *     `base_url` on another origin needs the credentials again (422 secret_required).
          */
         patch: operations["update_source_api_v1_projects__project_id__data_sources__source_id__patch"];
         trace?: never;
@@ -162,7 +163,8 @@ export interface paths {
         /**
          * Cancel a sync run
          * @description A queued run is cancelled at once; a running raw run stops between two items (no delete,
-         *     no cursor move). Silver and gold runs finish their current document.
+         *     no cursor move). A silver run finishes its current document, a gold run its current slice; one
+         *     that waits between two slices is cancelled at once.
          */
         post: operations["cancel_run_api_v1_projects__project_id__data_sources__source_id__runs__run_id__cancel_post"];
         delete?: never;
@@ -406,6 +408,11 @@ export interface components {
                 [key: string]: string;
             } | null;
             schedule: components["schemas"]["Schedule"];
+            /**
+             * Schedule Stopped
+             * @description Why the schedule starts no run of an active source: the source refused the credentials and no raw run has completed since. A person starts that run. Null while the schedule runs, and for a manual or paused source.
+             */
+            schedule_stopped: "source_auth_failed" | null;
             sync_mode: components["schemas"]["SyncMode"];
             /** Prune Max Ratio */
             prune_max_ratio: number | null;
@@ -520,6 +527,8 @@ export interface components {
             weekday?: number | null;
             /** Day */
             day?: number | null;
+            /** Every */
+            every?: (5 | 10 | 15 | 30) | null;
         };
         /** SourceAttachmentOut */
         SourceAttachmentOut: {

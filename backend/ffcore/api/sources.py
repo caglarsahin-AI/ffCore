@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
+import httpx2
 from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import ValidationError
 from sqlalchemy import func, select
@@ -66,6 +67,7 @@ from ffcore.models.sources import (
     SourceItem,
     SyncRun,
 )
+from ffcore.services.external_config import origin
 from ffcore.sources import engine, paths, policy, registry, scheduler
 from ffcore.sources.base import SourceError
 from ffcore.sources.schedule import Schedule
@@ -195,6 +197,21 @@ def _validate(
     return driver, normalized, clean_secret
 
 
+def _address_moved(stored: dict, config: dict) -> bool:
+    """`base_url` now names another origin (scheme, host, port). A stored address that does not
+    parse has none to compare; a new one that does not parse is refused by `_validate`."""
+    if "base_url" not in stored:
+        return False
+    try:
+        new = origin(str(config.get("base_url") or "").strip())
+    except (httpx2.InvalidURL, ValueError):
+        return False
+    try:
+        return new != origin(stored["base_url"])
+    except (httpx2.InvalidURL, ValueError):
+        return True
+
+
 def _first_error(exc: ValidationError, *, values: bool = True) -> str:
     error = exc.errors()[0]
     where = ".".join(str(p) for p in error.get("loc", ())) or "body"
@@ -245,6 +262,7 @@ async def _out(session, source: DataSource, settings: Settings) -> DataSourceOut
         config=source.config,
         secret=_masked(source, settings),
         schedule=Schedule.model_validate(source.schedule),
+        schedule_stopped=await _schedule_stopped(session, source),
         sync_mode=source.sync_mode,
         prune_max_ratio=source.prune_max_ratio,
         effective_prune_max_ratio=source.prune_max_ratio or settings.prune_max_ratio,
@@ -263,6 +281,14 @@ async def _out(session, source: DataSource, settings: Settings) -> DataSourceOut
         created_at=source.created_at,
         updated_at=source.updated_at,
     )
+
+
+async def _schedule_stopped(session, source: DataSource) -> str | None:
+    """16-5: the tick's own rule, shown. `last_error` is not enough: a silver run clears it."""
+    if source.status != "active" or (source.schedule or {}).get("kind", "manual") == "manual":
+        return None
+    refused = await scheduler.sign_in_refused(session, [source.id])
+    return scheduler.SIGN_IN_REFUSED if refused else None
 
 
 async def _before(project_id: UUID, source_id: UUID, session, settings, **_):
@@ -355,7 +381,8 @@ async def update_source(
     settings: SettingsDep,
 ):
     """Kind, deployment and knowledge base are fixed (register a new source to change them).
-    Changing what the source reads (config, credentials) needs its kind's registrar."""
+    Changing what the source reads (config, credentials) needs its kind's registrar. A
+    `base_url` on another origin needs the credentials again (422 secret_required)."""
     source = await _source(session, project_id, source_id)
     if policy.config_change_needs_registrar(body.model_dump()):
         await _require_registrar(request, actor, project_id, source.kind)
@@ -372,6 +399,14 @@ async def update_source(
         if body.secret is not None:
             secret = {k: (stored.get(k) if v == MASK else v) for k, v in body.secret.items()}
         config = body.config if body.config is not None else dict(source.config)
+        # 16-4 r1 MAJOR-1: a stored credential goes only to the origin it was given for.
+        kept = not body.secret or MASK in body.secret.values()
+        if kept and _address_moved(source.config, config):
+            raise invalid(
+                "secret_required",
+                "The address now points to another server: enter the credentials again. "
+                "The stored ones are sent only to the address they were given for.",
+            )
         _, config, secret = _validate(
             source.kind, source.deployment, config, secret or None, settings, text_filter
         )
@@ -649,10 +684,14 @@ async def cancel_run(
     session: SessionDep,
 ):
     """A queued run is cancelled at once; a running raw run stops between two items (no delete,
-    no cursor move). Silver and gold runs finish their current document."""
+    no cursor move). A silver run finishes its current document, a gold run its current slice; one
+    that waits between two slices is cancelled at once."""
     run = await _run(session, await _source(session, project_id, source_id), run_id)
+    await session.refresh(run, with_for_update=True)  # no worker takes it meanwhile
     if run.status == "queued":
         run.status, run.ended_at = "cancelled", func.now()
+    elif await engine.cancel_waiting(session, run):
+        pass
     elif run.status == "running":
         run.cancel_requested = True
     else:

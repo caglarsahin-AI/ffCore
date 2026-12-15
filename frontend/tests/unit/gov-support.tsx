@@ -6,6 +6,7 @@ import { vi } from "vitest";
 import { SessionProvider } from "@/components/session-provider";
 import type { AccessMode, Role } from "@/lib/access";
 import en from "@/messages/en.json";
+import tr from "@/messages/tr.json";
 
 // Shared fetch stub for the 10c-2 governance component tests: answers by "METHOD path" (query
 // string left out) and records every call with its parsed body.
@@ -109,7 +110,7 @@ export function rule(over: Record<string, unknown> = {}) {
 }
 
 // One project "p1" with the given role and access mode; `superadmin` for installation screens.
-export function renderGov(role: Role, access: AccessMode, children: React.ReactNode, { superadmin = false, client = quietClient() } = {}) {
+export function renderGov(role: Role, access: AccessMode, children: React.ReactNode, { superadmin = false, client = quietClient(), locale = "en" as "en" | "tr" } = {}) {
   const me = {
     user: { id: "u1", email: "a@example.org", full_name: "A", is_superadmin: superadmin },
     role,
@@ -118,7 +119,7 @@ export function renderGov(role: Role, access: AccessMode, children: React.ReactN
   };
   return render(
     <QueryClientProvider client={client}>
-      <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={locale === "tr" ? tr : en} timeZone="UTC">
         <SessionProvider value={{ me, projectId: "p1" }}>{children}</SessionProvider>
       </NextIntlClientProvider>
     </QueryClientProvider>,

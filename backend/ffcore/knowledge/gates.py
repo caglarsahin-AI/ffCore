@@ -16,6 +16,7 @@ indexed but reported. Kapı 1 rejecting is final; Kapı 2 never undoes it (`comb
 import json
 import re
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from ffcore.knowledge.chunking import approx_tokens
@@ -71,6 +72,26 @@ _CODE_LINE = re.compile(
 # A Markdown heading: `#`…`######`, space, text. `#include`, `#!/bin/sh` and a bare `#` are not.
 _HEADING_LINE = re.compile(r"^\s*#{1,6}\s+\S")
 _LINK_LINE = re.compile(r"^\s*[-*|]?\s*(?:\[[^\]]*\]|https?://\S+|\|)")
+# Lines that are not running text, the mask tokens of the text filter (`[PERSON]`) and bare
+# addresses: they carry no function words and diluted the ratio of a short record (04-6,
+# FOLLOWUP-286).
+_FIELD_LINE = re.compile(r"^\s*[-*+]\s+(?:\*\*)?[^\W\d_][\w /()-]{0,38}(?:\*\*)?:(?:\*\*)?(?:\s|$)")
+_NOT_WORDS = re.compile(r"\[[A-Z][A-Z0-9_]+\](?!\()|https?://\S+")
+_SENTENCE_END = re.compile(r"(?<=[.!?…])\s+")
+# The endings of a Turkish finite verb, the last word of a Turkish sentence: past (`-dı`, with
+# its consonant harmony, so that `fiyatı` is not one), `-yor`, `-mış`, `-acak`, `-malı`, `-maz`,
+# `-dır`, passive and ability aorist, the polite requests, and the request written as a noun
+# (`yetki tanımlanması.`; the long stem keeps `firması` out).
+_TR_VERB = re.compile(
+    r"(?:\w(?:[fstkçşhp]t|[^\W\d_fstkçşhp]d)[ıiuü](?:m|k|n[ıiuü]z|l[ae]r)?"
+    r"|\wyor(?:um|uz|sun|sunuz|lar|du|dum|duk|lardı)?"
+    r"|\wm[ıiuü]ş(?:t[ıiuü]r?|l[ae]r)?"
+    r"|\w[ae]c[ae](?:k(?:t[ıi]r?|l[ae]r)?|ğ[ıi][mz])"
+    r"|\wm[ae]l[ıi](?:d[ıi]r|y[ıi]z)?|\wm[ae]z(?:l[ae]r)?|\w\w[dt][ıiuü]r"
+    r"|\wl[ıiuü]r|\wbilir|gerekir|\w{4}m[ae]s[ıi]|\w[ae]r[ıi][mz]|edin(?:iz)?|yok)$"
+)
+_TR_LETTERS = frozenset("çğıöşüÇĞİÖŞÜ")
+_TR_ALPHABET = frozenset("abcdefghijklmnopqrstuvwxyzâîûçğıöşü")
 _TEMPLATE_TITLE = re.compile(r"^\s*(şablon|template|form örneği|örnek form)\b", re.I)
 
 
@@ -90,6 +111,58 @@ def stopword_ratio(text: str, vocabulary: frozenset[str] = TR_STOPWORDS) -> floa
     return sum(w in vocabulary for w in tokens) / len(tokens)
 
 
+def running_text(text: str) -> str:
+    """The text without headings, `- Field: value` lines, mask tokens and addresses. Tables,
+    link titles and code stay: they are content the ratio has to see."""
+    kept, fenced = [], False
+    for line in text.splitlines():
+        if _FENCE_LINE.match(line):
+            fenced = not fenced
+        elif not fenced and (_HEADING_LINE.match(line) or _FIELD_LINE.match(line)):
+            line = ""
+        kept.append(line)
+    return _NOT_WORDS.sub(" ", "\n".join(kept))
+
+
+def _foreign_letters(tokens: Iterable[str]) -> bool:
+    return not set("".join(tokens)) <= _TR_ALPHABET
+
+
+def _turkish_letters(text: str) -> bool:
+    """Read from the text as written: `tr_lower` turns the `I` of any language into `ı`."""
+    return bool(set(fix_unicode(text)) & _TR_LETTERS)
+
+
+def turkish_sentences(text: str, thresholds: GateThresholds = DEFAULT) -> bool:
+    """At least half of the running text's words stand in Turkish sentences, though it may hold
+    no listed function word ("Yazıcı sürücüsü yüklendi, test sayfası alındı."; 04-6).
+
+    A sentence stands in one line and its last word has a Turkish verb ending. It has three words
+    and a full stop, or five words without one; of those without a full stop only the longest
+    per verb counts, so a listing (`<store> … tamamlandı`) is not prose. A repeated sentence
+    counts once. A noisy text that passes costs less than a record that is lost: there are no
+    further cases for menus and logs."""
+    prose = fix_unicode(running_text(text))
+    if not _turkish_letters(prose):
+        return False
+    stopped: set[tuple[str, ...]] = set()
+    unstopped: dict[str, int] = {}
+    for line in prose.splitlines():
+        for sentence in _SENTENCE_END.split(line.strip()):
+            written = _LETTERS.findall(sentence)
+            found = tuple(tr_lower(w) for w in written)
+            if len(found) < 3 or _foreign_letters(found) or not _TR_VERB.search(found[-1]):
+                continue
+            if written[-1].istitle():  # `Yardım`, `Hesap Soyadı`: a label, not a verb
+                continue
+            if sentence[-1] in ".!?…":
+                stopped.add(found)
+            elif len(found) >= 5 and sentence[-1].isalpha():
+                unstopped[found[-1]] = max(unstopped.get(found[-1], 0), len(found))
+    counted = sum(map(len, stopped)) + sum(unstopped.values())
+    return counted > 0 and counted * 2 >= len(words(prose))
+
+
 def language_allowed(
     text: str, allowed: tuple[str, ...], thresholds: GateThresholds = DEFAULT
 ) -> bool:
@@ -98,10 +171,28 @@ def language_allowed(
     Technical Turkish is full of English names, so a page counts as Turkish when its Turkish
     ratio matches the English one or reaches the minimum ratio (PayCore rule); otherwise it is
     English when English function words reach the minimum; anything else is another language.
+    The whole text decides when it reaches that minimum. Below it, fields and headings may have
+    diluted the words: the whole text or its running text being allowed is enough (04-6).
     """
+    tr, en = stopword_ratio(text, TR_STOPWORDS), stopword_ratio(text, EN_STOPWORDS)
+    diluted = max(tr, en) < thresholds.min_stopword_ratio
+    if diluted and turkish_sentences(text, thresholds):
+        # 04-6: Kapı 2 admits these sentences, so the language is judged here, at any length.
+        return "tr" in allowed
     if len(words(text)) < thresholds.language_min_words:
         return True
-    tr, en = stopword_ratio(text, TR_STOPWORDS), stopword_ratio(text, EN_STOPWORDS)
+    if _ratios_allowed(tr, en, allowed, thresholds):
+        return True
+    prose = running_text(text)
+    if not diluted or approx_tokens(prose) < thresholds.min_chunk_tokens:
+        return False
+    tr, en = stopword_ratio(prose, TR_STOPWORDS), stopword_ratio(prose, EN_STOPWORDS)
+    return _ratios_allowed(tr, en, allowed, thresholds)
+
+
+def _ratios_allowed(
+    tr: float, en: float, allowed: tuple[str, ...], thresholds: GateThresholds
+) -> bool:
     if tr == 0 and en == 0:
         # No function words of either language: no measurable language (a link list, a table,
         # or a language without a list here). Kapı 1 does not judge it; Kapı 2 does
@@ -189,12 +280,53 @@ def text_quality(
     # Prose-free content: a large definition table is reference material (flag, keep); a small
     # one is noise (PayCore calibration 2026-09-25).
     # FOLLOWUP-145: English prose counts too (Kapı 1 admits both languages).
-    prose = max(stopword_ratio(body, TR_STOPWORDS), stopword_ratio(body, EN_STOPWORDS))
-    if prose < thresholds.min_stopword_ratio:
+    if not _has_prose(body, thresholds):
         if len(body) >= thresholds.no_prose_flag_chars:
             return FLAGGED, "no_prose"
-        return SKIPPED, "no_prose"
+        if not turkish_sentences(body, thresholds):
+            return SKIPPED, "no_prose"
     return OK, None
+
+
+def _has_prose(body: str, thresholds: GateThresholds) -> bool:
+    """Enough function words in the whole text or in its running text (04-6): fields and headings
+    around a short record do not count against it.
+
+    In a short running text one chance hit reaches the ratio (Uzbek `o'rnatildi` holds `o`,
+    French `en` and `de` are Turkish words too). So it needs two different function words of one
+    language and the letters of that language."""
+    vocabularies = (TR_STOPWORDS, EN_STOPWORDS)
+    if any(stopword_ratio(body, v) >= thresholds.min_stopword_ratio for v in vocabularies):
+        return True
+    prose = running_text(body)
+    tokens = words(prose)
+    if _foreign_letters(tokens):
+        return False
+    return any(
+        stopword_ratio(prose, vocabulary) >= thresholds.min_stopword_ratio
+        and len(vocabulary & set(tokens)) >= 2
+        and (vocabulary is EN_STOPWORDS or _turkish_letters(prose))
+        for vocabulary in vocabularies
+    )
+
+
+def document_quality(
+    body: str,
+    *,
+    title: str | None,
+    has_attachment_text: bool,
+    thresholds: GateThresholds = DEFAULT,
+) -> Verdict:
+    """Kapı 2 for a whole document (04-6). A body it rejects, whatever the reason, does not take
+    the document out when an attachment passed its own Kapı 2: the verdict is `flagged` with the
+    body's reason, so the record is indexed and still reported. The chunk gate keeps the weak
+    body text out of the index; the attachment's chunks are searched."""
+    status, reason = text_quality(
+        body, title=title, min_tokens=thresholds.min_doc_tokens, thresholds=thresholds
+    )
+    if status == SKIPPED and has_attachment_text:
+        return FLAGGED, reason
+    return status, reason
 
 
 # --- data dumps: judged by content, not by extension ---

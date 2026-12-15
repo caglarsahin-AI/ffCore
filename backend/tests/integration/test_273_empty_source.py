@@ -159,8 +159,8 @@ def test_273_confluence_is_emptied_while_atlassian_refuses_everything(atl, pg):
     full(w, source["id"])
     assert len(documents(pg, w["kb"])) == 5
     files = attachment_files(pg, source["id"])
-    # One downloaded file, borrowed by the second page (shared_from): both rows point at it.
-    assert len(files) == 2 and len(set(files)) == 1 and files[0].is_file()
+    # The same attachment on two pages: each page has its own file (04-6 r1).
+    assert len(set(files)) == 2 and all(f.is_file() for f in files)
     before = ledger(pg, source["id"])
     control(w, "/_state", state(pages, auth=[]))  # every request is now refused
     seen = len(asked(w))
@@ -170,8 +170,7 @@ def test_273_confluence_is_emptied_while_atlassian_refuses_everything(atl, pg):
     assert len(asked(w)) == seen  # the source was never contacted
     run = next(r for r in runs(w, source["id"]) if r["empty"])
     assert_emptied(w, pg, source["id"], before, run, "sayfaimi3")
-    # The owner and its borrower both left: the file has no heir and is removed once.
-    assert not files[0].exists() and attachment_files(pg, source["id"]) == []
+    assert not any(f.exists() for f in files) and attachment_files(pg, source["id"]) == []
     assert run["errors"] == []
     assert_deletable(w, source["id"])
 

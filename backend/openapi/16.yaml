@@ -199,7 +199,9 @@ paths:
       summary: Update a data source
       description: 'Kind, deployment and knowledge base are fixed (register a new source to change them).
 
-        Changing what the source reads (config, credentials) needs its kind''s registrar.'
+        Changing what the source reads (config, credentials) needs its kind''s registrar. A
+
+        `base_url` on another origin needs the credentials again (422 secret_required).'
       operationId: update_source_api_v1_projects__project_id__data_sources__source_id__patch
       parameters:
       - name: project_id
@@ -692,7 +694,9 @@ paths:
       summary: Cancel a sync run
       description: 'A queued run is cancelled at once; a running raw run stops between two items (no delete,
 
-        no cursor move). Silver and gold runs finish their current document.'
+        no cursor move). A silver run finishes its current document, a gold run its current slice; one
+
+        that waits between two slices is cancelled at once.'
       operationId: cancel_run_api_v1_projects__project_id__data_sources__source_id__runs__run_id__cancel_post
       parameters:
       - name: project_id
@@ -1338,6 +1342,15 @@ components:
           description: Credential field names, values ***.
         schedule:
           $ref: '#/components/schemas/Schedule'
+        schedule_stopped:
+          anyOf:
+          - type: string
+            const: source_auth_failed
+          - type: 'null'
+          title: Schedule Stopped
+          description: 'Why the schedule starts no run of an active source: the source refused the credentials
+            and no raw run has completed since. A person starts that run. Null while the schedule runs,
+            and for a manual or paused source.'
         sync_mode:
           $ref: '#/components/schemas/SyncMode'
         prune_max_ratio:
@@ -1404,6 +1417,7 @@ components:
       - config
       - secret
       - schedule
+      - schedule_stopped
       - sync_mode
       - prune_max_ratio
       - effective_prune_max_ratio
@@ -1547,6 +1561,16 @@ components:
             minimum: 1.0
           - type: 'null'
           title: Day
+        every:
+          anyOf:
+          - type: integer
+            enum:
+            - 5
+            - 10
+            - 15
+            - 30
+          - type: 'null'
+          title: Every
       additionalProperties: false
       type: object
       title: Schedule
