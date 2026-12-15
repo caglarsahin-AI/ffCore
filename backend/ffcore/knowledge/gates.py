@@ -198,8 +198,22 @@ def language_allowed(
     diluted the words: the whole text or its running text being allowed is enough (04-6).
     A Turkish ending after an apostrophe is no English word, and below the minimum neither one
     chance hit nor technical English around Turkish sentences makes a text foreign (BUG-294).
+    These rules only add: a text that passes without them passes (04-7 r1).
     """
+    if _language_allowed(text, text, allowed, thresholds):
+        return True
     english = _SUFFIX.sub("", text)
+    if _language_allowed(text, english, allowed, thresholds):
+        return True
+    highest = max(stopword_ratio(text, TR_STOPWORDS), stopword_ratio(english, EN_STOPWORDS))
+    diluted = highest < thresholds.min_stopword_ratio
+    return diluted and "tr" in allowed and _turkish_though_diluted(english)
+
+
+def _language_allowed(
+    text: str, english: str, allowed: tuple[str, ...], thresholds: GateThresholds
+) -> bool:
+    """`english` is the text in which the English function words are counted."""
     tr, en = stopword_ratio(text, TR_STOPWORDS), stopword_ratio(english, EN_STOPWORDS)
     diluted = max(tr, en) < thresholds.min_stopword_ratio
     if diluted and turkish_sentences(text, thresholds):
@@ -208,8 +222,6 @@ def language_allowed(
     if len(words(text)) < thresholds.language_min_words:
         return True
     if _ratios_allowed(tr, en, allowed, thresholds):
-        return True
-    if diluted and "tr" in allowed and _turkish_though_diluted(english):
         return True
     prose = running_text(text)
     if not diluted or approx_tokens(prose) < thresholds.min_chunk_tokens:
