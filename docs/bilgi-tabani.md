@@ -186,7 +186,12 @@ documents).
   neither Turkish nor English function words is left to Kapı 2; when the whole
   text has too few, its running text may also name the language, see "Short records"). A Turkish
   ending after an apostrophe (`ATM'in`, `POS'a`) does not count as an English word, and one chance
-  hit such as `on` (ten) does not make a text in Turkish letters foreign (04-7).
+  hit such as `on` (ten) does not make a text in Turkish letters foreign (04-7). A record of
+  Turkish mixed with technical English counts as Turkish when both function-word ratios are under
+  0.05, it holds at least three different Turkish function words and a letter such as `ğ`, `ı` or
+  `ş`, and no letter that Turkish does not have. Its chunks are judged one by one: Turkish in a
+  chunk of its own is searched; a short Turkish text in one chunk with a log can stay out with
+  it (`no_prose`), and a log chunk over 2000 characters is searched with a flag.
 - Kapı 2 (text quality, document and chunk): empty, title only, too short (20 tokens),
   `boilerplate` (over 60 % link lines), `code_heavy` (over 50 % code lines; outside a
   ```` ``` ```` or `~~~` fence a Markdown heading line, `#` to `######` followed by a space and

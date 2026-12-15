@@ -8,8 +8,8 @@ if anything.
 
 - **What:** E-mail text (`.msg`, `.eml`, and mails pasted into a record with their header block)
   loses repeated quotes, signatures and legal notices before it is indexed. A message whose only
-  copy is in a quote stays. Short Turkish records with `ATM'in`, `POS'a` or `on` are no longer
-  refused with `language_not_allowed`.
+  copy is in a quote stays. Short Turkish records with `ATM'in`, `POS'a` or `on`, and Turkish
+  records mixed with technical English, are no longer refused with `language_not_allowed`.
 - **What to do:** run the **silver** layer with **All documents** for each data source (or
   `make reindex LAYER=silver` with the full option). It reads raw, not the source. Until then
   existing documents stay as they are. Chunks whose text changes are embedded again.
