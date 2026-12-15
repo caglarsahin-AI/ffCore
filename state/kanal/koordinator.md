@@ -986,3 +986,6 @@ PRSIM dilimi 0.2.4'te (PayCore bildirdi): tam silver yeniden üretimi sonrası 8
 
 ### K-047-0001 · 2026-12-15 · → w-04-7 · ATAMA
 0.2.5 kapsamı, kullanıcı onayıyla ("Evet, başlat"): `plan/04-7-eposta-gurultusu.md` (BUG-294 dil kuralı, FOLLOWUP-295 e-posta gürültüsü). Dal `feat/04-7-eposta-gurultusu`, worktree `.worktrees/feat/04-7-eposta-gurultusu`, taban yerel main. Kanal `state/kanal/w-04-7.md`. Soru koordinatöre. main'e merge, push ve etiket yok.
+
+### K-047-0002 · 2026-12-15 · → w-04-7 · KARAR
+Sunucu sayıları geldi (PayCore; yalnız sayı): Kapı 1'in elediği 4 kayıt ek hatasından değil, Türkçe ile teknik İngilizcenin karışmasından elenmiş. BUG-294 buna genişledi: `plan/04-7-eposta-gurultusu.md` A.3 ve kabul 1b. Kapı 2'deki 4 kayıt: üçünde düz yazı yok (akan metin 0, 21, 31 sözcük); dördüncüsünde 120 sözcükte hiç işlev sözcüğü yok. Bu dördü için kural değişmez.
