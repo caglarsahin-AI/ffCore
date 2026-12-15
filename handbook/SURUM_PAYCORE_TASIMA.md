@@ -69,7 +69,9 @@ cd /opt/llm/paycorellm
 C="docker compose -f compose.yml -f compose.ffcore.yml -f compose.server.yml --profile server --profile ffcore"
 ```
 
-TLS vekili açıksa `$C` yerine `CT="$C -f compose.tls.yml --profile ffcore-tls"` kullanılır ve
+Sunucuda ek bir compose dosyası kullanılıyorsa (ör. Atlassian adlarını iç adrese bağlayan
+`compose.ffcore-hosts.yml`), o dosya her `$C` çağrısına `-f` ile eklenir; eksik kalırsa yeniden
+kalkan servisler Jira ve Confluence'a ulaşamaz (`egress_timeout`). TLS vekili açıksa `$C` yerine `CT="$C -f compose.tls.yml --profile ffcore-tls"` kullanılır ve
 kurulum komutuna `FFCORE_TLS=1` eklenir.
 
 8. **Koşan iş kalmasın.** Konsolda her veri kaynağının ve bilgi tabanının koşu listesinde
