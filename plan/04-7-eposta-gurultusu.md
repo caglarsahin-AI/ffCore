@@ -12,7 +12,8 @@
 
 1. Kesme işaretinden (`'` ve `’`) sonraki Türkçe ek İngilizce işlev sözcüğü sayılmaz. Türkçe sayımda `'da`/`'de` bugünkü gibi kalır.
 2. Tek bir rastlantı vuruşu (`on` gibi) metnin dilini "izin verilmeyen" yapmaz. Kapı 2'nin `_has_prose` kuralıyla aynı ölçü: en az iki farklı işlev sözcüğü.
-3. Başka dildeki metinler (Almanca, Fransızca, Özbekçe, Azerice; mevcut testlerdekiler dahil) bugünkü gibi reddedilir. Yeni eşik ayarı yok.
+3. **Karışık kayıt (ek, 15 Aralık 2026; sunucu ölçümü).** Dil kuralının elediği dört gerçek kaydın hiçbirinde ek vuruşu yok (`suffix_as_en=0`). Hepsinde iki oran da 0,05'in altında, İngilizcesi Türkçesinden yüksek; yabancı harf yok, Türkçe harf var; 3, 5, 14 ve 17 farklı Türkçe işlev sözcüğü geçiyor (246-1013 sözcük). Teknik İngilizceyle karışık Türkçe gibi görünüyorlar. Kural: iki oran da eşiğin altındayken yabancı harf yoksa, Türkçeye özgü harf (`ğ ı ş İ`) varsa ve en az üç farklı Türkçe işlev sözcüğü geçiyorsa metin Türkçe sayılır. Kapı 2 değişmez: 2000 karakterden uzun olan `flagged` ile girer, gürültü parçaları parça kapısında kalır. Deneme: `state/evidence/04-7-mixed-language-probe.log`.
+4. Başka dildeki metinler (Almanca, Fransızca, Özbekçe, Azerice; mevcut testlerdekiler dahil) bugünkü gibi reddedilir. Yeni eşik ayarı yok.
 
 ## B. E-posta temizliği (FOLLOWUP-295)
 
@@ -33,6 +34,7 @@
 | # | Kriter | Kanıt |
 |---|---|---|
 | 1 | `ATM'in`, `POS'a`, `on` içeren Türkçe kısa kayıt Kapı 1'den geçer; yabancı dil örnekleri ve mevcut kapı testleri aynı sonucu verir | birim, önce kırmızı |
+| 1b | A.3: ölçülen dört kayda benzeyen uydurma karışık metinler Kapı 1'den geçer; saf İngilizce günlük ve öteki diller aynı sonucu verir | birim, önce kırmızı |
 | 2 | Aynı ileti gövdede, iki ekte ve alıntıda: metinde bir kez; yalnız alıntıda olan ileti duruyor | birim + integration |
 | 3 | Türkçe ve İngilizce başlık biçimleri, iç içe üç düzey zincir, HTML gövde | birim |
 | 4 | İmza ve uyarı gider; olumsuz örnekler (imza sonrası içerik, "Saygılarımla" geçen sıradan metin, numaralı adımlar, kod, tablo) aynen kalır | birim |
