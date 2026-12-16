@@ -691,6 +691,7 @@ async def ingest_document(
             # 19: raw stays byte for byte; silver (and text_raw beside it) is masked before it
             # is written, so gold and the model only ever see the masked text (K-M3S-0003).
             text_md = await masking(text_md)
+            document.meta = ingest_mask.refresh_metadata(document.meta)
         body = clean_markdown(text_md, turkish=settings.text_normalize_tr)
         if masking is not None:
             body = await masking(body)

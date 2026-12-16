@@ -22,9 +22,10 @@ from ffcore.guardrails.recognizers.regex import recognize
 TextFilterName = Literal["pii_regex", "pii_ner"]
 
 # Bump when the categories or recognizers change: the label changes, so does text_hash.
-PII_REGEX_VERSION = 1
+# 2: a card number beside other digits (FOLLOWUP-316); `pii_ner` holds the same recognizers.
+PII_REGEX_VERSION = 2
 PII_REGEX_CATEGORIES = ("EMAIL_ADDRESS", "TR_PHONE", "TR_NATIONAL_ID", "TR_IBAN", "CREDIT_CARD")
-PII_NER_VERSION = 1
+PII_NER_VERSION = 2
 PII_NER_CATEGORIES = ("PERSON",)
 
 
@@ -92,6 +93,26 @@ _FILTERS = {"pii_regex": PiiRegexFilter(), "pii_ner": PiiNerFilter()}
 # `kb_id` is the knowledge base's random UUID: about 1 in 430 has hex groups that read as a
 # Luhn-valid card number, which stopped the ingest and rewrote the id (FOLLOWUP-248).
 UNMASKED_KEYS = frozenset({"kb_id", "source", "source_item_id", "text_filter"})
+
+
+def refresh_metadata(metadata: dict) -> dict:
+    """The metadata of a document masked by an older version of its filter, masked by today's
+    (FOLLOWUP-316): it is masked when the document is registered, and a silver rebuild does not
+    register it again. Regex only: person names were masked then, and that has not changed."""
+    current = resolve(str(metadata["text_filter"]).split("@", 1)[0]).label
+    if metadata["text_filter"] == current:
+        return metadata
+    counts = Counter(metadata.get("text_filter_meta_counts") or {})
+
+    def one(value):
+        if isinstance(value, str):
+            masked, found = _FILTERS["pii_regex"].apply(value)
+            counts.update(found)
+            return masked
+        return [one(v) for v in value] if isinstance(value, list) else value
+
+    fresh = {k: (v if k in UNMASKED_KEYS else one(v)) for k, v in metadata.items()}
+    return {**fresh, "text_filter": current, "text_filter_meta_counts": dict(counts)}
 
 
 async def mask_metadata(f: TextFilter, metadata: dict) -> tuple[dict, Counter]:
