@@ -14,11 +14,11 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from ffcore.core import db
 from ffcore.guardrails.findings import Finding
 from ffcore.knowledge import ingest, ingest_mask, jobs
 from ffcore.sources import engine
 from tests.integration import sources_support
+from tests.integration.engines import worker_engine
 from tests.integration.sources_support import (
     PROSE,
     create_fs_source,
@@ -218,8 +218,7 @@ def _raw_only(w):
     assert function == engine.SYNC_RAW_JOB
 
     async def go():
-        db.configure(w["database_url"], pooled=True)
-        try:
+        async with worker_engine(w["database_url"]):
             return await engine.run_raw(
                 uuid.UUID(run_id),
                 settings=w["settings"],
@@ -227,9 +226,6 @@ def _raw_only(w):
                 ingest_queue=w["ingest_queue"],
                 http=None,
             )
-        finally:
-            await db._engine.dispose()
-            db.configure(w["database_url"], pooled=False)
 
     return asyncio.run(go())
 

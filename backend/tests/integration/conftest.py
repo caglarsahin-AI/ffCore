@@ -4,6 +4,7 @@ Run in the tools container: docker compose --profile test --profile qdrant up -d
 docker compose run --rm tools make test-int (docs/gelistirme-ortami.md).
 """
 
+import asyncio
 import os
 import socket
 import subprocess
@@ -183,8 +184,10 @@ def app(database_url, app_settings):
     from ffcore.core import db
     from ffcore.core.config import get_settings
     from ffcore.main import app
+    from tests.integration.engines import connect_once
 
     db.configure(database_url, pooled=False)
+    asyncio.run(connect_once(db.get_engine()))
     app.dependency_overrides[get_settings] = lambda: app_settings
     yield app
     app.dependency_overrides.clear()
