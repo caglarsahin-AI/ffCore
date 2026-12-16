@@ -833,6 +833,36 @@
     "reindexFull": "Yalnızca değişenler değil, tüm belgeler",
     "reindex": "Yeniden üret",
     "reindexStarted": "{count, plural, one {# belge yeniden üretiliyor.} other {# belge yeniden üretiliyor.}}",
+    "perPage": "Sayfa başına",
+    "range": "{from}-{to} / {total}",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "rebuild": {
+      "title": "Son yeniden üretim",
+      "states": {
+        "queued": "Başlamayı bekliyor",
+        "running": "Sürüyor",
+        "completed": "Tamamlandı",
+        "completedWithFailures": "{count, plural, one {Bitti, # belge başarısız} other {Bitti, # belge başarısız}}",
+        "failed": "Bitmeden durdu"
+      },
+      "stale": "10 dakikadır hareket yok. Worker uzun bir belgeyle ya da başka bir işle meşgul olabilir veya durmuş olabilir.",
+      "scope": "Belgeler",
+      "scopes": {
+        "silverFull": "Tüm belgeler",
+        "silverOpen": "Yalnızca başarısız, zaman aşımına uğramış ve bekleyen belgeler",
+        "goldFull": "Metni olan tüm belgeler",
+        "goldIndexed": "Yalnızca indekslenmiş belgeler",
+        "preset": "{preset} ön ayarının belgeleri"
+      },
+      "done": "İşlenen",
+      "doneOf": "{done, number} / {documents, number}",
+      "failed": "Başarısız",
+      "requested": "İstendi",
+      "started": "Başladı",
+      "finished": "Bitti",
+      "error": "Hata kodu"
+    },
     "outcomeLine": "{file}: {outcome}",
     "source": "Kaynak",
     "sourceUpload": "Yüklendi",

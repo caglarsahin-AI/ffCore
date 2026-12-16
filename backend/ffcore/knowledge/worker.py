@@ -5,15 +5,17 @@ Converts in its bounded process pool, gates and chunks, and asks the API for emb
 document row the API has not committed yet is retried a few times, then fails loudly.
 """
 
+import asyncio
 import logging
 import uuid
+from datetime import UTC, datetime
 
 from sqlalchemy.exc import SQLAlchemyError
 
 from ffcore.core import db
 from ffcore.core.config import get_settings
 from ffcore.core.logging import configure_logging
-from ffcore.knowledge import ingest, jobs
+from ffcore.knowledge import ingest, jobs, reindex_status
 from ffcore.knowledge.jobs import get_vector_store
 from ffcore.models.knowledge import Document
 
@@ -67,8 +69,34 @@ async def reindex_job(
     """Rebuilds a knowledge base's layer in slices (16-6): after `jobs.SLICE_S` the rest goes to
     the end of the queue as a new job. `progress` is what the slices before this one did."""
     settings = get_settings()
+    first = progress is None
     progress = progress or {"id": ctx["job_id"], "slice": 0, "position": None}
-    slicing = {"position": progress["position"], "slice_s": jobs.SLICE_S}
+    tracker = reindex_status.Tracker(
+        uuid.UUID(kb_id), progress["id"], progress.get("documents", 0), progress.get("failed", 0)
+    )
+    try:
+        if first:
+            enqueued = ctx.get("enqueue_time") or datetime.now(UTC)
+            await tracker.start(layer, full, preset, enqueued)
+        done = await _reindex_part(
+            ctx, settings, tracker, progress, kb_id, layer, full, accept_personnel_data, preset
+        )
+        if done["finished"]:
+            await tracker.completed()
+        return done
+    except (Exception, asyncio.CancelledError) as exc:
+        await tracker.stopped(exc)
+        raise
+
+
+async def _reindex_part(
+    ctx, settings, tracker, progress, kb_id, layer, full, accept_personnel_data, preset
+) -> dict:
+    slicing = {
+        "position": progress["position"],
+        "slice_s": jobs.SLICE_S,
+        "on_progress": tracker.progress,
+    }
     store = get_vector_store(settings)
     client = ingest.HttpEmbedClient(settings)
     if layer == "gold":
@@ -93,10 +121,11 @@ async def reindex_job(
         )
     done = {
         name: progress.get(name, 0) + getattr(report, name)
-        for name in ("documents", "reused", "embedded")
+        for name in ("documents", "reused", "embedded", "failed")
     }
     finished = report.position is None
     if not finished:
+        await tracker.write()  # before the rest is queued: another worker may take it at once
         rest = {
             **done,
             "id": progress["id"],

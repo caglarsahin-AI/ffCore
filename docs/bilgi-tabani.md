@@ -38,6 +38,32 @@ attachment texts, the title and the metadata before silver and the database, bec
 hold them. Raw keeps them, and `normalizer_config_id` does not change: such a text never reached
 the index before.
 
+**State of a rebuild (10-5).** The knowledge base keeps its latest rebuild in `last_reindex`
+(`GET …/knowledge-bases/{kb_id}`), from the console, the API or the command line; the console shows
+it under **Rebuild a layer**. `documents` is the number in scope when it was asked for (counted
+again when it starts), `done` the number processed, `failed` the ones that did not succeed. Open
+the document list or the ingest report to see which. The state is:
+
+- `queued`: waits for the worker, which does one ingest job at a time.
+- `running`: the counters move after each document, at most every 5 seconds. The console says so
+  when nothing moved for 10 minutes: one long document can take up to 50 minutes, or the worker
+  has stopped (check its log).
+- `completed`: every document had its turn. With `failed` above 0 the console does not say
+  "Completed" but how many failed.
+- `failed`: the rebuild itself stopped; `error` is the code. Documents done until then stay done.
+
+A newer request takes the place of an older one in this record; the older job still runs to its
+end. The counts cover every document of the knowledge base, also the ones a reader may not open;
+the record holds no names and no content.
+
+**Which documents a rebuild takes.** Silver: the failed, timed-out and waiting ones, with
+`FULL=1` every document. Gold: the indexed ones, with `FULL=1` every document that has silver
+text, also after a failure, except where the failed document's silver text is of an older version (04-8). The answer of `POST …/reindex` gives this number.
+
+**Document list.** `GET …/documents?limit=1-200&offset=N` gives one page, ordered by file name,
+with `total`; `document_id=<id>` gives the page that holds that document. Without `limit` the
+answer has every document. `total` counts only the documents the caller may read.
+
 A silver rebuild converts a document's attachments again with it, in the order of its first ingest
 (04-6). An attachment whose raw file is gone is recorded as `file_missing` and the rest goes on; a
 full raw run of its data source brings the file back. The attachments of one document share 20

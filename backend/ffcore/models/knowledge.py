@@ -93,6 +93,8 @@ class KnowledgeBase(Timestamps, Base):
     default_filter: Mapped[dict] = mapped_column(JSONB, server_default=sql_text("'{}'::jsonb"))
     normalizer_config_id: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(Text, server_default=sql_text("'active'"))
+    # 10-5: the latest rebuild, `knowledge/reindex_status.py`; null: none was recorded.
+    last_reindex: Mapped[dict | None] = mapped_column(JSONB)
     created_by: Mapped[str] = mapped_column(Text)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

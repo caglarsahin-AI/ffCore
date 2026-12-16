@@ -355,6 +355,12 @@ def test_16_6_reindex_job_queues_the_rest_once(worker, monkeypatch):
     monkeypatch.setattr(ingest, "HttpEmbedClient", lambda settings: None)
     monkeypatch.setattr(worker, "get_vector_store", lambda settings: None)
     monkeypatch.setattr(worker, "get_settings", lambda: SimpleNamespace(arq_queue_ingest="ingest"))
+
+    async def no_status(self, *args, **kwargs):  # 10-5: tested on a database
+        return None
+
+    for name in ("start", "write"):
+        monkeypatch.setattr(worker.reindex_status.Tracker, name, no_status)
     ctx, kb = {"redis": Redis(), "job_id": "root"}, str(uuid.uuid4())
     first = asyncio.run(worker.reindex_job(ctx, kb, "gold", True))
     again = asyncio.run(worker.reindex_job(ctx, kb, "gold", True))  # arq ran the job again
@@ -364,5 +370,5 @@ def test_16_6_reindex_job_queues_the_rest_once(worker, monkeypatch):
     assert (queue, function) == ("ingest", "reindex_job")
     assert args[:5] == (kb, "gold", True, False, None)
     last = asyncio.run(worker.reindex_job({**ctx, "job_id": "root:1"}, *args))
-    assert last == {"documents": 4, "reused": 2, "embedded": 2, "finished": True}
+    assert last == {"documents": 4, "reused": 2, "embedded": 2, "failed": 0, "finished": True}
     assert calls == [None, None, "p"]

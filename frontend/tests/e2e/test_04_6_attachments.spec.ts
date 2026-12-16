@@ -28,7 +28,7 @@ for (const theme of THEMES) {
       await useTheme(page, theme);
       await signIn(page, superadmin.email);
       await selectProject(context, baseURL!, alpha.id);
-      await page.route("**/documents", async (route) => {
+      await page.route("**/documents?*", async (route) => {
         const answer = await route.fetch();
         if (route.request().method() !== "GET") return route.fulfill({ response: answer });
         const body = (await answer.json()) as { data: Record<string, unknown>[] };

@@ -5,18 +5,20 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { CheckField, FieldShell, SELECT } from "@/components/form-parts";
+import { ReindexStatusView } from "@/components/reindex-status";
 import { useAccess } from "@/components/session-provider";
 import { Button } from "@/components/ui/button";
 import { useReportError } from "@/components/use-report-error";
 import { WriteGate } from "@/components/write-gate";
 import { useReindex } from "@/lib/api/knowledge-queries";
-import type { ReindexRequest } from "@/lib/api/knowledge-queries";
+import type { ReindexRequest, ReindexStatus } from "@/lib/api/knowledge-queries";
 
 const LAYERS = ["silver", "gold"] as const satisfies readonly ReindexRequest["layer"][];
 
 // "Rebuild a layer" (D3): silver from raw or gold from silver, changed documents or all of them.
+// Under the form: what the latest rebuild does or how it ended (10-5).
 // In read mode the fields are disabled too, not only the button (review r1 MINOR-2).
-export function ReindexForm({ projectId, kbId }: { projectId: string; kbId: string }) {
+export function ReindexForm({ projectId, kbId, last }: { projectId: string; kbId: string; last?: ReindexStatus | null }) {
   const t = useTranslations("Documents");
   const tLayers = useTranslations("Documents.layers");
   const reindex = useReindex(projectId, kbId);
@@ -58,6 +60,7 @@ export function ReindexForm({ projectId, kbId }: { projectId: string; kbId: stri
           </Button>
         </WriteGate>
       </fieldset>
+      {last && <ReindexStatusView status={last} />}
     </section>
   );
 }

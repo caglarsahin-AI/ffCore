@@ -128,7 +128,7 @@ function Loaded({ projectId, knowledgeBase }: { projectId: string; knowledgeBase
           </TabsList>
           <TabsContent value="documents" className="flex flex-col gap-4 pt-2">
             <DocumentUpload projectId={projectId} kbId={knowledgeBase.id} />
-            <ReindexForm projectId={projectId} kbId={knowledgeBase.id} />
+            <ReindexForm projectId={projectId} kbId={knowledgeBase.id} last={knowledgeBase.last_reindex} />
             <DocumentTable projectId={projectId} kbId={knowledgeBase.id} />
           </TabsContent>
           <TabsContent value="search" className="pt-2">

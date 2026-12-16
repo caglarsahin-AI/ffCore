@@ -26,6 +26,21 @@ if anything.
   full gold rebuild, not by **New and changed**: 0.2.4 marked them as done.
 - **No change** to the database, the API schema, the `.env` keys or `normalizer_config_id`.
 
+## 2026-12-16 · 10-5 · Document list in pages, and a rebuild that shows its state
+
+- **Document list:** the console shows 20 or 50 documents per page. `GET …/documents` takes
+  `limit`, `offset` and `document_id`, and answers with `total`, `limit` and `offset`. Without
+  `limit` it still gives every document, now ordered by file name and then id.
+- **Rebuild a layer:** its state stays on the knowledge base page after a reload: layer, which
+  documents, how many are done and failed, start and end. It is `last_reindex` in the knowledge
+  base answer, also for a rebuild from the command line.
+- **Fixed:** `documents` in the answer of `POST …/reindex` was the number of all documents; it is
+  now the number the rebuild takes.
+- **What to do:** one Alembic revision (`10_0001`, adds the nullable column
+  `knowledge_bases.last_reindex`); run the migration before the new API and worker start. No new
+  `.env.example` key. A rebuild from before the upgrade has no state. Details:
+  [bilgi-tabani.md](bilgi-tabani.md).
+
 ## 2026-12-15 · 04-7 · Mail noise and the language rule
 
 - **What:** E-mail text (`.msg`, `.eml`, and mails pasted into a record with their header block)

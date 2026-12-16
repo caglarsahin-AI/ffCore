@@ -833,6 +833,36 @@
     "reindexFull": "All documents, not only changed ones",
     "reindex": "Rebuild",
     "reindexStarted": "{count, plural, one {Rebuilding # document.} other {Rebuilding # documents.}}",
+    "perPage": "Per page",
+    "range": "{from}-{to} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "rebuild": {
+      "title": "Latest rebuild",
+      "states": {
+        "queued": "Waiting to start",
+        "running": "Running",
+        "completed": "Completed",
+        "completedWithFailures": "{count, plural, one {Finished, # document failed} other {Finished, # documents failed}}",
+        "failed": "Stopped before the end"
+      },
+      "stale": "No activity for 10 minutes. The worker may be busy with a long document or another job, or it may have stopped.",
+      "scope": "Documents",
+      "scopes": {
+        "silverFull": "All documents",
+        "silverOpen": "Failed, timed-out and waiting documents only",
+        "goldFull": "All documents with text",
+        "goldIndexed": "Indexed documents only",
+        "preset": "Documents of the preset {preset}"
+      },
+      "done": "Processed",
+      "doneOf": "{done, number} / {documents, number}",
+      "failed": "Failed",
+      "requested": "Requested",
+      "started": "Started",
+      "finished": "Finished",
+      "error": "Error code"
+    },
     "outcomeLine": "{file}: {outcome}",
     "source": "Source",
     "sourceUpload": "Uploaded",

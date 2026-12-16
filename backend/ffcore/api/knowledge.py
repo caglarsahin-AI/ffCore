@@ -15,7 +15,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Header, Query, Request, UploadFile, status
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, func, or_, select, tuple_
 
 from ffcore.api.common import (
     ERROR_RESPONSES,
@@ -52,7 +52,16 @@ from ffcore.core.audit import audited
 from ffcore.core.auth import ROLE_ORDER, Actor, authorize, require_role
 from ffcore.core.config import Settings, get_settings
 from ffcore.core.errors import ApiError
-from ffcore.knowledge import ingest, jobs, raw_staging, removal, report, search, thresholds
+from ffcore.knowledge import (
+    ingest,
+    jobs,
+    raw_staging,
+    reindex_status,
+    removal,
+    report,
+    search,
+    thresholds,
+)
 from ffcore.knowledge.chunking import ChunkSettings
 from ffcore.knowledge.normalize import normalizer_config_id
 from ffcore.knowledge.store import PgKnowledgeStore
@@ -404,21 +413,52 @@ async def delete_knowledge_base(
 
 @router.get("/{kb_id}/documents", response_model=DocumentList)
 async def list_documents(
-    project_id: UUID, kb_id: UUID, request: Request, actor: Reader, session: SessionDep
+    project_id: UUID,
+    kb_id: UUID,
+    request: Request,
+    actor: Reader,
+    session: SessionDep,
+    limit: Annotated[
+        int | None,
+        Query(ge=1, le=200, description="Documents per page. Omitted: every document."),
+    ] = None,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    document_id: Annotated[
+        UUID | None,
+        Query(
+            description="With `limit`: the page that holds this document, whatever `offset` says. "
+            "A document that the caller cannot read or that does not exist changes nothing."
+        ),
+    ] = None,
 ):
     kb = await _kb(session, project_id, kb_id)
+    readable = (
+        Document.kb_id == kb.id,
+        Document.deleted_at.is_(None),
+        visible(acl_for(request, actor)),
+    )
+    count = select(func.count()).select_from(Document).where(*readable)
+    if limit is not None and document_id is not None:
+        place = tuple_(Document.filename, Document.id)
+        wanted = select(Document.filename, Document.id).where(Document.id == document_id, *readable)
+        if (found := (await session.execute(wanted)).one_or_none()) is not None:
+            before = await session.scalar(count.where(place < tuple_(*found)))
+            offset = before // limit * limit
     documents = (
         await session.scalars(
             select(Document)
-            .where(
-                Document.kb_id == kb.id,
-                Document.deleted_at.is_(None),
-                visible(acl_for(request, actor)),
-            )
-            .order_by(Document.filename)
+            .where(*readable)
+            .order_by(Document.filename, Document.id)
+            .limit(limit)
+            .offset(offset)
         )
     ).all()
-    return DocumentList(data=await _documents_out(session, list(documents)))
+    return DocumentList(
+        data=await _documents_out(session, list(documents)),
+        total=await session.scalar(count),
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.post(
@@ -751,18 +791,15 @@ async def reindex_knowledge_base(
             await ingest.check_reindex_silver(kb.id, full=body.full, preset=body.preset)
         except ingest.ReindexRefused as exc:
             raise conflict(exc.code, str(exc)) from None
+    scope = (body.layer.value, body.full, body.preset)
+    documents = await ingest.reindex_document_count(kb.id, *scope)
     if body.preset is not None:
-        documents = await ingest.preset_document_count(kb.id, body.preset)
         job_id = await queue.enqueue(
             "reindex_job", str(kb.id), body.layer.value, body.full, False, body.preset
         )
     else:
-        documents = await session.scalar(
-            select(func.count())
-            .select_from(Document)
-            .where(Document.kb_id == kb.id, Document.deleted_at.is_(None))
-        )
         job_id = await queue.enqueue("reindex_job", str(kb.id), body.layer.value, body.full)
+    await reindex_status.queued(session, kb.id, job_id, *scope, documents)
     return ReindexAccepted(
         job_id=job_id, layer=body.layer, full=body.full, preset=body.preset, documents=documents
     )

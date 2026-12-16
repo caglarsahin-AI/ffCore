@@ -283,6 +283,21 @@ export interface components {
         DocumentList: {
             /** Data */
             data: components["schemas"]["DocumentOut"][];
+            /**
+             * Total
+             * @description Documents the caller may read, on every page together.
+             */
+            total: number;
+            /**
+             * Limit
+             * @description As asked; null: the answer is not paged.
+             */
+            limit: number | null;
+            /**
+             * Offset
+             * @description Where this page starts.
+             */
+            offset: number;
         };
         /** DocumentOut */
         DocumentOut: {
@@ -659,6 +674,8 @@ export interface components {
             document_count: number;
             /** Chunk Count */
             chunk_count: number;
+            /** @description Null: no rebuild was recorded. */
+            last_reindex: components["schemas"]["ReindexStatus"] | null;
             /**
              * Created At
              * Format: date-time
@@ -781,6 +798,55 @@ export interface components {
              * @description Targeted reconversion (silver only): only the documents one problem hit. encoding (encoding_undecodable), timeout, mhtml, video (video_disabled), engine:<convert_engine>.
              */
             preset?: string | null;
+        };
+        /**
+         * ReindexStatus
+         * @description The latest rebuild of a knowledge base. The counts cover every document it takes, also the
+         *     ones the caller may not read.
+         */
+        ReindexStatus: {
+            /** Job Id */
+            job_id: string;
+            layer: components["schemas"]["ReindexLayer"];
+            /** Full */
+            full: boolean;
+            /** Preset */
+            preset: string | null;
+            /**
+             * Status
+             * @description completed: every document had its turn; `failed` counts the ones that did not succeed. failed: the rebuild itself stopped, `error` is the code.
+             * @enum {string}
+             */
+            status: "queued" | "running" | "completed" | "failed";
+            /**
+             * Documents
+             * @description Documents in scope.
+             */
+            documents: number;
+            /**
+             * Done
+             * @description Documents that had their turn, the failed ones included.
+             */
+            done: number;
+            /** Failed */
+            failed: number;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /** Started At */
+            started_at: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description The last sign of the rebuild.
+             */
+            updated_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Error */
+            error: string | null;
         };
         /** RejectedChunk */
         RejectedChunk: {
@@ -1403,7 +1469,13 @@ export interface operations {
     };
     list_documents_api_v1_projects__project_id__knowledge_bases__kb_id__documents_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Documents per page. Omitted: every document. */
+                limit?: number | null;
+                offset?: number;
+                /** @description With `limit`: the page that holds this document, whatever `offset` says. A document that the caller cannot read or that does not exist changes nothing. */
+                document_id?: string | null;
+            };
             header?: never;
             path: {
                 project_id: string;
