@@ -609,6 +609,7 @@ of a source whose knowledge base is gone fails `kb_deleted` and writes nothing.
 | `POST /{id}/empty` | project admin: queue an emptying run (no request to the source) → 202 with the run (`empty: true`) |
 | `GET /{id}/runs`, `GET /{id}/runs/{run_id}`, `POST …/cancel` | history, one run, cancel |
 | `GET /{id}/items?state=&errors=&skipped=` | items, their document, Kapı 0 and last error |
+| `GET /{id}/document-status` | how many active items have their document indexed, skipped, failed, timed out, in progress or not loaded |
 | `GET`, `PUT /{id}/acl-mappings` | permission mappings (PUT replaces the list) |
 | `GET /{id}/acl-groups` | groups the source reported on live items, item count, mapped (project admin) |
 
