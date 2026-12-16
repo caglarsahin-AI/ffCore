@@ -16,6 +16,7 @@ import pytest
 
 from ffcore.guardrails.findings import Finding
 from ffcore.knowledge import ingest, ingest_mask, jobs
+from ffcore.knowledge.convert.types import failed
 from ffcore.sources import engine
 from tests.integration import sources_support
 from tests.integration.engines import worker_engine
@@ -420,3 +421,37 @@ def test_316_a_full_silver_run_masks_the_title_of_an_older_filter_again(src_worl
     shown = pg.execute("SELECT breadcrumb FROM documents WHERE kb_id = %s", (w["kb"],)).fetchone()
     for text in (Path(silver_path).read_text(encoding="utf-8"), chunks, shown[0]):
         assert "1111" not in text and "[CREDIT_CARD]" in text
+
+
+def test_316_r1_a_document_that_cannot_be_converted_gets_its_title_masked(src_world, pg, fake_ner):
+    w = src_world
+    card = "4111 1111 1111 1111"
+    write_tree(w["root"], {"izin.md": document_text("İzin", "Metin.")})
+    source = create_fs_source(w, text_filter="pii_ner")
+    sync(w, source["id"])
+    drain(w)
+    pg.execute(
+        "UPDATE documents SET breadcrumb = %s::text, metadata = metadata || jsonb_build_object("
+        "'title', %s::text, 'breadcrumb', %s::text, 'text_filter', 'pii_ner@1') WHERE kb_id = %s",
+        (card, f"{card} 12/26", f"{card} 12/26", w["kb"]),
+    )
+    (document_id,) = pg.execute("SELECT id FROM documents WHERE kb_id = %s", (w["kb"],)).fetchone()
+
+    async def convert_again():
+        settings = w["settings"]
+        async with worker_engine(w["database_url"]):
+            return await ingest.ingest_document(
+                document_id,
+                settings=settings,
+                store=jobs.get_vector_store(settings),
+                embed_client=ingest.LocalEmbedClient(settings),
+                convert=lambda *a: failed("test", "test_failed", "no conversion in this test"),
+            )
+
+    report = asyncio.run(convert_again())
+    assert report.status == "failed"
+    meta, shown = pg.execute(
+        "SELECT metadata, breadcrumb FROM documents WHERE id = %s", (document_id,)
+    ).fetchone()
+    assert meta["title"] == "[CREDIT_CARD] 12/26" and meta["text_filter"] == "pii_ner@2"
+    assert "1111" not in shown and "[CREDIT_CARD]" in shown

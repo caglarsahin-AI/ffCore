@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from ffcore.guardrails.recognizers.regex import luhn_valid, recognize
+from ffcore.guardrails.recognizers.regex import luhn_valid, recognize, tc_valid
 from ffcore.knowledge import ingest_mask
 
 VISA, GROUPED = "4111111111111111", "4111 1111 1111 1111"
@@ -104,7 +104,8 @@ def test_316_other_digits_are_not_a_card(text):
 
 
 def test_316_a_long_run_of_digits_stays_fast():
-    for text in ("4" * 200_000, "4111 " * 40_000, "1-" * 100_000, "12 " * 70_000):
+    cards_and_ids = f"kimlik 10000000146 {GROUPED} 12/26, " * 5_000
+    for text in ("4" * 200_000, "4111 " * 40_000, "1-" * 100_000, "12 " * 70_000, cards_and_ids):
         started = time.perf_counter()
         recognize(text)
         assert time.perf_counter() - started < 5
@@ -129,3 +130,93 @@ def test_316_metadata_of_an_older_filter_is_masked_again():
     assert new["text_filter"] == "pii_ner@2"
     assert new["text_filter_meta_counts"] == {"PERSON": 1, "CREDIT_CARD": 1}
     assert ingest_mask.refresh_metadata(new) is new
+
+
+def luhn_number(chance, prefix, length):
+    body = prefix + "".join(chance.choices("0123456789", k=length - len(prefix) - 1))
+    return next(body + c for c in "0123456789" if luhn_valid(body + c))
+
+
+def tc_number(chance):
+    while True:
+        value = str(chance.randrange(10**10, 10**11))
+        d = [int(c) for c in value[:9]]
+        tenth = (sum(d[::2]) * 7 - sum(d[1::2])) % 10
+        value = value[:9] + str(tenth) + str((sum(d) + tenth) % 10)
+        if tc_valid(value):
+            return value
+
+
+def open_digits(text, secret):
+    """The digits of `secret` (it stands once in `text`) outside every finding."""
+    at = text.index(secret)
+    covered = {n for f in recognize(text) for n in range(f.start, f.end)}
+    return "".join(c for n, c in enumerate(secret, at) if c.isdigit() and n not in covered)
+
+
+@pytest.mark.parametrize(
+    "shape", ["Kimlik {tc} {card}", "Kimlik {card} {tc}", "Kimlik {tc}-{card}"]
+)
+def test_316_r1_a_national_id_beside_a_card_leaves_no_digit_open(shape):
+    """The id scores higher: a card that joined its digits by chance was dropped whole."""
+    chance = random.Random(49)
+    for _ in range(3000):
+        card = grouped(luhn_number(chance, "4", 16))
+        text = shape.format(tc=tc_number(chance), card=card)
+        assert open_digits(text, card) == "", text
+
+
+@pytest.mark.parametrize(("prefix", "length"), [("62", 19), ("67", 18), ("67", 19), ("9", 16)])
+def test_316_r1_a_long_card_alone_is_covered_to_its_last_digit(prefix, length):
+    """16 of its digits can be a card by chance; the others stayed open."""
+    chance = random.Random(50)
+    for _ in range(2000):
+        number = luhn_number(chance, prefix, length)
+        card = " ".join(number[n : n + 4] for n in range(0, length, 4))
+        assert open_digits(f"no: {card}.", card) == "", card
+
+
+@pytest.mark.parametrize("space", ["\u00a0", "\u202f"])
+def test_316_r1_a_no_break_space_is_a_space(space):
+    card = GROUPED.replace(" ", space)
+    iban = "TR33 0006 1005 1978 6457 8413 26".replace(" ", space)
+    for text in (f"Kart {card}", f"Kart {card}{space}12/26"):
+        assert cards(text) == [card]
+    assert [(f.category, f.value) for f in recognize(f"IBAN {iban}")] == [("TR_IBAN", iban)]
+
+
+def test_316_r1_among_other_digits_luhn_and_the_prefix_both_count():
+    assert cards("4111 1111 1111 1112 12/26") == []  # not Luhn valid
+    other = luhn_number(random.Random(51), "9", 16)
+    assert cards(f"{grouped(other)} 12/26") == []  # Luhn valid, no such card
+    # Alone it is found, also in a text with a known card.
+    assert cards(f"{GROUPED}, {grouped(other)}") == [GROUPED, grouped(other)]
+
+
+@pytest.mark.parametrize("prefix", ["22", "27", "51", "55", "50", "67", "35", "62"])
+def test_316_r1_every_prefix_of_sixteen_digits(prefix):
+    card = grouped(luhn_number(random.Random(52), prefix, 16))
+    assert open_digits(f"{card} 12/26", card) == ""
+
+
+@pytest.mark.parametrize("prefix", ["30", "36", "38"])
+def test_316_r1_every_prefix_of_diners(prefix):
+    card = grouped(luhn_number(random.Random(53), prefix, 14))
+    assert open_digits(f"{card} 12/26", card) == ""
+
+
+def test_316_r1_small_groups_are_not_joined_to_a_card():
+    # 4111 111 111 111 111 and 4111 1111 1111 111 1: no card is written like this beside digits.
+    assert cards("4111 111 111 111 111 12/26") == []
+    assert cards("4111 1111 1111 111 1 12/26") == []
+
+
+def test_316_r1_metadata_lists_and_ids():
+    old = {
+        "labels": ["özet", f"{GROUPED} 12/26"],
+        "data_source_id": "5d3c2b1a-0f9e-4e8d-4111-111111111111",
+        "text_filter": "pii_regex@1",
+    }
+    new = ingest_mask.refresh_metadata(old)
+    assert new["labels"] == ["özet", "[CREDIT_CARD] 12/26"]
+    assert new["data_source_id"] == old["data_source_id"]
