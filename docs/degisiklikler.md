@@ -14,7 +14,8 @@ if anything.
 - **Fixed:** a table longer than a chunk was cut in the middle of a row and lost its header. It is
   cut between rows and every chunk has the header.
 - **Fixed:** compressed draw.io files gave no text, and labels of shapes with properties were not
-  read. The labels of a drawing are now searched.
+  read. The labels of a drawing are now searched. In `.vsdx` files the text after a format mark was
+  missing too.
 - **Changed:** `CONVERT_MEMORY_LIMIT_MB` is 32768 by default (before 10240). It limits address
   space; `WORKER_MEM_LIMIT` (6g) still limits the real memory.
 - **Changed:** the `gate2` reason of an attachment that could not be converted is the code
