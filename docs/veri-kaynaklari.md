@@ -62,7 +62,8 @@ an outage does not go through the whole source. One success in between starts th
 broken file neither counts nor starts it again. The items after the fifth are not touched. Repair
 the service and start a silver run with **New and changed**: it takes the failed items and the
 rest, also after a full run (**All documents**), which opens every item before its first one. A
-schedule does the same at its next run. After a gold run start a full gold run.
+schedule does the same at its next run, also after a full run that you cancelled: set the schedule
+to manual first when the rest must not run. After a gold run start a full gold run.
 
 Do not restart the backend or the vector store during a long silver run: the backend computes the
 embeddings, and an outage of a few documents' length stops the run.

@@ -32,7 +32,8 @@ computed are reused. After a stopped silver rebuild of **All documents** do not 
 that option: it takes only the documents that failed, and the ones that were not reached keep their
 old text without a sign of it. (A data source's silver run goes on where it stopped:
 [veri-kaynaklari.md](veri-kaynaklari.md).) `vector_store_rejected` is different: the store is up
-and refuses this one document, so it counts as the document's own failure.
+and refuses this one document, so it counts as the document's own failure. A proxy in front of
+your own Qdrant must accept bodies of at least 32 MB, Qdrant's own limit; FFCore sends about 7 MB.
 
 A document whose current version could not be converted stays `failed` or `timeout`: a gold rebuild
 does not bring back the text of the version before. Its old silver file stays on disk until the
