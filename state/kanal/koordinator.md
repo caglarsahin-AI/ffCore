@@ -1222,3 +1222,6 @@ PayCore ölçümü (0.2.4, Confluence OCR silver, 1.160/1.197; PayCore koordinat
 
 ### K-106-0046 · 2026-12-17 · → tumu · NOT
 Jenkins 0.2.5 derlemesi bitti (kullanıcı iletti); iki imaj kimliği `deploy/offline/images.txt`'e yazıldı. Push kullanıcı onayı bekliyor; push edilen images.txt commit'i IMAGES_COMMIT olur.
+
+### K-106-0047 · 2026-12-17 · → tumu · NOT
+Kullanıcı onayıyla ("Evet, push et") main iki uzak depoda `1f39aa81`. **IMAGES_COMMIT = 1f39aa81** (0.2.5). Sırada kullanıcının sunucu kurulumu (SURUM_PAYCORE_TASIMA D).
