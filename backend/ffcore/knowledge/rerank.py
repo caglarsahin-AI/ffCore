@@ -12,6 +12,7 @@ from functools import lru_cache
 from typing import Any, Protocol
 
 from ffcore.core.config import Settings
+from ffcore.knowledge.embed import batches, padded, ready
 
 # Pair limit (query + chunk) in model tokens. FlagReranker's default is 512, which silently cut
 # the end of a full chunk (600 estimated tokens are ~700 real Turkish tokens; A-04a-0020: the
@@ -39,7 +40,7 @@ class BgeReranker:
             from ffcore.knowledge.models import hf_path
 
             # A local path, never a hub name: missing weights are ModelMissing (r1 MAJOR-6).
-            self._instance = FlagReranker(str(hf_path(self.model)), use_fp16=False)
+            self._instance = ready(FlagReranker(str(hf_path(self.model)), use_fp16=False))
         return self._instance
 
     def load(self) -> None:
@@ -49,13 +50,28 @@ class BgeReranker:
     def score_with_truncation(self, query: str, texts: list[str]) -> tuple[list[float], list[bool]]:
         if not texts:
             return [], []
-        pairs = [[query, t] for t in texts]
-        with self._lock:
+        import torch
+
+        # One call into the model per batch; FlagReranker's `compute_score` runs the first batch
+        # twice (FOLLOWUP-318). As there: the query keeps at most 3/4, then the text is cut.
+        with self._lock, torch.no_grad():
             model = self._load()
-            truncated = [len(model.tokenizer(query, t)["input_ids"]) > MAX_LENGTH for t in texts]
-            scores = model.compute_score(pairs, normalize=True, max_length=MAX_LENGTH)
-        values = [float(s) for s in (scores if isinstance(scores, list) else [scores])]
-        return values, truncated
+            tokenizer = model.tokenizer
+            full = tokenizer(query, add_special_tokens=False)["input_ids"]
+            asked = full[: MAX_LENGTH * 3 // 4]
+            frame = len(tokenizer.build_inputs_with_special_tokens([], []))
+            room = MAX_LENGTH - frame - len(asked)
+            rows, truncated = [], []
+            for text in texts:
+                ids = tokenizer(text, add_special_tokens=False)["input_ids"]
+                rows.append(tokenizer.build_inputs_with_special_tokens(asked, ids[:room]))
+                truncated.append(len(full) + len(ids) + frame > MAX_LENGTH)
+            scores = [0.0] * len(rows)
+            for batch in batches([len(row) for row in rows]):
+                logits = model.model(**padded(model, [rows[i] for i in batch])).logits
+                for i, score in zip(batch, torch.sigmoid(logits.view(-1).double()), strict=True):
+                    scores[i] = float(score)
+        return scores, truncated
 
     def score(self, query: str, texts: list[str]) -> list[float]:
         return self.score_with_truncation(query, texts)[0]

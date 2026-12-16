@@ -216,6 +216,8 @@ class Chunk(Base):
     # importing the models does not depend on settings.
     embedding = mapped_column(Vector(), nullable=True)
     embedding_model: Mapped[str | None] = mapped_column(Text)
+    # How many tokens the embedder read; NULL: 512, whatever the text held (before FOLLOWUP-319).
+    embed_max_tokens: Mapped[int | None] = mapped_column(Integer)
     # bge-m3 lexical weights {token_id: weight} (04b, K-04B-0002 S2): copied with a reused
     # vector and by migrate-vectors; NULL on rows written before 04b.
     sparse: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
