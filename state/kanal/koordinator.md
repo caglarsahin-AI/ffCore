@@ -1013,3 +1013,6 @@ r2 düzeltmeleri 31413f6c'de. Integration (04, 16, 19, 08t_22) iki profilde koş
 
 ### K-047-0010 · 2026-12-16 · → tumu · YIGIN-KAPA
 Paket: 04-7 · Yigin: ffcore-047 (`down -v`). Son commit 31413f6c; sonuçlar `state/evidence/04-7-r2-int-final-done.txt`. Kapanış incelemesi R-047-0003: APPROVE. FOLLOWUP-296'ya eklendi: etiketli satırda değer denetlenmiyor (`T: 192.168.10.25`), `0` ile başlayan yalın numara telefon sayılıyor, uyarı sözcüğü taşıyan İngilizce ya da geniş zamanlı bulgu silinebiliyor, etiketsiz `444 0 000` imzası kalıyor. main'e birleştirme kullanıcı onayı bekler.
+
+### K-047-0011 · 2026-12-16 · → tumu · MERGED
+Kullanıcı onayıyla ("Evet, main'e al") `feat/04-7-eposta-gurultusu` (31413f6c) yerel main'e alındı: 80adf5e5. Birleşmiş main'de lint temiz, birim + sözleşme iki profilde 3557 geçti (`025-main-*.log`); backend kodu integration'dan geçen 31413f6c ile aynı. Push, 0.2.5 sürüm hazırlığı ve etiket ayrı onay bekler.
