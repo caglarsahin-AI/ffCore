@@ -376,6 +376,9 @@ re-embeds everything.
 - Embedding: `EMBED_MODEL` (`BAAI/bge-m3`, dense 1024 + sparse) in the API process only, one
   call at a time, never on the event loop. The ingest worker calls `POST /internal/embed`.
   Changing the model means a migration for `EMBED_DIM` and `make reindex LAYER=gold FULL=1`.
+  The whole chunk is read (up to the model's 8192 tokens; `chunks.embed_max_tokens`). Vectors from
+  before 0.2.5 hold the first 512 tokens; those of longer chunks are made again by a full gold or
+  silver reindex.
 - Vector store: `VECTOR_BACKEND=pgvector` (default, `chunks.embedding` + HNSW) or `qdrant`
   (dense + sparse; compose profile `qdrant`, `QDRANT_URL`, and `qdrant` in
   `ALLOWED_INTERNAL_HOSTS`). No automatic choice and no fallback between them.

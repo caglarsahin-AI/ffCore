@@ -4,6 +4,23 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-16 · 318 · Embedding reads whole chunks, and computes once
+
+- **Fixed:** the embedding model read only the first 512 tokens of a chunk, while a chunk holds up to
+  600 (1.5 × the chunk size of the knowledge base), and nothing reported it. What stood after that
+  was shown and cited, but the vector half of the search did not know it. The whole chunk is read.
+- **Fixed:** embedding and reranking computed every small request twice and threw the first result
+  away. The same vectors and scores now take about half the time, when documents are loaded and in
+  every search.
+- **Changed:** a gold or silver reindex embeds a chunk again when its stored vector was cut; the
+  vectors of shorter chunks are still taken over.
+- **Changed:** recalled memories and SQL examples are looked up with the first 3000 characters of the
+  message.
+- **What to do:** one Alembic revision (`10_0003`, adds the nullable column
+  `chunks.embed_max_tokens`); run the migration before the new API and worker start. A full silver
+  run (**All documents**) also repairs the cut vectors; without one, `make reindex LAYER=gold FULL=1`
+  does. Details: [bilgi-tabani.md](bilgi-tabani.md) "Embedding and search".
+
 ## 2026-12-16 · 316 · Card numbers next to other digits are masked
 
 - **Fixed:** a card number with an expiry date, a CVV, a date or another number next to it
