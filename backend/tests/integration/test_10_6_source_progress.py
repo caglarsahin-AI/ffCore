@@ -271,7 +271,7 @@ def test_10_6_migration_round_trip(scratch_db):
         ).fetchone()
 
     heads = [line for line in db.run("heads").splitlines() if line.strip()]
-    assert len(heads) == 1 and heads[0].startswith("10_0002")
+    assert len(heads) == 1 and heads[0].startswith("10_0003")
     assert column() == ("integer", "YES")
     db.alembic("downgrade", "10_0001")
     assert column() is None

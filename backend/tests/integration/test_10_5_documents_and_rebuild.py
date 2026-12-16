@@ -322,7 +322,7 @@ def test_10_5_migration_round_trip(scratch_db):
         ).fetchone()
 
     heads = [line for line in db.run("heads").splitlines() if line.strip()]
-    assert len(heads) == 1 and heads[0].startswith("10_0002")
+    assert len(heads) == 1 and heads[0].startswith("10_0003")
     assert tuple(column()) == ("jsonb", "YES")
     db.alembic("downgrade", "16_0003")
     assert column() is None
