@@ -89,7 +89,12 @@ def world(monkeypatch):
         ),
     )
     w = SimpleNamespace(
-        rows={SyncRun: run, DataSource: source}, run=run, queue=Queue(), seen=[], fail=set()
+        rows={SyncRun: run, DataSource: source},
+        run=run,
+        queue=Queue(),
+        seen=[],
+        fail=set(),
+        opened=0,
     )
 
     async def alive(source):
@@ -102,12 +107,16 @@ def world(monkeypatch):
             if after is None or name > after
         ]
 
+    async def open_items(source_id):
+        w.opened += 1
+
     async def item(row, *args):
         w.seen.append(row.external_id)
         if row.external_id in w.fail:
             raise SourceError("item_malformed", "broken")
         return True
 
+    monkeypatch.setattr(engine, "_open_items", open_items)
     monkeypatch.setattr(engine.db, "session_scope", lambda: Session(w))
     monkeypatch.setattr(engine, "_kb_alive", alive)
     monkeypatch.setattr(engine, "make_driver", lambda *a, **k: Driver())

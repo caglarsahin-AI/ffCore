@@ -3,6 +3,7 @@ five infrastructure errors in a row (also across slices), and one document does 
 rebuild. The same rules against Postgres: tests/integration/test_04_8_load_robustness.py."""
 
 import asyncio
+import uuid
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -11,7 +12,8 @@ import yaml
 
 from ffcore.knowledge import ingest
 from ffcore.knowledge.normalize import clean_markdown, normalizer_config_id, storable
-from ffcore.knowledge.vectorstore.base import VectorStoreError
+from ffcore.knowledge.vectorstore import qdrant
+from ffcore.knowledge.vectorstore.base import VectorRecord, VectorStoreError
 from ffcore.sources import engine
 from ffcore.sources.base import ItemRef, SourceError
 from tests.unit import test_16_6_slices
@@ -204,3 +206,66 @@ def test_04_8_qdrant_may_open_enough_files():
     compose = yaml.safe_load((REPO / "deploy" / "docker-compose.yml").read_text("utf-8"))
     limit = compose["services"]["qdrant"]["ulimits"]["nofile"]
     assert limit == {"soft": 65536, "hard": 65536}
+
+
+@pytest.mark.parametrize(("mode", "opened"), [("full", 1), ("delta", 0)])
+def test_04_8_r1_a_full_run_opens_its_items_before_the_first_slice_only(world, mode, opened):
+    world.run.mode = mode
+    assert asyncio.run(layer(world))["status"] == "running"
+    rest(world)
+    assert (world.run.status, world.opened) == ("completed", opened)
+
+
+@pytest.mark.parametrize(
+    ("status", "broken", "code"),
+    [
+        (413, "PUT", "vector_store_rejected"),
+        (500, "PUT", "vector_store_error"),
+        # No document in this request: an address or a proxy that is wrong, for every document.
+        (400, "GET", "vector_store_error"),
+        (400, "POST", "vector_store_error"),
+    ],
+)
+def test_04_8_r2_only_a_refused_write_of_points_is_about_the_document(
+    monkeypatch, status, broken, code
+):
+    class Client:
+        def __init__(self, **_):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def request(self, method, url, **_):
+            body = {"result": {"collections": [{"name": "kb_x"}]}}
+            good = SimpleNamespace(status_code=200, content=b"{}", json=lambda: body)
+            return SimpleNamespace(status_code=status) if method == broken else good
+
+    monkeypatch.setattr(qdrant, "SafeOutboundClient", Client)
+    store = qdrant.QdrantStore(
+        SimpleNamespace(qdrant_url="http://qdrant:6333", qdrant_api_key=None)
+    )
+    record = VectorRecord(
+        chunk_id=uuid.uuid4(),
+        kb_id=uuid.uuid4(),
+        document_id=uuid.uuid4(),
+        dense=[0.1],
+        sparse=None,
+        acl_roles=(),
+        acl_users=(),
+        page=None,
+        section_path=None,
+        metadata={},
+    )
+
+    async def publish():
+        await store.delete_by_document(record.document_id)
+        await store.upsert([record])
+
+    with pytest.raises(VectorStoreError) as error:
+        asyncio.run(publish())
+    assert error.value.code == code
+    assert ingest.failure(error.value) == (code, code == "vector_store_error")
