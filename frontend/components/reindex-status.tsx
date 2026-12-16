@@ -13,13 +13,16 @@ export function ReindexStatusView({ status }: { status: ReindexStatus }) {
   const format = useFormatter();
   const now = useNow({ updateInterval: 30_000 });
   const time = (value: string | null) => value && format.dateTime(new Date(value), { dateStyle: "short", timeStyle: "medium" });
-  const state = status.status === "completed" && status.failed > 0 ? "completedWithFailures" : status.status;
-  const trouble = status.status === "failed" || status.failed > 0;
+  // Null for everyone but the project admin: then "Completed" could hide documents that failed.
+  const { documents, done, failed } = status;
+  const ended = failed === null ? "finished" : failed > 0 ? "completedWithFailures" : "completed";
+  const state = status.status === "completed" ? ended : status.status;
+  const trouble = status.status === "failed" || (failed ?? 0) > 0;
   const facts: { label: string; value: React.ReactNode; testId?: string }[] = [
     { label: tDocuments("reindexLayer"), value: <span className="font-mono">{tDocuments(`layers.${status.layer}`)}</span> },
     { label: t("scope"), value: t(`scopes.${reindexScope(status)}`, { preset: status.preset ?? "" }), testId: "reindex-scope" },
-    { label: t("done"), value: t("doneOf", { done: status.done, documents: status.documents }), testId: "reindex-done" },
-    { label: t("failed"), value: format.number(status.failed), testId: "reindex-failed" },
+    { label: t("done"), value: done !== null && documents !== null && t("doneOf", { done, documents }), testId: "reindex-done" },
+    { label: t("failed"), value: failed !== null && format.number(failed), testId: "reindex-failed" },
     { label: t("requested"), value: time(status.requested_at) },
     { label: t("started"), value: time(status.started_at) },
     { label: t("finished"), value: time(status.finished_at) },
@@ -29,13 +32,14 @@ export function ReindexStatusView({ status }: { status: ReindexStatus }) {
     <div className="flex flex-col gap-2 border-t pt-4" data-testid="reindex-status" data-status={status.status}>
       <h3 className="text-sm font-medium">{t("title")}</h3>
       <p role="status" className={trouble ? "font-medium text-destructive" : "font-medium"}>
-        {t(`states.${state}`, { count: status.failed })}
+        {t(`states.${state}`, { count: failed ?? 0 })}
       </p>
       {reindexActive(status) && reindexStale(status, now) && (
         <p className="text-sm" data-testid="reindex-stale">
           {t("stale")}
         </p>
       )}
+      {failed === null && <p className="text-sm text-muted-foreground">{t("countsHidden")}</p>}
       <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
         {facts.map(
           ({ label, value, testId }) =>

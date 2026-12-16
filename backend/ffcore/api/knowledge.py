@@ -140,7 +140,9 @@ def visible(filters: VectorFilters):
     return or_(*conditions)
 
 
-async def _kb_out(session, kb: KnowledgeBase, filters: VectorFilters) -> KnowledgeBaseOut:
+async def _kb_out(
+    session, kb: KnowledgeBase, request: Request, filters: VectorFilters
+) -> KnowledgeBaseOut:
     documents = await session.scalar(
         select(func.count())
         .select_from(Document)
@@ -153,6 +155,10 @@ async def _kb_out(session, kb: KnowledgeBase, filters: VectorFilters) -> Knowled
         .where(Chunk.kb_id == kb.id, Document.deleted_at.is_(None), visible(filters))
     )
     data = {c.key: getattr(kb, c.key) for c in KnowledgeBase.__table__.columns}
+    if kb.last_reindex and not _manages_acl(request):
+        # 10-5 r1: they count documents the caller may not read (K-04a-0017).
+        hidden = dict.fromkeys(("documents", "done", "failed"))
+        data["last_reindex"] = {**kb.last_reindex, **hidden}
     return KnowledgeBaseOut(
         **data,
         chunk_max_tokens=ChunkSettings.from_kb(kb.chunk_size, kb.chunk_overlap).max_tokens,
@@ -165,7 +171,7 @@ async def _kb_before(
     session, project_id: UUID, kb_id: UUID, request: Request, actor: Actor, **_
 ) -> KnowledgeBaseOut:
     kb = await _kb(session, project_id, kb_id)
-    return await _kb_out(session, kb, acl_for(request, actor))
+    return await _kb_out(session, kb, request, acl_for(request, actor))
 
 
 EK_N = re.compile(r"Ek [0-9]+")
@@ -288,7 +294,7 @@ async def list_knowledge_bases(
         )
     ).all()
     acl = acl_for(request, actor)
-    return KnowledgeBaseList(data=[await _kb_out(session, kb, acl) for kb in kbs])
+    return KnowledgeBaseList(data=[await _kb_out(session, kb, request, acl) for kb in kbs])
 
 
 @router.post("", response_model=KnowledgeBaseOut, status_code=status.HTTP_201_CREATED)
@@ -333,7 +339,7 @@ async def create_knowledge_base(
     session.add(kb)
     await session.flush()
     await session.refresh(kb)
-    return await _kb_out(session, kb, acl_for(request, actor))
+    return await _kb_out(session, kb, request, acl_for(request, actor))
 
 
 @router.get("/{kb_id}", response_model=KnowledgeBaseOut)
@@ -341,7 +347,7 @@ async def get_knowledge_base(
     project_id: UUID, kb_id: UUID, request: Request, actor: Reader, session: SessionDep
 ):
     kb = await _kb(session, project_id, kb_id)
-    return await _kb_out(session, kb, acl_for(request, actor))
+    return await _kb_out(session, kb, request, acl_for(request, actor))
 
 
 @router.patch("/{kb_id}", response_model=KnowledgeBaseOut)
@@ -361,7 +367,7 @@ async def update_knowledge_base(
         setattr(kb, field, value)
     await session.flush()
     await session.refresh(kb)
-    return await _kb_out(session, kb, acl_for(request, actor))
+    return await _kb_out(session, kb, request, acl_for(request, actor))
 
 
 @router.delete("/{kb_id}", status_code=status.HTTP_204_NO_CONTENT)

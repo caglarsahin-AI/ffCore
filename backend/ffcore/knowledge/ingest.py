@@ -207,7 +207,8 @@ def failure(exc: Exception) -> tuple[str, bool]:
     if isinstance(exc, DocumentFailed):
         return exc.code, exc.infrastructure
     if isinstance(exc, VectorStoreError | EmbeddingFailed):
-        return exc.code, True
+        # A request the store refuses is about the document, not about the store (04-8 r1).
+        return exc.code, exc.code != "vector_store_rejected"
     return "ingest_failed", False
 
 
@@ -622,7 +623,9 @@ def _text_filter(document: Document) -> _CountingFilter | None:
     return _CountingFilter(str(label).split("@", 1)[0])
 
 
-def _fail(document: Document, status: str, code: str, error: str) -> IngestReport:
+def _fail(
+    document: Document, status: str, code: str, error: str, *, infrastructure: bool = False
+) -> IngestReport:
     """The caller commits. No gate result of an earlier conversion stays: full gold reads it as
     "the silver file is this version's" (BUG-302). The file and its path stay until the document
     is converted again or deleted."""
@@ -630,7 +633,7 @@ def _fail(document: Document, status: str, code: str, error: str) -> IngestRepor
     for gate in ("gate1", "gate2"):
         setattr(document, f"{gate}_status", None)
         setattr(document, f"{gate}_reason", None)
-    failed = DocumentFailed(code, infrastructure=False)
+    failed = DocumentFailed(code, infrastructure=infrastructure)
     return IngestReport(document.id, status, failure=failed)
 
 
@@ -775,7 +778,21 @@ async def ingest_document(
         if final[0] == "skipped":
             # Vector store first: the pgvector driver updates chunks in its own session and would
             # wait forever on rows this transaction already deleted (review r1 MAJOR-2).
-            await store.delete_by_document(document.id)
+            try:
+                await store.delete_by_document(document.id)
+            except VectorStoreError as exc:
+                # 04-8 r1: without the gate results, or full gold would index the refused text.
+                log.error("silver document=%s removal failed: %s", document_id, exc)
+                code, infrastructure = failure(exc)
+                report = _fail(
+                    document,
+                    "failed",
+                    code,
+                    f"{code}: vector removal failed",
+                    infrastructure=infrastructure,
+                )
+                await session.commit()
+                return report
             await store_.replace_chunks(document, [], embed_client.model)
             document.status = "skipped"
             await session.commit()
@@ -927,13 +944,15 @@ async def _chunk_and_publish(
     except VectorStoreError as exc:
         # The rows stay (a retry re-publishes them idempotently); the status says what failed.
         await _set_status(document_id, "failed", f"{exc.code}: vector publication failed")
-        log.error("gold document=%s publication failed: %s", document_id, exc.code)
+        # The message holds the request's path and the answer's status, no content.
+        log.error("gold document=%s publication failed: %s %s", document_id, exc.code, exc)
+        code, infrastructure = failure(exc)
         return IngestReport(
             document_id,
             "failed",
             reused=reused,
             embedded=len(vectors),
-            failure=DocumentFailed(exc.code, infrastructure=True),
+            failure=DocumentFailed(code, infrastructure=infrastructure),
         )
     await _set_status(document_id, "indexed", None)
     log.info("gold document=%s reused=%d embedded=%d", document_id, reused, len(vectors))
@@ -1106,7 +1125,10 @@ def _silver_scope(
         # A preset selects by the problem, whatever the status (an mhtml page may be indexed).
         return statement.where(_preset_condition(parse_preset(preset)))
     if not full:
-        statement = statement.where(Document.status.in_(("failed", "timeout", "pending")))
+        # The last three: a worker that died left the document between two states (04-8 r1). The
+        # ingest worker does one job at a time, so no living job is at work on it.
+        states = ("failed", "timeout", "pending", "gated", "chunking", "embedding")
+        statement = statement.where(Document.status.in_(states))
     return statement
 
 

@@ -13,6 +13,7 @@ import uuid
 from datetime import UTC, datetime
 
 from sqlalchemy import select, update
+from sqlalchemy.exc import SQLAlchemyError
 
 from ffcore.core import db
 from ffcore.knowledge import ingest, jobs
@@ -126,6 +127,8 @@ class Tracker:
         """The job ends with an error. A worker that shuts down is no error: arq runs the job
         again. The error itself is raised by the caller, also when this cannot be written."""
         code = getattr(exc, "code", None) or type(exc).__name__
+        if isinstance(exc, SQLAlchemyError):
+            code = "database_error"  # its own `code` is a page of SQLAlchemy's manual
         if isinstance(exc, asyncio.CancelledError):
             if time.monotonic() - self.began < jobs.INGEST_JOB_TIMEOUT_S - 5:
                 return

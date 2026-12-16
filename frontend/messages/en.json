@@ -844,18 +844,20 @@
         "running": "Running",
         "completed": "Completed",
         "completedWithFailures": "{count, plural, one {Finished, # document failed} other {Finished, # documents failed}}",
+        "finished": "Finished",
         "failed": "Stopped before the end"
       },
       "stale": "No activity for 10 minutes. The worker may be busy with a long document or another job, or it may have stopped.",
       "scope": "Documents",
       "scopes": {
         "silverFull": "All documents",
-        "silverOpen": "Failed, timed-out and waiting documents only",
+        "silverOpen": "Failed, timed-out, waiting and unfinished documents only",
         "goldFull": "All documents with text",
         "goldIndexed": "Indexed documents only",
         "preset": "Documents of the preset {preset}"
       },
       "done": "Processed",
+      "countsHidden": "Only a project administrator sees how many documents were processed and failed.",
       "doneOf": "{done, number} / {documents, number}",
       "failed": "Failed",
       "requested": "Requested",

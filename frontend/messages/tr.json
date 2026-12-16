@@ -844,18 +844,20 @@
         "running": "Sürüyor",
         "completed": "Tamamlandı",
         "completedWithFailures": "{count, plural, one {Bitti, # belge başarısız} other {Bitti, # belge başarısız}}",
+        "finished": "Bitti",
         "failed": "Bitmeden durdu"
       },
       "stale": "10 dakikadır hareket yok. Worker uzun bir belgeyle ya da başka bir işle meşgul olabilir veya durmuş olabilir.",
       "scope": "Belgeler",
       "scopes": {
         "silverFull": "Tüm belgeler",
-        "silverOpen": "Yalnızca başarısız, zaman aşımına uğramış ve bekleyen belgeler",
+        "silverOpen": "Yalnızca başarısız, zaman aşımına uğramış, bekleyen ve yarım kalmış belgeler",
         "goldFull": "Metni olan tüm belgeler",
         "goldIndexed": "Yalnızca indekslenmiş belgeler",
         "preset": "{preset} ön ayarının belgeleri"
       },
       "done": "İşlenen",
+      "countsHidden": "Kaç belgenin işlendiğini ve başarısız olduğunu yalnızca proje yöneticisi görür.",
       "doneOf": "{done, number} / {documents, number}",
       "failed": "Başarısız",
       "requested": "İstendi",

@@ -107,7 +107,7 @@ class ReindexLayer(StrEnum):
 
 class ReindexStatus(BaseModel):
     """The latest rebuild of a knowledge base. The counts cover every document it takes, also the
-    ones the caller may not read."""
+    ones the caller may not read: null for everyone but the project admin."""
 
     job_id: str
     layer: ReindexLayer
@@ -117,9 +117,11 @@ class ReindexStatus(BaseModel):
         description="completed: every document had its turn; `failed` counts the ones that did "
         "not succeed. failed: the rebuild itself stopped, `error` is the code."
     )
-    documents: int = Field(description="Documents in scope.")
-    done: int = Field(description="Documents that had their turn, the failed ones included.")
-    failed: int
+    documents: int | None = Field(description="Documents in scope. Project admin only.")
+    done: int | None = Field(
+        description="Documents that had their turn, the failed ones included. Project admin only."
+    )
+    failed: int | None = Field(description="Project admin only.")
     requested_at: datetime
     started_at: datetime | None
     updated_at: datetime = Field(description="The last sign of the rebuild.")

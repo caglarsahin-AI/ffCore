@@ -23,6 +23,11 @@ from ffcore.knowledge.vectorstore.base import (
 
 TIMEOUT = EgressTimeout(connect=5, read=30, total=60)
 COLLECTION_PREFIX = "kb_"
+# Points per request (04-8 r1): one is about 25 KiB of JSON and Qdrant takes 32 MB; above that it
+# drops the connection, which looks like an outage.
+UPSERT_POINTS = 256
+# The request itself is refused: the same one is refused again, however healthy the store is.
+REJECTED = (400, 413, 422)
 # Exact search for the R3.5 parity test; approximate (HNSW) otherwise.
 _KEYWORD_FIELDS = ("kb_id", "document_id", "acl_roles", "acl_users")
 
@@ -78,8 +83,10 @@ class QdrantStore(VectorStore):
             raise VectorStoreError("vector_store_unavailable", f"Qdrant: {exc.code}") from None
         if response.status_code not in ok:
             # Qdrant's error body names the problem; it carries no secret.
+            refused = response.status_code in REJECTED
             raise VectorStoreError(
-                "vector_store_error", f"Qdrant {method} {path}: {response.status_code}"
+                "vector_store_rejected" if refused else "vector_store_error",
+                f"Qdrant {method} {path}: {response.status_code}",
             )
         return response.json() if response.content else {}
 
@@ -131,9 +138,9 @@ class QdrantStore(VectorStore):
                 }
             )
         for kb_id, points in by_kb.items():
-            await self._call(
-                "PUT", f"/collections/{collection_name(kb_id)}/points?wait=true", {"points": points}
-            )
+            path = f"/collections/{collection_name(kb_id)}/points?wait=true"
+            for start in range(0, len(points), UPSERT_POINTS):
+                await self._call("PUT", path, {"points": points[start : start + UPSERT_POINTS]})
 
     async def search(
         self, kb_id: UUID, query: VectorQuery, filters: VectorFilters, top_k: int

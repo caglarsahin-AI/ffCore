@@ -802,7 +802,7 @@ export interface components {
         /**
          * ReindexStatus
          * @description The latest rebuild of a knowledge base. The counts cover every document it takes, also the
-         *     ones the caller may not read.
+         *     ones the caller may not read: null for everyone but the project admin.
          */
         ReindexStatus: {
             /** Job Id */
@@ -820,16 +820,19 @@ export interface components {
             status: "queued" | "running" | "completed" | "failed";
             /**
              * Documents
-             * @description Documents in scope.
+             * @description Documents in scope. Project admin only.
              */
-            documents: number;
+            documents: number | null;
             /**
              * Done
-             * @description Documents that had their turn, the failed ones included.
+             * @description Documents that had their turn, the failed ones included. Project admin only.
              */
-            done: number;
-            /** Failed */
-            failed: number;
+            done: number | null;
+            /**
+             * Failed
+             * @description Project admin only.
+             */
+            failed: number | null;
             /**
              * Requested At
              * Format: date-time

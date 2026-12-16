@@ -43,7 +43,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from pydantic import ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
 from ffcore.core import db
@@ -1232,15 +1232,18 @@ async def run_layer(
     return {"status": "running", **stats.columns()}
 
 
+# What a silver run works on.
+_SILVER_ITEMS = (
+    SourceItem.state == "active",
+    SourceItem.gate0_status == "ok",
+    SourceItem.raw_path.is_not(None),
+)
+
+
 async def _silver_items(source_id: uuid.UUID, full: bool, after: str | None) -> list[SourceItem]:
     """The items a silver run still has to do, in the one order every slice uses."""
     async with db.session_scope() as session:
-        statement = select(SourceItem).where(
-            SourceItem.data_source_id == source_id,
-            SourceItem.state == "active",
-            SourceItem.gate0_status == "ok",
-            SourceItem.raw_path.is_not(None),
-        )
+        statement = select(SourceItem).where(SourceItem.data_source_id == source_id, *_SILVER_ITEMS)
         if after is not None:
             statement = statement.where(SourceItem.external_id > after)
         if not full:
@@ -1252,6 +1255,19 @@ async def _silver_items(source_id: uuid.UUID, full: bool, after: str | None) -> 
     return items
 
 
+async def _open_items(source_id: uuid.UUID) -> None:
+    """Before a full silver run: every item is open until the run did it, so that the next delta
+    takes the rest of a run that was stopped or cancelled (04-8 r1)."""
+    async with db.session_scope() as session:
+        await session.execute(
+            update(SourceItem)
+            .where(SourceItem.data_source_id == source_id, *_SILVER_ITEMS)
+            .values(silver_hash=None)
+            .execution_options(synchronize_session=False)
+        )
+        await session.commit()
+
+
 async def _silver(
     run, source, stats, settings, store, embed_client, convert, progress, slice_s
 ) -> bool:
@@ -1261,6 +1277,8 @@ async def _silver(
     driver = make_driver(source, settings)
     end = None if slice_s is None else time.monotonic() + slice_s
     try:
+        if run.mode == "full" and progress.after is None:
+            await _open_items(source.id)
         items = await _silver_items(source.id, run.mode == "full", progress.after)
         for n, item in enumerate(items, 1):
             if n > 1 and await _cancel_requested(run.id):

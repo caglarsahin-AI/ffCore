@@ -2131,16 +2131,23 @@ components:
           description: 'completed: every document had its turn; `failed` counts the ones that did not
             succeed. failed: the rebuild itself stopped, `error` is the code.'
         documents:
-          type: integer
+          anyOf:
+          - type: integer
+          - type: 'null'
           title: Documents
-          description: Documents in scope.
+          description: Documents in scope. Project admin only.
         done:
-          type: integer
+          anyOf:
+          - type: integer
+          - type: 'null'
           title: Done
-          description: Documents that had their turn, the failed ones included.
+          description: Documents that had their turn, the failed ones included. Project admin only.
         failed:
-          type: integer
+          anyOf:
+          - type: integer
+          - type: 'null'
           title: Failed
+          description: Project admin only.
         requested_at:
           type: string
           format: date-time
@@ -2186,7 +2193,7 @@ components:
       description: 'The latest rebuild of a knowledge base. The counts cover every document it takes,
         also the
 
-        ones the caller may not read.'
+        ones the caller may not read: null for everyone but the project admin.'
     RejectedChunk:
       properties:
         chunk_id:
