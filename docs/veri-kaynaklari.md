@@ -557,8 +557,9 @@ sync, items and last error. A running sync refreshes every few seconds.
   changed** has no total, because the source does not say how many changed.
 - **Documents of this source (10-6):** how many are indexed, waiting or in progress, failed, timed
   out, skipped by a check, or not loaded (skipped or not readable at the source, or deleted by
-  hand). Failed documents stay here also when the run ended as completed. During a full convert
-  run a document keeps its old state until its turn comes. The same numbers:
+  hand). Failed documents stay here also when the run ended as completed. A document that
+  changed at the source, or waits in a full convert run, keeps its old state until its turn comes:
+  its old version is still searched. The same numbers:
   `GET …/data-sources/{id}/document-status` (developers and above, as the item list).
 - **Runs:** per layer (read, convert, index) the processed, added, updated, unchanged, deleted and skipped
   counts, the deletion decision (refused, counts differ and failed stand out), and every error
