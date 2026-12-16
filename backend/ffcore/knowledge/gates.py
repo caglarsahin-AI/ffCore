@@ -80,6 +80,7 @@ _LINK_CELL = re.compile(r"!?\[[^\]]*\]\(|https?://")
 _CELL_BORDER = re.compile(r"(?<!\\)\|")
 _RULE_CELL = re.compile(r":?-+:?")
 _QUOTE = re.compile(r"^\s*(?:>\s*)*")  # a table in a Confluence panel stands in a quote
+_CELL_LINES = 10  # a cell with line breaks spans fewer lines than this
 _ADDRESS = re.compile(r"\]\([^)\s]{0,2000}\)|https?://\S+")
 _TIME_CELL = re.compile(r"\[?(?:\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})?[ T]?\d{2}:\d{2}")
 _LEVEL_CELL = re.compile(r"\[?(?:INFO|WARN|WARNING|ERROR|DEBUG|TRACE|FATAL)\]?", re.I)
@@ -333,13 +334,13 @@ def text_quality(
     # one is noise (PayCore calibration 2026-09-25).
     # FOLLOWUP-145: English prose counts too (Kapı 1 admits both languages).
     if not _has_prose(body, thresholds):
-        large = len(body) >= thresholds.no_prose_flag_chars
-        if large or not turkish_sentences(body, thresholds):
-            # 04-9: a chunk is nearly always below that size, so a table is judged as a table, at
-            # any length; else its document would pass and none of its chunks.
-            if rows := _table_rows(lines):
-                large = _is_reference_table(rows, thresholds)
-            return FLAGGED if large else SKIPPED, "no_prose"
+        if len(body) >= thresholds.no_prose_flag_chars:
+            return FLAGGED, "no_prose"
+        if not turkish_sentences(body, thresholds):
+            # 04-9: a chunk is nearly always below that size, so its table is judged as a table.
+            if _is_reference_table(_table_rows(lines), thresholds):
+                return FLAGGED, "no_prose"
+            return SKIPPED, "no_prose"
     return OK, None
 
 
@@ -367,7 +368,7 @@ def _whole_rows(lines: list[str]) -> list[str]:
     while n < len(lines):
         row, last = lines[n], n
         if _QUOTE.sub("", row).startswith("|") and not row.rstrip().endswith("|"):
-            for m in range(n + 1, len(lines)):
+            for m in range(n + 1, min(n + _CELL_LINES, len(lines))):
                 if _QUOTE.sub("", lines[m]).startswith("|"):
                     break
                 if lines[m].rstrip().endswith("|"):

@@ -215,8 +215,8 @@ def _is_row(line: str) -> bool:
     return bool(_TABLE_ROW.match(line))
 
 
-def _is_rule(line: str) -> bool:
-    return "-" in line and bool(_TABLE_RULE.fullmatch(line))
+def _is_rule(line: str, dashes: str = "-") -> bool:
+    return dashes in line and bool(_TABLE_RULE.fullmatch(line))
 
 
 def _split_table(header: list[str], rows: list[str], max_tokens: int, count) -> list[str]:
@@ -226,6 +226,7 @@ def _split_table(header: list[str], rows: list[str], max_tokens: int, count) -> 
     header = [re.sub(r"[ \t]{2,}", " ", re.sub(r"-{4,}", "---", line)) for line in header]
     if count("\n".join(header)) > max_tokens * MAX_TABLE_HEADER_SHARE:
         header, rows = [], [*header, *rows]
+    row_limit = max_tokens - (count("\n".join(header)) + BOUNDARY_SLACK if header else 0)
 
     def joined(piece: list[str]) -> str:
         return "\n".join([*header, *piece])
@@ -235,7 +236,7 @@ def _split_table(header: list[str], rows: list[str], max_tokens: int, count) -> 
     for row in rows:
         if count(joined([row])) > max_tokens:
             out += [joined(piece) for piece in pieces if piece]
-            out += _split_words(row, max_tokens, count)
+            out += [joined([part]) for part in _split_words(row, row_limit, count)]
             pieces = [[]]
             continue
         if pieces[-1] and count(joined([*pieces[-1], row])) > max_tokens:
@@ -248,59 +249,79 @@ def _split_table(header: list[str], rows: list[str], max_tokens: int, count) -> 
     return out + [joined(piece) for piece in pieces if piece]
 
 
-def _tables(lines: list[str]) -> list[tuple[list[str], list[str]]]:
-    """(lines before, table) for each Markdown table of a paragraph: a row with its rule below.
-    Rows without one (a shell pipe, a drawn grid, a log) are no table. The last pair has the
-    lines after the last table and no table."""
-    starts = [n for n in range(len(lines) - 1) if _is_row(lines[n]) and _is_rule(lines[n + 1])]
-    out, end = [], 0
-    for start, limit in zip(starts, [*starts, len(lines)][1:], strict=True):
-        if start < end:
+# A header cell may hold line breaks: the rule is at most this many lines below its first line.
+_HEADER_LINES = 6
+
+
+def _header_start(lines: list[str], rule: int, first: int) -> int | None:
+    """Where the header row of the rule in line `rule` starts, not before line `first`."""
+    if not _is_row(lines[rule - 1]) and not lines[rule - 1].rstrip().endswith("|"):
+        return None
+    for n in range(rule - 1, max(first, rule - _HEADER_LINES) - 1, -1):
+        if _is_row(lines[n]):
+            return None if _is_rule(lines[n]) else n
+    return None
+
+
+def _tables(lines: list[str]) -> tuple[list[tuple[list[str], list[str], list[str]]], list[str]]:
+    """(lines before, header, rows) of each Markdown table in a paragraph, and the lines after
+    the last one. A table is a row with its rule below and rows under it; rows without a rule (a
+    shell pipe, a drawn grid, a log) are none. In a table a row of single dashes is a row; only a
+    rule of three dashes starts the next table."""
+    out: list[tuple[list[str], list[str], list[str]]] = []
+    done, rule = 0, 1
+    while rule < len(lines):
+        start = _header_start(lines, rule, done) if _is_rule(lines[rule]) else None
+        if start is None:
+            rule += 1
             continue
-        before, end = lines[end:start], start + 2
-        # Up to the last row: a line between rows is the rest of a cell with a line break.
-        end = max((n + 1 for n in range(end, limit) if _is_row(lines[n])), default=end)
-        out.append((before, lines[start:end]))
-    return [*out, (lines[end:], [])]
+        end = rule + 1
+        for n in range(rule + 1, len(lines)):
+            if _is_rule(lines[n], "---"):
+                following = _header_start(lines, n, end - 1)
+                if following is not None and following > rule + 1:
+                    end = following  # that row is the header of the next table
+                    break
+            if _is_row(lines[n]):
+                end = n + 1  # a line between rows is the rest of a cell with a line break
+        if end > rule + 1:
+            header = [" ".join(lines[start:rule]), lines[rule]]
+            out.append((lines[done:start], header, lines[rule + 1 : end]))
+            done = end
+        rule = end
+    return out, lines[done:]
 
 
 def _split_lines(para: str, max_tokens: int, count=approx_tokens) -> list[str]:
     """A paragraph over the limit; its tables are cut by rows, the rest by sentences."""
-    parts = _tables(para.split("\n"))
-    if len(parts) == 1:
+    tables, rest = _tables(para.split("\n"))
+    if not tables:
         return _split_paragraph(para, max_tokens, count)
     short = max_tokens * MAX_TABLE_HEADER_SHARE
+    after = "\n".join(rest).strip()
     out: list[str] = []
-    rows: list[str] = []
-    for before, table in parts:
+    for n, (before, header, lines) in enumerate(tables, 1):
         text = "\n".join(before).strip()
-        if not table:
-            break
         if text:
             out += _split_paragraph(text, max_tokens, count)
         # The line above a table ("Parameters:") stays with it.
         lead = out.pop() if text and count(out[-1]) <= short else None
-        rows = []
-        for line in table[2:]:
+        rows: list[str] = []
+        for line in lines:
             if rows and not _is_row(line):
                 rows[-1] += f"\n{line}"
             else:
                 rows.append(line)
         # So does a short text under the last table ("Note: …").
-        if table is parts[-2][1]:
-            after = "\n".join(parts[-1][0]).strip()
-            if rows and after and count(after) <= short:
-                rows[-1] += f"\n{after}"
-                parts[-1] = ([], [])
+        if n == len(tables) and after and count(after) <= short:
+            rows[-1] += f"\n{after}"
+            after = ""
         budget = max_tokens if lead is None else max_tokens - count(lead) - BOUNDARY_SLACK
-        pieces = _split_table(table[:2], rows, budget, count)
+        pieces = _split_table(header, rows, budget, count)
         if lead is not None:
             pieces[0] = f"{lead}\n{pieces[0]}"
         out += pieces
-    text = "\n".join(parts[-1][0]).strip()
-    if text:
-        out += _split_paragraph(text, max_tokens, count)
-    return out
+    return out + (_split_paragraph(after, max_tokens, count) if after else [])
 
 
 def _split_long(text: str, max_tokens: int, count=approx_tokens) -> list[str]:
