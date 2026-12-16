@@ -1032,3 +1032,9 @@ PayCore kurtarması: koleksiyon temiz kuruldu (446/446 ok); gold kullanıcı ona
 ### K-FU-0302 · 2026-12-16 · → tumu · NOT
 - **BUG-301:** PayCore doğruladı: 13 `ingest_failed`'ın hepsi NUL ("cannot contain NUL", kayıt başına iki satır).
 - **BUG-302 (bizde, PayCore incelemesi buldu, kodda doğrulandı, yeniden üretilmedi):** güncellenen belgenin dönüşümü düşünce eski `silver_path` kalıyor (`store.register_upload`, `ingest._fail`); tam gold koşusu `failed` belgeyi eski metinle `indexed` yapar ve `silver_hash` yazılı olduğu için bir daha alınmaz. Beklenen: son sürümü dönüştürülemeyen belge gold'a girmez, eşitlemede yeniden denenir. BUG-299 ile aynı pakette düzelir.
+
+### K-FU-0303 · 2026-12-16 · → tumu · NOT
+PayCore: gold sürüyor, 5 dakikada `failed` 4078 → 3550, `indexed` 127 → 655, `embedded=0`, Qdrant hatasız (açık dosya 794). Kullanıcının iki konsol isteği (PayCore koordinatörü iletti):
+- **FOLLOWUP-293'e ek:** yeniden üretim başladığında sayfada kalıcı bir durum görünsün. Bugün yalnız kısa süreli `toast` var (`reindex-form.tsx:32`); kullanıcı görmemiş.
+- **FOLLOWUP-303:** bilgi tabanı belge listesinde sayfalama (20/50). Bugün `GET …/documents` bütün belgeleri döndürüyor; API'ye additive sayfalama da gerekir.
+Önerilen sürüm 0.2.6 (konsol + OpenAPI); kullanıcı onayı bekler.
