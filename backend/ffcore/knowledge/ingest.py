@@ -11,6 +11,7 @@ The worker never loads the embedding model: it asks the API (`POST /internal/emb
 
 import asyncio
 import atexit
+import functools
 import hashlib
 import logging
 import re
@@ -39,6 +40,7 @@ from ffcore.knowledge.convert import pipeline as convert_pipeline
 from ffcore.knowledge.convert.types import CONVERTED, TIMEOUT, ConversionResult
 from ffcore.knowledge.convert.workers import Limits, PersistentPool
 from ffcore.knowledge.embed import Embeddings, get_embedder, token_counter
+from ffcore.knowledge.mail_clean import MAIL_METHODS, Cleaned, MailCleaner
 from ffcore.knowledge.normalize import clean_markdown, normalizer_config_id
 from ffcore.knowledge.store import NewChunk, PgKnowledgeStore, sparse_to_json, text_hash
 from ffcore.knowledge.vectorstore.base import VectorRecord, VectorStore, VectorStoreError
@@ -338,7 +340,8 @@ def _write_silver(path: Path, front: dict, body: str, raw_text: str) -> None:
     header = yaml.safe_dump(front, allow_unicode=True, sort_keys=False)
     path.write_bytes(f"---\n{header}---\n\n{body}\n".encode())
     # text_raw: the converter's output before normalization, so a normalizer change re-runs
-    # from here without converting again (brief D3).
+    # from here without converting again (brief D3). After it, the attachment texts the mail
+    # cleaning changed, as they were before it (04-7). Both are masked.
     path.with_suffix(".raw.md").write_bytes(raw_text.encode())
 
 
@@ -396,6 +399,69 @@ async def _stored_attachments(session, document: Document) -> list[str]:
     return [Path(r.raw_path).name for r in rows if Path(r.raw_path).parent == raw.parent]
 
 
+def _without_mail_noise(
+    mails: MailCleaner,
+    text: str,
+    quality: Callable[[str], gates.Verdict],
+    *,
+    is_mail: bool,
+    searched: Callable[..., list[str]] | None = None,
+) -> str | None:
+    """04-7: the text without repeated quotes, signatures and notices; None when the record holds
+    all of it already. Runs on masked text and before the gates. A short answer that the gate
+    accepts only with its quotes keeps them, and a text the gate refuses anyway is left alone and
+    takes no copy away. `searched` gives the chunks of a text that gold will search: the cleaning
+    is taken back where a message that was searched would not be any more (r1)."""
+    if quality(text)[0] == "skipped":
+        return text
+
+    def clean(cleaner: MailCleaner) -> Cleaned:
+        return cleaner.mail(text) if is_mail else cleaner.record(text)
+
+    def loses_content(done: Cleaned) -> bool:
+        if not done.repeated and quality(done.text)[0] == "skipped":
+            return True
+        if searched is None or done.text == text:
+            return False
+        return mails.loses(done, searched(text), [] if done.repeated else searched(done.text))
+
+    done = clean(mails)
+    if loses_content(done):
+        done = clean(MailCleaner())  # knows no other text of the record: the quotes stay
+        if loses_content(done):
+            done = Cleaned(text, Counter(), kept=done.kept)
+    mails.keep(
+        done,
+        usable=lambda message: gates.text_quality(message, title=None)[0] == "ok",
+        searched=searched and (lambda t: searched(t, good=True)),
+    )
+    return None if done.repeated else done.text
+
+
+def _searched_texts(
+    kb: KnowledgeBase,
+    document: Document,
+    text: str,
+    count,
+    *,
+    attachment: str | None = None,
+    good: bool = False,
+) -> list[str]:
+    """The chunks of the document's body or of one attachment that are searched, cut as gold cuts
+    them; `good`: without the ones that are searched with a flag. A text that cannot be chunked
+    has none; gold then fails the document loudly."""
+    silver = text if attachment is None else f"# Ek: {attachment}\n\n{text}"
+    try:
+        chunks = _chunks_for(kb, document, silver, count)
+    except ChunkingError:
+        return []
+    return [
+        c.text
+        for c in chunks
+        if c.chunk_status == gates.OK or (c.chunk_status == gates.FLAGGED and not good)
+    ]
+
+
 async def _attachment_texts(
     session,
     document: Document,
@@ -405,6 +471,9 @@ async def _attachment_texts(
     convert: Converter,
     text_filter: Callable[[str], Awaitable[str]] | None = None,
     personnel_data: bool = False,
+    mails: MailCleaner | None = None,
+    originals: list[tuple[str, str]] | None = None,
+    searched: Callable[..., list[str]] | None = None,
 ) -> list[tuple[str, str]]:
     """Convert the document's attachments; data dumps and low quality are recorded, not used.
 
@@ -415,7 +484,9 @@ async def _attachment_texts(
     gone from raw is a row `file_missing`, not an error: one lost file does not stop the rest, and
     the log gets the document and the number, never the name (FOLLOWUP-289). The attachments of
     one document share `jobs.ATTACHMENTS_S` (16-6 r1): the ones not started by then are rows with
-    `timeout`, like a conversion that took too long, and the document is finished without them."""
+    `timeout`, like a conversion that took too long, and the document is finished without them.
+    `mails` takes the mail noise away (04-7); `originals` gets every usable text, masked, as it
+    was before that."""
     await session.execute(delete(Attachment).where(Attachment.document_id == document.id))
     texts, end = [], time.monotonic() + jobs.ATTACHMENTS_S
     for n, name in enumerate(names, 1):
@@ -463,8 +534,28 @@ async def _attachment_texts(
             continue
         verdict = gates.text_quality(text, title=shown)
         attachment.gate2_status, attachment.gate2_reason = verdict
-        if verdict[0] != "skipped":
-            texts.append((shown, text))
+        if verdict[0] == "skipped":
+            continue
+        if originals is not None:
+            originals.append((shown, text))
+        if mails is not None:
+            cleaned = await asyncio.to_thread(
+                _without_mail_noise,
+                mails,
+                text,
+                lambda t, title=shown: gates.text_quality(t, title=title),
+                is_mail=result.method in MAIL_METHODS,
+                searched=searched and functools.partial(searched, attachment=shown),
+            )
+            if cleaned is None:
+                attachment.gate2_status = "skipped"
+                attachment.gate2_reason = "duplicate_in_document"
+                continue
+            if cleaned != text:
+                text = cleaned
+                verdict = gates.text_quality(text, title=shown)
+                attachment.gate2_status, attachment.gate2_reason = verdict
+        texts.append((shown, text))
     await session.flush()
     return texts
 
@@ -546,6 +637,30 @@ async def ingest_document(
         body = clean_markdown(text_md, turkish=settings.text_normalize_tr)
         if masking is not None:
             body = await masking(body)
+        # A connector's breadcrumb (C6 metadata) wins over the file name (16, 19: D5). It is part
+        # of every chunk, so the mail cleaning needs it too.
+        breadcrumb = document.meta.get("breadcrumb") or document.filename
+        breadcrumb = f"{kb.name}{BREADCRUMB_SEPARATOR}{breadcrumb}"
+        document.breadcrumb = breadcrumb
+        mails, originals, original_body = MailCleaner(), [], body
+
+        def searched(text: str, **which) -> list[str]:
+            return _searched_texts(kb, document, text, token_counter(settings), **which)
+
+        # In a thread, like the conversion. The first text of the record cannot repeat another one.
+        body = (
+            await asyncio.to_thread(
+                _without_mail_noise,
+                mails,
+                body,
+                lambda t: gates.document_quality(
+                    t, title=document.filename, has_attachment_text=False
+                ),
+                is_mail=result.method in MAIL_METHODS,
+                searched=searched,
+            )
+            or body
+        )
         source = (document.meta or {}).get("source")
         if attachments is None:
             try:
@@ -564,15 +679,19 @@ async def ingest_document(
             masking,
             # The staging rule (source or path), r2 MINOR-r2-1; filename is the tree relpath.
             personnel_data=raw_staging.personnel_data(str(source or ""), document.filename),
+            mails=mails,
+            originals=originals,
+            searched=searched,
         )
+        # Counts only, and only this run's: what was removed is in `.raw.md`.
+        document.meta = {k: v for k, v in document.meta.items() if k != "mail_clean_counts"}
+        if mails.counts:
+            document.meta = {**document.meta, "mail_clean_counts": dict(mails.counts)}
         if masking is not None:
             document.meta = {**document.meta, "text_filter_counts": dict(masking.counts)}
-        # A connector's breadcrumb (C6 metadata) wins over the file name (16, 19: D5).
-        breadcrumb = document.meta.get("breadcrumb") or document.filename
-        breadcrumb = f"{kb.name}{BREADCRUMB_SEPARATOR}{breadcrumb}"
-        document.breadcrumb = breadcrumb
         document.normalizer_config_id = normalizer_config_id(settings)
-        document.text_hash = document_text_hash(body, extra)
+        # Before the mail cleaning: whether a document is a copy does not depend on it (r1).
+        document.text_hash = document_text_hash(original_body, originals)
         store_ = PgKnowledgeStore(session)
         owner = await store_.text_hash_owner(kb.id, document.text_hash, document.id)
         document.duplicate_of = owner
@@ -592,8 +711,10 @@ async def ingest_document(
             )
         full_text = body + "".join(f"\n\n# Ek: {name}\n\n{text}" for name, text in extra)
         silver = silver_path(settings, document)
+        changed = [item for item in originals if item not in extra]
+        before = text_md + "".join(f"\n\n# Ek: {name}\n\n{text}" for name, text in changed)
         _write_silver(
-            silver, _frontmatter(document, kb, result.method, breadcrumb), full_text, text_md
+            silver, _frontmatter(document, kb, result.method, breadcrumb), full_text, before
         )
         document.silver_path = str(silver)
         final = gates.combine(

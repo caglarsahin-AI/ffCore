@@ -4,6 +4,21 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-15 · 04-7 · Mail noise and the language rule
+
+- **What:** E-mail text (`.msg`, `.eml`, and mails pasted into a record with their header block)
+  loses repeated quotes, signatures and legal notices before it is indexed. A message whose only
+  copy is in a quote stays, and what was searched before the cleaning is searched after it. A
+  signature or a notice that is not certain stays too. Short Turkish records with `ATM'in`,
+  `POS'a` or `on`, and Turkish records mixed with technical English, are no longer refused with
+  `language_not_allowed`. No text that 0.2.4 admits is refused.
+- **What to do:** run the **silver** layer with **All documents** for each data source (or
+  `make reindex LAYER=silver` with the full option). It reads raw, not the source. Until then
+  existing documents stay as they are. Chunks whose text changes are embedded again.
+- **What you see:** fewer chunks per record, `metadata.mail_clean_counts` on the document, and
+  `duplicate_in_document` on an attachment that only repeats the record.
+- **No change** to the database, the API schema, the `.env` keys or `normalizer_config_id`.
+
 ## 2026-12-15 · release · Version 0.2.4 (16-4, 16-5, 16-6, 04-6)
 
 - **What:** Confluence and Jira Server/Data Center with a user name and password (16-4), a

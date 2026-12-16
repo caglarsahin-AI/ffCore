@@ -91,6 +91,13 @@ _TR_VERB = re.compile(
     r"|\wl[ıiuü]r|\wbilir|gerekir|\w{4}m[ae]s[ıi]|\w[ae]r[ıi][mz]|edin(?:iz)?|yok)$"
 )
 _TR_LETTERS = frozenset("çğıöşüÇĞİÖŞÜ")
+# Letters of everyday Turkish that the other languages of support mail do not have (`ö` and `ü`
+# are German too); about every third Turkish word holds one.
+_TR_ONLY_LETTERS = frozenset("ğışĞİŞ")
+_TR_ONLY_MIN_SHARE = 0.1
+_TR_MIN_DIFFERENT_WORDS = 3
+# A Turkish case ending after an apostrophe (`ATM'in`, `POS'a`) is not the English word (BUG-294).
+_SUFFIX = re.compile(r"(?<=[^\W_])['’][^\W\d_]+")
 _TR_ALPHABET = frozenset("abcdefghijklmnopqrstuvwxyzâîûçğıöşü")
 _TEMPLATE_TITLE = re.compile(r"^\s*(şablon|template|form örneği|örnek form)\b", re.I)
 
@@ -133,6 +140,22 @@ def _turkish_letters(text: str) -> bool:
     return bool(set(fix_unicode(text)) & _TR_LETTERS)
 
 
+def _turkish_though_diluted(text: str) -> bool:
+    """BUG-294: too few function words for a ratio, but Turkish by its letters, and either three
+    different Turkish function words (a record mixed with technical English) or at most one
+    different English one (`on` is ten, `at` is horse: no evidence of another language)."""
+    tokens = words(text)
+    found = set(tokens)
+    if _foreign_letters(tokens) or not set(fix_unicode(text)) & _TR_ONLY_LETTERS:
+        return False
+    if len(TR_STOPWORDS & found) >= _TR_MIN_DIFFERENT_WORDS:
+        return True
+    if len(EN_STOPWORDS & found) > 1:
+        return False
+    marked = sum(bool(set(w) & _TR_ONLY_LETTERS) for w in _LETTERS.findall(fix_unicode(text)))
+    return marked >= len(tokens) * _TR_ONLY_MIN_SHARE
+
+
 def turkish_sentences(text: str, thresholds: GateThresholds = DEFAULT) -> bool:
     """At least half of the running text's words stand in Turkish sentences, though it may hold
     no listed function word ("Yazıcı sürücüsü yüklendi, test sayfası alındı."; 04-6).
@@ -173,8 +196,25 @@ def language_allowed(
     English when English function words reach the minimum; anything else is another language.
     The whole text decides when it reaches that minimum. Below it, fields and headings may have
     diluted the words: the whole text or its running text being allowed is enough (04-6).
+    A Turkish ending after an apostrophe is no English word, and below the minimum neither one
+    chance hit nor technical English around Turkish sentences makes a text foreign (BUG-294).
+    These rules only add: a text that passes without them passes (04-7 r1).
     """
-    tr, en = stopword_ratio(text, TR_STOPWORDS), stopword_ratio(text, EN_STOPWORDS)
+    if _language_allowed(text, text, allowed, thresholds):
+        return True
+    english = _SUFFIX.sub("", text)
+    if _language_allowed(text, english, allowed, thresholds):
+        return True
+    highest = max(stopword_ratio(text, TR_STOPWORDS), stopword_ratio(english, EN_STOPWORDS))
+    diluted = highest < thresholds.min_stopword_ratio
+    return diluted and "tr" in allowed and _turkish_though_diluted(english)
+
+
+def _language_allowed(
+    text: str, english: str, allowed: tuple[str, ...], thresholds: GateThresholds
+) -> bool:
+    """`english` is the text in which the English function words are counted."""
+    tr, en = stopword_ratio(text, TR_STOPWORDS), stopword_ratio(english, EN_STOPWORDS)
     diluted = max(tr, en) < thresholds.min_stopword_ratio
     if diluted and turkish_sentences(text, thresholds):
         # 04-6: Kapı 2 admits these sentences, so the language is judged here, at any length.
@@ -186,7 +226,8 @@ def language_allowed(
     prose = running_text(text)
     if not diluted or approx_tokens(prose) < thresholds.min_chunk_tokens:
         return False
-    tr, en = stopword_ratio(prose, TR_STOPWORDS), stopword_ratio(prose, EN_STOPWORDS)
+    tr = stopword_ratio(prose, TR_STOPWORDS)
+    en = stopword_ratio(running_text(english), EN_STOPWORDS)
     return _ratios_allowed(tr, en, allowed, thresholds)
 
 

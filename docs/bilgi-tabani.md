@@ -10,7 +10,7 @@ over from the PayCore deployment); changing one is a decision, not a tuning knob
 | Layer | Where | Content | Rebuilt |
 |---|---|---|---|
 | raw | `KNOWLEDGE_STORAGE_DIR/raw/{project}/{kb}/{source}/{document}/original.<ext>` | the uploaded or fetched file, byte for byte; the stored name is ours, never the user's | only when the source changes |
-| silver | `KNOWLEDGE_STORAGE_DIR/silver/{project}/{kb}/{source}/{document}.md` (+ `.raw.md`) | converted, cleaned Markdown with a frontmatter (breadcrumb, ACL, gate decisions, converter, `normalizer_config_id`); `.raw.md` is the converter output before cleanup | `make reindex LAYER=silver`, from raw |
+| silver | `KNOWLEDGE_STORAGE_DIR/silver/{project}/{kb}/{source}/{document}.md` (+ `.raw.md`) | converted, cleaned Markdown with a frontmatter (breadcrumb, ACL, gate decisions, converter, `normalizer_config_id`); `.raw.md` is the converter output before cleanup, followed by the attachment texts that the mail cleaning changed, as they were before it | `make reindex LAYER=silver`, from raw |
 | gold | Postgres `chunks` (+ the vector store) | chunks, vectors, BM25 tsvector | `make reindex LAYER=gold`, from silver |
 
 `make reindex PROJECT=<key> KB=<key> LAYER=silver|gold [FULL=1]` (tools container) queues the
@@ -181,10 +181,18 @@ documents).
   (docs/guardrail.md "Document names at egress"); every other rule still checks it.
 - Kapı 1 (document): empty, too short (30 tokens; a short body passes when its attachments have
   text), template, duplicate of another document's text (`duplicate_of:<id>`; the first owner
-  keeps it; the texts of the usable attachments count too, so the same body with another
-  attachment is another document), language not in `ALLOWED_LANGUAGES` (`tr,en`; a text with
+  keeps it; the texts of the usable attachments count too, as they were before the mail cleaning,
+  so the same body with another attachment is another document), language not in `ALLOWED_LANGUAGES` (`tr,en`; a text with
   neither Turkish nor English function words is left to Kapı 2; when the whole
-  text has too few, its running text may also name the language, see "Short records").
+  text has too few, its running text may also name the language, see "Short records"). A Turkish
+  ending after an apostrophe (`ATM'in`, `POS'a`) does not count as an English word, and one chance
+  hit such as `on` (ten) does not make a text in Turkish letters foreign (04-7). These rules only
+  add: a text that version 0.2.4 admitted is still admitted, in any language. A record of
+  Turkish mixed with technical English counts as Turkish when both function-word ratios are under
+  0.05, it holds at least three different Turkish function words and a letter such as `ğ`, `ı` or
+  `ş`, and no letter that Turkish does not have. Its chunks are judged one by one: Turkish in a
+  chunk of its own is searched; a short Turkish text in one chunk with a log can stay out with
+  it (`no_prose`), and a log chunk over 2000 characters is searched with a flag.
 - Kapı 2 (text quality, document and chunk): empty, title only, too short (20 tokens),
   `boilerplate` (over 60 % link lines), `code_heavy` (over 50 % code lines; outside a
   ```` ``` ```` or `~~~` fence a Markdown heading line, `#` to `######` followed by a space and
@@ -214,6 +222,53 @@ documents).
   reason. The weak body chunk still stays out of the index; the attachment's chunks are searched.
   The rule is the same for data sources and `ingest-raw` (an upload has no attachments). A Kapı 1
   rejection (template, duplicate, language) stays final.
+- Mail noise (04-7): after the mask and the format cleanup, and before the gates, the text of
+  `.msg` and `.eml` files loses what repeats or carries no content. In a record's body the same
+  happens only to a mail that is pasted with its header block (sender, date, and a subject or a
+  recipient; Turkish or English), and only when the sender or a recipient has an address (`@`,
+  `[EMAIL_ADDRESS]`) or a line such as `-----Original Message-----` stands above it. A form with
+  `Gönderen`, `Alıcı` and `Tarih` is no mail and stays as it is.
+  - **Repeated messages:** over the body and the attachments, in that order, a message is kept
+    once. Copies are compared without line breaks and `>`. Of a quote that is partly the same only
+    the same paragraphs go. A message whose only copy is in a quote stays, with its sender, date
+    and subject; the To and Cc lines go when the header has an address. The same text with another
+    date is another message; a comment has the date of its heading. One answer that a person gives
+    to two questions in the same message stays twice.
+  - **Signatures:** only at the end of a message, only after a known closing (`Saygılarımla`,
+    `Best regards`, `--`), and only when something above the closing is more than a greeting.
+    Every line must have the form of a signature line: a label with its value (`Tel: …`), an
+    e-mail address, a phone number, a site, a street, a title, a company or a name. Without a label
+    a number is a phone only when it starts with `+`, `(`, `0` or is `[TR_PHONE]`. An IP address, a
+    date or any other number without a label is content and keeps the whole block (`Kasa Sunucusu`,
+    then `192.168.10.25`). One line must prove the signature: a labelled phone or e-mail, the
+    sender's name, `[PERSON]` or a company ending such as `A.Ş.`; a phone or an e-mail address
+    without a label proves it only together with a name or a title, and a site without a label
+    never does. `Teşekkürler` and then `Yazıcı Bozuk` stays.
+  - **Legal notices:** only at the end of a message, after a known opening (`Bu e-posta`,
+    `This e-mail`), with a phrase that only a notice has (`yalnız alıcısı içindir`, `intended
+    solely`), and only when every sentence is part of it. A sentence that reports something
+    (`gönderilmiş`, `düşüyor`, `was rejected`) keeps the whole block, and so does a Turkish request
+    for anything but what a notice asks (`kapatın`, `kaldırılmalı`; not `siliniz`).
+  - **When in doubt the text stays:** a signature that stays costs less than a finding that goes.
+    Messages under eight words are not compared by text alone, and a short answer that Kapı 2
+    accepts only together with its quote keeps the quote.
+  - **What is searched stays searched:** a copy goes only for one that Kapı 2 finds `ok`, both by
+    itself and in its chunk. When a message would stand in no searched chunk after the cleaning,
+    because the chunks are packed differently, the cleaning of that text is taken back. This is
+    checked with the chunk size the knowledge base has at that moment; after a change of the chunk
+    size run the silver layer, not only gold.
+  - **What you see:** an attachment that holds nothing new has `gate2` `skipped` with
+    `duplicate_in_document`. `metadata.mail_clean_counts` counts the removed `quotes`,
+    `signatures` and `notices`. The removed text stays in `.raw.md`, masked like silver, and the
+    file itself stays in raw.
+  - **Limits:** a signature without a closing line or without a proof stays, also one whose only phone
+    has no label and starts with another digit (`444 0 000`). A finding written
+    like a name directly between the closing and a phone line (`Yazıcı Bozuk`, then `Tel: …`)
+    cannot be told from a name and goes. When the description repeats a mail without its header,
+    the mail's sender and date are only in `.raw.md`. Two undated quotes that are equal after the
+    mask are one message. Mails of different records are not compared.
+
+  The rule has no setting. Documents that exist get it with a silver run over **All documents**.
 - Attachments are shown with their document in the console and in `DocumentOut.attachments`: shown
   name (`Ek <n>` for personnel data), converter, Kapı 0 and Kapı 2 with the reason. The list holds
   the attachments that reached this document. What Kapı 0 refused at the source before the
