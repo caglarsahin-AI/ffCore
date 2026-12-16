@@ -7,7 +7,9 @@ import time
 
 import pytest
 
+from ffcore.guardrails.engine import _pii_findings
 from ffcore.guardrails.recognizers.regex import luhn_valid, recognize, tc_valid
+from ffcore.guardrails.schemas import PiiPolicySpec, Rule
 from ffcore.knowledge import ingest_mask
 
 VISA, GROUPED = "4111111111111111", "4111 1111 1111 1111"
@@ -220,3 +222,69 @@ def test_316_r1_metadata_lists_and_ids():
     new = ingest_mask.refresh_metadata(old)
     assert new["labels"] == ["özet", "[CREDIT_CARD] 12/26"]
     assert new["data_source_id"] == old["data_source_id"]
+
+
+@pytest.mark.parametrize("shape", ["{card} {phone}", "{phone} {card}", "1234 5678 {phone}"])
+def test_316_r2_a_phone_beside_a_card_leaves_no_digit_open(shape):
+    """A card that took the first group of the phone by chance left its other seven digits."""
+    chance = random.Random(54)
+    for _ in range(3000):
+        card = grouped(luhn_number(chance, "4", 16))
+        phone = f"05{chance.randrange(10, 60)} {chance.randrange(100, 1000)} 45 67"
+        text = shape.format(card=card, phone=phone)
+        assert open_digits(text, phone) == "", text
+
+
+def test_316_r2_an_iban_beside_numbers_leaves_no_digit_open():
+    iban, chance = "TR33 0006 1005 1978 6457 8413 26", random.Random(55)
+    for _ in range(5000):
+        numbers = " ".join(str(chance.randrange(1000, 10000)) for _ in range(4))
+        text = f"Kart hesabi {iban} {numbers}"
+        assert open_digits(text, iban[2:]) == "", text
+
+
+def test_316_r2_a_date_beside_an_id_is_not_a_card():
+    chance = random.Random(56)
+    iban = "TR33 0006 1005 1978 6457 8413 26"
+    for _ in range(3000):
+        day = f"20{chance.randrange(10, 30)}-{chance.randrange(10, 13)}-{chance.randrange(10, 29)}"
+        numbers = " ".join(str(chance.randrange(1000, 10000)) for _ in range(3))
+        assert cards(f"TC kimlik {tc_number(chance)} {day}") == []
+        assert cards(f"IBAN {iban} {numbers}") == []
+
+
+def test_316_r2_findings_come_in_the_order_of_the_text():
+    chance = random.Random(57)
+    for _ in range(1000):
+        card, phone = grouped(luhn_number(chance, "4", 16)), "0532 123 45 67"
+        text = f"Kimlik {card} {tc_number(chance)} a@example.test {card} {phone}"
+        found = recognize(text)
+        assert all(a.end <= b.start for a, b in zip(found, found[1:], strict=False)), text
+        assert all(f.value == text[f.start : f.end] for f in found)
+
+
+def test_316_r2_shapes_at_the_edge():
+    other = luhn_number(random.Random(58), "9", 16)
+    for space in (" ", " ", " "):
+        alone = grouped(other).replace(" ", space)
+        assert cards(f"no: {alone}.") == [alone]
+    assert cards("4111 1111 1111 11 11 12/26") == []  # no card ends in such groups
+
+
+@pytest.mark.parametrize("shape", ["{number} {card}", "{card} {number}"])
+def test_316_r2_a_custom_pattern_beside_a_card_leaves_no_digit_open(shape):
+    """The engine adds the custom patterns after the recognizers and resolves once more."""
+    pii = PiiPolicySpec(
+        categories={"CREDIT_CARD": {"enabled": True}, "TR_PLATE": {"enabled": True}},
+        custom_patterns=[
+            {"name": "no", "category": "TR_PLATE", "pattern": r"\b\d{8}\b", "score": 0.9}
+        ],
+    )
+    chance = random.Random(59)
+    for _ in range(2000):
+        card = grouped(luhn_number(chance, "4", 16))
+        text = shape.format(number=chance.randrange(10**7, 10**8), card=card)
+        found = [f for f, _, _ in _pii_findings(text, Rule(type="pii", stages=["input.pre"]), pii)]
+        covered = {n for f in found for n in range(f.start, f.end)}
+        at = text.index(card)
+        assert all(n in covered for n, c in enumerate(card, at) if c.isdigit()), text
