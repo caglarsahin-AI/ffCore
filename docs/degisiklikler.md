@@ -4,6 +4,26 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-16 · 04-9 · Attachments, tables and drawings that went missing
+
+- **Fixed:** after one large file the converter process had no address space left, and the files
+  after it failed with `convert_memory_limit` or `error` whatever their size. The process is now
+  replaced, and a file that failed because of it is tried once more in a fresh one.
+- **Fixed:** a text that is mostly a table was left out as `boilerplate` or `no_prose`. Tables in
+  words are now searched (`flagged`); tables of links, numbers or log lines stay out.
+- **Fixed:** a table longer than a chunk was cut in the middle of a row and lost its header. It is
+  cut between rows and every chunk has the header.
+- **Fixed:** compressed draw.io files gave no text, and labels of shapes with properties were not
+  read. The labels of a drawing are now searched.
+- **Changed:** `CONVERT_MEMORY_LIMIT_MB` is 32768 by default (before 10240). It limits address
+  space; `WORKER_MEM_LIMIT` (6g) still limits the real memory.
+- **Changed:** the `gate2` reason of an attachment that could not be converted is the code
+  (`convert_memory_limit`, `worker_died`, …) instead of `error`.
+- **What to do:** if your environment file sets `CONVERT_MEMORY_LIMIT_MB=10240`, raise it to 32768
+  and create the worker again. What went missing before comes back only with a full silver run
+  (**All documents**); **New and changed** does not take these documents. Details:
+  [bilgi-tabani.md](bilgi-tabani.md) "Quality gates" and "Chunking".
+
 ## 2026-12-16 · 10-6 · A data source shows how far its run is
 
 - **Source page:** a running run shows the items done, the total and the percentage, and its

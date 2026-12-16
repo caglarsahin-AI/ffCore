@@ -191,7 +191,7 @@ fails with `encoding_undecodable` instead of entering the index with broken lett
 | DOCX, PPTX, HTML | Docling |
 | Markdown (`.md`, `.markdown`) | as written (decoded, not fenced), engine `markdown`; no Docling and no weights (04b-2, FOLLOWUP-87) |
 | e-mail `.eml` / `.msg` | stdlib / extract-msg, HTML bodies as visible text |
-| draw.io, `.vsdx` | stdlib XML |
+| draw.io (compressed or not), `.vsdx` | stdlib XML; every label is a row of a one-column table |
 | txt, log, json, xml, yaml | as text, fenced |
 | old Office (`.ppt`, `.vsd`, binary `.doc`), video | skipped with `libreoffice_unavailable` / `video_disabled` (see "Video") |
 | archives, spreadsheets, csv, sql, images, binaries | skipped with `out_of_scope` / `binary` |
@@ -214,9 +214,19 @@ Limits, each a recorded refusal with a code (the file's content is never in the 
 | ZIP containers (docx, pptx, vsdx): members, expanded bytes, per-member ratio | 10 000, 512 MiB, 100x | `archive_too_many_members`, `archive_too_large`, `archive_ratio` |
 | draw.io diagram payload inflated | 64 MiB | `diagram_too_large` |
 | PDF pages, page size rendered at 150 dpi | 5 000, 40 M pixels | `pdf_too_many_pages`, `pdf_page_too_large` |
-| Converter process address space | `CONVERT_MEMORY_LIMIT_MB` (10240) | `convert_memory_limit` |
+| Converter process address space (not its real memory) | `CONVERT_MEMORY_LIMIT_MB` (32768) | `convert_memory_limit` |
 | Converter CPU per file | `CONVERT_CPU_LIMIT_SECONDS` (3600) | `convert_cpu_limit` |
 | Worker container memory | `WORKER_MEM_LIMIT` (6g) | `worker_died` |
+
+One worker process converts many files, and the address space belongs to the process (04-9). With
+Docling and PaddleOCR loaded it is several times the real memory (measured: 10 to 11 GB for 2 to
+3 GB), so `CONVERT_MEMORY_LIMIT_MB` is far above `WORKER_MEM_LIMIT`, which protects the machine. A
+process that has used 90 % of its address space (half of it after a failed file) is replaced. A
+file that fails with `convert_memory_limit` or `worker_died`, or with any code in such a process,
+is tried once more in a fresh process when the process had converted other files before; both tries
+share the file's `CONVERT_TIMEOUT_SECONDS`. What fails there is the file's own failure. The worker
+log says `convert_worker_replaced`. An attachment that could not be converted has the code as its
+`gate2` reason.
 
 ## Quality gates
 
@@ -249,7 +259,8 @@ documents).
   chunk of its own is searched; a short Turkish text in one chunk with a log can stay out with
   it (`no_prose`), and a log chunk over 2000 characters is searched with a flag.
 - Kapı 2 (text quality, document and chunk): empty, title only, too short (20 tokens),
-  `boilerplate` (over 60 % link lines), `code_heavy` (over 50 % code lines; outside a
+  `boilerplate` (over 60 % link lines; a table row is one when most of its cells are links),
+  `code_heavy` (over 50 % code lines; outside a
   ```` ``` ```` or `~~~` fence a Markdown heading line, `#` to `######` followed by a space and
   text, is not a code line, so an unfenced `# text` shell comment is not one either, while
   `#include`, `#!/bin/sh` and a bare `#` are; inside a fence `# text` is a code line; the fence
@@ -257,6 +268,10 @@ documents).
   never closes the in-fence rule applies), `no_prose`
   (function-word ratio under 0.05, the higher of the Turkish and the English one since
   04b-2 FOLLOWUP-145: flagged from 2000 characters, skipped below).
+- Tables (04-9): a text of which most lines are Markdown table rows is `flagged` with `no_prose`
+  at any length, so it is searched, when it has three rows (the header counts), ten different
+  words of three letters or more, more letters than digits, and no log, stack trace or code line
+  in most rows. A small table, one that repeats the same words and one of numbers stay out.
 - Short records (04-6): the function-word share behind `no_prose` is also measured in the running
   text alone: without headings, `- Field: value` lines, mask tokens (`[PERSON]`) and bare
   addresses, which diluted it in short tickets. A text under 2000 characters that still has too
@@ -341,7 +356,8 @@ part is structure only (FOLLOWUP-108): a Markdown heading of at most 60 characte
 `Madde N - Title` up to the first colon (plain text writes `Madde 2 - Süre: <clause>`); a longer
 heading keeps only its number (`Madde 5`, `3.2`) and one without a number stays out of the
 breadcrumb, still in the body. Over-long text
-is split by paragraph, sentence and word, and a word longer than the limit by the tokenizer
+is split by paragraph, sentence and word, a table between its rows with the header in every chunk
+(04-9; a header over a quarter of the limit is not repeated, a row over the limit is split by word), and a word longer than the limit by the tokenizer
 itself; nothing is cut. A breadcrumb taking more than half of the limit fails the document with
 `chunk_breadcrumb_too_long`. On reindex a chunk
 whose text and embedding model are unchanged takes its vector over; a new embedding model
