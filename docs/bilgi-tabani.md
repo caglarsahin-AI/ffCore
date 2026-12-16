@@ -128,7 +128,7 @@ python -m ffcore.cli ingest-raw --project <p> --kb <kb> --raw-dir <tree, read-on
   `GUARDRAIL_EGRESS_NER=false` (airgap) is about egress, not ingest.
 - `--text-filter pii_regex` (FOLLOWUP-174) is for sources without person data (for example a
   product documentation space) on an installation without NER: identifiers are masked as above,
-  person names are not looked for, no NER is called, and documents record `pii_regex@1`. A
+  person names are not looked for, no NER is called, and documents record `pii_regex@2`. A
   personnel-data source (PRSIM, by source or path) is still refused (`prsim_requires_ner`): it
   needs `pii_ner` or the M3 flag. Choosing the filter is the operator's statement that the
   sources carry no person data: no NER runs, so names in them stay as written. The regex
@@ -137,14 +137,16 @@ python -m ffcore.cli ingest-raw --project <p> --kb <kb> --raw-dir <tree, read-on
 - `--accept-personnel-data` is the M3 measurement mode: it keeps `pii_regex` (identifiers only,
   person names not masked) so the measured manifest stays as it was, and is logged as such. With
   an explicit `--text-filter pii_ner` it is refused (`text_filter_conflict`, exit 2).
-  Documents ingested before 08 full 1b keep `pii_regex@1`; a reindex applies the filter the
-  document records. A run never processes a record written under another filter: the same
-  bytes recorded as `pii_regex@1` in a `pii_ner` run (or the other way round) are refused as
+  Documents ingested before 08 full 1b keep `pii_regex`; a silver reindex applies today's version
+  of the filter the document records, to its text and its metadata, and updates the version.
+  Version 2 (0.2.5) also finds a card number next to other digits. A run never processes a record written under another filter: the same
+  bytes recorded as `pii_regex` in a `pii_ner` run (the other way round, or with another version
+  of the same filter until a silver reindex updates it) are refused as
   `text_filter_mismatch`, counted, and the record stays as it is (a PRSIM record from the M3
   mode is never retried with names unmasked).
 - Reindex is inside the same boundary: `make reindex LAYER=silver` refuses with
   `prsim_requires_ner` (exit 2, nothing queued or touched) when a personnel-data record written
-  with `pii_regex@1` (the M3 mode) is in its scope; `python -m ffcore.cli reindex ...
+  with `pii_regex` (the M3 mode) is in its scope; `python -m ffcore.cli reindex ...
   --accept-personnel-data` runs it in the M3 mode, logged with the number of such records
   (`records=N`) and audited as `reindex_personnel_data_accepted` (system actor; layer, `full`
   and the count, never a file name or content). The flag concerns the silver reconversion only:

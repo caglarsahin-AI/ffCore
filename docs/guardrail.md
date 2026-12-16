@@ -259,7 +259,7 @@ English, Presidio-compatible codes; the 13a set uses the same list (a test keeps
 | `ORGANIZATION` | organization name | NER (`engine: ner`) | no |
 | `LOCATION` | location | NER (`engine: ner`) | no |
 | `EMAIL_ADDRESS` | e-mail address | regex | yes |
-| `CREDIT_CARD` | card number (Luhn) | regex | yes |
+| `CREDIT_CARD` | card number (Luhn), also next to other digits | regex | yes |
 | `CVV` | card security code | 08 full | no |
 | `PIN` | PIN | 08 full | no |
 | `GPS` | coordinates | custom pattern | no |
@@ -270,6 +270,13 @@ English, Presidio-compatible codes; the 13a set uses the same list (a test keeps
 
 Every finding carries evidence, for example `checksum valid · context word 'kimlik'`. A context
 word in the 30 characters before a hit raises its score by 0.1 (`context_boost`).
+
+A card number is found alone, whatever its prefix, and also when an expiry date, a CVV, a date or
+any other number stands next to it (`4111 1111 1111 1111 12/26`). Luhn accepts one number in ten,
+so among other digits the number must also have the prefix and the length of Visa, Mastercard,
+Maestro, Amex, Diners, JCB, Discover, UnionPay or Troy, in groups of at least four digits (the last
+one at least three). Not found: a card written without a space inside a longer number, and a card in
+smaller groups next to other digits.
 
 ## Events
 

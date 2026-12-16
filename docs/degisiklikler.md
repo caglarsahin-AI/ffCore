@@ -4,6 +4,19 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-16 · 316 · Card numbers next to other digits are masked
+
+- **Fixed:** a card number with an expiry date, a CVV, a date or another number next to it
+  (`4111 1111 1111 1111 12/26`) was not found, so it stayed readable in knowledge bases, guardrail
+  results and logs. Cards are now found among other digits too.
+- **Fixed:** a full silver run now also masks the title and the breadcrumb of a document again when
+  its text filter has a new version. Before, they kept what the first run had left.
+- **Changed:** documents record `pii_regex@2` or `pii_ner@2`. `ingest-raw` refuses an unchanged file
+  recorded with version 1 as `text_filter_mismatch` until a silver reindex has updated it.
+- **What to do:** run silver once with **All documents** for every knowledge base with a text
+  filter; until then, card numbers stay as they were stored. Details:
+  [guardrail.md](guardrail.md) "Categories".
+
 ## 2026-12-16 · 04-9 · Attachments, tables and drawings that went missing
 
 - **Fixed:** after one large file the converter process had no address space left, and the files
