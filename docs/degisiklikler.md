@@ -4,6 +4,30 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
+
+- **What:** mail noise is cleaned and the language rule is fairer (04-7); large loads survive an
+  outage and a bad document (04-8); tables, drawings and attachments that went missing are searched
+  (04-9); the document list has pages and a rebuild shows its state (10-5); a data source shows how
+  far its run is (10-6); card numbers next to other digits are masked (316); the whole chunk is
+  embedded, and embedding and reranking take about half the time (318). The entries below give the
+  detail.
+- **Upgrading from 0.2.4:** three Alembic revisions (`10_0001`, `10_0002`, `10_0003`; each adds a
+  nullable column, the migrate service runs them), no new `.env.example` key and no change to the
+  model list. Set `FFCORE_VERSION=0.2.5`, check out tag `0.2.5`, rebuild the two FFCore images and
+  record their ids in `deploy/offline/images.txt`. If the environment file sets
+  `CONVERT_MEMORY_LIMIT_MB=10240`, set it to 32768. The compose file raises Qdrant's open-file limit
+  (04-8): create the `qdrant` container again, and give your own Qdrant the same limit.
+- **Start everything together:** upgrade while no data source run and no rebuild is going, and
+  replace the API, the ingest worker and the sync worker at the same time. A new worker that still
+  asks the old API stores cut vectors as whole ones, and they are not repaired later (318).
+- **Then, once:** a silver rebuild of every knowledge base with **All documents**. It brings back
+  what 04-9 lost, applies the new card mask and makes the cut vectors again; **New and changed**
+  does none of this. For a large knowledge base, compare the number of indexed documents and
+  searched chunks before and after.
+- **Exams:** the similarity score now reads an answer to its end. Scores of answers over 510 tokens
+  cannot be compared with runs before this version.
+
 ## 2026-12-16 · 318 · Embedding reads whole chunks, and computes once
 
 - **Fixed:** the embedding model read only the first 512 tokens of a chunk, while a chunk holds up to
