@@ -104,8 +104,8 @@ def test_10_5_an_unreadable_document_gives_the_page_asked_for(world, pg):
     [
         ({"layer": "gold", "full": False}, 2),
         ({"layer": "gold", "full": True}, 3),
-        ({"layer": "silver", "full": False}, 3),
-        ({"layer": "silver", "full": True}, 6),
+        ({"layer": "silver", "full": False}, 4),
+        ({"layer": "silver", "full": True}, 7),
         ({"layer": "silver", "preset": "timeout"}, 1),
     ],
 )
@@ -113,6 +113,9 @@ def test_10_5_the_answer_counts_the_documents_in_scope(world, pg, body, document
     kb = create_kb(world)
     add_documents(pg, world, kb, ["i1.md", "i2.md"], status="indexed", silver="/s")
     add_documents(pg, world, kb, ["f1.md"], status="failed", silver="/s")
+    # 04-8: it failed after its gates; `f0.md` before them, so its silver is of an older version.
+    pg.execute("UPDATE documents SET gate1_status = 'ok' WHERE filename = 'f1.md'")
+    add_documents(pg, world, kb, ["f0.md"], status="failed", silver="/s")
     add_documents(pg, world, kb, ["t1.md"], status="timeout")
     add_documents(pg, world, kb, ["p1.md"], status="pending")
     add_documents(pg, world, kb, ["s1.md"], status="skipped")
