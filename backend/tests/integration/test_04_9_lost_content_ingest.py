@@ -16,7 +16,7 @@ WORDS = "bağlantı süre kuyruk parola oturum sunucu yazıcı terminal rapor ş
 def test_04_9_a_long_table_is_indexed_row_by_row(pg, make_project, settings):
     head = "| Parametre | Açıklama | Tip |\n|---|---|---|\n"
     rows = [
-        f"| {WORDS[n % 12]}_{n} | {WORDS[(n * 5 + 1) % 12]} {WORDS[(n * 7 + 2) % 12]} ayarı | sayı |"
+        f"| {WORDS[n % 12]}_{n} | {WORDS[(n * 5 + 1) % 12]} {WORDS[(n * 7 + 2) % 12]} ayarı | int |"
         for n in range(120)
     ]
     doc_id, _ = upload(
