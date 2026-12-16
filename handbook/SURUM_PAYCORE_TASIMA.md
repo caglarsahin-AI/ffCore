@@ -37,7 +37,7 @@ Her adımın sonunda "Beklenen" satırı var. O görülmeden sonraki adıma geç
    |---|---|---|
    | `FFCORE_REF` | `X` | git etiketi |
    | `FFCORE_VERSION` | `X` | imaj etiketi, noktalarıyla (`024` değil `0.2.4`) |
-   | `BUILD_MODELS` | `true` | sunucu kurulumu `ffcore/models:<sürüm>` model paketini çeker. `false` ile koştuysa kurulumda eski paket seçilir (Sorun çıkarsa, step 3) |
+   | `BUILD_MODELS` | model listesi değiştiyse `true`, yoksa `false` | değişip değişmediğini koordinatör söyler. Kurulum, model paketini `FFCORE_MODELS_VERSION` ile seçer (D-12); liste aynıysa sunucuda doğrulanmış eski paket kullanılır |
    | `BUILD_BGE` | `false` | bge-m3 ve reranker sunucudaki kopyadan gelir (`BGE_SOURCE=server`) |
    | `MIRROR_THIRD_PARTY` | `false` | Nexus üçüncü taraf imajları kendisi çekiyor |
    | `BASE_REGISTRY_PREFIX` | boş | |
@@ -110,6 +110,8 @@ kurulum komutuna `FFCORE_TLS=1` eklenir.
     ```
 
     - `FFCORE_REF=X` yazılmazsa betik kendi eski varsayılanıyla koşar.
+    - Model paketinin sürümü ayrı bir değişkendir: `FFCORE_MODELS_VERSION` (PayCore betiğinde
+      varsayılanı var). `FFCORE_VERSION` ile verilmez.
     - Betik beş adımı `== ffcore-deploy step N` diye basar ve ilk hatada durur: FFCore klasörü,
       veri dizinleri, modeller, `compose pull`, `verify.sh`.
 
@@ -144,7 +146,7 @@ kurulum komutuna `FFCORE_TLS=1` eklenir.
 | step 1: `/opt/ffcore is at E, not X` | klasör eski etikette | 11. adım |
 | step 1: `IMAGES_COMMIT … is not in /opt/ffcore` | commit Bitbucket'a push edilmemiş | koordinatöre sorun, push edilsin |
 | step 1: `does not descend from X` | yanlış `IMAGES_COMMIT` ya da `FFCORE_REF` | C adımındaki kimliği ve `FFCORE_REF=X`'i kontrol edin |
-| step 3: `ffcore/models:X` çekilemiyor | Jenkins `BUILD_MODELS=false` ile koştu | model listesi `E`'den beri değişmediyse (koordinatöre sorun) kurulum komutuna `FFCORE_VERSION=E` ekleyin: bu değişken betikte yalnız model paketinin etiketini seçer, yığının sürümü `.env`'den gelir. Değiştiyse işi `BUILD_MODELS=true` ile yeniden koşturun; id'ler değişir, B-6 ve C yeniden |
+| step 3: `ffcore/models:<sürüm>` çekilemiyor | o sürüm için model paketi derlenmemiş | model listesi değişmediyse (koordinatöre sorun) `FFCORE_MODELS_VERSION`'a sunucuda doğrulanmış son paketin sürümünü verin (ör. `0.2.3`). Değiştiyse Jenkins işini `BUILD_MODELS=true` ile yeniden koşturun; id'ler değişir, B-6 ve C yeniden. Bunun için `FFCORE_VERSION`'ı değiştirmeyin: o, FFCore imajlarının sürümüdür |
 | step 4: `has no images.txt line` | `.env`'deki `FFCORE_VERSION` yanlış yazılmış | `.env`'i düzeltin (10. adım) |
 | step 5: `verify` kırmızı, `PENDING` | `IMAGES_COMMIT` yerine etiket verildi | C adımındaki kimlik |
 | step 5: `verify` kırmızı, id farklı | Jenkins satırlar kaydedildikten sonra yeniden koştu | yeni satırları iletin, C yeniden |
