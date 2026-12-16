@@ -8,7 +8,13 @@ import time
 import pytest
 
 from ffcore.guardrails.engine import _pii_findings
-from ffcore.guardrails.recognizers.regex import luhn_valid, recognize, tc_valid
+from ffcore.guardrails.recognizers.regex import (
+    Finding,
+    luhn_valid,
+    recognize,
+    resolve_keeping_rest,
+    tc_valid,
+)
 from ffcore.guardrails.schemas import PiiPolicySpec, Rule
 from ffcore.knowledge import ingest_mask
 
@@ -288,3 +294,59 @@ def test_316_r2_a_custom_pattern_beside_a_card_leaves_no_digit_open(shape):
         covered = {n for f in found for n in range(f.start, f.end)}
         at = text.index(card)
         assert all(n in covered for n, c in enumerate(card, at) if c.isdigit()), text
+
+
+@pytest.mark.parametrize(
+    "shape", ["TR28 {iban} {n7} {card} 5", "TR28 {iban}-{n8} {card} 2026-12-16"]
+)
+def test_316_r3_a_card_cut_by_an_iban_is_not_taken_by_a_weaker_phone(shape):
+    """The IBAN beat the joined card; a chance phone then took the first group of the real one."""
+    chance = random.Random(61)
+    for _ in range(6000):
+        iban = " ".join(str(chance.randrange(1000, 10000)) for _ in range(5)) + " 43"
+        card = grouped(luhn_number(chance, "6011", 16))
+        n7, n8 = f"0{chance.randrange(10**5, 10**6)}", chance.randrange(10**7, 10**8)
+        text = shape.format(iban=iban, n7=n7, n8=n8, card=card)
+        assert open_digits(text, card) == "", text
+
+
+def test_316_r3_the_rest_of_findings_covers_everything_in_order():
+    """By hand, not from text: overlaps in any number of rounds end, sorted and without a gap."""
+    chance = random.Random(62)
+    for _ in range(5000):
+        text = "".join(chance.choice("ab12 -\n") for _ in range(60))
+        hits = []
+        for _ in range(chance.randrange(1, 12)):
+            start = chance.randrange(0, 58)
+            end = min(60, start + chance.randrange(1, 30))
+            category = chance.choice(["CREDIT_CARD", "EMAIL", "TR_PHONE"])
+            score = chance.choice([0.5, 0.75, 0.9])
+            hits.append(Finding(category, start, end, score, "t", text[start:end]))
+        found = resolve_keeping_rest(hits, any_card_rest=True)
+        assert all(a.end <= b.start for a, b in zip(found, found[1:], strict=False))
+        assert all(f.value == text[f.start : f.end] for f in found)
+        covered = {n for f in found for n in range(f.start, f.end)}
+        assert not [
+            n for h in hits for n in range(h.start, h.end) if text[n].isalnum() and n not in covered
+        ]
+
+
+@pytest.mark.parametrize("action", ["log", "redact"])
+def test_316_r3_the_rest_of_a_logged_pattern_opens_no_name(action):
+    """The pattern lost to the phone; what it left was a logged finding that cut the name away."""
+    text = "Tel Ayşe Kaya 0532 123 45 67"
+    pii = PiiPolicySpec(
+        engine="ner",
+        categories={
+            "PERSON": {"enabled": True},
+            "TR_PHONE": {"enabled": True},
+            "TR_PLATE": {"enabled": True, "action": action},
+        },
+        custom_patterns=[
+            {"name": "n", "category": "TR_PLATE", "pattern": r"Ayşe Kaya \d+", "score": 0.8}
+        ],
+    )
+    names = [Finding("PERSON", 4, 13, 0.9, "ner", "Ayşe Kaya")]
+    found = _pii_findings(text, Rule(type="pii", stages=["input.pre"]), pii, names)
+    masked = {n for f, act, _ in found if act == "redact" for n in range(f.start, f.end)}
+    assert all(n in masked for n in range(4, 13) if text[n] != " ")
