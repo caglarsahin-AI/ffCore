@@ -1238,3 +1238,6 @@ PayCore bildirdi: 0.2.5 sunucuda; `verify: OK`, göçler 16_0003 → 10_0003, ba
 
 ### K-106-0050 · 2026-12-17 · → w-04-10, w-10-7 · KARAR
 Kullanıcı: "Evet, başlat". 0.2.6'nın iki işi ayrı oturumlarda: **04-10** (NER sonuçlarını saklama, `plan/04-10-ner-sonuc-saklama.md`) ve **10-7** (kurulum sayfası, `plan/10-7-kurulum-sayfasi.md`). 320b ve 320c, PayCore'un 0.2.5 süreleri gelince. Alembic revizyonunu yalnız 04-10 ekler (`04_0010` ya da düzene uygun ad, `10_0003` üstüne); 10-7 göç eklemez.
+
+### K-106-0051 · 2026-12-17 · → tumu · NOT
+**FOLLOWUP-323** (PayCore koordinatörü kullanıcı isteğini iletti; kapsam ve sıra kullanıcı kararı bekliyor). Kodda doğrulandı: rebuild sürerken "Rebuild" düğmesi açık kalıyor (`reindex-form.tsx` yalnız istek gönderilirken kapatıyor); `POST …/reindex` süren koşuya bakmadan ikinci `reindex_job`'u sıraya koyuyor ve `last_reindex`'in üstüne yazıyor. Veri kaynağı koşularında engel (409 `sync_running`) ve iptal zaten var, bilgi tabanı rebuild'inde yok. İstek: (1) düğme pasif + neden, (2) API 409, ilerlemeyen kayıt sonsuza kadar kilitlemez, (3) iptal.
