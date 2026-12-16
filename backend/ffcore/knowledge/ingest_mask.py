@@ -91,8 +91,9 @@ _FILTERS = {"pii_regex": PiiRegexFilter(), "pii_ner": PiiNerFilter()}
 
 # Metadata keys that are identifiers or bookkeeping, not text a person wrote: left as given.
 # `kb_id` is the knowledge base's random UUID: about 1 in 430 has hex groups that read as a
-# Luhn-valid card number, which stopped the ingest and rewrote the id (FOLLOWUP-248).
-UNMASKED_KEYS = frozenset({"kb_id", "source", "source_item_id", "text_filter"})
+# Luhn-valid card number, which stopped the ingest and rewrote the id (FOLLOWUP-248);
+# `data_source_id` is one too (R-316-0001 NOTE 2).
+UNMASKED_KEYS = frozenset({"kb_id", "source", "source_item_id", "data_source_id", "text_filter"})
 
 
 def refresh_metadata(metadata: dict) -> dict:

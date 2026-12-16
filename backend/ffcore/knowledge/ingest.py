@@ -659,6 +659,14 @@ async def ingest_document(
     async with db.session_scope() as session:
         document = await session.get(Document, document_id, with_for_update=True)
         kb = await session.get(KnowledgeBase, document.kb_id)
+        # Before the conversion: a document that fails shows its title and breadcrumb as well.
+        if (document.meta or {}).get("text_filter"):
+            document.meta = ingest_mask.refresh_metadata(document.meta)
+        # A connector's breadcrumb (C6 metadata) wins over the file name (16, 19: D5). It is part
+        # of every chunk, so the mail cleaning needs it too.
+        breadcrumb = (document.meta or {}).get("breadcrumb") or document.filename
+        breadcrumb = f"{kb.name}{BREADCRUMB_SEPARATOR}{breadcrumb}"
+        document.breadcrumb = breadcrumb
         if document.gate0_status == "skipped":
             document.status = "skipped"
             await session.commit()
@@ -691,15 +699,9 @@ async def ingest_document(
             # 19: raw stays byte for byte; silver (and text_raw beside it) is masked before it
             # is written, so gold and the model only ever see the masked text (K-M3S-0003).
             text_md = await masking(text_md)
-            document.meta = ingest_mask.refresh_metadata(document.meta)
         body = clean_markdown(text_md, turkish=settings.text_normalize_tr)
         if masking is not None:
             body = await masking(body)
-        # A connector's breadcrumb (C6 metadata) wins over the file name (16, 19: D5). It is part
-        # of every chunk, so the mail cleaning needs it too.
-        breadcrumb = document.meta.get("breadcrumb") or document.filename
-        breadcrumb = f"{kb.name}{BREADCRUMB_SEPARATOR}{breadcrumb}"
-        document.breadcrumb = breadcrumb
         mails, originals, original_body = MailCleaner(), [], body
 
         def searched(text: str, **which) -> list[str]:

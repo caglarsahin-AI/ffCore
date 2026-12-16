@@ -8,7 +8,7 @@ A context word in the 30 characters before a hit raises its score (`context_boos
 import bisect
 import re
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ffcore.guardrails.findings import Finding
 
@@ -49,9 +49,9 @@ def luhn_valid(value: str) -> bool:
 
 
 # Digits joined by single spaces or hyphens: an expiry date, a CVV or a date beside a card number
-# is in the same run as the card.
-_DIGIT_RUN = re.compile(r"\d+(?:[ -]\d+)*")
-_CARD_ALONE = re.compile(r"(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)")
+# is in the same run as the card. HTML and Word texts hold no-break spaces between the groups.
+_DIGIT_RUN = re.compile(r"\d+(?:[ \u00a0\u202f-]\d+)*")
+_CARD_ALONE = re.compile(r"(?<!\d)\d(?:[ \u00a0\u202f-]?\d){12,18}(?!\d)")
 # Visa, Mastercard and Maestro, Amex, Diners, JCB, Discover and UnionPay, Troy. Luhn alone accepts
 # one number in ten, so among other digits the prefix and the length have to fit too.
 _CARD_NUMBER = re.compile(
@@ -59,12 +59,10 @@ _CARD_NUMBER = re.compile(
 )
 
 
-def _cards_in(run: re.Match) -> list[tuple[int, int]]:
-    """The card numbers in a run of digit groups, overlapping ones as one span. Every group of a
-    number has at least four digits, the last one at least three: smaller ones are a date, a time
-    or a row of amounts."""
+def _cards_in(run: re.Match) -> Iterator[tuple[int, int]]:
+    """The card numbers in a run of digit groups. Every group of a number has at least four
+    digits, the last one at least three: smaller ones are a date, a time or a row of amounts."""
     groups = [(m.group(0), run.start() + m.start()) for m in re.finditer(r"\d+", run.group(0))]
-    out: list[tuple[int, int]] = []
     for n, (_, start) in enumerate(groups):
         number = ""
         for digits, at in groups[n : n + 5]:  # 19 digits in groups of four
@@ -72,28 +70,25 @@ def _cards_in(run: re.Match) -> list[tuple[int, int]]:
             if len(number) > 19 or len(digits) < 3:
                 break
             if _CARD_NUMBER.fullmatch(number) and luhn_valid(number):
-                end = at + len(digits)
-                if out and start < out[-1][1]:
-                    out[-1] = (out[-1][0], max(end, out[-1][1]))
-                else:
-                    out.append((start, end))
+                yield start, at + len(digits)
             if len(digits) < 4:
                 break
-    return out
 
 
 def _cards(text: str) -> Iterator[tuple[int, int, str]]:
-    """Card numbers by their prefix, also among other digits; then any other digits that stand
-    alone and pass Luhn, whatever their prefix."""
-    known = [span for run in _DIGIT_RUN.finditer(text) for span in _cards_in(run)]
-    for start, end in known:
+    """Card numbers by their prefix, also among other digits, and digits that stand alone and pass
+    Luhn, whatever their prefix. Overlapping ones are one finding: one of them is there by chance,
+    and which one cannot be told, so no digit of either stays open (R-316-0001 M2)."""
+    spans = [span for run in _DIGIT_RUN.finditer(text) for span in _cards_in(run)]
+    spans += [m.span() for m in _CARD_ALONE.finditer(text) if luhn_valid(m.group(0))]
+    merged: list[list[int]] = []
+    for start, end in sorted(spans):
+        if merged and start < merged[-1][1]:
+            merged[-1][1] = max(end, merged[-1][1])
+        else:
+            merged.append([start, end])
+    for start, end in merged:
         yield start, end, "Luhn valid"
-    n = 0
-    for match in _CARD_ALONE.finditer(text):
-        while n < len(known) and known[n][1] <= match.start():
-            n += 1
-        if (n == len(known) or known[n][0] >= match.end()) and luhn_valid(match.group(0)):
-            yield match.start(), match.end(), "Luhn valid"
 
 
 _PHONE = re.compile(
@@ -138,7 +133,10 @@ RECOGNIZERS = (
     _Recognizer(
         "TR_IBAN",
         _matches(
-            re.compile(r"(?<![A-Za-z0-9])TR\d{2}(?: ?\d{4}){5} ?\d{2}(?!\d)", re.IGNORECASE),
+            re.compile(
+                r"(?<![A-Za-z0-9])TR\d{2}(?:[ \u00a0\u202f]?\d{4}){5}[ \u00a0\u202f]?\d{2}(?!\d)",
+                re.IGNORECASE,
+            ),
             _checked(iban_valid, "mod-97 valid"),
         ),
         0.95,
@@ -209,6 +207,35 @@ def resolve_overlaps(findings: Iterable[Finding]) -> list[Finding]:
     return kept
 
 
+def _rest_of_cards(hits: list[Finding], kept: list[Finding]) -> Iterator[Finding]:
+    """The digits of a card finding outside the stronger one it lost to. A card next to a national
+    id or an IBAN can join its digits by chance; dropped whole, the card stayed open (R-316-0001
+    M1). `kept` is sorted and has no overlaps."""
+    starts = [k.start for k in kept]
+    for card in hits:
+        if card.category != "CREDIT_CARD":
+            continue
+        n = bisect.bisect_right(starts, card.start) - 1
+        if n >= 0 and kept[n] is card:
+            continue
+        n, at = max(n, 0), card.start
+        while n < len(kept) and starts[n] < card.end:
+            if starts[n] > at:
+                yield from _digits_of(card, at, starts[n])
+            at = max(at, kept[n].end)
+            n += 1
+        if at < card.end:
+            yield from _digits_of(card, at, card.end)
+
+
+def _digits_of(card: Finding, start: int, end: int) -> Iterator[Finding]:
+    part = card.value[start - card.start : end - card.start]
+    digits = list(re.finditer(r"\d", part))
+    if digits:
+        first, last = digits[0].start(), digits[-1].end()
+        yield replace(card, start=start + first, end=start + last, value=part[first:last])
+
+
 def recognize(
     text: str, categories: Iterable[str] | None = None, *, context_boost: bool = True
 ) -> list[Finding]:
@@ -227,4 +254,5 @@ def recognize(
                 score = min(1.0, score + CONTEXT_BONUS)
                 evidence += f" · context word '{word}'"
             hits.append(Finding(rec.category, start, end, score, evidence, text[start:end]))
-    return resolve_overlaps(hits)
+    kept = resolve_overlaps(hits)
+    return sorted([*kept, *_rest_of_cards(hits, kept)], key=lambda f: f.start)
