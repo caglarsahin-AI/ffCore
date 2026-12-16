@@ -1041,3 +1041,9 @@ PayCore: gold sürüyor, 5 dakikada `failed` 4078 → 3550, `indexed` 127 → 65
 
 ### K-048-0001 · 2026-12-16 · → w-04-8, w-10-5 · ATAMA
 Kullanıcı kararı ("Hepsi 0.2.5'e"): BUG-299..302 ile FOLLOWUP-293 ve 303 0.2.5'e girer; 0.2.5 etiketi bunları bekler. 04-8 (`plan/04-8-yukleme-dayanikliligi.md`) ve 10-5 (`plan/10-5-belge-listesi-ve-yeniden-uretim.md`) iki ayrı oturumda, ayrı dosyalarda. Ortak yer yalnız `ReindexReport.failed` satırı ve `ingest.py`'deki küçük 10-5 farkı. Birleştirme sırası 04-8, sonra 10-5; integration, e2e ve inceleme birleşik dalda, koordinatörde.
+
+### K-025-0001 · 2026-12-16 · → tumu · YIGIN-AC
+Paket: 0.2.5 · Yigin: ffcore-025 (postgres + redis; Qdrant imajı varsa qdrant; `--no-build --pull never`, port yayını yok). 04-8 (f24823f4) ve 10-5 (7880ed59) `feat/025-birlesik` dalında birleşti (2a3efb27). Çakışma üç dosyada; 04-8'in `failed` koşulu `_gold_scope` içine alındı. Log `state/evidence/025-*.log`.
+
+### K-025-0002 · 2026-12-16 · → tumu · NOT
+w-04-8 (f24823f4) ve w-10-5 (7880ed59) teslim etti. **BUG-304:** `updated_at_source` verilen API yüklemesi 0.2.4'ten beri hata dönüyor (04-6'daki ek sorgusu `updated_at`'i süresi dolmuş bırakıyor; `test_af_3` yakalıyordu, seçtiğimiz aileler bu testi kapsamıyordu). Birleşik dalda düzeltildi. Bundan sonra sürüm öncesi integration en az bir profilde tam koşar. FOLLOWUP-305: Jira/Confluence gövdesinde yarım emoji o öğeyi düşürüyor (w-04-8 bildirdi, doğrulanmadı).
