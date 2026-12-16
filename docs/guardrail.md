@@ -271,12 +271,18 @@ English, Presidio-compatible codes; the 13a set uses the same list (a test keeps
 Every finding carries evidence, for example `checksum valid · context word 'kimlik'`. A context
 word in the 30 characters before a hit raises its score by 0.1 (`context_boost`).
 
-A card number is found alone, whatever its prefix, and also when an expiry date, a CVV, a date or
-any other number stands next to it (`4111 1111 1111 1111 12/26`). Luhn accepts one number in ten,
-so among other digits the number must also have the prefix and the length of Visa, Mastercard,
-Maestro, Amex, Diners, JCB, Discover, UnionPay or Troy, in groups of at least four digits (the last
-one at least three). Not found: a card written without a space inside a longer number, and a card in
-smaller groups next to other digits.
+A card number may be written in groups, with a space, a no-break space or a hyphen between them.
+With no other number beside it, 13 to 19 digits that pass Luhn are found whatever the prefix. With
+an expiry date, a CVV, a date or any other number beside it (`4111 1111 1111 1111 12/26`) it is found
+too; as Luhn accepts one number in ten, it must then also have the prefix and the length of a card:
+Visa (16 or 19 digits), Mastercard, Maestro, JCB, Discover, UnionPay and Troy (16), Amex (15) or
+Diners (14), in groups of at least four digits (the last one at least three). Digits beside a card
+that could belong to it are masked with it. Not found:
+
+- other lengths next to other digits (13 digits, 18 or 19 digits that are not Visa), and smaller
+  groups next to other digits;
+- a card written without a space inside a longer number;
+- groups separated by a tab, a dot, a line break or formatting marks.
 
 ## Events
 

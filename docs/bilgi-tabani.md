@@ -139,11 +139,11 @@ python -m ffcore.cli ingest-raw --project <p> --kb <kb> --raw-dir <tree, read-on
   an explicit `--text-filter pii_ner` it is refused (`text_filter_conflict`, exit 2).
   Documents ingested before 08 full 1b keep `pii_regex`; a silver reindex applies today's version
   of the filter the document records, to its text and its metadata, and updates the version.
-  Version 2 (0.2.5) also finds a card number next to other digits. A run never processes a record written under another filter: the same
-  bytes recorded as `pii_regex` in a `pii_ner` run (the other way round, or with another version
-  of the same filter until a silver reindex updates it) are refused as
-  `text_filter_mismatch`, counted, and the record stays as it is (a PRSIM record from the M3
-  mode is never retried with names unmasked).
+  Version 2 (0.2.5) also finds a card number next to other digits. A run never processes a record
+  written under another filter: the same bytes recorded as `pii_regex` in a `pii_ner` run (or the
+  other way round, or with an older version until a silver reindex updates it) are refused as
+  `text_filter_mismatch`, counted, and the record stays as it is (a PRSIM record from the M3 mode
+  is never retried with names unmasked).
 - Reindex is inside the same boundary: `make reindex LAYER=silver` refuses with
   `prsim_requires_ner` (exit 2, nothing queued or touched) when a personnel-data record written
   with `pii_regex` (the M3 mode) is in its scope; `python -m ffcore.cli reindex ...

@@ -9,8 +9,12 @@ if anything.
 - **Fixed:** a card number with an expiry date, a CVV, a date or another number next to it
   (`4111 1111 1111 1111 12/26`) was not found, so it stayed readable in knowledge bases, guardrail
   results and logs. Cards are now found among other digits too.
+- **Fixed:** a card number or an IBAN written with no-break spaces was not found.
 - **Fixed:** a full silver run now also masks the title and the breadcrumb of a document again when
   its text filter has a new version. Before, they kept what the first run had left.
+- **Fixed:** the id of a data source in a document's metadata could be taken for a card number.
+- **Changed:** `ingest-raw` with a personnel-data source stops on a card number
+  (`customer_data_suspected`); it now also stops on one that has other digits next to it.
 - **Changed:** documents record `pii_regex@2` or `pii_ner@2`. `ingest-raw` refuses an unchanged file
   recorded with version 1 as `text_filter_mismatch` until a silver reindex has updated it.
 - **What to do:** run silver once with **All documents** for every knowledge base with a text
