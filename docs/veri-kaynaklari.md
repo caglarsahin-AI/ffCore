@@ -71,7 +71,7 @@ embeddings, and an outage of a few documents' length stops the run.
 **Long silver and gold runs.** The ingest worker does one job at a time. A silver or gold run works
 for about five minutes, then goes to the end of the queue and continues when its turn comes again,
 so uploaded documents are not held up for hours. It stays one run in the history: status `running`,
-with counters and errors that grow after every slice, and it ends only after the last one. It may
+with counters and errors that grow while it works, and it ends only after the last one. It may
 take days. One item may take up to 50 minutes; above that it is recorded as `item_timeout` and the
 run goes on. The next silver run tries the item again; after a gold run start a full gold run. The
 attachments of one document share 20 minutes: those not started by then are recorded as `timeout`
@@ -551,7 +551,16 @@ sync, items and last error. A running sync refreshes every few seconds.
 - **Sync now** (developers and above): new and changed, or full. On a full run a project admin can
   tick **Delete past the limit**; a confirmation names the limit and the last refused run's own
   entry (`N deletions over the limit: ratio r > limit; count c`), and the run is audited.
-- **Runs:** per layer (read, convert, index) the added, updated, unchanged, deleted and skipped
+- **Progress (10-6):** while a run works, how many items are done, out of how many and in percent,
+  and its errors so far; a few seconds old, read again by itself. The total is what this run will
+  do: a convert run with **new and changed** counts only the items that wait. A read of **new and
+  changed** has no total, because the source does not say how many changed.
+- **Documents of this source (10-6):** how many are indexed, waiting or in progress, failed, timed
+  out, skipped by a check, or not loaded (skipped or not readable at the source, or deleted by
+  hand). Failed documents stay here also when the run ended as completed. During a full convert
+  run a document keeps its old state until its turn comes. The same numbers:
+  `GET …/data-sources/{id}/document-status` (developers and above, as the item list).
+- **Runs:** per layer (read, convert, index) the processed, added, updated, unchanged, deleted and skipped
   counts, the deletion decision (refused, counts differ and failed stand out), and every error
   with its code; a queued or running run can be cancelled.
 - **Items:** active, with errors, skipped by Kapı 0 or deleted, a page at a time; each links to
@@ -575,6 +584,7 @@ address (`javascript:`, `data:`, a scheme-relative `//host`) is shown without a 
 | List | ![](images/16-3-2-list-light-desktop.png) | ![](images/16-3-2-list-dark-desktop.png) |
 | Add a source | ![](images/16-3-2-form-light.png) | ![](images/16-3-2-form-dark.png) |
 | Source, runs | ![](images/16-3-2-detail-light-desktop.png) | ![](images/16-3-2-detail-dark-desktop.png) |
+| Source, running | ![](images/10-6-progress-light-1280.png) | ![](images/10-6-progress-dark-1280.png) |
 | Permissions | ![](images/16-3-2-permissions-light-desktop.png) | ![](images/16-3-2-permissions-dark-desktop.png) |
 | Phone: list, source, permissions | ![](images/16-3-2-list-light-mobile.png) ![](images/16-3-2-detail-light-mobile.png) ![](images/16-3-2-permissions-light-mobile.png) | ![](images/16-3-2-list-dark-mobile.png) ![](images/16-3-2-detail-dark-mobile.png) ![](images/16-3-2-permissions-dark-mobile.png) |
 

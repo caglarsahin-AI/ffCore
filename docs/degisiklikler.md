@@ -4,6 +4,19 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-16 · 10-6 · A data source shows how far its run is
+
+- **Source page:** a running run shows the items done, the total and the percentage, and its
+  errors so far, a few seconds old. Before, the counters of a convert or index run moved every
+  five minutes and those of a read run only at its end.
+- **Documents of this source:** how many are indexed, waiting, failed, timed out, skipped or not
+  loaded, also when the last run ended as completed.
+- **API, additive:** `total` in a run (null when not known) and
+  `GET …/data-sources/{id}/document-status`.
+- **What to do:** one Alembic revision (`10_0002`, adds the nullable column `sync_runs.total`);
+  run the migration before the new API and worker start. Runs from before the upgrade have no
+  total. Details: [veri-kaynaklari.md](veri-kaynaklari.md).
+
 ## 2026-12-16 · 04-8 · Large loads survive an outage and a bad document
 
 - **Fixed:** when the vector store or the embedding service failed during a data source's silver
