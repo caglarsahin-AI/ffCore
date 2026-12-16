@@ -6,6 +6,7 @@ import base64
 import time
 import urllib.parse
 import uuid
+import zipfile
 import zlib
 from types import SimpleNamespace
 
@@ -44,6 +45,15 @@ def test_04_9_a_file_does_not_pay_for_the_files_before_it(pool, tmp_path, name):
     assert processes[0] != processes[-1]
 
 
+def test_04_9_a_full_process_is_replaced_before_the_next_file(pool, tmp_path, caplog):
+    with caplog.at_level("WARNING"):
+        assert pool.convert(tmp_path / "brim").status == CONVERTED
+    assert "convert_worker_replaced" in caplog.text
+    assert pool.convert(tmp_path / "fine").status == CONVERTED
+    (_, full), (name, fresh) = runs(tmp_path)  # two runs: no second try was needed
+    assert name == "fine" and full != fresh
+
+
 def test_04_9_a_file_that_kills_a_used_process_gets_a_fresh_one(pool, tmp_path):
     assert pool.convert(tmp_path / "fine").status == CONVERTED
     assert pool.convert(tmp_path / "tired").status == CONVERTED
@@ -77,7 +87,9 @@ def test_04_9_both_tries_share_the_time_of_the_file(tmp_path):
     try:
         assert pool.convert(tmp_path / "fine").status == CONVERTED
         result = pool.convert(tmp_path / "slow-tired")  # 3 s, then 3 s again
-        assert result.status == TIMEOUT, result
+        # It says why the first try failed, not that the rest of the time was too short.
+        assert (result.status, result.error_code) == (ERROR, "worker_died"), result
+        assert "second try: exceeded" in result.warnings[-1]
         assert len(runs(tmp_path)) == 3
     finally:
         pool.close()
@@ -187,8 +199,115 @@ STAY_OUT = {
 
 @pytest.mark.parametrize("name", STAY_OUT)
 def test_04_9_what_is_no_reference_table_stays_out(name):
+    reason = "boilerplate" if "link" in name else "no_prose"
     for verdict in both(STAY_OUT[name]):
-        assert verdict[0] == "skipped" and verdict[1] in {"boilerplate", "no_prose"}, verdict
+        assert verdict == ("skipped", reason)
+
+
+def described(first, rows=12):
+    """A table with these first cells (they repeat) and two columns in words."""
+    body = (
+        f"| {first[n % len(first)]} | {WORDS[(n * 7 + 3) % 20]} {WORDS[(n * 3 + 1) % 20]} ayarı "
+        f"| {WORDS[(n * 11 + 5) % 20]} ekibi |"
+        for n in range(rows)
+    )
+    return "| Ad | Açıklama | Ekip |\n|---|---|---|\n" + "\n".join(body)
+
+
+REFERENCE = {
+    "masked names": ["[PERSON]"],
+    "links": ["[Sayfa](https://wiki.example.test/pages/viewpage.action?pageId=123456789)"],
+    "dates": ["2026-12-01 10:05"],
+    "error codes": ["TimeoutError", "ConnectionError", "ERROR"],
+    "default values": ["[]", "{}", "<boş>", "--force"],
+    "verbs that SQL has too": ["Update terminal", "Select merchant", "Delete record"],
+}
+
+
+@pytest.mark.parametrize("rows", [12, 120])
+@pytest.mark.parametrize("name", REFERENCE)
+def test_04_9_r1_one_special_column_does_not_take_a_table_out(name, rows):
+    text = described(REFERENCE[name], rows)
+    assert gates.document_quality(text, title="S", has_attachment_text=False)[0] != "skipped"
+    for chunk in chunk_markdown(text, breadcrumb="B", settings=SETTINGS):
+        assert gates.text_quality(chunk.body, title=None)[0] != "skipped", chunk.body
+
+
+def test_04_9_r1_a_small_table_in_a_text_without_prose_does_not_admit_it():
+    other = "\n".join(f"Menü {w} {n}" for n, w in enumerate(WORDS))
+    assert both(f"{table(6)}\n\n{other}")[0] == ("skipped", "no_prose")
+
+
+@pytest.mark.parametrize("name", ["log in a table", "numbers"])
+def test_04_9_r1_a_long_table_is_judged_like_a_short_one(name):
+    head, rule, *rows = STAY_OUT[name].splitlines()
+    text = "\n".join([head, rule, *rows * 6])
+    assert len(text) > 2000
+    assert both(text) == (("skipped", "no_prose"),) * 2
+
+
+def searched(text):
+    chunks = chunk_markdown(text, breadcrumb="B", settings=SETTINGS)
+    kept = [c for c in chunks if gates.text_quality(c.body, title=None)[0] != "skipped"]
+    return chunks, kept
+
+
+def test_04_9_r1_rows_without_a_table_header_are_cut_as_before():
+    from ffcore.knowledge.chunking import _split_paragraph
+
+    grid = "```\n" + "+----+----+\n| ad | no |\n" * 400 + "```"
+    shell = "\n".join(f"kubectl get pods -n {w} \\\n| grep {w}" for w in WORDS * 8)
+    for text in (grid, shell):
+        pieces = [c.body for c in chunk_markdown(text, breadcrumb="B", settings=SETTINGS)]
+        assert len(pieces) < 15
+        assert "".join(pieces).replace(" ", "") == "".join(_split_paragraph(text, 590)).replace(
+            " ", ""
+        )
+
+
+def test_04_9_r1_a_row_broken_over_two_lines_stays_one_row():
+    rows = [
+        f"| {w}_{n} | {WORDS[(n * 7) % 20]} ayarı\nikinci satırı | tamsayı |"
+        for n, w in enumerate(WORDS * 10)
+    ]
+    text = "| Parametre | Açıklama | Tip |\n|---|---|---|\n" + "\n".join(rows)
+    chunks, kept = searched(text)
+    assert len(chunks) < 20 and kept == chunks
+    assert all(c.body.startswith("| Parametre |") for c in chunks)
+    joined = "\n".join(c.body for c in chunks)
+    assert all(row in joined for row in rows)
+
+
+def test_04_9_r1_two_tables_in_one_paragraph_keep_their_own_headers():
+    second = table(70, "| Ayar | Anlamı | Birim |\n|---|---|---|\n").replace("tamsayı", "saniye")
+    chunks, kept = searched(f"{table(70)}\n{second}")
+    assert kept == chunks
+    for chunk in chunks:
+        assert ("| Ayar |" in chunk.body) == ("saniye" in chunk.body)
+        assert ("| Parametre |" in chunk.body) == ("tamsayı" in chunk.body)
+
+
+@pytest.mark.parametrize("rows", range(58, 75))
+def test_04_9_r1_the_line_under_a_table_and_the_last_rows_are_searched(rows):
+    note = "Not: parola süresi dolmuşsa dördüncü adım geçerlidir."
+    chunks, kept = searched(f"{table(rows)}\n{note}")
+    assert kept == chunks and note in chunks[-1].body
+    assert approx_tokens(chunks[-1].body) > 200  # the last two share their rows
+
+
+def test_04_9_r1_a_padded_header_is_repeated_in_its_short_form():
+    text = table(80, f"| Parametre{' ' * 900}| Açıklama | Tip |\n|{'-' * 2500}|---|---|\n")
+    chunks, _ = searched(text)
+    assert len(chunks) > 1
+    assert all(c.body.startswith("| Parametre | Açıklama | Tip |\n|---|---|") for c in chunks)
+
+
+@pytest.mark.parametrize("rows", [12, 200])
+def test_04_9_r1_a_table_in_a_panel_is_a_table(rows):
+    text = "\n".join(f"> {line}" for line in table(rows).splitlines())
+    assert both(text) == (("flagged", "no_prose"),) * 2
+    chunks, kept = searched(text)
+    assert kept == chunks and all("> | Parametre |" in c.body for c in chunks)
 
 
 def test_04_9_a_page_of_links_around_a_table_is_judged_line_by_line():
@@ -278,3 +397,28 @@ def test_04_9_a_label_is_one_cell(tmp_path):
     text = pipeline.convert_one(path, time.time() + 60).text_md
     assert "| Onay süreci |" in text and "| Kredi kartı iptali |" in text
     assert "| Evet / Hayır |" in text
+
+
+def test_04_9_r1_list_and_table_labels_keep_their_words_apart_and_a_label_comes_once(tmp_path):
+    cell = "&lt;ul&gt;&lt;li&gt;Onay&lt;/li&gt;&lt;li&gt;Red bildirimi&lt;/li&gt;&lt;/ul&gt;"
+    path = tmp_path / "a.drawio"
+    path.write_text(
+        f"<mxfile><diagram><mxGraphModel><root>{f'''<mxCell value="{cell}"/>''' * 2}"
+        "</root></mxGraphModel></diagram></mxfile>",
+        encoding="utf-8",
+    )
+    text = pipeline.convert_one(path, time.time() + 60).text_md
+    assert text.count("| Onay Red bildirimi |") == 1
+
+
+def test_04_9_r1_vsdx_text_after_a_format_mark_is_read(tmp_path):
+    path = tmp_path / "a.vsdx"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr(
+            "visio/pages/page1.xml",
+            '<PageContents xmlns="http://schemas.microsoft.com/office/visio/2012/main"><Shapes>'
+            '<Shape><Text><cp IX="0"/>Kredi kontrol <cp IX="1"/>adımı\n</Text></Shape>'
+            "<Shape><Text>Müşteri onayı</Text></Shape></Shapes></PageContents>",
+        )
+    text = pipeline.convert_one(path, time.time() + 60).text_md
+    assert "| Kredi kontrol adımı |" in text and "| Müşteri onayı |" in text

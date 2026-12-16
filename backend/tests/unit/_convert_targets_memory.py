@@ -17,6 +17,13 @@ def target(path: Path, deadline: float) -> ConversionResult:
         import mmap
 
         HELD.append(mmap.mmap(-1, 1800 * 1024 * 1024))
+    if name.startswith("brim"):  # nearly all of the address space, but the file converts
+        import mmap
+        import resource
+
+        pages = int(Path("/proc/self/statm").read_text().split()[0])
+        free = resource.getrlimit(resource.RLIMIT_AS)[0] - pages * resource.getpagesize()
+        HELD.append(mmap.mmap(-1, free - 64 * 1024 * 1024))
     if name.startswith("needs"):
         return ConversionResult("x" * (len(bytearray(400 * 1024 * 1024)) // 2**23), "test")
     if name.startswith("caught"):  # a converter that turns the memory error into its own code
