@@ -212,8 +212,22 @@ def resolve_keeping_rest(hits: list[Finding], *, any_card_rest: bool = False) ->
     finding of its own: a card can join the digits of a phone, a national id or an IBAN beside it
     by chance, and the one that lost was dropped whole and stayed open (R-316-0001 M1, R-316-0002
     MAJOR-1). The rest of a card counts only when it still holds a card, else it is the date or the
-    number beside the id; `any_card_rest` keeps it always, for a winner without a check digit."""
+    number beside the id; `any_card_rest` keeps it always, for a winner without a check digit.
+    What a stronger finding leaves of a card competes as that card, so that a weaker finding does
+    not take the end of it first (R-316-0003 MINOR-1)."""
     kept = resolve_overlaps(hits)
+    stronger: dict[float, tuple[list[Finding], list[int]]] = {}
+    cut = []
+    for hit in hits:
+        if hit.category != "CREDIT_CARD":
+            continue
+        if hit.score not in stronger:
+            strong = [k for k in kept if k.score >= hit.score]
+            stronger[hit.score] = strong, [k.start for k in strong]
+        cut += [p for p in _outside(hit, *stronger[hit.score]) if any(_cards(p.value))]
+    if cut:
+        hits = [*hits, *cut]
+        kept = resolve_overlaps(hits)
     while True:
         starts = [k.start for k in kept]
         rest = [

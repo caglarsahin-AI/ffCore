@@ -197,11 +197,21 @@ def _pii_findings(
                     m.group(0),
                 )
             )
+
     # Overlaps and the threshold first: only a regex or custom finding that is kept may cut a name
     # (r2 MINOR-r2-2; a dropped finding must not leave the part it covered unmasked).
     # A custom pattern has no check digit: whatever it leaves of a card stays masked.
-    resolved = resolve_keeping_rest(hits, any_card_rest=True)
-    kept = [f for f in resolved if f.score >= pii.min_confidence]
+    # What is left of a finding that is only logged has nothing to mask and must not cut a name
+    # away from the one that masks it (R-316-0003 MINOR-2).
+    def action_of(finding: Finding) -> str:
+        return rule.action or active[finding.category].action or pii.default_action
+
+    whole = {id(hit) for hit in hits}
+    kept = [
+        f
+        for f in resolve_keeping_rest(hits, any_card_rest=True)
+        if f.score >= pii.min_confidence and (id(f) in whole or action_of(f) not in ("log", "warn"))
+    ]
     # A NER span never overrides a kept regex or custom finding (checksummed values win, 08t_2);
     # it is cut to the parts outside them and outside carried placeholders (r1 MINOR-5/6).
     names = trim_names(text, [n for n in ner_hits if n.category in active], kept)
@@ -209,9 +219,7 @@ def _pii_findings(
     for finding in resolve_overlaps([*kept, *names]):
         if finding.score < pii.min_confidence:
             continue
-        setting = active[finding.category]
-        action = rule.action or setting.action or pii.default_action
-        result.append((finding, action, setting.severity))
+        result.append((finding, action_of(finding), active[finding.category].severity))
     return result
 
 
