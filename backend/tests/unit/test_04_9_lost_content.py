@@ -1,18 +1,21 @@
 """04-9: content that went missing without a word: files after a tired converter process
 (FOLLOWUP-311), tables (312) and compressed draw.io diagrams (313)."""
 
+import asyncio
 import base64
 import time
 import urllib.parse
+import uuid
 import zlib
+from types import SimpleNamespace
 
 import pytest
 
 from ffcore.core.config import Settings
-from ffcore.knowledge import gates
+from ffcore.knowledge import gates, ingest
 from ffcore.knowledge.chunking import ChunkSettings, approx_tokens, chunk_markdown
 from ffcore.knowledge.convert import pipeline
-from ffcore.knowledge.convert.types import CONVERTED, ERROR
+from ffcore.knowledge.convert.types import CONVERTED, ERROR, TIMEOUT, ConversionResult, failed
 from ffcore.knowledge.convert.workers import BoundedPool, Limits, PersistentPool
 
 TARGET = "tests.unit._convert_targets_memory:target"
@@ -66,6 +69,55 @@ def test_04_9_a_broken_file_is_not_tried_again_and_keeps_the_process(pool, tmp_p
     assert pool.convert(tmp_path / "broken").error_code == "convert_failed"
     assert pool.convert(tmp_path / "fine2").status == CONVERTED
     assert len({pid for _, pid in runs(tmp_path)}) == 1 and len(runs(tmp_path)) == 3
+
+
+def test_04_9_both_tries_share_the_time_of_the_file(tmp_path):
+    """Else two tries of one file could pass the limit of the whole document (ITEM_TIMEOUT_S)."""
+    pool = PersistentPool(5, "t049c", TARGET, Limits(memory_mb=2048), start_timeout=120)
+    try:
+        assert pool.convert(tmp_path / "fine").status == CONVERTED
+        result = pool.convert(tmp_path / "slow-tired")  # 3 s, then 3 s again
+        assert result.status == TIMEOUT, result
+        assert len(runs(tmp_path)) == 3
+    finally:
+        pool.close()
+
+
+@pytest.mark.parametrize(
+    ("result", "reason"),
+    [
+        (failed("worker", "convert_memory_limit", "x"), "convert_memory_limit"),
+        (failed("worker", "worker_died", "x"), "worker_died"),
+        (ConversionResult("", "worker", status=ERROR), "error"),
+        (ConversionResult("", "worker", status=TIMEOUT, error_code="convert_timeout"), "timeout"),
+        (ConversionResult("", "docling", status="skipped_empty"), "skipped_empty"),
+    ],
+)
+def test_04_9_an_attachment_says_why_it_was_not_read(tmp_path, result, reason):
+    (tmp_path / "ek.txt").write_text("metin", encoding="utf-8")
+    rows = []
+
+    class Session:
+        add = staticmethod(rows.append)
+
+        async def execute(self, *args):
+            return None
+
+        async def flush(self):
+            return None
+
+    texts = asyncio.run(
+        ingest._attachment_texts(
+            Session(),
+            SimpleNamespace(id=uuid.uuid4()),
+            ["ek.txt"],
+            tmp_path,
+            SimpleNamespace(text_normalize_tr=False),
+            lambda path, name, settings: result,
+        )
+    )
+    assert texts == []
+    assert [(r.gate2_status, r.gate2_reason) for r in rows] == [("skipped", reason)]
 
 
 def test_04_9_the_command_line_pool_follows_the_same_rule(tmp_path):
