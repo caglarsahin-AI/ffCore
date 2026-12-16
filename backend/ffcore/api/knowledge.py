@@ -532,6 +532,8 @@ async def upload_documents(
         # The worker re-reads the row; a job for a row not committed yet retries (worker.py).
         if outcome != "unchanged" and document.status == "pending":
             await queue.enqueue("ingest_document_job", str(document.id))
+        # The query above wrote the source date; the database then sets `updated_at` (BUG-304).
+        await session.refresh(document, ["updated_at"])
         shown = _document_out(document, 0, attachments.get(document.id, []))
         out.append(UploadedDocument(outcome=outcome, document=shown))
     return UploadResult(data=out)
