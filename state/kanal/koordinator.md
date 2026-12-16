@@ -1022,3 +1022,9 @@ PayCore'un ilk büyük PRSIM yüklemesi (0.2.4): 4.078 belge `failed`, 127 `inde
 - **BUG-299 (bizde):** `sources/engine.py` `_silver_item` IngestReport durumuna bakmıyor: başarısız belge `added` sayılıyor, `silver_hash` yazıldığı için "New and changed" onu bir daha almıyor. `_reindex_slice` de durumu saymıyor (gold/silver yeniden üretimi). Vektör deposu sürekli hata verirken koşu durmuyor. Beklenen: başarısız belge hata olarak sayılır ve yeniden alınır; art arda vektör deposu hatasında koşu `failed` ile durur.
 - **BUG-300 (bizde):** `deploy/docker-compose.yml` `qdrant` servisinde `ulimits.nofile` yok.
 Kurtarma önerisi PayCore'a yazıldı: sınır 65536, `migrate-vectors` DROP_TARGET=1, gold "All documents", sonra "New and changed". Kod okumasına dayanır, yeniden üretilmedi. Kapsam (0.2.5 ya da 0.2.6) kullanıcı kararı bekler. 0.2.5 kurulumu kurtarma bitmeden yapılmaz.
+
+### K-FU-0301 · 2026-12-16 · → tumu · BUG-301
+PRSIM yüklemesindeki 13 `ingest_failed`: PayCore'a göre `psycopg.DataError`; NUL (0x00) olduğu o kayıtlarda henüz doğrulanmadı.
+- **BUG-301 (bizde, doğrulandı, `state/evidence/fu-nul-probe.log`):** txt, log, md ve eml'deki NUL dönüştürmeden ve `clean_markdown`'dan geçiyor; PostgreSQL metinde reddeder. Beklenen: NUL metne yazılmadan önce çıkar.
+- **BUG-299'a ek (kod okuması):** `_reindex_slice` yalnız TimeoutError'ı yakalıyor; tek belgedeki beklenmeyen hata bütün yeniden üretimi bitirir. 0.2.5 sonrası istenen "All documents" silver koşusu NUL'lu ilk belgede durur; bu yüzden ikisi 0.2.5 kurulumundan önce gerekli.
+PayCore kurtarması: koleksiyon temiz kuruldu (446/446 ok); gold kullanıcı onayı bekliyor.
