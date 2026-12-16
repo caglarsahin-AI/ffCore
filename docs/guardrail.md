@@ -282,7 +282,11 @@ that could belong to it are masked with it. Not found:
 - other lengths next to other digits (13 digits, 18 or 19 digits that are not Visa), and smaller
   groups next to other digits;
 - a card written without a space inside a longer number;
-- groups separated by a tab, a dot, a line break or formatting marks.
+- groups separated by a tab, a dot, a line break, two spaces or formatting marks (in a
+  knowledge base two spaces are found: the text is cleaned and masked once more).
+
+When two findings overlap, the stronger one is kept and what the other one covers outside it
+is masked as well, so a phone, an IBAN or a custom pattern beside a card leaves no digit open.
 
 ## Events
 
