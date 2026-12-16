@@ -1,0 +1,131 @@
+"""FOLLOWUP-316: a card number next to other digits (expiry date, CVV, a date, a line number) was
+not found: the digits joined into one number that failed Luhn. Only published test numbers here.
+"""
+
+import random
+import time
+
+import pytest
+
+from ffcore.guardrails.recognizers.regex import luhn_valid, recognize
+from ffcore.knowledge import ingest_mask
+
+VISA, GROUPED = "4111111111111111", "4111 1111 1111 1111"
+PUBLISHED = {
+    "visa": VISA,
+    "visa 19": "4000000000000000006",
+    "mastercard": "5555555555554444",
+    "mastercard 2": "2223003122003222",
+    "amex": "378282246310005",
+    "diners": "30569309025904",
+    "discover": "6011111111111117",
+    "jcb": "3530111333300000",
+    "unionpay": "6200000000000005",
+    "troy": "9792000000000003",
+}
+
+
+def cards(text):
+    return [f.value for f in recognize(text) if f.category == "CREDIT_CARD"]
+
+
+def grouped(number):
+    sizes = {15: (4, 6, 5), 14: (4, 6, 4)}.get(len(number), (4, 4, 4, 4, 3))
+    out, at = [], 0
+    for size in sizes:
+        out.append(number[at : at + size])
+        at += size
+    return " ".join(g for g in out if g)
+
+
+@pytest.mark.parametrize("card", [VISA, GROUPED, GROUPED.replace(" ", "-")])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "{} 12/26",
+        "{} 12/26 123",
+        "{} 12 26 123",
+        "{} 123",
+        "{}-1226",
+        "2026-12-16 {}",
+        "2026-12-16 10-30-45 {} 12/26",
+        "no 5 {}",
+        "05321234567 {}",
+        "{} 100 250 4000",
+    ],
+)
+def test_316_a_card_beside_other_digits_is_found(card, text):
+    found = cards(text.format(card))
+    assert len(found) == 1 and card in found[0]
+    # At most one neighbour joins by chance (a 19 digit Visa number is a card as well).
+    assert len(found[0]) <= len(card) + 4
+
+
+@pytest.mark.parametrize("name", PUBLISHED)
+@pytest.mark.parametrize("shape", [str, grouped])
+def test_316_every_scheme_is_found_beside_an_expiry_date(name, shape):
+    number = PUBLISHED[name]
+    assert luhn_valid(number), name
+    for text in (f"{shape(number)} 12/26", f"16-12-2026 {shape(number)}"):
+        assert any(shape(number) in found for found in cards(text)), text
+
+
+def test_316_two_cards_side_by_side_are_both_covered():
+    text = f"{GROUPED} 5555 5555 5555 4444 12/26"
+    left = text
+    for found in cards(text):
+        left = left.replace(found, "#")
+    assert "1111" not in left and "4444" not in left
+
+
+def test_316_what_was_found_alone_is_still_found():
+    chance = random.Random(316)
+    for _ in range(2000):
+        digits = "".join(chance.choices("0123456789", k=chance.randrange(13, 20)))
+        cuts = sorted(chance.sample(range(1, len(digits)), chance.randrange(0, 5)))
+        parts = [digits[a:b] for a, b in zip([0, *cuts], [*cuts, None], strict=True)]
+        text = chance.choice(" -").join(parts)
+        if luhn_valid(digits):
+            assert cards(f"no: {text}."), text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Sipariş 1234 5678 9012 3456 78",  # no card starts with 1
+        f"{VISA}1226",  # one long number
+        "2026-12-16 10-30-45 2026-12-17",
+        "40 12 88 88 88 88 18 81 12 3",  # 4012888888881881 in pairs: a row of small numbers
+        "0532 123 45 67 0533 123 45 68",
+    ],
+)
+def test_316_other_digits_are_not_a_card(text):
+    assert cards(text) == []
+
+
+def test_316_a_long_run_of_digits_stays_fast():
+    for text in ("4" * 200_000, "4111 " * 40_000, "1-" * 100_000, "12 " * 70_000):
+        started = time.perf_counter()
+        recognize(text)
+        assert time.perf_counter() - started < 5
+
+
+def test_316_the_filter_version_tells_the_texts_apart():
+    regex, ner = ingest_mask.resolve("pii_regex"), ingest_mask.resolve("pii_ner")
+    assert (regex.label, ner.label) == ("pii_regex@2", "pii_ner@2")
+    masked, counts = regex.apply(f"Kart {GROUPED} 12/26")
+    assert masked == "Kart [CREDIT_CARD] 12/26" and counts == {"CREDIT_CARD": 1}
+
+
+def test_316_metadata_of_an_older_filter_is_masked_again():
+    old = {
+        "title": f"Kart {GROUPED} 12/26",
+        "kb_id": "5d3c2b1a-0f9e-4e8d-4111-111111111111",
+        "text_filter": "pii_ner@1",
+        "text_filter_meta_counts": {"PERSON": 1},
+    }
+    new = ingest_mask.refresh_metadata(old)
+    assert new["title"] == "Kart [CREDIT_CARD] 12/26" and new["kb_id"] == old["kb_id"]
+    assert new["text_filter"] == "pii_ner@2"
+    assert new["text_filter_meta_counts"] == {"PERSON": 1, "CREDIT_CARD": 1}
+    assert ingest_mask.refresh_metadata(new) is new

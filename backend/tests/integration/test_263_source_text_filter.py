@@ -396,3 +396,27 @@ def test_263_confluence_prsim_space_indexed_masked_with_pii_ner(atl, pg, fake_ne
         )
     }
     assert ledger == {ATTACHMENT, "buyuk.pdf"}
+
+
+def test_316_a_full_silver_run_masks_the_title_of_an_older_filter_again(src_world, pg, fake_ner):
+    """The title is masked when the document is registered; a full run converts the same record."""
+    w = src_world
+    card = "4111 1111 1111 1111"
+    write_tree(w["root"], {"izin.md": document_text("İzin", f"Kart {card} 12/26.")})
+    source = create_fs_source(w, text_filter="pii_ner")
+    sync(w, source["id"])
+    drain(w)
+    pg.execute(
+        "UPDATE documents SET metadata = metadata || jsonb_build_object("
+        "'title', %s::text, 'breadcrumb', %s::text, 'text_filter', 'pii_ner@1') WHERE kb_id = %s",
+        (f"Kart {card} 12/26", f"Kart {card} 12/26", w["kb"]),
+    )
+    sync(w, source["id"], layer="silver", mode="full")
+    drain(w)
+    rows, chunks = _texts(pg, w["kb"])
+    ((silver_path, _, meta),) = rows
+    assert meta["text_filter"] == "pii_ner@2"
+    assert meta["title"] == meta["breadcrumb"] == "Kart [CREDIT_CARD] 12/26"
+    shown = pg.execute("SELECT breadcrumb FROM documents WHERE kb_id = %s", (w["kb"],)).fetchone()
+    for text in (Path(silver_path).read_text(encoding="utf-8"), chunks, shown[0]):
+        assert "1111" not in text and "[CREDIT_CARD]" in text

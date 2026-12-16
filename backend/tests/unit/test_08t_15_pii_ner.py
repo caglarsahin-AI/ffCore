@@ -43,7 +43,7 @@ def fake_ner(monkeypatch):
 
 def test_08t_15_pii_ner_filter(fake_ner):
     f = ingest_mask.resolve("pii_ner")
-    assert f.label == "pii_ner@1"
+    assert f.label == "pii_ner@2"
     text = "Talep Ayşe Demir tarafından açıldı; ayse.demir@ornek.com ile yazın."
     masked, counts = asyncio.run(f.mask(text))
     assert masked == "Talep [PERSON] tarafından açıldı; [EMAIL_ADDRESS] ile yazın."
@@ -102,7 +102,7 @@ def test_08t_15d_prsim_refused_without_ner(text_filter):
 
 def test_08t_15c_old_manifest_untouched():
     f = ingest_mask.resolve("pii_regex")
-    assert f.label == "pii_regex@1"
+    assert f.label == "pii_regex@2"
     assert f.apply("ayse.demir@ornek.com") == ("[EMAIL_ADDRESS]", {"EMAIL_ADDRESS": 1})
     with pytest.raises(ValueError):
         ingest_mask.resolve("pii_none")

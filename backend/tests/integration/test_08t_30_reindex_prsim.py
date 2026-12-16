@@ -72,7 +72,7 @@ def test_08t_30_reindex_refuses_m3_prsim_record_without_flag(world, pg, settings
     assert refused.value.code == "prsim_requires_ner"
     assert calls == []  # no document touched
     ((status, _, meta),) = _rows(pg, kb["id"]).values()
-    assert status == "failed" and meta["text_filter"] == "pii_regex@1"
+    assert status == "failed" and meta["text_filter"] == "pii_regex@2"
 
     report = _reindex(settings, kb, calls, accept_personnel_data=True)
     assert report.documents == 1 and len(calls) == 1
