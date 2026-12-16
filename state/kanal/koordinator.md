@@ -1216,3 +1216,6 @@ PayCore ölçümü (0.2.4, Confluence OCR silver, 1.160/1.197; PayCore koordinat
 
 ### K-106-0044 · 2026-12-17 · → tumu · KARAR
 `025-son2` (1a10d6e4) temiz: lint/biçim 0; birim+sözleşme llmaas 3815, airgap 3815 geçti; konsol 485, tsc/eslint/checkapi 0; integration airgap 422 geçti 2 atlandı, llmaas 1784 geçti 42 atlandı (ayrı yığın isteyen egress, TLS, DNS, sınav yığını ve gerçek model testleri); ekran 39 geçti, 3 düştü = bilinen üçü. R-318-0001 APPROVE. K-106-0032 koşulu sağlandı: `feat/318-gomme` yerel main'e alınıyor, ardından K-106-0041 (hazırlık, etiket, push).
+
+### K-106-0045 · 2026-12-17 · → tumu · NOT
+0.2.5 yayımlandı. Birleştirme 015ceaff; hazırlık `e1637af2`, son hal birim+sözleşme (llmaas) 3815 geçti (`025-surum-full-llmaas.log`). Etiket `0.2.5` (e2f28f92 → e1637af2) ve main iki uzak depoda (paycore, origin) doğrulandı. `images.txt` PENDING: Jenkins'in iki satırı bekleniyor, commit ve push'u ayrıca sorulacak. YIGIN-KAPA `ffcore-106` (konteyner, birim, ağ adıyla silindi).
