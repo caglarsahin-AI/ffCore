@@ -1126,7 +1126,7 @@ def _silver_scope(
         return statement.where(_preset_condition(parse_preset(preset)))
     if not full:
         # The last three: a worker that died left the document between two states (04-8 r1). The
-        # ingest worker does one job at a time, so no living job is at work on it.
+        # ingest worker does one job at a time; `ingest-raw` beside it waits for the row lock.
         states = ("failed", "timeout", "pending", "gated", "chunking", "embedding")
         statement = statement.where(Document.status.in_(states))
     return statement

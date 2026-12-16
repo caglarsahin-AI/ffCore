@@ -26,7 +26,8 @@ COLLECTION_PREFIX = "kb_"
 # Points per request (04-8 r1): one is about 25 KiB of JSON and Qdrant takes 32 MB; above that it
 # drops the connection, which looks like an outage.
 UPSERT_POINTS = 256
-# The request itself is refused: the same one is refused again, however healthy the store is.
+# A write of points answered so is refused again each time, however healthy the store is. Any
+# other request holds no document: there the same answer is about the address or a proxy.
 REJECTED = (400, 413, 422)
 # Exact search for the R3.5 parity test; approximate (HNSW) otherwise.
 _KEYWORD_FIELDS = ("kb_id", "document_id", "acl_roles", "acl_users")
@@ -73,7 +74,9 @@ class QdrantStore(VectorStore):
         key = settings.qdrant_api_key
         self._headers = {"api-key": key.get_secret_value()} if key else {}
 
-    async def _call(self, method: str, path: str, json: dict | None = None, ok=(200,)):
+    async def _call(
+        self, method: str, path: str, json: dict | None = None, ok=(200,), points=False
+    ):
         try:
             async with SafeOutboundClient(timeout=TIMEOUT, settings=self._settings) as client:
                 response = await client.request(
@@ -83,7 +86,7 @@ class QdrantStore(VectorStore):
             raise VectorStoreError("vector_store_unavailable", f"Qdrant: {exc.code}") from None
         if response.status_code not in ok:
             # Qdrant's error body names the problem; it carries no secret.
-            refused = response.status_code in REJECTED
+            refused = points and response.status_code in REJECTED
             raise VectorStoreError(
                 "vector_store_rejected" if refused else "vector_store_error",
                 f"Qdrant {method} {path}: {response.status_code}",
@@ -140,7 +143,8 @@ class QdrantStore(VectorStore):
         for kb_id, points in by_kb.items():
             path = f"/collections/{collection_name(kb_id)}/points?wait=true"
             for start in range(0, len(points), UPSERT_POINTS):
-                await self._call("PUT", path, {"points": points[start : start + UPSERT_POINTS]})
+                part = points[start : start + UPSERT_POINTS]
+                await self._call("PUT", path, {"points": part}, points=True)
 
     async def search(
         self, kb_id: UUID, query: VectorQuery, filters: VectorFilters, top_k: int
