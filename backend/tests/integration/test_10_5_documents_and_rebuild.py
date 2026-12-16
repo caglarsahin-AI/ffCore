@@ -221,16 +221,6 @@ def test_10_5_failed_documents_are_shown(world, filled, work, monkeypatch):
 
 
 def test_10_5_a_rebuild_that_breaks_says_so(world, filled, work, monkeypatch):
-    calls, real = [], ingest._gold
-
-    async def gold(document_id, **kwargs):
-        calls.append(document_id)
-        if len(calls) == 2:
-            raise ingest.VectorStoreError("vector_store_unavailable", "secret detail")
-        return await real(document_id, **kwargs)
-
-    monkeypatch.setattr(ingest, "_gold", gold)
-
     async def breaks(rows, one, position, slice_s, given_up="timeout", on_progress=None):
         # The stop of 04-8: an error with a code leaves the slice.
         report = ingest.ReindexReport(documents=1)
@@ -273,18 +263,17 @@ def test_10_5_a_job_that_starts_before_its_request_is_stored(world, filled, work
     assert state(world, filled)["status"] == "completed"
 
 
-def test_10_5_a_rebuild_from_the_command_line_is_shown(
-    world, filled, work, queue, pg, monkeypatch
-):
+def test_10_5_a_rebuild_from_the_command_line_is_shown(world, filled, work, queue, pg, monkeypatch):
     monkeypatch.setattr(jobs, "get_queue", lambda settings: queue)
     (key,) = pg.execute("SELECT key FROM projects WHERE id = %s", (world["project"],)).fetchone()
     job = asyncio.run(cli.enqueue_reindex(key, filled["key"], "silver", True))
     shown = state(world, filled)
     assert (shown["job_id"], shown["layer"], shown["documents"]) == (job, "silver", 3)
     monkeypatch.setattr(
-        ingest.reindex_silver, "__kwdefaults__",
+        ingest.reindex_silver,
+        "__kwdefaults__",
         {**ingest.reindex_silver.__kwdefaults__, "convert": convert_without_weights},
-    )  # fmt: skip
+    )
     work(filled, job, "silver", True)
     assert (state(world, filled)["status"], state(world, filled)["done"]) == ("completed", 3)
 

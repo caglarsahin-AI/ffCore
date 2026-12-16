@@ -56,6 +56,9 @@ describe("test_16_3_2_document_source", () => {
     stubApi({
       [`GET ${P}/knowledge-bases/kb1/documents`]: {
         data: [doc(), doc({ id: "doc2", filename: "seyahat.md", source: "confluence:POL", data_source_id: "d1" })],
+        total: 2,
+        limit: 20,
+        offset: 0,
       },
     });
     renderGov("admin", "edit", <DocumentTable projectId="p1" kbId="kb1" />);

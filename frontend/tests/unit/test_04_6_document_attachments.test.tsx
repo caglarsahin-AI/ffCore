@@ -64,7 +64,7 @@ const doc = (over: Record<string, unknown> = {}) => ({
 });
 
 async function row(document: Record<string, unknown>) {
-  stubApi({ [`GET ${P}/knowledge-bases/kb1/documents`]: { data: [document] } });
+  stubApi({ [`GET ${P}/knowledge-bases/kb1/documents`]: { data: [document], total: 1, limit: 20, offset: 0 } });
   renderGov("admin", "edit", <DocumentTable projectId="p1" kbId="kb1" />);
   return within(await screen.findByTestId("document-prsim/PRSIM-1.md"));
 }

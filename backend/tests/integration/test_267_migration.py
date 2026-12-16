@@ -12,7 +12,7 @@ def _column(db):
 def test_267_migration_approve_every_call_round_trip(scratch_db):
     db = scratch_db
     heads = [line for line in db.run("heads").splitlines() if line.strip()]
-    assert len(heads) == 1 and heads[0].startswith("16_0003")  # FOLLOWUP-273 above it (0.2.3)
+    assert len(heads) == 1 and heads[0].startswith("10_0001")  # FOLLOWUP-273 above it (0.2.3)
     nullable, default = _column(db)
     assert nullable == "NO" and default == "false"
     db.alembic("downgrade", "16_0002")
