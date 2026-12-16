@@ -87,6 +87,8 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | 16-6 | MERGED | w-16-5 oturumu | feat/16-5-dakikalik-takvim | K-024-0003 |
 | 04-6 | MERGED | alt ajan | feat/04-6-ek-metni | K-046-0001 |
 | 04-7 | MERGED | w-04-7 oturumu | feat/04-7-eposta-gurultusu | K-047-0001, K-047-0011 |
+| 04-8 | CLAIMED | w-04-8 oturumu | feat/04-8-yukleme-dayanikliligi | K-048-0001 |
+| 10-5 | CLAIMED | w-10-5 oturumu | feat/10-5-belge-listesi | K-048-0001 |
 
 ## PoC sonrası
 

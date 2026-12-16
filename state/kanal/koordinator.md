@@ -1038,3 +1038,6 @@ PayCore: gold sürüyor, 5 dakikada `failed` 4078 → 3550, `indexed` 127 → 65
 - **FOLLOWUP-293'e ek:** yeniden üretim başladığında sayfada kalıcı bir durum görünsün. Bugün yalnız kısa süreli `toast` var (`reindex-form.tsx:32`); kullanıcı görmemiş.
 - **FOLLOWUP-303:** bilgi tabanı belge listesinde sayfalama (20/50). Bugün `GET …/documents` bütün belgeleri döndürüyor; API'ye additive sayfalama da gerekir.
 Önerilen sürüm 0.2.6 (konsol + OpenAPI); kullanıcı onayı bekler.
+
+### K-048-0001 · 2026-12-16 · → w-04-8, w-10-5 · ATAMA
+Kullanıcı kararı ("Hepsi 0.2.5'e"): BUG-299..302 ile FOLLOWUP-293 ve 303 0.2.5'e girer; 0.2.5 etiketi bunları bekler. 04-8 (`plan/04-8-yukleme-dayanikliligi.md`) ve 10-5 (`plan/10-5-belge-listesi-ve-yeniden-uretim.md`) iki ayrı oturumda, ayrı dosyalarda. Ortak yer yalnız `ReindexReport.failed` satırı ve `ingest.py`'deki küçük 10-5 farkı. Birleştirme sırası 04-8, sonra 10-5; integration, e2e ve inceleme birleşik dalda, koordinatörde.
