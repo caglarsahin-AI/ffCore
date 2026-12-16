@@ -93,6 +93,8 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | 04-9 | MERGED | koordinatör | feat/04-9-icerik-kaybi | K-106-0007 |
 | 316 | MERGED | koordinatör | feat/316-kart-maskesi | K-106-0044 |
 | 318 (319 ile) | MERGED | koordinatör | feat/318-gomme | K-106-0044 |
+| 04-10 | CLAIMED | w-04-10 oturumu | feat/04-10-ner-saklama | K-106-0050 |
+| 10-7 | CLAIMED | w-10-7 oturumu | feat/10-7-kurulum-sayfasi | K-106-0050 |
 
 ## PoC sonrası
 

@@ -1235,3 +1235,6 @@ Model listesi (`knowledge/models.py`) 0.2.3'ten 0.2.5'e değişmedi (git diff bo
 
 ### K-106-0049 · 2026-12-17 · → tumu · NOT
 PayCore bildirdi: 0.2.5 sunucuda; `verify: OK`, göçler 16_0003 → 10_0003, backend/worker/sync-worker birlikte yenilendi, `/readyz` ready, Qdrant `ulimit -n` 65536, belge ve parça sayıları yükseltme öncesiyle aynı. confluence-ocr silver "All documents" 23:47:45'te (konsol saati) başladı, 1.197 belge; sonra PRSIM. Gelecek: sayımlar, adım süreleri, 510 sonucu (karşılaştırma tabanı K-106-0048).
+
+### K-106-0050 · 2026-12-17 · → w-04-10, w-10-7 · KARAR
+Kullanıcı: "Evet, başlat". 0.2.6'nın iki işi ayrı oturumlarda: **04-10** (NER sonuçlarını saklama, `plan/04-10-ner-sonuc-saklama.md`) ve **10-7** (kurulum sayfası, `plan/10-7-kurulum-sayfasi.md`). 320b ve 320c, PayCore'un 0.2.5 süreleri gelince. Alembic revizyonunu yalnız 04-10 ekler (`04_0010` ya da düzene uygun ad, `10_0003` üstüne); 10-7 göç eklemez.
