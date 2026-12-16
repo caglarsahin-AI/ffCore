@@ -226,7 +226,7 @@ file that fails with `convert_memory_limit` or `worker_died`, or with any code i
 is tried once more in a fresh process when the process had converted other files before; both tries
 share the file's `CONVERT_TIMEOUT_SECONDS`, and when the rest is too short the code of the first
 try stays. What fails there is the file's own failure. The worker log says
-`convert_worker_replaced` each time (`after=full` when the file itself was fine); after every file
+`convert_worker_replaced` (`after=full` when the file itself was fine); after every file
 it means that the limit is too low for the models. An attachment that could not be converted has the code as its
 `gate2` reason.
 
@@ -270,11 +270,13 @@ documents).
   never closes the in-fence rule applies), `no_prose`
   (function-word ratio under 0.05, the higher of the Turkish and the English one since
   04b-2 FOLLOWUP-145: flagged from 2000 characters, skipped below).
-- Tables (04-9): a text of which most lines are Markdown table rows is `flagged` with `no_prose`
-  at any length, so it is searched, when it has three rows (the header counts), ten different
+- Tables (04-9): a text under 2000 characters of which most lines are Markdown table rows is
+  `flagged` with `no_prose`, so it is searched, when it has three rows (the header counts), ten different
   words of three letters or more, more letters than digits (link addresses do not count), and not
-  a time with a log level in most rows. Any other table without prose stays out at any length: a
-  small one, one that repeats the same words, one of numbers, a log. A table in a Confluence panel
+  a time with a log level in most rows. Any other short table without prose stays out: a small
+  one, one that repeats the same words, one of numbers, a log. From 2000 characters a document is
+  `flagged` whatever its table holds, and these rules decide for each of its chunks: a long table
+  of numbers can be an indexed document without a searched chunk. A table in a Confluence panel
   (`> | a | b |`) is judged in the same way.
 - Short records (04-6): the function-word share behind `no_prose` is also measured in the running
   text alone: without headings, `- Field: value` lines, mask tokens (`[PERSON]`) and bare
@@ -361,7 +363,7 @@ part is structure only (FOLLOWUP-108): a Markdown heading of at most 60 characte
 heading keeps only its number (`Madde 5`, `3.2`) and one without a number stays out of the
 breadcrumb, still in the body. Over-long text
 is split by paragraph, sentence and word, a table between its rows with the header in every chunk
-(04-9; a table is a row with its `|---|` rule below; a header over a quarter of the limit is not repeated, a row over the limit is split by word), and a word longer than the limit by the tokenizer
+(04-9; a table is a row with its `|---|` rule below; a header over a quarter of the limit is not repeated, a row over the limit is split by word, with the header in every piece), and a word longer than the limit by the tokenizer
 itself; nothing is cut. A breadcrumb taking more than half of the limit fails the document with
 `chunk_breadcrumb_too_long`. On reindex a chunk
 whose text and embedding model are unchanged takes its vector over; a new embedding model
