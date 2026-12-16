@@ -28,7 +28,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from multiprocessing.connection import Connection
 from pathlib import Path
 
@@ -244,24 +244,29 @@ class BoundedPool:
         """The file's result and the worker for the next one (None: a new one is needed)."""
         fresh, started = worker.files == 0, time.monotonic()
         result, crowded, worker = self._one(worker, path, self.timeout)
-        if result.status == ERROR and (crowded or result.error_code in PROCESS_FAILURES):
-            log.warning(
-                "convert_worker_replaced pool=%s code=%s retry=%s",
-                self.name,
-                result.error_code,
-                not fresh,
-            )
-            if not fresh:
-                if worker is not None:
-                    worker.stop()
-                worker = _Worker(self.target, f"{self.name}-worker", self.limits)
-                # Both tries share the file's time; the jobs' limits count on it.
-                left = max(self.timeout - (time.monotonic() - started), 1.0)
-                result, crowded, worker = self._one(worker, path, left)
-        if crowded and worker is not None:
-            worker.stop()
+        blamed = result.status == ERROR and (crowded or result.error_code in PROCESS_FAILURES)
+        if blamed and not fresh:
+            self._replaced(worker, result)
+            worker = _Worker(self.target, f"{self.name}-worker", self.limits)
+            # Both tries share the file's time; the jobs' limits count on it.
+            left = max(self.timeout - (time.monotonic() - started), 1.0)
+            first = result
+            result, crowded, worker = self._one(worker, path, left)
+            if result.status == TIMEOUT:
+                # Why the first try failed says more than that the rest of the time was short.
+                note = f"second try: exceeded {int(left)} s"
+                result = replace(first, warnings=[*first.warnings, note])
+        if crowded:
+            self._replaced(worker, result)
             worker = None
         return result, worker
+
+    def _replaced(self, worker: _Worker | None, result: ConversionResult) -> None:
+        log.warning(
+            "convert_worker_replaced pool=%s after=%s", self.name, result.error_code or "full"
+        )
+        if worker is not None:
+            worker.stop()
 
     def _one(self, worker: _Worker, path: Path, timeout: float):
         worker.files += 1
@@ -291,14 +296,14 @@ class BoundedPool:
                 False,
                 None,
             )
-        log.warning("convert_timeout path=%s pool=%s seconds=%s", path, self.name, self.timeout)
+        log.warning("convert_timeout path=%s pool=%s seconds=%s", path, self.name, timeout)
         worker.kill()
         return (
             ConversionResult(
                 "",
                 "timeout",
                 status=TIMEOUT,
-                warnings=[f"exceeded {int(self.timeout)} s"],
+                warnings=[f"exceeded {int(timeout)} s"],
                 error_code="convert_timeout",
             ),
             False,

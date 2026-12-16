@@ -79,6 +79,10 @@ _LINK_LINE = re.compile(r"^\s*[-*]?\s*(?:\[[^\]]*\]|https?://\S+)")
 _LINK_CELL = re.compile(r"!?\[[^\]]*\]\(|https?://")
 _CELL_BORDER = re.compile(r"(?<!\\)\|")
 _RULE_CELL = re.compile(r":?-+:?")
+_QUOTE = re.compile(r"^\s*(?:>\s*)*")  # a table in a Confluence panel stands in a quote
+_ADDRESS = re.compile(r"\]\([^)\s]{0,2000}\)|https?://\S+")
+_TIME_CELL = re.compile(r"\[?(?:\d{4}-\d{2}-\d{2}|\d{2}[./-]\d{2}[./-]\d{4})?[ T]?\d{2}:\d{2}")
+_LEVEL_CELL = re.compile(r"\[?(?:INFO|WARN|WARNING|ERROR|DEBUG|TRACE|FATAL)\]?", re.I)
 # Lines that are not running text, the mask tokens of the text filter (`[PERSON]`) and bare
 # addresses: they carry no function words and diluted the ratio of a short record (04-6,
 # FOLLOWUP-286).
@@ -329,46 +333,71 @@ def text_quality(
     # one is noise (PayCore calibration 2026-09-25).
     # FOLLOWUP-145: English prose counts too (Kapı 1 admits both languages).
     if not _has_prose(body, thresholds):
-        if len(body) >= thresholds.no_prose_flag_chars:
-            return FLAGGED, "no_prose"
-        if not turkish_sentences(body, thresholds):
-            # 04-9: a chunk is nearly always below that size, so its tables are judged as such.
-            if _is_reference_table(lines, thresholds):
-                return FLAGGED, "no_prose"
-            return SKIPPED, "no_prose"
+        large = len(body) >= thresholds.no_prose_flag_chars
+        if large or not turkish_sentences(body, thresholds):
+            # 04-9: a chunk is nearly always below that size, so a table is judged as a table, at
+            # any length; else its document would pass and none of its chunks.
+            if rows := _table_rows(lines):
+                large = _is_reference_table(rows, thresholds)
+            return FLAGGED if large else SKIPPED, "no_prose"
     return OK, None
 
 
 def _cells(line: str) -> list[str]:
     """The filled cells of a Markdown table row; none for any other line and for `|---|---|`."""
-    if not line.lstrip().startswith("|"):
+    row = _QUOTE.sub("", line)
+    if not row.startswith("|"):
         return []
-    cells = [cell.strip() for cell in _CELL_BORDER.split(line)]
+    cells = [cell.strip() for cell in _CELL_BORDER.split(row)]
     return [cell for cell in cells if cell and not _RULE_CELL.fullmatch(cell)]
 
 
 def _is_link_line(line: str) -> bool:
     """A link, or a table row of which most cells are links (04-9: not every table row)."""
-    if not line.lstrip().startswith("|"):
+    if not _QUOTE.sub("", line).startswith("|"):
         return bool(_LINK_LINE.match(line))
     cells = _cells(line)
     return sum(bool(_LINK_CELL.match(cell)) for cell in cells) * 2 > len(cells)
 
 
-def _is_reference_table(lines: list[str], thresholds: GateThresholds) -> bool:
-    """Most lines are rows of a table in words: definitions, parameters, the texts of a diagram.
-    A small table, one that repeats itself, and one of numbers, log lines or code are not."""
-    rows = [(line, cells) for line in lines if (cells := _cells(line))]
-    if len(rows) < thresholds.table_min_rows or len(rows) * 2 <= len(lines):
+def _whole_rows(lines: list[str]) -> list[str]:
+    """The lines, with a table row that a cell breaks over several lines as one line."""
+    out: list[str] = []
+    n = 0
+    while n < len(lines):
+        row, last = lines[n], n
+        if _QUOTE.sub("", row).startswith("|") and not row.rstrip().endswith("|"):
+            for m in range(n + 1, len(lines)):
+                if _QUOTE.sub("", lines[m]).startswith("|"):
+                    break
+                if lines[m].rstrip().endswith("|"):
+                    row, last = " ".join(lines[n : m + 1]), m
+                    break
+        out.append(row)
+        n = last + 1
+    return out
+
+
+def _table_rows(lines: list[str]) -> list[list[str]]:
+    """The cells of the rows when most lines are rows of a table, else nothing."""
+    lines = _whole_rows(lines)
+    rows = [cells for line in lines if (cells := _cells(line))]
+    return rows if len(rows) * 2 > len(lines) else []
+
+
+def _is_reference_table(rows: list[list[str]], thresholds: GateThresholds) -> bool:
+    """A table in words: definitions, parameters, the texts of a diagram. A small table, one that
+    repeats itself, and one of numbers or of log lines (a time and a level) are not."""
+    if len(rows) < thresholds.table_min_rows:
         return False
-    text = " ".join(cell for _, cells in rows for cell in cells)
+    text = _ADDRESS.sub(" ", " ".join(cell for cells in rows for cell in cells))
     if sum(map(str.isdigit, text)) >= sum(map(str.isalpha, text)):
         return False
-    machine = sum(
-        any(p.match(cell) for cell in cells for p in (_LOG_LINE, _TRACE_LINE, _CODE_LINE))
-        for _, cells in rows
+    logged = sum(
+        any(map(_TIME_CELL.match, cells)) and any(map(_LEVEL_CELL.fullmatch, cells))
+        for cells in rows
     )
-    if machine * 2 > len(rows):
+    if logged * 2 > len(rows):
         return False
     different = {word for word in words(text) if len(word) >= 3}
     return len(different) >= thresholds.table_min_words

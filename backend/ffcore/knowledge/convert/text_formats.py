@@ -173,7 +173,7 @@ def convert_mhtml(path: Path) -> ConversionResult:
 
 
 _TAG = re.compile(r"<[^>]+>")
-_BREAK = re.compile(r"<(?:br|/?div|/?p)\b[^>]*>", re.I)
+_BREAK = re.compile(r"<(?:br|/?(?:div|p|li|tr|td|th|h\d))\b[^>]*>", re.I)
 
 
 def _mx_labels(xml: str) -> list[str]:
@@ -215,8 +215,9 @@ def _vsdx(path: Path) -> str:
         for name in archive.namelist():
             if name.startswith("visio/pages/page") and name.endswith(".xml"):
                 for element in ElementTree.fromstring(archive.read(name)).iter():
-                    if element.tag.endswith("Text") and (element.text or "").strip():
-                        labels.append(element.text.strip())
+                    if element.tag.endswith("Text"):
+                        # All of it: text after a format mark (`<cp/>`) is that mark's tail.
+                        labels.append("".join(element.itertext()).strip())
     return _label_table(labels)
 
 
