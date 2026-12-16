@@ -1028,3 +1028,7 @@ PRSIM yüklemesindeki 13 `ingest_failed`: PayCore'a göre `psycopg.DataError`; N
 - **BUG-301 (bizde, doğrulandı, `state/evidence/fu-nul-probe.log`):** txt, log, md ve eml'deki NUL dönüştürmeden ve `clean_markdown`'dan geçiyor; PostgreSQL metinde reddeder. Beklenen: NUL metne yazılmadan önce çıkar.
 - **BUG-299'a ek (kod okuması):** `_reindex_slice` yalnız TimeoutError'ı yakalıyor; tek belgedeki beklenmeyen hata bütün yeniden üretimi bitirir. 0.2.5 sonrası istenen "All documents" silver koşusu NUL'lu ilk belgede durur; bu yüzden ikisi 0.2.5 kurulumundan önce gerekli.
 PayCore kurtarması: koleksiyon temiz kuruldu (446/446 ok); gold kullanıcı onayı bekliyor.
+
+### K-FU-0302 · 2026-12-16 · → tumu · NOT
+- **BUG-301:** PayCore doğruladı: 13 `ingest_failed`'ın hepsi NUL ("cannot contain NUL", kayıt başına iki satır).
+- **BUG-302 (bizde, PayCore incelemesi buldu, kodda doğrulandı, yeniden üretilmedi):** güncellenen belgenin dönüşümü düşünce eski `silver_path` kalıyor (`store.register_upload`, `ingest._fail`); tam gold koşusu `failed` belgeyi eski metinle `indexed` yapar ve `silver_hash` yazılı olduğu için bir daha alınmaz. Beklenen: son sürümü dönüştürülemeyen belge gold'a girmez, eşitlemede yeniden denenir. BUG-299 ile aynı pakette düzelir.
