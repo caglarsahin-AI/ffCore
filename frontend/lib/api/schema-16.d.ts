@@ -593,14 +593,14 @@ export interface components {
             skipped: number;
             /**
              * Failed
-             * @description The document failed, or the latest silver run failed the item before it had a document.
+             * @description The document failed, or the latest silver run failed the item and left its document unfinished or without one.
              */
             failed: number;
             /** Timeout */
             timeout: number;
             /**
              * In Progress
-             * @description Being processed, or waiting for its first silver run.
+             * @description Being processed, or waiting for its first silver run. A document whose new version waits keeps its state: the old version is still searched.
              */
             in_progress: number;
             /**
