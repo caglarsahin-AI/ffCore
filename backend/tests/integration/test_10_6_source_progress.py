@@ -214,6 +214,34 @@ def test_10_6_the_source_says_the_state_of_its_documents(filled, pg, monkeypatch
     assert counts(w)["in_progress"] == 3
 
 
+@pytest.mark.parametrize(("slow", "state"), [(True, "timeout"), (False, "failed")])
+def test_10_6_a_document_left_half_done_is_not_waiting(filled, monkeypatch, slow, state):
+    """R-106-0001 MAJOR-1: the run gave the item up after its document was registered."""
+    import asyncio
+
+    w = filled
+    real = engine.ingest.ingest_document
+
+    async def gives_up(document_id, **kwargs):
+        if len(seen) == 1:
+            seen.append(document_id)
+            if slow:
+                await asyncio.sleep(60)
+            raise RuntimeError("broken")
+        seen.append(document_id)
+        return await real(document_id, **kwargs)
+
+    seen: list = []
+    sync(w, w["source"])
+    monkeypatch.setattr(engine.ingest, "ingest_document", gives_up)
+    if slow:
+        monkeypatch.setattr(engine.jobs, "ITEM_TIMEOUT_S", 8)
+    drain(w)
+    run = latest(w, "silver")
+    assert (run["status"], run["listed"], len(run["errors"])) == ("completed", 3, 1)
+    assert counts(w) == {"items": 3, "indexed": 2, state: 1}
+
+
 def test_10_6_a_document_deleted_by_hand_is_not_loaded(filled, pg):
     w = filled
     sync(w, w["source"])
@@ -229,8 +257,8 @@ def test_10_6_who_reads_the_document_state(filled, make_project):
     w = filled
     assert status(w, "developer").status_code == 200  # the same reader as `items`
     assert status(w, "analyst").status_code == 403
-    other = dict(w, source=str(uuid.uuid4()))
-    assert status(other).status_code == 404
+    other = dict(w, project=str(make_project()))
+    assert status(other, "super").status_code == 404  # the source of another project
 
 
 def test_10_6_migration_round_trip(scratch_db):
