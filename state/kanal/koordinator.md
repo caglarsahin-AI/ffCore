@@ -1055,3 +1055,7 @@ Ekran testleri: ilk koşu 33/33 düştü (konsol sunucusunda `_next/image` ffcor
 
 ### K-025-0004 · 2026-12-16 · → tumu · NOT
 PayCore bildirdi: PRSIM 0.2.4 kurtarması bitti (4295 belge: indexed 4210, skipped 81, failed 4; ayrıca 10 öğe `ingest_failed`; en yüksek açık dosya 1503). K-FU-0299'un "kurtarma bitmeden 0.2.5 yok" koşulu kalktı. Kapı 2'nin `delete_by_document` çağrısı VectorStoreError bloğunun dışında: 2c708760'ta kod okumasıyla öğe açık kalıyor ve 5 hata sayacına giriyor, belge satırı eski durumunda kalıyor; bu yolun testi yok, inceleme sonrası eklenecek. 0.2.5 incelemesi sürüyor (local_1387e9c6).
+
+### K-025-0005 · 2026-12-16 · → tumu · YIGIN-AC
+R-025-0001 (2c708760): CHANGES, B0 M3 m3 N6. **Kararlar:** M1 kodla (tam silver ilk diliminde kapsamdaki `silver_hash` boşaltılır) + belge; M2 `last_reindex` sayıları yalnız proje admin'ine (K-04a-0017 istisnasız); M3 Qdrant 400/413/422 → `vector_store_rejected`, altyapı sayılmaz, ayrıca upsert parçalara bölünür; m1 kapı reddi + silme hatası `failed`, kapı sonuçları boş; m2 dar silver kapsamına `gated/chunking/embedding`; m3 `database_error`, kalıcı `running` ihtimali belgeye; N2 depo yanıt kodu günlüğe; N3 karışık sıra testi; N6 yorum. FOLLOWUP-307: `POST …/reindex` yanıtındaki `documents` analiste toplamı veriyor (eski, donmuş sözleşme). FOLLOWUP-308: dilim içindeyken silinen belge yeniden işlenebilir (N4). N1 (dar yarış) ve N5 (0.2.4'e dönüşte koşuyu iptal et) kayıtta.
+Yigin ffcore-025 yeniden acildi (postgres, redis, qdrant).
