@@ -130,7 +130,6 @@ def test_10_6_the_total_stays_over_the_slices(filled, pg):
     """The worker's slices: the second one counts on, the total is the first one's."""
     import asyncio
 
-    from ffcore.core import db
     from ffcore.knowledge import ingest, jobs
     from tests.converters import convert_without_weights
 
@@ -161,7 +160,6 @@ def test_10_6_the_total_stays_over_the_slices(filled, pg):
         )
         seen.append((latest(w, "silver")["total"], latest(w, "silver")["listed"]))
     assert seen == [(3, 1), (3, 2), (3, 3)]
-    assert db is not None
 
 
 def test_10_6_the_source_says_the_state_of_its_documents(filled, pg, monkeypatch):
@@ -187,8 +185,9 @@ def test_10_6_the_source_says_the_state_of_its_documents(filled, pg, monkeypatch
     def document(name, value):
         pg.execute(
             "UPDATE documents SET status = %s WHERE id ="
-            " (SELECT document_id FROM source_items WHERE external_id = %s)",
-            (value, name),
+            " (SELECT document_id FROM source_items"
+            " WHERE external_id = %s AND data_source_id = %s)",
+            (value, name, w["source"]),
         )
 
     document("a.md", "failed")
@@ -198,7 +197,8 @@ def test_10_6_the_source_says_the_state_of_its_documents(filled, pg, monkeypatch
     # skipped before it was read: it never gets a document
     pg.execute(
         "UPDATE source_items SET document_id = NULL, raw_path = NULL, gate0_status = 'skipped'"
-        " WHERE external_id = 'g.md'"
+        " WHERE external_id = 'g.md' AND data_source_id = %s",
+        (w["source"],),
     )
     assert counts(w) == {
         "items": 8,
@@ -218,7 +218,10 @@ def test_10_6_a_document_deleted_by_hand_is_not_loaded(filled, pg):
     w = filled
     sync(w, w["source"])
     drain(w)
-    pg.execute("UPDATE documents SET deleted_at = now() WHERE filename LIKE '%%a.md'")
+    pg.execute(
+        "UPDATE documents SET deleted_at = now() WHERE kb_id = %s AND filename LIKE '%%a.md'",
+        (w["kb"],),
+    )
     assert counts(w) == {"items": 3, "indexed": 2, "not_loaded": 1}
 
 
