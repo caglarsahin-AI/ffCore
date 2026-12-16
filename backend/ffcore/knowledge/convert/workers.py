@@ -7,9 +7,14 @@ the file is recorded as `timeout` (not retried by a plain run) and a fresh worke
 next file. Workers never touch the database; the parent records every result.
 
 Each worker also runs under resource limits (review r1 MAJOR-5): RLIMIT_AS bounds its address
-space (a MemoryError is the file's `convert_memory_limit`, the worker lives on) and RLIMIT_CPU
-bounds each file's CPU seconds (SIGXCPU kills the worker: `convert_cpu_limit`). The timeout
-alone does not stop a file from taking all memory before it runs out.
+space (a MemoryError is `convert_memory_limit`) and RLIMIT_CPU bounds each file's CPU seconds
+(SIGXCPU kills the worker: `convert_cpu_limit`). The timeout alone does not stop a file from
+taking all memory before it runs out.
+
+04-9: the address space belongs to the process, not to the file, and the converters' libraries
+keep what they mapped. So a worker that ran out of it, or is close to it, is replaced, and a file
+that failed for that reason, or with the process, in a worker that had converted files before is
+tried once more in a fresh one. What fails there is the file's own fault.
 """
 
 import contextlib
@@ -23,7 +28,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from multiprocessing.connection import Connection
 from pathlib import Path
 
@@ -48,6 +53,13 @@ NO_LIMITS = Limits()
 # after it, so spawning and importing never count against the file's timeout. Models load
 # lazily in the converters, so the first document's model load still counts (K-04aWR-0002 A).
 READY = "ready"
+# A worker with this share of its address space taken is replaced after its file (04-9). After a
+# failed file half is enough: a converter may report a failed allocation under its own code, and
+# the space it asked for does not show afterwards.
+CROWDED_SHARE = 0.9
+CROWDED_SHARE_AFTER_ERROR = 0.5
+# The process may be to blame, not the file. A timeout or the CPU limit is the file's own.
+PROCESS_FAILURES = frozenset({"convert_memory_limit", "worker_died"})
 # Spawn + imports, bounded on its own: the default is wide, a slow start is not a slow file.
 DEFAULT_START_TIMEOUT = 60.0
 
@@ -59,6 +71,18 @@ def _apply_memory_limit(limits: Limits) -> None:
 
     size = limits.memory_mb * 1024 * 1024
     resource.setrlimit(resource.RLIMIT_AS, (size, size))
+
+
+def _crowded(limits: Limits, result: ConversionResult) -> bool:
+    if limits.memory_mb is None:
+        return False
+    if result.error_code == "convert_memory_limit":
+        return True
+    import resource
+
+    share = CROWDED_SHARE_AFTER_ERROR if result.status == ERROR else CROWDED_SHARE
+    pages = int(Path("/proc/self/statm").read_text().split()[0])
+    return pages * resource.getpagesize() >= limits.memory_mb * 1024 * 1024 * share
 
 
 def _apply_cpu_budget(limits: Limits) -> None:
@@ -109,7 +133,7 @@ def _worker_main(target: str, conn: Connection, limits: Limits = NO_LIMITS) -> N
             result = ConversionResult(
                 "", "worker", status=ERROR, warnings=[str(exc)[:500]], error_code="convert_failed"
             )
-        conn.send(result)
+        conn.send((result, _crowded(limits, result)))
 
 
 def _spawn_safe_sys_path() -> None:
@@ -128,6 +152,7 @@ class _Worker:
         self.process.start()
         child.close()
         self.ready = False
+        self.files = 0
 
     def wait_ready(self, timeout: float) -> bool:
         """True once the worker said `ready`; False if it did not within `timeout`. A worker
@@ -209,19 +234,48 @@ class BoundedPool:
                     worker = _Worker(self.target, f"{self.name}-worker-{index}", self.limits)
                 on_start(path)
                 started = time.time()
-                result, worker = self._one(worker, path)
+                result, worker = self._convert(worker, path)
                 on_result(path, result, time.time() - started)
         finally:
             if worker is not None:
                 worker.stop()
 
-    def _one(self, worker: _Worker, path: Path):
+    def _convert(self, worker: _Worker, path: Path):
+        """The file's result and the worker for the next one (None: a new one is needed)."""
+        fresh, started = worker.files == 0, time.monotonic()
+        result, crowded, worker = self._one(worker, path, self.timeout)
+        blamed = result.status == ERROR and (crowded or result.error_code in PROCESS_FAILURES)
+        if blamed and not fresh:
+            self._replaced(worker, result)
+            worker = _Worker(self.target, f"{self.name}-worker", self.limits)
+            # Both tries share the file's time; the jobs' limits count on it.
+            left = max(self.timeout - (time.monotonic() - started), 1.0)
+            first = result
+            result, crowded, worker = self._one(worker, path, left)
+            if result.status == TIMEOUT:
+                # Why the first try failed says more than that the rest of the time was short.
+                note = f"second try: exceeded {int(left)} s"
+                result = replace(first, warnings=[*first.warnings, note])
+        if crowded:
+            self._replaced(worker, result)
+            worker = None
+        return result, worker
+
+    def _replaced(self, worker: _Worker | None, result: ConversionResult) -> None:
+        log.warning(
+            "convert_worker_replaced pool=%s after=%s", self.name, result.error_code or "full"
+        )
+        if worker is not None:
+            worker.stop()
+
+    def _one(self, worker: _Worker, path: Path, timeout: float):
+        worker.files += 1
         try:
             if not worker.wait_ready(self.start_timeout):
-                return self._start_timeout(worker, path), None
-            worker.conn.send((str(path), time.time() + self.timeout))
-            if worker.conn.poll(self.timeout):
-                return worker.conn.recv(), worker
+                return self._start_timeout(worker, path), False, None
+            worker.conn.send((str(path), time.time() + timeout))
+            if worker.conn.poll(timeout):
+                return *worker.conn.recv(), worker
         except (EOFError, OSError) as exc:
             worker.process.join(5)
             exitcode = worker.process.exitcode
@@ -239,18 +293,20 @@ class BoundedPool:
             message = f"cpu limit {self.limits.cpu_seconds} s" if cpu else f"worker died: {exc}"
             return (
                 ConversionResult("", "worker", status=ERROR, warnings=[message], error_code=code),
+                False,
                 None,
             )
-        log.warning("convert_timeout path=%s pool=%s seconds=%s", path, self.name, self.timeout)
+        log.warning("convert_timeout path=%s pool=%s seconds=%s", path, self.name, timeout)
         worker.kill()
         return (
             ConversionResult(
                 "",
                 "timeout",
                 status=TIMEOUT,
-                warnings=[f"exceeded {int(self.timeout)} s"],
+                warnings=[f"exceeded {int(timeout)} s"],
                 error_code="convert_timeout",
             ),
+            False,
             None,
         )
 
@@ -274,7 +330,8 @@ class BoundedPool:
 class PersistentPool(BoundedPool):
     """One long-lived worker process for the ingest worker's jobs: Docling and PaddleOCR load
     once per process, not once per document (PayCore's design; A-04a-0020 measured 66 s of a
-    131 s ingest in a freshly spawned process). A timeout or a crash replaces the process."""
+    131 s ingest in a freshly spawned process). A timeout, a crash or a full address
+    space replaces the process."""
 
     def __init__(
         self,
@@ -299,7 +356,7 @@ class PersistentPool(BoundedPool):
         with self._lock:
             if self._worker is None:
                 self._worker = _Worker(self.target, f"{self.name}-worker", self.limits)
-            result, self._worker = self._one(self._worker, path)
+            result, self._worker = self._convert(self._worker, path)
             return result
 
     def close(self) -> None:

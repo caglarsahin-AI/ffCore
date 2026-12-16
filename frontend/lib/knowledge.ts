@@ -144,3 +144,23 @@ export function documentsFinished(
 export function readinessNeedsRefresh(status: ReadinessState): boolean {
   return status === "warming";
 }
+
+// The latest rebuild of a knowledge base (10-5, `last_reindex`).
+export const REINDEX_POLL_MS = 5000;
+export const REINDEX_STALE_MS = 10 * 60_000;
+type Reindex = S["ReindexStatus"];
+
+export function reindexActive(status: Pick<Reindex, "status"> | null | undefined): boolean {
+  return status?.status === "queued" || status?.status === "running";
+}
+
+export function reindexStale(status: Pick<Reindex, "updated_at">, now: Date): boolean {
+  return now.getTime() - new Date(status.updated_at).getTime() >= REINDEX_STALE_MS;
+}
+
+// Which documents a rebuild takes: the selections of `_silver_scope` and `_gold_scope` (ingest.py).
+export function reindexScope({ layer, full, preset }: Pick<Reindex, "layer" | "full" | "preset">) {
+  if (preset) return "preset";
+  if (layer === "gold") return full ? "goldFull" : "goldIndexed";
+  return full ? "silverFull" : "silverOpen";
+}

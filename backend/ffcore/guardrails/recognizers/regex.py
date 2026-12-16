@@ -1,13 +1,14 @@
 """Built-in regex recognizers (08-lite): TR national ID, TR phone, TR IBAN, e-mail, card.
 
 Numbers with a check digit are accepted only when the check passes (TC algorithm, mod-97, Luhn).
+A card number is also looked for among other digits (FOLLOWUP-316), by groups and known prefixes.
 A context word in the 30 characters before a hit raises its score (`context_boost`).
 """
 
 import bisect
 import re
-from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass, replace
 
 from ffcore.guardrails.findings import Finding
 
@@ -47,6 +48,49 @@ def luhn_valid(value: str) -> bool:
     return total % 10 == 0
 
 
+# Digits joined by single spaces or hyphens: an expiry date, a CVV or a date beside a card number
+# is in the same run as the card. HTML and Word texts hold no-break spaces between the groups.
+_DIGIT_RUN = re.compile(r"\d+(?:[ \u00a0\u202f-]\d+)*")
+_CARD_ALONE = re.compile(r"(?<!\d)\d(?:[ \u00a0\u202f-]?\d){12,18}(?!\d)")
+# Visa, Mastercard and Maestro, Amex, Diners, JCB, Discover and UnionPay, Troy. Luhn alone accepts
+# one number in ten, so among other digits the prefix and the length have to fit too.
+_CARD_NUMBER = re.compile(
+    r"4\d{15}(?:\d{3})?|(?:2[2-7]|35|5\d|6\d)\d{14}|3[47]\d{13}|3[068]\d{12}|9792\d{12}"
+)
+
+
+def _cards_in(run: re.Match) -> Iterator[tuple[int, int]]:
+    """The card numbers in a run of digit groups. Every group of a number has at least four
+    digits, the last one at least three: smaller ones are a date, a time or a row of amounts."""
+    groups = [(m.group(0), run.start() + m.start()) for m in re.finditer(r"\d+", run.group(0))]
+    for n, (_, start) in enumerate(groups):
+        number = ""
+        for digits, at in groups[n : n + 5]:  # 19 digits in groups of four
+            number += digits
+            if len(number) > 19 or len(digits) < 3:
+                break
+            if _CARD_NUMBER.fullmatch(number) and luhn_valid(number):
+                yield start, at + len(digits)
+            if len(digits) < 4:
+                break
+
+
+def _cards(text: str) -> Iterator[tuple[int, int, str]]:
+    """Card numbers by their prefix, also among other digits, and digits that stand alone and pass
+    Luhn, whatever their prefix. Overlapping ones are one finding: one of them is there by chance,
+    and which one cannot be told, so no digit of either stays open (R-316-0001 M2)."""
+    spans = [span for run in _DIGIT_RUN.finditer(text) for span in _cards_in(run)]
+    spans += [m.span() for m in _CARD_ALONE.finditer(text) if luhn_valid(m.group(0))]
+    merged: list[list[int]] = []
+    for start, end in sorted(spans):
+        if merged and start < merged[-1][1]:
+            merged[-1][1] = max(end, merged[-1][1])
+        else:
+            merged.append([start, end])
+    for start, end in merged:
+        yield start, end, "Luhn valid"
+
+
 _PHONE = re.compile(
     r"(?<![\d+])(?P<cc>\+90[\s.-]?|0[\s.-]?)?"
     r"(?:\((?P<pa>[2-5]\d{2})\)|(?P<a>[2-5]\d{2}))"
@@ -66,10 +110,19 @@ def _phone_shape(match: re.Match) -> str | None:
 @dataclass(frozen=True)
 class _Recognizer:
     category: str
-    pattern: re.Pattern
+    find: Callable[[str], Iterable[tuple[int, int, str]]]  # (start, end, evidence)
     base_score: float
-    check: Callable[[re.Match], str | None]
     context: tuple[str, ...]
+
+
+def _matches(pattern: re.Pattern, check: Callable[[re.Match], str | None]):
+    def find(text: str) -> Iterator[tuple[int, int, str]]:
+        for match in pattern.finditer(text):
+            evidence = check(match)
+            if evidence is not None:
+                yield match.start(), match.end(), evidence
+
+    return find
 
 
 def _checked(fn: Callable[[str], bool], evidence: str) -> Callable[[re.Match], str | None]:
@@ -79,37 +132,41 @@ def _checked(fn: Callable[[str], bool], evidence: str) -> Callable[[re.Match], s
 RECOGNIZERS = (
     _Recognizer(
         "TR_IBAN",
-        re.compile(r"(?<![A-Za-z0-9])TR\d{2}(?: ?\d{4}){5} ?\d{2}(?!\d)", re.IGNORECASE),
+        _matches(
+            re.compile(
+                r"(?<![A-Za-z0-9])TR\d{2}(?:[ \u00a0\u202f]?\d{4}){5}[ \u00a0\u202f]?\d{2}(?!\d)",
+                re.IGNORECASE,
+            ),
+            _checked(iban_valid, "mod-97 valid"),
+        ),
         0.95,
-        _checked(iban_valid, "mod-97 valid"),
         ("iban", "hesap", "account"),
     ),
     _Recognizer(
         "EMAIL_ADDRESS",
-        re.compile(r"(?<![\w.+-])[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"),
+        _matches(
+            re.compile(r"(?<![\w.+-])[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"),
+            lambda m: "pattern match",
+        ),
         0.9,
-        lambda m: "pattern match",
         ("e-posta", "eposta", "mail", "email"),
     ),
     _Recognizer(
         "TR_NATIONAL_ID",
-        re.compile(r"(?<!\d)[1-9]\d{10}(?!\d)"),
+        _matches(re.compile(r"(?<!\d)[1-9]\d{10}(?!\d)"), _checked(tc_valid, "checksum valid")),
         0.85,
-        _checked(tc_valid, "checksum valid"),
         ("tc", "t.c.", "tckn", "kimlik", "national id", "identity"),
     ),
     _Recognizer(
         "CREDIT_CARD",
-        re.compile(r"(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)"),
+        _cards,
         0.85,
-        _checked(luhn_valid, "Luhn valid"),
         ("kart", "card", "kredi", "ekstre"),
     ),
     _Recognizer(
         "TR_PHONE",
-        _PHONE,
+        _matches(_PHONE, _phone_shape),
         0.75,
-        _phone_shape,
         ("tel", "telefon", "cep", "gsm", "phone", "ara", "numara", "irtibat"),
     ),
 )
@@ -150,6 +207,56 @@ def resolve_overlaps(findings: Iterable[Finding]) -> list[Finding]:
     return kept
 
 
+def resolve_keeping_rest(hits: list[Finding], *, any_card_rest: bool = False) -> list[Finding]:
+    """`resolve_overlaps`, then the part of each losing finding outside the kept ones becomes a
+    finding of its own: a card can join the digits of a phone, a national id or an IBAN beside it
+    by chance, and the one that lost was dropped whole and stayed open (R-316-0001 M1, R-316-0002
+    MAJOR-1). The rest of a card counts only when it still holds a card, else it is the date or the
+    number beside the id; `any_card_rest` keeps it always, for a winner without a check digit.
+    What a stronger finding leaves of a card competes as that card, so that a weaker finding does
+    not take the end of it first (R-316-0003 MINOR-1)."""
+    kept = resolve_overlaps(hits)
+    stronger: dict[float, tuple[list[Finding], list[int]]] = {}
+    cut = []
+    for hit in hits:
+        if hit.category != "CREDIT_CARD":
+            continue
+        if hit.score not in stronger:
+            strong = [k for k in kept if k.score >= hit.score]
+            stronger[hit.score] = strong, [k.start for k in strong]
+        cut += [p for p in _outside(hit, *stronger[hit.score]) if any(_cards(p.value))]
+    if cut:
+        hits = [*hits, *cut]
+        kept = resolve_overlaps(hits)
+    while True:
+        starts = [k.start for k in kept]
+        rest = [
+            part
+            for hit in hits
+            for part in _outside(hit, kept, starts)
+            if any_card_rest or part.category != "CREDIT_CARD" or any(_cards(part.value))
+        ]
+        if not rest:
+            return kept
+        kept = sorted([*kept, *resolve_overlaps(rest)], key=lambda f: f.start)
+
+
+def _outside(hit: Finding, kept: list[Finding], starts: list[int]) -> Iterator[Finding]:
+    """The parts of `hit` that no kept finding covers, without the separators at their edges."""
+    n, at = max(bisect.bisect_right(starts, hit.start) - 1, 0), hit.start
+    gaps = []
+    while n < len(kept) and starts[n] < hit.end:
+        gaps.append((at, starts[n]))
+        at = max(at, kept[n].end)
+        n += 1
+    for start, end in [*gaps, (at, hit.end)]:
+        part = hit.value[start - hit.start : end - hit.start] if start < end else ""
+        if core := re.search(r"\w(?:.*\w)?", part, re.DOTALL):
+            yield replace(
+                hit, start=start + core.start(), end=start + core.end(), value=core.group(0)
+            )
+
+
 def recognize(
     text: str, categories: Iterable[str] | None = None, *, context_boost: bool = True
 ) -> list[Finding]:
@@ -161,16 +268,11 @@ def recognize(
     )
     hits = []
     for rec in selected:
-        for match in rec.pattern.finditer(text):
-            evidence = rec.check(match)
-            if evidence is None:
-                continue
+        for start, end, evidence in rec.find(text):
             score = rec.base_score
-            word = _context_word(text, match.start(), rec.context) if context_boost else None
+            word = _context_word(text, start, rec.context) if context_boost else None
             if word is not None:
                 score = min(1.0, score + CONTEXT_BONUS)
                 evidence += f" · context word '{word}'"
-            hits.append(
-                Finding(rec.category, match.start(), match.end(), score, evidence, match.group(0))
-            )
-    return resolve_overlaps(hits)
+            hits.append(Finding(rec.category, start, end, score, evidence, text[start:end]))
+    return resolve_keeping_rest(hits)

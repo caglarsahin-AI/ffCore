@@ -1,11 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
 import { api, upload } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema-04a";
-import { documentsFinished, documentsRefetchInterval } from "@/lib/knowledge";
+import { REINDEX_POLL_MS, documentsFinished, documentsRefetchInterval, reindexActive } from "@/lib/knowledge";
 
 // Knowledge base calls (04a contract, types generated from backend/openapi/04a.yaml).
 type S = components["schemas"];
@@ -13,10 +13,12 @@ export type KnowledgeBase = S["KnowledgeBaseOut"];
 export type KnowledgeBaseCreate = S["KnowledgeBaseCreate"];
 export type KnowledgeBaseUpdate = S["KnowledgeBaseUpdate"];
 export type KbDocument = S["DocumentOut"];
+export type DocumentPage = { limit: number; offset: number; documentId: string | null };
 export type UploadResult = S["UploadResult"];
 export type SearchRequest = S["SearchRequest"];
 export type SearchResponse = S["SearchResponse"];
 export type ReindexRequest = S["ReindexRequest"];
+export type ReindexStatus = S["ReindexStatus"];
 export type ReindexAccepted = S["ReindexAccepted"];
 export type ReadyzOut = S["ReadyzOut"];
 export type ReadinessCheck = S["ReadinessCheck"];
@@ -37,11 +39,21 @@ export function useKnowledgeBases(projectId: string) {
   });
 }
 
+// Polls while a rebuild waits or runs; when it ends, the documents on the screen are read again.
 export function useKnowledgeBase(projectId: string, kbId: string) {
-  return useQuery({
+  const client = useQueryClient();
+  const query = useQuery({
     queryKey: keys.one(projectId, kbId),
     queryFn: () => api<KnowledgeBase>("GET", `${base(projectId)}/${kbId}`),
+    refetchInterval: (query) => (reindexActive(query.state.data?.last_reindex) ? REINDEX_POLL_MS : false),
   });
+  const rebuilding = reindexActive(query.data?.last_reindex);
+  const was = useRef(false);
+  useEffect(() => {
+    if (was.current && !rebuilding) void client.invalidateQueries({ queryKey: keys.documents(projectId, kbId) });
+    was.current = rebuilding;
+  }, [rebuilding, client, projectId, kbId]);
+  return query;
 }
 
 // Every knowledge base change refreshes the list and the open knowledge base.
@@ -67,25 +79,33 @@ export function useDeleteKnowledgeBase(projectId: string) {
   return useKbMutation(projectId, (id: string) => api<void>("DELETE", `${base(projectId)}/${id}`));
 }
 
-// Polls while a document is in flight and stops when all are final (lib/knowledge.ts). When a poll
-// shows a document reaching a final status, the knowledge base counts changed on the backend: the
-// knowledge base and the list are refreshed then, not on a timer (review r1 MINOR-1).
-export function useDocuments(projectId: string, kbId: string) {
+// One page of the documents (10-5). Polls while a document on the page is in flight and stops when
+// all are final (lib/knowledge.ts). When a poll shows a document reaching a final status, the
+// knowledge base counts changed on the backend: the knowledge base and the list are refreshed
+// then, not on a timer (review r1 MINOR-1).
+export function useDocuments(projectId: string, kbId: string, { limit, offset, documentId }: DocumentPage) {
   const client = useQueryClient();
+  const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  if (documentId) params.set("document_id", documentId);
+  const search = params.toString();
   const query = useQuery({
-    queryKey: keys.documents(projectId, kbId),
-    queryFn: () => api<S["DocumentList"]>("GET", `${base(projectId)}/${kbId}/documents`).then((r) => r.data),
-    refetchInterval: (query) => documentsRefetchInterval(query.state.data),
+    queryKey: [...keys.documents(projectId, kbId), search],
+    queryFn: () => api<S["DocumentList"]>("GET", `${base(projectId)}/${kbId}/documents?${search}`),
+    refetchInterval: (query) => documentsRefetchInterval(query.state.data?.data),
+    placeholderData: keepPreviousData,
   });
-  const previous = useRef<KbDocument[] | undefined>(undefined);
+  const { data, isPlaceholderData } = query;
+  const previous = useRef<{ search: string; rows: KbDocument[] } | undefined>(undefined);
   useEffect(() => {
-    if (!query.data) return;
-    if (documentsFinished(previous.current, query.data)) {
+    if (!data || isPlaceholderData) return;
+    // Another page is not a change of its documents.
+    const before = previous.current?.search === search ? previous.current.rows : undefined;
+    if (documentsFinished(before, data.data)) {
       void client.invalidateQueries({ queryKey: keys.one(projectId, kbId), exact: true });
       void client.invalidateQueries({ queryKey: keys.list(projectId), exact: true });
     }
-    previous.current = query.data;
-  }, [query.data, client, projectId, kbId]);
+    previous.current = { search, rows: data.data };
+  }, [data, isPlaceholderData, search, client, projectId, kbId]);
   return query;
 }
 

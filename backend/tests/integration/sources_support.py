@@ -15,10 +15,10 @@ import pytest
 
 from ffcore.api.knowledge import queue_dependency
 from ffcore.api.sources import ingest_queue_dependency, sync_queue_dependency
-from ffcore.core import db
 from ffcore.knowledge import ingest, jobs
 from ffcore.sources import engine
 from tests.converters import convert_without_weights
+from tests.integration.engines import worker_engine
 
 API = "/api/v1"
 PROSE = (
@@ -137,12 +137,8 @@ def drain(w, *, http=None) -> list[dict]:
         # The app fixture runs without a pool (several event loops); the workers' loop is one,
         # so it gets a pooled engine like a real worker (a new connection and name lookup per
         # session exhausted Docker's resolver over 1,000 items), disposed before returning.
-        db.configure(w["database_url"], pooled=True)
-        try:
+        async with worker_engine(w["database_url"]):
             await work()
-        finally:
-            await db._engine.dispose()
-            db.configure(w["database_url"], pooled=False)
 
     async def work():
         while w["sync_queue"].jobs or w["ingest_queue"].jobs:

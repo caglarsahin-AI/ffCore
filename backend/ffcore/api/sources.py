@@ -22,7 +22,8 @@ from uuid import UUID
 import httpx2
 from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import Text, and_, any_, case, func, literal, select
+from sqlalchemy.dialects.postgresql import ARRAY
 
 from ffcore.api.common import (
     ERROR_RESPONSES,
@@ -45,6 +46,7 @@ from ffcore.api.sources_schemas import (
     DataSourceUpdate,
     SourceAttachmentOut,
     SourceConnectionTest,
+    SourceDocumentStatus,
     SourceItemList,
     SourceItemOut,
     SyncRequest,
@@ -770,6 +772,57 @@ async def list_items(
         for item, document_status, meta in rows
     ]
     return SourceItemList(data=data, total=total or 0)
+
+
+@router.get(
+    "/{source_id}/document-status",
+    response_model=SourceDocumentStatus,
+    summary="Count the source's documents by state",
+)
+async def document_status(project_id: UUID, source_id: UUID, actor: Reader, session: SessionDep):
+    """For whoever reads the item list, which names every item with its document's state."""
+    source = await _source(session, project_id, source_id)
+    latest = await session.scalar(
+        select(SyncRun.errors)
+        .where(SyncRun.data_source_id == source.id, SyncRun.layer == "silver")
+        .order_by(SyncRun.created_at.desc())
+        .limit(1)
+    )
+    failed: dict[bool, list[str]] = {True: [], False: []}
+    for error in latest or []:
+        if "external_id" in error:
+            failed[error["code"] == "item_timeout"].append(error["external_id"])
+
+    def named(ids: list[str]):
+        return SourceItem.external_id == any_(literal(ids, ARRAY(Text)))
+
+    waits = and_(
+        *engine.SILVER_ITEMS, SourceItem.silver_hash.is_distinct_from(SourceItem.content_hash)
+    )
+    # What the latest run says of an item comes before a document it left half done.
+    state = case(
+        (Document.status.in_(("indexed", "skipped", "failed", "timeout")), Document.status),
+        (and_(waits, named(failed[True])), "timeout"),
+        (and_(waits, named(failed[False])), "failed"),
+        (Document.id.is_not(None), "in_progress"),
+        (waits, "in_progress"),
+        else_="not_loaded",
+    ).label("state")
+    states = (
+        select(state)
+        .select_from(SourceItem)
+        .outerjoin(
+            Document, and_(Document.id == SourceItem.document_id, Document.deleted_at.is_(None))
+        )
+        .where(SourceItem.data_source_id == source.id, SourceItem.state == "active")
+        .subquery()
+    )
+    rows = await session.execute(select(states.c.state, func.count()).group_by(states.c.state))
+    found = {name: count for name, count in rows}
+    names = [name for name in SourceDocumentStatus.model_fields if name != "items"]
+    return SourceDocumentStatus(
+        items=sum(found.values()), **{name: found.get(name, 0) for name in names}
+    )
 
 
 def _masked_title(item: SourceItem, meta: dict | None) -> str:

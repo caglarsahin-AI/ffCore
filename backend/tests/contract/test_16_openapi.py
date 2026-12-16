@@ -23,6 +23,7 @@ EXPECTED = {
     P + "/{source_id}/acl-mappings": {"get", "put"},
     P + "/{source_id}/acl-groups": {"get"},  # 16-3-2 S1 (additive)
     P + "/{source_id}/empty": {"post"},  # FOLLOWUP-273 (additive)
+    P + "/{source_id}/document-status": {"get"},
 }
 
 

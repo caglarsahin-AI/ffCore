@@ -400,8 +400,10 @@ async def ingest_tree(
                 )
         except Exception as exc:  # one file must not stop the tree; counted and logged by code
             report.statuses["failed"] += 1
-            log.error("ingest-raw failed path=%s error=%s", entry.relpath, type(exc).__name__)
+            if isinstance(exc, ingest.EmbeddingFailed):
+                exc = exc.__cause__  # this report names the error itself
             code = type(exc).__name__
+            log.error("ingest-raw failed path=%s error=%s", entry.relpath, code)
             if not await _mark_failed(kb.id, entry.relpath, sha256, code):
                 report.unregistered.append((raw_staging.source_of(entry), entry.relpath, code))
             continue

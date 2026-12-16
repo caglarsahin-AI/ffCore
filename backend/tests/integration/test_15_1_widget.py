@@ -14,6 +14,7 @@ import jwt
 import pytest
 import redis
 
+from ffcore.channels import service
 from tests.integration.conftest import audit_rows
 from tests.integration.runs_fixtures import *  # noqa: F403 - fixtures
 from tests.integration.runs_fixtures import InlineQueue, parse_sse, post_run, publish
@@ -505,7 +506,9 @@ def test_15_1_widget_channel_rules_on_the_run_route(widget, pg):
     assert console.json()["error"]["code"] == "widget_channel_needs_widget_session"
 
 
-def test_15_1_widget_run_counts_against_the_channel_limit(widget):
+def test_15_1_widget_run_counts_against_the_channel_limit(widget, monkeypatch):
+    # A new minute is a new counter: the three requests below must not fall on both sides of one.
+    monkeypatch.setattr(service, "WINDOW_S", 86_400)
     w = widget
     w["admin"].patch(
         _p(w["project_id"], f"/channels/{w['channel_id']}"), json={"rate_limit_per_min": 2}

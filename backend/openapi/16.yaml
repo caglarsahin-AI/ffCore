@@ -871,6 +871,71 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorBody'
+  /api/v1/projects/{project_id}/data-sources/{source_id}/document-status:
+    get:
+      tags:
+      - data-sources
+      summary: Count the source's documents by state
+      description: For whoever reads the item list, which names every item with its document's state.
+      operationId: document_status_api_v1_projects__project_id__data_sources__source_id__document_status_get
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: source_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Source Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceDocumentStatus'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
   /api/v1/projects/{project_id}/data-sources/{source_id}/acl-mappings:
     get:
       tags:
@@ -1630,6 +1695,47 @@ components:
       required:
       - reachable
       title: SourceConnectionTest
+    SourceDocumentStatus:
+      properties:
+        items:
+          type: integer
+          title: Items
+        indexed:
+          type: integer
+          title: Indexed
+        skipped:
+          type: integer
+          title: Skipped
+          description: A gate skipped the document.
+        failed:
+          type: integer
+          title: Failed
+          description: The document failed, or the latest silver run failed the item and left its document
+            unfinished or without one.
+        timeout:
+          type: integer
+          title: Timeout
+        in_progress:
+          type: integer
+          title: In Progress
+          description: 'Being processed, or waiting for its first silver run. A document whose new version
+            waits keeps its state: the old version is still searched.'
+        not_loaded:
+          type: integer
+          title: Not Loaded
+          description: 'Not in the knowledge base: skipped or not readable at the source, or the document
+            was deleted by hand.'
+      type: object
+      required:
+      - items
+      - indexed
+      - skipped
+      - failed
+      - timeout
+      - in_progress
+      - not_loaded
+      title: SourceDocumentStatus
+      description: The source's active items by the state of their document; the states add up to `items`.
     SourceItemList:
       properties:
         data:
@@ -1860,9 +1966,17 @@ components:
             format: date-time
           - type: 'null'
           title: Ended At
+        total:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Total
+          description: 'How many items the run will do; `listed` of them are done. Null when it is not
+            known: a raw delta, an emptying run, a run that has not started.'
         listed:
           type: integer
           title: Listed
+          description: Items done so far; while the run works all counters are a few seconds old.
         added:
           type: integer
           title: Added

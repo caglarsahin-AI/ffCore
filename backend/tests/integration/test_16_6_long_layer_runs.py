@@ -12,13 +12,13 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from ffcore.core import db
 from ffcore.knowledge import ingest, jobs
 from ffcore.knowledge import worker as ingest_worker
 from ffcore.sources import engine, scheduler
 from ffcore.sources.base import SourceError
 from tests.converters import convert_without_weights
 from tests.integration import sources_support
+from tests.integration.engines import worker_engine
 from tests.integration.sources_support import (
     RecordingQueue,
     create_fs_source,
@@ -37,12 +37,8 @@ NAMES = [f"b{n}.md" for n in range(5)]
 
 def in_worker(w, work):
     async def go():
-        db.configure(w["database_url"], pooled=True)
-        try:
+        async with worker_engine(w["database_url"]):
             return await work()
-        finally:
-            await db._engine.dispose()
-            db.configure(w["database_url"], pooled=False)
 
     return asyncio.run(go())
 

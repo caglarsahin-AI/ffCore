@@ -100,6 +100,35 @@ class KnowledgeBaseUpdate(Patch):
     default_filter: dict[str, Any] = Field(default=None)
 
 
+class ReindexLayer(StrEnum):
+    silver = "silver"
+    gold = "gold"
+
+
+class ReindexStatus(BaseModel):
+    """The latest rebuild of a knowledge base. The counts cover every document it takes, also the
+    ones the caller may not read: null for everyone but the project admin."""
+
+    job_id: str
+    layer: ReindexLayer
+    full: bool
+    preset: str | None
+    status: Literal["queued", "running", "completed", "failed"] = Field(
+        description="completed: every document had its turn; `failed` counts the ones that did "
+        "not succeed. failed: the rebuild itself stopped, `error` is the code."
+    )
+    documents: int | None = Field(description="Documents in scope. Project admin only.")
+    done: int | None = Field(
+        description="Documents that had their turn, the failed ones included. Project admin only."
+    )
+    failed: int | None = Field(description="Project admin only.")
+    requested_at: datetime
+    started_at: datetime | None
+    updated_at: datetime = Field(description="The last sign of the rebuild.")
+    finished_at: datetime | None
+    error: str | None
+
+
 class KnowledgeBaseOut(BaseModel):
     id: UUID
     project_id: UUID
@@ -122,6 +151,7 @@ class KnowledgeBaseOut(BaseModel):
     status: KnowledgeBaseStatus
     document_count: int
     chunk_count: int
+    last_reindex: ReindexStatus | None = Field(description="Null: no rebuild was recorded.")
     created_at: datetime
     updated_at: datetime
 
@@ -222,6 +252,9 @@ class DocumentUpdate(Patch):
 
 class DocumentList(BaseModel):
     data: list[DocumentOut]
+    total: int = Field(description="Documents the caller may read, on every page together.")
+    limit: int | None = Field(description="As asked; null: the answer is not paged.")
+    offset: int = Field(description="Where this page starts.")
 
 
 class UploadedDocument(BaseModel):
@@ -233,11 +266,6 @@ class UploadedDocument(BaseModel):
 
 class UploadResult(BaseModel):
     data: list[UploadedDocument]
-
-
-class ReindexLayer(StrEnum):
-    silver = "silver"
-    gold = "gold"
 
 
 PRESET_PATTERN = r"^(encoding|timeout|mhtml|video|engine:[a-z0-9][a-z0-9_.+-]{0,39})$"

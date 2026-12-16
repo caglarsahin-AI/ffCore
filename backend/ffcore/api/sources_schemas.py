@@ -186,7 +186,14 @@ class SyncRunOut(BaseModel):
     created_at: datetime
     started_at: datetime | None
     ended_at: datetime | None
-    listed: int
+    total: int | None = Field(
+        default=None,
+        description="How many items the run will do; `listed` of them are done. Null when it is "
+        "not known: a raw delta, an emptying run, a run that has not started.",
+    )
+    listed: int = Field(
+        description="Items done so far; while the run works all counters are a few seconds old."
+    )
     added: int
     updated: int
     deleted: int
@@ -202,6 +209,27 @@ class SyncRunOut(BaseModel):
 
 class SyncRunList(BaseModel):
     data: list[SyncRunOut]
+
+
+class SourceDocumentStatus(BaseModel):
+    """The source's active items by the state of their document; the states add up to `items`."""
+
+    items: int
+    indexed: int
+    skipped: int = Field(description="A gate skipped the document.")
+    failed: int = Field(
+        description="The document failed, or the latest silver run failed the item and left its "
+        "document unfinished or without one."
+    )
+    timeout: int
+    in_progress: int = Field(
+        description="Being processed, or waiting for its first silver run. A document whose new "
+        "version waits keeps its state: the old version is still searched."
+    )
+    not_loaded: int = Field(
+        description="Not in the knowledge base: skipped or not readable at the source, or the "
+        "document was deleted by hand."
+    )
 
 
 class SourceAttachmentOut(BaseModel):

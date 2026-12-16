@@ -15,7 +15,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Header, Query, Request, UploadFile, status
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, func, or_, select, tuple_
 
 from ffcore.api.common import (
     ERROR_RESPONSES,
@@ -52,7 +52,16 @@ from ffcore.core.audit import audited
 from ffcore.core.auth import ROLE_ORDER, Actor, authorize, require_role
 from ffcore.core.config import Settings, get_settings
 from ffcore.core.errors import ApiError
-from ffcore.knowledge import ingest, jobs, raw_staging, removal, report, search, thresholds
+from ffcore.knowledge import (
+    ingest,
+    jobs,
+    raw_staging,
+    reindex_status,
+    removal,
+    report,
+    search,
+    thresholds,
+)
 from ffcore.knowledge.chunking import ChunkSettings
 from ffcore.knowledge.normalize import normalizer_config_id
 from ffcore.knowledge.store import PgKnowledgeStore
@@ -131,7 +140,9 @@ def visible(filters: VectorFilters):
     return or_(*conditions)
 
 
-async def _kb_out(session, kb: KnowledgeBase, filters: VectorFilters) -> KnowledgeBaseOut:
+async def _kb_out(
+    session, kb: KnowledgeBase, request: Request, filters: VectorFilters
+) -> KnowledgeBaseOut:
     documents = await session.scalar(
         select(func.count())
         .select_from(Document)
@@ -144,6 +155,10 @@ async def _kb_out(session, kb: KnowledgeBase, filters: VectorFilters) -> Knowled
         .where(Chunk.kb_id == kb.id, Document.deleted_at.is_(None), visible(filters))
     )
     data = {c.key: getattr(kb, c.key) for c in KnowledgeBase.__table__.columns}
+    if kb.last_reindex and not _manages_acl(request):
+        # 10-5 r1: they count documents the caller may not read (K-04a-0017).
+        hidden = dict.fromkeys(("documents", "done", "failed"))
+        data["last_reindex"] = {**kb.last_reindex, **hidden}
     return KnowledgeBaseOut(
         **data,
         chunk_max_tokens=ChunkSettings.from_kb(kb.chunk_size, kb.chunk_overlap).max_tokens,
@@ -156,7 +171,7 @@ async def _kb_before(
     session, project_id: UUID, kb_id: UUID, request: Request, actor: Actor, **_
 ) -> KnowledgeBaseOut:
     kb = await _kb(session, project_id, kb_id)
-    return await _kb_out(session, kb, acl_for(request, actor))
+    return await _kb_out(session, kb, request, acl_for(request, actor))
 
 
 EK_N = re.compile(r"Ek [0-9]+")
@@ -279,7 +294,7 @@ async def list_knowledge_bases(
         )
     ).all()
     acl = acl_for(request, actor)
-    return KnowledgeBaseList(data=[await _kb_out(session, kb, acl) for kb in kbs])
+    return KnowledgeBaseList(data=[await _kb_out(session, kb, request, acl) for kb in kbs])
 
 
 @router.post("", response_model=KnowledgeBaseOut, status_code=status.HTTP_201_CREATED)
@@ -324,7 +339,7 @@ async def create_knowledge_base(
     session.add(kb)
     await session.flush()
     await session.refresh(kb)
-    return await _kb_out(session, kb, acl_for(request, actor))
+    return await _kb_out(session, kb, request, acl_for(request, actor))
 
 
 @router.get("/{kb_id}", response_model=KnowledgeBaseOut)
@@ -332,7 +347,7 @@ async def get_knowledge_base(
     project_id: UUID, kb_id: UUID, request: Request, actor: Reader, session: SessionDep
 ):
     kb = await _kb(session, project_id, kb_id)
-    return await _kb_out(session, kb, acl_for(request, actor))
+    return await _kb_out(session, kb, request, acl_for(request, actor))
 
 
 @router.patch("/{kb_id}", response_model=KnowledgeBaseOut)
@@ -352,7 +367,7 @@ async def update_knowledge_base(
         setattr(kb, field, value)
     await session.flush()
     await session.refresh(kb)
-    return await _kb_out(session, kb, acl_for(request, actor))
+    return await _kb_out(session, kb, request, acl_for(request, actor))
 
 
 @router.delete("/{kb_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -404,21 +419,52 @@ async def delete_knowledge_base(
 
 @router.get("/{kb_id}/documents", response_model=DocumentList)
 async def list_documents(
-    project_id: UUID, kb_id: UUID, request: Request, actor: Reader, session: SessionDep
+    project_id: UUID,
+    kb_id: UUID,
+    request: Request,
+    actor: Reader,
+    session: SessionDep,
+    limit: Annotated[
+        int | None,
+        Query(ge=1, le=200, description="Documents per page. Omitted: every document."),
+    ] = None,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    document_id: Annotated[
+        UUID | None,
+        Query(
+            description="With `limit`: the page that holds this document, whatever `offset` says. "
+            "A document that the caller cannot read or that does not exist changes nothing."
+        ),
+    ] = None,
 ):
     kb = await _kb(session, project_id, kb_id)
+    readable = (
+        Document.kb_id == kb.id,
+        Document.deleted_at.is_(None),
+        visible(acl_for(request, actor)),
+    )
+    count = select(func.count()).select_from(Document).where(*readable)
+    if limit is not None and document_id is not None:
+        place = tuple_(Document.filename, Document.id)
+        wanted = select(Document.filename, Document.id).where(Document.id == document_id, *readable)
+        if (found := (await session.execute(wanted)).one_or_none()) is not None:
+            before = await session.scalar(count.where(place < tuple_(*found)))
+            offset = before // limit * limit
     documents = (
         await session.scalars(
             select(Document)
-            .where(
-                Document.kb_id == kb.id,
-                Document.deleted_at.is_(None),
-                visible(acl_for(request, actor)),
-            )
-            .order_by(Document.filename)
+            .where(*readable)
+            .order_by(Document.filename, Document.id)
+            .limit(limit)
+            .offset(offset)
         )
     ).all()
-    return DocumentList(data=await _documents_out(session, list(documents)))
+    return DocumentList(
+        data=await _documents_out(session, list(documents)),
+        total=await session.scalar(count),
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.post(
@@ -492,6 +538,8 @@ async def upload_documents(
         # The worker re-reads the row; a job for a row not committed yet retries (worker.py).
         if outcome != "unchanged" and document.status == "pending":
             await queue.enqueue("ingest_document_job", str(document.id))
+        # The query above wrote the source date; the database then sets `updated_at` (BUG-304).
+        await session.refresh(document, ["updated_at"])
         shown = _document_out(document, 0, attachments.get(document.id, []))
         out.append(UploadedDocument(outcome=outcome, document=shown))
     return UploadResult(data=out)
@@ -751,18 +799,15 @@ async def reindex_knowledge_base(
             await ingest.check_reindex_silver(kb.id, full=body.full, preset=body.preset)
         except ingest.ReindexRefused as exc:
             raise conflict(exc.code, str(exc)) from None
+    scope = (body.layer.value, body.full, body.preset)
+    documents = await ingest.reindex_document_count(kb.id, *scope)
     if body.preset is not None:
-        documents = await ingest.preset_document_count(kb.id, body.preset)
         job_id = await queue.enqueue(
             "reindex_job", str(kb.id), body.layer.value, body.full, False, body.preset
         )
     else:
-        documents = await session.scalar(
-            select(func.count())
-            .select_from(Document)
-            .where(Document.kb_id == kb.id, Document.deleted_at.is_(None))
-        )
         job_id = await queue.enqueue("reindex_job", str(kb.id), body.layer.value, body.full)
+    await reindex_status.queued(session, kb.id, job_id, *scope, documents)
     return ReindexAccepted(
         job_id=job_id, layer=body.layer, full=body.full, preset=body.preset, documents=documents
     )

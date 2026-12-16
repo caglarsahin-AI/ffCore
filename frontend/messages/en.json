@@ -833,6 +833,38 @@
     "reindexFull": "All documents, not only changed ones",
     "reindex": "Rebuild",
     "reindexStarted": "{count, plural, one {Rebuilding # document.} other {Rebuilding # documents.}}",
+    "perPage": "Per page",
+    "range": "{from}-{to} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "rebuild": {
+      "title": "Latest rebuild",
+      "states": {
+        "queued": "Waiting to start",
+        "running": "Running",
+        "completed": "Completed",
+        "completedWithFailures": "{count, plural, one {Finished, # document failed} other {Finished, # documents failed}}",
+        "finished": "Finished",
+        "failed": "Stopped before the end"
+      },
+      "stale": "No activity for 10 minutes. The worker may be busy with a long document or another job, or it may have stopped.",
+      "scope": "Documents",
+      "scopes": {
+        "silverFull": "All documents",
+        "silverOpen": "Failed, timed-out, waiting and unfinished documents only",
+        "goldFull": "All documents with text",
+        "goldIndexed": "Indexed documents only",
+        "preset": "Documents of the preset {preset}"
+      },
+      "done": "Processed",
+      "countsHidden": "Only a project administrator sees how many documents were processed and failed.",
+      "doneOf": "{done, number} / {documents, number}",
+      "failed": "Failed",
+      "requested": "Requested",
+      "started": "Started",
+      "finished": "Finished",
+      "error": "Error code"
+    },
     "outcomeLine": "{file}: {outcome}",
     "source": "Source",
     "sourceUpload": "Uploaded",
@@ -2370,6 +2402,24 @@
       "cancel": "Cancel",
       "queued": "Emptying queued."
     },
+    "progress": {
+      "run": "Current run: {layer} · {mode} · {status}",
+      "label": "Progress of the run",
+      "processed": "{listed, number} items done; how many there are is known at the end",
+      "processedOf": "{listed, number} of {total, number} items done",
+      "processedPercent": "{listed, number} of {total, number} items done ({percent}%)",
+      "errors": "{count, plural, one {# error} other {# errors}} so far",
+      "documents": "Documents of this source",
+      "unavailable": "The state of the documents could not be read.",
+      "states": {
+        "indexed": "Indexed",
+        "in_progress": "Waiting or in progress",
+        "failed": "Failed",
+        "timeout": "Timed out",
+        "skipped": "Skipped by a check",
+        "not_loaded": "Not loaded"
+      }
+    },
     "runs": {
       "emptyTitle": "No runs yet",
       "emptyBody": "Sync the source once; each layer's run is listed here.",
@@ -2394,6 +2444,7 @@
         "failed": "Failed",
         "cancelled": "Cancelled"
       },
+      "processed": "Processed",
       "added": "Added",
       "updated": "Updated",
       "unchanged": "Unchanged",

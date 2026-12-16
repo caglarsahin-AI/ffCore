@@ -27,7 +27,7 @@ running) run; a second request is `409 sync_running`.
   Changed items are handed to silver automatically.
 - **silver** (ingest worker): the driver renders the stored payload into the converter's input
   (no network) and the knowledge-base pipeline converts, gates, chunks and embeds it
-  (docs/bilgi-tabani.md). Delta: only the items silver has not seen in their current version.
+  (docs/bilgi-tabani.md). Delta: only the items silver has not finished in their current version.
   Full: every item again from raw (after a converter or gate change).
 - **gold** (ingest worker): rechunk and re-embed the source's documents from silver (after a
   chunking change); chunks whose text did not change keep their vector (`reused`).
@@ -47,10 +47,31 @@ after the document it is working on, a gold run after its current slice; a run t
 next slice is cancelled at once. What was finished stays;
 the next silver delta does the rest. A new **full** run starts from the beginning.
 
+**Items that fail in silver or gold (04-8).** A document that did not get into the search is an
+error of the run with its code, and is not counted as added or updated. What happens next depends
+on the reason:
+
+| Reason | Codes | Next silver delta |
+|---|---|---|
+| The vector store or the embedding service | `vector_store_error`, `vector_store_unavailable`, `embed_dim_mismatch`, `embedding_failed`, … | takes the item again |
+| The document itself (broken, too slow, too large for the converter, refused by the store) | the converter's code, for example `docling_failed` or `timeout`; `vector_store_rejected` | leaves it; a new version, a full run or `make reconvert` tries it again |
+| Anything else | `ingest_failed`, `item_timeout` | takes the item again |
+
+Five documents in a row that fail for the first reason end the run as `failed` with that code, so
+an outage does not go through the whole source. One success in between starts the count again; a
+broken file neither counts nor starts it again. The items after the fifth are not touched. Repair
+the service and start a silver run with **New and changed**: it takes the failed items and the
+rest, also after a full run (**All documents**), which opens every item before its first one. A
+schedule does the same at its next run, also after a full run that you cancelled: set the schedule
+to manual first when the rest must not run. After a gold run start a full gold run.
+
+Do not restart the backend or the vector store during a long silver run: the backend computes the
+embeddings, and an outage of a few documents' length stops the run.
+
 **Long silver and gold runs.** The ingest worker does one job at a time. A silver or gold run works
 for about five minutes, then goes to the end of the queue and continues when its turn comes again,
 so uploaded documents are not held up for hours. It stays one run in the history: status `running`,
-with counters and errors that grow after every slice, and it ends only after the last one. It may
+with counters and errors that grow while it works, and it ends only after the last one. It may
 take days. One item may take up to 50 minutes; above that it is recorded as `item_timeout` and the
 run goes on. The next silver run tries the item again; after a gold run start a full gold run. The
 attachments of one document share 20 minutes: those not started by then are recorded as `timeout`
@@ -530,7 +551,17 @@ sync, items and last error. A running sync refreshes every few seconds.
 - **Sync now** (developers and above): new and changed, or full. On a full run a project admin can
   tick **Delete past the limit**; a confirmation names the limit and the last refused run's own
   entry (`N deletions over the limit: ratio r > limit; count c`), and the run is audited.
-- **Runs:** per layer (read, convert, index) the added, updated, unchanged, deleted and skipped
+- **Progress (10-6):** while a run works, how many items are done, out of how many and in percent,
+  and its errors so far; a few seconds old, read again by itself. The total is what this run will
+  do: a convert run with **new and changed** counts only the items that wait. A read of **new and
+  changed** has no total, because the source does not say how many changed.
+- **Documents of this source (10-6):** how many are indexed, waiting or in progress, failed, timed
+  out, skipped by a check, or not loaded (skipped or not readable at the source, or deleted by
+  hand). Failed documents stay here also when the run ended as completed. A document that
+  changed at the source, or waits in a full convert run, keeps its old state until its turn comes:
+  its old version is still searched. The same numbers:
+  `GET …/data-sources/{id}/document-status` (developers and above, as the item list).
+- **Runs:** per layer (read, convert, index) the processed, added, updated, unchanged, deleted and skipped
   counts, the deletion decision (refused, counts differ and failed stand out), and every error
   with its code; a queued or running run can be cancelled.
 - **Items:** active, with errors, skipped by Kapı 0 or deleted, a page at a time; each links to
@@ -554,6 +585,7 @@ address (`javascript:`, `data:`, a scheme-relative `//host`) is shown without a 
 | List | ![](images/16-3-2-list-light-desktop.png) | ![](images/16-3-2-list-dark-desktop.png) |
 | Add a source | ![](images/16-3-2-form-light.png) | ![](images/16-3-2-form-dark.png) |
 | Source, runs | ![](images/16-3-2-detail-light-desktop.png) | ![](images/16-3-2-detail-dark-desktop.png) |
+| Source, running | ![](images/10-6-progress-light-1280.png) | ![](images/10-6-progress-dark-1280.png) |
 | Permissions | ![](images/16-3-2-permissions-light-desktop.png) | ![](images/16-3-2-permissions-dark-desktop.png) |
 | Phone: list, source, permissions | ![](images/16-3-2-list-light-mobile.png) ![](images/16-3-2-detail-light-mobile.png) ![](images/16-3-2-permissions-light-mobile.png) | ![](images/16-3-2-list-dark-mobile.png) ![](images/16-3-2-detail-dark-mobile.png) ![](images/16-3-2-permissions-dark-mobile.png) |
 
@@ -578,6 +610,7 @@ of a source whose knowledge base is gone fails `kb_deleted` and writes nothing.
 | `POST /{id}/empty` | project admin: queue an emptying run (no request to the source) → 202 with the run (`empty: true`) |
 | `GET /{id}/runs`, `GET /{id}/runs/{run_id}`, `POST …/cancel` | history, one run, cancel |
 | `GET /{id}/items?state=&errors=&skipped=` | items, their document, Kapı 0 and last error |
+| `GET /{id}/document-status` | how many active items have their document indexed, skipped, failed, timed out, in progress or not loaded |
 | `GET`, `PUT /{id}/acl-mappings` | permission mappings (PUT replaces the list) |
 | `GET /{id}/acl-groups` | groups the source reported on live items, item count, mapped (project admin) |
 
@@ -597,7 +630,9 @@ Error codes: `path_outside_base` (400), `fs_source_superadmin_only` (403),
 `kb_deleted`, `driver_failed` (the source could not be opened with what is stored, for example
 after a change of `FERNET_KEY`; the connection test answers it too), `count_failed`,
 `listing_failed`, `prune_failed`, `raw_failed`, `empty_failed`, `run_abandoned`,
-`run_timeout`, `enqueue_failed` (the queue refused the next slice); `item_timeout` per item.
+`run_timeout`, `enqueue_failed` (the queue refused the next slice), `vector_store_error`,
+`vector_store_unavailable`, `embedding_failed` (five documents in a row, 04-8); `item_timeout` and
+`ingest_failed` per item.
 Confluence/Jira (16-2): `source_auth_failed`, `source_not_found`, `source_query_refused`,
 `source_unavailable`, `source_bad_response`, `rate_limited`, `foreign_url`, `attachment_gone`,
 `attachment_download_failed`, `pagination_loop`, `endpoint_is_platform` (400 at registration).

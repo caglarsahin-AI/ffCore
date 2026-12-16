@@ -13,6 +13,7 @@ import { EmptySource } from "@/components/data-sources/empty-source";
 import { ItemTable } from "@/components/data-sources/item-table";
 import { RunTable } from "@/components/data-sources/run-table";
 import { SourceForm } from "@/components/data-sources/source-form";
+import { SourceProgress } from "@/components/data-sources/source-progress";
 import { scheduleValues, sourceState, sourceVariant } from "@/components/data-sources/source-status";
 import { SourceTestResult } from "@/components/data-sources/source-test";
 import { SyncPanel } from "@/components/data-sources/sync-panel";
@@ -27,6 +28,7 @@ import { WriteGate } from "@/components/write-gate";
 import {
   useDataSource,
   useDeleteDataSource,
+  useRefreshAfterRun,
   useSyncRuns,
   useTestDataSource,
   useUpdateDataSource,
@@ -70,6 +72,7 @@ function Loaded({ projectId, source }: { projectId: string; source: DataSource }
   const test = useTestDataSource(projectId);
   const running = Boolean(source.active_run);
   const runs = useSyncRuns(projectId, source.id, running);
+  useRefreshAfterRun(projectId, source);
   const [editing, setEditing] = useState(false);
   const lastRefused = runs.data?.find((run) => run.prune_decision === "prune_refused");
 
@@ -154,6 +157,12 @@ function Loaded({ projectId, source }: { projectId: string; source: DataSource }
           </p>
         )}
         <SyncPanel projectId={projectId} source={source} lastRefused={lastRefused} />
+        <SourceProgress
+          projectId={projectId}
+          sourceId={source.id}
+          run={runs.data?.find((run) => run.id === source.active_run?.id)}
+          running={running}
+        />
         <Tabs defaultValue="runs">
           <TabsList>
             <TabsTrigger value="runs">{t("tabs.runs")}</TabsTrigger>

@@ -259,7 +259,7 @@ English, Presidio-compatible codes; the 13a set uses the same list (a test keeps
 | `ORGANIZATION` | organization name | NER (`engine: ner`) | no |
 | `LOCATION` | location | NER (`engine: ner`) | no |
 | `EMAIL_ADDRESS` | e-mail address | regex | yes |
-| `CREDIT_CARD` | card number (Luhn) | regex | yes |
+| `CREDIT_CARD` | card number (Luhn), also next to other digits | regex | yes |
 | `CVV` | card security code | 08 full | no |
 | `PIN` | PIN | 08 full | no |
 | `GPS` | coordinates | custom pattern | no |
@@ -270,6 +270,23 @@ English, Presidio-compatible codes; the 13a set uses the same list (a test keeps
 
 Every finding carries evidence, for example `checksum valid · context word 'kimlik'`. A context
 word in the 30 characters before a hit raises its score by 0.1 (`context_boost`).
+
+A card number may be written in groups, with a space, a no-break space or a hyphen between them.
+With no other number beside it, 13 to 19 digits that pass Luhn are found whatever the prefix. With
+an expiry date, a CVV, a date or any other number beside it (`4111 1111 1111 1111 12/26`) it is found
+too; as Luhn accepts one number in ten, it must then also have the prefix and the length of a card:
+Visa (16 or 19 digits), Mastercard, Maestro, JCB, Discover, UnionPay and Troy (16), Amex (15) or
+Diners (14), in groups of at least four digits (the last one at least three). Digits beside a card
+that could belong to it are masked with it. Not found:
+
+- other lengths next to other digits (13 digits, 18 or 19 digits that are not Visa), and smaller
+  groups next to other digits;
+- a card written without a space inside a longer number;
+- groups separated by a tab, a dot, a line break, two spaces or formatting marks (in a
+  knowledge base two spaces are found: the text is cleaned and masked once more).
+
+When two findings overlap, the stronger one is kept and what the other one covers outside it
+is masked as well, so a phone, an IBAN or a custom pattern beside a card leaves no digit open.
 
 ## Events
 

@@ -833,6 +833,38 @@
     "reindexFull": "Yalnızca değişenler değil, tüm belgeler",
     "reindex": "Yeniden üret",
     "reindexStarted": "{count, plural, one {# belge yeniden üretiliyor.} other {# belge yeniden üretiliyor.}}",
+    "perPage": "Sayfa başına",
+    "range": "{from}-{to} / {total}",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "rebuild": {
+      "title": "Son yeniden üretim",
+      "states": {
+        "queued": "Başlamayı bekliyor",
+        "running": "Sürüyor",
+        "completed": "Tamamlandı",
+        "completedWithFailures": "{count, plural, one {Bitti, # belge başarısız} other {Bitti, # belge başarısız}}",
+        "finished": "Bitti",
+        "failed": "Bitmeden durdu"
+      },
+      "stale": "10 dakikadır hareket yok. Worker uzun bir belgeyle ya da başka bir işle meşgul olabilir veya durmuş olabilir.",
+      "scope": "Belgeler",
+      "scopes": {
+        "silverFull": "Tüm belgeler",
+        "silverOpen": "Yalnızca başarısız, zaman aşımına uğramış, bekleyen ve yarım kalmış belgeler",
+        "goldFull": "Metni olan tüm belgeler",
+        "goldIndexed": "Yalnızca indekslenmiş belgeler",
+        "preset": "{preset} ön ayarının belgeleri"
+      },
+      "done": "İşlenen",
+      "countsHidden": "Kaç belgenin işlendiğini ve başarısız olduğunu yalnızca proje yöneticisi görür.",
+      "doneOf": "{done, number} / {documents, number}",
+      "failed": "Başarısız",
+      "requested": "İstendi",
+      "started": "Başladı",
+      "finished": "Bitti",
+      "error": "Hata kodu"
+    },
     "outcomeLine": "{file}: {outcome}",
     "source": "Kaynak",
     "sourceUpload": "Yüklendi",
@@ -2370,6 +2402,24 @@
       "cancel": "Vazgeç",
       "queued": "Boşaltma sıraya alındı."
     },
+    "progress": {
+      "run": "Şu anki koşu: {layer} · {mode} · {status}",
+      "label": "Koşunun ilerlemesi",
+      "processed": "{listed, number} öğe işlendi; toplam, koşu bitince belli olur",
+      "processedOf": "{listed, number} / {total, number} öğe işlendi",
+      "processedPercent": "{listed, number} / {total, number} öğe işlendi (%{percent})",
+      "errors": "Şu ana kadar {count, number} hata",
+      "documents": "Bu kaynağın belgeleri",
+      "unavailable": "Belgelerin durumu okunamadı.",
+      "states": {
+        "indexed": "İndekslendi",
+        "in_progress": "Bekliyor ya da işleniyor",
+        "failed": "Başarısız",
+        "timeout": "Süresi doldu",
+        "skipped": "Kontrolde atlandı",
+        "not_loaded": "Yüklenmedi"
+      }
+    },
     "runs": {
       "emptyTitle": "Henüz koşu yok",
       "emptyBody": "Kaynağı bir kez senkronlayın; her katmanın koşusu burada listelenir.",
@@ -2394,6 +2444,7 @@
         "failed": "Başarısız",
         "cancelled": "İptal edildi"
       },
+      "processed": "İşlenen",
       "added": "Eklenen",
       "updated": "Güncellenen",
       "unchanged": "Değişmeyen",

@@ -4,6 +4,120 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-16 · 318 · Embedding reads whole chunks, and computes once
+
+- **Fixed:** the embedding model read only the first 512 tokens of a chunk, while a chunk holds up to
+  600 (1.5 × the chunk size of the knowledge base), and nothing reported it. What stood after that
+  was shown and cited, but the vector half of the search did not know it. The whole chunk is read.
+- **Fixed:** embedding and reranking computed every small request twice and threw the first result
+  away. The same vectors and scores now take about half the time, when documents are loaded and in
+  every search.
+- **Changed:** a gold or silver reindex embeds a chunk again when its stored vector was cut; the
+  vectors of shorter chunks are still taken over.
+- **Changed:** recalled memories and SQL examples are looked up with the first 3000 characters of the
+  message.
+- **What to do:** one Alembic revision (`10_0003`, adds the nullable column
+  `chunks.embed_max_tokens`); run the migration before the new API and worker start. A full silver
+  run (**All documents**) also repairs the cut vectors; without one, `make reindex LAYER=gold FULL=1`
+  does. Details: [bilgi-tabani.md](bilgi-tabani.md) "Embedding and search".
+
+## 2026-12-16 · 316 · Card numbers next to other digits are masked
+
+- **Fixed:** a card number with an expiry date, a CVV, a date or another number next to it
+  (`4111 1111 1111 1111 12/26`) was not found, so it stayed readable in knowledge bases, guardrail
+  results and logs. Cards are now found among other digits too.
+- **Fixed:** a card number or an IBAN written with no-break spaces was not found.
+- **Fixed:** a full silver run now also masks the title and the breadcrumb of a document again when
+  its text filter has a new version. Before, they kept what the first run had left.
+- **Fixed:** the id of a data source in a document's metadata could be taken for a card number.
+- **Changed:** `ingest-raw` with a personnel-data source stops on a card number
+  (`customer_data_suspected`); it now also stops on one that has other digits next to it.
+- **Changed:** documents record `pii_regex@2` or `pii_ner@2`. `ingest-raw` refuses an unchanged file
+  recorded with version 1 as `text_filter_mismatch` until a silver reindex has updated it.
+- **What to do:** run silver once with **All documents** for every knowledge base with a text
+  filter; until then, card numbers stay as they were stored. Details:
+  [guardrail.md](guardrail.md) "Categories".
+
+## 2026-12-16 · 04-9 · Attachments, tables and drawings that went missing
+
+- **Fixed:** after one large file the converter process had no address space left, and the files
+  after it failed with `convert_memory_limit` or `error` whatever their size. The process is now
+  replaced, and a file that failed because of it is tried once more in a fresh one.
+- **Fixed:** a text that is mostly a table was left out as `boilerplate` or `no_prose`. Tables in
+  words are now searched (`flagged`); tables of links, numbers or log lines stay out.
+- **Fixed:** a table longer than a chunk was cut in the middle of a row and lost its header. It is
+  cut between rows and every chunk has the header.
+- **Fixed:** compressed draw.io files gave no text, and labels of shapes with properties were not
+  read. The labels of a drawing are now searched. In `.vsdx` files the text after a format mark was
+  missing too.
+- **Changed:** `CONVERT_MEMORY_LIMIT_MB` is 32768 by default (before 10240). It limits address
+  space; `WORKER_MEM_LIMIT` (6g) still limits the real memory.
+- **Changed:** the `gate2` reason of an attachment that could not be converted is the code
+  (`convert_memory_limit`, `worker_died`, …) instead of `error`.
+- **What to do:** if your environment file sets `CONVERT_MEMORY_LIMIT_MB=10240`, raise it to 32768
+  and create the worker again. What went missing before comes back only with a full silver run
+  (**All documents**); **New and changed** does not take these documents. Details:
+  [bilgi-tabani.md](bilgi-tabani.md) "Quality gates" and "Chunking".
+
+## 2026-12-16 · 10-6 · A data source shows how far its run is
+
+- **Source page:** a running run shows the items done, the total and the percentage, and its
+  errors so far, a few seconds old. Before, the counters of a convert or index run moved every
+  five minutes and those of a read run only at its end.
+- **Documents of this source:** how many are indexed, waiting, failed, timed out, skipped or not
+  loaded, also when the last run ended as completed.
+- **API, additive:** `total` in a run (null when not known) and
+  `GET …/data-sources/{id}/document-status`.
+- **What to do:** one Alembic revision (`10_0002`, adds the nullable column `sync_runs.total`);
+  run the migration before the new API and worker start. Runs from before the upgrade have no
+  total. Details: [veri-kaynaklari.md](veri-kaynaklari.md).
+
+## 2026-12-16 · 04-8 · Large loads survive an outage and a bad document
+
+- **Fixed:** when the vector store or the embedding service failed during a data source's silver
+  run, the run still ended as completed, counted the documents as added and did not take them again.
+  They are now errors of the run, the next silver run with **New and changed** takes them again,
+  and five in a row end the run with the code of the failure. A knowledge base rebuild stops by the
+  same rule.
+- **Fixed:** one document with an unexpected error ended the whole rebuild. It is now `failed` with
+  `ingest_failed`, and the rest goes on.
+- **Fixed:** records with a NUL character or a lone surrogate in the text, an attachment, the title
+  or the metadata could not be stored. These characters are removed; raw keeps them.
+- **Fixed:** a full gold rebuild brought back the older text of a document whose new version could
+  not be converted.
+- **Fixed:** a document with more than about 1,300 chunks could not be stored in Qdrant: all its
+  vectors went in one request, above Qdrant's limit. They now go in parts.
+- **Changed:** a document the vector store refuses (`vector_store_rejected`: HTTP 400, 413 or 422)
+  is the document's own failure. It is not tried again by every delta and does not stop a run.
+- **Changed:** a full silver run of a data source that was stopped or cancelled is finished by the
+  next run with **New and changed**; a rebuild without **All documents** also takes documents that
+  a stopped worker left unfinished.
+- **Changed:** a file that cannot be converted is now an error of the run (before: counted as
+  added). It is still not converted again until it changes or a full run is started.
+- **Changed:** the `qdrant` service may open 65536 files (`ulimits` in `docker-compose.yml`).
+- **What to do:** create the Qdrant container again (`docker compose up -d qdrant`) before the next
+  large load. If you run your own Qdrant, raise its limit: docs/bilgi-tabani.md "Qdrant's open
+  files". Documents that failed under 0.2.4 are taken by a silver run with **All documents** or a
+  full gold rebuild, not by **New and changed**: 0.2.4 marked them as done.
+- **No change** to the database, the API schema, the `.env` keys or `normalizer_config_id`.
+
+## 2026-12-16 · 10-5 · Document list in pages, and a rebuild that shows its state
+
+- **Document list:** the console shows 20 or 50 documents per page. `GET …/documents` takes
+  `limit`, `offset` and `document_id`, and answers with `total`, `limit` and `offset`. Without
+  `limit` it still gives every document, now ordered by file name and then id.
+- **Rebuild a layer:** its state stays on the knowledge base page after a reload: layer, which
+  documents, how many are done and failed, start and end. It is `last_reindex` in the knowledge
+  base answer, also for a rebuild from the command line. The numbers are for the project admin.
+- **Fixed:** `documents` in the answer of `POST …/reindex` was the number of all documents; it is
+  now the number the rebuild takes.
+- **Fixed:** an upload with `updated_at_source` over the API answered with an error since 0.2.4
+  and stored nothing (BUG-304).
+- **What to do:** one Alembic revision (`10_0001`, adds the nullable column
+  `knowledge_bases.last_reindex`); run the migration before the new API and worker start. No new
+  `.env.example` key. A rebuild from before the upgrade has no state. Details:
+  [bilgi-tabani.md](bilgi-tabani.md).
+
 ## 2026-12-15 · 04-7 · Mail noise and the language rule
 
 - **What:** E-mail text (`.msg`, `.eml`, and mails pasted into a record with their header block)

@@ -9,6 +9,7 @@ import base64
 import email
 import re
 import tempfile
+import urllib.parse
 import zipfile
 import zlib
 from email import policy
@@ -172,15 +173,25 @@ def convert_mhtml(path: Path) -> ConversionResult:
 
 
 _TAG = re.compile(r"<[^>]+>")
+_BREAK = re.compile(r"<(?:br|/?(?:div|p|li|tr|td|th|h\d))\b[^>]*>", re.I)
 
 
 def _mx_labels(xml: str) -> list[str]:
     labels = []
-    for match in re.finditer(r'\bvalue="([^"]*)"', xml):
-        value = unescape(_TAG.sub("", unescape(match.group(1)))).strip()
+    # A shape with properties of its own is an `<object label="…">` (04-9).
+    for match in re.finditer(r'(?<![\w-])(?:value|label)="([^"]*)"', xml):
+        value = unescape(_TAG.sub("", _BREAK.sub(" ", unescape(match.group(1))))).strip()
         if value:
             labels.append(value)
     return labels
+
+
+def _label_table(labels: list[str]) -> str:
+    """One label per row. As a table the labels count as reference material at Kapı 2, for the
+    document and for every chunk of it; as a list they were no prose and went missing (04-9)."""
+    cells = (" ".join(label.replace("|", "/").split()) for label in labels)
+    rows = [f"| {cell} |" for cell in dict.fromkeys(cells) if cell]
+    return "\n".join(["| Diagram text |", "|---|", *rows]) if rows else ""
 
 
 def _drawio(path: Path) -> str:
@@ -189,11 +200,13 @@ def _drawio(path: Path) -> str:
     for match in re.finditer(r"<diagram[^>]*>([^<]+)</diagram>", raw):
         payload = match.group(1).strip()
         try:
-            labels.extend(_mx_labels(inflate_raw(base64.b64decode(payload)).decode()))
+            xml = inflate_raw(base64.b64decode(payload)).decode()
+            # draw.io packs `encodeURIComponent(xml)`; other tools pack the XML itself.
+            labels.extend(_mx_labels(urllib.parse.unquote(xml) if xml[:1] == "%" else xml))
         except (ValueError, zlib.error, UnicodeDecodeError):
             labels.extend(_mx_labels(payload))
     labels.extend(_mx_labels(raw))
-    return "\n".join(f"- {label}" for label in dict.fromkeys(labels))
+    return _label_table(labels)
 
 
 def _vsdx(path: Path) -> str:
@@ -202,9 +215,10 @@ def _vsdx(path: Path) -> str:
         for name in archive.namelist():
             if name.startswith("visio/pages/page") and name.endswith(".xml"):
                 for element in ElementTree.fromstring(archive.read(name)).iter():
-                    if element.tag.endswith("Text") and (element.text or "").strip():
-                        labels.append(element.text.strip())
-    return "\n".join(f"- {label}" for label in labels)
+                    if element.tag.endswith("Text"):
+                        # All of it: text after a format mark (`<cp/>`) is that mark's tail.
+                        labels.append("".join(element.itertext()).strip())
+    return _label_table(labels)
 
 
 def convert_diagram(path: Path) -> ConversionResult:

@@ -17,7 +17,7 @@ from pathlib import Path
 from sqlalchemy import delete, func, select
 
 from ffcore.core.config import Settings
-from ffcore.knowledge.embed import embed
+from ffcore.knowledge.embed import QUERY_CHARS, embed
 from ffcore.models.tools import FewShot, SchemaDescription, Tool
 
 EXAMPLES = 5
@@ -139,7 +139,7 @@ async def context(session, tool: Tool, question: str | None, settings: Settings)
         words = _words(question)
         narrowed = [t for t in tables.values() if _hits(t, words)]
         chosen, matched = (narrowed, True) if narrowed else (chosen, False)
-        vector = (await embed(settings, [question])).dense[0]
+        vector = (await embed(settings, [question[:QUERY_CHARS]])).dense[0]
         shots = await session.scalars(
             select(FewShot)
             .where(FewShot.tool_id == tool.id)

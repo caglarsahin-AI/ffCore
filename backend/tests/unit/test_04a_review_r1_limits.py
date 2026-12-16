@@ -117,7 +117,7 @@ def test_04a_r1_5_converter_memory_limit_is_a_coded_result():
     try:
         result = pool.convert(Path("hog"))
         assert result.status == ERROR and result.error_code == "convert_memory_limit", result
-        assert pool.convert(Path("next")).status == CONVERTED  # the same worker goes on
+        assert pool.convert(Path("next")).status == CONVERTED  # a fresh worker (04-9)
     finally:
         pool.close()
 

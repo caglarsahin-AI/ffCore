@@ -21,6 +21,61 @@ minutes and lets waiting uploads in between; documents uploaded after it started
 (`make reconvert … PRESET=timeout` tries it again), after a gold rebuild `failed` (the next gold
 rebuild with `FULL=1` does). It is not found by search until then.
 
+One document does not end a rebuild (04-8). An error nobody expected is written on the document as
+`ingest_failed` with the type of the error, never its message, and the rest goes on; the worker log
+counts such documents (`failed=N` for gold). Two things do end it: a database that cannot be
+reached, and five documents in a row that failed because of the vector store or the embedding
+service (`vector_store_error`, `vector_store_unavailable`, `embedding_failed`, …). The job then
+fails with that code, and the documents after the fifth stay as they were. Repair the service and
+start the **same** rebuild again: it begins from the first document, and vectors that were already
+computed are reused. After a stopped silver rebuild of **All documents** do not start one without
+that option: it takes only the documents that failed, and the ones that were not reached keep their
+old text without a sign of it. (A data source's silver run goes on where it stopped:
+[veri-kaynaklari.md](veri-kaynaklari.md).) `vector_store_rejected` is different: the store is up
+and refuses this one document, so it counts as the document's own failure. A proxy in front of
+your own Qdrant must accept bodies of at least 32 MB, Qdrant's own limit; FFCore sends about 7 MB.
+
+A document whose current version could not be converted stays `failed` or `timeout`: a gold rebuild
+does not bring back the text of the version before. Its old silver file stays on disk until the
+document is converted again or deleted, and goes with it.
+
+NUL characters and lone surrogates (half of a broken emoji) are removed from the text, the
+attachment texts, the title and the metadata before silver and the database, because neither can
+hold them. Raw keeps them, and `normalizer_config_id` does not change: such a text never reached
+the index before.
+
+**State of a rebuild (10-5).** The knowledge base keeps its latest rebuild in `last_reindex`
+(`GET …/knowledge-bases/{kb_id}`), from the console, the API or the command line; the console shows
+it under **Rebuild a layer**. `documents` is the number in scope when it was asked for (counted
+again when it starts), `done` the number processed, `failed` the ones that did not succeed. Open
+the document list or the ingest report to see which. The state is:
+
+- `queued`: waits for the worker, which does one ingest job at a time.
+- `running`: the counters move after each document, at most every 5 seconds. The console says so
+  when nothing moved for 10 minutes: one long document can take up to 50 minutes, or the worker
+  has stopped (check its log).
+- `completed`: every document had its turn. With `failed` above 0 the console does not say
+  "Completed" but how many failed.
+- `failed`: the rebuild itself stopped; `error` is the code. Documents done until then stay done.
+
+When the database is away at the moment a rebuild ends, its end cannot be written and the state
+stays `running`; the console then shows the 10 minute note. The worker log has the reason.
+
+A newer request takes the place of an older one in this record; the older job still runs to its
+end. The counts cover every document of the knowledge base, also the ones a reader may not open:
+`documents`, `done` and `failed` are `null` for everyone but the project admin, and the console
+then says that it does not show them. The record holds no names and no content.
+
+**Which documents a rebuild takes.** Silver: the failed, timed-out and waiting ones and
+those a stopped worker left unfinished (`gated`, `chunking`, `embedding`), with `FULL=1` every
+document. Gold: the indexed ones, with `FULL=1` every document that has silver
+text, also after a failure, except a failed document whose silver text is of an older version or
+was refused by the gates (04-8). The answer of `POST …/reindex` gives this number.
+
+**Document list.** `GET …/documents?limit=1-200&offset=N` gives one page, ordered by file name,
+with `total`; `document_id=<id>` gives the page that holds that document. Without `limit` the
+answer has every document. `total` counts only the documents the caller may read.
+
 A silver rebuild converts a document's attachments again with it, in the order of its first ingest
 (04-6). An attachment whose raw file is gone is recorded as `file_missing` and the rest goes on; a
 full raw run of its data source brings the file back. The attachments of one document share 20
@@ -73,7 +128,7 @@ python -m ffcore.cli ingest-raw --project <p> --kb <kb> --raw-dir <tree, read-on
   `GUARDRAIL_EGRESS_NER=false` (airgap) is about egress, not ingest.
 - `--text-filter pii_regex` (FOLLOWUP-174) is for sources without person data (for example a
   product documentation space) on an installation without NER: identifiers are masked as above,
-  person names are not looked for, no NER is called, and documents record `pii_regex@1`. A
+  person names are not looked for, no NER is called, and documents record `pii_regex@2`. A
   personnel-data source (PRSIM, by source or path) is still refused (`prsim_requires_ner`): it
   needs `pii_ner` or the M3 flag. Choosing the filter is the operator's statement that the
   sources carry no person data: no NER runs, so names in them stay as written. The regex
@@ -82,14 +137,16 @@ python -m ffcore.cli ingest-raw --project <p> --kb <kb> --raw-dir <tree, read-on
 - `--accept-personnel-data` is the M3 measurement mode: it keeps `pii_regex` (identifiers only,
   person names not masked) so the measured manifest stays as it was, and is logged as such. With
   an explicit `--text-filter pii_ner` it is refused (`text_filter_conflict`, exit 2).
-  Documents ingested before 08 full 1b keep `pii_regex@1`; a reindex applies the filter the
-  document records. A run never processes a record written under another filter: the same
-  bytes recorded as `pii_regex@1` in a `pii_ner` run (or the other way round) are refused as
-  `text_filter_mismatch`, counted, and the record stays as it is (a PRSIM record from the M3
-  mode is never retried with names unmasked).
+  Documents ingested before 08 full 1b keep `pii_regex`; a silver reindex applies today's version
+  of the filter the document records, to its text and its metadata, and updates the version.
+  Version 2 (0.2.5) also finds a card number next to other digits. A run never processes a record
+  written under another filter: the same bytes recorded as `pii_regex` in a `pii_ner` run (or the
+  other way round, or with an older version until a silver reindex updates it) are refused as
+  `text_filter_mismatch`, counted, and the record stays as it is (a PRSIM record from the M3 mode
+  is never retried with names unmasked).
 - Reindex is inside the same boundary: `make reindex LAYER=silver` refuses with
   `prsim_requires_ner` (exit 2, nothing queued or touched) when a personnel-data record written
-  with `pii_regex@1` (the M3 mode) is in its scope; `python -m ffcore.cli reindex ...
+  with `pii_regex` (the M3 mode) is in its scope; `python -m ffcore.cli reindex ...
   --accept-personnel-data` runs it in the M3 mode, logged with the number of such records
   (`records=N`) and audited as `reindex_personnel_data_accepted` (system actor; layer, `full`
   and the count, never a file name or content). The flag concerns the silver reconversion only:
@@ -136,7 +193,7 @@ fails with `encoding_undecodable` instead of entering the index with broken lett
 | DOCX, PPTX, HTML | Docling |
 | Markdown (`.md`, `.markdown`) | as written (decoded, not fenced), engine `markdown`; no Docling and no weights (04b-2, FOLLOWUP-87) |
 | e-mail `.eml` / `.msg` | stdlib / extract-msg, HTML bodies as visible text |
-| draw.io, `.vsdx` | stdlib XML |
+| draw.io (compressed or not), `.vsdx` | stdlib XML; every label is a row of a one-column table |
 | txt, log, json, xml, yaml | as text, fenced |
 | old Office (`.ppt`, `.vsd`, binary `.doc`), video | skipped with `libreoffice_unavailable` / `video_disabled` (see "Video") |
 | archives, spreadsheets, csv, sql, images, binaries | skipped with `out_of_scope` / `binary` |
@@ -159,9 +216,21 @@ Limits, each a recorded refusal with a code (the file's content is never in the 
 | ZIP containers (docx, pptx, vsdx): members, expanded bytes, per-member ratio | 10 000, 512 MiB, 100x | `archive_too_many_members`, `archive_too_large`, `archive_ratio` |
 | draw.io diagram payload inflated | 64 MiB | `diagram_too_large` |
 | PDF pages, page size rendered at 150 dpi | 5 000, 40 M pixels | `pdf_too_many_pages`, `pdf_page_too_large` |
-| Converter process address space | `CONVERT_MEMORY_LIMIT_MB` (10240) | `convert_memory_limit` |
+| Converter process address space (not its real memory) | `CONVERT_MEMORY_LIMIT_MB` (32768) | `convert_memory_limit` |
 | Converter CPU per file | `CONVERT_CPU_LIMIT_SECONDS` (3600) | `convert_cpu_limit` |
 | Worker container memory | `WORKER_MEM_LIMIT` (6g) | `worker_died` |
+
+One worker process converts many files, and the address space belongs to the process (04-9). With
+Docling and PaddleOCR loaded it is several times the real memory (measured: 10 to 11 GB for 2 to
+3 GB), so `CONVERT_MEMORY_LIMIT_MB` is far above `WORKER_MEM_LIMIT`, which protects the machine. A
+process that has used 90 % of its address space (half of it after a failed file) is replaced. A
+file that fails with `convert_memory_limit` or `worker_died`, or with any code in such a process,
+is tried once more in a fresh process when the process had converted other files before; both tries
+share the file's `CONVERT_TIMEOUT_SECONDS`, and when the rest is too short the code of the first
+try stays. What fails there is the file's own failure. The worker log says
+`convert_worker_replaced` (`after=full` when the file itself was fine); after every file
+it means that the limit is too low for the models. An attachment that could not be converted has the code as its
+`gate2` reason.
 
 ## Quality gates
 
@@ -194,7 +263,8 @@ documents).
   chunk of its own is searched; a short Turkish text in one chunk with a log can stay out with
   it (`no_prose`), and a log chunk over 2000 characters is searched with a flag.
 - Kapı 2 (text quality, document and chunk): empty, title only, too short (20 tokens),
-  `boilerplate` (over 60 % link lines), `code_heavy` (over 50 % code lines; outside a
+  `boilerplate` (over 60 % link lines; a table row is one when most of its cells are links),
+  `code_heavy` (over 50 % code lines; outside a
   ```` ``` ```` or `~~~` fence a Markdown heading line, `#` to `######` followed by a space and
   text, is not a code line, so an unfenced `# text` shell comment is not one either, while
   `#include`, `#!/bin/sh` and a bare `#` are; inside a fence `# text` is a code line; the fence
@@ -202,6 +272,14 @@ documents).
   never closes the in-fence rule applies), `no_prose`
   (function-word ratio under 0.05, the higher of the Turkish and the English one since
   04b-2 FOLLOWUP-145: flagged from 2000 characters, skipped below).
+- Tables (04-9): a text under 2000 characters of which most lines are Markdown table rows is
+  `flagged` with `no_prose`, so it is searched, when it has three rows (the header counts), ten different
+  words of three letters or more, more letters than digits (link addresses do not count), and not
+  a time with a log level in most rows. Any other short table without prose stays out: a small
+  one, one that repeats the same words, one of numbers, a log. From 2000 characters a document is
+  `flagged` whatever its table holds, and these rules decide for each of its chunks: a long table
+  of numbers can be an indexed document without a searched chunk. A table in a Confluence panel
+  (`> | a | b |`) is judged in the same way.
 - Short records (04-6): the function-word share behind `no_prose` is also measured in the running
   text alone: without headings, `- Field: value` lines, mask tokens (`[PERSON]`) and bare
   addresses, which diluted it in short tickets. A text under 2000 characters that still has too
@@ -286,7 +364,8 @@ part is structure only (FOLLOWUP-108): a Markdown heading of at most 60 characte
 `Madde N - Title` up to the first colon (plain text writes `Madde 2 - Süre: <clause>`); a longer
 heading keeps only its number (`Madde 5`, `3.2`) and one without a number stays out of the
 breadcrumb, still in the body. Over-long text
-is split by paragraph, sentence and word, and a word longer than the limit by the tokenizer
+is split by paragraph, sentence and word, a table between its rows with the header in every chunk
+(04-9; a table is a row with its `|---|` rule below; a header over a quarter of the limit is not repeated, a row over the limit is split by word, with the header in every piece), and a word longer than the limit by the tokenizer
 itself; nothing is cut. A breadcrumb taking more than half of the limit fails the document with
 `chunk_breadcrumb_too_long`. On reindex a chunk
 whose text and embedding model are unchanged takes its vector over; a new embedding model
@@ -297,9 +376,24 @@ re-embeds everything.
 - Embedding: `EMBED_MODEL` (`BAAI/bge-m3`, dense 1024 + sparse) in the API process only, one
   call at a time, never on the event loop. The ingest worker calls `POST /internal/embed`.
   Changing the model means a migration for `EMBED_DIM` and `make reindex LAYER=gold FULL=1`.
+  The whole chunk is read (up to the model's 8192 tokens; `chunks.embed_max_tokens`). Vectors from
+  before 0.2.5 hold the first 512 tokens; those of longer chunks are made again by a full gold or
+  silver reindex.
 - Vector store: `VECTOR_BACKEND=pgvector` (default, `chunks.embedding` + HNSW) or `qdrant`
   (dense + sparse; compose profile `qdrant`, `QDRANT_URL`, and `qdrant` in
   `ALLOWED_INTERNAL_HOSTS`). No automatic choice and no fallback between them.
+- Qdrant's open files (04-8): Qdrant keeps many files open for each collection. With the common
+  limit of 1024 a load of some thousand documents ends in `vector_store_error` on every later
+  write. The `qdrant` service of the compose file sets 65536. If you run your own Qdrant, give it
+  the same limit: `ulimits: nofile: {soft: 65536, hard: 65536}` in compose,
+  `--ulimit nofile=65536:65536` with `docker run`, `LimitNOFILE=65536` in a systemd unit. Create
+  the container again after the change; a restart keeps the old limit. To check, read the limit
+  and the number in use:
+
+  ```bash
+  docker exec <qdrant container> grep "open files" /proc/1/limits
+  docker exec <qdrant container> sh -c 'ls /proc/1/fd | wc -l'
+  ```
 - Postgres keeps both halves of every embedding whatever the driver: the dense vector in
   `chunks.embedding` and the bge-m3 sparse weights in `chunks.sparse` (04b). A chunk whose text
   and model did not change takes both over at a gold reindex, so Qdrant reuses vectors too.

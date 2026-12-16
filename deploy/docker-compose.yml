@@ -74,7 +74,7 @@ x-app-env: &app-env
   # from `make models`, never from a loader at run time.
   HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-1}
   TRANSFORMERS_OFFLINE: ${TRANSFORMERS_OFFLINE:-1}
-  CONVERT_MEMORY_LIMIT_MB: ${CONVERT_MEMORY_LIMIT_MB:-10240}
+  CONVERT_MEMORY_LIMIT_MB: ${CONVERT_MEMORY_LIMIT_MB:-32768}
   CONVERT_CPU_LIMIT_SECONDS: ${CONVERT_CPU_LIMIT_SECONDS:-3600}
   UPLOAD_MAX_REQUEST_BYTES: ${UPLOAD_MAX_REQUEST_BYTES:-541065216}
   ALLOWED_LANGUAGES: ${ALLOWED_LANGUAGES:-tr,en}
@@ -221,6 +221,12 @@ services:
     image: ${REGISTRY_PREFIX}qdrant/qdrant:v1.11.3@sha256:da426bb8aa0ba0a3032b3110e71d0d1516d51a686aa17b39bde4e090ce3b8e7c
     profiles: ["qdrant"]
     restart: unless-stopped
+    # 04-8 (BUG-300): each collection keeps many segment files open; with Docker's usual 1024 a
+    # load of some thousand documents made every later write fail.
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     volumes:
       - qdrant_data:/qdrant/storage
     healthcheck:

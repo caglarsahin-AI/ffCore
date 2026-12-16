@@ -130,7 +130,7 @@ def test_04a_drawio_labels(tmp_path):
     path.write_text(f'<mxfile><diagram name="p">{packed}</diagram></mxfile>', encoding="utf-8")
     result = pipeline.convert_one(path, time.time() + 60)
     assert result.status == CONVERTED
-    assert "- Onay adımı" in result.text_md and "- Fesih" in result.text_md
+    assert "| Onay adımı |" in result.text_md and "| Fesih |" in result.text_md
 
 
 def test_04a_skip_handlers_carry_reasons(tmp_path):

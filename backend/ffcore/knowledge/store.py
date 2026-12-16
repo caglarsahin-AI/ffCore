@@ -16,10 +16,11 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ffcore.knowledge.embed import MAX_TOKENS
 from ffcore.models.knowledge import Attachment, Chunk, Document, KnowledgeBase
 
 
@@ -226,6 +227,8 @@ class PgKnowledgeStore:
                 Chunk.text_hash.in_(hashes),
                 Chunk.embedding_model == embedding_model,
                 Chunk.embedding.is_not(None),
+                # FOLLOWUP-319: made from the first 512 tokens only; 2 of them mark the ends.
+                or_(Chunk.embed_max_tokens.is_not(None), Chunk.token_count <= 510),
             )
             .order_by(Chunk.text_hash, Chunk.sparse.is_(None))
             .ext(distinct_on(Chunk.text_hash))
@@ -249,6 +252,7 @@ class PgKnowledgeStore:
                 section_path=c.section_path,
                 breadcrumb=c.breadcrumb,
                 embedding_model=embedding_model,
+                embed_max_tokens=MAX_TOKENS,
                 chunk_status=c.chunk_status,
                 chunk_reason=c.chunk_reason,
                 text_hash=c.text_hash,

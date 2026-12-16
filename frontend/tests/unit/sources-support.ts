@@ -46,6 +46,7 @@ export function run(over: Record<string, unknown> = {}) {
     created_at: "2026-11-24T02:00:00Z",
     started_at: "2026-11-24T02:00:01Z",
     ended_at: "2026-11-24T02:01:00Z",
+    total: null,
     listed: 90,
     added: 0,
     updated: 2,
@@ -60,6 +61,10 @@ export function run(over: Record<string, unknown> = {}) {
     error: null,
     ...over,
   };
+}
+
+export function documentStatus(over: Record<string, unknown> = {}) {
+  return { items: 120, indexed: 0, skipped: 0, failed: 0, timeout: 0, in_progress: 0, not_loaded: 0, ...over };
 }
 
 export function item(over: Record<string, unknown> = {}) {

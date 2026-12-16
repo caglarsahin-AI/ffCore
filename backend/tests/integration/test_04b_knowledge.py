@@ -186,8 +186,10 @@ def test_04b_6_preset_reconverts_only_targets(pg, make_project, settings, preset
 
 def test_04b_6_preset_count_matches_the_reconverted_set(pg, make_project, settings):
     kb_id, _ = _prepare_preset_kb(pg, make_project, settings)
-    assert run(ingest.preset_document_count(kb_id, "encoding")) == 1
-    assert run(ingest.preset_document_count(kb_id, "engine:nothing-like-this")) == 0
+    assert run(ingest.reindex_document_count(kb_id, "silver", False, "encoding")) == 1
+    assert (
+        run(ingest.reindex_document_count(kb_id, "silver", False, "engine:nothing-like-this")) == 0
+    )
 
 
 @pytest.mark.parametrize("preset", ["", "ENCODING", "engine:", "engine:a b", "audio", "x"])

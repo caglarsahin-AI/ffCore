@@ -31,7 +31,7 @@ from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ffcore.core.config import Settings
-from ffcore.knowledge.embed import embed
+from ffcore.knowledge.embed import QUERY_CHARS, embed
 from ffcore.memory.pii import check_memory_text
 from ffcore.memory.recall import has_marker
 from ffcore.memory.settings import Effective
@@ -263,7 +263,7 @@ async def recall(
     )
     others: list[Memory] = []
     if top_k > 0:
-        vector = (await embed(settings, [question])).dense[0]
+        vector = (await embed(settings, [question[:QUERY_CHARS]])).dense[0]
         others = list(
             await session.scalars(
                 select(Memory)
@@ -300,7 +300,7 @@ async def related(
 ) -> list[Recalled]:
     """The extraction's context (brief: the 5 related items, of the allowed kinds); not marked
     used."""
-    vector = (await embed(settings, [text])).dense[0]
+    vector = (await embed(settings, [text[:QUERY_CHARS]])).dense[0]
     rows = await session.scalars(
         select(Memory)
         .where(

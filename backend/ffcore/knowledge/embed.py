@@ -13,6 +13,7 @@ import hashlib
 import math
 import re
 import threading
+from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Protocol
@@ -20,6 +21,11 @@ from typing import Any, Protocol
 from ffcore.core.config import Settings
 
 MAX_TOKENS = 8192
+# Padded tokens in one call into the model: 64 texts of 512 tokens, as one request had before.
+BATCH_TOKENS = 32_768
+# A message or question that only looks up stored texts is searched by its start: a pasted long
+# document would hold the model for everybody. The search API has its own, lower limit.
+QUERY_CHARS = 3000
 
 
 @dataclass(frozen=True)
@@ -50,35 +56,80 @@ class BgeM3Embedder:
             from ffcore.knowledge.models import hf_path
 
             # A local path, never a hub name: missing weights are ModelMissing (r1 MAJOR-6).
-            self._instance = BGEM3FlagModel(str(hf_path(self.model)), use_fp16=False)
+            self._instance = ready(BGEM3FlagModel(str(hf_path(self.model)), use_fp16=False))
         return self._instance
 
     def load(self) -> None:
         with self._lock:
             self._load()
 
-    def _truncated(self, model: Any, texts: list[str]) -> list[bool]:
-        # One token per character is the floor: shorter strings cannot reach the limit.
-        flags = []
-        for text in texts:
-            if len(text) <= MAX_TOKENS:
-                flags.append(False)
-                continue
-            flags.append(len(model.tokenizer(text)["input_ids"]) > MAX_TOKENS)
-        return flags
-
     def encode(self, texts: list[str]) -> Embeddings:
-        with self._lock:
+        """One call into the model per batch. FlagEmbedding's own `encode` runs the first batch
+        twice (a trial whose result it throws away, so every small request cost double,
+        FOLLOWUP-318) and cuts at 512 tokens unless told otherwise (FOLLOWUP-319)."""
+        if not texts:
+            return Embeddings([], [], [])
+        import torch
+
+        with self._lock, torch.no_grad():
             model = self._load()
-            truncated = self._truncated(model, texts)
-            out = model.encode(
-                texts, return_dense=True, return_sparse=True, return_colbert_vecs=False
-            )
-        dense = [list(map(float, row)) for row in out["dense_vecs"]]
-        if dense and len(dense[0]) != self.dim:
+            tokenizer = model.tokenizer
+            rows = [tokenizer(text)["input_ids"] for text in texts]
+            truncated = [len(row) > MAX_TOKENS for row in rows]
+            rows = [
+                [*row[: MAX_TOKENS - 1], row[-1]] if cut else row
+                for row, cut in zip(rows, truncated, strict=True)
+            ]
+            special = {
+                tokenizer.cls_token_id,
+                tokenizer.eos_token_id,
+                tokenizer.pad_token_id,
+                tokenizer.unk_token_id,
+            }
+            dense: list[list[float]] = [[] for _ in rows]
+            sparse: list[dict[int, float]] = [{} for _ in rows]
+            for batch in batches([len(row) for row in rows]):
+                out = model.model(
+                    padded(model, [rows[i] for i in batch]), return_dense=True, return_sparse=True
+                )
+                vectors = out["dense_vecs"].float().cpu().tolist()
+                token_weights = out["sparse_vecs"].squeeze(-1).float().cpu().tolist()
+                for i, vector, weights in zip(batch, vectors, token_weights, strict=True):
+                    dense[i] = vector
+                    # The padding stands after the row's own tokens.
+                    for token, weight in zip(rows[i], weights, strict=False):
+                        if token not in special and weight > sparse[i].get(token, 0.0):
+                            sparse[i][token] = weight
+        if len(dense[0]) != self.dim:
             raise RuntimeError(f"{self.model} returned {len(dense[0])} dimensions, not {self.dim}")
-        sparse = [{int(k): float(v) for k, v in w.items()} for w in out["lexical_weights"]]
         return Embeddings(dense, sparse, truncated)
+
+
+def ready(model: Any) -> Any:
+    """On its device and in inference mode; FlagEmbedding does both inside its own `encode`."""
+    model.model.to(model.target_devices[0]).eval()
+    return model
+
+
+def batches(lengths: list[int]) -> Iterator[list[int]]:
+    """Row numbers, longest first (less padding), at most BATCH_TOKENS padded tokens a batch; a
+    longer row stands alone. A row under half of the longest starts a new batch: padded to that
+    length it would cost as much as the longest."""
+    batch: list[int] = []
+    for i in sorted(range(len(lengths)), key=lambda i: -lengths[i]):
+        longest = lengths[batch[0]] if batch else 0
+        if (len(batch) + 1) * longest > BATCH_TOKENS or 2 * lengths[i] < longest:
+            yield batch
+            batch = []
+        batch.append(i)
+    if batch:
+        yield batch
+
+
+def padded(model: Any, rows: list[list[int]]) -> dict[str, Any]:
+    """The rows as one tensor with its attention mask, on the model's device."""
+    made = model.tokenizer.pad({"input_ids": rows}, padding=True, return_tensors="pt")
+    return {k: made[k].to(model.target_devices[0]) for k in ("input_ids", "attention_mask")}
 
 
 _WORD = re.compile(r"\w+", re.U)

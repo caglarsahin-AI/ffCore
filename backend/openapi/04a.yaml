@@ -336,6 +336,39 @@ paths:
           type: string
           format: uuid
           title: Kb Id
+      - name: limit
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 200
+            minimum: 1
+          - type: 'null'
+          description: 'Documents per page. Omitted: every document.'
+          title: Limit
+        description: 'Documents per page. Omitted: every document.'
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      - name: document_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          description: 'With `limit`: the page that holds this document, whatever `offset` says. A document
+            that the caller cannot read or that does not exist changes nothing.'
+          title: Document Id
+        description: 'With `limit`: the page that holds this document, whatever `offset` says. A document
+          that the caller cannot read or that does not exist changes nothing.'
       responses:
         '200':
           description: Successful Response
@@ -1218,9 +1251,26 @@ components:
             $ref: '#/components/schemas/DocumentOut'
           type: array
           title: Data
+        total:
+          type: integer
+          title: Total
+          description: Documents the caller may read, on every page together.
+        limit:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Limit
+          description: 'As asked; null: the answer is not paged.'
+        offset:
+          type: integer
+          title: Offset
+          description: Where this page starts.
       type: object
       required:
       - data
+      - total
+      - limit
+      - offset
       title: DocumentList
     DocumentOut:
       properties:
@@ -1820,6 +1870,11 @@ components:
         chunk_count:
           type: integer
           title: Chunk Count
+        last_reindex:
+          anyOf:
+          - $ref: '#/components/schemas/ReindexStatus'
+          - type: 'null'
+          description: 'Null: no rebuild was recorded.'
         created_at:
           type: string
           format: date-time
@@ -1851,6 +1906,7 @@ components:
       - status
       - document_count
       - chunk_count
+      - last_reindex
       - created_at
       - updated_at
       title: KnowledgeBaseOut
@@ -2049,6 +2105,95 @@ components:
       required:
       - layer
       title: ReindexRequest
+    ReindexStatus:
+      properties:
+        job_id:
+          type: string
+          title: Job Id
+        layer:
+          $ref: '#/components/schemas/ReindexLayer'
+        full:
+          type: boolean
+          title: Full
+        preset:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Preset
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - completed
+          - failed
+          title: Status
+          description: 'completed: every document had its turn; `failed` counts the ones that did not
+            succeed. failed: the rebuild itself stopped, `error` is the code.'
+        documents:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Documents
+          description: Documents in scope. Project admin only.
+        done:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Done
+          description: Documents that had their turn, the failed ones included. Project admin only.
+        failed:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Failed
+          description: Project admin only.
+        requested_at:
+          type: string
+          format: date-time
+          title: Requested At
+        started_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Started At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+          description: The last sign of the rebuild.
+        finished_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Finished At
+        error:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error
+      type: object
+      required:
+      - job_id
+      - layer
+      - full
+      - preset
+      - status
+      - documents
+      - done
+      - failed
+      - requested_at
+      - started_at
+      - updated_at
+      - finished_at
+      - error
+      title: ReindexStatus
+      description: 'The latest rebuild of a knowledge base. The counts cover every document it takes,
+        also the
+
+        ones the caller may not read: null for everyone but the project admin.'
     RejectedChunk:
       properties:
         chunk_id:

@@ -96,11 +96,11 @@ def test_08t_21_prsim_m3_failed_record_not_retried_by_pii_ner(
     assert calls == []  # never converted again, never written with names unmasked
     assert "retried" not in report.outcomes, report.lines()
     manifest = report.manifest()
-    assert manifest["text_filter"] == "pii_ner@1"
+    assert manifest["text_filter"] == "pii_ner@2"
     assert manifest["text_filter_mismatch"] == 1
-    assert manifest["text_filters"] == {"pii_regex@1": {"documents": 1, "chunks": 0}}
+    assert manifest["text_filters"] == {"pii_regex@2": {"documents": 1, "chunks": 0}}
     ((status, _, meta),) = _rows(pg, kb["id"]).values()
-    assert status == "failed" and meta["text_filter"] == "pii_regex@1"
+    assert status == "failed" and meta["text_filter"] == "pii_regex@2"
     assert any("text_filter_mismatch 1" in line for line in report.lines()), report.lines()
 
 
@@ -112,7 +112,7 @@ def test_08t_21b_indexed_regex_records_are_not_unchanged_under_pii_ner(
     first = _run(settings, pg, world, kb["key"], ro_tree, sources=SOURCES, text_filter="pii_regex")
     regex = first.manifest()
     assert regex["text_filters"] == {
-        "pii_regex@1": {"documents": regex["documents"], "chunks": regex["chunks"]}
+        "pii_regex@2": {"documents": regex["documents"], "chunks": regex["chunks"]}
     }
     assert regex["text_filter_mismatch"] == 0
 
