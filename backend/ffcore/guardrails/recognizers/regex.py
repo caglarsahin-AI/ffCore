@@ -207,33 +207,40 @@ def resolve_overlaps(findings: Iterable[Finding]) -> list[Finding]:
     return kept
 
 
-def _rest_of_cards(hits: list[Finding], kept: list[Finding]) -> Iterator[Finding]:
-    """The digits of a card finding outside the stronger one it lost to. A card next to a national
-    id or an IBAN can join its digits by chance; dropped whole, the card stayed open (R-316-0001
-    M1). `kept` is sorted and has no overlaps."""
-    starts = [k.start for k in kept]
-    for card in hits:
-        if card.category != "CREDIT_CARD":
-            continue
-        n = bisect.bisect_right(starts, card.start) - 1
-        if n >= 0 and kept[n] is card:
-            continue
-        n, at = max(n, 0), card.start
-        while n < len(kept) and starts[n] < card.end:
-            if starts[n] > at:
-                yield from _digits_of(card, at, starts[n])
-            at = max(at, kept[n].end)
-            n += 1
-        if at < card.end:
-            yield from _digits_of(card, at, card.end)
+def resolve_keeping_rest(hits: list[Finding], *, any_card_rest: bool = False) -> list[Finding]:
+    """`resolve_overlaps`, then the part of each losing finding outside the kept ones becomes a
+    finding of its own: a card can join the digits of a phone, a national id or an IBAN beside it
+    by chance, and the one that lost was dropped whole and stayed open (R-316-0001 M1, R-316-0002
+    MAJOR-1). The rest of a card counts only when it still holds a card, else it is the date or the
+    number beside the id; `any_card_rest` keeps it always, for a winner without a check digit."""
+    kept = resolve_overlaps(hits)
+    while True:
+        starts = [k.start for k in kept]
+        rest = [
+            part
+            for hit in hits
+            for part in _outside(hit, kept, starts)
+            if any_card_rest or part.category != "CREDIT_CARD" or any(_cards(part.value))
+        ]
+        if not rest:
+            return kept
+        kept = sorted([*kept, *resolve_overlaps(rest)], key=lambda f: f.start)
 
 
-def _digits_of(card: Finding, start: int, end: int) -> Iterator[Finding]:
-    part = card.value[start - card.start : end - card.start]
-    digits = list(re.finditer(r"\d", part))
-    if digits:
-        first, last = digits[0].start(), digits[-1].end()
-        yield replace(card, start=start + first, end=start + last, value=part[first:last])
+def _outside(hit: Finding, kept: list[Finding], starts: list[int]) -> Iterator[Finding]:
+    """The parts of `hit` that no kept finding covers, without the separators at their edges."""
+    n, at = max(bisect.bisect_right(starts, hit.start) - 1, 0), hit.start
+    gaps = []
+    while n < len(kept) and starts[n] < hit.end:
+        gaps.append((at, starts[n]))
+        at = max(at, kept[n].end)
+        n += 1
+    for start, end in [*gaps, (at, hit.end)]:
+        part = hit.value[start - hit.start : end - hit.start] if start < end else ""
+        if core := re.search(r"\w(?:.*\w)?", part, re.DOTALL):
+            yield replace(
+                hit, start=start + core.start(), end=start + core.end(), value=core.group(0)
+            )
 
 
 def recognize(
@@ -254,5 +261,4 @@ def recognize(
                 score = min(1.0, score + CONTEXT_BONUS)
                 evidence += f" · context word '{word}'"
             hits.append(Finding(rec.category, start, end, score, evidence, text[start:end]))
-    kept = resolve_overlaps(hits)
-    return sorted([*kept, *_rest_of_cards(hits, kept)], key=lambda f: f.start)
+    return resolve_keeping_rest(hits)

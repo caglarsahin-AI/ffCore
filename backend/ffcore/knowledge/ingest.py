@@ -382,7 +382,8 @@ def _write_silver(path: Path, front: dict, body: str, raw_text: str) -> None:
     path.write_bytes(f"---\n{header}---\n\n{body}\n".encode())
     # text_raw: the converter's output before normalization, so a normalizer change re-runs
     # from here without converting again (brief D3). After it, the attachment texts the mail
-    # cleaning changed, as they were before it (04-7). Both are masked.
+    # cleaning changed, as they were before it (04-7). Masked as converted, before the cleaning: a
+    # number broken by double spaces or tags is masked in the silver text only.
     path.with_suffix(".raw.md").write_bytes(raw_text.encode())
 
 

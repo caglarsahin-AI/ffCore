@@ -26,7 +26,11 @@ from ffcore.guardrails.masking import (
 )
 from ffcore.guardrails.recognizers import regex as regex_recognizers
 from ffcore.guardrails.recognizers.ner import NerClient, NerEgressUnavailable, trim_names
-from ffcore.guardrails.recognizers.regex import recognize, resolve_overlaps
+from ffcore.guardrails.recognizers.regex import (
+    recognize,
+    resolve_keeping_rest,
+    resolve_overlaps,
+)
 from ffcore.guardrails.rules import find_secrets, find_tool_arg_violations
 from ffcore.guardrails.schemas import GuardrailConfigError, PiiPolicySpec, ResolvedPolicy, Rule
 
@@ -195,7 +199,9 @@ def _pii_findings(
             )
     # Overlaps and the threshold first: only a regex or custom finding that is kept may cut a name
     # (r2 MINOR-r2-2; a dropped finding must not leave the part it covered unmasked).
-    kept = [f for f in resolve_overlaps(hits) if f.score >= pii.min_confidence]
+    # A custom pattern has no check digit: whatever it leaves of a card stays masked.
+    resolved = resolve_keeping_rest(hits, any_card_rest=True)
+    kept = [f for f in resolved if f.score >= pii.min_confidence]
     # A NER span never overrides a kept regex or custom finding (checksummed values win, 08t_2);
     # it is cut to the parts outside them and outside carried placeholders (r1 MINOR-5/6).
     names = trim_names(text, [n for n in ner_hits if n.category in active], kept)
