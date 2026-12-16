@@ -15,7 +15,12 @@ import pytest
 from ffcore.core import db
 from ffcore.core.config import Settings
 from ffcore.knowledge.store import NewChunk, PgKnowledgeStore
-from ffcore.knowledge.vectorstore.base import VectorFilters, VectorQuery, VectorRecord
+from ffcore.knowledge.vectorstore.base import (
+    VectorFilters,
+    VectorQuery,
+    VectorRecord,
+    VectorStoreError,
+)
 from ffcore.knowledge.vectorstore.pgvector import PgVectorStore
 from ffcore.knowledge.vectorstore.qdrant import QdrantStore
 from ffcore.models.knowledge import KnowledgeBase
@@ -169,3 +174,56 @@ def test_04a_qdrant_unreachable_is_an_error_not_a_fallback():
     with pytest.raises(VectorStoreError) as err:
         run(QdrantStore(broken).search(uuid.uuid4(), VectorQuery([1.0]), VectorFilters(), 1))
     assert err.value.code == "vector_store_unavailable"
+
+
+# --- 04-8 r1 (R-025-0001 MAJOR-3): one document with very many chunks ---------------------------
+
+
+def points(kb_id, count):
+    rng, document_id = random.Random(7), uuid.uuid4()
+    sparse = {n: rng.random() for n in range(400)}
+    return document_id, [
+        VectorRecord(
+            chunk_id=uuid.uuid4(),
+            kb_id=kb_id,
+            document_id=document_id,
+            dense=random_unit(rng),
+            sparse=sparse,
+            acl_roles=("analyst",),
+            acl_users=(),
+            page=None,
+            section_path=None,
+            metadata={},
+        )
+        for _ in range(count)
+    ]
+
+
+def test_04_8_r1_a_document_over_the_request_limit_is_stored_whole():
+    async def go():
+        store, kb_id = QdrantStore(settings()), uuid.uuid4()
+        await store.ensure_collection(kb_id, EMBED_DIM)
+        try:
+            _, records = points(kb_id, 2000)
+            await store.upsert(records)
+            return await store.count(kb_id)
+        finally:
+            await store.drop_collection(kb_id)
+
+    assert run(go()) == 2000
+
+
+def test_04_8_r1_a_refused_request_has_its_own_code():
+    async def go():
+        store, kb_id = QdrantStore(settings()), uuid.uuid4()
+        await store.ensure_collection(kb_id, EMBED_DIM)
+        try:
+            _, (record,) = points(kb_id, 1)
+            wrong = VectorRecord(**{**record.__dict__, "dense": record.dense[:-1]})
+            with pytest.raises(VectorStoreError) as refused:
+                await store.upsert([wrong])
+            return refused.value.code
+        finally:
+            await store.drop_collection(kb_id)
+
+    assert run(go()) == "vector_store_rejected"

@@ -60,7 +60,16 @@ class Switch:
         async def upsert(store, chunks):
             if self.on == "store":
                 raise VectorStoreError("vector_store_error", "Qdrant PUT /points: 500")
+            if self.on == "refused":
+                raise VectorStoreError("vector_store_rejected", "Qdrant PUT /points: 413")
             return await publish(store, chunks)
+
+        remove = store_class.delete_by_document
+
+        async def delete(store, document_id):
+            if self.on == "delete":
+                raise VectorStoreError("vector_store_error", "Qdrant POST /points/delete: 500")
+            return await remove(store, document_id)
 
         async def vectors(client, texts):
             if self.on == "embedding":
@@ -68,6 +77,7 @@ class Switch:
             return await embed(client, texts)
 
         monkeypatch.setattr(store_class, "upsert", upsert)
+        monkeypatch.setattr(store_class, "delete_by_document", delete)
         monkeypatch.setattr(ingest.LocalEmbedClient, "embed", vectors)
 
 
@@ -189,6 +199,85 @@ def test_04_8_a_rebuild_stops_by_the_same_rule(src_world, pg, switch, layer):
     assert stopped.value.code == "vector_store_error"
     count = sorted(status for _, status, _ in items(pg, source).values())
     assert count == ["failed"] * 5 + ["indexed"] * 2
+
+
+def test_04_8_r1_a_stopped_full_run_goes_on_with_the_next_delta(src_world, pg, switch):
+    """R-025-0001 MAJOR-1: the documents a full run did not reach were done before it."""
+    w = src_world
+    source, _ = load(w, 8)
+    switch.on = "store"
+    sync(w, source["id"], layer="silver", mode="full")
+    (full,) = drain(w)
+    assert full == {"status": "failed", "error": "vector_store_error"}
+    switch.on = None
+    sync(w, source["id"], layer="silver", mode="delta")
+    (again,) = drain(w)
+    assert (again["status"], again["listed"], again["updated"]) == ("completed", 8, 8)
+    assert set(items(pg, source).values()) == {(True, "indexed", "")}
+
+
+def test_04_8_r1_a_full_run_in_slices_opens_its_items_once(src_world, pg, monkeypatch):
+    w = src_world
+    source, _ = load(w, 4)
+    monkeypatch.setattr(jobs, "SLICE_S", 0)
+    sync(w, source["id"], layer="silver", mode="full")
+    drain(w)
+    run = next(r for r in runs(w, source["id"]) if r["layer"] == "silver")
+    assert (run["status"], run["listed"], run["updated"]) == ("completed", 4, 4)
+    assert set(items(pg, source).values()) == {(True, "indexed", "")}
+
+
+def test_04_8_r1_documents_the_store_refuses_do_not_lock_the_source(src_world, pg, switch):
+    """R-025-0001 MAJOR-3: the store is up and refuses these documents, each time."""
+    w = src_world
+    switch.on = "refused"
+    source, (_, silver) = load(w, 7)
+    assert (silver["status"], silver["listed"], silver["added"]) == ("completed", 7, 0)
+    assert {e["code"] for e in silver["errors"]} == {"vector_store_rejected"}
+    assert set(items(pg, source).values()) == {(True, "failed", "vector_store_rejected")}
+    switch.on = None
+    (w["root"] / "c.md").write_text(document_text("Yeni", "yenibelgex"), "utf-8")
+    sync(w, source["id"])
+    _, again = drain(w)
+    assert (again["listed"], again["added"]) == (1, 1)
+
+
+@pytest.mark.parametrize("run_of", ["source", "rebuild"])
+def test_04_8_r1_a_refused_text_is_not_found_after_a_store_error(
+    src_world, pg, switch, monkeypatch, run_of
+):
+    """R-025-0001 MINOR-1: the gates refuse the new text while the store cannot delete the old."""
+    w = src_world
+    source, _ = load(w, 2)
+    monkeypatch.setattr(ingest.gates, "document_quality", lambda body, **_: ("skipped", "no_prose"))
+    switch.on = "delete"
+    if run_of == "source":
+        sync(w, source["id"], layer="silver", mode="full")
+        (run,) = drain(w)
+        assert [e["code"] for e in run["errors"]] == ["vector_store_error"] * 2
+        assert not any(done for done, _, _ in items(pg, source).values())
+    else:
+        assert set(rebuild(w, "silver").errors.values()) == {"vector_store_error"}
+    assert {v[1:] for v in items(pg, source).values()} == {("failed", "vector_store_error")}
+    switch.on = None
+    assert rebuild(w, "gold").documents == 0
+    assert not found(w, "analyst", "isaret0x")
+    rebuild(w, "silver", full=False)
+    assert {status for _, status, _ in items(pg, source).values()} == {"skipped"}
+
+
+def test_04_8_r1_a_bad_file_between_neither_counts_nor_starts_again(
+    src_world, pg, switch, monkeypatch
+):
+    """R-025-0001 NOTE-3."""
+    w = src_world
+    BrokenFile(monkeypatch)
+    (w["root"] / "b2a.md").write_text(document_text("Bozuk", "bozukdosya"), "utf-8")
+    switch.on = "store"
+    source, (_, silver) = load(w, 8)
+    assert silver == {"status": "failed", "error": "vector_store_error"}
+    run = next(r for r in runs(w, source["id"]) if r["layer"] == "silver")
+    assert run["listed"] == 6  # five of the store and the file
 
 
 # --- 2, 6: a file that cannot be converted ------------------------------------------------------

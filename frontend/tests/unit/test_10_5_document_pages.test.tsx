@@ -201,6 +201,15 @@ describe("test_10_5_reindex_status", () => {
     expect(reads).toBe(3);
   });
 
+  it("gives a reader without the counts no claim about them", () => {
+    const hidden = { documents: null, done: null, failed: null, finished_at: AT };
+    const { box, state } = view({ status: "completed", ...hidden });
+    expect(state).toBe("Finished");
+    expect(box.textContent).toContain("Only a project administrator sees");
+    expect(screen.queryByTestId("reindex-done")).toBeNull();
+    expect(screen.queryByTestId("reindex-failed")).toBeNull();
+  });
+
   it("is written in Turkish too", () => {
     expect(view({ status: "completed", failed: 7, finished_at: AT }, "tr").state).toBe("Bitti, 7 belge başarısız");
   });

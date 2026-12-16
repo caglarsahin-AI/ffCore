@@ -9,6 +9,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from sqlalchemy.exc import OperationalError
 
 from ffcore import cli
 from ffcore.knowledge import ingest, jobs, reindex_status
@@ -104,8 +105,8 @@ def test_10_5_an_unreadable_document_gives_the_page_asked_for(world, pg):
     [
         ({"layer": "gold", "full": False}, 2),
         ({"layer": "gold", "full": True}, 3),
-        ({"layer": "silver", "full": False}, 4),
-        ({"layer": "silver", "full": True}, 7),
+        ({"layer": "silver", "full": False}, 5),
+        ({"layer": "silver", "full": True}, 8),
         ({"layer": "silver", "preset": "timeout"}, 1),
     ],
 )
@@ -118,6 +119,8 @@ def test_10_5_the_answer_counts_the_documents_in_scope(world, pg, body, document
     add_documents(pg, world, kb, ["f0.md"], status="failed", silver="/s")
     add_documents(pg, world, kb, ["t1.md"], status="timeout")
     add_documents(pg, world, kb, ["p1.md"], status="pending")
+    # 04-8 r1: a worker that died left them between two states.
+    add_documents(pg, world, kb, ["g1.md"], status="gated", silver="/s")
     add_documents(pg, world, kb, ["s1.md"], status="skipped")
     answer = world["admin"].post(f"{kb_url(world, kb['id'])}/reindex", json=body)
     assert answer.status_code == 202 and answer.json()["documents"] == documents
@@ -200,6 +203,17 @@ def test_10_5_a_rebuild_is_queued_runs_and_ends(world, filled, work, monkeypatch
     assert after["updated_at"] == before["updated_at"]  # nobody edited the knowledge base
 
 
+def test_10_5_r1_the_counts_are_for_the_project_admin(world, filled, work):
+    """R-025-0001 MAJOR-2: they cover documents the caller may not read (K-04a-0017)."""
+    work(filled, rebuild(world, filled))
+    assert (state(world, filled)["documents"], state(world, filled)["done"]) == (3, 3)
+    one = world["analyst"].get(kb_url(world, filled["id"])).json()["last_reindex"]
+    listed = world["analyst"].get(kb_url(world)).json()["data"]
+    for seen in (one, next(kb for kb in listed if kb["id"] == filled["id"])["last_reindex"]):
+        assert seen["status"] == "completed"
+        assert (seen["documents"], seen["done"], seen["failed"]) == (None, None, None)
+
+
 def test_10_5_the_counters_go_on_over_the_slices(world, filled, work, monkeypatch):
     monkeypatch.setattr(jobs, "SLICE_S", 0)
     job, redis = rebuild(world, filled), Redis()
@@ -239,6 +253,18 @@ def test_10_5_a_rebuild_that_breaks_says_so(world, filled, work, monkeypatch):
     assert (ended["status"], ended["error"]) == ("failed", "vector_store_unavailable")
     assert (ended["done"], ended["failed"]) == (2, 1) and ended["finished_at"]
     assert "secret" not in str(ended)
+
+
+def test_10_5_r1_a_database_error_has_a_readable_code(world, filled, work, monkeypatch):
+    """R-025-0001 MINOR-3: SQLAlchemy's errors have a `code` of their own, such as `e3q8`."""
+
+    async def breaks(*args, **kwargs):
+        raise OperationalError("SELECT 1", {}, Exception("connection refused"))
+
+    monkeypatch.setattr(ingest, "_reindex_slice", breaks)
+    with pytest.raises(OperationalError):
+        work(filled, rebuild(world, filled))
+    assert state(world, filled)["error"] == "database_error"
 
 
 def test_10_5_an_older_rebuild_does_not_write_over_a_newer_one(world, filled, work):
