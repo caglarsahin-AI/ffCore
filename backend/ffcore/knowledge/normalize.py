@@ -51,11 +51,25 @@ _SPACES = re.compile(r"[ \t ]{2,}")
 _SPACE_BEFORE_NL = re.compile(r"[ \t ]+\n")
 _BLANK_RUNS = re.compile(r"\n{3,}")
 _FENCE = re.compile(r"(```.*?```|~~~.*?~~~)", re.S)
+# NUL and lone surrogates: Postgres stores neither, UTF-8 has no lone surrogate (04-8, BUG-301).
+_UNSTORABLE = re.compile("[\x00\ud800-\udfff]")
 _INVISIBLE = re.compile("[​‌‍⁠﻿­]")
 
 
+def storable(value):
+    """A string, or every string in a JSON value, without the characters that neither silver nor
+    the database can hold. Raw keeps them."""
+    if isinstance(value, str):
+        return _UNSTORABLE.sub("", value)
+    if isinstance(value, dict):
+        return {storable(k): storable(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [storable(v) for v in value]
+    return value
+
+
 def fix_unicode(text: str) -> str:
-    text = unicodedata.normalize("NFC", text)
+    text = unicodedata.normalize("NFC", storable(text))
     text = _INVISIBLE.sub("", text)
     # NFC has no single character for i + U+0307 (what str.lower("İ") leaves behind).
     return text.replace("i̇", "i")

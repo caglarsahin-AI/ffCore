@@ -20,7 +20,6 @@ from ffcore.knowledge.vectorstore.base import VectorStoreError
 from tests.converters import convert_without_weights
 from tests.integration import sources_support, test_16_1_attachments
 from tests.integration.sources_support import (
-    API,
     create_fs_source,
     document_text,
     drain,
@@ -227,7 +226,7 @@ def test_04_8_a_bad_file_is_an_error_and_is_not_converted_again(src_world, pg, m
 def test_04_8_gold_does_not_bring_back_the_text_before(src_world, pg, monkeypatch, same_bytes):
     """A new version that cannot be converted, and the same version when it no longer can."""
     w = src_world
-    source, _ = load(w, 2)
+    source, _ = load(w, 6)
     broken = BrokenFile(monkeypatch)
     if same_bytes:
         monkeypatch.setattr(
@@ -256,8 +255,9 @@ def test_04_8_gold_does_not_bring_back_the_text_before(src_world, pg, monkeypatc
     # Personal data: the old silver file goes when the document goes.
     files = [Path(path), Path(path).with_suffix(".raw.md")]
     assert all(f.exists() for f in files)
-    url = f"{API}/projects/{w['project']}/knowledge-bases/{w['kb']}/documents/{document_id}"
-    assert w["admin"].delete(url).status_code == 204
+    (w["root"] / "b0.md").unlink()
+    sync(w, source["id"], mode="full")
+    assert drain(w)[0]["deleted"] == 1
     assert not any(f.exists() for f in files)
     assert not list(files[0].parent.glob(f"{document_id}*"))
 

@@ -249,12 +249,21 @@ def test_16_6_r1_a_reindex_gives_up_on_one_document_only(monkeypatch):
     assert (document_id, status) == (rows[0][0], "timeout") and error.startswith("item_timeout: ")
 
 
-def test_16_6_r1_a_timeout_of_the_work_itself_is_not_the_item_limit():
+def test_16_6_r1_a_timeout_of_the_work_itself_is_not_the_item_limit(monkeypatch):
+    ((document_id, at),) = test_16_6_slices.documents(1)
+    statuses = []
+
     async def one(document_id):
         raise TimeoutError("the embedding service")
 
-    with pytest.raises(TimeoutError, match="embedding"):
-        asyncio.run(ingest._reindex_slice(test_16_6_slices.documents(1), one, None, 600, "timeout"))
+    async def set_status(document_id, status, error):
+        statuses.append((document_id, status, error))
+
+    # 04-8: an error of one document is written on it and does not end the rebuild.
+    monkeypatch.setattr(ingest, "_set_status", set_status)
+    report = asyncio.run(ingest._reindex_slice([(document_id, at)], one, None, 600, "timeout"))
+    assert report.timeouts == [] and report.errors == {document_id: "ingest_failed"}
+    assert statuses == [(document_id, "failed", "ingest_failed: TimeoutError")]
 
 
 def test_16_6_r1_a_gold_run_records_the_document_it_gave_up(world, monkeypatch):
