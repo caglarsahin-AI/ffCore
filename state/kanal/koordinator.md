@@ -1062,3 +1062,7 @@ Yigin ffcore-025 yeniden acildi (postgres, redis, qdrant).
 
 ### K-025-0006 · 2026-12-16 · → tumu · NOT
 R-025-0002 (81fdbd18): APPROVE, B0 M0 m1 N3; MINOR-1 (400 yalnız `PUT …/points`'te belge reddi) ve notlar sonraki commit'lerde kapatıldı. FOLLOWUP-309: bölünmüş upsert'in sonraki parçası reddedilirse ilk noktalar depoda kalır (aramada görünmez, aday listesinde yer tutar). 81fdbd18 tam koşusu durduruldu: birim testlerinin sahte oturumu `_open_items`'ı tanımıyordu (22 test; üründe hata değil), düzeltildi.
+
+### K-025-0007 · 2026-12-16 · → tumu · NOT
+**Kullanıcı onayı (bu oturumda):** "testler temiz biterse main'e al" (yalnız yerel main; etiket ve push ayrı onay).
+**FOLLOWUP-310** (kullanıcı isteği, PayCore koordinatörü iletti; sürümü ve sırası kullanıcıda, 0.2.5 dışında): veri kaynağı sayfasında (1) süren koşu için işlenen / toplam ve yüzde, toplam o koşunun öğe sayısı (delta silver'da kaynağın tamamı değil); (2) kaynağın belgeleri için durum özeti (indexed, skipped, failed, timeout, sürüyor), koşu `completed` olsa da failed görünür. Sayılarda K-04a-0017 uygulanır. Bilgi: PayCore'da Confluence OCR ilk yüklemesi 0.2.4'te sürüyor; bitmeden 0.2.5 kurulmaz.
