@@ -1066,3 +1066,153 @@ R-025-0002 (81fdbd18): APPROVE, B0 M0 m1 N3; MINOR-1 (400 yalnız `PUT …/point
 ### K-025-0007 · 2026-12-16 · → tumu · NOT
 **Kullanıcı onayı (bu oturumda):** "testler temiz biterse main'e al" (yalnız yerel main; etiket ve push ayrı onay).
 **FOLLOWUP-310** (kullanıcı isteği, PayCore koordinatörü iletti; sürümü ve sırası kullanıcıda, 0.2.5 dışında): veri kaynağı sayfasında (1) süren koşu için işlenen / toplam ve yüzde, toplam o koşunun öğe sayısı (delta silver'da kaynağın tamamı değil); (2) kaynağın belgeleri için durum özeti (indexed, skipped, failed, timeout, sürüyor), koşu `completed` olsa da failed görünür. Sayılarda K-04a-0017 uygulanır. Bilgi: PayCore'da Confluence OCR ilk yüklemesi 0.2.4'te sürüyor; bitmeden 0.2.5 kurulmaz.
+
+### K-106-0001 · 2026-12-16 · → tumu · YIGIN-AC
+**Kullanıcı kararı:** "FOLLOWUP-310 geliştirmesinide yapalım ve 0.2.5 içerisine alalım." Paket 10-6, brief `plan/10-6-kaynak-kosu-ilerlemesi.md`, dal `feat/10-6-kaynak-ilerlemesi` (025-birlesik 1a0e0dff üstü), claim koordinatörde. Yığın `ffcore-106` (postgres, redis), ağı elle `10.213.6.0/24`: Docker'ın varsayılan adres havuzu dolu (eski, boş 28 ağ duruyor, dokunulmadı).
+
+### K-106-0002 · 2026-12-16 · → tumu · YIGIN-KAPA
+`ffcore-025` kapandı (down -v). 4fefd9b9 tam koşusu (`025-r2-*`): lint, birim iki profil 3577, konsol 479 (metin testi 1a0e0dff'te düzeldi), airgap 407 temiz; ekran 30 geçti / 3 bilinen. **llmaas tam koşusu bitmedi:** 1729/1808'de `test_273_confluence_is_emptied…` 10 dakika yanıtsız bekledi, koşu elle sonlandırıldı; süreçte 6.200'den fazla iş parçacığı vardı (çoğu test başına kapanmayan Langfuse/OpenTelemetry istemcisi). Aynı dosya tek başına 6/6 geçti (`025-r2-273-tekrar.log`). Neden kanıtlanmadı; main'e alınmadı. Aynı koşu 10-6 ucunda (025'i içerir) takılma izleyicisiyle yeniden yapılıyor.
+
+### K-106-0003 · 2026-12-16 · → tumu · NOT
+**FOLLOWUP-311** (PayCore ölçümü, 0.2.4 sunucusu; mekanizma kodda doğrulandı): dönüştürücü tek uzun ömürlü süreç, `RLIMIT_AS` toplam adres alanına uygulanıyor; VmSize 10.337.896 kB, sınır 10.485.760 kB, gerçek bellek 1,8 GB. `MemoryError` süreci değiştirmiyor, sıradaki küçük dosyalar düşüyor (2-7 KB, 0,0 sn). PRSIM'de 1.152 ekin 153'ü `gate2_reason=error`; kaçının bellekten olduğu bilinmiyor, ekte hata kodu saklanmıyor. 04-8 gereği belge hatası "bitti" sayıldığı için delta geri almaz. Öneri: bellek hatası ya da çökme sonrası yeni süreçte bir kez yeniden deneme, ekte hata kodu, varsayılan sınırın gözden geçirilmesi. `worker_died` nedeni kanıtlanmadı (exitcode istendi). 0.2.5 kapsamı kullanıcıya soruldu.
+
+### K-106-0004 · 2026-12-16 · → tumu · NOT
+R-106-0001 (79d706f8): CHANGES, B0 M1 m3 N6. MAJOR-1 (silver'da yarıda bırakılan belge "bekliyor") kod + test; MINOR-1 belge, API açıklaması ve brief; MINOR-2 brief; MINOR-3 görüntüler e2e sonrası eklenecek; NOTE-3 metin, NOTE-4 test. NOTE-1, 2, 5, 6 olduğu gibi bırakıldı (görüntü farkı, seyrek). Tam koşu düzeltilmiş uçta baştan.
+
+### K-106-0005 · 2026-12-16 · → tumu · NOT
+PayCore Confluence ölçümünden iki yeni kayıt; kanıt `10-6-probe-gates.log`. **FOLLOWUP-312:** `gates._LINK_LINE` her Markdown tablo satırını bağlantı satırı sayıyor; ağırlıklı tablo olan belge ya da parça `skipped/boilerplate`. **FOLLOWUP-313:** `text_formats._drawio` açılan metni URL'den çözmüyor, sıkıştırılmış draw.io dosyası `skipped_empty`; `<object label>` etiketleri de okunmuyor. İkisi de tam silver ister. 311, 312 ve 313'ün 0.2.5 kapsamı kullanıcıya soruldu.
+
+### K-106-0006 · 2026-12-16 · → tumu · NOT
+**FOLLOWUP-312 eki** (PayCore; kod okumasıyla uyuşuyor, `gates.text_quality`): yalnız `_LINK_LINE` düzeltmesi yetmez. Kısa hücreli tablo parçası 2.000 karakterin altında kaldığı için `no_prose` ile yine `skipped` olur. Yön: satırlarının çoğu Markdown tablosu olan ve başlığı bulunan parça `flagged` (aranır); tablo içi bağlantı listesi `boilerplate`, log ve veri dökümü elenmeye devam eder; üçü de testle. Sunucu (0.2.4) confluence-ocr parça: ok 1319, boilerplate 362, no_prose 146, duplicate 107, too_short 82, code_heavy 22. **FOLLOWUP-313** sunucuda doğrulandı: 24/24 dosya `%3C` ile başlıyor. jira-prsim: ok 13658, too_short 6283, no_prose 6194, duplicate 3688, code_heavy 2923, boilerplate 839; `no_prose` içeriği (tablo, log) bilinmiyor.
+
+### K-106-0007 · 2026-12-16 · → tumu · NOT
+**Kullanıcı kararı:** "Üçü de girsin": FOLLOWUP-311, 312, 313 sürüm 0.2.5'e girer. Paket 04-9, brief `plan/04-9-sessiz-icerik-kaybi.md`, dal `feat/04-9-icerik-kaybi` (10-6 40f40127 üstü), claim koordinatörde. Main'e alma için ayrı kullanıcı onayı gerekir. Kırmızı koşu 20 düştü / 11 geçti (`04-9-unit-red.log`), hedefli yeşil 77 geçti (`04-9-unit-green3.log`). Açık: `.env.example` hâlâ `CONVERT_MEMORY_LIMIT_MB=10240`; güvenlik kuralı değer değişikliğine izin vermiyor, sürüm hazırlığında kullanıcıya sorulacak. Birim koşuları ağsız tools konteynerinde (`ff049-*`, volume yok).
+
+### K-106-0008 · 2026-12-16 · → tumu · NOT
+R-049-0001 (0ec3a4d5): CHANGES, B0 M2 m7 N5. M-1 (tablo olmayan `|` satırları tek satırlık parçalara dağılıyordu), M-2 (maske, bağlantı, tarih sütunlu tablo eleniyordu), m-1..m-7 ve N-1, N-2 düzeltiliyor; N-3, N-4, N-5 bırakıldı. **llmaas tam koşusunun takılması:** neden test düzeni; SQLAlchemy ilk bağlantıyı asyncio kilidiyle yapıyor, iki döngü yeni motoru birlikte ilk kez kullanınca uyandırma kayboluyor (`04-9-probe-engine-lock.log`: soğuk 60/240, ısıtılmış 0/240). Düzeltme `tests/integration/engines.py`. 025-birlesik tek başına main'e alınmadı (tam koşu temiz bitmedi); 0.2.5'in tamamı `feat/04-9-icerik-kaybi` ucunda koşulacak, main için tek onay istenecek.
+
+### K-106-0009 · 2026-12-16 · → tumu · NOT
+**FOLLOWUP-314** (PayCore koordinatörü iletti; kapsam ve sürüm kullanıcı kararı bekliyor, 0.2.5 dışında): kurulum ayarından tanımlanan "kuruma özel sayfa" genişletme noktası (PayCore "Cevap masası"). Görüş: C14'e additive, ayrı paket. Koşullar: sunucuda yetki, yalıtılmış çerçeve (aynı kaynaktaki yabancı betik kullanıcının oturumuyla API çağırabilir), ayrı asimetrik imza (C2'nin ortak HS256 anahtarı dışarı verilmez). Açık ürün sorusu: `user` rolünde sol menü yok.
+
+### K-106-0010 · 2026-12-16 · → tumu · NOT
+**FOLLOWUP-314 eki** (PayCore yanıtı): sayfa yalnız PayCore tablolarına yazar; dosya ve SSE yok, kısa JSON yoklaması. Yetki rolün yanında kişi bazında olmalı (aday kitle `user` rolü). Yalıtılmış çerçeve ve ayrı imza anahtarı PayCore'a uygun. Çerçeve ihtiyaçları: panoya kopyalama; yeni sekmede normal oturumlu bağlantı (`allow-popups`, `allow-popups-to-escape-sandbox`). Kullanıcı sayısı ve menü kararını PayCore kullanıcıya soruyor; kapsam ve sürüm kararı 0.2.5 sonrası.
+
+### K-106-0011 · 2026-12-16 · → tumu · NOT
+R-049-0002 (c0c57602): CHANGES, B0 M2 m4 N4. M-3 (tire satırı tabloyu koparıyordu), M-4 (uzun belge yalnız tablosuna göre eleniyordu), m-8, m-10, m-11, N-6, N-8 düzeltildi (ee9356b4; kırmızı 14, hedefli yeşil 488); m-9 M-4 ile eski davranışa döndü; N-7, N-9 bırakıldı. 10-6 (40f40127) llmaas tam koşusu test düzeni yüzünden takıldı, ekran koşusu elle sonlandırıldı. **FOLLOWUP-315:** konsolun `/_next/image` servisi, gezinmede kesilen bir istekten sonra aynı simge için (w=32, webp) süreç yeniden başlayana dek yanıt vermiyor; sayfa çalışıyor, logo ve `load` olayı gelmiyor. Öneri: marka simgesini küçültme servisi olmadan sun (`unoptimized`). Yeni kodla ilgisi yok; kapsam kararı kullanıcının. Tam koşu ee9356b4'te yeniden başlıyor (`04-9-g2-*`).
+
+### K-106-0012 · 2026-12-16 · → tumu · NOT
+**FOLLOWUP-314 eki 2** (kullanıcının yetki ve menü kararı, PayCore koordinatörü iletti; paket başlarken kullanıcıyla teyit edilir): (1) FFCore ekranları bugünkü rol sistemiyle kalır. (2) Özel sayfa kişi bazında izinle açılır; izin her rolden üyeye verilir, rolü değiştirmez. (3) `user` rolünde sol menü yalnız en az bir özel sayfa izni olanda çıkar: "Sohbet" + izinli sayfalar; izinsiz `user` bugünkü düzeni görür. (4) `analyst` ve üstünde sayfa izin varsa menüye eklenir; admin için de izin gerekir. (5) Sunucu da denetler. Kullanıcı sayısı bekleniyor. Kapsam ve sürüm onayı yok, 0.2.5 dışında, iş başlamadı.
+
+### K-106-0013 · 2026-12-16 · → tumu · NOT
+**Kullanıcı onayı (bu oturumda):** "testler ve inceleme temiz biterse main'e al". Kapsam: 0.2.5'in tamamı, `feat/04-9-icerik-kaybi` (025-birlesik + 10-6 + 04-9), yalnız yerel main. Temiz: lint, birim (iki profil), konsol ve integration tam geçer; ekran testlerinde yalnız bilinen üç düşüş (`test_10bp1_11` system-status açık/koyu, `test_10bp1_10` `@model-missing`); incelemede açık BLOCKER ya da MAJOR yok. Sürüm hazırlığı, etiket ve push ayrı onay.
+
+### K-106-0014 · 2026-12-16 · → tumu · NOT
+**FOLLOWUP-314 eki 3** (PayCore): özel sayfa için beklenen kullanıcı sayısı yaklaşık 20; PayCore'da yalnız taslak üretim katmanı başladı, sayfa işi sözleşmeyi bekliyor. Confluence OCR silver koşusu 0.2.4'te sürüyor; bitmeden 0.2.5 kurulmaz.
+
+### K-106-0015 · 2026-12-16 · → tumu · NOT
+R-049-0003 (ee9356b4): APPROVE, B0 M0 m0 N4. N-13 brief düzeltildi; N-10, N-11, N-12 bırakıldı. İnceleyicinin önerisi (büyük silver koşusundan önce birkaç yüz gerçek belgede aranan parça sayısını 0.2.4 ile karşılaştırma) kurulum adımlarına eklenecek. R-106-0001 düzeltmeleri (79d706f8..40f40127) inceleyicisine doğrulatılıyor; main şartının parçası.
+
+### K-106-0016 · 2026-12-16 · → tumu · NOT
+R-106-0002 (40f40127 + 32b423b0): APPROVE, B0 M0, yeni MINOR yok, 2 NOTE; MAJOR-1 kapandı, ekran görüntüleri (MINOR-3) ekran testlerini bekliyor. `04-9-g2` llmaas koşusu sürüyor, 1 düşüş: `test_15_1_widget_run_counts_against_the_channel_limit` (1364. test, sırasından bulundu; hata metni koşu bitince). Olası neden (doğrulanmadı): sayaç takvim dakikasına göre tutuluyor (`channels/service.py` `count_hit`), test üç isteği aynı dakikada varsayıyor; `backend/ffcore/channels` 0.2.4'ten beri değişmedi. Koşu bitince hata metni okunur ve test yinelenir. Düşüş kullanıcıya bildirilmeden main'e alınmaz.
+
+### K-106-0017 · 2026-12-16 · → tumu · KARAR-GEREK
+**FOLLOWUP-316 (güvenlik, PayCore CM-1):** `guardrails/recognizers/regex.py` `CREDIT_CARD` deseni yanındaki rakamları (tek boşluk ya da tire ile ayrılmış son kullanma, CVV, tarih, sıra no) karta katıyor, dizi Luhn'dan geçmeyince kart maskesiz kalıyor. Bu koordinatör gerçek `recognize` ile doğruladı, ağsız konteyner, yayımlanmış test numarası: 10 örnekten 5'i kaçtı (`state/evidence/guard-card-probe.log`); virgül, `|`, satır sonu ya da harfle ayrılmış kart bulunuyor. 08-lite'tan beri var (effc3817), yeni koddan gelmedi. Kullanan yerler: silver/gold maskesi (`ingest_mask`), guardrail motoru, log maskesi, kalite raporu. Düzeltme silver metnini değiştirir: tam silver koşusundan önce girmezse koşu yinelenir. Dikkat: Luhn rastgele rakam dizisinin ~%10'unda tutar; arama yalnız grup sınırında ve kart önekiyle yapılmalı, yoksa sipariş/kayıt numaraları gereksiz maskelenir. **0.2.5'e girip girmeyeceği kullanıcı kararı;** iş başlamadı.
+
+### K-106-0018 · 2026-12-16 · → tumu · NOT
+**FOLLOWUP-316 ölçümü** (PayCore iletti, yalnız sayı, 0.2.4 sunucusu, maskeleme sonrası metin): jira-prsim aranabilir parçalarda 8 eşleşme / 2 belge, elenenlerde 0; confluence-ocr 0 (koşu sürüyor, kısmi). Ölçüt: 16 hane, önek 4x/51-55/22-27/65/97, bitişik ya da 4'lü grup, Luhn geçerli. Alt sınır: Amex ve düzensiz ayraç sayılmadı. Gerçek kart, test kartı ya da rastlantı ayrımı bilinmiyor. Sürüm kararı kullanıcıda, iş başlamadı.
+
+### K-106-0019 · 2026-12-16 · → tumu · NOT
+**Kullanıcı kararı:** FOLLOWUP-316 "0.2.5'e girsin". Dal `feat/316-kart-maskesi` (ee9356b4 üstünde, ayrı worktree; `04-9-g2` koşusu 04-9 klasörünü bağladığı için orası değişmez).
+
+### K-106-0020 · 2026-12-16 · → tumu · NOT
+FOLLOWUP-316 `feat/316-kart-maskesi` e62faae9 (ee9356b4 üstünde, 3 commit): kart rakam gruplarının içinde grup sınırı + önek + uzunluk + Luhn ile aranıyor; tek başına duran sayı eskisi gibi. Süzgeç sürümü `pii_regex@2` / `pii_ner@2`; silver yeniden işleme eski sürümle maskelenmiş başlık ve breadcrumb'ı da yeniden maskeler (önceden yapmıyordu). Kırmızı 48, yeşil 60. Integration testleri `04-9-g2` bitince. İnceleme R-316-0001.
+
+### K-106-0021 · 2026-12-16 · → tumu · NOT
+**FOLLOWUP-317 (kullanıcı isteği, PayCore iletti; 0.2.5 dışında):** geri alınamaz iki işlemde onay için ad elle yazılsın: (1) Data source "Empty source": kaynağın adı; (2) Knowledge base "Delete": bilgi tabanının adı + silinecek belge sayısı. Kodda doğrulandı: bilgi tabanı silme yalnız `window.confirm` (`knowledge-bases/[kbId]/page.tsx:65`); API yalnız `status == "active"` kaynakta reddediyor (`api/knowledge.py:371-382`), duraklatılmış kaynak silmeyi engellemiyor. Öneri: yalnız konsol değişikliği, iki pencere ortak bileşen; `paused` kaynağın silmeyi engelleyip engellemeyeceği ayrı karar. Kapsam ve sürüm kullanıcıda, iş başlamadı.
+
+### K-106-0022 · 2026-12-16 · → tumu · NOT
+`04-9-g2` (ee9356b4): airgap integration 420/2 atlanan; llmaas integration 1779 geçti, 42 atlanan, **1 düştü**, takılma yok; ekran 39 geçti, 3 düştü (yalnız bilinen üçü, FOLLOWUP-315 yinelenmedi). Düşen: `test_15_1_widget_run_counts_against_the_channel_limit`; neden günlükten kanıtlandı (ilk istek 17:53:59, sonrakiler 17:54:00, dakikalık sayaç sıfırlandı), yalnız test; `0d9999e6` ile düzeltildi. 316 dalı (e62faae9): birim 3768 geçti, 2 düştü (iki profilde `test_04_7_r1_hostile_mails…` notices/notice lines, 7,7-8,3 sn > 5 sn, üç koşu aynı anda); tek başına doğrulanacak. 316 hedefli integration llmaas 81 geçti; başlık testi düzeltme satırı olmadan düşüyor. 10-6 MINOR-3 kapandı (iki görüntü). İnceleme R-316-0001 bekleniyor.
+
+### K-106-0023 · 2026-12-16 · → tumu · NOT
+R-316-0001 (e62faae9): CHANGES, B0 M2 m4 N6. Düzeltildi (67550430): M1 (kart, TC/IBAN'a yenilince kalan rakamları ayrı bulgu), M2 (çakışan bilinen ve tek başına duran kart birleşir), MINOR-1'in U+00A0 ve U+202F kısmı (IBAN dahil; koordinatör kararı, ertelenirse ikinci tam silver gerekir), MINOR-2 (üst veri ve breadcrumb dönüşümden önce yenilenir), MINOR-3 testleri, MINOR-4 belgeler, NOTE 2 (`data_source_id` maskelenmez). Bırakılan: sekme, nokta, satır sonu ayraçları (yanlış alarm ölçülmedi), 13/18 haneli kart başka sayı yanında (belgede yazılı), NOTE 1, 3, 5. Kırmızı 9; yeşil birim 96 (hedefli), integration llmaas 59/2 atlanan. Posta testi süresi: tek başına 4,8 sn, girdiyle doğrusal (40.000 satır 10,2 sn); test sınırı 5 → 20 sn. `04-9-g2` birim: 3708 geçti, llmaas 2 / airgap 1 düştü, hepsi bu süre testi. 0.2.5'in son ucu artık `feat/316-kart-maskesi`; tam koşu `025-son-*`.
+
+### K-106-0024 · 2026-12-16 · → tumu · YIGIN-AC
+`ff025-embedprobe` (tek konteyner, --network none, `ffcore_model_cache` salt okunur, yapay metin): gömme modelinde kesilme ve çift hesap ölçümü.
+
+### K-106-0025 · 2026-12-16 · → tumu · KARAR-GEREK
+PayCore iletti: kullanıcı ingest hızlandırmasının 0.2.5'e girmesini istiyor, çözüm seçimi koordinatörde. Kapsam kullanıcıyla bu oturumda teyit edilecek; **iş başlamadı.** Gerçek modelle ölçüm (`state/evidence/025-embed-probe.log`, yapay metin, 4 iş parçacığı, tam testlerle aynı anda):
+- **FOLLOWUP-318 (hız):** FlagEmbedding 1.4.2 az metinde her hesabı iki kez yapıyor (deneme + asıl). 1/3/8 metin: 2,77→1,32 sn, 16,9→8,4 sn, 45,0→18,5 sn; vektör farkı 0,0. Reranker'da da var: her sohbet sorusu etkileniyor.
+- **FOLLOWUP-319 (hata, kalite):** `BgeM3Embedder.encode` `max_length` vermiyor; kitaplık varsayılanı 512. Parça sınırı 600 (400 × 1,5). 512'den sonrası ne yoğun ne seyrek vektöre giriyor, `truncated` False kalıyor (kod 8192 sanıyor). Kanıt: yalnız sonu farklı iki metnin vektörü aynı. Parçanın metni saklanıyor ve cevapta kullanılıyor; yalnız aramada bulunması etkileniyor. Düzeltme, 510 token üstü parçaların yeniden gömülmesini ister; vektör yeniden kullanımı (`text_hash` + model) eski kesik vektörü geri verir, bu engellenmeli.
+- **FOLLOWUP-320:** belgeler arası toplu gömme; maske/temizlik sırası; gövdenin çift maskesi. Sonucu değiştirme riski var (elenme ve alıntı kararları maskeli metne bakıyor). Öneri: 0.2.5 dışında, aynı korpusta önce/sonra ölçümle.
+Öneri: 318 + 319 0.2.5'e, 320 sonraya. `ff025-embedprobe` YIGIN-KAPA (--rm).
+
+### K-106-0026 · 2026-12-16 · → tumu · NOT
+R-316-0002 (67550430): CHANGES, B0 M2 m3 N6. Düzeltildi (998d93da): çakışmada kaybeden her bulgunun dışarıda kalan kısmı maskelenir (telefon, IBAN; motorda özel desen sonrası da); kart kalanı yalnız içinde kart varsa sayılır (TC yanındaki tarih artık maskelenmez); testler; çift boşluk belgede. Kırmızı 4, yeşil 92. `025-son` tam koşusu durduruldu (son kod değildi); yeni tam koşu FOLLOWUP-318/319 kararından sonra bir kez yapılacak. Şimdi: tam birim (`316-r2`), üçüncü inceleme.
+
+### K-106-0027 · 2026-12-16 · → tumu · NOT
+998d93da sonuçları: lint/biçim temiz; birim llmaas 3802, airgap 3802 geçti (düşen yok); etkilenen dört integration dosyası (llmaas) 45 geçti, 1 atlandı. Kanıt: `316-r2-summary.log`, `10-6-int-316-r2-llmaas.log`. Koşmayan: tam integration, konsol, ekran. Bekleyen: R-316-0003, kullanıcının FOLLOWUP-318/319 kararı.
+
+### K-106-0028 · 2026-12-16 · → tumu · NOT
+R-316-0003 (998d93da): **APPROVE**, B0 M0 m3 N5. Üç MINOR da düzeltildi (16c9034f): IBAN'ın kestiği kartın kalanı kart olarak yarışır (zayıf telefon ucunu alamaz); yalnız kaydedilen (`log`/`warn`) kalan parça adı açmaz; kalan işlevine özellik testi. Kırmızı 2, hedefli 174 yeşil. Bu fark henüz bağımsız okunmadı: 0.2.5 son turunda okunacak. Tam birim (`316-r3`) koşuyor. Bekleyen: kullanıcının FOLLOWUP-318/319 kararı.
+
+### K-106-0029 · 2026-12-16 · → tumu · KARAR
+Kullanıcı: "İkisi girsin." FOLLOWUP-318 (tek geçiş, gömme ve sıralama) ve FOLLOWUP-319 (512'de kesilme) 0.2.5'e giriyor; FOLLOWUP-320 sonraki sürüme. Dal: `feat/316-kart-maskesi` ucundan `feat/318-gomme`.
+
+### K-106-0030 · 2026-12-16 · → tumu · NOT
+0.2.5'in yeni ucu `feat/318-gomme` 1a10d6e4 (içinde 316, 04-9, 10-6, 025-birlesik). FOLLOWUP-318: gömme ve sıralama modeli grup başına bir kez çağrılıyor; FOLLOWUP-319: parçanın tamamı okunuyor (8192), `chunks.embed_max_tokens` (Alembic `10_0003`), 510 token üstü eski vektör yeniden kullanılmıyor. Hafıza ve SQL örneği araması iletinin ilk 3000 karakterini kullanır (8192 token'lık tek metin yerelde ~60 sn).
+Kanıt: gerçek model 9 test (`318-models.log`; vektör ve puanlar kitaplıkla 1e-5 içinde aynı); önce/sonra (`318-once-sonra.log`, 47 yapay metin, 4 iş parçacığı): gömme 106,4 → 40,2 sn, sıralama 65,4 → 26,5 sn, 47 vektörün 47'si aynı; birim 14, integration 24 + 2. 316-r3 tam birim: iki profilde 3807 geçti.
+Şimdi: tam koşu `025-son2`, inceleme R-318-0001 (16c9034f dahil).
+
+### K-106-0031 · 2026-12-16 · → tumu · NOT
+**FOLLOWUP-321** (kullanıcı isteği, PayCore koordinatörü iletti; 0.2.5 sonrası, kapsam kullanıcıyla konuşulacak): konsolda kullanılan vektör deposu görünmüyor.
+- Kodda doğru: yer yalnız `VECTOR_BACKEND` ile seçiliyor (`knowledge/jobs.py:62`); proje readiness'indeki `vector_provider` ise atanmış provider kaydı arıyor (`api/projects.py:207`), yani depo çalışırken de olumsuz çıkabilir. Ekranda denenmedi.
+- İstek: (1) Providers ekranında salt okunur satır (tür, durum, "kurulum ayarı"); (2) etkisiz `qdrant`/`pgvector` seçenekleri "Add provider"dan kalksın; (3) readiness gerçek depoya baksın.
+- Dikkat: provider sürücüleri ve readiness anahtarı API sözleşmesinde; değerler silinmez, yalnız konsolda sunulmaz. Var olan vektör provider kayıtlarına ne olacağı kararlaştırılmalı.
+
+### K-106-0032 · 2026-12-16 · → tumu · KARAR
+Kullanıcı: "testler ve inceleme temiz biterse main'e al". Kapsam: 0.2.5'in tamamı (`feat/318-gomme`), yalnız yerel main; push, sürüm hazırlığı ve etiket ayrı onay ister. "Temiz": lint, birim (iki profil), konsol ve integration'da düşen yok; ekran testlerinde yalnız bilinen üç düşüş (`test_10bp1_11` açık/koyu, `test_10bp1_10` `@model-missing`); R-318-0001'de açık BLOCKER/MAJOR yok. Biri tutmazsa birleştirilmez, önce kullanıcıya yazılır.
+
+### K-106-0033 · 2026-12-16 · → tumu · NOT
+FOLLOWUP-321'e ek (kullanıcı): kurulumda pgvector kullanılıyorsa o da listede görünmeli; satır hangi depo kullanılıyorsa onu gösterir. Kullanıcı etkinleştirmenin proje bazlı olup olmadığını sordu: bugün kurulum geneli (`VECTOR_BACKEND`).
+
+### K-106-0034 · 2026-12-16 · → tumu · NOT
+FOLLOWUP-321 kapsamı büyüyor (kullanıcı): kurulum geneli bir sayfa olsun, vektör deposu gibi seçimler ve sürümler orada seçilebilsin. Koordinatör görüşü kullanıcıya yazıldı; karar bekliyor, iş 0.2.5 sonrası.
+
+### K-106-0035 · 2026-12-16 · → tumu · KARAR
+Kullanıcı (FOLLOWUP-321): "Yalnız göstersin". 0.2.5 sonrası ilk kapsam:
+- "System status" ekranı kurulum sayfasına ("Installation") genişler: kullanılan vektör deposu (Qdrant ya da pgvector) ve durumu, kurulu ve FFCore'un test edildiği servis sürümleri, model bilgisi, depo değiştirme adımları. Seçim ya da sürüm değiştirme yok; "bütün projeler için geçerli, kurulum ayarı" yazar.
+- Providers: kullanılan depo salt okunur satır; etkisiz `qdrant`/`pgvector` "Add provider"da sunulmaz. Proje readiness'i gerçek depoya bakar.
+
+### K-106-0036 · 2026-12-16 · → tumu · NOT
+FOLLOWUP-320'nin kapsamı (kullanıcı ingest hızlandırma seçeneklerini sordu; 0.2.5 sonrası, hiçbiri ölçülmedi). Kodda: kuyruk işçisi `max_jobs = 1`, gömme ve NER ayrı kilitlerle tek tek istek alıyor, iş parçacığı sayısı ayarı yok, NER `device=-1` (yalnız CPU).
+Önerilen sıra: (0) 0.2.5 koşusunda adım süreleri, özellikle PRSIM'deki açıklanmayan ~210 dk; (1) NER bulgularını metin özeti + model + süzgeç sürümüyle saklama (yalnız konum, metin yok); (2) iki-üç belgeyi aynı anda işleme, iş parçacığı sayısı ölçümüyle; (3) gövdenin çift maskesi ve atılacak eklerin maskesi (sonuç değişebilir, aynı korpusta karşılaştırma); (4) int8 gömme (vektör değişir, arama kalitesi sınavı gerekir); (5) GPU.
+
+### K-106-0037 · 2026-12-17 · → tumu · KARAR
+Kullanıcı: "2,3 ve 4' ü bir sonraki sürümde geliştirelim." FOLLOWUP-320, 0.2.5'ten sonraki sürümde üç parça:
+- **320a** NER bulgularını saklama (metin özeti + model + süzgeç sürümü; yalnız konum ve tür, metin yok).
+- **320b** aynı anda 2-3 belge; sayı ayarla belirlenir, varsayılan ölçümle. Koşul: aynı belge sonucu, kopya belge kararının sıradan etkilenmemesi, sohbet gecikmesi ölçümü.
+- **320c** gereksiz maskeleme (gövdenin çift maskesi, elenecek ekler). Koşul: aynı korpusta eski/yeni silver karşılaştırması; açık kişisel veri artarsa girmez.
+Başlangıç: 0.2.5 çıktıktan sonra; taban ölçü PayCore'un 0.2.5 tam silver koşusundaki adım süreleri. Aynı sürümün öteki adayları: 321 (kapsamı onaylı), 314, 315, 317.
+
+### K-106-0038 · 2026-12-17 · → tumu · KARAR
+R-318-0001 (1a10d6e4): **APPROVE**, B0 M0 m3 N5; R-316-0003 düzeltmeleri de kapandı. Birleştirmenin inceleme koşulu sağlandı. MINOR'lar için kod 0.2.5'e girmez (süren tam koşu geçersiz kalmasın):
+- Koşu bitince yalnız belge notu: API ile işçiler aynı anda güncellenir (yeni işçi eski API'den kesik vektör alırsa yenilenmez); 510 token üstü sınav yanıtlarının benzerlik puanı eskiyle karşılaştırılamaz.
+- **FOLLOWUP-322** (sonraki sürüm): `/internal/embed` okuduğu token sınırını dönsün; sınav benzerliğinde çok uzun yanıt model kilidini uzun tutmasın; yaşayan mutasyonlara test.
+
+### K-106-0039 · 2026-12-17 · → tumu · KARAR
+Kullanıcı: "main'e alınınca 0.2.5 sürüm hazırlığına başla". Birleştirmeden sonra hazırlık commit'i yapılır; etiket ve push ayrı onay ister.
+
+### K-106-0040 · 2026-12-17 · → tumu · KARAR
+Kullanıcı: "Evet, 32768 yap". `.env.example` `CONVERT_MEMORY_LIMIT_MB` 10240 → 32768, 0.2.5 hazırlık commit'inde.
+
+### K-106-0041 · 2026-12-17 · → tumu · KARAR
+Kullanıcı: "CONVERT_MEMORY_LIMIT_MB paycore da değiştirilidi. commit ve pushları yap". Anlamı: sunucu `.env`'inde değer 32768 (kullanıcının bildirimi, burada doğrulanmadı). 0.2.5 için birleştirme ve hazırlık commit'leri, `0.2.5` etiketi ve main + etiketin iki uzak depoya push'u onaylı; temiz test koşulu (K-106-0032) sürüyor. Temiz değilse hiçbiri yapılmaz. Jenkins satırlarının commit'i ayrı push'tur, ayrıca sorulur.
+
+### K-106-0042 · 2026-12-17 · → tumu · KARAR
+Kullanıcı hatırlattı: bu tür işler ayrı oturumda yapılır. `025-son2` koşusunu ve 316/318 kodunu koordinatör oturumunda yaptım; kurala aykırıydı. Süren koşu yarıda kesilmez. Bundan sonra tam test koşusu, kod yazan her paket ve inceleme sonrası düzeltme turu adı belli ayrı oturumda; burada karar, kanal, birleştirme, sürüm hazırlığı ve kısa kontroller kalır. Sonraki sürümün işleri (320a/b/c, 321, 322) böyle açılır.
+
+### K-106-0043 · 2026-12-17 · → tumu · NOT
+PayCore ölçümü (0.2.4, Confluence OCR silver, 1.160/1.197; PayCore koordinatörü iletti): indexed 655, skipped 513: boilerplate 243, too_short 228 (ortanca 29 bayt), no_prose 25, language_not_allowed 15, code_heavy 2; `ingest_failed` 1. 243 boilerplate'in 240'ı tablo ağırlıklı ve 04-9 kuralında link eşiğinin altında (yalnız o eşik taklit edildi). 0.2.5'in tam silver'ından sonra karşılaştırma tabanı. Açık: 15 language_not_allowed sayfa 0.2.5'ten sonra; 510 token sayımı bekleniyor.
+
+### K-106-0044 · 2026-12-17 · → tumu · KARAR
+`025-son2` (1a10d6e4) temiz: lint/biçim 0; birim+sözleşme llmaas 3815, airgap 3815 geçti; konsol 485, tsc/eslint/checkapi 0; integration airgap 422 geçti 2 atlandı, llmaas 1784 geçti 42 atlandı (ayrı yığın isteyen egress, TLS, DNS, sınav yığını ve gerçek model testleri); ekran 39 geçti, 3 düştü = bilinen üçü. R-318-0001 APPROVE. K-106-0032 koşulu sağlandı: `feat/318-gomme` yerel main'e alınıyor, ardından K-106-0041 (hazırlık, etiket, push).
