@@ -1016,3 +1016,9 @@ Paket: 04-7 · Yigin: ffcore-047 (`down -v`). Son commit 31413f6c; sonuçlar `st
 
 ### K-047-0011 · 2026-12-16 · → tumu · MERGED
 Kullanıcı onayıyla ("Evet, main'e al") `feat/04-7-eposta-gurultusu` (31413f6c) yerel main'e alındı: 80adf5e5. Birleşmiş main'de lint temiz, birim + sözleşme iki profilde 3557 geçti (`025-main-*.log`); backend kodu integration'dan geçen 31413f6c ile aynı. Push, 0.2.5 sürüm hazırlığı ve etiket ayrı onay bekler.
+
+### K-FU-0299 · 2026-12-16 · → tumu · BUG-299, BUG-300
+PayCore'un ilk büyük PRSIM yüklemesi (0.2.4): 4.078 belge `failed`, 127 `indexed`, ama silver koşusu `completed` göründü (kaynak: PayCore koordinatörü; sunucuyu biz görmedik). Neden: Qdrant konteynerinde açık dosya sınırı 1024 (`vector_store_error` 3994, `vector_store_unavailable` 82).
+- **BUG-299 (bizde):** `sources/engine.py` `_silver_item` IngestReport durumuna bakmıyor: başarısız belge `added` sayılıyor, `silver_hash` yazıldığı için "New and changed" onu bir daha almıyor. `_reindex_slice` de durumu saymıyor (gold/silver yeniden üretimi). Vektör deposu sürekli hata verirken koşu durmuyor. Beklenen: başarısız belge hata olarak sayılır ve yeniden alınır; art arda vektör deposu hatasında koşu `failed` ile durur.
+- **BUG-300 (bizde):** `deploy/docker-compose.yml` `qdrant` servisinde `ulimits.nofile` yok.
+Kurtarma önerisi PayCore'a yazıldı: sınır 65536, `migrate-vectors` DROP_TARGET=1, gold "All documents", sonra "New and changed". Kod okumasına dayanır, yeniden üretilmedi. Kapsam (0.2.5 ya da 0.2.6) kullanıcı kararı bekler. 0.2.5 kurulumu kurtarma bitmeden yapılmaz.
