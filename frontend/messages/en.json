@@ -2403,7 +2403,7 @@
       "queued": "Emptying queued."
     },
     "progress": {
-      "run": "Running now: {layer} · {mode} · {status}",
+      "run": "Current run: {layer} · {mode} · {status}",
       "label": "Progress of the run",
       "processed": "{listed, number} items done; how many there are is known at the end",
       "processedOf": "{listed, number} of {total, number} items done",

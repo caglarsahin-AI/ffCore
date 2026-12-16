@@ -799,11 +799,12 @@ async def document_status(project_id: UUID, source_id: UUID, actor: Reader, sess
     waits = and_(
         *engine.SILVER_ITEMS, SourceItem.silver_hash.is_distinct_from(SourceItem.content_hash)
     )
+    # What the latest run says of an item comes before a document it left half done.
     state = case(
         (Document.status.in_(("indexed", "skipped", "failed", "timeout")), Document.status),
-        (Document.id.is_not(None), "in_progress"),
         (and_(waits, named(failed[True])), "timeout"),
         (and_(waits, named(failed[False])), "failed"),
+        (Document.id.is_not(None), "in_progress"),
         (waits, "in_progress"),
         else_="not_loaded",
     ).label("state")

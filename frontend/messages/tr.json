@@ -2403,7 +2403,7 @@
       "queued": "Boşaltma sıraya alındı."
     },
     "progress": {
-      "run": "Süren koşu: {layer} · {mode} · {status}",
+      "run": "Şu anki koşu: {layer} · {mode} · {status}",
       "label": "Koşunun ilerlemesi",
       "processed": "{listed, number} öğe işlendi; toplam, koşu bitince belli olur",
       "processedOf": "{listed, number} / {total, number} öğe işlendi",

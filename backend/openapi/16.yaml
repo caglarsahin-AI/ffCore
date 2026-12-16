@@ -1710,14 +1710,16 @@ components:
         failed:
           type: integer
           title: Failed
-          description: The document failed, or the latest silver run failed the item before it had a document.
+          description: The document failed, or the latest silver run failed the item and left its document
+            unfinished or without one.
         timeout:
           type: integer
           title: Timeout
         in_progress:
           type: integer
           title: In Progress
-          description: Being processed, or waiting for its first silver run.
+          description: 'Being processed, or waiting for its first silver run. A document whose new version
+            waits keeps its state: the old version is still searched.'
         not_loaded:
           type: integer
           title: Not Loaded

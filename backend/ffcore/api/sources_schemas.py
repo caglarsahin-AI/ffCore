@@ -218,11 +218,14 @@ class SourceDocumentStatus(BaseModel):
     indexed: int
     skipped: int = Field(description="A gate skipped the document.")
     failed: int = Field(
-        description="The document failed, or the latest silver run failed the item before it had "
-        "a document."
+        description="The document failed, or the latest silver run failed the item and left its "
+        "document unfinished or without one."
     )
     timeout: int
-    in_progress: int = Field(description="Being processed, or waiting for its first silver run.")
+    in_progress: int = Field(
+        description="Being processed, or waiting for its first silver run. A document whose new "
+        "version waits keeps its state: the old version is still searched."
+    )
     not_loaded: int = Field(
         description="Not in the knowledge base: skipped or not readable at the source, or the "
         "document was deleted by hand."
