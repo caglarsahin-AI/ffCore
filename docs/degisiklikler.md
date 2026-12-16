@@ -17,6 +17,13 @@ if anything.
   or the metadata could not be stored. These characters are removed; raw keeps them.
 - **Fixed:** a full gold rebuild brought back the older text of a document whose new version could
   not be converted.
+- **Fixed:** a document with more than about 1,300 chunks could not be stored in Qdrant: all its
+  vectors went in one request, above Qdrant's limit. They now go in parts.
+- **Changed:** a document the vector store refuses (`vector_store_rejected`: HTTP 400, 413 or 422)
+  is the document's own failure. It is not tried again by every delta and does not stop a run.
+- **Changed:** a full silver run of a data source that was stopped or cancelled is finished by the
+  next run with **New and changed**; a rebuild without **All documents** also takes documents that
+  a stopped worker left unfinished.
 - **Changed:** a file that cannot be converted is now an error of the run (before: counted as
   added). It is still not converted again until it changes or a full run is started.
 - **Changed:** the `qdrant` service may open 65536 files (`ulimits` in `docker-compose.yml`).
@@ -33,7 +40,7 @@ if anything.
   `limit` it still gives every document, now ordered by file name and then id.
 - **Rebuild a layer:** its state stays on the knowledge base page after a reload: layer, which
   documents, how many are done and failed, start and end. It is `last_reindex` in the knowledge
-  base answer, also for a rebuild from the command line.
+  base answer, also for a rebuild from the command line. The numbers are for the project admin.
 - **Fixed:** `documents` in the answer of `POST …/reindex` was the number of all documents; it is
   now the number the rebuild takes.
 - **Fixed:** an upload with `updated_at_source` over the API answered with an error since 0.2.4

@@ -27,7 +27,12 @@ counts such documents (`failed=N` for gold). Two things do end it: a database th
 reached, and five documents in a row that failed because of the vector store or the embedding
 service (`vector_store_error`, `vector_store_unavailable`, `embedding_failed`, …). The job then
 fails with that code, and the documents after the fifth stay as they were. Repair the service and
-start the rebuild again; vectors that were already computed are reused.
+start the **same** rebuild again: it begins from the first document, and vectors that were already
+computed are reused. After a stopped silver rebuild of **All documents** do not start one without
+that option: it takes only the documents that failed, and the ones that were not reached keep their
+old text without a sign of it. (A data source's silver run goes on where it stopped:
+[veri-kaynaklari.md](veri-kaynaklari.md).) `vector_store_rejected` is different: the store is up
+and refuses this one document, so it counts as the document's own failure.
 
 A document whose current version could not be converted stays `failed` or `timeout`: a gold rebuild
 does not bring back the text of the version before. Its old silver file stays on disk until the
@@ -52,13 +57,19 @@ the document list or the ingest report to see which. The state is:
   "Completed" but how many failed.
 - `failed`: the rebuild itself stopped; `error` is the code. Documents done until then stay done.
 
-A newer request takes the place of an older one in this record; the older job still runs to its
-end. The counts cover every document of the knowledge base, also the ones a reader may not open;
-the record holds no names and no content.
+When the database is away at the moment a rebuild ends, its end cannot be written and the state
+stays `running`; the console then shows the 10 minute note. The worker log has the reason.
 
-**Which documents a rebuild takes.** Silver: the failed, timed-out and waiting ones, with
-`FULL=1` every document. Gold: the indexed ones, with `FULL=1` every document that has silver
-text, also after a failure, except where the failed document's silver text is of an older version (04-8). The answer of `POST …/reindex` gives this number.
+A newer request takes the place of an older one in this record; the older job still runs to its
+end. The counts cover every document of the knowledge base, also the ones a reader may not open:
+`documents`, `done` and `failed` are `null` for everyone but the project admin, and the console
+then says that it does not show them. The record holds no names and no content.
+
+**Which documents a rebuild takes.** Silver: the failed, timed-out and waiting ones and
+those a stopped worker left unfinished (`gated`, `chunking`, `embedding`), with `FULL=1` every
+document. Gold: the indexed ones, with `FULL=1` every document that has silver
+text, also after a failure, except a failed document whose silver text is of an older version or
+was refused by the gates (04-8). The answer of `POST …/reindex` gives this number.
 
 **Document list.** `GET …/documents?limit=1-200&offset=N` gives one page, ordered by file name,
 with `total`; `document_id=<id>` gives the page that holds that document. Without `limit` the

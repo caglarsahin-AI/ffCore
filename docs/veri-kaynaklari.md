@@ -54,14 +54,18 @@ on the reason:
 | Reason | Codes | Next silver delta |
 |---|---|---|
 | The vector store or the embedding service | `vector_store_error`, `vector_store_unavailable`, `embed_dim_mismatch`, `embedding_failed`, … | takes the item again |
-| The file itself (broken, too slow, too large for the converter) | the converter's code, for example `docling_failed` or `timeout` | leaves it; a new version, a full run or `make reconvert` tries it again |
+| The document itself (broken, too slow, too large for the converter, refused by the store) | the converter's code, for example `docling_failed` or `timeout`; `vector_store_rejected` | leaves it; a new version, a full run or `make reconvert` tries it again |
 | Anything else | `ingest_failed`, `item_timeout` | takes the item again |
 
 Five documents in a row that fail for the first reason end the run as `failed` with that code, so
 an outage does not go through the whole source. One success in between starts the count again; a
 broken file neither counts nor starts it again. The items after the fifth are not touched. Repair
 the service and start a silver run with **New and changed**: it takes the failed items and the
-rest. After a gold run start a full gold run.
+rest, also after a full run (**All documents**), which opens every item before its first one. A
+schedule does the same at its next run. After a gold run start a full gold run.
+
+Do not restart the backend or the vector store during a long silver run: the backend computes the
+embeddings, and an outage of a few documents' length stops the run.
 
 **Long silver and gold runs.** The ingest worker does one job at a time. A silver or gold run works
 for about five minutes, then goes to the end of the queue and continues when its turn comes again,
