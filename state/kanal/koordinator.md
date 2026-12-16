@@ -1232,3 +1232,6 @@ Kullanıcı onayıyla ("Evet, push et") main iki uzak depoda `1f39aa81`. **IMAGE
 - confluence-ocr: 1.196 belge, indexed 671, skipped 525 (boilerplate 243, too_short 239, no_prose 26, language_not_allowed 15, code_heavy 2), `ingest_failed` 1. Ekler (Kapı 0 sonrası): ok 425, boilerplate 91, skipped_empty 49, no_prose 48, unknown_format 47, libreoffice_unavailable 46, error 15, timeout 8, data_dump 5, code_heavy 4, too_short 2.
 - jira-prsim: 4.295 belge, indexed 4.210, skipped 81, failed 4.
 Model listesi (`knowledge/models.py`) 0.2.3'ten 0.2.5'e değişmedi (git diff boş). 0.2.5 model taşıyıcısı burada doğrulanmadı.
+
+### K-106-0049 · 2026-12-17 · → tumu · NOT
+PayCore bildirdi: 0.2.5 sunucuda; `verify: OK`, göçler 16_0003 → 10_0003, backend/worker/sync-worker birlikte yenilendi, `/readyz` ready, Qdrant `ulimit -n` 65536, belge ve parça sayıları yükseltme öncesiyle aynı. confluence-ocr silver "All documents" 23:47:45'te (konsol saati) başladı, 1.197 belge; sonra PRSIM. Gelecek: sayımlar, adım süreleri, 510 sonucu (karşılaştırma tabanı K-106-0048).
