@@ -238,12 +238,35 @@ def test_04_9_r1_a_small_table_in_a_text_without_prose_does_not_admit_it():
     assert both(f"{table(6)}\n\n{other}")[0] == ("skipped", "no_prose")
 
 
-@pytest.mark.parametrize("name", ["log in a table", "numbers"])
-def test_04_9_r1_a_long_table_is_judged_like_a_short_one(name):
-    head, rule, *rows = STAY_OUT[name].splitlines()
-    text = "\n".join([head, rule, *rows * 6])
+SENTENCES = "\n\n".join(
+    f"{w.capitalize()} {v} {n}." for v in ("yenilendi", "kapatıldı") for n, w in enumerate(WORDS)
+)
+AMOUNTS = "| Kasa | Tutar | Kod |\n|---|---|---|\n" + "\n".join(
+    f"| {WORDS[n % 20]} | 1{n:05d},50 | 4111{n:08d} |" for n in range(60)
+)
+EVENTS = "| Zaman | Düzey | İleti |\n|---|---|---|\n" + "\n".join(
+    f"| 10:{n:02d} | ERROR | {WORDS[n % 20].capitalize()} servisi yeniden başlatıldı. |"
+    for n in range(60)
+)
+
+
+@pytest.mark.parametrize("text", [f"{SENTENCES}\n\n# Tutarlar\n\n{AMOUNTS}", EVENTS])
+def test_04_9_r2_a_long_document_is_not_judged_by_its_table_alone(text):
+    """0.2.4 kept a text without prose from 2000 characters; its chunks are judged one by one."""
     assert len(text) > 2000
-    assert both(text) == (("skipped", "no_prose"),) * 2
+    assert both(text)[0] == ("flagged", "no_prose")
+
+
+def test_04_9_r2_the_digits_of_an_address_do_not_count():
+    link = f"[Sayfa](https://wiki.example.test/{'1234567890' * 12})"
+    text = described([link], 6)
+    assert len(text) < 2000
+    assert both(text) == (("flagged", "no_prose"),) * 2
+
+
+def test_04_9_r2_lines_between_two_pipes_are_not_one_row():
+    menu = "\n".join(f"Menü {w} {n}" for n, w in enumerate(WORDS))
+    assert gates._table_rows(f"| x\n{menu}\ny |\n| z |".splitlines()) == []
 
 
 def searched(text):
@@ -293,6 +316,66 @@ def test_04_9_r1_the_line_under_a_table_and_the_last_rows_are_searched(rows):
     chunks, kept = searched(f"{table(rows)}\n{note}")
     assert kept == chunks and note in chunks[-1].body
     assert approx_tokens(chunks[-1].body) > 200  # the last two share their rows
+
+
+def lost_words(text):
+    chunks = chunk_markdown(text, breadcrumb="B", settings=SETTINGS)
+    assert all(c.tokens <= SETTINGS.max_tokens for c in chunks)
+    return set(text.split()) - {w for c in chunks for w in c.body.split()}
+
+
+@pytest.mark.parametrize("lead", ["", "Liste:\n"])
+@pytest.mark.parametrize("at", [2, 22, 152])
+def test_04_9_r2_a_row_of_dashes_is_a_row(lead, at):
+    lines = table(150).splitlines()
+    lines.insert(at, "| - | - | - |")
+    chunks, kept = searched(lead + "\n".join(lines))
+    assert kept == chunks
+    assert all("| Parametre | Açıklama | Tip |\n|---|---|---|\n" in c.body for c in chunks)
+    assert sum(c.body.count("| - | - | - |") for c in chunks) == 1
+
+
+@pytest.mark.parametrize("lead", ["", "Liste:\n"])
+def test_04_9_r2_a_header_without_rows_is_text(lead):
+    text = f"{lead}| Parametre | Tip |\n|---|---|\n" + " ".join(WORDS * 60)
+    chunks, _ = searched(text)
+    assert "Parametre" in chunks[0].body and not lost_words(text)
+
+
+def test_04_9_r2_every_piece_of_a_long_row_has_the_header():
+    text = "| Alanadı | Açıklamabaşlığı |\n|---|---|\n| uzun | " + "sözcük " * 1500 + "|"
+    chunks, _ = searched(text)
+    assert len(chunks) > 2 and all("Açıklamabaşlığı" in c.body for c in chunks)
+
+
+def test_04_9_r2_a_header_broken_over_two_lines_is_a_header():
+    chunks, kept = searched(table(150, "| Parametre\nadı | Açıklama | Tip |\n|---|---|---|\n"))
+    assert kept == chunks
+    assert all(c.body.startswith("| Parametre adı | Açıklama | Tip |\n|---") for c in chunks)
+
+
+@pytest.mark.parametrize("rows", range(60, 100))
+def test_04_9_r2_the_last_piece_is_no_rest_of_a_few_rows(rows):
+    from ffcore.knowledge.chunking import _split_lines
+
+    *_, before, last = map(approx_tokens, _split_lines(table(rows), 600))
+    assert last > before / 2
+
+
+def test_04_9_r2_no_word_is_lost_whatever_the_lines_are():
+    import random
+
+    chance = random.Random(49)
+    special = {0: "| - | - |", 1: "|---|---|", 4: "> | x | y |"}
+    for _ in range(300):
+        lines = []
+        for n in range(chance.randrange(40, 160)):
+            kind = chance.randrange(12)
+            a, b = chance.choices(WORDS, k=2)
+            row = f"| {a}{n} | {b} ayarı{n} |"
+            lines.append({**special, 2: f"{a} {b}{n}", 3: f"| {a}{n}"}.get(kind, row))
+        text = "\n".join(lines)
+        assert not lost_words(text), text
 
 
 def test_04_9_r1_a_padded_header_is_repeated_in_its_short_form():
