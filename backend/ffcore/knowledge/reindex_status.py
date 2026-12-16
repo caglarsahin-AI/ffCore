@@ -99,11 +99,14 @@ class Tracker:
                 await _store(session, self.kb_id, {**record, **changes, **counts})
                 await session.commit()
 
-    async def progress(self, report) -> None:
+    def _count(self, report) -> None:
         self.counts = {
             "done": self.base[0] + report.documents,
             "failed": self.base[1] + report.failed,
         }
+
+    async def progress(self, report) -> None:
+        self._count(report)
         if time.monotonic() - self.written >= PROGRESS_S:
             await self.write()
 
@@ -127,6 +130,8 @@ class Tracker:
             if time.monotonic() - self.began < jobs.INGEST_JOB_TIMEOUT_S - 5:
                 return
             code = "run_timeout"
+        if (report := getattr(exc, "report", None)) is not None:
+            self._count(report)  # the document that stopped the slice was not reported yet
         try:
             await self.write(status="failed", error=str(code), finished_at=_now())
         except Exception:
