@@ -37,7 +37,7 @@ import shutil
 import time
 import uuid
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -51,6 +51,7 @@ from ffcore.core.config import Settings
 from ffcore.core.secrets import decrypt_json
 from ffcore.knowledge import ingest, jobs, raw_staging, removal
 from ffcore.knowledge.jobs import JobQueue
+from ffcore.knowledge.normalize import storable
 from ffcore.knowledge.vectorstore.base import VectorStore, VectorStoreError
 from ffcore.models.identity import ProjectMember, User
 from ffcore.models.knowledge import Document, KnowledgeBase
@@ -542,6 +543,7 @@ def _refuse_personnel_data(source, space: str, external_id: str) -> None:
 
 async def _raw_item(ctx: _RawContext, item: ItemRef) -> None:
     ctx.stats.listed += 1
+    item = replace(item, title=storable(item.title))  # 04-8: a row that cannot be stored
     if item.deleted:
         ctx.tombstones.append(item.external_id)
         return
@@ -1065,6 +1067,7 @@ class _Progress:
     waiting: bool = False  # between two slices: the next message may take the run
     at: str = ""  # the last time a slice started or stopped
     previous: str | None = None  # the cursor before this run
+    in_a_row: int = 0  # silver: infrastructure errors since the last success (04-8)
 
     @classmethod
     def read(cls, cursor: str | None) -> "_Progress | None":
@@ -1253,7 +1256,8 @@ async def _silver(
     run, source, stats, settings, store, embed_client, convert, progress, slice_s
 ) -> bool:
     """Works until `slice_s` is over, at least one item; True when items are left. `progress` and
-    `stats` change together, after each item: whatever stops the run finds both right."""
+    `stats` change together, after each item: whatever stops the run finds both right. Several
+    infrastructure errors in a row end the run (04-8)."""
     driver = make_driver(source, settings)
     end = None if slice_s is None else time.monotonic() + slice_s
     try:
@@ -1268,20 +1272,25 @@ async def _silver(
                         item, source, driver, settings, store, embed_client, convert
                     )
             except Exception as exc:
-                known = isinstance(exc, SourceError | VectorStoreError)
-                code = exc.code if known else "ingest_failed"
-                if isinstance(exc, TimeoutError) and limit.expired():
+                code, infrastructure = ingest.failure(exc)
+                if isinstance(exc, SourceError):
+                    code = exc.code
+                elif isinstance(exc, TimeoutError) and limit.expired():
                     code = "item_timeout"
-                if not isinstance(exc, SourceError):
+                if not isinstance(exc, SourceError | ingest.DocumentFailed):
                     log.exception("source_silver_failed source=%s item=%s", source.id, item.id)
                 stats.error(item.external_id, code, _detail(exc))
+                progress.in_a_row += infrastructure
             else:
+                infrastructure, progress.in_a_row = False, 0
                 if created:
                     stats.added += 1
                 else:
                     stats.updated += 1
             stats.listed += 1
             progress.after = item.external_id
+            if infrastructure and progress.in_a_row >= ingest.MAX_INFRASTRUCTURE_ERRORS:
+                raise SourceError(code, f"{progress.in_a_row} documents in a row")
             if end is not None and n < len(items) and time.monotonic() >= end:
                 return True
         return False
@@ -1289,7 +1298,11 @@ async def _silver(
         await driver.aclose()
 
 
-async def _silver_item(item, source, driver, settings, store, embed_client, convert):
+async def _silver_item(item, source, driver, settings, store, embed_client, convert) -> bool:
+    """One item into silver and gold; True when it is new. A document that ended `failed` or
+    `timeout` is raised (04-8). The item is done when the document is, or failed by its own fault:
+    a schedule does not convert a broken file again every few minutes. Whatever else stops it
+    leaves the item open for the next delta, also in a full run over an item that was done."""
     _refuse_personnel_data(
         source, (item.acl_source or {}).get("space", "default"), item.external_id
     )
@@ -1311,6 +1324,22 @@ async def _silver_item(item, source, driver, settings, store, embed_client, conv
     await asyncio.to_thread(_write_atomic, page, rendered.content)
     acl_source = item.acl_source or {}
     names = list(acl_source.get("attachments", []))
+
+    async def finish(document_id: uuid.UUID) -> bool:
+        await _mark_silver(item, document_id, done=False)
+        report = await ingest.ingest_document(
+            document_id,
+            settings=settings,
+            store=store,
+            embed_client=embed_client,
+            convert=convert,
+            attachments=names,
+        )
+        if report.failure is None or not report.failure.infrastructure:
+            await _mark_silver(item, document_id, done=True)
+        report.checked()
+        return item.document_id is None
+
     if item.document_id is not None:
         async with db.session_scope() as session:
             document = await session.get(Document, item.document_id)
@@ -1320,17 +1349,8 @@ async def _silver_item(item, source, driver, settings, store, embed_client, conv
             and document.sha256 == _sha256(rendered.content)
         ):
             # Same page bytes (a full silver run, an attachment change): reconvert this
-            # document from raw; ingest_from_raw would register a new version (raw_ingest).
-            await ingest.ingest_document(
-                document.id,
-                settings=settings,
-                store=store,
-                embed_client=embed_client,
-                convert=convert,
-                attachments=names,
-            )
-            await _mark_silver(item, document.id)
-            return False
+            # document from raw; registering it again would make a new version (raw_ingest).
+            return await finish(document.id)
     metadata = {
         "kb_id": str(source.kb_id),
         "filename": document_filename(source.key, item.external_id, rendered.filename),
@@ -1346,26 +1366,22 @@ async def _silver_item(item, source, driver, settings, store, embed_client, conv
         "attachments": names,
     }
     metadata = {k: v for k, v in metadata.items() if v is not None}
-    document_id = await ingest.ingest_from_raw(
+    document_id = await ingest.register_from_raw(
         str(page),
         metadata,
         {"roles": acl_source.get("roles", ["admin"]), "users": acl_source.get("users", [])},
-        settings=settings,
-        store=store,
-        embed_client=embed_client,
-        convert=convert,
         text_filter=source.text_filter,
     )
-    return await _mark_silver(item, document_id)
+    return await finish(document_id)
 
 
-async def _mark_silver(item: SourceItem, document_id: uuid.UUID) -> bool:
+async def _mark_silver(item: SourceItem, document_id: uuid.UUID, *, done: bool) -> None:
+    """The item's document, and whether the next silver delta leaves the item alone."""
     async with db.session_scope() as session:
         row = await session.get(SourceItem, item.id)
-        created = row.document_id is None
-        row.document_id, row.silver_hash = document_id, item.content_hash
+        row.document_id = document_id
+        row.silver_hash = item.content_hash if done else None
         await session.commit()
-    return created
 
 
 async def _source_documents(source_id: uuid.UUID) -> dict[uuid.UUID, str]:
@@ -1384,20 +1400,27 @@ async def _source_documents(source_id: uuid.UUID) -> dict[uuid.UUID, str]:
 async def _gold(run, source, stats, settings, store, embed_client, progress, slice_s) -> bool:
     """One slice of the source's documents; True when documents are left."""
     documents = await _source_documents(source.id)
-    report = await ingest.reindex_gold(
-        source.kb_id,
-        full=run.mode == "full",
-        settings=settings,
-        store=store,
-        embed_client=embed_client,
-        document_ids=list(documents),
-        position=progress.after,
-        slice_s=slice_s,
-    )
+    stopped = None
+    try:
+        report = await ingest.reindex_gold(
+            source.kb_id,
+            full=run.mode == "full",
+            settings=settings,
+            store=store,
+            embed_client=embed_client,
+            document_ids=list(documents),
+            position=progress.after,
+            slice_s=slice_s,
+        )
+    except ingest.ReindexStopped as exc:
+        stopped, report = exc, exc.report
+    errors = {**dict.fromkeys(report.timeouts, "item_timeout"), **report.errors}
     stats.listed += report.documents
-    stats.updated += report.documents - len(report.timeouts)
-    for document_id in report.timeouts:
-        stats.error(documents[document_id], "item_timeout")
+    stats.updated += report.documents - len(errors)
+    for document_id, code in errors.items():
+        stats.error(documents[document_id], code)
     stats.reused += report.reused
+    if stopped is not None:
+        raise SourceError(stopped.code, str(stopped))
     progress.after = report.position
     return report.position is not None

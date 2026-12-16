@@ -41,7 +41,7 @@ from ffcore.knowledge.convert.types import CONVERTED, TIMEOUT, ConversionResult
 from ffcore.knowledge.convert.workers import Limits, PersistentPool
 from ffcore.knowledge.embed import Embeddings, get_embedder, token_counter
 from ffcore.knowledge.mail_clean import MAIL_METHODS, Cleaned, MailCleaner
-from ffcore.knowledge.normalize import clean_markdown, normalizer_config_id
+from ffcore.knowledge.normalize import clean_markdown, normalizer_config_id, storable
 from ffcore.knowledge.store import NewChunk, PgKnowledgeStore, sparse_to_json, text_hash
 from ffcore.knowledge.vectorstore.base import VectorRecord, VectorStore, VectorStoreError
 from ffcore.models.knowledge import Attachment, Chunk, Document, KnowledgeBase
@@ -179,12 +179,52 @@ def _raw_name(filename: str) -> str:
     return f"original.{ext}" if _EXT.match(ext) else "original"
 
 
+# --- failures (04-8) ---
+
+# A run stops after this many documents in a row that failed because of the vector store or the
+# embedding service: the next ones would only fail the same way (BUG-299).
+MAX_INFRASTRUCTURE_ERRORS = 5
+
+
+class EmbeddingFailed(RuntimeError):
+    """The embedding call failed; its message is the type of the error, which is the cause."""
+
+    code = "embedding_failed"
+
+
+class DocumentFailed(Exception):
+    """A document that ended `failed` or `timeout`, for the run that counts it. Its own row holds
+    the message. `infrastructure`: not the document's fault, the next run should take it again."""
+
+    def __init__(self, code: str, *, infrastructure: bool) -> None:
+        super().__init__(code)
+        self.code = code
+        self.infrastructure = infrastructure
+
+
+def failure(exc: Exception) -> tuple[str, bool]:
+    """The code of what stopped one document, and whether the infrastructure was the reason."""
+    if isinstance(exc, DocumentFailed):
+        return exc.code, exc.infrastructure
+    if isinstance(exc, VectorStoreError | EmbeddingFailed):
+        return exc.code, True
+    return "ingest_failed", False
+
+
 @dataclass
 class IngestReport:
     document_id: uuid.UUID
     status: str
     reused: int = 0
     embedded: int = 0
+    # 04-8: why a `failed` or `timeout` document ended so.
+    failure: DocumentFailed | None = None
+
+    def checked(self) -> "IngestReport":
+        """This report, or its failure raised."""
+        if self.failure is not None:
+            raise self.failure
+        return self
 
 
 STAGE_CHUNK_BYTES = 1024 * 1024
@@ -582,10 +622,21 @@ def _text_filter(document: Document) -> _CountingFilter | None:
     return _CountingFilter(str(label).split("@", 1)[0])
 
 
-def _fail(document: Document, status: str, result: ConversionResult) -> None:
-    document.status = status
-    message = (result.warnings or [result.status])[0]
-    document.error = f"{result.error_code or result.status}: {message}"[:1000]
+def _fail(document: Document, status: str, code: str, error: str) -> IngestReport:
+    """The caller commits. No gate result of an earlier conversion stays: full gold reads it as
+    "the silver file is this version's" (BUG-302). The file and its path stay until the document
+    is converted again or deleted."""
+    document.status, document.error = status, storable(error)[:1000]
+    for gate in ("gate1", "gate2"):
+        setattr(document, f"{gate}_status", None)
+        setattr(document, f"{gate}_reason", None)
+    failed = DocumentFailed(code, infrastructure=False)
+    return IngestReport(document.id, status, failure=failed)
+
+
+def _conversion_failed(document: Document, status: str, result: ConversionResult) -> IngestReport:
+    code = result.error_code or result.status
+    return _fail(document, status, code, f"{code}: {(result.warnings or [result.status])[0]}")
 
 
 async def ingest_document(
@@ -614,9 +665,9 @@ async def ingest_document(
         document.convert_seconds = round(time.monotonic() - started, 3)
         document.page_count = result.page_count
         if result.status == TIMEOUT:
-            _fail(document, "timeout", result)
+            report = _conversion_failed(document, "timeout", result)
             await session.commit()
-            return IngestReport(document_id, "timeout")
+            return report
         if result.status.startswith("skipped_") and result.status != "skipped_empty":
             # Format refused by content sniffing (e.g. a zip under another name): Kapı 0.
             document.gate0_status = "skipped"
@@ -625,11 +676,11 @@ async def ingest_document(
             await session.commit()
             return IngestReport(document_id, "skipped")
         if result.status not in (CONVERTED, "skipped_empty"):
-            _fail(document, "failed", result)
+            report = _conversion_failed(document, "failed", result)
             await session.commit()
-            return IngestReport(document_id, "failed")
+            return report
 
-        text_md, masking = result.text_md, _text_filter(document)
+        text_md, masking = storable(result.text_md), _text_filter(document)
         if masking is not None:
             # 19: raw stays byte for byte; silver (and text_raw beside it) is masked before it
             # is written, so gold and the model only ever see the masked text (K-M3S-0003).
@@ -666,9 +717,9 @@ async def ingest_document(
             try:
                 attachments = await _stored_attachments(session, document)
             except raw_staging.StagingError as exc:
-                document.status, document.error = "failed", str(exc)[:1000]
+                report = _fail(document, "failed", exc.code, str(exc))
                 await session.commit()
-                return IngestReport(document_id, "failed")
+                return report
         extra = await _attachment_texts(
             session,
             document,
@@ -767,7 +818,28 @@ def _chunks_for(kb: KnowledgeBase, document: Document, silver_text: str, count) 
     return out
 
 
+async def _embed(client: EmbedClient, texts: list[str]) -> Embeddings:
+    try:
+        return await client.embed(texts)
+    except Exception as exc:
+        raise EmbeddingFailed(type(exc).__name__) from exc
+
+
 async def _gold(
+    document_id: uuid.UUID, *, settings: Settings, store: VectorStore, embed_client: EmbedClient
+) -> IngestReport:
+    """Silver → gold for one document. An embedding failure is written on the document and
+    raised (04-8)."""
+    try:
+        return await _chunk_and_publish(
+            document_id, settings=settings, store=store, embed_client=embed_client
+        )
+    except EmbeddingFailed as exc:
+        await _set_status(document_id, "failed", f"{exc.code}: {exc}")
+        raise
+
+
+async def _chunk_and_publish(
     document_id: uuid.UUID, *, settings: Settings, store: VectorStore, embed_client: EmbedClient
 ) -> IngestReport:
     """Chunk the silver text, take over vectors of unchanged chunks, embed the rest (D3)."""
@@ -784,7 +856,8 @@ async def _gold(
             await session.rollback()
             await _set_status(document_id, "failed", str(exc)[:1000])
             log.error("gold document=%s chunking failed: %s", document_id, exc.code)
-            return IngestReport(document_id, "failed")
+            failed = DocumentFailed(exc.code, infrastructure=False)
+            return IngestReport(document_id, "failed", failure=failed)
         store_ = PgKnowledgeStore(session)
         indexable = [c for c in new_chunks if c.chunk_status != "skipped"]
         reusable = await store_.reusable_embeddings(
@@ -796,7 +869,7 @@ async def _gold(
         vectors: dict[uuid.UUID, tuple[list[float], dict[int, float]]] = {}
         for start in range(0, len(todo), settings.embed_batch_size):
             batch = todo[start : start + settings.embed_batch_size]
-            result = await embed_client.embed([r.text for r in batch])
+            result = await _embed(embed_client, [r.text for r in batch])
             for row, dense, sparse, cut in zip(
                 batch, result.dense, result.sparse, result.truncated, strict=True
             ):
@@ -832,8 +905,9 @@ async def _gold(
         if store.name == "qdrant":
             missing = [i for i, r in enumerate(records) if r.sparse is None]
             if missing:
-                result = await embed_client.embed(
-                    [next(x.text for x in rows if x.id == records[i].chunk_id) for i in missing]
+                result = await _embed(
+                    embed_client,
+                    [next(x.text for x in rows if x.id == records[i].chunk_id) for i in missing],
                 )
                 by_id = {x.id: x for x in rows}
                 for i, sparse in zip(missing, result.sparse, strict=True):
@@ -854,7 +928,13 @@ async def _gold(
         # The rows stay (a retry re-publishes them idempotently); the status says what failed.
         await _set_status(document_id, "failed", f"{exc.code}: vector publication failed")
         log.error("gold document=%s publication failed: %s", document_id, exc.code)
-        return IngestReport(document_id, "failed", reused=reused, embedded=len(vectors))
+        return IngestReport(
+            document_id,
+            "failed",
+            reused=reused,
+            embedded=len(vectors),
+            failure=DocumentFailed(exc.code, infrastructure=True),
+        )
     await _set_status(document_id, "indexed", None)
     log.info("gold document=%s reused=%d embedded=%d", document_id, reused, len(vectors))
     return IngestReport(document_id, "indexed", reused=reused, embedded=len(vectors))
@@ -889,6 +969,27 @@ async def ingest_from_raw(
     indexed. metadata: kb_id, filename, optional source, source_item_id, attachments (names next
     to raw_path), updated_at_source, breadcrumb; acl: roles, users. `text_filter` (19, additive):
     a named filter applied to silver and gold, never to raw; recorded as `<name>@<version>`."""
+    document_id = await register_from_raw(raw_path, metadata, acl, text_filter=text_filter)
+    await ingest_document(
+        document_id,
+        settings=settings,
+        store=store,
+        embed_client=embed_client,
+        convert=convert,
+        attachments=list(metadata.get("attachments", [])),
+    )
+    return document_id
+
+
+async def register_from_raw(
+    raw_path: str,
+    metadata: dict,
+    acl: dict,
+    *,
+    text_filter: ingest_mask.TextFilterName | None = None,
+) -> uuid.UUID:
+    """The first half of `ingest_from_raw`: the document's row, nothing converted yet. A caller
+    that needs the report of the second half calls `ingest_document` itself (04-8)."""
     label = ingest_mask.resolve(text_filter).label if text_filter is not None else None
     path = Path(raw_path)
     async with db.session_scope() as session:
@@ -905,9 +1006,9 @@ async def ingest_from_raw(
         )
         document.raw_path = str(path)
         document.source_item_id = metadata.get("source_item_id")
-        document.meta = {
-            k: v for k, v in metadata.items() if k not in {"kb_id", "attachments", "filename"}
-        }
+        document.meta = storable(
+            {k: v for k, v in metadata.items() if k not in {"kb_id", "attachments", "filename"}}
+        )
         if label is not None:
             # Silver frontmatter, documents.breadcrumb and search results read these fields:
             # masked before they are stored, like the body (r1 MAJOR-2).
@@ -924,14 +1025,6 @@ async def ingest_from_raw(
         )
         document_id = document.id
         await session.commit()
-    await ingest_document(
-        document_id,
-        settings=settings,
-        store=store,
-        embed_client=embed_client,
-        convert=convert,
-        attachments=list(metadata.get("attachments", [])),
-    )
     return document_id
 
 
@@ -940,10 +1033,23 @@ class ReindexReport:
     documents: int = 0
     reused: int = 0
     embedded: int = 0
+    failed: int = 0
     # 16-6: where the next slice goes on (opaque); None when the reindex is finished.
     position: str | None = None
     # 16-6 r1: the documents given up after `jobs.ITEM_TIMEOUT_S`.
     timeouts: list[uuid.UUID] = field(default_factory=list)
+    # 04-8: the other documents that failed, with their code. `failed` counts both.
+    errors: dict[uuid.UUID, str] = field(default_factory=dict)
+
+
+class ReindexStopped(Exception):
+    """A rebuild ended after `MAX_INFRASTRUCTURE_ERRORS` documents in a row failed because of the
+    vector store or the embedding service (04-8); the rest is untouched. `report`: its slice."""
+
+    def __init__(self, code: str, report: ReindexReport) -> None:
+        super().__init__(f"{code}: {MAX_INFRASTRUCTURE_ERRORS} documents in a row")
+        self.code = code
+        self.report = report
 
 
 class ReindexRefused(Exception):
@@ -1079,17 +1185,23 @@ async def reindex_gold(
             Document.status.in_(
                 ("indexed",) if not full else ("indexed", "embedding", "chunking", "failed")
             ),
+            # 04-8: failed before its gates, so the silver file is of an older version.
+            or_(Document.status != "failed", Document.gate1_status.is_not(None)),
         )
         if document_ids is not None:
             statement = statement.where(Document.id.in_(document_ids))
         rows = (await session.execute(_after(statement, position))).all()
 
     async def one(document_id: uuid.UUID) -> IngestReport:
-        return await _gold(document_id, settings=settings, store=store, embed_client=embed_client)
+        report = await _gold(document_id, settings=settings, store=store, embed_client=embed_client)
+        return report.checked()
 
     # `failed`: the next full gold rebuild takes the document again.
     report = await _reindex_slice(rows, one, position, slice_s, "failed")
-    log.info("reindex gold kb=%s reused=%d embedded=%d", kb_id, report.reused, report.embedded)
+    log.info(
+        "reindex gold kb=%s reused=%d embedded=%d failed=%d",
+        kb_id, report.reused, report.embedded, report.failed,
+    )  # fmt: skip
     return report
 
 
@@ -1097,7 +1209,7 @@ def _after(statement, position: str | None):
     """The documents a reindex still has to do, in the one order every slice uses. Documents
     created after the first slice are not part of it."""
     if position is not None:
-        until, created_at, document_id = position.split("|")
+        until, created_at, document_id, *_ = position.split("|")
         statement = statement.where(
             Document.created_at <= datetime.fromisoformat(until),
             tuple_(Document.created_at, Document.id)
@@ -1114,27 +1226,47 @@ async def _reindex_slice(
 ) -> ReindexReport:
     """16-6: `one` for each (id, created_at) row until `slice_s` is over (None: all of them), at
     least once. `report.position` then says where the next call goes on. A document that takes
-    longer than `jobs.ITEM_TIMEOUT_S` gets the status `given_up` and the rest goes on (r1)."""
+    longer than `jobs.ITEM_TIMEOUT_S` gets the status `given_up` and the rest goes on (r1).
+
+    04-8: an unexpected error of one document is `failed` on it and the rest goes on; when that
+    cannot be written, the database is away and the error ends the job. Infrastructure errors in
+    a row raise `ReindexStopped`; the position carries their number to the next slice."""
     report, end = ReindexReport(), None if slice_s is None else time.monotonic() + slice_s
+    in_a_row = int((position or "").split("|")[3]) if (position or "").count("|") == 3 else 0
     for n, (document_id, created_at) in enumerate(rows, 1):
         report.documents += 1
         limit = asyncio.timeout(jobs.ITEM_TIMEOUT_S)
         try:
             async with limit:
                 result = await one(document_id)
-        except TimeoutError:
-            if not limit.expired():
-                raise
-            report.timeouts.append(document_id)
-            error = f"item_timeout: not finished in {jobs.ITEM_TIMEOUT_S} s"
-            await _set_status(document_id, given_up, error)
-            log.error("reindex document=%s code=item_timeout", document_id)
+        except Exception as exc:
+            report.failed += 1
+            if isinstance(exc, TimeoutError) and limit.expired():
+                report.timeouts.append(document_id)
+                error = f"item_timeout: not finished in {jobs.ITEM_TIMEOUT_S} s"
+                await _set_status(document_id, given_up, error)
+                log.error("reindex document=%s code=item_timeout", document_id)
+            else:
+                code, infrastructure = failure(exc)
+                report.errors[document_id] = code
+                if not isinstance(exc, DocumentFailed):  # its row says it already
+                    # The type only: the message may hold content, also in the log.
+                    await _set_status(document_id, "failed", f"{code}: {type(exc).__name__}")
+                log.error(
+                    "reindex document=%s code=%s error=%s", document_id, code, type(exc).__name__
+                )
+                in_a_row += infrastructure
+                if infrastructure and in_a_row >= MAX_INFRASTRUCTURE_ERRORS:
+                    raise ReindexStopped(code, report) from None
         else:
+            in_a_row = 0
             report.reused += result.reused
             report.embedded += result.embedded
         if end is not None and n < len(rows) and time.monotonic() >= end:
             until = position.split("|")[0] if position else rows[-1][1].isoformat()
             report.position = f"{until}|{created_at.isoformat()}|{document_id}"
+            if in_a_row:
+                report.position += f"|{in_a_row}"
             break
     return report
 
@@ -1172,9 +1304,10 @@ async def reindex_silver(
         rows = [(row[0], row[-1]) for row in found]
 
     async def one(document_id: uuid.UUID) -> IngestReport:
-        return await ingest_document(
+        report = await ingest_document(
             document_id, settings=settings, store=store, embed_client=embed_client, convert=convert
         )
+        return report.checked()
 
     # `timeout`: `make reconvert PRESET=timeout` takes the document again.
     return await _reindex_slice(rows, one, position, slice_s, "timeout")
@@ -1195,6 +1328,7 @@ __all__ = [
     "ingest_from_raw",
     "register_upload",
     "ReindexRefused",
+    "ReindexStopped",
     "check_reindex_silver",
     "reindex_gold",
     "reindex_silver",

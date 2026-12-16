@@ -27,7 +27,7 @@ running) run; a second request is `409 sync_running`.
   Changed items are handed to silver automatically.
 - **silver** (ingest worker): the driver renders the stored payload into the converter's input
   (no network) and the knowledge-base pipeline converts, gates, chunks and embeds it
-  (docs/bilgi-tabani.md). Delta: only the items silver has not seen in their current version.
+  (docs/bilgi-tabani.md). Delta: only the items silver has not finished in their current version.
   Full: every item again from raw (after a converter or gate change).
 - **gold** (ingest worker): rechunk and re-embed the source's documents from silver (after a
   chunking change); chunks whose text did not change keep their vector (`reused`).
@@ -46,6 +46,22 @@ cancelled; a running raw run stops between two items (no deletion, no cursor mov
 after the document it is working on, a gold run after its current slice; a run that waits for its
 next slice is cancelled at once. What was finished stays;
 the next silver delta does the rest. A new **full** run starts from the beginning.
+
+**Items that fail in silver or gold (04-8).** A document that did not get into the search is an
+error of the run with its code, and is not counted as added or updated. What happens next depends
+on the reason:
+
+| Reason | Codes | Next silver delta |
+|---|---|---|
+| The vector store or the embedding service | `vector_store_error`, `vector_store_unavailable`, `embed_dim_mismatch`, `embedding_failed`, … | takes the item again |
+| The file itself (broken, too slow, too large for the converter) | the converter's code, for example `docling_failed` or `timeout` | leaves it; a new version, a full run or `make reconvert` tries it again |
+| Anything else | `ingest_failed`, `item_timeout` | takes the item again |
+
+Five documents in a row that fail for the first reason end the run as `failed` with that code, so
+an outage does not go through the whole source. One success in between starts the count again; a
+broken file neither counts nor starts it again. The items after the fifth are not touched. Repair
+the service and start a silver run with **New and changed**: it takes the failed items and the
+rest. After a gold run start a full gold run.
 
 **Long silver and gold runs.** The ingest worker does one job at a time. A silver or gold run works
 for about five minutes, then goes to the end of the queue and continues when its turn comes again,
@@ -597,7 +613,9 @@ Error codes: `path_outside_base` (400), `fs_source_superadmin_only` (403),
 `kb_deleted`, `driver_failed` (the source could not be opened with what is stored, for example
 after a change of `FERNET_KEY`; the connection test answers it too), `count_failed`,
 `listing_failed`, `prune_failed`, `raw_failed`, `empty_failed`, `run_abandoned`,
-`run_timeout`, `enqueue_failed` (the queue refused the next slice); `item_timeout` per item.
+`run_timeout`, `enqueue_failed` (the queue refused the next slice), `vector_store_error`,
+`vector_store_unavailable`, `embedding_failed` (five documents in a row, 04-8); `item_timeout` and
+`ingest_failed` per item.
 Confluence/Jira (16-2): `source_auth_failed`, `source_not_found`, `source_query_refused`,
 `source_unavailable`, `source_bad_response`, `rate_limited`, `foreign_url`, `attachment_gone`,
 `attachment_download_failed`, `pagination_loop`, `endpoint_is_platform` (400 at registration).
