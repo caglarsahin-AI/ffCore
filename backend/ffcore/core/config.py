@@ -189,7 +189,7 @@ class Settings(BaseSettings):
     # PaddleOCR loaded peaked at 6.6 GB virtual / 2.3 GB resident on the samples (2026-10-29);
     # the limit leaves room for both models plus a large file. CPU per file: six busy cores for
     # the whole default timeout; the wall-clock timeout stays the main stop.
-    convert_memory_limit_mb: int = Field(default=10240, gt=0)
+    convert_memory_limit_mb: int = Field(default=32768, gt=0)
     convert_cpu_limit_seconds: int = Field(default=3600, gt=0)
     # One POST /documents request (all its files), checked before the body is parsed: the
     # largest single file Kapı 0 accepts (scope.MAX_BYTES, 500 MiB) plus form overhead.

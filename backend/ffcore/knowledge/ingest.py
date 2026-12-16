@@ -37,7 +37,7 @@ from ffcore.knowledge.chunking import (
     chunk_markdown,
 )
 from ffcore.knowledge.convert import pipeline as convert_pipeline
-from ffcore.knowledge.convert.types import CONVERTED, TIMEOUT, ConversionResult
+from ffcore.knowledge.convert.types import CONVERTED, ERROR, TIMEOUT, ConversionResult
 from ffcore.knowledge.convert.workers import Limits, PersistentPool
 from ffcore.knowledge.embed import Embeddings, get_embedder, token_counter
 from ffcore.knowledge.mail_clean import MAIL_METHODS, Cleaned, MailCleaner
@@ -564,7 +564,10 @@ async def _attachment_texts(
         attachment.convert_engine = result.method
         attachment.convert_seconds = round(time.monotonic() - started, 3)
         if result.status != CONVERTED:
-            attachment.gate2_status, attachment.gate2_reason = "skipped", result.status
+            # 04-9: why it failed; `error` alone hid that the converter was out of memory.
+            reason = result.status if result.status != ERROR else result.error_code or ERROR
+            attachment.gate2_status, attachment.gate2_reason = "skipped", reason
+            log.warning("attachment document=%s n=%d code=%s", document.id, n, reason)
             continue
         text = clean_markdown(result.text_md, turkish=settings.text_normalize_tr)
         if text_filter is not None:

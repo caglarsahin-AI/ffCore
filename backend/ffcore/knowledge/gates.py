@@ -34,6 +34,9 @@ class GateThresholds:
     no_prose_flag_chars: int = 2000
     max_code_ratio: float = 0.5
     max_link_ratio: float = 0.6
+    # A table in words is kept from this size: rows with its header, different words (04-9).
+    table_min_rows: int = 3
+    table_min_words: int = 10
     data_min_lines: int = 20
     data_line_ratio: float = 0.6
     # Texts shorter than this have no measurable language (PayCore: 40 words).
@@ -71,7 +74,11 @@ _CODE_LINE = re.compile(
 )
 # A Markdown heading: `#`…`######`, space, text. `#include`, `#!/bin/sh` and a bare `#` are not.
 _HEADING_LINE = re.compile(r"^\s*#{1,6}\s+\S")
-_LINK_LINE = re.compile(r"^\s*[-*|]?\s*(?:\[[^\]]*\]|https?://\S+|\|)")
+_LINK_LINE = re.compile(r"^\s*[-*]?\s*(?:\[[^\]]*\]|https?://\S+)")
+# Markdown tables (04-9). In a cell `[PERSON]` is a mask token, not a link.
+_LINK_CELL = re.compile(r"!?\[[^\]]*\]\(|https?://")
+_CELL_BORDER = re.compile(r"(?<!\\)\|")
+_RULE_CELL = re.compile(r":?-+:?")
 # Lines that are not running text, the mask tokens of the text filter (`[PERSON]`) and bare
 # addresses: they carry no function words and diluted the ratio of a short record (04-6,
 # FOLLOWUP-286).
@@ -314,7 +321,7 @@ def text_quality(
     if duplicate_of:
         return SKIPPED, f"duplicate_of:{duplicate_of}"
     lines = [line for line in body.splitlines() if line.strip()]
-    if sum(bool(_LINK_LINE.match(ln)) for ln in lines) / len(lines) > thresholds.max_link_ratio:
+    if sum(map(_is_link_line, lines)) / len(lines) > thresholds.max_link_ratio:
         return SKIPPED, "boilerplate"
     if _code_lines(lines) / len(lines) > thresholds.max_code_ratio:
         return SKIPPED, "code_heavy"
@@ -325,8 +332,46 @@ def text_quality(
         if len(body) >= thresholds.no_prose_flag_chars:
             return FLAGGED, "no_prose"
         if not turkish_sentences(body, thresholds):
+            # 04-9: a chunk is nearly always below that size, so its tables are judged as such.
+            if _is_reference_table(lines, thresholds):
+                return FLAGGED, "no_prose"
             return SKIPPED, "no_prose"
     return OK, None
+
+
+def _cells(line: str) -> list[str]:
+    """The filled cells of a Markdown table row; none for any other line and for `|---|---|`."""
+    if not line.lstrip().startswith("|"):
+        return []
+    cells = [cell.strip() for cell in _CELL_BORDER.split(line)]
+    return [cell for cell in cells if cell and not _RULE_CELL.fullmatch(cell)]
+
+
+def _is_link_line(line: str) -> bool:
+    """A link, or a table row of which most cells are links (04-9: not every table row)."""
+    if not line.lstrip().startswith("|"):
+        return bool(_LINK_LINE.match(line))
+    cells = _cells(line)
+    return sum(bool(_LINK_CELL.match(cell)) for cell in cells) * 2 > len(cells)
+
+
+def _is_reference_table(lines: list[str], thresholds: GateThresholds) -> bool:
+    """Most lines are rows of a table in words: definitions, parameters, the texts of a diagram.
+    A small table, one that repeats itself, and one of numbers, log lines or code are not."""
+    rows = [(line, cells) for line in lines if (cells := _cells(line))]
+    if len(rows) < thresholds.table_min_rows or len(rows) * 2 <= len(lines):
+        return False
+    text = " ".join(cell for _, cells in rows for cell in cells)
+    if sum(map(str.isdigit, text)) >= sum(map(str.isalpha, text)):
+        return False
+    machine = sum(
+        any(p.match(cell) for cell in cells for p in (_LOG_LINE, _TRACE_LINE, _CODE_LINE))
+        for _, cells in rows
+    )
+    if machine * 2 > len(rows):
+        return False
+    different = {word for word in words(text) if len(word) >= 3}
+    return len(different) >= thresholds.table_min_words
 
 
 def _has_prose(body: str, thresholds: GateThresholds) -> bool:

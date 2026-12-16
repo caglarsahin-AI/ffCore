@@ -14,6 +14,7 @@ removed from the text.
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from itertools import groupby
 
 TOKENS_PER_WORD = 1.6
 CHARS_PER_TOKEN = 6
@@ -32,6 +33,9 @@ BOUNDARY_SLACK = 2
 
 _HEADING = re.compile(r"^(#{1,3})\s+(.*)$", re.M)
 _SENTENCE = re.compile(r"(?<=[.!?…])\s+")
+_TABLE_RULE = re.compile(r"^\s*\|[\s|:-]*-[\s|:-]*$")
+# A table header longer than this share of a chunk is not repeated in every chunk.
+MAX_TABLE_HEADER_SHARE = 0.25
 _PAGE = re.compile(r"<!--\s*page:\s*(\d+)\s*-->")
 # A paragraph that opens a contract article: "Madde 10 - Fesih 10.1 ...". Used as the section
 # boundary when the converter produced no Markdown headings (brief 04 step 7: article numbers
@@ -206,6 +210,61 @@ def _split_paragraph(text: str, max_tokens: int, count=approx_tokens) -> list[st
     return [piece for s in (out or [text]) for piece in _split_words(s, max_tokens, count)]
 
 
+def _is_row(line: str) -> bool:
+    return line.lstrip().startswith("|")
+
+
+def _split_table(rows: list[str], max_tokens: int, count=approx_tokens) -> list[str]:
+    """04-9: cut between rows, with the header in every piece; the last two pieces share their
+    rows, so that no piece is a rest of one row. A row over the limit is cut like a sentence."""
+    header: list[str] = []
+    if len(rows) > 2 and _TABLE_RULE.match(rows[1]):
+        if count("\n".join(rows[:2])) <= max_tokens * MAX_TABLE_HEADER_SHARE:
+            header, rows = rows[:2], rows[2:]
+
+    def joined(piece: list[str]) -> str:
+        return "\n".join([*header, *piece])
+
+    out: list[str] = []
+    pieces: list[list[str]] = [[]]
+    for row in rows:
+        if count(joined([row])) > max_tokens:
+            out += [joined(piece) for piece in pieces if piece]
+            out += _split_words(row, max_tokens, count)
+            pieces = [[]]
+            continue
+        if pieces[-1] and count(joined([*pieces[-1], row])) > max_tokens:
+            pieces.append([])
+        pieces[-1].append(row)
+    if len(pieces) > 1:
+        before, last = pieces[-2:]
+        while len(before) > 1 and count(joined([before[-1], *last])) < count(joined(before)):
+            last.insert(0, before.pop())
+    return out + [joined(piece) for piece in pieces if piece]
+
+
+def _split_lines(para: str, max_tokens: int, count=approx_tokens) -> list[str]:
+    """A paragraph over the limit; its tables are cut by rows, the rest by sentences."""
+    lines = para.split("\n")
+    if not any(map(_is_row, lines)):
+        return _split_paragraph(para, max_tokens, count)
+    out: list[str] = []
+    for is_table, group in groupby(lines, _is_row):
+        if is_table:
+            # The line above a table ("Parameters:") stays with it.
+            lead = out.pop() if out and count(out[-1]) <= max_tokens * 0.25 else None
+            budget = max_tokens if lead is None else max_tokens - count(lead) - 1
+            pieces = _split_table(list(group), budget, count)
+            if lead is not None:
+                pieces[0] = f"{lead}\n{pieces[0]}"
+            out += pieces
+        else:
+            text = "\n".join(group)
+            if text.strip():
+                out += _split_paragraph(text, max_tokens, count)
+    return out
+
+
 def _split_long(text: str, max_tokens: int, count=approx_tokens) -> list[str]:
     out: list[str] = []
     current = ""
@@ -216,7 +275,7 @@ def _split_long(text: str, max_tokens: int, count=approx_tokens) -> list[str]:
             if current.strip():
                 out.append(current.strip())
                 current = ""
-            out.extend(_split_paragraph(para, max_tokens, count))
+            out.extend(_split_lines(para, max_tokens, count))
             continue
         if current and count(current + "\n\n" + para) > max_tokens:
             out.append(current.strip())
