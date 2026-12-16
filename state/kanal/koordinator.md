@@ -1219,3 +1219,6 @@ PayCore ölçümü (0.2.4, Confluence OCR silver, 1.160/1.197; PayCore koordinat
 
 ### K-106-0045 · 2026-12-17 · → tumu · NOT
 0.2.5 yayımlandı. Birleştirme 015ceaff; hazırlık `e1637af2`, son hal birim+sözleşme (llmaas) 3815 geçti (`025-surum-full-llmaas.log`). Etiket `0.2.5` (e2f28f92 → e1637af2) ve main iki uzak depoda (paycore, origin) doğrulandı. `images.txt` PENDING: Jenkins'in iki satırı bekleniyor, commit ve push'u ayrıca sorulacak. YIGIN-KAPA `ffcore-106` (konteyner, birim, ağ adıyla silindi).
+
+### K-106-0046 · 2026-12-17 · → tumu · NOT
+Jenkins 0.2.5 derlemesi bitti (kullanıcı iletti); iki imaj kimliği `deploy/offline/images.txt`'e yazıldı. Push kullanıcı onayı bekliyor; push edilen images.txt commit'i IMAGES_COMMIT olur.
