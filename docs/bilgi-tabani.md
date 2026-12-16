@@ -21,6 +21,23 @@ minutes and lets waiting uploads in between; documents uploaded after it started
 (`make reconvert … PRESET=timeout` tries it again), after a gold rebuild `failed` (the next gold
 rebuild with `FULL=1` does). It is not found by search until then.
 
+One document does not end a rebuild (04-8). An error nobody expected is written on the document as
+`ingest_failed` with the type of the error, never its message, and the rest goes on; the worker log
+counts such documents (`failed=N` for gold). Two things do end it: a database that cannot be
+reached, and five documents in a row that failed because of the vector store or the embedding
+service (`vector_store_error`, `vector_store_unavailable`, `embedding_failed`, …). The job then
+fails with that code, and the documents after the fifth stay as they were. Repair the service and
+start the rebuild again; vectors that were already computed are reused.
+
+A document whose current version could not be converted stays `failed` or `timeout`: a gold rebuild
+does not bring back the text of the version before. Its old silver file stays on disk until the
+document is converted again or deleted, and goes with it.
+
+NUL characters and lone surrogates (half of a broken emoji) are removed from the text, the
+attachment texts, the title and the metadata before silver and the database, because neither can
+hold them. Raw keeps them, and `normalizer_config_id` does not change: such a text never reached
+the index before.
+
 A silver rebuild converts a document's attachments again with it, in the order of its first ingest
 (04-6). An attachment whose raw file is gone is recorded as `file_missing` and the rest goes on; a
 full raw run of its data source brings the file back. The attachments of one document share 20
@@ -300,6 +317,18 @@ re-embeds everything.
 - Vector store: `VECTOR_BACKEND=pgvector` (default, `chunks.embedding` + HNSW) or `qdrant`
   (dense + sparse; compose profile `qdrant`, `QDRANT_URL`, and `qdrant` in
   `ALLOWED_INTERNAL_HOSTS`). No automatic choice and no fallback between them.
+- Qdrant's open files (04-8): Qdrant keeps many files open for each collection. With the common
+  limit of 1024 a load of some thousand documents ends in `vector_store_error` on every later
+  write. The `qdrant` service of the compose file sets 65536. If you run your own Qdrant, give it
+  the same limit: `ulimits: nofile: {soft: 65536, hard: 65536}` in compose,
+  `--ulimit nofile=65536:65536` with `docker run`, `LimitNOFILE=65536` in a systemd unit. Create
+  the container again after the change; a restart keeps the old limit. To check, read the limit
+  and the number in use:
+
+  ```bash
+  docker exec <qdrant container> grep "open files" /proc/1/limits
+  docker exec <qdrant container> sh -c 'ls /proc/1/fd | wc -l'
+  ```
 - Postgres keeps both halves of every embedding whatever the driver: the dense vector in
   `chunks.embedding` and the bge-m3 sparse weights in `chunks.sparse` (04b). A chunk whose text
   and model did not change takes both over at a gold reindex, so Qdrant reuses vectors too.

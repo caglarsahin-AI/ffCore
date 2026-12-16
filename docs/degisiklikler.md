@@ -4,6 +4,28 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-16 · 04-8 · Large loads survive an outage and a bad document
+
+- **Fixed:** when the vector store or the embedding service failed during a data source's silver
+  run, the run still ended as completed, counted the documents as added and did not take them again.
+  They are now errors of the run, the next silver run with **New and changed** takes them again,
+  and five in a row end the run with the code of the failure. A knowledge base rebuild stops by the
+  same rule.
+- **Fixed:** one document with an unexpected error ended the whole rebuild. It is now `failed` with
+  `ingest_failed`, and the rest goes on.
+- **Fixed:** records with a NUL character or a lone surrogate in the text, an attachment, the title
+  or the metadata could not be stored. These characters are removed; raw keeps them.
+- **Fixed:** a full gold rebuild brought back the older text of a document whose new version could
+  not be converted.
+- **Changed:** a file that cannot be converted is now an error of the run (before: counted as
+  added). It is still not converted again until it changes or a full run is started.
+- **Changed:** the `qdrant` service may open 65536 files (`ulimits` in `docker-compose.yml`).
+- **What to do:** create the Qdrant container again (`docker compose up -d qdrant`) before the next
+  large load. If you run your own Qdrant, raise its limit: docs/bilgi-tabani.md "Qdrant's open
+  files". Documents that failed under 0.2.4 are taken by a silver run with **All documents** or a
+  full gold rebuild, not by **New and changed**: 0.2.4 marked them as done.
+- **No change** to the database, the API schema, the `.env` keys or `normalizer_config_id`.
+
 ## 2026-12-15 · 04-7 · Mail noise and the language rule
 
 - **What:** E-mail text (`.msg`, `.eml`, and mails pasted into a record with their header block)
