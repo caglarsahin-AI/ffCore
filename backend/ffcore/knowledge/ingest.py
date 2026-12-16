@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import BinaryIO, Protocol
 
 import yaml
-from sqlalchemy import delete, literal, or_, select, tuple_
+from sqlalchemy import delete, func, literal, or_, select, tuple_
 
 from ffcore.core import db
 from ffcore.core.config import Settings
@@ -940,6 +940,7 @@ class ReindexReport:
     documents: int = 0
     reused: int = 0
     embedded: int = 0
+    failed: int = 0
     # 16-6: where the next slice goes on (opaque); None when the reindex is finished.
     position: str | None = None
     # 16-6 r1: the documents given up after `jobs.ITEM_TIMEOUT_S`.
@@ -1004,9 +1005,13 @@ def _silver_scope(
     return statement
 
 
-async def preset_document_count(kb_id: uuid.UUID, preset: str) -> int:
+async def reindex_document_count(
+    kb_id: uuid.UUID, layer: str, full: bool, preset: str | None = None
+) -> int:
+    """10-5: how many documents a rebuild of the knowledge base takes, by its own selection."""
+    scope_ = _gold_scope(kb_id, full) if layer == "gold" else _silver_scope(kb_id, full, preset)
     async with db.session_scope() as session:
-        return len((await session.execute(_silver_scope(kb_id, False, preset))).all())
+        return await session.scalar(select(func.count()).select_from(scope_.subquery()))
 
 
 async def check_reindex_silver(
@@ -1057,6 +1062,17 @@ async def check_reindex_silver(
     return personnel
 
 
+def _gold_scope(kb_id: uuid.UUID, full: bool):
+    return select(Document.id, Document.created_at).where(
+        Document.kb_id == kb_id,
+        Document.deleted_at.is_(None),
+        Document.silver_path.is_not(None),
+        Document.status.in_(
+            ("indexed",) if not full else ("indexed", "embedding", "chunking", "failed")
+        ),
+    )
+
+
 async def reindex_gold(
     kb_id: uuid.UUID,
     *,
@@ -1067,19 +1083,13 @@ async def reindex_gold(
     document_ids: list[uuid.UUID] | None = None,
     position: str | None = None,
     slice_s: float | None = None,
+    on_progress: Callable[[ReindexReport], Awaitable[None]] | None = None,
 ) -> ReindexReport:
     """`make reindex LAYER=gold`: from silver only, never raw or the source (D3).
     `document_ids` (16, additive) narrows the run to a data source's documents. `slice_s` and
     `position`: see `_reindex_slice` (16-6)."""
     async with db.session_scope() as session:
-        statement = select(Document.id, Document.created_at).where(
-            Document.kb_id == kb_id,
-            Document.deleted_at.is_(None),
-            Document.silver_path.is_not(None),
-            Document.status.in_(
-                ("indexed",) if not full else ("indexed", "embedding", "chunking", "failed")
-            ),
-        )
+        statement = _gold_scope(kb_id, full)
         if document_ids is not None:
             statement = statement.where(Document.id.in_(document_ids))
         rows = (await session.execute(_after(statement, position))).all()
@@ -1088,7 +1098,7 @@ async def reindex_gold(
         return await _gold(document_id, settings=settings, store=store, embed_client=embed_client)
 
     # `failed`: the next full gold rebuild takes the document again.
-    report = await _reindex_slice(rows, one, position, slice_s, "failed")
+    report = await _reindex_slice(rows, one, position, slice_s, "failed", on_progress)
     log.info("reindex gold kb=%s reused=%d embedded=%d", kb_id, report.reused, report.embedded)
     return report
 
@@ -1110,7 +1120,12 @@ def _after(statement, position: str | None):
 
 
 async def _reindex_slice(
-    rows, one, position: str | None, slice_s: float | None, given_up: str = "timeout"
+    rows,
+    one,
+    position: str | None,
+    slice_s: float | None,
+    given_up: str = "timeout",
+    on_progress: Callable[[ReindexReport], Awaitable[None]] | None = None,
 ) -> ReindexReport:
     """16-6: `one` for each (id, created_at) row until `slice_s` is over (None: all of them), at
     least once. `report.position` then says where the next call goes on. A document that takes
@@ -1132,6 +1147,8 @@ async def _reindex_slice(
         else:
             report.reused += result.reused
             report.embedded += result.embedded
+        if on_progress is not None:
+            await on_progress(report)
         if end is not None and n < len(rows) and time.monotonic() >= end:
             until = position.split("|")[0] if position else rows[-1][1].isoformat()
             report.position = f"{until}|{created_at.isoformat()}|{document_id}"
@@ -1152,6 +1169,7 @@ async def reindex_silver(
     document_ids: list[uuid.UUID] | None = None,
     position: str | None = None,
     slice_s: float | None = None,
+    on_progress: Callable[[ReindexReport], Awaitable[None]] | None = None,
 ) -> ReindexReport:
     """`make reindex LAYER=silver`: reconvert from raw (never the source); then gold. Refused
     as a whole when an M3 personnel-data record is in scope without the flag (r2 NOTE-5).
@@ -1177,7 +1195,7 @@ async def reindex_silver(
         )
 
     # `timeout`: `make reconvert PRESET=timeout` takes the document again.
-    return await _reindex_slice(rows, one, position, slice_s, "timeout")
+    return await _reindex_slice(rows, one, position, slice_s, "timeout", on_progress)
 
 
 async def chunk_count(session, document_id: uuid.UUID) -> int:

@@ -3,9 +3,11 @@
 import { RefreshCwIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
-import { ListState } from "@/components/screen";
+import { SELECT } from "@/components/form-parts";
+import { EmptyState, QueryError } from "@/components/screen";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -14,6 +16,15 @@ import { WriteGate } from "@/components/write-gate";
 import { useDeleteDocument, useDocuments } from "@/lib/api/knowledge-queries";
 import type { KbDocument } from "@/lib/api/knowledge-queries";
 import { attachmentUse, documentError, documentLayer, documentsRefetchInterval, gateReason, indexedWithAttachments } from "@/lib/knowledge";
+import { isUnauthenticated } from "@/lib/login-redirect";
+
+const PAGE_SIZES = [20, 50];
+const DOCUMENT_HASH = /^#doc-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/;
+
+function onHashChange(changed: () => void) {
+  window.addEventListener("hashchange", changed);
+  return () => window.removeEventListener("hashchange", changed);
+}
 
 const STATUS_VARIANT = {
   indexed: "secondary",
@@ -24,28 +35,50 @@ const STATUS_VARIANT = {
 
 // Documents of one knowledge base: status, layer, each gate's decision with its reason, converter
 // and time, chunks, version, access. Polls while a document is in flight (shown, not hidden).
+// A page at a time (10-5); `#doc-<id>` in the address opens the page of that document, until the
+// user turns the page (`left`).
 export function DocumentTable({ projectId, kbId }: { projectId: string; kbId: string }) {
   const t = useTranslations("Documents");
   const tState = useTranslations("State");
-  const documents = useDocuments(projectId, kbId);
+  const hash = useSyncExternalStore(onHashChange, () => window.location.hash, () => "");
+  const [page, setPage] = useState({ limit: PAGE_SIZES[0], offset: 0, left: "" });
+  const linked = hash === page.left ? null : (DOCUMENT_HASH.exec(hash)?.[1] ?? null);
+  const documents = useDocuments(projectId, kbId, { limit: page.limit, offset: page.offset, documentId: linked });
+  const list = documents.data;
+  const rows = list?.data;
+  const go = (offset: number, limit = page.limit) => setPage({ limit, offset, left: hash });
+  // The page emptied (a delete, or a rebuild of the list): the last one that has documents.
+  if (list && !documents.isPlaceholderData && list.total > 0 && list.offset >= list.total) {
+    go(Math.floor((list.total - 1) / page.limit) * page.limit);
+  }
+  const found = linked !== null && rows?.some((row) => row.id === linked) ? linked : null;
+  useEffect(() => {
+    if (found) document.getElementById(`doc-${found}`)?.scrollIntoView({ block: "center" });
+  }, [found]);
   const remove = useDeleteDocument(projectId, kbId);
   const report = useReportError();
 
   function onDelete(document: KbDocument) {
     if (!window.confirm(t("deleteConfirm", { name: document.filename }))) return;
+    if (list) go(list.offset); // stay on this page when it was opened by the deleted document's link
     remove.mutate(document.id, { onSuccess: () => toast.success(tState("saved")), onError: report });
   }
 
   return (
     <div className="flex flex-col gap-3">
-      {documentsRefetchInterval(documents.data) !== false && (
+      {documentsRefetchInterval(rows) !== false && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status" data-testid="documents-refreshing">
           <RefreshCwIcon className="size-4 animate-spin" aria-hidden />
           {t("refreshing")}
         </p>
       )}
-      <ListState query={documents} empty={{ title: t("emptyTitle"), body: t("emptyBody") }}>
-        {(rows) => (
+      {(documents.isPending || (documents.isError && isUnauthenticated(documents.error)) || (rows?.length === 0 && list!.total > 0)) && (
+        <p className="text-muted-foreground">{tState("loading")}</p>
+      )}
+      {documents.isError && !isUnauthenticated(documents.error) && <QueryError error={documents.error} />}
+      {list?.total === 0 && <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />}
+      {!documents.isError && list && rows && rows.length > 0 && (
+        <>
           <Table data-testid="documents-table">
             <TableHeader>
               <TableRow>
@@ -65,12 +98,31 @@ export function DocumentTable({ projectId, kbId }: { projectId: string; kbId: st
             </TableHeader>
             <TableBody>
               {rows.map((document) => (
-                <DocumentRow key={document.id} document={document} projectId={projectId} onDelete={onDelete} />
+                <DocumentRow key={document.id} document={document} projectId={projectId} onDelete={onDelete} onLink={() => setPage({ ...page, left: "" })} />
               ))}
             </TableBody>
           </Table>
-        )}
-      </ListState>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span data-testid="documents-range">{t("range", { from: list.offset + 1, to: list.offset + rows.length, total: list.total })}</span>
+            <Button variant="outline" size="sm" disabled={list.offset === 0} onClick={() => go(Math.max(0, list.offset - page.limit))}>
+              {t("previous")}
+            </Button>
+            <Button variant="outline" size="sm" disabled={list.offset + rows.length >= list.total} onClick={() => go(list.offset + page.limit)}>
+              {t("next")}
+            </Button>
+            <label htmlFor="documents-per-page" className="ml-2">
+              {t("perPage")}
+            </label>
+            <select id="documents-per-page" className={`${SELECT} w-20`} value={page.limit} onChange={(e) => go(0, Number(e.target.value))}>
+              {PAGE_SIZES.map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -79,10 +131,12 @@ function DocumentRow({
   document,
   projectId,
   onDelete,
+  onLink,
 }: {
   document: KbDocument;
   projectId: string;
   onDelete: (document: KbDocument) => void;
+  onLink: () => void;
 }) {
   const t = useTranslations("Documents");
   const tAccess = useTranslations("Access");
@@ -129,7 +183,7 @@ function DocumentRow({
           </p>
         )}
         {document.duplicate_of && (
-          <a className="text-sm text-primary underline-offset-4 hover:underline" href={`#doc-${document.duplicate_of}`} data-testid="duplicate-link">
+          <a className="text-sm text-primary underline-offset-4 hover:underline" href={`#doc-${document.duplicate_of}`} onClick={onLink} data-testid="duplicate-link">
             {t("duplicateLink")}
           </a>
         )}

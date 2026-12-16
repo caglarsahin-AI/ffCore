@@ -104,7 +104,7 @@ async def enqueue_reindex(
         )
     if kb_id is None:
         raise CliError(f"knowledge base {project_key}/{kb_key} not found")
-    from ffcore.knowledge import ingest
+    from ffcore.knowledge import ingest, reindex_status
 
     if accept_personnel_data and layer != "silver":
         # FOLLOWUP-172 N2: the flag concerns the silver reconversion only; with gold it would be
@@ -120,13 +120,16 @@ async def enqueue_reindex(
         )
         if accept_personnel_data:
             await _audit_m3_reindex(kb_id, full, personnel)
+    documents = await ingest.reindex_document_count(kb_id, layer, full, preset)
+    args = [str(kb_id), layer, full, accept_personnel_data]
     if preset is not None:
-        return await get_queue(get_settings()).enqueue(
-            "reindex_job", str(kb_id), layer, full, accept_personnel_data, preset
-        )
-    return await get_queue(get_settings()).enqueue(
-        "reindex_job", str(kb_id), layer, full, accept_personnel_data
-    )
+        args.append(preset)
+    job_id = await get_queue(get_settings()).enqueue("reindex_job", *args)
+    async with db.session_scope() as session:
+        # 10-5: the console shows this rebuild too.
+        await reindex_status.queued(session, kb_id, job_id, layer, full, preset, documents)
+        await session.commit()
+    return job_id
 
 
 async def _audit_m3_reindex(kb_id, full: bool, personnel: int) -> None:
