@@ -222,17 +222,19 @@ def test_10_5_failed_documents_are_shown(world, filled, work, monkeypatch):
 
 def test_10_5_a_rebuild_that_breaks_says_so(world, filled, work, monkeypatch):
     async def breaks(rows, one, position, slice_s, given_up="timeout", on_progress=None):
-        # The stop of 04-8: an error with a code leaves the slice.
+        # The stop of 04-8: an error with a code leaves the slice, with the slice's last counts.
         report = ingest.ReindexReport(documents=1)
         await on_progress(report)
-        raise ingest.VectorStoreError("vector_store_unavailable", "secret detail")
+        stop = ingest.VectorStoreError("vector_store_unavailable", "secret detail")
+        stop.report = ingest.ReindexReport(documents=2, failed=1)
+        raise stop
 
     monkeypatch.setattr(ingest, "_reindex_slice", breaks)
     with pytest.raises(ingest.VectorStoreError):
         work(filled, rebuild(world, filled))
     ended = state(world, filled)
     assert (ended["status"], ended["error"]) == ("failed", "vector_store_unavailable")
-    assert ended["done"] == 1 and ended["finished_at"]
+    assert (ended["done"], ended["failed"]) == (2, 1) and ended["finished_at"]
     assert "secret" not in str(ended)
 
 
