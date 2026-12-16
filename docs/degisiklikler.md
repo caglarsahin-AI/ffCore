@@ -36,6 +36,8 @@ if anything.
   base answer, also for a rebuild from the command line.
 - **Fixed:** `documents` in the answer of `POST …/reindex` was the number of all documents; it is
   now the number the rebuild takes.
+- **Fixed:** an upload with `updated_at_source` over the API answered with an error since 0.2.4
+  and stored nothing (BUG-304).
 - **What to do:** one Alembic revision (`10_0001`, adds the nullable column
   `knowledge_bases.last_reindex`); run the migration before the new API and worker start. No new
   `.env.example` key. A rebuild from before the upgrade has no state. Details:
