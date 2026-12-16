@@ -2402,6 +2402,24 @@
       "cancel": "Vazgeç",
       "queued": "Boşaltma sıraya alındı."
     },
+    "progress": {
+      "run": "Süren koşu: {layer} · {mode} · {status}",
+      "label": "Koşunun ilerlemesi",
+      "processed": "{listed, number} öğe işlendi; toplam, koşu bitince belli olur",
+      "processedOf": "{listed, number} / {total, number} öğe işlendi",
+      "processedPercent": "{listed, number} / {total, number} öğe işlendi (%{percent})",
+      "errors": "Şu ana kadar {count, number} hata",
+      "documents": "Bu kaynağın belgeleri",
+      "unavailable": "Belgelerin durumu okunamadı.",
+      "states": {
+        "indexed": "İndekslendi",
+        "in_progress": "Bekliyor ya da işleniyor",
+        "failed": "Başarısız",
+        "timeout": "Süresi doldu",
+        "skipped": "Kontrolde atlandı",
+        "not_loaded": "Yüklenmedi"
+      }
+    },
     "runs": {
       "emptyTitle": "Henüz koşu yok",
       "emptyBody": "Kaynağı bir kez senkronlayın; her katmanın koşusu burada listelenir.",
@@ -2426,6 +2444,7 @@
         "failed": "Başarısız",
         "cancelled": "İptal edildi"
       },
+      "processed": "İşlenen",
       "added": "Eklenen",
       "updated": "Güncellenen",
       "unchanged": "Değişmeyen",

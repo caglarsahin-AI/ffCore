@@ -212,6 +212,8 @@ class SyncRun(Base):
     )
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # 10-6: how many items the run will do; null when it cannot know (a raw delta, an emptying run).
+    total: Mapped[int | None] = mapped_column(Integer)
     listed: Mapped[int] = mapped_column(Integer, server_default=sql_text("0"))
     added: Mapped[int] = mapped_column(Integer, server_default=sql_text("0"))
     updated: Mapped[int] = mapped_column(Integer, server_default=sql_text("0"))

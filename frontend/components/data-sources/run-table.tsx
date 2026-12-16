@@ -44,6 +44,7 @@ export function RunTable({ projectId, sourceId, running }: { projectId: string; 
               <TableHead>{t("started")}</TableHead>
               <TableHead>{t("layer")}</TableHead>
               <TableHead>{t("status")}</TableHead>
+              <TableHead className="text-right">{t("processed")}</TableHead>
               <TableHead className="text-right">{t("added")}</TableHead>
               <TableHead className="text-right">{t("updated")}</TableHead>
               <TableHead className="text-right">{t("unchanged")}</TableHead>
@@ -72,6 +73,9 @@ export function RunTable({ projectId, sourceId, running }: { projectId: string; 
                   <TableCell>
                     <Badge variant={runVariant(run.status)}>{t(`statuses.${run.status as "queued"}`)}</Badge>
                     {run.error && <div className="font-mono text-xs text-destructive">{run.error}</div>}
+                  </TableCell>
+                  <TableCell className="text-right font-mono whitespace-nowrap" data-testid={`run-processed-${run.id}`}>
+                    {run.total == null ? run.listed : `${run.listed} / ${run.total}`}
                   </TableCell>
                   <TableCell className="text-right font-mono">{run.added}</TableCell>
                   <TableCell className="text-right font-mono">{run.updated}</TableCell>
@@ -119,7 +123,7 @@ export function RunTable({ projectId, sourceId, running }: { projectId: string; 
                 </TableRow>
                 {open === run.id && (
                   <TableRow>
-                    <TableCell colSpan={11}>
+                    <TableCell colSpan={12}>
                       <ul className="flex flex-col gap-1 text-sm" data-testid="data-source-run-errors">
                         {run.errors.map((error, k) => (
                           <li key={k}>

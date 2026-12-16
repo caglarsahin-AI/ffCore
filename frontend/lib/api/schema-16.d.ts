@@ -190,6 +190,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/data-sources/{source_id}/document-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count the source's documents by state
+         * @description For whoever reads the item list, which names every item with its document's state.
+         */
+        get: operations["document_status_api_v1_projects__project_id__data_sources__source_id__document_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/data-sources/{source_id}/acl-mappings": {
         parameters: {
             query?: never;
@@ -557,6 +577,38 @@ export interface components {
             /** Detail */
             detail?: string | null;
         };
+        /**
+         * SourceDocumentStatus
+         * @description The source's active items by the state of their document; the states add up to `items`.
+         */
+        SourceDocumentStatus: {
+            /** Items */
+            items: number;
+            /** Indexed */
+            indexed: number;
+            /**
+             * Skipped
+             * @description A gate skipped the document.
+             */
+            skipped: number;
+            /**
+             * Failed
+             * @description The document failed, or the latest silver run failed the item before it had a document.
+             */
+            failed: number;
+            /** Timeout */
+            timeout: number;
+            /**
+             * In Progress
+             * @description Being processed, or waiting for its first silver run.
+             */
+            in_progress: number;
+            /**
+             * Not Loaded
+             * @description Not in the knowledge base: skipped or not readable at the source, or the document was deleted by hand.
+             */
+            not_loaded: number;
+        };
         /** SourceItemList */
         SourceItemList: {
             /** Data */
@@ -693,7 +745,15 @@ export interface components {
             started_at: string | null;
             /** Ended At */
             ended_at: string | null;
-            /** Listed */
+            /**
+             * Total
+             * @description How many items the run will do; `listed` of them are done. Null when it is not known: a raw delta, an emptying run, a run that has not started.
+             */
+            total?: number | null;
+            /**
+             * Listed
+             * @description Items done so far; while the run works all counters are a few seconds old.
+             */
             listed: number;
             /** Added */
             added: number;
@@ -1613,6 +1673,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SourceItemList"];
+                };
+            };
+            /** @description Invalid request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not authenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Role or access mode not sufficient, or cross-origin request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body or parameters failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    document_status_api_v1_projects__project_id__data_sources__source_id__document_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceDocumentStatus"];
                 };
             };
             /** @description Invalid request. */

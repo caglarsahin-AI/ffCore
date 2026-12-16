@@ -1,4 +1,4 @@
-import type { DataSource, RunStatus } from "@/lib/api/data-sources-queries";
+import type { DataSource, RunStatus, SourceDocumentStatus, SyncRun } from "@/lib/api/data-sources-queries";
 import { WARNING_DECISIONS } from "@/lib/api/data-sources-queries";
 
 type Variant = "default" | "secondary" | "outline" | "destructive";
@@ -22,6 +22,21 @@ export function runVariant(status: RunStatus): Variant {
   if (status === "cancelled") return "outline";
   return "default"; // queued / running
 }
+
+// How far a run is, in whole percent; null while nobody knows how much it has to do. The source
+// may have grown since it was counted.
+export function runPercent(run: Pick<SyncRun, "listed" | "total">): number | null {
+  return run.total ? Math.min(100, Math.floor((run.listed / run.total) * 100)) : null;
+}
+
+export const DOCUMENT_STATES: readonly { name: Exclude<keyof SourceDocumentStatus, "items">; trouble?: boolean }[] = [
+  { name: "indexed" },
+  { name: "in_progress" },
+  { name: "failed", trouble: true },
+  { name: "timeout", trouble: true },
+  { name: "skipped" },
+  { name: "not_loaded" },
+];
 
 // A prune decision that needs the admin's eye (D4): refused, counts differ, or deleting failed.
 export function isWarningDecision(decision: string | null | undefined): boolean {

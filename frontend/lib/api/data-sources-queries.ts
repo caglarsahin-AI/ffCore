@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema-16";
@@ -16,6 +17,7 @@ export type DataSourceUpdate = S["DataSourceUpdate"];
 export type SourceConnectionTest = S["SourceConnectionTest"];
 export type SyncRequest = S["SyncRequest"];
 export type SyncRun = S["SyncRunOut"];
+export type SourceDocumentStatus = S["SourceDocumentStatus"];
 export type SourceItem = S["SourceItemOut"];
 export type SourceItemList = S["SourceItemList"];
 export type AclMapping = S["AclMappingOut"];
@@ -50,6 +52,7 @@ export const dataSourceKeys = {
   list: (projectId: string) => ["projects", projectId, "data-sources"] as const,
   one: (projectId: string, id: string) => ["projects", projectId, "data-sources", id] as const,
   runs: (projectId: string, id: string) => ["projects", projectId, "data-sources", id, "runs"] as const,
+  documents: (projectId: string, id: string) => ["projects", projectId, "data-sources", id, "document-status"] as const,
   run: (projectId: string, id: string, runId: string) =>
     ["projects", projectId, "data-sources", id, "runs", runId] as const,
   items: (projectId: string, id: string, filter: ItemFilter) =>
@@ -86,6 +89,30 @@ export function useSyncRuns(projectId: string, id: string, running: boolean) {
     queryFn: () => api<S["SyncRunList"]>("GET", `${base(projectId)}/${id}/runs?limit=50`).then((r) => r.data),
     refetchInterval: running ? RUNNING_POLL_MS : false,
   });
+}
+
+export function useSourceDocumentStatus(projectId: string, id: string, running: boolean) {
+  return useQuery({
+    queryKey: dataSourceKeys.documents(projectId, id),
+    queryFn: () => api<SourceDocumentStatus>("GET", `${base(projectId)}/${id}/document-status`),
+    refetchInterval: running ? RUNNING_POLL_MS : false,
+  });
+}
+
+// The polling stops with the last run: what it left is read once more, else the page would keep
+// the numbers from a few seconds before its end (10-6). Two runs in a row are two endings.
+export function useRefreshAfterRun(projectId: string, source: DataSource) {
+  const client = useQueryClient();
+  const last = useRef<string | undefined>(undefined);
+  const current = source.active_run?.id;
+  useEffect(() => {
+    if (last.current !== undefined && last.current !== current) {
+      for (const part of ["runs", "document-status", "items"]) {
+        void client.invalidateQueries({ queryKey: [...dataSourceKeys.one(projectId, source.id), part] });
+      }
+    }
+    last.current = current;
+  }, [client, projectId, source.id, current]);
 }
 
 export function useSyncRun(projectId: string, id: string, runId: string | null) {

@@ -1202,6 +1202,13 @@ def _gold_scope(kb_id: uuid.UUID, full: bool):
     )
 
 
+async def count_gold(kb_id: uuid.UUID, full: bool, document_ids: list[uuid.UUID]) -> int:
+    """How many of these documents a gold run takes (10-6)."""
+    scope = _gold_scope(kb_id, full).where(Document.id.in_(document_ids))
+    async with db.session_scope() as session:
+        return await session.scalar(select(func.count()).select_from(scope.subquery())) or 0
+
+
 async def reindex_gold(
     kb_id: uuid.UUID,
     *,

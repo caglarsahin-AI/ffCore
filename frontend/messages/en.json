@@ -2402,6 +2402,24 @@
       "cancel": "Cancel",
       "queued": "Emptying queued."
     },
+    "progress": {
+      "run": "Running now: {layer} · {mode} · {status}",
+      "label": "Progress of the run",
+      "processed": "{listed, number} items done; how many there are is known at the end",
+      "processedOf": "{listed, number} of {total, number} items done",
+      "processedPercent": "{listed, number} of {total, number} items done ({percent}%)",
+      "errors": "{count, plural, one {# error} other {# errors}} so far",
+      "documents": "Documents of this source",
+      "unavailable": "The state of the documents could not be read.",
+      "states": {
+        "indexed": "Indexed",
+        "in_progress": "Waiting or in progress",
+        "failed": "Failed",
+        "timeout": "Timed out",
+        "skipped": "Skipped by a check",
+        "not_loaded": "Not loaded"
+      }
+    },
     "runs": {
       "emptyTitle": "No runs yet",
       "emptyBody": "Sync the source once; each layer's run is listed here.",
@@ -2426,6 +2444,7 @@
         "failed": "Failed",
         "cancelled": "Cancelled"
       },
+      "processed": "Processed",
       "added": "Added",
       "updated": "Updated",
       "unchanged": "Unchanged",

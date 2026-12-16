@@ -69,6 +69,7 @@ from ffcore.sources.base import ItemRef, RawPayload, SourceError, SourceSpec
 log = logging.getLogger("ffcore.sources")
 
 CANCEL_CHECK_EVERY = 20
+PROGRESS_EVERY_S = 5.0  # how often a running run shows its counters (10-6)
 PAYLOAD = "payload"
 DOC_DIR = "doc"
 PAGE = "_page"
@@ -115,6 +116,39 @@ class Stats:
             "unchanged": self.unchanged,
             "errors": self.errors,
         }
+
+
+class _Shown:
+    """10-6: the counters of a run at work, written for whoever watches it, at most every
+    `PROGRESS_EVERY_S`. Only for display: a write that fails is logged and the run goes on; the
+    counters that count are written when the slice or the run ends."""
+
+    def __init__(self, run_id: uuid.UUID) -> None:
+        self.run_id, self.at = run_id, time.monotonic()
+
+    async def start(self, stats: Stats, total: int | None) -> None:
+        """Once per run, when it knows what it will do."""
+        await self._write({**stats.columns(), "total": total})
+
+    async def __call__(self, stats: Stats) -> None:
+        if time.monotonic() - self.at >= PROGRESS_EVERY_S:
+            await self._write(stats.columns())
+            self.at = time.monotonic()
+
+    async def _write(self, values: dict) -> None:
+        try:
+            async with db.session_scope() as session:
+                await session.execute(
+                    update(SyncRun)
+                    .where(SyncRun.id == self.run_id, SyncRun.status == "running")
+                    .values(**values)
+                    .execution_options(synchronize_session=False)
+                )
+                await session.commit()
+        except Exception as exc:
+            log.warning(
+                "source_progress_not_written run=%s error=%s", self.run_id, type(exc).__name__
+            )
 
 
 def _item_errors(stats: Stats) -> bool:
@@ -407,6 +441,9 @@ async def _raw(ctx: _RawContext, *, store: VectorStore, ingest_queue) -> dict:
     if run.mode == "delta" and state is not None and state.cursor:
         since = state.cursor if token else datetime.fromisoformat(state.cursor)
     listing_ok, cancelled, listing_error = True, False, None
+    shown = _Shown(run.id)
+    # Only a listing of the whole source has the source's count as its total.
+    await shown.start(stats, count_before if since is None else None)
     try:
         n = 0
         async for item in ctx.driver.list_changes(since):
@@ -415,6 +452,7 @@ async def _raw(ctx: _RawContext, *, store: VectorStore, ingest_queue) -> dict:
                 cancelled = True
                 break
             await _raw_item(ctx, item)
+            await shown(stats)
     except Exception as exc:  # the listing broke: no deletion, no cursor move
         listing_ok = False
         listing_error = exc.code if isinstance(exc, SourceError) else "listing_failed"
@@ -1233,7 +1271,7 @@ async def run_layer(
 
 
 # What a silver run works on.
-_SILVER_ITEMS = (
+SILVER_ITEMS = (
     SourceItem.state == "active",
     SourceItem.gate0_status == "ok",
     SourceItem.raw_path.is_not(None),
@@ -1243,7 +1281,7 @@ _SILVER_ITEMS = (
 async def _silver_items(source_id: uuid.UUID, full: bool, after: str | None) -> list[SourceItem]:
     """The items a silver run still has to do, in the one order every slice uses."""
     async with db.session_scope() as session:
-        statement = select(SourceItem).where(SourceItem.data_source_id == source_id, *_SILVER_ITEMS)
+        statement = select(SourceItem).where(SourceItem.data_source_id == source_id, *SILVER_ITEMS)
         if after is not None:
             statement = statement.where(SourceItem.external_id > after)
         if not full:
@@ -1261,7 +1299,7 @@ async def _open_items(source_id: uuid.UUID) -> None:
     async with db.session_scope() as session:
         await session.execute(
             update(SourceItem)
-            .where(SourceItem.data_source_id == source_id, *_SILVER_ITEMS)
+            .where(SourceItem.data_source_id == source_id, *SILVER_ITEMS)
             .values(silver_hash=None)
             .execution_options(synchronize_session=False)
         )
@@ -1280,6 +1318,9 @@ async def _silver(
         if run.mode == "full" and progress.after is None:
             await _open_items(source.id)
         items = await _silver_items(source.id, run.mode == "full", progress.after)
+        shown = _Shown(run.id)
+        if progress.after is None:
+            await shown.start(stats, len(items))
         for n, item in enumerate(items, 1):
             if n > 1 and await _cancel_requested(run.id):
                 raise _Cancelled()
@@ -1307,6 +1348,7 @@ async def _silver(
                     stats.updated += 1
             stats.listed += 1
             progress.after = item.external_id
+            await shown(stats)
             if infrastructure and progress.in_a_row >= ingest.MAX_INFRASTRUCTURE_ERRORS:
                 raise SourceError(code, f"{progress.in_a_row} documents in a row")
             if end is not None and n < len(items) and time.monotonic() >= end:
@@ -1415,10 +1457,33 @@ async def _source_documents(source_id: uuid.UUID) -> dict[uuid.UUID, str]:
         return {document_id: external_id for document_id, external_id in rows}
 
 
+def _with_gold(stats: Stats, report: ingest.ReindexReport, documents: dict) -> Stats:
+    """The run's counters together with those of the slice at work."""
+    errors = {**dict.fromkeys(report.timeouts, "item_timeout"), **report.errors}
+    both = replace(
+        stats,
+        listed=stats.listed + report.documents,
+        updated=stats.updated + report.documents - len(errors),
+        reused=stats.reused + report.reused,
+        errors=list(stats.errors),
+    )
+    for document_id, code in errors.items():
+        both.error(documents[document_id], code)
+    return both
+
+
 async def _gold(run, source, stats, settings, store, embed_client, progress, slice_s) -> bool:
     """One slice of the source's documents; True when documents are left."""
     documents = await _source_documents(source.id)
-    stopped = None
+    stopped, shown = None, _Shown(run.id)
+    if progress.after is None:
+        await shown.start(
+            stats, await ingest.count_gold(source.kb_id, run.mode == "full", list(documents))
+        )
+
+    async def on_progress(report: ingest.ReindexReport) -> None:
+        await shown(_with_gold(stats, report, documents))
+
     try:
         report = await ingest.reindex_gold(
             source.kb_id,
@@ -1429,15 +1494,12 @@ async def _gold(run, source, stats, settings, store, embed_client, progress, sli
             document_ids=list(documents),
             position=progress.after,
             slice_s=slice_s,
+            on_progress=on_progress,
         )
     except ingest.ReindexStopped as exc:
         stopped, report = exc, exc.report
-    errors = {**dict.fromkeys(report.timeouts, "item_timeout"), **report.errors}
-    stats.listed += report.documents
-    stats.updated += report.documents - len(errors)
-    for document_id, code in errors.items():
-        stats.error(documents[document_id], code)
-    stats.reused += report.reused
+    for name, value in _with_gold(stats, report, documents).columns().items():
+        setattr(stats, name, value)
     if stopped is not None:
         raise SourceError(stopped.code, str(stopped))
     progress.after = report.position
