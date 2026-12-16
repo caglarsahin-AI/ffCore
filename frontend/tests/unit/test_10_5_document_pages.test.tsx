@@ -159,7 +159,7 @@ describe("test_10_5_reindex_status", () => {
   it.each([
     [{ layer: "gold", full: false }, "Indexed documents only"],
     [{ layer: "silver", full: true }, "All documents"],
-    [{ layer: "silver", full: false }, "Failed, timed-out and waiting documents only"],
+    [{ layer: "silver", full: false }, "Failed, timed-out, waiting and unfinished documents only"],
     [{ layer: "silver", preset: "timeout" }, "timeout"],
   ])("names the documents of %o", (over, text) => {
     view(over);
