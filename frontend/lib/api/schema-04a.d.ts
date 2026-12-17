@@ -163,8 +163,8 @@ export interface paths {
          * Cancel Reindex
          * @description FOLLOWUP-323, as a data source run's cancel: a rebuild nobody works on (queued, its next
          *     slice waiting in the queue, or abandoned) is cancelled at once; one at work stops after its
-         *     current document (`cancel_requested`). The documents done are rebuilt, the rest keep their earlier layer.
-         *     409 `reindex_not_running` when no rebuild is open.
+         *     current document (`cancel_requested`). The documents done are rebuilt, the rest keep their
+         *     earlier layer. 409 `reindex_not_running` when no rebuild is open.
          */
         post: operations["cancel_reindex_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_cancel_post"];
         delete?: never;
