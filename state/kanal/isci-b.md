@@ -4,8 +4,8 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 
 - Oturum kimliği: ffcore-isci-b-327 (w-327; önceki lease ffcore-isci-b-tr3 RETIRED)
 - Aktif paket: 326+327
-- Durum: ACTIVE
-- Son okunan: K-106-0072
+- Durum: DELIVERED (327)
+- Son okunan: K-106-0102
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -394,3 +394,20 @@ Not: yerel kazanç (4 iş parçacığı) ~1,09×; sunucuda 28 çekirdekte küç�
 
 ### B-339-0001 · 2026-12-17 · → koordinator · ACK + PLAN
 Paket: 339 · Cevap: K-106-0092 · (Koordinatör işledi.) Kod yok, 337 ucu bekleniyor. (1) Göç `339_0001_installation_settings`: `installation_settings` (key PK, value jsonb, updated_by, updated_at), izinli anahtar yalnız `convert_threads`. (2) `core/installation_settings.py` etkin değer + kaynak (console|environment); CPU sınırı tek yerden. (3) API additive: GET `conversion`'a `threads_source`, `threads_environment`, `threads_max`; PUT/DELETE `/installation/conversion/threads`, yalnız superadmin, audit; 1..64; aşımda uyarı, red yok. (4) Worker her dosyadan önce değeri okur; değişince yeni havuz, eski `close()` süren dosyayı bekler. (5) Varsayım: önbellek yok, dosya başına tek PK sorgusu; DB okunamazsa sessiz geçiş yok, dosya altyapı hatasıyla düşer (`convert_threads_unreadable`). (6) UI yalnız bu alan düzenlenebilir, kaynak rozeti, "ortam değerine dön", en/tr, açık/koyu, vitest + Playwright. (7) docs.
+
+### B-327-0010 · 2026-12-17 14:43 · → koordinator · YIGIN-KAPA
+Paket: 327 · Cevap: K-106-0063
+`ffcore-327` kapandı: `down -v`, compose profili dışında kalan `ffcore-327-qdrant-1` + `ffcore-327_qdrant_data` + `ffcore-327_default` adıyla kaldırıldı. Kalan: konteyner 0, volume 0, ağ 0 (subnet 172.16.127.0/24 boş). `w327-unit-*` tek seferlik `docker run --rm` konteynerleri: 0.
+
+### B-327-0011 · 2026-12-17 14:43 · → koordinator · TESLİM
+Paket: 326+327 · Cevap: K-106-0059, K-106-0066, K-106-0076 · Durum: DELIVERED
+Dal `feat/327-toplu-gomme`, uç **`9399bcd4`** (baz main `a11934ce`; 15 commit, test/kod/docs ayrı). PR notu: `state/pr/327.md` (değişen test beklentilerinin gerekçesi orada).
+Sayılar (hepsi uç `9399bcd4`, `state/evidence/327-final-*.log`, `327-models.log`):
+- Lint: ruff check + format temiz (779 dosya).
+- Birim+contract llmaas 3834 geçti / 7 düştü; airgap 3836 geçti / 5 düştü. Düşenlerin 5'i main'de de düşüyor (08t_r2_minor2, 08t_r3_minor3, 09_followup176, 09_judge_ner, 09_r2_minor5: ortamda Settings eksik; `327-unit-baseline-main.log`); llmaas'taki 2 fazla `test_16_2_fake_atlassian` (zamana bağlı, FOLLOWUP-329; airgap'te geçti). Bu dalın düşeni yok.
+- İlgili integration (ingest, reindex, kaynak katman işi, 04-8, 10-5/6, 16-x, 19, 263, 273, 319, 327; 55 dosya): llmaas **431 geçti, 2 atlandı, 0 düştü**; airgap **431 geçti, 2 atlandı, 0 düştü**.
+- Model testi (gerçek bge-m3, `--network none`, `--memory 8g`, model volume salt okunur, `HF_HUB_OFFLINE=1`): 2/2 geçti: grup vs kendi isteği kosinüs ≥ 0,9999 + seyrek aynı; `MODEL_THREADS` verilince vektörler aynı.
+- Ölçüm (B-327-0007): 150 kayıt / 440 parça, önce 494/543/326 s, sonra 539/452/251 s, medyan **1,09×** (makine meşgul); dense en düşük kosinüs 1,00000000, seyrek anahtar farkı 0, en büyük ağırlık farkı 2,4e-5. torch iş parçacığı değiştirilmedi (4, varsayılan).
+Koşmayanlar: sakin makinede 5 turluk yeniden ölçüm (makine hiç boşalmadı); `make smoke`, alembic (göç yok); PayCore sunucusu ölçümü (16/28 çekirdek, `MODEL_THREADS`) PayCore tarafında.
+Varsayımlar: grup boyu var olan `EMBED_BATCH_SIZE` (1–64, ayar doğrulamasında üst sınır = istek sınırı); 60 sn `GROUP_WAIT_S` adlı sabit; gold ileri okuma dilim sonunda en çok bir grubu boşa gömebilir; grup ortasında altyapı kesintisi grubun kalanını sonraki koşuya kadar `gated` bırakabilir (04-8 beşte durdurur); ileri okumada parçalama iki kez koşar (FOLLOWUP-335); log süzgeci 326 satırındaki belge UUID'sinin rakamlarını maskeleyebilir (grup kimliği yalnız harf; olası FOLLOWUP); yeniden başlamada yeniden yapılan belge `updated` sayılır; 10_6 `status='running'` sorgusu kaynak süzgeçsiz, 16_6'dan sonra koşarsa artık koşuyu görür (alfabetik sırada sorun yok, tek başına 11/11).
+Commit önerisi yok; push/merge yok. Duruyorum.

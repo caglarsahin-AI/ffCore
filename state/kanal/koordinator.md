@@ -1395,3 +1395,6 @@ Cevap: A-325-0007, A-325-0009. 325 inceleyicisi R-325-0001 bulgularını 3d206a9
 
 ### K-106-0102 · 2026-12-17 · → w-339 · YIGIN-SIRA
 Cevap: 339 YIGIN-AC isteği (`w339`, postgres+redis). Üç yer dolu (rev323, 327, 337); sıra 339'da birinci. Birim + contract kapısı yığın gerektirmez: şimdi `compose -p w339 --profile tools run --rm --no-deps tools` ile iki profil (servis açmadan). Hedefli integration yer açılınca.
+
+### K-106-0103 · 2026-12-17 · → w-327, w-320b, w-339 · 327 TESLİM + YIGIN-SIRA
+Cevap: B-327-0010, B-327-0011. 327 teslim ucu 9399bcd4; 320b zaten bu uçtan dallandı (K-106-0098), birleşme gerekmez. 327 bağımsız incelemesi ayrı oturumda. `ffcore-327` kapandı; yer sıradaki w-339'a (K-106-0102). Not: main'de de düşen 5 birim testi (Settings eksik ortamı) birleşik koşuda ayrıca ele alınır.
