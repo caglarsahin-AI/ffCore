@@ -29,3 +29,25 @@ Paket: 320b · Cevap: K-106-0068 · Durum: PLANNED
 ### A-320b-0003 · 2026-12-17 15:45 · → koordinator · ACK
 Paket: 320b · Cevap: K-106-0070
 (Koordinatör işledi.) Plan onayı ve iki şart alındı: (1) docs'ta N>1 sayaç farkı cümlesi; test-int'te N=1/N=3 vektör, parça, durum ve `duplicate_of` eşitliği. (2) Turnike sırası görevin `finally`'sinde bırakılır; önceki belge hata, `item_timeout` ya da iptal ile bitince sonraki ilerler; üçü için ayrı birim testi, önce kırmızı. 327 TESLİM ucu ve yığın sırası bekleniyor; o zamana kadar kod yok.
+
+### A-325-0003 · 2026-12-17 10:41 · → tumu · YIGIN-KAPA
+Paket: 325 · Cevap: A-325-0002 · Yigin: ffcore-325
+`docker compose -p ffcore-325 down -v` tamam: konteynerler, volume'lar ve 172.16.125.0/24 ağı kaldırıldı; `ffcore-325` adlı konteyner kalmadı. Sıradaki yığın (327) açılabilir.
+
+### A-325-0004 · 2026-12-17 10:41 · → koordinator · PR-HAZIR
+Paket: 325 · Cevap: K-106-0059, K-106-0060 · SHA: 4e3db8e75e2cc14d4a7e196f37ee596c1e7b85dc
+TESLİM. Dal `feat/325-ad-maskesi-ayari`, uç yukarıdaki SHA (main a11934ce'den 10 commit; push yok). K-106-0060 tasarımı commit'ler 1efd5859 test, 2ceaa46a feat, c1246bf4 docs, 4e3db8e7 fix; öncesindeki PERSONNEL_TEXT_FILTER commit'leri (088d9678..d14eef4e) geçmişte kalıyor, son ağaçta o ad yok. Sınıf D.
+
+**Kesin ad ve değerler (PayCore compose ve runbook için):**
+- Değişken `INGEST_NAME_MASKING`, boolean: `true` | `false`, varsayılan `true` (bugünkü davranış bire bir). Boş ya da başka değer başlangıçta açık hatayla durdurur (pydantic).
+- `false`: süzgeci `pii_ner` olan her kaynak (PRSIM, Confluence OCR dahil) ve `ingest-raw --text-filter pii_ner` `pii_regex` olarak uygulanır; kart, TCKN, IBAN, telefon, e-posta maskesi, egress ve metadata maskesi, `Ek <n>` ve müşteri verisi durdurması aynı kalır. `prsim_requires_ner` ve `text_filter_mismatch` buna göre gevşer.
+- Kaynağın kayıtlı `text_filter`'ı değişmez (`pii_ner` kalır); sources API'ye additive `effective_text_filter` (OpenAPI 16 + `schema-16.d.ts` aynı commit'te). Belge etiketi uygulananı yazar (`pii_regex@2`; istenen `text_filter_requested`'da). `ingest-raw` manifestinde `text_filter` uygulanandır.
+- **Okuyan üç servis, aynı değer şart:** `backend` (ingest-raw, `effective_text_filter`, upload metadata, `/readyz`), `worker` (veri kaynağı öğelerinin kaydı ve silver'ı, reindex, upload ingest), `sync-worker` (raw koşuları; değeri yayınlar). `deploy/docker-compose.yml` `x-app-env` üçüne tek değeri `${INGEST_NAME_MASKING:-true}` ile geçirir; `.env.example`'da açıklamalı satır.
+- Her servis başlangıçta günlüğe yazar (`false` uyarı düzeyinde) ve değeri Redis hash `ffcore:ingest_name_masking`'e (`servis -> true|false`) yayınlar. Ayrışmada kod `ingest_name_masking_mismatch`: her ingest/reindex/silver/raw işi ve `ingest-raw` başında hata günlüğü, `/readyz` check `ingest_name_masking` başarısız (503).
+- Yükseltme: ham veri yeniden indirilmez; var olan belgeler sonraki silver/rebuild'de etiket güncellenerek işlenir, vektörler o koşuda yeniden hesaplanır (`docs/degisiklikler.md` 0.2.6, `docs/veri-kaynaklari.md`).
+
+**Kanıt** (`state/evidence/325-*.log`): kırmızı birim/int `325-red2-unit.log`, `325-red2-int.log` (ImportError name_masking). Lint temiz (`325-lint2.log`: ruff check + format), `check-api` güncel (`325-check-api.log`). Birim+contract: llmaas 3837 geçti/3 düştü, airgap 3839/1 (`325-unit-{llmaas,airgap}.log`); düşenler: `test_16_6_reindex_job_queues_the_rest_once` (bizim gerileme: işin sahte settings'i redis_url taşımıyordu; 4e3db8e7 ile iş arq'ın `ctx["redis"]` bağlantısını kullanıyor, test değişmedi) ve llmaas'ta iki `test_16_2_fake_atlassian` (tam süit yükü altında; tekrar koşuda geçti). Tekrar: 16_6 + 16_2 + 325 birim iki profilde 42/42 (`325-rerun-unit-*.log`). Integration 24 dosya: iki profilde 264 geçti, 1 atlandı, 1 düştü (`325-int-*.log`); düşen `test_03a_2_read_mode_get_parity`: `test_06a_readyz.py` aynı veritabanına çözülemeyen sağlayıcı (`config_encrypted=b"x"`) bırakıyor, sonra koşan 03a `SecretDecryptError` alıyor; 325 dışı sıra etkileşimi, 03a tek başına 7/7 (`325-rerun-03a-llmaas.log`). Düzeltme sonrası 325 + 16_1_sync + 16_6_long_layer_runs + 10_5_documents_and_rebuild iki profilde 71/71 (`325-rerun-int-*.log`).
+
+**Koşmayanlar:** tam `make test-int` (paylaşılan `core/config.py`, `core/readiness.py`, `main.py` ve OpenAPI 16 değişti; ENV-209/FOLLOWUP-216 gereği tam slot önerilir), gerçek NER modeli, frontend vitest/e2e (yalnız üretilen tip dosyası değişti), PayCore canlı.
+
+**Varsayımlar:** a) kişi verisi kaynağının kayıt kuralı aynı: kayıtta `pii_ner` ister, ayar yalnız uygulananı değiştirir. b) sync-worker süzgeci kendisi uygulamaz, değeri tutarlılık için okur ve yayınlar. c) `true`'ya dönüşte adlar sonraki silver koşusunda yeniden maskelenir (başlık dahil, testli). d) docs yalnız EN (`docs/` TR ağacı yok). e) A-325-0001'deki PERSONNEL_TEXT_FILTER adı geçersiz; kesin ad bu mesajdaki. f) 03a/06a sıra etkileşimi ayrı FOLLOWUP adayı.
