@@ -1529,3 +1529,6 @@ Cevap: R-339-0005 (APPROVE B0 M0 m1 N3; tepe ≤ size üç durumda, süren dosya
 
 ### K-106-0145 · 2026-12-18 · → rev339 · R-339-0006 KISA FARK KONTROLÜ
 de360853..c01cdc93: NIT-1 used == live, kill_group güvenliği, docs bağlantı sayıları. Yalnız birim.
+
+### K-106-0146 · 2026-12-18 · → kayıt · R-339-0006 APPROVE
+R-339-0006 (de360853..c01cdc93) APPROVE B0 M0 m0 N1: NIT-1 kapandı (live=0 used=0), kill_group doğru gruba, bağlantı sayıları koda uyuyor (toplam 95, max_connections 200 yeter). Kuramsal NIT (size>1'de `_cleanup` lideri önce toplayabilir, pid sarması gerekir) FOLLOWUP-343'e docstring notu. Tüm incelemeler APPROVE; main koşulu yalnız birleşik dal TESLİM'i.

@@ -1,0 +1,15 @@
+R5_1A peak=3 live=2 used=2
+.R5_1B peak=3 in_flight=3
+.R5_1C peak=3 live=2 used=2
+.......R5_4D live=1 used=0
+.R5_4E killpg_calls=[]
+.RETRY code=worker_died pids=[] alive=0 used=0
+.RETRY code=convert_memory_limit pids=[] alive=0 used=0
+.TEXTLAYER pids=[] alive=0 used=0
+.P2SHAPE result='ok' pids=[] alive=0 used=0
+.R6_OWNED exc=ValueError live=0 used=0
+.R6_OWNED exc=RuntimeError live=0 used=0
+.R6_OWNED exc=KeyboardInterrupt live=0 used=0
+.R6_DIED order=[('killpg', 4242), ('join', None)]
+.
+19 passed in 9.99s
