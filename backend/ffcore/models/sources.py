@@ -74,6 +74,7 @@ class DataSource(Timestamps, Base):
         CheckConstraint(
             "text_filter IS NULL OR text_filter IN ('pii_regex', 'pii_ner')", name="text_filter"
         ),
+        CheckConstraint("parallel_documents BETWEEN 1 AND 8", name="parallel_documents"),
         Index(
             "uq_data_sources_project_key_live",
             "project_id",
@@ -104,6 +105,10 @@ class DataSource(Timestamps, Base):
     # FOLLOWUP-263: the named text filter (19) silver, gold and the metadata get; raw
     # stays as read. NULL: none. Fixed once the source has synced (text_filter_locked).
     text_filter: Mapped[str | None] = mapped_column(Text)
+    # 320b: how many of its documents a run works on at once (1 = one at a time; K-106-0068).
+    parallel_documents: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=sql_text("3")
+    )
     status: Mapped[str] = mapped_column(Text, server_default=sql_text("'active'"))
     last_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_error: Mapped[str | None] = mapped_column(Text)

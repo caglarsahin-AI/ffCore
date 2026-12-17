@@ -20,6 +20,7 @@ export function source(over: Record<string, unknown> = {}) {
     effective_prune_max_ratio: 0.2,
     text_filter: null,
     text_filter_locked: true,
+    parallel_documents: 3,
     status: "active",
     last_sync_at: "2026-11-24T02:00:00Z",
     last_error: null,

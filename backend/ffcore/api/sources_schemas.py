@@ -68,6 +68,14 @@ class DataSourceCreate(BaseModel):
         "none by default. A personnel-data source needs pii_ner. Fixed once the source has "
         "read anything (text_filter_locked).",
     )
+    parallel_documents: int = Field(
+        default=3,
+        ge=1,
+        le=8,
+        description="How many of the source's documents a silver or gold run works on at the "
+        "same time (1..8; 1 is one at a time). Each one converting needs its own converter "
+        "process: memory grows with it (docs/kurulum.md). Changes at any time.",
+    )
 
 
 class DataSourceUpdate(BaseModel):
@@ -90,6 +98,14 @@ class DataSourceUpdate(BaseModel):
         "read anything (text_filter_locked).",
     )
     clear_text_filter: bool = False
+    parallel_documents: int | None = Field(
+        default=None,
+        ge=1,
+        le=8,
+        description="How many of the source's documents a silver or gold run works on at the "
+        "same time (1..8; 1 is one at a time). Each one converting needs its own converter "
+        "process: memory grows with it (docs/kurulum.md). Changes at any time.",
+    )
 
 
 class ActiveRun(BaseModel):
@@ -128,6 +144,11 @@ class DataSourceOut(BaseModel):
     text_filter_locked: bool = Field(
         description="The text filter can no longer change (409 text_filter_locked): the source "
         "has read an item, has synced, or has a queued or running sync."
+    )
+    parallel_documents: int = Field(
+        description="How many of the source's documents a silver or gold run works on at the "
+        "same time (1..8; 1 is one at a time). Each one converting needs its own converter "
+        "process: memory grows with it (docs/kurulum.md). Changes at any time.",
     )
     status: SourceStatus
     last_sync_at: datetime | None

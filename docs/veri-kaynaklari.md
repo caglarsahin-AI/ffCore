@@ -47,6 +47,22 @@ after the document it is working on, a gold run after its current slice; a run t
 next slice is cancelled at once. What was finished stays;
 the next silver delta does the rest. A new **full** run starts from the beginning.
 
+**Documents at once (`parallel_documents`, 320b).** A source works on 1 to 8 of its documents at
+the same time in a silver or gold run (default 3, also for the sources that existed before 0.2.6;
+1 is one at a time, as before). It is how a run works, not what it writes, so it can change at any
+time, also on a source that has read (unlike the text filter), and takes effect from the next run
+or slice. The run still counts its documents in their order: the counters, the place a stopped run
+goes on from, the five errors in a row and the timing lines are those of one at a time, and the
+same corpus ends with the same document states, chunks, vectors and copy decisions with 1 and 3
+(a document that repeats another's text is the copy of the one before it in the run, whichever
+finished converting first). Only the split between `reused` and `embedded` can differ: a chunk's
+vector is taken over from another document only once that one is written, so with several at once
+a few chunks are embedded instead of reused; the vectors are the same. A cancel, the end of a
+slice or the five-in-a-row stop starts no further document; those already begun are finished (on a
+stop they are not counted and the next run does them again). Each document converting needs its
+own converter process with its models: the worker's memory grows with the largest value of the
+installation's sources (docs/kurulum.md, "Ingest worker memory").
+
 **Items that fail in silver or gold (04-8).** A document that did not get into the search is an
 error of the run with its code, and is not counted as added or updated. What happens next depends
 on the reason:
@@ -609,7 +625,8 @@ sync, items and last error. A running sync refreshes every few seconds.
 - **Add a source** (project admin; a network folder only for the superadmin, the option is
   shown disabled with the reason otherwise): one page with the knowledge base, kind, what to read
   (one folder, pattern, space key or site id per line), credentials, schedule, sync mode and
-  the deletion limit (empty keeps the installation default). Saving does not start a run.
+  the deletion limit (empty keeps the installation default) and **Documents at once**
+  (1 to 8, default 3; editable also after the source has read). Saving does not start a run.
   Credentials are never shown again; when editing, they are sent only if typed anew.
 - **Source page:** test the connection (the item count, or a coded error such as
   `item_path_missing` with the number of files), pause or resume, edit, **Empty source** and
@@ -670,7 +687,7 @@ of a source whose knowledge base is gone fails `kb_deleted` and writes nothing.
 
 | Method and path | Purpose |
 |---|---|
-| `GET`, `POST /data-sources` | list, register (`kind`, `config`, `secret`, `schedule`, `sync_mode`, `prune_max_ratio`, `text_filter`) |
+| `GET`, `POST /data-sources` | list, register (`kind`, `config`, `secret`, `schedule`, `sync_mode`, `prune_max_ratio`, `text_filter`, `parallel_documents`) |
 | `GET`, `PATCH`, `DELETE /data-sources/{id}` | read, change (kind, deployment and knowledge base are fixed), delete |
 | `POST /{id}/test` | reach the source, return its item count or an error code |
 | `POST /{id}/sync` | `{layer, mode, force_prune}` → 202 with the queued run |

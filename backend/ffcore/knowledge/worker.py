@@ -13,9 +13,9 @@ from datetime import UTC, datetime
 from sqlalchemy.exc import SQLAlchemyError
 
 from ffcore.core import db
-from ffcore.core.config import get_settings
+from ffcore.core.config import get_settings, warn_removed_settings
 from ffcore.core.logging import configure_logging
-from ffcore.knowledge import ingest, jobs, name_masking, reindex_status
+from ffcore.knowledge import ahead, ingest, jobs, name_masking, reindex_status
 from ffcore.knowledge.jobs import get_vector_store
 from ffcore.models.knowledge import Document
 
@@ -33,7 +33,15 @@ async def startup(ctx) -> None:
     settings = get_settings()
     configure_logging(settings)  # 02 r1: the same scrubbed logging as the API process
     await name_masking.start(settings, "ingest-worker")  # 325
+    warn_removed_settings()
     ingest.log_convert_settings(settings)
+    if settings.database_url is not None:
+        # 320b (R-327-0002): a document in flight holds its session while it converts and its
+        # gold takes another; with the widest source both halves of each fit, and a few more.
+        db.configure(
+            settings.database_url.get_secret_value(),
+            max_overflow=2 * ahead.MAX_PARALLEL_DOCUMENTS + 4 - db.POOL_SIZE,
+        )
     if not settings.fake_embed:
         hf_path(settings.embed_model)
     for gap in missing(settings.embed_model, settings.rerank_model):

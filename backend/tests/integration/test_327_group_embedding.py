@@ -66,7 +66,8 @@ def load(w, count=COUNT, poison_at=None):
         for n in range(count)
     }
     write_tree(w["root"], files)
-    source = create_fs_source(w, schedule={"kind": "manual"})
+    # 320b: these runs are watched document by document; several at once is test_320b_*.
+    source = create_fs_source(w, schedule={"kind": "manual"}, parallel_documents=1)
     response = w["admin"].put(
         sources_url(w, f"/{source['id']}/acl-mappings"),
         json={"mappings": [{"external_group": "*", "role": "analyst"}]},
@@ -224,7 +225,8 @@ def test_327_a_skipped_document_between_does_not_stop_the_group(src_world, pg, r
     files = {f"b{n:02d}.md": document_text(f"Belge {n}", f"isaret{n}x") for n in range(COUNT)}
     files["b05.md"] = "kisa"
     write_tree(w["root"], files)
-    source = create_fs_source(w, schedule={"kind": "manual"})
+    # 320b: these runs are watched document by document; several at once is test_320b_*.
+    source = create_fs_source(w, schedule={"kind": "manual"}, parallel_documents=1)
     sync(w, source["id"])
     _, silver = drain(w)
     assert (silver["status"], silver["listed"]) == ("completed", COUNT)
@@ -280,7 +282,8 @@ def test_327_a_big_document_is_not_embedded_in_the_time_of_the_one_before(src_wo
     files = {f"b{n:02d}.md": document_text(f"Belge {n}", f"isaret{n}x") for n in range(3)}
     files["b01.md"] = "\n\n".join(document_text(f"Bolum {n}", f"buyuk{n}x") for n in range(12))
     write_tree(w["root"], files)
-    source = create_fs_source(w, schedule={"kind": "manual"})
+    # 320b: these runs are watched document by document; several at once is test_320b_*.
+    source = create_fs_source(w, schedule={"kind": "manual"}, parallel_documents=1)
     sync(w, source["id"])
     drain(w)
     drop_vectors(pg, w)

@@ -72,7 +72,8 @@ def slices(w, **options):
 def raw_only(w, monkeypatch=None, schedule=None):
     """A source with five files read and its first silver run queued."""
     write_tree(w["root"], {name: document_text(name, f"isaret{name[1]}") for name in NAMES})
-    source = create_fs_source(w, schedule=schedule or {"kind": "manual"})
+    # 320b: these runs are watched document by document; several at once is test_320b_*.
+    source = create_fs_source(w, schedule=schedule or {"kind": "manual"}, parallel_documents=1)
     sync(w, source["id"])
     function, run_id = w["sync_queue"].jobs.pop(0)
     in_worker(

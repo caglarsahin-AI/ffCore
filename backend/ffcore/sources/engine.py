@@ -50,7 +50,7 @@ from ffcore.core import db
 from ffcore.core.config import Settings
 from ffcore.core.secrets import decrypt_json
 from ffcore.knowledge import ingest, jobs, ner_store, raw_staging, removal
-from ffcore.knowledge.embed_group import GroupEmbedClient, Window
+from ffcore.knowledge.embed_group import GroupEmbedClient, Window, settle
 from ffcore.knowledge.jobs import JobQueue
 from ffcore.knowledge.normalize import storable
 from ffcore.knowledge.vectorstore.base import VectorStore, VectorStoreError
@@ -1380,29 +1380,46 @@ async def _silver(
         )
         stats.listed += 1
 
+    # 320b: up to the source's parallel_documents items at once, counted in their order.
+    lane = (source.id, source.parallel_documents)
     window = Window(GroupEmbedClient(embed_client, settings), record, abandon)
+
+    async def started(item: SourceItem):
+        return await settle(
+            lambda: _silver_item(
+                item, source, driver, settings, store, window.group, convert, run.started_at
+            ),
+            jobs.ITEM_TIMEOUT_S,
+        )
+
     try:
         if run.mode == "full" and progress.after is None:
             await _open_items(source.id)
         items = await _silver_items(source.id, run.mode == "full", progress.after)
         if progress.after is None:
             await shown.start(stats, len(items))
-        for n, item in enumerate(items, 1):
-            if n > 1 and await _cancel_requested(run.id):
-                await window.drain()  # the items already begun are finished, then the run stops
-                raise _Cancelled()
-            await window.run(
-                item,
-                lambda item=item: _silver_item(
-                    item, source, driver, settings, store, window.group, convert, run.started_at
-                ),
-                jobs.ITEM_TIMEOUT_S,
-            )
-            if end is not None and n < len(items) and time.monotonic() >= end:
-                await window.drain()
-                return True
+        runner = window.runner(items, started, lane=lambda _: lane)
+        ingest.want_converters(runner.width)
+        window.width = runner.width
+        cancelled = False
+
+        async def after(_item: SourceItem) -> None:
+            nonlocal cancelled
+            if runner.stopped or not runner.remaining:
+                return
+            if await _cancel_requested(run.id):
+                # The items already begun are finished, then the run stops.
+                cancelled = True
+                runner.stop()
+            elif end is not None and time.monotonic() >= end:
+                runner.stop()
+
+        async with runner:
+            await window.take(runner, after)
         await window.drain()
-        return False
+        if cancelled:
+            raise _Cancelled()
+        return runner.stopped
     finally:
         await driver.aclose()
 

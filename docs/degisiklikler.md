@@ -49,6 +49,44 @@ if anything.
   rows). Nothing changes until somebody saves a value. Downgrade drops the table and with it a
   saved value; `CONVERT_THREADS` counts again.
 
+## 2026-12-17 · 320b · A data source converts several documents at once
+
+- **Faster:** a data source's silver and gold runs and a knowledge base rebuild work on several
+  documents at the same time: as many as the source's new field **Documents at once**
+  (`parallel_documents`, 1 to 8, default 3) says; a document without a source goes alone.
+  Conversion of the same twelve sample documents with real Docling took 415 s one at a time and
+  209 s three at a time (1.99x, 6 CPUs; `state/evidence/320b-mem-speed.log`). Chunking does not
+  get faster (it runs in the worker's event loop).
+- **Same result:** the documents are still counted in their order, the copy decision too; with 1
+  and 3 a corpus ends with the same states, chunks, vectors and copies. Only the counters
+  `reused` and `embedded` can split differently: a chunk's vector is taken over from another
+  document only once that one is written, so with several at once a few chunks are embedded
+  instead of reused (the vectors are the same). A cancel, the end of a slice and the
+  five-errors-in-a-row stop start no further document and finish the ones begun: on that stop a
+  document waiting for its gold is `failed` with `run_stopped` (327), so a stop waits for the
+  slowest document in flight. The ingest worker opens up to 20 database connections (was 15).
+- **API (additive):** `parallel_documents` on `DataSourceOut`, `DataSourceCreate` (default 3)
+  and `DataSourceUpdate`; outside 1..8 is 422. It changes also on a source that has read.
+  Console: the data source form and page. The Installation page's `conversion.parallel_documents`
+  is the largest value of the active data sources (1 without any), so its documents × threads sum
+  and warning follow the sources.
+- **Memory:** each document converting needs its own converter process with its models.
+  `WORKER_MEM_LIMIT` is now 17g in the compose file and `.env.example` (was 6g), for the default
+  3; the table in docs/kurulum.md gives it for 1 to 8. A limit too small fails the document whose
+  converter is killed with `worker_died`, never in silence.
+- **Removed:** `CONVERT_PARALLELISM` (it was never read). A worker or API that still finds it in
+  its environment logs `convert_parallelism_unused` once at start; take the line out.
+- **Upgrading:** the migration `320b_0001` gives every existing source 3. Before starting,
+  either give the worker the memory (`WORKER_MEM_LIMIT`, docs/kurulum.md) or set the sources to
+  what the machine holds (1 is the behaviour of 0.2.5, with 6g). An installation whose worker
+  has 6 GB today (PayCore) goes from 6 to 17 GB for the default 3; where memory is tight, set
+  each source to 1 or 2 instead (1 needs 6g, 2 needs 12g). Threads too: documents at once ×
+  `CONVERT_THREADS` should stay within the worker's cores (PayCore: 3 × 6 = 18); the
+  Installation page warns above them. PaddleOCR was not measured again for
+  this change (its weights were not on the test machine); the formula uses its 1.7 GB of
+  2026-10-29, to be checked on the first installation that converts scans with several at
+  once. Remove `CONVERT_PARALLELISM` from `.env`.
+
 ## 2026-12-17 · FOLLOWUP-337 · Converter threads, a CPU limit that follows them, a layout time for PDFs
 
 - **New:** `CONVERT_THREADS` (4): threads of one converter process (torch, OpenMP/MKL/OpenBLAS,

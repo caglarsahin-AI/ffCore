@@ -1348,6 +1348,15 @@ components:
           title: Text Filter
           description: Named text filter for silver, gold and metadata (pii_regex, pii_ner); none by default.
             A personnel-data source needs pii_ner. Fixed once the source has read anything (text_filter_locked).
+        parallel_documents:
+          type: integer
+          maximum: 8.0
+          minimum: 1.0
+          title: Parallel Documents
+          description: 'How many of the source''s documents a silver or gold run works on at the same
+            time (1..8; 1 is one at a time). Each one converting needs its own converter process: memory
+            grows with it (docs/kurulum.md). Changes at any time.'
+          default: 3
       additionalProperties: false
       type: object
       required:
@@ -1450,6 +1459,12 @@ components:
           title: Text Filter Locked
           description: 'The text filter can no longer change (409 text_filter_locked): the source has
             read an item, has synced, or has a queued or running sync.'
+        parallel_documents:
+          type: integer
+          title: Parallel Documents
+          description: 'How many of the source''s documents a silver or gold run works on at the same
+            time (1..8; 1 is one at a time). Each one converting needs its own converter process: memory
+            grows with it (docs/kurulum.md). Changes at any time.'
         status:
           $ref: '#/components/schemas/SourceStatus'
         last_sync_at:
@@ -1499,6 +1514,7 @@ components:
       - effective_prune_max_ratio
       - text_filter
       - text_filter_locked
+      - parallel_documents
       - status
       - last_sync_at
       - last_error
@@ -1567,6 +1583,16 @@ components:
           type: boolean
           title: Clear Text Filter
           default: false
+        parallel_documents:
+          anyOf:
+          - type: integer
+            maximum: 8.0
+            minimum: 1.0
+          - type: 'null'
+          title: Parallel Documents
+          description: 'How many of the source''s documents a silver or gold run works on at the same
+            time (1..8; 1 is one at a time). Each one converting needs its own converter process: memory
+            grows with it (docs/kurulum.md). Changes at any time.'
       additionalProperties: false
       type: object
       title: DataSourceUpdate

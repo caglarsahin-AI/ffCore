@@ -23,14 +23,21 @@ __all__ = [
     "text",
 ]
 
+# SQLAlchemy's pool_size: the connections a pooled engine keeps open.
+POOL_SIZE = 5
+
 _engine: AsyncEngine | None = None
 _sessionmaker: async_sessionmaker[AsyncSession] | None = None
 
 
-def configure(url: str, *, pooled: bool = True) -> None:
-    """Bind the process to one database. `pooled=False` for tests that run several event loops."""
+def configure(url: str, *, pooled: bool = True, max_overflow: int | None = None) -> None:
+    """Bind the process to one database. `pooled=False` for tests that run several event loops.
+    `max_overflow`: connections beyond POOL_SIZE a process may open at once (SQLAlchemy's
+    default 10); the ingest worker needs more (320b)."""
     global _engine, _sessionmaker
-    kwargs = {} if pooled else {"poolclass": NullPool}
+    kwargs: dict = {"pool_size": POOL_SIZE} if pooled else {"poolclass": NullPool}
+    if pooled and max_overflow is not None:
+        kwargs["max_overflow"] = max_overflow
     _engine = create_async_engine(url, pool_pre_ping=pooled, **kwargs)
     _sessionmaker = async_sessionmaker(_engine, expire_on_commit=False)
 

@@ -269,7 +269,7 @@ Limits, each a recorded refusal with a code (the file's content is never in the 
 | Converter process address space (not its real memory) | `CONVERT_MEMORY_LIMIT_MB` (32768) | `convert_memory_limit` |
 | Converter CPU per file | `CONVERT_CPU_LIMIT_SECONDS` (empty: computed, see below) | `convert_cpu_limit` |
 | Layout read of a text-layer PDF (Docling and pymupdf4llm together) | `CONVERT_LAYOUT_TIMEOUT_SECONDS` (300) | `convert_layout_timeout`, then the text layer |
-| Worker container memory | `WORKER_MEM_LIMIT` (6g) | `worker_died` |
+| Worker container memory (one converter process per document converted at once; docs/kurulum.md) | `WORKER_MEM_LIMIT` (17g) | `worker_died` |
 
 One worker process converts many files, and the address space belongs to the process (04-9). With
 Docling and PaddleOCR loaded it is several times the real memory (measured: 10 to 11 GB for 2 to
@@ -298,7 +298,8 @@ set on the Installation page, see "Thread count from the console" below.
   and 4.8 cores, unset 4.1 to 4.2 whatever OpenMP was told. An explicit number: FFCore does not pick
   it from the machine's cores. Documents converted at
   the same time × this number should stay within the cores; the Installation page shows the sum and
-  warns above it (one document at a time today). The cores there are what the backend container
+  warns above it; its documents at once are the largest `parallel_documents` of the active data
+  sources (1 without any, 320b). The cores there are what the backend container
   sees (`sched_getaffinity`); the ingest worker's container may be limited differently.
 - **`CONVERT_CPU_LIMIT_SECONDS` (empty).** CPU seconds one process may use for a file: a second
   try or the text-layer read below runs in a new process with the same limit. Empty, it is
@@ -523,6 +524,37 @@ itself; nothing is cut. A breadcrumb taking more than half of the limit fails th
 `chunk_breadcrumb_too_long`. On reindex a chunk
 whose text and embedding model are unchanged takes its vector over; a new embedding model
 re-embeds everything.
+
+### Several documents at once (320b)
+
+A data source's silver and gold runs, and a knowledge base rebuild, work on several documents at
+the same time: as many as the document's data source says (`parallel_documents`, 1 to 8, default
+3; docs/veri-kaynaklari.md); a document without a source (an upload, `ingest-raw`) goes alone. The
+conversion, the masking calls and the waits for the database and the store overlap; the documents
+are still counted in their order. Whether a document is a copy (`text_hash`, `duplicate_of`) is
+decided in that order too: a document waits for the ones begun before it, whatever way they end,
+and that wait is not part of its `ITEM_TIMEOUT_S`. With 1 and with 3 a corpus ends the same
+(states, chunks, vectors, copies); only `reused` and `embedded` can split differently (a vector is
+taken over from another document only once that one is written). Chunking runs in the worker's
+event loop and does not get faster.
+
+The converter pool of the ingest worker holds up to that many processes: one more starts only
+when every other one is busy, and none stops while the worker runs (each keeps its models). A
+process that dies (memory) fails its file with `worker_died` (or `convert_memory_limit`); the
+files beside it go on, and nothing is tried again in silence beyond the one fresh-process try
+described above. The removed setting `CONVERT_PARALLELISM` was never read; a worker or API that
+still finds it in its environment logs `convert_parallelism_unused` once at start.
+
+With the embedding group of 327: the group is still sent at the latest `GROUP_WAIT_S` after its
+first document was put, whichever document in flight is running then. "After a failure" is in
+the order of the documents: the one counted after a failed document is finished alone, even when
+it ran beside it. When five errors in a row stop the run, every document in flight first ends
+its conversion: one waiting for its gold is `failed` with `run_stopped`, one that ended is counted
+as it ended, and none after them is begun. A stop therefore waits for the slowest document in
+flight (measured: 0.8 s for a slowest of 0.8 s; at most `ITEM_TIMEOUT_S`). A document in flight
+keeps its database connection while it converts and its gold takes another: the ingest worker
+opens up to 2 × 8 + 4 = 20 connections (other processes keep SQLAlchemy's 15); Postgres needs
+them within its `max_connections` (100 by default).
 
 ## Embedding and search
 

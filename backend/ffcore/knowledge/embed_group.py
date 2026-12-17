@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ffcore.core.config import Settings
-from ffcore.knowledge import jobs, step_timing
+from ffcore.knowledge import ahead, jobs, step_timing
 from ffcore.knowledge.embed import Embeddings
 
 log = logging.getLogger("ffcore.knowledge.ingest")
@@ -156,15 +156,24 @@ class Outcome:
 
 
 async def settle(call: Callable[[], Awaitable[Any]], budget: float) -> Outcome:
-    """`call` within `budget` seconds; its result or its error, never raised."""
+    """`call` within `budget` seconds; its result or its error, never raised. 320b: the time
+    an item waits for its turn (`ahead.my_turn`) is added to its limit and is not in `seconds`."""
     limit, began = asyncio.timeout(budget), time.monotonic()
+    held = ahead.Budget(limit)
+    token = ahead.budget.set(held)
     try:
         async with limit:
             result = await call()
     except Exception as exc:
         expired = isinstance(exc, TimeoutError) and limit.expired()
-        return Outcome(error=exc, expired=expired, seconds=time.monotonic() - began)
-    return Outcome(result, seconds=time.monotonic() - began)
+        return Outcome(error=exc, expired=expired, seconds=_own(began, held))
+    finally:
+        ahead.budget.reset(token)
+    return Outcome(result, seconds=_own(began, held))
+
+
+def _own(began: float, held: "ahead.Budget") -> float:
+    return time.monotonic() - began - held.paused
 
 
 class Window:
@@ -176,23 +185,41 @@ class Window:
     The window goes ahead only after a success: the first item, and every item after one that
     failed, is finished alone. A run whose store or embedding service is down then stops after
     its five errors in a row (04-8) with as few documents begun as before. And a group waits at
-    most GROUP_WAIT_S, a timer that also runs while the next item does (`run`): a job cut
+    most GROUP_WAIT_S, a timer that also runs while the next items do (`take`, `run`): a job cut
     meanwhile (job limit, worker restart) cannot finish the waiting items, the next run does them
     again. The group call itself is not part of any item's time: each of its requests has the
-    client's own time limit."""
+    client's own time limit.
+
+    320b, several items at once (`ahead.Ahead`, R-327-0002): the outcomes still come one by one in
+    the order of the items, so "after a failure" (`_careful`) and "the oldest waiting item"
+    (`_since`) are in that order: the item recorded after a failed one is finished alone, and the
+    group's time counts from the put of its first item. Items whose first half was already running
+    when an item failed go on; only what is put after it waits for the failure to be known. The
+    timer is the runner's (`due`): it runs out whichever item in flight is running. When the run
+    stops, every item in flight ends its first half and is then given its end (`take`): waiting for
+    its gold, given up; ended, recorded. A stop therefore waits for the slowest item in flight. The
+    second halves of a group run `width` at once and are recorded in order."""
 
     def __init__(
         self,
         group: GroupEmbedClient,
         record: Callable[[Any, Outcome], Awaitable[None]],
         abandon: Callable[[Any, Later], Awaitable[None]] | None = None,
+        *,
+        width: int = 1,
     ):
         self.group = group
         self._record = record
         self._abandon = abandon
+        # 320b: how many second halves run at once; they are still recorded in order.
+        self.width = width
         self._waiting: list[tuple[Any, Later, float]] = []
         self._careful = True
         self._since = 0.0
+
+    def due(self) -> float | None:
+        """When the waiting group is to be sent at the latest (time.monotonic), None without one."""
+        return self._since + GROUP_WAIT_S if self._waiting else None
 
     async def _recorded(self, key: Any, outcome: Outcome) -> None:
         self._careful = outcome.error is not None
@@ -202,40 +229,39 @@ class Window:
         if self._abandon is not None:
             await self._abandon(key, later)
 
-    async def _stopped_after(self, key: Any, outcome: Outcome) -> None:
-        """An item that ended its first half while the waiting ones stopped the run: given up if
-        it waits for its gold, else recorded as it ended. Its record may raise the stop again
-        once more (its error counted first): the run is stopping already."""
+    async def _stopped_after(self, key: Any, outcome: Any) -> None:
+        """An item that ended its first half while the run stopped: given up if it waits for its
+        gold, else recorded as it ended. Its record may raise the stop again once more (its error
+        counted first): the run is stopping already."""
+        if not isinstance(outcome, Outcome):
+            return  # its task was cancelled: the job itself is cut
         if isinstance(outcome.result, Later):
             await self._given_up(key, outcome.result)
             return
         with contextlib.suppress(Exception):
             await self._record(key, outcome)
 
+    async def take(
+        self, runner: "ahead.Ahead", after: Callable[[Any], Awaitable[None]] | None = None
+    ) -> None:
+        """Every outcome of `runner` (made by `self.runner`) into the window, in order; `after`
+        after each, with its key. An error stops the run: the items in flight end their first
+        half and get their end (`_stopped_after`) before the error goes on."""
+        await runner.feed(self.put, after, self._stopped_after)
+
+    def runner(self, items, call, **lanes) -> "ahead.Ahead":
+        """An `ahead.Ahead` over `items` whose waits also send this window's group in time."""
+        return ahead.Ahead(items, call, due=self.due, on_due=self.drain, **lanes)
+
     async def run(self, key: Any, call: Callable[[], Awaitable[Any]], budget: float) -> None:
         """One item: `call` within `budget` (as `settle`), then `put`. While it runs, a group whose
         oldest item has waited GROUP_WAIT_S is sent and its items finished, in order, before this
         one is recorded. When that stops the run, this item still ends its first half (as it did
-        when the window was drained after it) and is then given up as well."""
-        task = asyncio.ensure_future(settle(call, budget))
-        try:
-            while self._waiting and not task.done():
-                left = self._since + GROUP_WAIT_S - time.monotonic()
-                if left > 0:
-                    await asyncio.wait({task}, timeout=left)
-                    continue
-                try:
-                    await self.drain()
-                except Exception:
-                    await self._stopped_after(key, await task)
-                    raise
-            outcome = await task
-        finally:
-            if not task.done():  # the job was cut meanwhile
-                task.cancel()
-                with contextlib.suppress(asyncio.CancelledError):
-                    await task
-        await self.put(key, outcome)
+        when the window was drained after it) and is then given up as well. A run of one item of
+        `take`; a cut job cancels it."""
+        single = self.runner([key], lambda _: settle(call, budget))
+        async with single:
+            await self.take(single)
 
     async def put(self, key: Any, outcome: Outcome) -> None:
         if isinstance(outcome.result, Later):
@@ -257,21 +283,32 @@ class Window:
 
     async def drain(self) -> None:
         """The group call, then the second half of each waiting item within what is left of its
-        own time (both halves together get jobs.ITEM_TIMEOUT_S, as one item did)."""
+        own time (both halves together get jobs.ITEM_TIMEOUT_S, as one item did). A record that
+        stops the run: the halves begun meanwhile end and are recorded, the ones not begun are
+        given up."""
         if not self._waiting:
             self.group.clear()
             return
         waiting, self._waiting = self._waiting, []
         await self.group.flush()
+
+        async def finish(entry: tuple[Any, Later, float]) -> Outcome:
+            _, later, used = entry
+            outcome = await settle(later.finish, max(jobs.ITEM_TIMEOUT_S - used, 0.001))
+            outcome.seconds += used
+            return outcome
+
         try:
-            for n, (key, later, used) in enumerate(waiting):
-                outcome = await settle(later.finish, max(jobs.ITEM_TIMEOUT_S - used, 0.001))
-                outcome.seconds += used
+            halves = ahead.Ahead(waiting, finish, lane=lambda _: (None, self.width))
+            async with halves:
                 try:
-                    await self._recorded(key, outcome)
+                    async for (key, _, _), outcome in halves:
+                        await self._recorded(key, outcome)
                 except Exception:
-                    for rest_key, rest, _ in waiting[n + 1 :]:
-                        await self._given_up(rest_key, rest)
+                    for (key, _, _), outcome in await halves.rest():
+                        await self._stopped_after(key, outcome)
+                    for key, later, _ in waiting[halves.started :]:
+                        await self._given_up(key, later)
                     raise
         finally:
             self.group.clear()

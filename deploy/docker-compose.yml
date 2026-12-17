@@ -436,10 +436,12 @@ services:
     image: ${REGISTRY_PREFIX}ffcore/backend:${FFCORE_VERSION:?FFCORE_VERSION tanımlı değil}
     command: ["arq", "ffcore.knowledge.worker.WorkerSettings"]
     restart: unless-stopped
-    # Container memory budget (review r1 MAJOR-5): the converter process peaked at 2.3 GB
-    # resident with Docling, 1.7 GB with PaddleOCR (2026-10-29), plus the arq process. Past it
-    # the kernel kills the converter, the file is `worker_died` and a fresh process goes on.
-    mem_limit: ${WORKER_MEM_LIMIT:-6g}
+    # Container memory budget (review r1 MAJOR-5, 320b): one converter process per document a
+    # data source converts at once (`parallel_documents`, default 3), each up to 4.5 GB with
+    # Docling (2.8 GB, 2026-12-17) and PaddleOCR (1.7 GB, 2026-10-29) loaded, plus the arq
+    # process: 1.2 x (0.3 + N x 4.5) GB, 17g for 3, 6g for 1 (docs/kurulum.md). Past it the
+    # kernel kills a converter, its file is `worker_died` and a fresh process goes on.
+    mem_limit: ${WORKER_MEM_LIMIT:-17g}
     environment:
       <<: *app-env
       INTERNAL_API_URL: http://backend:8000
