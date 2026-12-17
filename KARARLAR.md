@@ -21,7 +21,7 @@ Kural (16 Kasım 2026): yeni madde ≤ 600 karakter, gerekçe ayrıntısı PR no
 - 2026-12-05 · PayCore artımlı senkron FFCore veri kaynaklarında, 0.2.2 kapsamı · [PayCore entegrasyonu]
 - 2026-12-17 · Kişi verisi kaynaklarında ad maskesi kurulum ayarıyla kalkabilir, 0.2.6 · [PayCore entegrasyonu] · tersine
 - 2026-12-17 · Konum: beş kategoride piyasanın en iyisi, PayCore ilk müşteri · [Ürün ve pazar]
-- 2026-12-17 · 0.2.7 kapsamı: 314 + prompt injection/içerik kuralları + gateway önbellek ve /v1/embeddings · [Ürün ve pazar]
+- 2026-12-17 · 0.2.7 kapsamı (son): RAG kullanılabilirliği; 314, sorgu yeniden yazma, 338, 340, 336, test kusurları; kalanı 0.3.0 · [Ürün ve pazar]
 - 2026-12-17 · PLAN 9: zamanlanmış ve webhook tetikleyici kapsama alındı; alt agent ve bağlayıcı SDK kapsam dışı kalır · [Ürün ve pazar] · tersine
 - 2026-12-17 · Kubernetes: çekirdek değişmeden Helm chart + HA belgesi; Compose ana yol kalır · [Ürün ve pazar] · tersine
 - (A3, 27 Ekim) PoC'de giriş kalır ama küçülür · [Kimlik ve roller]
@@ -315,7 +315,7 @@ Brief'lerde yazmayan ama planı şekillendiren kararlar. Koordinatör oturumu bu
 ## Ürün ve pazar
 
 - **Konum: beş kategoride piyasanın en iyisi** (17 Aralık 2026, kullanıcı): FFCore AI Agent Platform, AI Governance / AI Control Plane, Enterprise RAG / Knowledge Assistant, AI / LLM Gateway ve LLMOps (izleme ve değerlendirme) ürünüdür; hedef bu alanlarda piyasanın en iyisi olmak. PayCore ilk müşteridir, tek müşteri değil. Boşluk analizi `plan/pazar-bosluk-analizi.md`.
-- **0.2.7 kapsamı** (17 Aralık 2026, kullanıcı seçimi A): FOLLOWUP-314 (kuruma özel sayfa) + prompt injection ve içerik kuralları (`LATER_RULE_TYPES` injection/topic/banned_words) + gateway yanıt önbelleği ve `/v1/embeddings` (LiteLLM'in sunduğu açılır, yeniden yazılmaz). Analiz Öneri 1 ve 7.
+- **0.2.7 kapsamı** (17 Aralık 2026, kullanıcı; aynı gün önceki A seçiminin yerine): 0.3.0'a kadar hedef Enterprise RAG'in çalışır ve kullanılabilir olması. 0.2.7: FOLLOWUP-314 (kuruma özel sayfa), sorgu yeniden yazma (04b; önce durum doğrulanır), FOLLOWUP-338 (OCR süre dolunca okunan sayfalar korunur), 340 (kaynak koşusu worker kapanışında bekliyor), 336 (ilk dilimde `done` sıfırlanması), test kusurları 324/329/333. PayCore RAG testlerinden çıkanlar 0.2.7'ye eklenebilir. 0.3.0: prompt injection ve içerik kuralları, gateway önbelleği ve `/v1/embeddings`, KB arama API'sinin dışa açılması, KB'nin MCP olarak sunumu, ölçülmüş dayanaklılık skoru, hassas içerik raporu, sorgu anında yetki doğrulaması, kurumsal arama ekranı, bağlayıcı SDK'sı, 334, 335, 322, ONNX/int8/GPU, 341, 328, 332 (analiz `plan/pazar-bosluk-analizi.md`). Kısa hedef: 0.2.6'nın üretime alınması.
 - **PLAN 9 tetikleyici** (17 Aralık 2026, kullanıcı seçimi A): zamanlanmış görev ve webhook tetikleyici kapsam dışından çıkar (`runs.trigger_type` hazır). Alt agent devri ve bağlayıcı SDK'sı kapsam dışında kalır. Sürümü sonra belirlenir.
 - **Kubernetes** (17 Aralık 2026, kullanıcı seçimi A; 24 Ekim reddi kısmen tersine): çekirdek ve Compose ana kurulum yolu değişmez; Helm chart ve yüksek erişilebilirlik (HA) belgesi eklenir. Gerekçe: "tek müşteri" varsayımı yeni konumla geçersiz. Operator ve otomatik ölçekleme yok.
 - **Ürün varsayılanı `llmaas`** (26 Ekim 2026): model sağlayıcıdan, veri ve orta katman kurumda. Türkiye Hastanesi pilotu da bu profilde. `airgap` ikincil profil, tam desteklenir; geliştirme sunucusu (internetsiz, Qwen 3.5 35B Ollama CPU) airgap testleri için kullanılır.
