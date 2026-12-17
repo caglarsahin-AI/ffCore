@@ -96,7 +96,7 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | 04-10 | DELIVERED (r1 ce7c7108, R-0410-0001 APPROVE) | w-04-10 oturumu | feat/04-10-ner-saklama | K-106-0072 |
 | 10-7 | DELIVERED (r1 9799b2ad, R-107-0001 APPROVE) | w-10-7 oturumu | feat/10-7-kurulum-sayfasi | K-106-0063 |
 | 323 | DELIVERED (bd00e5dd) | w-323 oturumu (isci-d) | feat/323-rebuild-kilidi | K-106-0064 |
-| 325 | DELIVERED (4e3db8e7), varsayılan kapalı turu | w-325 oturumu (isci-a) | feat/325-ad-maskesi-ayari | K-106-0071 |
+| 325 | DELIVERED (c9aae3de, varsayılan kapalı), inceleme bekliyor | w-325 oturumu (isci-a) | feat/325-ad-maskesi-ayari | K-106-0074 |
 | 326+327 | CLAIMED | w-327 oturumu (isci-b) | feat/327-toplu-gomme | K-106-0059 |
 | 330 | CLAIMED | w-330 oturumu (isci-c) | uygulama worktree dalı | K-106-0065 |
 | 331 | DELIVERED (d9910332), güvenlik incelemesi bekliyor | w-331 oturumu (isci-d) | isci-d/331-ssl-context | K-106-0073 |

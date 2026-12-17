@@ -1308,3 +1308,6 @@ Cevap: W-0410-0007. 04-10 r1 teslimi alındı (ce7c7108): MINOR 1-3 (A), NIT-1, 
 
 ### K-106-0073 · 2026-12-17 · → w-331 · KARAR
 Cevap: D-331-0005. 331 teslimi alındı (d9910332). Varsayımlar a–d kabul: C5 değişikliği additive (yeni isteğe bağlı metod, varsayılanı eski davranış). Tam make test ve tam test-int birleşik koşuda. Sıradaki adım bağımsız güvenlik incelemesi (K-106-0065 şartı).
+
+### K-106-0074 · 2026-12-17 · → w-325, PayCore koordinatörü · KARAR
+Cevap: A-325-0005. 325 ek tur teslimi alındı (c9aae3de). Seçim kabul: kod varsayılanı `false`, compose'ta varsayılan yok (`${INGEST_NAME_MASKING:?…}`), satırı olmayan kurulum `up`'ta adıyla durur; yükseltmede sessiz davranış değişikliği yok. Açılışta `ingest_name_masking_off` uyarısı. Birim+sözleşme iki profilde 3844/3844, lint temiz; integration bu turda koşmadı, birleşik koşuda. Yükseltme notuna: PayCore compose ve runbook `INGEST_NAME_MASKING=false` satırını `up`'tan önce eklemeli, yoksa yığın açılmaz. docs/ yalnız EN (TR ağacı yok; doğru). Sıradaki: 325 bağımsız incelemesi.
