@@ -14,7 +14,7 @@ import re
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 
 from ffcore.core import db
 from ffcore.core.config import Settings
@@ -34,6 +34,7 @@ from ffcore.core.installation_schemas import (
     VectorStoreState,
     VersionReason,
 )
+from ffcore.models.sources import DataSource
 
 log = logging.getLogger("ffcore.installation")
 
@@ -49,8 +50,6 @@ TESTED_VERSIONS: dict[str, str] = {
     "litellm": "1.80.0",
     "langfuse": "3.120.0",
 }
-# FOLLOWUP-337: one converter process today (ingest.PersistentPool); 320b makes it a setting.
-PARALLEL_DOCUMENTS = 1
 _VERSION = re.compile(r"\d[0-9A-Za-z.+_-]{0,63}")
 
 Probe = Callable[[], Awaitable[Any]]
@@ -243,15 +242,29 @@ def cores() -> int:
     return os.cpu_count() or 1
 
 
-def conversion_out(settings: Settings, *, cores: int) -> ConversionSettings:
-    total = PARALLEL_DOCUMENTS * settings.convert_threads
+async def widest_parallel_documents() -> int:
+    """320b (K-106-0097): the ingest worker converts at most this many documents at once, the
+    largest `parallel_documents` of the active, undeleted data sources; 1 without any."""
+    async with db.session_scope() as session:
+        widest = await session.scalar(
+            select(func.max(DataSource.parallel_documents)).where(
+                DataSource.deleted_at.is_(None), DataSource.status == "active"
+            )
+        )
+    return widest or 1
+
+
+def conversion_out(
+    settings: Settings, *, cores: int, parallel_documents: int
+) -> ConversionSettings:
+    total = parallel_documents * settings.convert_threads
     return ConversionSettings(
         threads=settings.convert_threads,
         cpu_limit_seconds=settings.convert_cpu_limit_effective,
         cpu_limit_source=settings.convert_cpu_limit_source,
         layout_timeout_seconds=settings.convert_layout_timeout_seconds,
         timeout_seconds=settings.convert_timeout_seconds,
-        parallel_documents=PARALLEL_DOCUMENTS,
+        parallel_documents=parallel_documents,
         threads_total=total,
         cores=cores,
         over_cores=total > cores,
@@ -279,5 +292,7 @@ async def read_installation(settings: Settings) -> InstallationOut:
         vector_store=state,
         components=components,
         models=models_out(settings),
-        conversion=conversion_out(settings, cores=cores()),
+        conversion=conversion_out(
+            settings, cores=cores(), parallel_documents=await widest_parallel_documents()
+        ),
     )
