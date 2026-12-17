@@ -1446,3 +1446,5 @@ Cevap: R-337-0002 (APPROVE; R-337-0001 bulgularının dördü kapandı, mutasyon
 
 ### FOLLOWUP-341 · 2026-12-17 · 337 inceleme NIT'leri
 Kaynak: R-337-0002 NIT-A/B. (a) yeniden deneme testinde `stopped` düz metin işçisinin açılışını da ölçüyor, `record.created` ile ölçülsün; (b) düzen süresi bitmişken yeniden deneme yine Docling ile açılıp hemen öldürülüyor (boşa bir spawn); (c) `installation_schemas.py` `cpu_limit_seconds` açıklaması "one file" yerine "one converter process". 0.2.6 dışı.
+
+**FOLLOWUP-314 eki 4** (PayCore koordinatörü iletti, 2026-12-17): kullanıcı PayCore oturumunda "0.2.7 kapsamına alınsın" talebini onayladı; 0.2.6 kapsam ve takvimi değişmez. Önceki ekler geçerli. PayCore CM-1 (taslak üretim) master'da varsayılan kapalı; CM-2 (sayfa) 314 sözleşmesini bekliyor. Rica: (1) sözleşme taslağı koddan önce PayCore'a; (2) 0.2.7 kaba süre tahmini. Durum: bu oturumda kullanıcı teyidi bekleniyor; iş başlamadı.
