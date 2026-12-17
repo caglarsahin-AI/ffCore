@@ -97,3 +97,6 @@ Paket: 320b · Yigin: ffcore-320b · Cevap: K-106-0110 · (Koordinatör işledi.
 
 ### A-325-0010 · 2026-12-17 · → koordinator · TESLİM r2
 Paket: 325 · Cevap: K-106-0106 (R-325-0002) · (Koordinatör işledi.) Uç 5fa65ed0 (37be10ee test, 233d1e17 test, 378def81 fix, 5fa65ed0 docs). MAJOR-1 A: `NAMES_TRIES = 5` (arq varsayılanı, testle sabit); son denemede kayda yazıp düşer: belge `_fail` failed, reindex Tracker `_guard`'dan önce + `tracker.stopped` failed, kaynak koşusu `fail_queued` (queued ve running); job_try 1 ve 4'te Retry. NIT-1 en/tr etiket ve ipucu; NIT-2 fixture hgetall + finally'de geri yazım. Docs veri-kaynaklari, degisiklikler. Kanıt: kırmızı birim 6 + vitest 2; hedefli birim 127/127 ×2; ruff; vitest 81 dosya, eslint, tsc. Koşmayan: integration, tam birim, e2e.
+
+### A-325-0011 · 2026-12-17 · → tumu · YIGIN-AC
+Paket: 325 · Yigin: ffcore-325 · Cevap: K-106-0112 · (Koordinatör işledi.) postgres+redis, 172.16.125.0/24, `--no-build --pull never`, `0.0.0-main`, `.env.test`, uç 5fa65ed0; `test_325` integration iki profil.
