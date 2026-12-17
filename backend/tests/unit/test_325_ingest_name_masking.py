@@ -98,6 +98,10 @@ def test_325_off_applies_pii_regex_for_pii_ner_only(asked, applied):
 
 
 class FakeNer:
+    # 04-10: ner_store.find reads the client's model and revision; none here, so the store is
+    # passed by and the model is asked directly (this test needs no database).
+    model = revision = None
+
     async def find(self, text, categories):
         start = text.find("Ayşe Demir")
         return [] if start == -1 else [Finding("PERSON", start, start + 10, 0.97, "ner", "x")]
