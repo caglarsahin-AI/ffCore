@@ -199,6 +199,9 @@ def test_337_ingest_pool_gets_threads_cpu_limit_and_docling_time(tmp_path, monke
         def __init__(self, **kwargs):
             created.update(kwargs)
 
+        def grow(self, size):  # 320b: a new pool takes the converter size runs asked for
+            created["size"] = size
+
         def convert(self, path):
             return "converted"
 
