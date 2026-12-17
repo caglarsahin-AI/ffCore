@@ -1,0 +1,47 @@
+.............F..F.............................                           [100%]
+=================================== FAILURES ===================================
+______ test_337_docling_past_the_layout_time_is_read_from_the_text_layer _______
+
+    def test_337_docling_past_the_layout_time_is_read_from_the_text_layer():
+        pool = _pool(timeout=30, layout=2)
+        try:
+            started = time.monotonic()
+            result = pool.convert(Path("pdf-docling-hangs"))
+            took = time.monotonic() - started
+            assert result.status == CONVERTED and result.method == "pymupdf-text-layer", result
+            assert result.text_md == FALLBACK_TEXT
+            assert result.warnings[0] == (
+                "layout stopped: convert_layout_timeout in docling after 2 s; read from the text layer"
+            )
+>           assert took < 20
+E           assert 21.259314499999164 < 20
+
+tests/unit/test_337_converter_limits.py:266: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.convert:workers.py:378 convert_layout_timeout path=pdf-docling-hangs pool=w337 step=docling seconds=2
+WARNING  ffcore.knowledge.convert:workers.py:293 convert_layout_stopped path=pdf-docling-hangs pool=w337 step=docling code=convert_layout_timeout
+______ test_337_the_text_layer_read_never_takes_the_file_past_its_timeout ______
+
+    def test_337_the_text_layer_read_never_takes_the_file_past_its_timeout():
+        pool = _pool(timeout=5, layout=2)
+        try:
+            started = time.monotonic()
+            result = pool.convert(Path("pdf-fallback-hangs"))
+            took = time.monotonic() - started
+        finally:
+            pool.close()
+        assert result.status == TIMEOUT and result.error_code == "convert_timeout", result
+        assert result.warnings[0].startswith("layout stopped: convert_layout_timeout in docling")
+        # Layout 2 s + the rest of 5 s for the text layer (its new process included), not 5 more.
+>       assert took < 5 + 2.5, took
+E       AssertionError: 9.26643089999925
+E       assert 9.26643089999925 < (5 + 2.5)
+
+tests/unit/test_337_converter_limits.py:309: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.convert:workers.py:378 convert_layout_timeout path=pdf-fallback-hangs pool=w337 step=docling seconds=2
+WARNING  ffcore.knowledge.convert:workers.py:293 convert_layout_stopped path=pdf-fallback-hangs pool=w337 step=docling code=convert_layout_timeout
+=========================== short test summary info ============================
+FAILED tests/unit/test_337_converter_limits.py::test_337_docling_past_the_layout_time_is_read_from_the_text_layer
+FAILED tests/unit/test_337_converter_limits.py::test_337_the_text_layer_read_never_takes_the_file_past_its_timeout
+2 failed, 44 passed in 168.70s (0:02:48)

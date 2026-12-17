@@ -1,0 +1,3 @@
+RESULT error worker_died worker ['worker died: ', 'second try: exceeded 11 s'] 2.53
+.
+1 passed in 7.47s

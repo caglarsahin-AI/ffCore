@@ -1,0 +1,48 @@
+...................F..........................                           [100%]
+=================================== FAILURES ===================================
+_ test_337_text_pdf_announces_its_layout_reads_and_reads_the_text_layer_when_told _
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_337_text_pdf_announces_it0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f77210e9040>
+
+    def test_337_text_pdf_announces_its_layout_reads_and_reads_the_text_layer_when_told(
+        tmp_path, monkeypatch
+    ):
+        from ffcore.knowledge.convert import office, pdf
+    
+        path = _text_pdf(tmp_path / "text.pdf")
+        stages = []
+        monkeypatch.setattr(process, "_report", _report_into(stages))
+        monkeypatch.setattr(
+            office, "convert_with_docling", lambda p: ConversionResult("docling " * 20, "docling@x")
+        )
+        assert pdf.convert_pdf(path).method == "docling@x"
+        assert stages == [(process.LAYOUT_STARTED, "docling"), (process.LAYOUT_FINISHED, None)]
+        stages.clear()
+        monkeypatch.setattr(
+            office, "convert_with_docling", lambda p: ConversionResult("", "docling@x", status=ERROR)
+        )
+        assert pdf.convert_pdf(path).method.startswith("pymupdf4llm@")
+        assert [s for s in stages if s[0] == process.LAYOUT_STARTED] == [
+            (process.LAYOUT_STARTED, "docling"),
+            (process.LAYOUT_STARTED, "pymupdf4llm"),
+        ]
+        stages.clear()
+        monkeypatch.setattr(process, "_layout", False)
+        result = pdf.convert_pdf(path)
+>       assert result.ok and result.method == "pymupdf-text-layer", result
+E       AssertionError: ConversionResult(text_md='<!-- page: 1 -->
+E         
+E         Synthetic page 1: lorem ipsum dolor lorem ipsum dolor lorem ipsum dolor ...um dolor', method='pymupdf4llm@1.28.2', status='converted', warnings=['docling: error'], page_count=2, error_code=None)
+E       assert (True and 'pymupdf4llm@1.28.2' == 'pymupdf-text-layer'
+E        +  where True = ConversionResult(text_md='<!-- page: 1 -->\n\nSynthetic page 1: lorem ipsum dolor lorem ipsum dolor lorem ipsum dolor ...um dolor', method='pymupdf4llm@1.28.2', status='converted', warnings=['docling: error'], page_count=2, error_code=None).ok
+E         
+E         - pymupdf-text-layer
+E         + pymupdf4llm@1.28.2)
+
+tests/unit/test_337_converter_limits.py:400: AssertionError
+----------------------------- Captured stdout call -----------------------------
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+=========================== short test summary info ============================
+FAILED tests/unit/test_337_converter_limits.py::test_337_text_pdf_announces_its_layout_reads_and_reads_the_text_layer_when_told
+1 failed, 45 passed in 96.72s (0:01:36)

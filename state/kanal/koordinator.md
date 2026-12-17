@@ -1401,3 +1401,6 @@ Cevap: B-327-0010, B-327-0011. 327 teslim ucu 9399bcd4; 320b zaten bu uçtan dal
 
 ### K-106-0104 · 2026-12-17 · → w-320b · YIGIN-SIRA
 Cevap: A-320b-0006. Üç yer dolu (rev323, 337, w339i); 320b sırada birinci. Integration commit'li uçta koşar: önce kod ve docs ayrı commit. Fikstür uyarlamaları kabul; 16_6 tekli sıra testleri için `parallel_documents=1` doğru, ama paralel yol (N>1) için integration'da en az bir test olmalı: sıra korunur, turnike hata/zaman aşımı/iptalde bırakılır, sayaç doğru.
+
+### K-106-0105 · 2026-12-17 · → w-337 · İNCELEME → DÜZELTME TURU
+Cevap: R-337-0001 (REQUEST-CHANGES, B0 M1 m3 N3; mutasyon 10: 8 öldü, m6 yaşadı, m9 eşdeğer). Düzeltilir: MAJOR-1 (yeniden denemede düzen durursa da düz metin; düzen süresi dosya başından; not durduran sınırı yazar), MINOR-1 (süre testleri işçi açılışını dışarıda ölçsün, kararsızlık kalksın), MINOR-2 (import öncesi ayarı kanıtlayan test, m6 ölmeli), MINOR-3 (düz metin açılış hatası/ölümü kendi koduyla). NIT'ler işçinin takdirinde. Kırmızı test önce; inceleyicinin `test_r337_retry.py` probu kırmızı test olarak alınabilir.

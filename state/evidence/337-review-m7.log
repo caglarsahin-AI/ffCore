@@ -1,0 +1,66 @@
+.............FFF..............................                           [100%]
+=================================== FAILURES ===================================
+______ test_337_docling_past_the_layout_time_is_read_from_the_text_layer _______
+
+    def test_337_docling_past_the_layout_time_is_read_from_the_text_layer():
+        pool = _pool(timeout=30, layout=2)
+        try:
+            started = time.monotonic()
+            result = pool.convert(Path("pdf-docling-hangs"))
+            took = time.monotonic() - started
+            assert result.status == CONVERTED and result.method == "pymupdf-text-layer", result
+            assert result.text_md == FALLBACK_TEXT
+>           assert result.warnings[0] == (
+                   ^^^^^^^^^^^^^^^^^^
+                "layout stopped: convert_layout_timeout in docling after 2 s; read from the text layer"
+            )
+E           IndexError: list index out of range
+
+tests/unit/test_337_converter_limits.py:263: IndexError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.convert:workers.py:378 convert_layout_timeout path=pdf-docling-hangs pool=w337 step=docling seconds=2
+WARNING  ffcore.knowledge.convert:workers.py:293 convert_layout_stopped path=pdf-docling-hangs pool=w337 step=docling code=convert_layout_timeout
+____ test_337_pymupdf4llm_past_the_layout_time_is_read_from_the_text_layer _____
+
+    def test_337_pymupdf4llm_past_the_layout_time_is_read_from_the_text_layer():
+        pool = _pool(timeout=30, layout=2)
+        try:
+            result = pool.convert(Path("pdf-markdown-hangs"))
+            assert pool.convert(Path("pdf-markdown-fine")).method == "pymupdf4llm@test"
+        finally:
+            pool.close()
+        assert result.status == CONVERTED and result.method == "pymupdf-text-layer", result
+>       assert result.warnings[0] == (
+               ^^^^^^^^^^^^^^^^^^
+            "layout stopped: convert_layout_timeout in pymupdf4llm after 2 s; read from the text layer"
+        )
+E       IndexError: list index out of range
+
+tests/unit/test_337_converter_limits.py:281: IndexError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.convert:workers.py:378 convert_layout_timeout path=pdf-markdown-hangs pool=w337 step=pymupdf4llm seconds=2
+WARNING  ffcore.knowledge.convert:workers.py:293 convert_layout_stopped path=pdf-markdown-hangs pool=w337 step=pymupdf4llm code=convert_layout_timeout
+_________ test_337_layout_at_the_cpu_limit_is_read_from_the_text_layer _________
+
+    def test_337_layout_at_the_cpu_limit_is_read_from_the_text_layer():
+        pool = _pool(timeout=60, layout=50, limits=Limits(cpu_seconds=1))
+        try:
+            result = pool.convert(Path("pdf-docling-spins"))
+        finally:
+            pool.close()
+        assert result.status == CONVERTED and result.method == "pymupdf-text-layer", result
+>       assert result.warnings[0] == (
+               ^^^^^^^^^^^^^^^^^^
+            "layout stopped: convert_cpu_limit in docling; read from the text layer"
+        )
+E       IndexError: list index out of range
+
+tests/unit/test_337_converter_limits.py:293: IndexError
+------------------------------ Captured log call -------------------------------
+ERROR    ffcore.knowledge.convert:workers.py:361 convert_worker_died path=pdf-docling-spins pool=w337 code=convert_cpu_limit exitcode=-24 error=
+WARNING  ffcore.knowledge.convert:workers.py:293 convert_layout_stopped path=pdf-docling-spins pool=w337 step=docling code=convert_cpu_limit
+=========================== short test summary info ============================
+FAILED tests/unit/test_337_converter_limits.py::test_337_docling_past_the_layout_time_is_read_from_the_text_layer
+FAILED tests/unit/test_337_converter_limits.py::test_337_pymupdf4llm_past_the_layout_time_is_read_from_the_text_layer
+FAILED tests/unit/test_337_converter_limits.py::test_337_layout_at_the_cpu_limit_is_read_from_the_text_layer
+3 failed, 43 passed in 114.29s (0:01:54)

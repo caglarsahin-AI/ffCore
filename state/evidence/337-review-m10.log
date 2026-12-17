@@ -1,0 +1,13 @@
+...F..........................................                           [100%]
+=================================== FAILURES ===================================
+____________ test_337_docling_time_must_leave_time_for_the_fallback ____________
+
+    def test_337_docling_time_must_leave_time_for_the_fallback():
+>       with pytest.raises(ValidationError, match="convert_layout_timeout_invalid"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/test_337_converter_limits.py:110: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/test_337_converter_limits.py::test_337_docling_time_must_leave_time_for_the_fallback
+1 failed, 45 passed in 68.50s (0:01:08)

@@ -1,0 +1,45 @@
+...............FF.............................                           [100%]
+=================================== FAILURES ===================================
+_________ test_337_layout_at_the_cpu_limit_is_read_from_the_text_layer _________
+
+    def test_337_layout_at_the_cpu_limit_is_read_from_the_text_layer():
+        pool = _pool(timeout=60, layout=50, limits=Limits(cpu_seconds=1))
+        try:
+            result = pool.convert(Path("pdf-docling-spins"))
+        finally:
+            pool.close()
+>       assert result.status == CONVERTED and result.method == "pymupdf-text-layer", result
+E       AssertionError: ConversionResult(text_md='', method='worker', status='error', warnings=['cpu limit 1 s'], page_count=None, error_code='convert_cpu_limit')
+E       assert ('error' == 'converted'
+E         
+E         - converted
+E         + error)
+
+tests/unit/test_337_converter_limits.py:292: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    ffcore.knowledge.convert:workers.py:361 convert_worker_died path=pdf-docling-spins pool=w337 code=convert_cpu_limit exitcode=-24 error=
+______ test_337_the_text_layer_read_never_takes_the_file_past_its_timeout ______
+
+    def test_337_the_text_layer_read_never_takes_the_file_past_its_timeout():
+        pool = _pool(timeout=5, layout=2)
+        try:
+            started = time.monotonic()
+            result = pool.convert(Path("pdf-fallback-hangs"))
+            took = time.monotonic() - started
+        finally:
+            pool.close()
+        assert result.status == TIMEOUT and result.error_code == "convert_timeout", result
+        assert result.warnings[0].startswith("layout stopped: convert_layout_timeout in docling")
+        # Layout 2 s + the rest of 5 s for the text layer (its new process included), not 5 more.
+>       assert took < 5 + 2.5, took
+E       AssertionError: 8.528402299998561
+E       assert 8.528402299998561 < (5 + 2.5)
+
+tests/unit/test_337_converter_limits.py:309: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.convert:workers.py:378 convert_layout_timeout path=pdf-fallback-hangs pool=w337 step=docling seconds=2
+WARNING  ffcore.knowledge.convert:workers.py:293 convert_layout_stopped path=pdf-fallback-hangs pool=w337 step=docling code=convert_layout_timeout
+=========================== short test summary info ============================
+FAILED tests/unit/test_337_converter_limits.py::test_337_layout_at_the_cpu_limit_is_read_from_the_text_layer
+FAILED tests/unit/test_337_converter_limits.py::test_337_the_text_layer_read_never_takes_the_file_past_its_timeout
+2 failed, 44 passed in 136.29s (0:02:16)

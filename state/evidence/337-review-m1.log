@@ -1,0 +1,77 @@
+............FF..F.............................                           [100%]
+=================================== FAILURES ===================================
+______________ test_337_onnxruntime_sessions_get_the_thread_count ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa04b63ca10>
+
+    def test_337_onnxruntime_sessions_get_the_thread_count(monkeypatch):
+        """pymupdf4llm's layout model runs on onnxruntime, which does not read OMP_NUM_THREADS."""
+        made = []
+    
+        class Options:
+            def __init__(self):
+                self.intra_op_num_threads = 0
+    
+        class Session:
+            def __init__(self, path, sess_options=None, providers=None):
+                made.append((path, sess_options, providers))
+    
+        fake = types.SimpleNamespace(SessionOptions=Options, InferenceSession=Session)
+        monkeypatch.setitem(sys.modules, "onnxruntime", fake)
+        monkeypatch.setattr(process, "_threads", None)
+        process.set_threads(3)
+        fake.InferenceSession("model.onnx", providers=["cpu"])
+        own = Options()
+        own.intra_op_num_threads = 1
+        fake.InferenceSession("ocr.onnx", own)
+>       assert made[0][1].intra_op_num_threads == 3 and made[0][2] == ["cpu"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'intra_op_num_threads'
+
+tests/unit/test_337_converter_limits.py:244: AttributeError
+______ test_337_docling_past_the_layout_time_is_read_from_the_text_layer _______
+
+    def test_337_docling_past_the_layout_time_is_read_from_the_text_layer():
+        pool = _pool(timeout=30, layout=2)
+        try:
+            started = time.monotonic()
+            result = pool.convert(Path("pdf-docling-hangs"))
+            took = time.monotonic() - started
+            assert result.status == CONVERTED and result.method == "pymupdf-text-layer", result
+            assert result.text_md == FALLBACK_TEXT
+            assert result.warnings[0] == (
+                "layout stopped: convert_layout_timeout in docling after 2 s; read from the text layer"
+            )
+>           assert took < 20
+E           assert 28.650066300000617 < 20
+
+tests/unit/test_337_converter_limits.py:266: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.convert:workers.py:378 convert_layout_timeout path=pdf-docling-hangs pool=w337 step=docling seconds=2
+WARNING  ffcore.knowledge.convert:workers.py:293 convert_layout_stopped path=pdf-docling-hangs pool=w337 step=docling code=convert_layout_timeout
+______ test_337_the_text_layer_read_never_takes_the_file_past_its_timeout ______
+
+    def test_337_the_text_layer_read_never_takes_the_file_past_its_timeout():
+        pool = _pool(timeout=5, layout=2)
+        try:
+            started = time.monotonic()
+            result = pool.convert(Path("pdf-fallback-hangs"))
+            took = time.monotonic() - started
+        finally:
+            pool.close()
+        assert result.status == TIMEOUT and result.error_code == "convert_timeout", result
+        assert result.warnings[0].startswith("layout stopped: convert_layout_timeout in docling")
+        # Layout 2 s + the rest of 5 s for the text layer (its new process included), not 5 more.
+>       assert took < 5 + 2.5, took
+E       AssertionError: 9.855850699997973
+E       assert 9.855850699997973 < (5 + 2.5)
+
+tests/unit/test_337_converter_limits.py:309: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.convert:workers.py:378 convert_layout_timeout path=pdf-fallback-hangs pool=w337 step=docling seconds=2
+WARNING  ffcore.knowledge.convert:workers.py:293 convert_layout_stopped path=pdf-fallback-hangs pool=w337 step=docling code=convert_layout_timeout
+=========================== short test summary info ============================
+FAILED tests/unit/test_337_converter_limits.py::test_337_onnxruntime_sessions_get_the_thread_count
+FAILED tests/unit/test_337_converter_limits.py::test_337_docling_past_the_layout_time_is_read_from_the_text_layer
+FAILED tests/unit/test_337_converter_limits.py::test_337_the_text_layer_read_never_takes_the_file_past_its_timeout
+3 failed, 43 passed in 274.53s (0:04:34)

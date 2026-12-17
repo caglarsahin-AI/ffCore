@@ -1,0 +1,64 @@
+................F......F......................                           [100%]
+=================================== FAILURES ===================================
+______ test_337_the_text_layer_read_never_takes_the_file_past_its_timeout ______
+
+    def test_337_the_text_layer_read_never_takes_the_file_past_its_timeout():
+        pool = _pool(timeout=5, layout=2)
+        try:
+            started = time.monotonic()
+            result = pool.convert(Path("pdf-fallback-hangs"))
+            took = time.monotonic() - started
+        finally:
+            pool.close()
+        assert result.status == TIMEOUT and result.error_code == "convert_timeout", result
+        assert result.warnings[0].startswith("layout stopped: convert_layout_timeout in docling")
+        # Layout 2 s + the rest of 5 s for the text layer (its new process included), not 5 more.
+>       assert took < 5 + 2.5, took
+E       AssertionError: 11.057070200000453
+E       assert 11.057070200000453 < (5 + 2.5)
+
+tests/unit/test_337_converter_limits.py:309: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.convert:workers.py:378 convert_layout_timeout path=pdf-fallback-hangs pool=w337 step=docling seconds=2
+WARNING  ffcore.knowledge.convert:workers.py:293 convert_layout_stopped path=pdf-fallback-hangs pool=w337 step=docling code=convert_layout_timeout
+__________ test_337_pymupdf4llm_runs_no_ocr_and_keeps_the_text_layer ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_337_pymupdf4llm_runs_no_o0')
+
+    def test_337_pymupdf4llm_runs_no_ocr_and_keeps_the_text_layer(tmp_path):
+        import pymupdf4llm
+    
+        from ffcore.knowledge.convert import pdf
+    
+        path = _text_and_picture_pdf(tmp_path / "picture.pdf")
+        text, method = pdf._markdown(path)
+        assert method.startswith("pymupdf4llm@")
+        assert "Synthetic text layer" in text
+>       assert "4711" not in text  # the picture is not OCR'd here; scans have their own OCR
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert '4711' not in '<!-- page: ...invoice 4711'
+E         
+E         '4711' is contained here:
+E           t: invoice 4711
+E         ?            ++++
+
+tests/unit/test_337_converter_limits.py:449: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+=== Document parser messages ===
+Using RapidOCR for OCR processing.
+OCR on page.number=0/1.
+------------------------------ Captured log call -------------------------------
+INFO     RapidOCR:base.py:23 Using engine_name: onnxruntime
+INFO     RapidOCR:download_file.py:60 File exists and is valid: /opt/venv/lib/python3.12/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx
+INFO     RapidOCR:main.py:63 Using /opt/venv/lib/python3.12/site-packages/rapidocr/models/PP-OCRv6_det_small.onnx
+INFO     RapidOCR:base.py:23 Using engine_name: onnxruntime
+INFO     RapidOCR:download_file.py:60 File exists and is valid: /opt/venv/lib/python3.12/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+INFO     RapidOCR:main.py:63 Using /opt/venv/lib/python3.12/site-packages/rapidocr/models/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+INFO     RapidOCR:base.py:23 Using engine_name: onnxruntime
+INFO     RapidOCR:download_file.py:60 File exists and is valid: /opt/venv/lib/python3.12/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx
+INFO     RapidOCR:main.py:63 Using /opt/venv/lib/python3.12/site-packages/rapidocr/models/PP-OCRv6_rec_small.onnx
+=========================== short test summary info ============================
+FAILED tests/unit/test_337_converter_limits.py::test_337_the_text_layer_read_never_takes_the_file_past_its_timeout
+FAILED tests/unit/test_337_converter_limits.py::test_337_pymupdf4llm_runs_no_ocr_and_keeps_the_text_layer
+2 failed, 44 passed in 196.76s (0:03:16)

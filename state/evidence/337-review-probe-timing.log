@@ -1,0 +1,30 @@
+__init__ pid=8 at=0.00 took=0.01 r=None
+wait_ready pid=8 at=0.01 took=2.00 r=True
+kill pid=8 at=4.01 took=0.01 r=None
+__init__ pid=9 at=4.02 took=0.00 r=None
+wait_ready pid=9 at=4.02 took=0.99 r=False
+kill pid=9 at=5.01 took=0.01 r=None
+RUN 0 took 5.02 ['layout stopped: convert_layout_timeout in docling after 2 s; read from the text layer', 'exceeded 5 s']
+__init__ pid=10 at=0.00 took=0.00 r=None
+wait_ready pid=10 at=0.00 took=1.62 r=True
+kill pid=10 at=3.62 took=0.01 r=None
+__init__ pid=11 at=3.63 took=0.00 r=None
+wait_ready pid=11 at=3.63 took=1.37 r=False
+kill pid=11 at=5.00 took=0.01 r=None
+RUN 1 took 5.01 ['layout stopped: convert_layout_timeout in docling after 2 s; read from the text layer', 'exceeded 5 s']
+__init__ pid=12 at=0.00 took=0.00 r=None
+wait_ready pid=12 at=0.00 took=1.73 r=True
+kill pid=12 at=3.73 took=0.01 r=None
+__init__ pid=13 at=3.75 took=0.00 r=None
+wait_ready pid=13 at=3.75 took=1.25 r=False
+kill pid=13 at=5.00 took=0.01 r=None
+RUN 2 took 5.01 ['layout stopped: convert_layout_timeout in docling after 2 s; read from the text layer', 'exceeded 5 s']
+__init__ pid=14 at=0.00 took=0.00 r=None
+wait_ready pid=14 at=0.00 took=1.74 r=True
+kill pid=14 at=3.75 took=0.00 r=None
+__init__ pid=15 at=3.75 took=0.00 r=None
+wait_ready pid=15 at=3.75 took=1.25 r=False
+kill pid=15 at=5.00 took=0.01 r=None
+RUN 3 took 5.01 ['layout stopped: convert_layout_timeout in docling after 2 s; read from the text layer', 'exceeded 5 s']
+.
+1 passed in 23.67s
