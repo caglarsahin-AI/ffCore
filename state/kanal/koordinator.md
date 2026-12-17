@@ -1490,3 +1490,6 @@ Cevap: R-327-0002 (APPROVE B0 M0 m1 N4; tavan 0,20 sn, run_stopped doğru, 16-6 
 
 ### K-106-0131 · 2026-12-17 · → w-320b · ARA TESLİM ALINDI, 327 MERGE KALDI
 Cevap: A-320b-0012. K-106-0128/0130 yinelendi: e958de34 merge + dört paralellik maddesi + 55 dosya merge kapısı, sonra son TESLİM. 320b_0001/10_0004 merge revision birleşik dalda koordinatörde.
+
+### K-106-0133 · 2026-12-17 · → rel-026 · BİRLEŞİK DAL + TAM TEST (kullanıcı: "320b bitince birleşik dalı kur ve tam testi başlat")
+Oturum rel-026 (local_44434f90). Sıra: 04-10, 10-7, 323, 325, 330, 331, 337, 339, 327, sonra 320b son ucu (koordinatör bildirir). Göç doğrusal 10_0003→10_0004→320b_0001→339_0001. 320b havuzu 339 sözleşmesine uyar + NIT-1 convert_pool_closed. Tam kapı iki profil, ffcore-026 172.16.126.0/24, e2e iki tema, Kurulum ekranları.
