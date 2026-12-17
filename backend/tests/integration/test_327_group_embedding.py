@@ -236,7 +236,7 @@ def test_327_a_skipped_document_between_does_not_stop_the_group(src_world, pg, r
 # --- R-327-0001 ----------------------------------------------------------------------------------
 
 
-def test_327_an_outage_mid_group_stops_a_rebuild_with_no_document_half_done(src_world, pg, requests):
+def test_327_an_outage_mid_group_stops_a_rebuild_with_none_half_done(src_world, pg, requests):
     """MAJOR-2: the first document goes alone, the next nine wait for their group; the embedding
     service goes away. Five fail in a row and the rebuild stops (04-8); the four still waiting are
     `failed` with `run_stopped`, in the report and its errors: none is left `gated` unsaid."""
@@ -268,9 +268,7 @@ def test_327_an_outage_mid_group_stops_a_source_run_with_every_item_named(src_wo
     assert sorted(found.values()).count(("failed", "run_stopped")) == 4
 
 
-def test_327_a_big_document_is_not_embedded_in_the_time_of_the_one_before(
-    src_world, pg, requests
-):
+def test_327_a_big_document_is_not_embedded_in_the_time_of_the_one_before(src_world, pg, requests):
     """MINOR-1: gold embeds ahead within the first document's own time. A document whose texts do
     not fit what is left of the group is not taken ahead: it is embedded in its own group."""
     w = src_world
@@ -286,6 +284,7 @@ def test_327_a_big_document_is_not_embedded_in_the_time_of_the_one_before(
     w["settings"] = w["settings"].model_copy(update={"embed_batch_size": 4})
     report = rebuild(w, "gold")
     assert (report.documents, report.failed) == (3, 0)
+
     def big(texts):
         return [("buyuk" in t) for t in texts]
 
