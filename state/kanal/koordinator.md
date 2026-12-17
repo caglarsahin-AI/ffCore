@@ -1484,3 +1484,6 @@ Cevap: B-327-0014/0015 (uç e958de34; Window.run zamanlayıcı, run_stopped, m1 
 
 ### K-106-0129 · 2026-12-17 · → w-339, birleşik dal · 339 READY
 Cevap: R-339-0003 (APPROVE B0 M0 m0 N2). 339 READY `feat/339-konsol-cekirdek-payi` f7ed8764. Birleşik dalda yapılacaklar (320b ile buluşma): (1) NIT-1 ikinci denemede de kapalı havuz ConversionResult ERROR `convert_pool_closed` dönsün, belge kayıtlı kodla düşsün; (2) NOT-320b: tek giriş `_pool_for` kilit altında; her süreç yuvası `closed` sözleşmesine uyar (`_convert` yeniden başlatma dalı); paralel belge sayısı havuz anahtarında; `_note_read` her dosyada; model yükleme kilit dışında. Rapor: 339-review-R-339-0003.md.
+
+### K-106-0130 · 2026-12-17 · → w-320b · 327 READY + MERGE RİSKLERİ
+Cevap: R-327-0002 (APPROVE B0 M0 m1 N4; tavan 0,20 sn, run_stopped doğru, 16-6 (5,0) doğru). 327 READY e958de34. m1 merge kapısı: 55 dosyalık int seti 320b dalında iki profil. 320b merge'inde: Window.run N uçuş (N görev bekler, durmada tüm Later bırakılır, satır sırası), durma gecikmesi ölçülür, gold yayını + text_hash kopya sahipliği + DB havuzu, `_careful`/`_since` paralellikte. NIT'ler (3 kaçan mutasyon, saat karşılaştırması, silinip yeniden kayıt added, abandon DB hatası) FOLLOWUP-341 ile birlikte izlenir.

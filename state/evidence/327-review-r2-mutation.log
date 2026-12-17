@@ -1,0 +1,18 @@
+== n1_no_timer
+FAILED tests/unit/test_327_group_embedding.py::test_327_a_waiting_group_is_sent_while_a_slow_item_runs
+1 failed, 25 passed in 11.07s
+== n2_rest_not_given_up
+FAILED tests/unit/test_327_group_embedding.py::test_327_the_items_left_when_the_run_stops_are_given_up_aloud
+1 failed, 25 passed in 11.05s
+== n3_running_not_given_up
+FAILED tests/unit/test_327_group_embedding.py::test_327_a_stop_while_an_item_runs_gives_that_item_up_too
+1 failed, 25 passed in 12.08s
+== n4_fits_always
+FAILED tests/unit/test_327_group_embedding.py::test_327_a_document_too_big_for_what_is_left_is_not_taken_ahead
+1 failed, 25 passed in 11.27s
+== n5_no_cancel_on_cut
+26 passed in 10.60s
+== n6_put_stop_not_handled
+26 passed in 10.57s
+== n7_timer_off_by_wait
+26 passed in 9.99s

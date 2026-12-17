@@ -1,0 +1,5 @@
+...............................PROBE2 b waited 0.20s with GROUP_WAIT_S=0.2
+.PROBE2 stop [('a', False), ('b', True)] ['c', 'd']
+.PROBE2 cut {'cancelled': True, 'tasks': []}
+.
+34 passed in 16.60s
