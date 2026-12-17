@@ -1,0 +1,103 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { ReindexForm } from "@/components/reindex-form";
+import { ReindexStatusView } from "@/components/reindex-status";
+import { reindexLocked } from "@/lib/knowledge";
+
+import { P, renderGov, stubApi } from "./gov-support";
+
+// FOLLOWUP-323: one rebuild at a time per knowledge base. While one is queued or running and
+// shows signs of life, the button is closed and says why; it can be cancelled.
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const AT = "2026-12-17T08:00:00Z";
+const fresh = () => new Date().toISOString();
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+const status = (over: Record<string, unknown> = {}) =>
+  ({
+    job_id: "j", layer: "gold", full: true, preset: null, status: "running", documents: 10, done: 3, failed: 0,
+    requested_at: AT, started_at: AT, updated_at: fresh(), finished_at: null, error: null, cancel_requested: false, ...over,
+  }) as React.ComponentProps<typeof ReindexStatusView>["status"];
+
+function form(over: Record<string, unknown> | null, { access = "edit" as "edit" | "read", locale = "en" as "en" | "tr" } = {}) {
+  const last = over === null ? null : status(over);
+  renderGov("admin", access, <ReindexForm projectId="p1" kbId="kb1" last={last} />, { locale });
+  return screen.getByTestId("reindex-button") as HTMLButtonElement;
+}
+
+describe("test_323_rebuild_lock", () => {
+  it.each([
+    [{ status: "queued", done: 0, started_at: null }],
+    [{ status: "running" }],
+    [{ status: "running", updated_at: ago(9) }],
+  ])("closes the button and says why while %o", (over) => {
+    const button = form(over);
+    expect(button.disabled).toBe(true);
+    const reason = screen.getByTestId("reindex-locked");
+    expect(reason.textContent).toMatch(/A rebuild of this knowledge base is queued or running/);
+    expect(button.getAttribute("aria-describedby")).toBe(reason.id);
+  });
+
+  it.each([
+    [null],
+    [{ status: "completed", done: 10, finished_at: AT }],
+    [{ status: "failed", finished_at: AT, error: "vector_store_unavailable" }],
+    [{ status: "cancelled", finished_at: AT }],
+    [{ status: "running", updated_at: ago(11) }],
+  ])("opens the button for %o", (over) => {
+    expect(form(over).disabled).toBe(false);
+    expect(screen.queryByTestId("reindex-locked")).toBeNull();
+  });
+
+  it("locks by the same measure as the stale hint", () => {
+    const now = new Date();
+    expect(reindexLocked(status({ updated_at: ago(9) }), now)).toBe(true);
+    expect(reindexLocked(status({ updated_at: ago(10) }), now)).toBe(false);
+    expect(reindexLocked(status({ status: "completed" }), now)).toBe(false);
+    expect(reindexLocked(null, now)).toBe(false);
+  });
+
+  it("cancels the open rebuild", async () => {
+    const calls = stubApi({ [`POST ${P}/knowledge-bases/kb1/reindex/cancel`]: status({ cancel_requested: true }) });
+    form({ status: "running" });
+    fireEvent.click(screen.getByTestId("reindex-cancel"));
+    await waitFor(() => expect(calls.some((call) => call.method === "POST" && call.path.endsWith("/reindex/cancel"))).toBe(true));
+  });
+
+  it("cancels a stale rebuild too, whose worker may be gone", () => {
+    form({ status: "running", updated_at: ago(30) });
+    expect((screen.getByTestId("reindex-cancel") as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("offers no cancel for a finished rebuild, and none to a reader", () => {
+    form({ status: "completed", finished_at: AT });
+    expect(screen.queryByTestId("reindex-cancel")).toBeNull();
+    cleanup();
+    form({ status: "running" }, { access: "read" });
+    expect((screen.getByTestId("reindex-cancel") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("says that a cancel was asked and does not ask twice", () => {
+    form({ status: "running", cancel_requested: true });
+    expect((screen.getByTestId("reindex-cancel") as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByTestId("reindex-cancel-requested").textContent).toMatch(/stops after the document/);
+  });
+
+  it("shows a cancelled rebuild", () => {
+    renderGov("admin", "edit", <ReindexStatusView status={status({ status: "cancelled", finished_at: AT })} />);
+    expect(screen.getByRole("status").textContent).toBe("Cancelled");
+    expect(screen.queryByTestId("reindex-stale")).toBeNull();
+  });
+
+  it("is written in Turkish too", () => {
+    form({ status: "running" }, { locale: "tr" });
+    expect(screen.getByTestId("reindex-locked").textContent).toMatch(/Bu bilgi tabanında bir yeniden üretim/);
+    expect(screen.getByTestId("reindex-cancel").textContent).toBe("Yeniden üretimi iptal et");
+  });
+});
