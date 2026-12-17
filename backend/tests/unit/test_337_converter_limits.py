@@ -33,6 +33,9 @@ THREAD_VARIABLES = (
     "DOCLING_NUM_THREADS",
 )
 FALLBACK_TEXT = "read without docling " * 5
+# What the converter process had when it imported this module (R-337-0001 MINOR-2): a library sizes
+# its thread pool on import, so the count must be in the environment before then.
+THREADS_AT_IMPORT = os.environ.get("OMP_NUM_THREADS", "-")
 
 
 def _settings(**over) -> Settings:
@@ -56,6 +59,21 @@ def worker_target(path: Path, deadline: float) -> ConversionResult:
     name = path.name
     if name == "env":
         return ConversionResult(" ".join(os.environ.get(v, "-") for v in THREAD_VARIABLES), "env")
+    if name == "env-at-import":
+        return ConversionResult(THREADS_AT_IMPORT, "env")
+    if name == "pdf-dies-then-hangs":
+        # R-337-0001 MAJOR-1: the first try dies in Docling (a crash, the memory limit), the
+        # second, in a fresh worker, hangs there. The second try says when its layout read began.
+        if not process.layout_allowed():
+            return ConversionResult(FALLBACK_TEXT, "pymupdf-text-layer")
+        process.layout_started("docling")
+        died = path.parent / "died"
+        if not died.exists():
+            died.write_text("x")
+            time.sleep(5)
+            os._exit(1)
+        (path.parent / "second-layout").write_text(str(time.time()))
+        time.sleep(120)
     if name.startswith("pdf-"):
         if not process.layout_allowed():
             if name == "pdf-fallback-hangs":
@@ -204,6 +222,15 @@ def test_337_converter_process_has_its_thread_count_before_imports():
     assert result.text_md == " ".join(["3"] * len(THREAD_VARIABLES)), result
 
 
+def test_337_the_thread_count_is_in_the_environment_when_the_converter_is_imported():
+    pool = PersistentPool(30, "w337-import", TARGET, Limits(threads=3))
+    try:
+        result = pool.convert(Path("env-at-import"))
+    finally:
+        pool.close()
+    assert result.text_md == "3", result
+
+
 def test_337_paddle_gets_the_thread_count(monkeypatch):
     from ffcore.knowledge.convert import ocr
 
@@ -255,6 +282,8 @@ def _pool(timeout=30, layout=2, limits=NO_LIMITS):
 def test_337_docling_past_the_layout_time_is_read_from_the_text_layer():
     pool = _pool(timeout=30, layout=2)
     try:
+        # A ready worker first: a file's time starts once its worker is ready (R-337-0001 MINOR-1)
+        assert pool.convert(Path("warm")).ok
         started = time.monotonic()
         result = pool.convert(Path("pdf-docling-hangs"))
         took = time.monotonic() - started
@@ -298,6 +327,8 @@ def test_337_layout_at_the_cpu_limit_is_read_from_the_text_layer():
 def test_337_the_text_layer_read_never_takes_the_file_past_its_timeout():
     pool = _pool(timeout=5, layout=2)
     try:
+        # A ready worker first: a file's time starts once its worker is ready (R-337-0001 MINOR-1)
+        assert pool.convert(Path("warm")).ok
         started = time.monotonic()
         result = pool.convert(Path("pdf-fallback-hangs"))
         took = time.monotonic() - started
@@ -306,7 +337,56 @@ def test_337_the_text_layer_read_never_takes_the_file_past_its_timeout():
     assert result.status == TIMEOUT and result.error_code == "convert_timeout", result
     assert result.warnings[0].startswith("layout stopped: convert_layout_timeout in docling")
     # Layout 2 s + the rest of 5 s for the text layer (its new process included), not 5 more.
-    assert took < 5 + 2.5, took
+    assert took < 5 + 1.5, took
+
+
+def test_337_a_layout_read_stopped_on_the_second_try_is_read_from_the_text_layer(tmp_path):
+    """R-337-0001 MAJOR-1: a worker that converted files before dies in Docling; the fresh worker's
+    try hangs there too. Its layout time counts from the file's start, not from the second try,
+    and the text layer is read after it."""
+    pool = _pool(timeout=60, layout=8)
+    try:
+        assert pool.convert(Path("warm")).ok
+        result = pool.convert(tmp_path / "pdf-dies-then-hangs")
+        stopped = time.time()
+    finally:
+        pool.close()
+    assert result.status == CONVERTED and result.method == "pymupdf-text-layer", result
+    assert result.text_md == FALLBACK_TEXT
+    assert result.warnings[0] == (
+        "layout stopped: convert_layout_timeout in docling after 8 s; read from the text layer"
+    )
+    assert any(w.startswith("first try: worker died") for w in result.warnings), result.warnings
+    # The first try took 5 of the 8 s: the second try's layout read has what is left, not 8 more.
+    second = float((tmp_path / "second-layout").read_text())
+    assert stopped - second < 6, stopped - second
+
+
+def test_337_a_text_layer_worker_that_is_not_ready_says_so():
+    """R-337-0001 MINOR-3: the text-layer worker's start is not the file's timeout."""
+    pool = _pool(timeout=30, layout=1)
+    try:
+        assert pool.convert(Path("warm")).ok
+        pool.start_timeout = 0.001
+        result = pool.convert(Path("pdf-docling-hangs"))
+    finally:
+        pool.close()
+    assert result.status == ERROR and result.error_code == "convert_worker_start_timeout", result
+    assert result.warnings[0].startswith("layout stopped: convert_layout_timeout in docling")
+    assert not any("exceeded 30 s" in w for w in result.warnings), result.warnings
+
+
+def test_337_a_text_layer_worker_that_dies_starting_says_so():
+    pool = _pool(timeout=30, layout=1)
+    try:
+        assert pool.convert(Path("warm")).ok
+        pool.target = "tests.unit.no_such_module_337:worker_target"
+        result = pool.convert(Path("pdf-docling-hangs"))
+    finally:
+        pool.close()
+    assert result.status == ERROR and result.error_code == "worker_died", result
+    assert result.warnings[0].startswith("layout stopped: convert_layout_timeout in docling")
+    assert not any("exceeded 30 s" in w for w in result.warnings), result.warnings
 
 
 def test_337_a_timeout_after_the_layout_read_is_a_plain_timeout():
