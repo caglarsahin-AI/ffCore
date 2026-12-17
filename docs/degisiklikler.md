@@ -11,7 +11,10 @@ if anything.
   chunks sent three before. The vectors are the same (same model and weights). Measured locally
   with the real model: see `state/evidence/327-measure.log` (PR note).
 - **Behaviour:** a silver run's counters and its progress on the screen move when a group of
-  documents is done, not after each document; a gold run still shows each document as before.
+  documents is done, not after each document: a document can become searchable up to 60 seconds
+  later during a silver run. A gold run still shows each document as before. A job cut while a
+  group waits (time limit, worker restart) does those documents again next time (at most a
+  minute of work; a document registered before is then counted as updated, not added).
   A silver run finishes its first document, and each one after a failure, alone; if the store or
   the embedding service goes down in the middle of a group, the rest of that group can stay
   converted but unpublished until the next run (the run stops after five errors, as before).

@@ -387,8 +387,11 @@ re-embeds everything.
   change: dense cosine ≥ 0.9999, the same sparse tokens). A gold run embeds the next documents'
   chunks first and then publishes the documents one by one, in order, as before. A silver run
   converts the documents of a group one after the other, then embeds, then publishes each: its
-  counters and the progress on the screen move when a group is done (up to 64 documents), one per
-  document, in order. It goes ahead only after a success: the first document of a run, and each
+  counters and the progress on the screen move when a group is done (up to 64 documents, and at
+  the latest one minute after the group's first document waits), one per document, in order. If
+  the job is cut meanwhile (its time limit, a worker restart), the documents waiting for their
+  group are not done: the run goes on with them the next time, at most a minute of work again,
+  nothing lost. It goes ahead only after a success: the first document of a run, and each
   one after a document that failed, is finished alone, so an outage of the store or the embedding
   service still stops the run after five errors in a row with the rest as it was (04-8). An
   outage that begins in the middle of a group can leave the rest of that group converted but not
