@@ -1,0 +1,267 @@
+"""FOLLOWUP-339: the converter's thread count set in the console for the whole installation.
+
+One rule: a value saved in the console wins, else CONVERT_THREADS. The CPU limit follows the
+value in effect unless CONVERT_CPU_LIMIT_SECONDS is set (337's rule, one place). The ingest
+worker reads the value before every file; a new value gives a new converter process, the old one
+is closed after its file. No database: sessions here are stand-ins."""
+
+import asyncio
+import logging
+import math
+import re
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from pydantic import ValidationError
+
+from ffcore.core import installation, installation_settings
+from ffcore.core.config import Settings
+from ffcore.core.installation_settings import CONVERT_THREADS_MAX, Threads
+from ffcore.knowledge.convert.workers import Limits
+from tests.dummy import OBO_SECRET, SERVICE_TOKEN, SETTINGS_03A
+
+BACKEND = Path(__file__).resolve().parents[2]
+
+
+def _settings(**over) -> Settings:
+    return Settings(
+        deploy_profile="llmaas",
+        offline=False,
+        service_token=SERVICE_TOKEN,
+        obo_jwt_secret=OBO_SECRET,
+        **{**SETTINGS_03A, **over},
+    )
+
+
+class Session:
+    """Answers `get(InstallationSetting, key)` with a row holding `value`, or None."""
+
+    def __init__(self, value=None, *, fails: Exception | None = None):
+        self.value, self.fails, self.asked = value, fails, []
+
+    async def get(self, model, key):
+        self.asked.append((model.__tablename__, key))
+        if self.fails is not None:
+            raise self.fails
+        if self.value is None:
+            return None
+        return SimpleNamespace(key=key, value=self.value)
+
+
+# --- the rule ----------------------------------------------------------------------------------
+
+
+def test_339_console_value_wins_over_the_environment():
+    settings = _settings(convert_threads=4)
+    threads = asyncio.run(installation_settings.convert_threads(Session(6), settings))
+    assert threads == Threads(value=6, source="console", environment=4)
+
+
+def test_339_without_a_console_value_the_environment_counts():
+    settings = _settings(convert_threads=4)
+    session = Session(None)
+    threads = asyncio.run(installation_settings.convert_threads(session, settings))
+    assert threads == Threads(value=4, source="environment", environment=4)
+    assert session.asked == [("installation_settings", "convert_threads")]
+
+
+@pytest.mark.parametrize("stored", [0, CONVERT_THREADS_MAX + 1, "6", 2.5, True, None.__class__])
+def test_339_a_stored_value_out_of_bounds_fails_loudly(stored):
+    """A row changed by hand is no reason to guess: the file fails, the log says why."""
+    settings = _settings()
+    if stored is None.__class__:
+        stored = {"value": 6}
+    with pytest.raises(installation_settings.InstallationSettingInvalid) as caught:
+        asyncio.run(installation_settings.convert_threads(Session(stored), settings))
+    assert "installation_setting_invalid" in str(caught.value)
+
+
+def test_339_bounds_are_one_to_the_named_maximum():
+    assert CONVERT_THREADS_MAX == 64
+    for good in (1, 6, CONVERT_THREADS_MAX):
+        assert installation_settings.ConvertThreadsIn(threads=good).threads == good
+    for bad in (0, -1, CONVERT_THREADS_MAX + 1, "six", 2.5, None):
+        with pytest.raises(ValidationError):
+            installation_settings.ConvertThreadsIn(threads=bad)
+    with pytest.raises(ValidationError):
+        installation_settings.ConvertThreadsIn(threads=4, other=1)
+
+
+# --- the CPU limit follows (337's rule, one place) ---------------------------------------------
+
+
+def test_339_cpu_limit_is_computed_from_the_value_in_effect():
+    settings = _settings(convert_threads=4, convert_timeout_seconds=600)
+    applied = installation_settings.applied(settings, Threads(8, "console", 4))
+    assert applied.convert_threads == 8
+    assert applied.convert_cpu_limit_effective == math.ceil(600 * 8 * 1.2)
+    assert applied.convert_cpu_limit_source == "computed"
+    assert settings.convert_threads == 4  # the cached settings are not changed
+
+
+def test_339_an_explicit_cpu_limit_stays():
+    settings = _settings(convert_threads=4, convert_cpu_limit_seconds=3600)
+    applied = installation_settings.applied(settings, Threads(8, "console", 4))
+    assert (applied.convert_cpu_limit_effective, applied.convert_cpu_limit_source) == (
+        3600,
+        "explicit",
+    )
+
+
+# --- the worker reads it before every file -----------------------------------------------------
+
+
+def test_339_ingest_reads_the_value_before_a_bounded_conversion(caplog):
+    from ffcore.knowledge import ingest
+
+    settings = _settings(convert_threads=4)
+    session = Session(6)
+    with caplog.at_level(logging.INFO, logger="ffcore.knowledge"):
+        used = asyncio.run(ingest.file_settings(session, settings, ingest.convert_bounded))
+    assert used.convert_threads == 6
+    assert session.asked == [("installation_settings", "convert_threads")]
+    assert any(
+        "convert_threads value=6 source=console" in r.getMessage() for r in caplog.records
+    )
+
+
+def test_339_an_inline_converter_reads_nothing():
+    """convert_inline and test converters run in this process: no thread count to set."""
+    from ffcore.knowledge import ingest
+
+    settings = _settings(convert_threads=4)
+    session = Session(6)
+    used = asyncio.run(ingest.file_settings(session, settings, ingest.convert_inline))
+    assert used is settings and session.asked == []
+
+
+def test_339_unreadable_value_fails_the_file_never_the_environment(caplog):
+    from ffcore.knowledge import ingest
+
+    settings = _settings(convert_threads=4)
+    session = Session(fails=ConnectionError("database down"))
+    with caplog.at_level(logging.ERROR, logger="ffcore.knowledge"), pytest.raises(ConnectionError):
+        asyncio.run(ingest.file_settings(session, settings, ingest.convert_bounded))
+    assert any("convert_threads_unreadable" in r.getMessage() for r in caplog.records)
+
+
+def test_339_both_conversion_sites_take_the_file_settings():
+    """The document and each attachment: the value is read right before the conversion."""
+    source = (BACKEND / "ffcore" / "knowledge" / "ingest.py").read_text("utf-8")
+    calls = re.findall(r"await asyncio\.to_thread\(\s*convert,", source)
+    reads = re.findall(r"await file_settings\(session, settings, convert\)", source)
+    assert len(calls) == 2 and len(reads) == 2
+
+
+# --- a new value: a new converter process, the old one closed after its file -------------------
+
+
+class FakePool:
+    made: list["FakePool"] = []
+
+    def __init__(self, **kwargs):
+        self.kwargs, self.closed, self.files = kwargs, False, 0
+        FakePool.made.append(self)
+
+    def convert(self, path):
+        assert not self.closed
+        self.files += 1
+        return "converted"
+
+    def close(self):
+        self.closed = True
+
+
+@pytest.fixture
+def pools(monkeypatch):
+    from ffcore.knowledge import ingest
+
+    FakePool.made = []
+    monkeypatch.setattr(ingest, "PersistentPool", FakePool)
+    monkeypatch.setattr(ingest, "_pools", {})
+    return ingest
+
+
+def test_339_same_value_keeps_the_process(pools, tmp_path):
+    settings = _settings(convert_threads=4)
+    for _ in range(3):
+        pools.convert_bounded(tmp_path / "a.pdf", "a.pdf", settings)
+    assert len(FakePool.made) == 1 and FakePool.made[0].files == 3
+
+
+def test_339_new_value_replaces_the_process(pools, tmp_path):
+    first = _settings(convert_threads=4)
+    pools.convert_bounded(tmp_path / "a.pdf", "a.pdf", first)
+    second = installation_settings.applied(first, Threads(6, "console", 4))
+    pools.convert_bounded(tmp_path / "b.pdf", "b.pdf", second)
+    old, new = FakePool.made
+    assert old.closed and not new.closed
+    assert new.kwargs["limits"] == Limits(
+        first.convert_memory_limit_mb, math.ceil(600 * 6 * 1.2), threads=6
+    )
+    assert list(pools._pools.values()) == [new]
+
+
+def test_339_pool_renewal_has_one_entry_point(pools):
+    """320b grows the pool: it builds on `_pool_for`, the one place a pool is made or replaced."""
+    source = (BACKEND / "ffcore" / "knowledge" / "ingest.py").read_text("utf-8")
+    assert source.count("PersistentPool(") == 1
+    assert "def _pool_for(" in source
+
+
+# --- Installation page -------------------------------------------------------------------------
+
+
+def test_339_installation_says_value_source_and_environment():
+    settings = _settings(convert_threads=4)
+    out = installation.conversion_out(settings, cores=4, threads=Threads(6, "console", 4))
+    body = out.model_dump()
+    assert body["threads"] == 6
+    assert body["threads_source"] == "console"
+    assert body["threads_environment"] == 4
+    assert body["threads_max"] == CONVERT_THREADS_MAX
+    assert body["cpu_limit_seconds"] == math.ceil(600 * 6 * 1.2)
+    # A warning, never a refusal: the sum above the cores is only said.
+    assert (body["threads_total"], body["cores"], body["over_cores"]) == (6, 4, True)
+
+
+def test_339_installation_without_console_value_says_environment():
+    out = installation.conversion_out(_settings(convert_threads=4), cores=8)
+    assert (out.threads, out.threads_source, out.threads_environment) == (4, "environment", 4)
+
+
+# --- API surface -------------------------------------------------------------------------------
+
+
+def _route(path, method):
+    from ffcore.api import installation as api
+
+    for route in api.router.routes:
+        if route.path == path and method in route.methods:
+            return route
+    raise AssertionError(f"no {method} {path}")
+
+
+@pytest.mark.parametrize("method", ["PUT", "DELETE"])
+def test_339_only_a_writing_superadmin_changes_it(method):
+    route = _route("/installation/conversion/threads", method)
+    requirements = [
+        d.call for d in route.dependant.dependencies if hasattr(d.call, "min_role")
+    ] + [
+        sub.call
+        for d in route.dependant.dependencies
+        for sub in d.dependencies
+        if hasattr(sub.call, "min_role")
+    ]
+    assert requirements, "no role requirement"
+    assert all(r.scope == "tenant" and r.write for r in requirements)
+
+
+def test_339_migration_adds_the_table_above_the_branch_head():
+    text = (BACKEND / "alembic" / "versions" / "339_0001_installation_settings.py").read_text(
+        "utf-8"
+    )
+    assert re.search(r'^revision = "339_0001"', text, re.M)
+    assert re.search(r'^down_revision = "10_0003"', text, re.M)
+    assert "def downgrade" in text and 'drop_table("installation_settings")' in text
