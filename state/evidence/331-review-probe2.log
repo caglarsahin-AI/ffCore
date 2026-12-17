@@ -1,0 +1,4 @@
+Q1 OFFLINE refused with warm context: egress_offline
+Q2 policy_http_client OFFLINE refused: egress_offline
+Q3 policy_http_client private address refused: egress_not_allowlisted
+Q4 shared object across clients: True

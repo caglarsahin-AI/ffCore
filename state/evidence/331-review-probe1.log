@@ -1,0 +1,24 @@
+P0 verify paths DefaultVerifyPaths(cafile='/usr/lib/ssl/cert.pem', capath='/usr/lib/ssl/certs', openssl_cafile_env='SSL_CERT_FILE', openssl_cafile='/usr/lib/ssl/cert.pem', openssl_capath_env='SSL_CERT_DIR', openssl_capath='/usr/lib/ssl/certs')
+P0 _SYSTEM_TRUST_FILES ('/usr/lib/ssl/cert.pem', '/usr/lib/ssl/certs', '/etc/ssl/cert.pem', '/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem', '/etc/pki/tls/cert.pem', '/etc/ssl/certs/ca-certificates.crt', '/etc/ssl/ca-bundle.pem')
+    /usr/lib/ssl/cert.pem True /etc/ssl/certs/ca-certificates.crt
+    /usr/lib/ssl/certs True /etc/ssl/certs
+    /etc/ssl/cert.pem False /etc/ssl/cert.pem
+    /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem False /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
+    /etc/pki/tls/cert.pem False /etc/pki/tls/cert.pem
+    /etc/ssl/certs/ca-certificates.crt True /etc/ssl/certs/ca-certificates.crt
+    /etc/ssl/ca-bundle.pem False /etc/ssl/ca-bundle.pem
+P0 build cpu 43.22 ms, cached lookup cpu 34.2 us, ca count 140
+P1 check_hostname True verify_mode 2 min 771 protocol 16
+P1 OK
+P2 sizes equal True
+P2 same-mtime rewrite picked up: True ['CA Disig Root R2', 'CA b']
+P3 symlink swap picked up: True ['CA Disig Root R2', 'CA a'] -> ['CA Disig Root R2', 'CA b']
+P4 corrupt raises 0 SSLError
+P4 corrupt raises 1 SSLError
+P4b empty raises SSLError [X509: NO_CERTIFICATE_OR_CRL_FOUND] no certificate or crl found (_ssl.c:4106)
+P4c deleted raises FileNotFoundError
+P4d dir raises IsADirectoryError
+P5 race: first ['CA Disig Root R2', 'CA b'] next call rebuilt: True ['CA Disig Root R2', 'CA b']
+P5b reverse race: first ['CA Disig Root R2', 'CA a'] next ['CA Disig Root R2', 'CA b'] rebuilt: True
+P6 errors 0 set() final ['CA Disig Root R2', 'CA a'] expected ['CA a']
+P6 cache entries 2
