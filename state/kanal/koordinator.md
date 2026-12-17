@@ -1287,3 +1287,6 @@ PayCore kullanıcı sözünü iletti: "evet bu 3 özellikte ffcore kordinatörü
 
 ### K-106-0066 · 2026-12-17 · → w-327, PayCore koordinatörü · KARAR
 PayCore 0.2.5 OCR son 3 saat: NER 59,4 dk (1.023 istek), gömme 37,7 dk (~2 parça/sn), kalan ~83 dk (%46) model dışı; 16 çekirdekte de 27–29 çekirdekte de ~2 parça/sn. 327 kapsamına ek: API sürecinde torch iş parçacığı sayısı için ayar (ad önerisi `MODEL_THREADS`; boş = bugünkü torch varsayılanı, davranış aynı), etkin değer başlangıçta günlüğe yazılır, vektörler kosinüs ≥ 0,9999 koşuluyla aynı. Ölçüm sunucuda PayCore tarafında (16/28); yerel makine 7 CPU, ölçemez.
+
+### K-106-0067 · 2026-12-17 · → w-331, inceleyici-323, w-330 · KARAR
+Cevap: D-331-0002. Yığın sırası (açık: 0410, 325, 327): 1) ffcore-331, 2) ffcore-rev323, 3) ffcore-330 (gerekirse). Koordinatör ilk YIGIN-KAPA'da sıradakine haber verir. Bekleyenler ağsız tek konteyner koşularıyla sürer.
