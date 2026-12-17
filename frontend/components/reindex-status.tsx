@@ -34,9 +34,20 @@ export function ReindexStatusView({ status }: { status: ReindexStatus }) {
       <p role="status" className={trouble ? "font-medium text-destructive" : "font-medium"}>
         {t(`states.${state}`, { count: failed ?? 0 })}
       </p>
-      {reindexActive(status) && reindexStale(status, now) && (
+      {reindexActive(status) && status.cancel_requested && (
+        <p className="text-sm" data-testid="reindex-cancel-requested">
+          {t("cancelRequested")}
+        </p>
+      )}
+      {/* Information only: the API says whether the lock holds. Hours in the queue are usual. */}
+      {reindexActive(status) && status.locked && reindexStale(status, now) && (
         <p className="text-sm" data-testid="reindex-stale">
           {t("stale")}
+        </p>
+      )}
+      {reindexActive(status) && !status.locked && (
+        <p className="text-sm" data-testid="reindex-abandoned">
+          {t("abandoned")}
         </p>
       )}
       {failed === null && <p className="text-sm text-muted-foreground">{t("countsHidden")}</p>}

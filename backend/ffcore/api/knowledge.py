@@ -40,6 +40,7 @@ from ffcore.api.knowledge_schemas import (
     ReindexAccepted,
     ReindexLayer,
     ReindexRequest,
+    ReindexStatus,
     ScoreStats,
     SearchRequest,
     SearchResponse,
@@ -155,10 +156,8 @@ async def _kb_out(
         .where(Chunk.kb_id == kb.id, Document.deleted_at.is_(None), visible(filters))
     )
     data = {c.key: getattr(kb, c.key) for c in KnowledgeBase.__table__.columns}
-    if kb.last_reindex and not _manages_acl(request):
-        # 10-5 r1: they count documents the caller may not read (K-04a-0017).
-        hidden = dict.fromkeys(("documents", "done", "failed"))
-        data["last_reindex"] = {**kb.last_reindex, **hidden}
+    if kb.last_reindex:
+        data["last_reindex"] = reindex_status.public(kb.last_reindex, _manages_acl(request))
     return KnowledgeBaseOut(
         **data,
         chunk_max_tokens=ChunkSettings.from_kb(kb.chunk_size, kb.chunk_overlap).max_tokens,
@@ -789,9 +788,15 @@ async def reindex_knowledge_base(
     queue: QueueDep,
     resource_id: KbIdDep,
 ):
+    """One rebuild at a time per knowledge base (FOLLOWUP-323): while one is queued or running
+    and not abandoned (`locked`), 409 `reindex_running`; other knowledge bases rebuild meanwhile."""
     kb = await _kb(session, project_id, kb_id)
     if body.preset is not None and body.layer != ReindexLayer.silver:
         raise invalid("preset_requires_silver", "A preset reconverts from raw: use layer=silver.")
+    try:
+        await reindex_status.claim(session, kb.id)  # the row lock stays until the commit
+    except reindex_status.ReindexRunning as exc:
+        raise conflict(exc.code, str(exc)) from None
     if body.layer == ReindexLayer.silver:
         # FOLLOWUP-172 N1: refuse here (409) instead of a 202 whose job fails; the job keeps the
         # same check (the API body has no personnel-data flag, the CLI has).
@@ -811,6 +816,28 @@ async def reindex_knowledge_base(
     return ReindexAccepted(
         job_id=job_id, layer=body.layer, full=body.full, preset=body.preset, documents=documents
     )
+
+
+@router.post("/{kb_id}/reindex/cancel", response_model=ReindexStatus)
+@audited("cancel_reindex", "knowledge_base")
+async def cancel_reindex(
+    project_id: UUID,
+    kb_id: UUID,
+    request: Request,
+    actor: Editor,
+    session: SessionDep,
+    resource_id: KbIdDep,
+):
+    """FOLLOWUP-323, as a data source run's cancel: a rebuild nobody works on (queued, its next
+    slice waiting in the queue, or abandoned) is cancelled at once; one at work stops after its
+    current document (`cancel_requested`). The documents done are rebuilt, the rest keep their
+    earlier layer. 409 `reindex_not_running` when no rebuild is open."""
+    kb = await _kb(session, project_id, kb_id)
+    try:
+        record = await reindex_status.cancel(session, kb.id)
+    except reindex_status.ReindexNotRunning as exc:
+        raise conflict(exc.code, str(exc)) from None
+    return ReindexStatus(**reindex_status.public(record, _manages_acl(request)))
 
 
 def acl_for(request: Request, actor: Actor) -> VectorFilters:

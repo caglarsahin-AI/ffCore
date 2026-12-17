@@ -113,9 +113,23 @@ class ReindexStatus(BaseModel):
     layer: ReindexLayer
     full: bool
     preset: str | None
-    status: Literal["queued", "running", "completed", "failed"] = Field(
+    status: Literal["queued", "running", "completed", "failed", "cancelled"] = Field(
         description="completed: every document had its turn; `failed` counts the ones that did "
-        "not succeed. failed: the rebuild itself stopped, `error` is the code."
+        "not succeed. failed: the rebuild itself stopped, `error` is the code. cancelled "
+        "(FOLLOWUP-323): stopped on request; the documents done are rebuilt, the rest keep their "
+        "earlier layer."
+    )
+    cancel_requested: bool = Field(
+        default=False,
+        description="A cancel was asked (FOLLOWUP-323); the rebuild stops after its current "
+        "document.",
+    )
+    locked: bool = Field(
+        default=False,
+        description="This rebuild holds the lock of its knowledge base (FOLLOWUP-323): a new "
+        "request is 409 `reindex_running`. False once it ended or was abandoned: a slice at work "
+        "without a sign of life past the job timeout, a waiting one past the life of its queue "
+        "message.",
     )
     documents: int | None = Field(description="Documents in scope. Project admin only.")
     done: int | None = Field(

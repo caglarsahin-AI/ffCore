@@ -4,6 +4,7 @@ The API enqueues; the worker (`arq ffcore.knowledge.worker.WorkerSettings`) conv
 chunks and asks the API for embeddings. The queue is a dependency so tests can record jobs.
 """
 
+from datetime import timedelta
 from typing import Protocol
 
 from ffcore.core.config import Settings
@@ -18,6 +19,9 @@ INGEST_QUEUE = "ingest"
 INGEST_JOB_TIMEOUT_S = 3600
 SLICE_S = 300
 ITEM_TIMEOUT_S = 3000
+# A slice that waits in the queue between two others is alive as long as its message: arq keeps
+# one for 24 hours and then drops it (16-6 r1). Data source runs and rebuilds wait alike.
+WAITING_ABANDON_AFTER = timedelta(hours=25)
 # No attachment of a document is started after this; with the page and the last attachment at
 # their full conversion limit the document is still finished inside ITEM_TIMEOUT_S.
 ATTACHMENTS_S = 1200

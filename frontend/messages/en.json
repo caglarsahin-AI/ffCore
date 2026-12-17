@@ -599,6 +599,8 @@
     "kbDeleted": "The source's knowledge base was deleted.",
     "scheduleInvalid": "The schedule is not valid (hourly needs a minute 0-59; daily, weekly and monthly need a time HH:MM; weekly a weekday; monthly a day 1-28).",
     "prsimRequiresNer": "This folder holds personnel data; it is not indexed until name masking (NER) is turned on.",
+    "reindexRunning": "A rebuild of this knowledge base is already queued or running.",
+    "reindexNotRunning": "No rebuild of this knowledge base is open.",
     "fsSourceSuperadminOnly": "Only the installation superadmin can register a network folder or change what it reads.",
     "knowledgeBaseHasSources": "An active data source feeds this knowledge base; pause or delete the source first.",
     "queueUnavailable": "The sync queue is not reachable; try again in a moment.",
@@ -846,9 +848,14 @@
         "completed": "Completed",
         "completedWithFailures": "{count, plural, one {Finished, # document failed} other {Finished, # documents failed}}",
         "finished": "Finished",
-        "failed": "Stopped before the end"
+        "failed": "Stopped before the end",
+        "cancelled": "Cancelled"
       },
-      "stale": "No activity for 10 minutes. The worker may be busy with a long document or another job, or it may have stopped.",
+      "locked": "A rebuild of this knowledge base is queued or running. Wait for it to finish or cancel it.",
+      "cancel": "Cancel rebuild",
+      "cancelRequested": "Cancel requested: the rebuild stops after the document at work.",
+      "stale": "No activity for 10 minutes. The rebuild is likely waiting for its turn in the ingest queue, which it shares with uploads and data sources, or working on a long document. It keeps its place until it ends.",
+      "abandoned": "No sign of life for too long: the rebuild is taken as stopped. Rebuild is open again; cancel this one to close its record.",
       "scope": "Documents",
       "scopes": {
         "silverFull": "All documents",

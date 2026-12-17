@@ -129,7 +129,7 @@ const AT = "2026-12-16T08:00:00Z";
 const status = (over: Record<string, unknown> = {}) =>
   ({
     job_id: "j", layer: "gold", full: true, preset: null, status: "running", documents: 1200, done: 300, failed: 0,
-    requested_at: AT, started_at: AT, updated_at: new Date().toISOString(), finished_at: null, error: null, ...over,
+    requested_at: AT, started_at: AT, updated_at: new Date().toISOString(), finished_at: null, error: null, locked: true, ...over,
   }) as React.ComponentProps<typeof ReindexStatusView>["status"];
 
 function view(over: Record<string, unknown>, locale: "en" | "tr" = "en") {

@@ -33,6 +33,23 @@ if anything.
 - **To do:** nothing with FFCore's own compose file. If you run the backend from another compose file,
   pass `FFCORE_VERSION` to it; without it the page says the FFCore version is unknown.
 
+## 2026-12-17 · 323 · One rebuild at a time per knowledge base, and it can be cancelled
+
+- **Changed:** while a rebuild of a knowledge base is queued or running, **Rebuild** is closed and
+  says why; `POST …/reindex` and `make reindex` refuse a second one (409 `reindex_running`, exit 2).
+  Other knowledge bases rebuild meanwhile. A rebuild waiting in the ingest queue (also after its
+  worker shut down) holds the lock for 25 hours, one at work for the job timeout and 10 minutes, as
+  a data source run; `locked` (new in `ReindexStatus`, additive) says whether it holds. The
+  console's 10 minute note speaks of the queue while the lock holds, and says the rebuild is taken
+  as stopped once it does not.
+- **New:** **Cancel rebuild** and `POST …/reindex/cancel`. A queued or waiting rebuild ends at
+  once, one at work after the document at work; the state is `cancelled` (`ReindexStatus.status`,
+  additive, with `cancel_requested`). Documents done stay rebuilt, the rest keep their earlier
+  layer.
+- **To do:** a client that reads `last_reindex.status` as a closed set learns the new value
+  `cancelled`, and one that starts rebuilds handles 409 `reindex_running` (wait, or cancel). No
+  migration and no new environment key.
+
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
 
 - **What:** mail noise is cleaned and the language rule is fairer (04-7); large loads survive an

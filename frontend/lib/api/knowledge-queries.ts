@@ -151,6 +151,11 @@ export function useReindex(projectId: string, kbId: string) {
   );
 }
 
+// FOLLOWUP-323: a queued rebuild ends at once, a running one after its current document.
+export function useCancelReindex(projectId: string, kbId: string) {
+  return useDocumentMutation(projectId, kbId, () => api<ReindexStatus>("POST", `${base(projectId)}/${kbId}/reindex/cancel`));
+}
+
 // Playground search: logged by the backend with source=playground; changes nothing.
 export function useTestQuery(projectId: string, kbId: string) {
   return useMutation({

@@ -78,12 +78,27 @@ async def reindex_job(
         if first:
             enqueued = ctx.get("enqueue_time") or datetime.now(UTC)
             await tracker.start(layer, full, preset, enqueued)
+        else:
+            await tracker.resume()
         done = await _reindex_part(
             ctx, settings, tracker, progress, kb_id, layer, full, accept_personnel_data, preset
         )
         if done["finished"]:
             await tracker.completed()
         return done
+    except reindex_status.ReindexStop as stop:
+        # FOLLOWUP-323: between two documents; the documents done are rebuilt, the rest keep
+        # their earlier layer. An overtaken job leaves the newer record alone.
+        if stop.reason == "cancelled":
+            await tracker.cancelled()
+            log.info("reindex_cancelled kb=%s job=%s", kb_id, progress["id"])
+        else:
+            # R-323-0001 MAJOR-1 (ARCH-06): the rest of this rebuild is not done; the record now
+            # belongs to the newer job, so the log is the trace.
+            log.warning(
+                "reindex_superseded kb=%s job=%s by=%s", kb_id, progress["id"], tracker.overtaken_by
+            )
+        return {"status": stop.reason, **tracker.counts, "finished": False}
     except (Exception, asyncio.CancelledError) as exc:
         await tracker.stopped(exc)
         raise
@@ -125,7 +140,8 @@ async def _reindex_part(
     }
     finished = report.position is None
     if not finished:
-        await tracker.write()  # before the rest is queued: another worker may take it at once
+        await tracker.waits()  # before the rest is queued: another worker may take it at once
+        tracker.check()  # cancelled or overtaken: no further slice
         rest = {
             **done,
             "id": progress["id"],
