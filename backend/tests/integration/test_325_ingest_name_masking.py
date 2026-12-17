@@ -201,7 +201,27 @@ def test_325_existing_source_switches_at_the_next_silver_run_and_back(
 # --- ingest-raw and reindex ---
 
 
+SERVICES = ("api", "ingest-worker", "sync-worker")
+
+
+@pytest.fixture(autouse=True)
+def _published_values(app_settings):
+    """Each test starts and ends with no published value (R-325-0001 MINOR-1: a `false` run
+    stops while another service says `true`); later files see only what their apps publish."""
+    client = redis.Redis.from_url(app_settings.redis_url.get_secret_value())
+    client.delete(name_masking.KEY)
+    yield
+    client.delete(name_masking.KEY)
+    client.close()
+
+
 def _off(settings):
+    """`false` here and in every service, as an installation set to `false` says."""
+    client = redis.Redis.from_url(settings.redis_url.get_secret_value())
+    try:
+        client.hset(name_masking.KEY, mapping=dict.fromkeys(SERVICES, "false"))
+    finally:
+        client.close()
     return settings.model_copy(update={"ingest_name_masking": False})
 
 
@@ -270,7 +290,18 @@ def test_325_ingest_raw_existing_pii_ner_record_then_reindex_and_back(
     # Converted under pii_regex but asked pii_ner: no prsim_requires_ner, with the default too.
     assert asyncio.run(ingest.check_reindex_silver(uuid.UUID(kb["id"]), full=True)) == 0
 
+    # R-325-0001 MINOR-2b: back on, ingest-raw converts the same bytes again (`names_due`)
+    # instead of counting them unchanged; the names leave the chunks.
     monkeypatch.setattr(ingest_mask, "ner_client", lambda: FakeNer())
+    back = _run(settings, pg, world, kb["key"], tree, sources=["jira:PRSIM"], text_filter="pii_ner")
+    assert back.text_filter_mismatch == 0 and back.outcomes == {"retried": 1}, back.lines()
+    ((status, _, meta),) = _rows(pg, kb["id"]).values()
+    assert status == "indexed" and meta["text_filter"] == NER and NAME not in meta["title"]
+    _, chunks = _texts(pg, kb["id"])
+    assert NAME not in chunks and EMAIL not in chunks
+    again = _run(settings, pg, world, kb["key"], tree, sources=["jira:PRSIM"], text_filter="pii_ner")
+    assert again.outcomes == {"unchanged": 1}, again.lines()
+
     _reindex(settings, kb)
     ((status, _, meta),) = _rows(pg, kb["id"]).values()
     assert status == "indexed" and meta["text_filter"] == NER
@@ -344,3 +375,23 @@ def test_325_run_warns_with_the_code(app_settings, masking_hash, caplog):
     asyncio.run(name_masking.warn_if_mismatch(app_settings, "ingest-raw"))
     messages = [r.getMessage() for r in caplog.records]
     assert any("ingest_name_masking_mismatch" in m and "sync-worker=false" in m for m in messages)
+
+
+def test_325_ingest_raw_off_stops_while_another_service_masks(
+    world, pg, settings, tmp_path, monkeypatch
+):
+    """R-325-0001 MINOR-1: names would enter here while the API masks them: refused before any
+    work, with the code; nothing is registered."""
+    kb = create_kb(world, key="off-stop")
+    tree = _tree(tmp_path, PRSIM_BODY + f"\nTalep sahibi {NAME}.\n")
+    _no_ner(monkeypatch)
+    off = _off(settings)
+    client = redis.Redis.from_url(settings.redis_url.get_secret_value())
+    try:
+        client.hset(name_masking.KEY, "api", "true")
+    finally:
+        client.close()
+    with pytest.raises(raw_ingest.RawIngestError) as stopped:
+        _run(off, pg, world, kb["key"], tree, sources=["jira:PRSIM"], text_filter="pii_ner")
+    assert stopped.value.code == "ingest_name_masking_mismatch"
+    assert _rows(pg, kb["id"]) == {}

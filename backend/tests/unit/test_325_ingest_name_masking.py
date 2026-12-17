@@ -11,8 +11,10 @@ publishes it in Redis; a difference is `ingest_name_masking_mismatch`.
 """
 
 import asyncio
+import importlib
 import inspect
 import logging
+import uuid
 from pathlib import Path
 
 import pytest
@@ -20,7 +22,7 @@ import yaml
 from pydantic import ValidationError
 
 from ffcore import main
-from ffcore.core.config import Settings
+from ffcore.core.config import Settings, get_settings
 from ffcore.guardrails.findings import Finding
 from ffcore.knowledge import ingest_mask, name_masking, raw_ingest
 from tests.dummy import SETTINGS_03A
@@ -64,7 +66,10 @@ def test_325_env_false_is_read(profile, monkeypatch):
     assert _settings(profile).ingest_name_masking is False
 
 
-@pytest.mark.parametrize("value", ["", "maybe", "auto", "pii_regex"])
+@pytest.mark.parametrize(
+    "value",
+    ["", "maybe", "auto", "pii_regex", "1", "0", "yes", "no", "on", "off", "TRUE", "True", " true"],
+)
 def test_325_other_values_fail_loudly(value, monkeypatch):
     """No silent default: an empty or unknown value stops the start-up."""
     monkeypatch.setenv("INGEST_NAME_MASKING", value)
@@ -183,7 +188,7 @@ def test_325_mismatch_names_each_service():
 def test_325_every_service_announces_and_publishes():
     """The API, both workers (their modules need Redis to import: source text) and ingest-raw."""
     assert 'name_masking.start(settings(), "api")' in inspect.getsource(main.lifespan)
-    assert "name_masking.warn_if_mismatch(" in inspect.getsource(raw_ingest.ingest_tree)
+    assert "name_masking.guard(" in inspect.getsource(raw_ingest.ingest_tree)
     root = Path(main.__file__).parent
     for worker, role in (
         ("knowledge/worker.py", "ingest-worker"),
@@ -224,3 +229,131 @@ def test_325_test_stacks_say_true():
     """The existing integration and e2e tests expect names masked: the test stack says so."""
     text = (REPO / ".env.test").read_text("utf-8")
     assert "\nINGEST_NAME_MASKING=true\n" in text
+
+
+# --- R-325-0001 MINOR-1: a process that would let names in, while another masks them, stops ---
+
+
+class FakeRedis:
+    def __init__(self, **published):
+        self.published = {k.encode(): v.encode() for k, v in published.items()}
+
+    async def hgetall(self, key):
+        assert key == name_masking.KEY
+        return self.published
+
+
+def test_325_guard_stops_a_false_process_when_another_masks_names(caplog):
+    redis = FakeRedis(api="true", **{"sync-worker": "true"})
+    with pytest.raises(name_masking.NamesWouldEnter) as raised:
+        asyncio.run(name_masking.guard(_settings(ingest_name_masking=False), "ingest-worker", redis))
+    assert raised.value.code == "ingest_name_masking_mismatch"
+    assert "ingest-worker=false" in str(raised.value) and "api=true" in str(raised.value)
+    assert any(name_masking.CODE in r.getMessage() for r in caplog.records)
+
+
+def test_325_guard_only_logs_the_other_way(caplog):
+    """A `true` process among `false` ones masks more than asked: logged, never stopped."""
+    redis = FakeRedis(api="false")
+    asyncio.run(name_masking.guard(_settings(ingest_name_masking=True), "ingest-worker", redis))
+    errors = [r for r in caplog.records if r.levelno == logging.ERROR]
+    assert any("ingest-worker=true" in r.getMessage() and name_masking.CODE in r.getMessage() for r in errors)
+
+
+@pytest.mark.parametrize("own", [True, False])
+def test_325_guard_is_quiet_when_all_agree(own, caplog):
+    value = "true" if own else "false"
+    asyncio.run(name_masking.guard(_settings(ingest_name_masking=own), "ingest-worker", FakeRedis(api=value)))
+    assert not [r for r in caplog.records if r.levelno >= logging.ERROR]
+
+
+# --- R-325-0001 MINOR-2a: every ingest-worker job checks before any work ---
+
+
+@pytest.fixture
+def worker(monkeypatch):
+    """The ingest worker's module; it needs a Redis address to import, never a connection."""
+    monkeypatch.setenv("REDIS_URL", "redis://127.0.0.1:1/0")
+    get_settings.cache_clear()
+    yield importlib.import_module("ffcore.knowledge.worker")
+    get_settings.cache_clear()
+
+
+class Reached(Exception):
+    """The job went past the check into its work."""
+
+
+def _jobs(worker, monkeypatch):
+    from ffcore.sources import engine
+
+    async def no_wait(ctx, run_id):
+        return None
+
+    def reached(*args, **kwargs):
+        raise Reached
+
+    monkeypatch.setattr(engine, "wait_for_run", no_wait)
+    monkeypatch.setattr(worker.db, "session_scope", reached)
+    monkeypatch.setattr(worker.reindex_status, "Tracker", reached)
+    monkeypatch.setattr(engine, "run_layer", reached)
+    ident = str(uuid.uuid4())
+    return {
+        "ingest_document_job": lambda ctx: worker.ingest_document_job(ctx, ident),
+        "reindex_job": lambda ctx: worker.reindex_job(ctx, ident, "silver", True),
+        "source_layer_job": lambda ctx: worker.source_layer_job(ctx, ident),
+    }
+
+
+JOBS = ("ingest_document_job", "reindex_job", "source_layer_job")
+
+
+@pytest.mark.parametrize("job", JOBS)
+def test_325_job_retries_before_any_work_when_names_would_enter(worker, monkeypatch, job, caplog):
+    from arq import Retry
+
+    off = _settings(ingest_name_masking=False)
+    monkeypatch.setattr(worker, "get_settings", lambda: off)
+    run = _jobs(worker, monkeypatch)[job]
+    ctx = {"redis": FakeRedis(api="true"), "job_id": "j1", "job_try": 1}
+    with pytest.raises(Retry):
+        asyncio.run(run(ctx))
+    assert any(name_masking.CODE in r.getMessage() for r in caplog.records)
+
+
+@pytest.mark.parametrize("job", JOBS)
+def test_325_job_logs_the_mismatch_and_goes_on_when_it_masks(worker, monkeypatch, job, caplog):
+    on = _settings(ingest_name_masking=True)
+    monkeypatch.setattr(worker, "get_settings", lambda: on)
+    run = _jobs(worker, monkeypatch)[job]
+    ctx = {"redis": FakeRedis(api="false"), "job_id": "j1", "job_try": 1}
+    with pytest.raises(Reached):
+        asyncio.run(run(ctx))
+    messages = [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR]
+    assert any(name_masking.CODE in m and "ingest-worker=true" in m for m in messages)
+
+
+def test_325_ingest_raw_stops_before_any_work_when_names_would_enter(monkeypatch, tmp_path):
+    async def published(settings, redis=None):
+        return {"api": "true"}
+
+    async def no_db(*args, **kwargs):
+        raise AssertionError("database opened before the check")
+
+    monkeypatch.setattr(name_masking, "published", published)
+    monkeypatch.setattr(raw_ingest, "_kb", no_db)
+    monkeypatch.setattr(ingest_mask, "ner_client", lambda: NoNer())
+    off = _settings(ingest_name_masking=False, redis_url="redis://127.0.0.1:1/0")
+    with pytest.raises(raw_ingest.RawIngestError) as raised:
+        asyncio.run(
+            raw_ingest.ingest_tree(
+                project_key="p",
+                kb_key="k",
+                raw_dir=tmp_path,
+                acl_roles=["analyst"],
+                sources=["jira:PRSIM"],
+                limit=None,
+                settings=off,
+                text_filter="pii_ner",
+            )
+        )
+    assert raised.value.code == name_masking.CODE
