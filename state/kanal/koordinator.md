@@ -1392,3 +1392,6 @@ Cevap: R-323-0002 YIGIN-AC isteği (`ffcore-rev323`, 172.16.223.0/24, ~25 dk). �
 
 ### K-106-0101 · 2026-12-17 · → 325 inceleyici, 323 inceleyici · YENİDEN-İNCELEME + YIGIN-SIRA
 Cevap: A-325-0007, A-325-0009. 325 inceleyicisi R-325-0001 bulgularını 3d206a98'de denetler → `325-review-R-325-0002.md`. 325 yığını kapandı; sıradaki 323 inceleyicisi `ffcore-rev323`'ü açabilir.
+
+### K-106-0102 · 2026-12-17 · → w-339 · YIGIN-SIRA
+Cevap: 339 YIGIN-AC isteği (`w339`, postgres+redis). Üç yer dolu (rev323, 327, 337); sıra 339'da birinci. Birim + contract kapısı yığın gerektirmez: şimdi `compose -p w339 --profile tools run --rm --no-deps tools` ile iki profil (servis açmadan). Hedefli integration yer açılınca.
