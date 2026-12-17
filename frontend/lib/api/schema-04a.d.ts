@@ -197,12 +197,39 @@ export interface paths {
         /**
          * Vector store in use, versions and models
          * @description Superadmin, or administrator of at least one project. 200 also when a service does not
-         *     answer: its line says so. Nothing can be changed here.
+         *     answer: its line says so. Only the converter's thread count can be changed (PUT below).
          */
         get: operations["get_installation_api_v1_installation_get"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/installation/conversion/threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the converter's thread count for the installation
+         * @description Superadmin with write access. The value wins over CONVERT_THREADS from the next file the
+         *     ingest worker converts; a file being converted finishes with its value. A sum of parallel
+         *     documents x threads above the cores is saved too: the page warns, nothing is refused.
+         */
+        put: operations["put_convert_threads_api_v1_installation_conversion_threads_put"];
+        post?: never;
+        /**
+         * Return the converter's thread count to the environment's value
+         * @description Superadmin with write access. Removes the console value; CONVERT_THREADS counts from the
+         *     next file. Without a console value nothing changes and the answer says so.
+         */
+        delete: operations["delete_convert_threads_api_v1_installation_conversion_threads_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -321,14 +348,32 @@ export interface components {
         };
         /**
          * ConversionSettings
-         * @description FOLLOWUP-337: the converter values of the installation (environment, read only).
+         * @description FOLLOWUP-337: the converter values of the installation. FOLLOWUP-339: the thread count
+         *     may be set in the console (a value saved there wins over CONVERT_THREADS); the rest is read
+         *     only, from the environment.
          */
         ConversionSettings: {
             /**
              * Threads
-             * @description CONVERT_THREADS: threads of one converter process.
+             * @description Threads of one converter process in effect for the next file.
              */
             threads: number;
+            /**
+             * Threads Source
+             * @description console: saved on the Installation page; environment: CONVERT_THREADS.
+             * @enum {string}
+             */
+            threads_source: "console" | "environment";
+            /**
+             * Threads Environment
+             * @description CONVERT_THREADS, what counts without a console value.
+             */
+            threads_environment: number;
+            /**
+             * Threads Max
+             * @description The largest value the console accepts.
+             */
+            threads_max: number;
             /**
              * Cpu Limit Seconds
              * @description CPU seconds one file may use.
@@ -336,7 +381,7 @@ export interface components {
             cpu_limit_seconds: number;
             /**
              * Cpu Limit Source
-             * @description explicit: CONVERT_CPU_LIMIT_SECONDS is set; computed: CONVERT_TIMEOUT_SECONDS x CONVERT_THREADS x 1.2.
+             * @description explicit: CONVERT_CPU_LIMIT_SECONDS is set; computed: CONVERT_TIMEOUT_SECONDS x threads x 1.2.
              * @enum {string}
              */
             cpu_limit_source: "explicit" | "computed";
@@ -370,6 +415,33 @@ export interface components {
              * @description threads_total is above cores.
              */
             over_cores: boolean;
+        };
+        /** ConvertThreadsIn */
+        ConvertThreadsIn: {
+            /**
+             * Threads
+             * @description Threads of one converter process, 1..64.
+             */
+            threads: number;
+        };
+        /** ConvertThreadsOut */
+        ConvertThreadsOut: {
+            /**
+             * Threads
+             * @description The value in effect for the next file.
+             */
+            threads: number;
+            /**
+             * Source
+             * @description console: saved on the Installation page; environment: CONVERT_THREADS.
+             * @enum {string}
+             */
+            source: "console" | "environment";
+            /**
+             * Environment
+             * @description CONVERT_THREADS, what counts without a console value.
+             */
+            environment: number;
         };
         /** DocumentAttachmentOut */
         DocumentAttachmentOut: {
@@ -2447,6 +2519,158 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InstallationOut"];
+                };
+            };
+            /** @description Invalid request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not authenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Role or access mode not sufficient, or cross-origin request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body or parameters failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    put_convert_threads_api_v1_installation_conversion_threads_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConvertThreadsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConvertThreadsOut"];
+                };
+            };
+            /** @description Invalid request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not authenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Role or access mode not sufficient, or cross-origin request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body or parameters failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_convert_threads_api_v1_installation_conversion_threads_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConvertThreadsOut"];
                 };
             };
             /** @description Invalid request. */

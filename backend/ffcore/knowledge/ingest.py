@@ -27,7 +27,7 @@ from typing import BinaryIO, Protocol
 import yaml
 from sqlalchemy import delete, func, literal, or_, select, tuple_
 
-from ffcore.core import db
+from ffcore.core import db, installation_settings
 from ffcore.core.config import CONVERT_CPU_LIMIT_FACTOR, Settings
 from ffcore.knowledge import gates, ingest_mask, jobs, raw_staging, scope
 from ffcore.knowledge.chunking import (
@@ -120,8 +120,15 @@ def close_pools() -> None:
 atexit.register(close_pools)
 
 
-def convert_bounded(path: Path, filename: str, settings: Settings) -> ConversionResult:
-    """Convert in this process's long-lived worker (timeout kill, models loaded once)."""
+def _pool_for(settings: Settings) -> PersistentPool:
+    """This process's converter pool for these values; the one place a pool is made or replaced.
+
+    FOLLOWUP-339: the thread count can change between files (the console value), and with it the
+    CPU limit. A pool for other values is closed first: its lock waits for a file it is still
+    converting, so that file finishes with the value it started with, and only one converter
+    process with its models loaded is kept. The new process loads the models again (about a
+    minute, once per change). 320b builds its larger pool on this function.
+    """
     timeout = settings.convert_timeout_seconds
     start_timeout = settings.convert_worker_start_timeout_seconds
     limits = Limits(
@@ -133,6 +140,9 @@ def convert_bounded(path: Path, filename: str, settings: Settings) -> Conversion
     key = (timeout, start_timeout, limits, layout_timeout)
     pool = _pools.get(key)
     if pool is None:
+        for old in [k for k in _pools if k != key]:
+            log.info("convert_pool_replaced threads=%s", settings.convert_threads)
+            _pools.pop(old).close()
         pool = _pools[key] = PersistentPool(
             timeout=timeout,
             name="ingest",
@@ -141,7 +151,30 @@ def convert_bounded(path: Path, filename: str, settings: Settings) -> Conversion
             start_timeout=start_timeout,
             layout_timeout=layout_timeout,
         )
-    return pool.convert(path)
+    return pool
+
+
+def convert_bounded(path: Path, filename: str, settings: Settings) -> ConversionResult:
+    """Convert in this process's long-lived worker (timeout kill, models loaded once)."""
+    return _pool_for(settings).convert(path)
+
+
+async def file_settings(session, settings: Settings, convert: Converter) -> Settings:
+    """The settings one file is converted with (FOLLOWUP-339): the thread count in effect, read
+    right before the conversion, so a value saved in the console counts from the next file.
+
+    Only the bounded converter has a thread count to set; convert_inline and test converters run
+    in this process and read nothing. A value that cannot be read fails the file loudly: the
+    environment's value is not used instead, it is not what the administrator chose."""
+    if convert is not convert_bounded:
+        return settings
+    try:
+        threads = await installation_settings.convert_threads(session, settings)
+    except Exception as exc:
+        log.error("convert_threads_unreadable error=%s", type(exc).__name__)
+        raise
+    log.info("convert_threads value=%s source=%s", threads.value, threads.source)
+    return installation_settings.applied(settings, threads)
 
 
 def log_convert_settings(settings: Settings) -> None:
@@ -594,8 +627,9 @@ async def _attachment_texts(
             attachment.gate2_status, attachment.gate2_reason = "skipped", ATTACHMENT_BUDGET
             log.error("attachment document=%s n=%d code=%s", document.id, n, ATTACHMENT_BUDGET)
             continue
+        used = await file_settings(session, settings, convert)
         # In a thread: the job limit, a cancel and the worker's shutdown are heard meanwhile.
-        result = await asyncio.to_thread(convert, path, name, settings)
+        result = await asyncio.to_thread(convert, path, name, used)
         attachment.convert_engine = result.method
         attachment.convert_seconds = round(time.monotonic() - started, 3)
         if result.status != CONVERTED:
@@ -709,7 +743,8 @@ async def ingest_document(
         raw = Path(document.raw_path)
         document.status, document.error = "converting", None
         started = time.monotonic()
-        result = await asyncio.to_thread(convert, raw, document.filename, settings)
+        used = await file_settings(session, settings, convert)
+        result = await asyncio.to_thread(convert, raw, document.filename, used)
         document.convert_engine = result.method
         document.convert_seconds = round(time.monotonic() - started, 3)
         document.page_count = result.page_count

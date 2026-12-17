@@ -966,8 +966,21 @@
     "openModels": "Open Models",
     "conversion": {
       "title": "Document conversion",
-      "body": "How the ingest worker converts files. Set by the installation's environment (CONVERT_*); nothing can be changed here.",
-      "threads": "Threads per converter process (CONVERT_THREADS)",
+      "body": "How the ingest worker converts files. A superadmin with write access sets the thread count here for the whole installation; the other values come from the installation's environment (CONVERT_*).",
+      "threads": "Threads per converter process",
+      "threadsEnvironment": "environment value (CONVERT_THREADS): {value}",
+      "threadsSources": {
+        "console": "set in the console",
+        "environment": "from the environment"
+      },
+      "edit": "New thread count",
+      "save": "Save",
+      "reset": "Return to the environment value",
+      "saved": "Saved. It applies from the next file the ingest worker converts.",
+      "range": "A whole number from 1 to {max}.",
+      "overPlanned": "{total} converter threads for {cores} cores: conversions will slow each other down. You can still save it.",
+      "applies": "A new value applies from the next file the ingest worker converts, without a restart; a file being converted finishes with the old value. The converter then loads its models again, once (about a minute). Without a console value CONVERT_THREADS counts.",
+      "error": "{message} (code: {code})",
       "cpuLimit": "CPU limit per file (CONVERT_CPU_LIMIT_SECONDS)",
       "cpuLimitValue": "{seconds} s ({source})",
       "sources": {
@@ -979,9 +992,9 @@
       "seconds": "{seconds} s",
       "total": "Parallel documents × threads / cores",
       "totalValue": "{documents} × {threads} = {total} / {cores}",
-      "over": "{total} converter threads for {cores} cores: conversions slow each other down. Lower CONVERT_THREADS.",
+      "over": "{total} converter threads for {cores} cores: conversions slow each other down. Lower the thread count.",
       "coresInfo": "Cores: what the backend container sees on this machine; information only, nothing is chosen from it. The ingest worker's container may be limited differently.",
-      "change": "To change a value, the operator sets it in .env and restarts the backend and the worker. Steps: docs/bilgi-tabani.md, \"Converter limits\"."
+      "change": "Only a superadmin with write access changes the thread count here. The other values are set by the operator in .env, with a restart of the backend and the worker. Steps: docs/bilgi-tabani.md, \"Converter limits\"."
     }
   },
   "Tools": {

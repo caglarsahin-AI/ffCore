@@ -966,8 +966,21 @@
     "openModels": "Modeller sayfasını aç",
     "conversion": {
       "title": "Belge dönüştürme",
-      "body": "Ingest worker'ın dosyaları nasıl dönüştürdüğü. Kurulumun ortam ayarlarından gelir (CONVERT_*); burada değiştirilemez.",
-      "threads": "Dönüştürücü süreç başına iş parçacığı (CONVERT_THREADS)",
+      "body": "Ingest worker'ın dosyaları nasıl dönüştürdüğü. İş parçacığı sayısını yazma yetkili süper yönetici burada tüm kurulum için ayarlar; diğer değerler kurulumun ortam ayarlarından gelir (CONVERT_*).",
+      "threads": "Dönüştürücü süreç başına iş parçacığı",
+      "threadsEnvironment": "ortam değeri (CONVERT_THREADS): {value}",
+      "threadsSources": {
+        "console": "konsolda ayarlı",
+        "environment": "ortamdan"
+      },
+      "edit": "Yeni iş parçacığı sayısı",
+      "save": "Kaydet",
+      "reset": "Ortam değerine dön",
+      "saved": "Kaydedildi. Ingest worker'ın dönüştürdüğü bir sonraki dosyadan itibaren geçerli.",
+      "range": "1 ile {max} arasında bir tam sayı.",
+      "overPlanned": "{cores} çekirdek için {total} dönüştürücü iş parçacığı: dönüştürmeler birbirini yavaşlatır. Yine de kaydedebilirsiniz.",
+      "applies": "Yeni değer, ingest worker'ın dönüştürdüğü bir sonraki dosyadan itibaren yeniden başlatmasız geçerli olur; dönüştürülmekte olan dosya eski değerle biter. Dönüştürücü ardından modellerini bir kez yeniden yükler (yaklaşık bir dakika). Konsol değeri yoksa CONVERT_THREADS geçerlidir.",
+      "error": "{message} (kod: {code})",
       "cpuLimit": "Dosya başına CPU sınırı (CONVERT_CPU_LIMIT_SECONDS)",
       "cpuLimitValue": "{seconds} sn ({source})",
       "sources": {
@@ -979,9 +992,9 @@
       "seconds": "{seconds} sn",
       "total": "Paralel belge × iş parçacığı / çekirdek",
       "totalValue": "{documents} × {threads} = {total} / {cores}",
-      "over": "{cores} çekirdek için {total} dönüştürücü iş parçacığı: dönüştürmeler birbirini yavaşlatır. CONVERT_THREADS değerini düşürün.",
+      "over": "{cores} çekirdek için {total} dönüştürücü iş parçacığı: dönüştürmeler birbirini yavaşlatır. İş parçacığı sayısını düşürün.",
       "coresInfo": "Çekirdek: backend konteynerinin bu makinede gördüğü sayı; yalnız bilgi, hiçbir değer buna göre seçilmez. Ingest worker konteyneri farklı sınırlanmış olabilir.",
-      "change": "Bir değeri değiştirmek için operatör .env dosyasında ayarlar, backend ve worker'ı yeniden başlatır. Adımlar: docs/bilgi-tabani.md, \"Dönüştürücü sınırları\"."
+      "change": "İş parçacığı sayısını burada yalnız yazma yetkili süper yönetici değiştirir. Diğer değerleri operatör .env dosyasında ayarlar, backend ve worker'ı yeniden başlatır. Adımlar: docs/bilgi-tabani.md, \"Dönüştürücü sınırları\"."
     }
   },
   "Tools": {

@@ -52,13 +52,24 @@ class InstalledModels(BaseModel):
 
 
 class ConversionSettings(BaseModel):
-    """FOLLOWUP-337: the converter values of the installation (environment, read only)."""
+    """FOLLOWUP-337: the converter values of the installation. FOLLOWUP-339: the thread count
+    may be set in the console (a value saved there wins over CONVERT_THREADS); the rest is read
+    only, from the environment."""
 
-    threads: int = Field(description="CONVERT_THREADS: threads of one converter process.")
+    threads: int = Field(
+        description="Threads of one converter process in effect for the next file."
+    )
+    threads_source: Literal["console", "environment"] = Field(
+        description="console: saved on the Installation page; environment: CONVERT_THREADS."
+    )
+    threads_environment: int = Field(
+        description="CONVERT_THREADS, what counts without a console value."
+    )
+    threads_max: int = Field(description="The largest value the console accepts.")
     cpu_limit_seconds: int = Field(description="CPU seconds one file may use.")
     cpu_limit_source: Literal["explicit", "computed"] = Field(
         description="explicit: CONVERT_CPU_LIMIT_SECONDS is set; computed: "
-        "CONVERT_TIMEOUT_SECONDS x CONVERT_THREADS x 1.2."
+        "CONVERT_TIMEOUT_SECONDS x threads x 1.2."
     )
     layout_timeout_seconds: int = Field(
         description="The layout read's time on a text-layer PDF (Docling, pymupdf4llm); past it "

@@ -1,7 +1,8 @@
 """What is installed (10-7): the vector store in use, running and tested versions, the models,
 and the converter settings (FOLLOWUP-337).
 
-Read only. Every service is asked at the same time and each has READ_TIMEOUT_S, so a service that
+Read only, but for the converter's thread count (FOLLOWUP-339, core.installation_settings).
+Every service is asked at the same time and each has READ_TIMEOUT_S, so a service that
 does not answer costs its own line, never the page. A version that cannot be read is `unknown`
 with a reason; the reason is a code, because an error text may carry an address. A version other
 than the tested one is information for the administrator and no readiness failure.
@@ -34,6 +35,7 @@ from ffcore.core.installation_schemas import (
     VectorStoreState,
     VersionReason,
 )
+from ffcore.core.installation_settings import CONVERT_THREADS_MAX, Threads, applied
 
 log = logging.getLogger("ffcore.installation")
 
@@ -243,10 +245,19 @@ def cores() -> int:
     return os.cpu_count() or 1
 
 
-def conversion_out(settings: Settings, *, cores: int) -> ConversionSettings:
+def conversion_out(
+    settings: Settings, *, cores: int, threads: Threads | None = None
+) -> ConversionSettings:
+    """`threads`: the value in effect (FOLLOWUP-339); None is the environment's."""
+    if threads is None:
+        threads = Threads(settings.convert_threads, "environment", settings.convert_threads)
+    settings = applied(settings, threads)
     total = PARALLEL_DOCUMENTS * settings.convert_threads
     return ConversionSettings(
         threads=settings.convert_threads,
+        threads_source=threads.source,
+        threads_environment=threads.environment,
+        threads_max=CONVERT_THREADS_MAX,
         cpu_limit_seconds=settings.convert_cpu_limit_effective,
         cpu_limit_source=settings.convert_cpu_limit_source,
         layout_timeout_seconds=settings.convert_layout_timeout_seconds,
@@ -258,7 +269,7 @@ def conversion_out(settings: Settings, *, cores: int) -> ConversionSettings:
     )
 
 
-async def read_installation(settings: Settings) -> InstallationOut:
+async def read_installation(settings: Settings, threads: Threads | None = None) -> InstallationOut:
     store: tuple[Component, Probe | None] = (
         ("qdrant", _qdrant(settings))
         if settings.vector_backend == "qdrant"
@@ -279,5 +290,5 @@ async def read_installation(settings: Settings) -> InstallationOut:
         vector_store=state,
         components=components,
         models=models_out(settings),
-        conversion=conversion_out(settings, cores=cores()),
+        conversion=conversion_out(settings, cores=cores(), threads=threads),
     )
