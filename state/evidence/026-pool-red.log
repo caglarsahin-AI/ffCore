@@ -1,0 +1,469 @@
+ERROR: usage: pytest [options] [file_or_dir] [file_or_dir] [...]
+pytest: error: unrecognized arguments: --timeout=30
+  inifile: /work/backend/pyproject.toml
+  rootdir: /work/backend
+
+F.FFFFF..F...............FF.................F.F..                        [100%]
+=================================== FAILURES ===================================
+___ test_026_close_waits_for_a_file_in_flight_and_stops_its_process_after_it ___
+
+fake_workers = <module 'ffcore.knowledge.convert.workers' from '/work/backend/ffcore/knowledge/convert/workers.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0c73047e00>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_026_close_waits_for_a_fil0')
+
+    def test_026_close_waits_for_a_file_in_flight_and_stops_its_process_after_it(
+        fake_workers, monkeypatch, tmp_path
+    ):
+        workers = fake_workers
+        inside, release = threading.Event(), threading.Event()
+        seen = {}
+    
+        def slow(self, worker, path):
+            inside.set()
+            release.wait(5)
+            seen["stopped_during_file"] = worker.stopped
+            return ConversionResult("x", "docling"), worker
+    
+        monkeypatch.setattr(workers.PersistentPool, "_convert", slow)
+        pool = _pool(workers)
+        converting = threading.Thread(target=pool.convert, args=(tmp_path / "a.pdf",))
+        converting.start()
+        assert inside.wait(5)
+        closing = threading.Thread(target=pool.close)
+        closing.start()
+        time.sleep(0.2)
+>       assert closing.is_alive(), "close() returned while a file was still converting"
+E       AssertionError: close() returned while a file was still converting
+E       assert False
+E        +  where False = is_alive()
+E        +    where is_alive = <Thread(Thread-2 (close), stopped 139691433027264)>.is_alive
+
+tests/unit/test_026_pool_contract.py:105: AssertionError
+___________ test_026_a_waiting_file_is_refused_when_the_pool_closes ____________
+
+fake_workers = <module 'ffcore.knowledge.convert.workers' from '/work/backend/ffcore/knowledge/convert/workers.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0c730da570>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_026_a_waiting_file_is_ref0')
+
+    def test_026_a_waiting_file_is_refused_when_the_pool_closes(fake_workers, monkeypatch, tmp_path):
+        """A file waiting for a free process of a full pool is refused at close, not handed a new
+        process of the closed pool afterwards."""
+        workers = fake_workers
+        inside, release = threading.Event(), threading.Event()
+    
+        def slow(self, worker, path):
+            inside.set()
+            release.wait(5)
+            return ConversionResult("x", "docling"), worker
+    
+        monkeypatch.setattr(workers.PersistentPool, "_convert", slow)
+        pool = _pool(workers, size=1)
+        first = threading.Thread(target=pool.convert, args=(tmp_path / "a.pdf",))
+        first.start()
+        assert inside.wait(5)
+        refused = []
+    
+        def second():
+            try:
+                pool.convert(tmp_path / "b.pdf")
+            except workers.PoolClosed:
+                refused.append(True)
+    
+        waiting = threading.Thread(target=second)
+        waiting.start()
+        time.sleep(0.1)
+        closing = threading.Thread(target=pool.close)
+        closing.start()
+        time.sleep(0.1)
+        release.set()
+        for t in (first, waiting, closing):
+            t.join(5)
+>       assert refused == [True]
+E       assert [] == [True]
+E         
+E         Right contains one more item: True
+E         Use -v to get more diff
+
+tests/unit/test_026_pool_contract.py:155: AssertionError
+_ test_026_the_second_try_of_a_blamed_file_starts_no_process_on_a_closed_pool __
+
+fake_workers = <module 'ffcore.knowledge.convert.workers' from '/work/backend/ffcore/knowledge/convert/workers.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0c730dbe30>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_026_the_second_try_of_a_b0')
+
+    def test_026_the_second_try_of_a_blamed_file_starts_no_process_on_a_closed_pool(
+        fake_workers, monkeypatch, tmp_path
+    ):
+        """`_convert`'s restart path: the old process is replaced only while the pool is open."""
+        workers = fake_workers
+        _blamed(workers, monkeypatch, "worker_died")
+        pool = _pool(workers)
+        used = FakeWorker("x:y", "t026-worker", pool.limits)
+        used.files = 3  # not fresh: a failure is the process's, it would be replaced
+        pool.closed = True
+>       with pytest.raises(workers.PoolClosed):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PoolClosed
+
+tests/unit/test_026_pool_contract.py:178: Failed
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.convert:workers.py:349 convert_worker_replaced pool=t026 after=worker_died
+_______ test_026_the_text_layer_read_starts_no_process_on_a_closed_pool ________
+
+fake_workers = <module 'ffcore.knowledge.convert.workers' from '/work/backend/ffcore/knowledge/convert/workers.py'>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_026_the_text_layer_read_s0')
+
+    def test_026_the_text_layer_read_starts_no_process_on_a_closed_pool(fake_workers, tmp_path):
+        workers = fake_workers
+        pool = workers.PersistentPool(timeout=60, name="t026", target="x:y", layout_timeout=10)
+        pool.closed = True
+        stopped = ConversionResult("", "timeout", status="timeout", error_code="convert_timeout")
+        with pytest.raises(workers.PoolClosed):
+>           pool._text_layer(tmp_path / "a.pdf", stopped, "layout", time.monotonic())
+
+tests/unit/test_026_pool_contract.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ffcore.knowledge.convert.workers.PersistentPool object at 0x7f0c730e0320>
+path = PosixPath('/tmp/pytest-of-root/pytest-0/test_026_the_text_layer_read_s0/a.pdf')
+stopped = ConversionResult(text_md='', method='timeout', status='timeout', warnings=[], page_count=None, error_code='convert_timeout')
+step = 'layout', started = 52433.4194735, earlier = None
+
+    def _text_layer(
+        self,
+        path: Path,
+        stopped: ConversionResult,
+        step: str,
+        started: float,
+        earlier: list[str] | None = None,
+    ):
+        """The PDF's text layer in a new worker, in what is left of the file's time. `earlier`:
+        what an earlier try of the file said, kept after the note."""
+        seconds = (
+            f" after {int(self.layout_timeout)} s"
+            if stopped.error_code == "convert_layout_timeout"
+            else ""
+        )
+        note = f"layout stopped: {stopped.error_code} in {step}{seconds}; read from the text layer"
+        log.warning(
+            "convert_layout_stopped path=%s pool=%s step=%s code=%s",
+            path,
+            self.name,
+            step,
+            stopped.error_code,
+        )
+    
+        def left() -> float:
+            return self.timeout - (time.monotonic() - started)
+    
+        notes = [note, *(earlier or [])]
+    
+        def timed_out() -> ConversionResult:
+            return ConversionResult(
+                "",
+                "timeout",
+                status=TIMEOUT,
+                warnings=[*notes, f"exceeded {int(self.timeout)} s"],
+                error_code="convert_timeout",
+            )
+    
+        if left() <= 0:
+            return timed_out(), None
+        worker = _Worker(self.target, f"{self.name}-worker", self.limits)
+        # Its start has its own limit and its own code (R-337-0001 MINOR-3), within the file's time.
+        try:
+>           ready = worker.wait_ready(min(self.start_timeout, max(left(), 0.0)))
+                    ^^^^^^^^^^^^^^^^^
+E           AttributeError: 'FakeWorker' object has no attribute 'wait_ready'
+
+ffcore/knowledge/convert/workers.py:331: AttributeError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.convert:workers.py:304 convert_layout_stopped path=/tmp/pytest-of-root/pytest-0/test_026_the_text_layer_read_s0/a.pdf pool=t026 step=layout code=convert_timeout
+______________ test_026_the_documents_at_once_are_in_the_pool_key ______________
+
+ingest_pools = <module 'ffcore.knowledge.ingest' from '/work/backend/ffcore/knowledge/ingest.py'>
+
+    def test_026_the_documents_at_once_are_in_the_pool_key(ingest_pools):
+        ingest = ingest_pools
+        settings = _settings(convert_threads=4)
+        one = ingest._pool_for(settings)
+        assert one.size == 1
+        ingest.want_converters(3)
+        three = ingest._pool_for(settings)
+>       assert three is not one and three.size == 3 and one.closed
+E       assert (<ffcore.knowledge.convert.workers.PersistentPool object at 0x7f0c730e42f0> is not <ffcore.knowledge.convert.workers.PersistentPool object at 0x7f0c730e42f0>)
+
+tests/unit/test_026_pool_contract.py:213: AssertionError
+______________ test_026_pools_are_made_and_sized_only_in_pool_for ______________
+
+    def test_026_pools_are_made_and_sized_only_in_pool_for():
+        source = (BACKEND / "ffcore" / "knowledge" / "ingest.py").read_text("utf-8")
+        assert source.count("PersistentPool(") == 1
+>       assert ".grow(" not in source, "a pool's size changes outside _pool_for and its key"
+E       AssertionError: a pool's size changes outside _pool_for and its key
+E       assert '.grow(' not in '"""Ingest: ...ilver",\n]\n'
+E         
+E         '.grow(' is contained here:
+E                 pool.grow(_converter_size)
+E         ?           ++++++
+E           
+E           
+E           def converter_size() -> int:...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/unit/test_026_pool_contract.py:221: AssertionError
+_______ test_026_closed_twice_is_a_conversion_result_convert_pool_closed _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0c63e9bc50>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_026_closed_twice_is_a_con0')
+
+    def test_026_closed_twice_is_a_conversion_result_convert_pool_closed(monkeypatch, tmp_path):
+        from ffcore.knowledge import ingest
+        from ffcore.knowledge.convert import workers
+    
+        class Closed:
+            def convert(self, path):
+                raise workers.PoolClosed("ingest")
+    
+        handed = [Closed(), Closed(), Closed()]
+        monkeypatch.setattr(ingest, "_pool_for", lambda settings: handed.pop(0))
+>       result = ingest.convert_bounded(tmp_path / "a.pdf", "a.pdf", _settings())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_026_pool_contract.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/knowledge/ingest.py:229: in convert_bounded
+    return _pool_for(settings).convert(path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.test_026_pool_contract.test_026_closed_twice_is_a_conversion_result_convert_pool_closed.<locals>.Closed object at 0x7f0c63e9b9e0>
+path = PosixPath('/tmp/pytest-of-root/pytest-0/test_026_closed_twice_is_a_con0/a.pdf')
+
+    def convert(self, path):
+>       raise workers.PoolClosed("ingest")
+E       ffcore.knowledge.convert.workers.PoolClosed: convert_pool_closed: converter pool ingest was closed; use the current pool
+
+tests/unit/test_026_pool_contract.py:273: PoolClosed
+____________________ test_339_same_value_keeps_the_process _____________________
+
+pools = <module 'ffcore.knowledge.ingest' from '/work/backend/ffcore/knowledge/ingest.py'>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_339_same_value_keeps_the_0')
+
+    def test_339_same_value_keeps_the_process(pools, tmp_path):
+        settings = _settings(convert_threads=4)
+        for _ in range(3):
+>           pools.convert_bounded(tmp_path / "a.pdf", "a.pdf", settings)
+
+tests/unit/test_339_console_threads.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/knowledge/ingest.py:226: in convert_bounded
+    return _pool_for(settings).convert(path)
+           ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    def _pool_for(settings: Settings) -> PersistentPool:
+        """This process's converter pool for these values; the one place a pool is made or replaced.
+    
+        FOLLOWUP-339: the thread count can change between files (the console value), and with it the
+        CPU limit. A pool for other values is taken out and closed: its lock waits for a file it is
+        still converting, so that file finishes with the value it started with, and only one
+        converter process with its models loaded is kept. The dictionary is read and changed under
+        `_pools_lock`; the close waits outside it, so other files are not held (R-339-0001). The new
+        process loads the models again (about a minute, once per change). 320b builds its larger pool
+        on this function.
+        """
+        key = _pool_key(settings)
+        timeout, start_timeout, limits, layout_timeout = key
+        with _pools_lock:
+            pool = _pools.get(key)
+            replaced = []
+            newer = [k for k in _pools if _read_at.get(k, 0) > _read_at.get(key, 0)]
+            if pool is None and newer:
+                # Read before the value in use now: the newer value wins, this file converts with it.
+                log.info("convert_pool_kept threads=%s newer=%s", limits.threads, newer[0][2].threads)
+                return _pools[newer[0]]
+            if pool is None:
+                replaced = [_pools.pop(k) for k in [k for k in _pools if k != key]]
+                pool = _pools[key] = PersistentPool(
+                    timeout=timeout,
+                    name="ingest",
+                    target=convert_pipeline.CONVERT_TARGET,
+                    limits=limits,
+                    start_timeout=start_timeout,
+                    layout_timeout=layout_timeout,
+                )
+>               pool.grow(_converter_size)  # 320b
+                ^^^^^^^^^
+E               AttributeError: 'FakePool' object has no attribute 'grow'
+
+ffcore/knowledge/ingest.py:193: AttributeError
+___________________ test_339_new_value_replaces_the_process ____________________
+
+pools = <module 'ffcore.knowledge.ingest' from '/work/backend/ffcore/knowledge/ingest.py'>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_339_new_value_replaces_th0')
+
+    def test_339_new_value_replaces_the_process(pools, tmp_path):
+        first = _settings(convert_threads=4)
+>       pools.convert_bounded(tmp_path / "a.pdf", "a.pdf", first)
+
+tests/unit/test_339_console_threads.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/knowledge/ingest.py:226: in convert_bounded
+    return _pool_for(settings).convert(path)
+           ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    def _pool_for(settings: Settings) -> PersistentPool:
+        """This process's converter pool for these values; the one place a pool is made or replaced.
+    
+        FOLLOWUP-339: the thread count can change between files (the console value), and with it the
+        CPU limit. A pool for other values is taken out and closed: its lock waits for a file it is
+        still converting, so that file finishes with the value it started with, and only one
+        converter process with its models loaded is kept. The dictionary is read and changed under
+        `_pools_lock`; the close waits outside it, so other files are not held (R-339-0001). The new
+        process loads the models again (about a minute, once per change). 320b builds its larger pool
+        on this function.
+        """
+        key = _pool_key(settings)
+        timeout, start_timeout, limits, layout_timeout = key
+        with _pools_lock:
+            pool = _pools.get(key)
+            replaced = []
+            newer = [k for k in _pools if _read_at.get(k, 0) > _read_at.get(key, 0)]
+            if pool is None and newer:
+                # Read before the value in use now: the newer value wins, this file converts with it.
+                log.info("convert_pool_kept threads=%s newer=%s", limits.threads, newer[0][2].threads)
+                return _pools[newer[0]]
+            if pool is None:
+                replaced = [_pools.pop(k) for k in [k for k in _pools if k != key]]
+                pool = _pools[key] = PersistentPool(
+                    timeout=timeout,
+                    name="ingest",
+                    target=convert_pipeline.CONVERT_TARGET,
+                    limits=limits,
+                    start_timeout=start_timeout,
+                    layout_timeout=layout_timeout,
+                )
+>               pool.grow(_converter_size)  # 320b
+                ^^^^^^^^^
+E               AttributeError: 'FakePool' object has no attribute 'grow'
+
+ffcore/knowledge/ingest.py:193: AttributeError
+__________ test_339_parallel_files_with_a_new_value_make_one_process ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0c5aabbda0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_339_parallel_files_with_a0')
+
+    def test_339_parallel_files_with_a_new_value_make_one_process(monkeypatch, tmp_path):
+        import threading
+    
+        from ffcore.knowledge import ingest
+    
+        FakePool.made = []
+        monkeypatch.setattr(ingest, "PersistentPool", SlowPool)
+        monkeypatch.setattr(ingest, "_pools", {})
+        monkeypatch.setattr(ingest, "_read_at", {})
+        first = _settings(convert_threads=4)
+>       ingest._pool_for(first)
+
+tests/unit/test_339_console_threads.py:376: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    def _pool_for(settings: Settings) -> PersistentPool:
+        """This process's converter pool for these values; the one place a pool is made or replaced.
+    
+        FOLLOWUP-339: the thread count can change between files (the console value), and with it the
+        CPU limit. A pool for other values is taken out and closed: its lock waits for a file it is
+        still converting, so that file finishes with the value it started with, and only one
+        converter process with its models loaded is kept. The dictionary is read and changed under
+        `_pools_lock`; the close waits outside it, so other files are not held (R-339-0001). The new
+        process loads the models again (about a minute, once per change). 320b builds its larger pool
+        on this function.
+        """
+        key = _pool_key(settings)
+        timeout, start_timeout, limits, layout_timeout = key
+        with _pools_lock:
+            pool = _pools.get(key)
+            replaced = []
+            newer = [k for k in _pools if _read_at.get(k, 0) > _read_at.get(key, 0)]
+            if pool is None and newer:
+                # Read before the value in use now: the newer value wins, this file converts with it.
+                log.info("convert_pool_kept threads=%s newer=%s", limits.threads, newer[0][2].threads)
+                return _pools[newer[0]]
+            if pool is None:
+                replaced = [_pools.pop(k) for k in [k for k in _pools if k != key]]
+                pool = _pools[key] = PersistentPool(
+                    timeout=timeout,
+                    name="ingest",
+                    target=convert_pipeline.CONVERT_TARGET,
+                    limits=limits,
+                    start_timeout=start_timeout,
+                    layout_timeout=layout_timeout,
+                )
+>               pool.grow(_converter_size)  # 320b
+                ^^^^^^^^^
+E               AttributeError: 'SlowPool' object has no attribute 'grow'
+
+ffcore/knowledge/ingest.py:193: AttributeError
+___ test_339_a_pool_closed_meanwhile_is_tried_once_more_with_the_current_one ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0c5aabb230>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_339_a_pool_closed_meanwhi0')
+
+    def test_339_a_pool_closed_meanwhile_is_tried_once_more_with_the_current_one(monkeypatch, tmp_path):
+        from ffcore.knowledge import ingest
+        from ffcore.knowledge.convert import workers
+    
+        class Closed:
+            def convert(self, path):
+                raise workers.PoolClosed("ingest")
+    
+        class Open:
+            def convert(self, path):
+                return "converted"
+    
+        handed = [Closed(), Open()]
+        monkeypatch.setattr(ingest, "_pool_for", lambda settings: handed.pop(0))
+        assert ingest.convert_bounded(tmp_path / "a.pdf", "a.pdf", _settings()) == "converted"
+    
+        handed[:] = [Closed(), Closed(), Open()]
+        # NIT-1 (0.2.6): closed again is the file's result with a code, not an exception.
+>       result = ingest.convert_bounded(tmp_path / "a.pdf", "a.pdf", _settings())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_339_console_threads.py:475: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/knowledge/ingest.py:229: in convert_bounded
+    return _pool_for(settings).convert(path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.test_339_console_threads.test_339_a_pool_closed_meanwhile_is_tried_once_more_with_the_current_one.<locals>.Closed object at 0x7f0c5aabaa20>
+path = PosixPath('/tmp/pytest-of-root/pytest-0/test_339_a_pool_closed_meanwhi0/a.pdf')
+
+    def convert(self, path):
+>       raise workers.PoolClosed("ingest")
+E       ffcore.knowledge.convert.workers.PoolClosed: convert_pool_closed: converter pool ingest was closed; use the current pool
+
+tests/unit/test_339_console_threads.py:463: PoolClosed
+=========================== short test summary info ============================
+FAILED tests/unit/test_026_pool_contract.py::test_026_close_waits_for_a_file_in_flight_and_stops_its_process_after_it
+FAILED tests/unit/test_026_pool_contract.py::test_026_a_waiting_file_is_refused_when_the_pool_closes
+FAILED tests/unit/test_026_pool_contract.py::test_026_the_second_try_of_a_blamed_file_starts_no_process_on_a_closed_pool
+FAILED tests/unit/test_026_pool_contract.py::test_026_the_text_layer_read_starts_no_process_on_a_closed_pool
+FAILED tests/unit/test_026_pool_contract.py::test_026_the_documents_at_once_are_in_the_pool_key
+FAILED tests/unit/test_026_pool_contract.py::test_026_pools_are_made_and_sized_only_in_pool_for
+FAILED tests/unit/test_026_pool_contract.py::test_026_closed_twice_is_a_conversion_result_convert_pool_closed
+FAILED tests/unit/test_339_console_threads.py::test_339_same_value_keeps_the_process
+FAILED tests/unit/test_339_console_threads.py::test_339_new_value_replaces_the_process
+FAILED tests/unit/test_339_console_threads.py::test_339_parallel_files_with_a_new_value_make_one_process
+FAILED tests/unit/test_339_console_threads.py::test_339_a_pool_closed_meanwhile_is_tried_once_more_with_the_current_one
+11 failed, 38 passed in 21.20s

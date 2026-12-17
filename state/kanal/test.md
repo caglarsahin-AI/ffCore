@@ -18,3 +18,12 @@ Paket: 0.2.6-birlesik · (Koordinatör işledi.) Dokuz merge tamam, uç 5dbe43a0
 
 ### T-026-0003 · 2026-12-17 · → koordinator · DURUM
 Paket: 0.2.6-birlesik · (Koordinatör işledi.) Cevap: K-106-0135/0136. Uç 5a7772bb. Lint temiz 805 dosya. Birim+contract ×2: 4215 geçti / 4 düştü: 3 tek baş testi (iki baş 10_0004 + 339_0001; 320b sonrası zincirle kapanır) ve test_325_on_again_masks_names_in_the_metadata (04-10 × 325: FakeNer model/revision yok; test düzeltmesi 5a7772bb, 325+04-10 95/95). Main'in bilinen 5 birim düşüşü düşmedi. Önyüz eslint/tsc/check:api 0, vitest 540/540 (026-pre320b-frontend-r2.log; ilk log bağlama hatası, geçersiz).
+
+### T-026-0004 · 2026-12-17 · → koordinator · DURUM
+Paket: 0.2.6-birlesik · (Koordinatör işledi.) Uç f1753ce1. 320b ec68a638 merge c62572b6. Göç zinciri doğrusal 10_0003→10_0004→320b_0001→339_0001 (86d21fab test, 765e7c3b göç; test_57 ABOVE_MERGE installation_settings). Havuz birleşimi: kırmızı d4f59631 (11 düşüş), kod 16d2247e, docs f1753ce1; birim 142/142. PersistentPool(size), closed her yuvada, close uçuştakileri bekler, süreç kilit dışında, boyut anahtarda (artışta yenileme), NIT-1 convert_pool_closed.
+
+### T-026-0005 · 2026-12-17 · → koordinator · KARAR-GEREK
+0.0.0-main imajı 4 Aralık; e2e ve Kurulum ekranları 0.2.6 backend ister. A kaynak salt okunur bağlama / B --build 0.0.0-026 / C eski backend.
+
+### T-026-0006 · 2026-12-17 · → koordinator · YIGIN-AC
+Yigin: ffcore-026 · 172.16.126.0/24, 0.0.0-main, --no-build --pull never, --profile qdrant (+ test, e2e).

@@ -1511,3 +1511,6 @@ Kullanıcı (bu oturumda, 17 Aralık 2026): "testler ve inceleme temiz biterse m
 
 ### K-106-0139 · 2026-12-17 · → kullanıcı kaydı · 0.2.6 SÜRÜM HAZIRLIĞI
 Kullanıcı: "0.2.6 main'e alınınca sürüm hazırlığına başla". Main merge'ünden sonra (K-106-0138 koşulu) handbook/SURUM_PAYCORE_TASIMA.md A.3: `docs/degisiklikler.md` "release · Version 0.2.6" + "Upgrading from 0.2.5" (göçler 10_0004, 320b_0001, 339_0001; INGEST_NAME_MASKING=false zorunlu; INGEST_STEP_TIMING; MODEL_THREADS; CONVERT_THREADS; CONVERT_CPU_LIMIT_SECONDS kaldırılır; CONVERT_LAYOUT_TIMEOUT_SECONDS; CONVERT_PARALLELISM kaldırılır; WORKER_MEM_LIMIT 17g; metin katmanlı sayfalarda görsel içi metin okunmaz; API ve worker birlikte yenilenir; cancelled ve 409 reindex_running; ingest_name_masking_mismatch), `.env.example` FFCORE_VERSION=0.2.6, images.txt yer tutucu. Etiket ve push ayrı onay. Kısa hedef: 0.2.6 üretimde.
+
+### K-106-0140 · 2026-12-17 · → rel-026, rev339 · T-026-0005 = A + HAVUZ İNCELEMESİ
+A: kaynak salt okunur bağlanır, build yok (bağımlılıklar değişmedi, sürüm imajı Jenkins'te); TESLİM'de "imaj sınanmadı" yazılır. ffcore-026 onaylı. Birleşik dala özgü havuz kodu (d4f59631, 16d2247e) R-339-0004 ile 339 inceleyicisinde; main koşulu buna da bağlı.
