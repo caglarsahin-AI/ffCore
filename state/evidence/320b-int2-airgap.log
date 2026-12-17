@@ -1,0 +1,81 @@
+== alembic up/down/up
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+320b_0001 (head)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 320b_0001 -> 10_0003, 320b: data_sources.parallel_documents (documents of a source worked on at once)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+10_0003
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 10_0003 -> 320b_0001, 320b: data_sources.parallel_documents (documents of a source worked on at once)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+320b_0001 (head)
+== integration
+..................F..................................................... [ 38%]
+........................................................................ [ 77%]
+.....ss...................................                               [100%]
+=================================== FAILURES ===================================
+____________ test_320b_installation_shows_the_widest_active_source _____________
+
+src_world = {'settings': Settings(deploy_profile='airgap', inference_backend='ollama', offline=False, database_url=SecretStr('****..._t0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_320b_installation_shows_t0/sources/paylasim'), ...}
+
+    def test_320b_installation_shows_the_widest_active_source(src_world):
+        w = src_world
+>       assert installed_width(w) == 1  # no source: one document at a time
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 5 == 1
+E        +  where 5 = installed_width({'settings': Settings(deploy_profile='airgap', inference_backend='ollama', offline=False, database_url=SecretStr('****..._t0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_320b_installation_shows_t0/sources/paylasim'), ...})
+
+tests/integration/test_320b_parallel_documents.py:424: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 14:53:42,299 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 14:53:42,752 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=311
+2026-12-17 14:53:42,756 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 14:53:43,246 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=319
+2026-12-17 14:53:43,250 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 14:53:43,596 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=229
+2026-12-17 14:53:43,600 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 14:53:43,943 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=222
+2026-12-17 14:53:44,062 INFO ffcore.access access method=POST path=/api/v1/projects/87c51283-3c63-4fa0-8760-83699dca43f3/knowledge-bases status=201 ms=115
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=311
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=319
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=229
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=222
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/87c51283-3c63-4fa0-8760-83699dca43f3/knowledge-bases status=201 ms=115
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 14:53:45,261 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 14:53:45,762 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 14:53:47,283 INFO ffcore.access access method=GET path=/api/v1/installation status=200 ms=3215
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/installation status=200 ms=3215
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-17 14:53:51,455 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 14:53:51,801 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+=============================== warnings summary ===============================
+tests/integration/test_16_6_long_layer_runs.py: 2 warnings
+tests/integration/test_10_6_source_progress.py: 11 warnings
+tests/integration/test_273_empty_source.py: 2 warnings
+tests/integration/test_16_1_api.py: 21 warnings
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+1 failed, 183 passed, 2 skipped, 36 warnings in 1407.35s (0:23:27)

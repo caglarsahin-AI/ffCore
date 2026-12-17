@@ -1,0 +1,113 @@
+== alembic up/down/up
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, initial empty revision (chain root)
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 03a_0001, 03a: users, projects, project_members, providers, provider_projects, model_catalog, models
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 03b_0001, 03b: audit_events (append-only, monthly partitions)
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 06a_0001, 06a: agents, agent_versions, conversations, runs, messages, run_events; checkpoints schema
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 07_0001, 07: approvals
+INFO  [alembic.runtime.migration] Running upgrade 06a_0001 -> 06a_0002, 06a: when a run's checkpoint was deleted, and when a source of a live run was deleted
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 08_0001, 08: pii_policies, guardrail_policies, guardrail_events
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 05a_0001, 05a: tools, tool_actions, schema_descriptions, few_shots
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 04a_0001, 04a: knowledge_bases, documents, attachments, chunks, kb_queries, ingest_gate_stats
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 03c_0001, 03c: API keys, quotas and daily usage
+INFO  [alembic.runtime.migration] Running upgrade 03c_0001 -> 03c_0002, 03c: retention policies and runs, alerts, notification settings
+INFO  [alembic.runtime.migration] Running upgrade 03a_0001, 03b_0001, 06a_0002, 07_0001 -> 57_0001, join the heads that other branches depend on (FOLLOWUP-57/132, step 1 of 2)
+INFO  [alembic.runtime.migration] Running upgrade 57_0001, 03c_0002, 04a_0001, 05a_0001, 08_0001 -> 57_0002, merge the package branch heads into one head (FOLLOWUP-57/132, step 2 of 2)
+INFO  [alembic.runtime.migration] Running upgrade 57_0002 -> 06b_0001, 06b-2: external agents (kind = external) keep their endpoint in agents.external_config
+INFO  [alembic.runtime.migration] Running upgrade 06b_0001 -> 09_0001, 09: eval_suites, eval_runs (local rows over Langfuse datasets and dataset runs)
+INFO  [alembic.runtime.migration] Running upgrade 09_0001 -> 05b_0001, 05b: published MCP servers (mcp_servers) and their calls (mcp_server_calls)
+INFO  [alembic.runtime.migration] Running upgrade 05b_0001 -> 04b_0001, 04b: chunks.sparse (bge-m3 lexical weights beside the dense vector)
+INFO  [alembic.runtime.migration] Running upgrade 04b_0001 -> 12_0001, 12: audit partition functions run as the owner; grants for the ffcore_app role
+INFO  [alembic.runtime.migration] Running upgrade 12_0001 -> 12_0002, 12: audit partitions stay out of the application role's reach for 365 days
+INFO  [alembic.runtime.migration] Running upgrade 12_0002 -> 11_0001, 11-2: the end user's vote on an answer and an agent's chat portal settings
+INFO  [alembic.runtime.migration] Running upgrade 11_0001 -> 14_0001, 14: user memory (`memories`, `memory_settings`, `memory_opt_outs`)
+INFO  [alembic.runtime.migration] Running upgrade 14_0001 -> 16_0001, 16: data sources (`data_sources`, `source_items`, `source_attachments`, `sync_runs`,
+`source_sync_state`, `acl_mappings`)
+INFO  [alembic.runtime.migration] Running upgrade 16_0001 -> 17_0001, 17: directory identity (`users` columns, `project_members.membership_source`,
+`identity_group_mappings`)
+INFO  [alembic.runtime.migration] Running upgrade 17_0001 -> 15_0001, 15: channels (`channels`, `channel_bindings`, `channel_identities`)
+INFO  [alembic.runtime.migration] Running upgrade 15_0001 -> 15_0002, 15-2: channel_threads (a chat channel's thread = one platform conversation)
+INFO  [alembic.runtime.migration] Running upgrade 15_0002 -> 16_0002, FOLLOWUP-263: data_sources.text_filter (a named text filter per source)
+INFO  [alembic.runtime.migration] Running upgrade 16_0002 -> 05a_0002, 05a-2: tool_actions.approve_every_call (FOLLOWUP-267)
+INFO  [alembic.runtime.migration] Running upgrade 05a_0002 -> 16_0003, 16-x: sync_runs.empty (FOLLOWUP-273)
+INFO  [alembic.runtime.migration] Running upgrade 16_0003 -> 10_0001, 10-5: knowledge_bases.last_reindex (FOLLOWUP-293)
+INFO  [alembic.runtime.migration] Running upgrade 10_0001 -> 10_0002, 10-6: sync_runs.total (FOLLOWUP-310)
+INFO  [alembic.runtime.migration] Running upgrade 10_0002 -> 10_0003, FOLLOWUP-319: chunks.embed_max_tokens
+INFO  [alembic.runtime.migration] Running upgrade 10_0003 -> 320b_0001, 320b: data_sources.parallel_documents (documents of a source worked on at once)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+320b_0001 (head)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 320b_0001 -> 10_0003, 320b: data_sources.parallel_documents (documents of a source worked on at once)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+10_0003
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 10_0003 -> 320b_0001, 320b: data_sources.parallel_documents (documents of a source worked on at once)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+320b_0001 (head)
+== integration
+..................F..................................................... [ 38%]
+........................................................................ [ 77%]
+.....ss...................................                               [100%]
+=================================== FAILURES ===================================
+____________ test_320b_installation_shows_the_widest_active_source _____________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****..._t0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_320b_installation_shows_t0/sources/paylasim'), ...}
+
+    def test_320b_installation_shows_the_widest_active_source(src_world):
+        w = src_world
+>       assert installed_width(w) == 1  # no source: one document at a time
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 5 == 1
+E        +  where 5 = installed_width({'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****..._t0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_320b_installation_shows_t0/sources/paylasim'), ...})
+
+tests/integration/test_320b_parallel_documents.py:424: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 14:26:43,609 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 14:26:44,059 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=281
+2026-12-17 14:26:44,069 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 14:26:44,502 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=252
+2026-12-17 14:26:44,509 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 14:26:44,992 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=330
+2026-12-17 14:26:45,004 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 14:26:45,509 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=318
+2026-12-17 14:26:45,684 INFO ffcore.access access method=POST path=/api/v1/projects/7726d4be-3e34-4612-bd5a-1e5710d53c14/knowledge-bases status=201 ms=168
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=281
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=252
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=330
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=318
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/7726d4be-3e34-4612-bd5a-1e5710d53c14/knowledge-bases status=201 ms=168
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 14:26:49,001 INFO ffcore.access access method=GET path=/api/v1/installation status=200 ms=3308
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/installation status=200 ms=3308
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-17 14:26:51,092 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 14:26:51,467 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 14:26:51,993 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+=============================== warnings summary ===============================
+tests/integration/test_16_6_long_layer_runs.py: 2 warnings
+tests/integration/test_10_6_source_progress.py: 11 warnings
+tests/integration/test_273_empty_source.py: 2 warnings
+tests/integration/test_16_1_api.py: 21 warnings
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+1 failed, 183 passed, 2 skipped, 36 warnings in 1550.87s (0:25:50)

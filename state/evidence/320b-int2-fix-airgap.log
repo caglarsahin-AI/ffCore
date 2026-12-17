@@ -1,0 +1,6 @@
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/integration/test_10_7_installation.py:166: litellm is not in this stack
+SKIPPED [1] tests/integration/test_10_7_installation.py:166: langfuse is not in this stack
+31 passed, 2 skipped, 6 warnings in 255.81s (0:04:15)

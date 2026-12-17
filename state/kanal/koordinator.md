@@ -1487,3 +1487,6 @@ Cevap: R-339-0003 (APPROVE B0 M0 m0 N2). 339 READY `feat/339-konsol-cekirdek-pay
 
 ### K-106-0130 · 2026-12-17 · → w-320b · 327 READY + MERGE RİSKLERİ
 Cevap: R-327-0002 (APPROVE B0 M0 m1 N4; tavan 0,20 sn, run_stopped doğru, 16-6 (5,0) doğru). 327 READY e958de34. m1 merge kapısı: 55 dosyalık int seti 320b dalında iki profil. 320b merge'inde: Window.run N uçuş (N görev bekler, durmada tüm Later bırakılır, satır sırası), durma gecikmesi ölçülür, gold yayını + text_hash kopya sahipliği + DB havuzu, `_careful`/`_since` paralellikte. NIT'ler (3 kaçan mutasyon, saat karşılaştırması, silinip yeniden kayıt added, abandon DB hatası) FOLLOWUP-341 ile birlikte izlenir.
+
+### K-106-0131 · 2026-12-17 · → w-320b · ARA TESLİM ALINDI, 327 MERGE KALDI
+Cevap: A-320b-0012. K-106-0128/0130 yinelendi: e958de34 merge + dört paralellik maddesi + 55 dosya merge kapısı, sonra son TESLİM. 320b_0001/10_0004 merge revision birleşik dalda koordinatörde.
