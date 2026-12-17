@@ -329,6 +329,36 @@
       "model": "claude-opus-5-5",
       "durum": "AKTIF",
       "not": "w-320b; 327 teslimini bekler, kanal isci-a.md (325 ile paylaşımlı)"
+    },
+    "local_8efd6f5a-2f94-4137-a06d-f3765327c001": {
+      "rol": "inceleyici",
+      "paket": "325",
+      "pr": "325",
+      "lease": "ffcore-inceleyici-325",
+      "acildi": "2026-12-17",
+      "model": "claude-opus-5-5",
+      "durum": "AKTIF",
+      "not": "review-325; R-325-0001, rapor state/evidence/325-review-R-325-0001.md"
+    },
+    "local_56d1931b-5faa-48cd-bb16-1780379d165a": {
+      "rol": "inceleyici",
+      "paket": "330",
+      "pr": "330",
+      "lease": "ffcore-inceleyici-330",
+      "acildi": "2026-12-17",
+      "model": "claude-opus-5-5",
+      "durum": "AKTIF",
+      "not": "review-330; R-330-0001, rapor state/evidence/330-review-R-330-0001.md"
+    },
+    "local_7f92790d-18a1-4578-a826-c7ded1b3f7fd": {
+      "rol": "inceleyici",
+      "paket": "331",
+      "pr": "331",
+      "lease": "ffcore-inceleyici-331",
+      "acildi": "2026-12-17",
+      "model": "claude-opus-5-5",
+      "durum": "AKTIF",
+      "not": "review-331; R-331-0001, rapor state/evidence/331-review-R-331-0001.md"
     }
   }
 }
