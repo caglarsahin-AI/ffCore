@@ -79,8 +79,8 @@ answer has every document. `total` counts only the documents the caller may read
 A silver rebuild converts a document's attachments again with it, in the order of its first ingest
 (04-6). An attachment whose raw file is gone is recorded as `file_missing` and the rest goes on; a
 full raw run of its data source brings the file back. The attachments of one document share 20
-minutes of conversion: those not started by then are recorded as `timeout`, and the document is
-indexed without them.
+minutes of conversion: those not started by then are recorded as `attachment_budget` (before
+0.2.6: `timeout`), and the document is indexed without them.
 
 Deleting a document (or its knowledge base) removes its silver file and `.raw.md` at once; raw
 stays on disk (it is the only copy of what the source gave, D3) and is removed by the operator's
@@ -188,7 +188,7 @@ fails with `encoding_undecodable` instead of entering the index with broken lett
 
 | Format | Tool |
 |---|---|
-| PDF with a text layer | Docling, then pymupdf4llm, then the PyMuPDF text layer (never OCR); over 150 pages Docling is skipped |
+| PDF with a text layer | layout read (Docling, then pymupdf4llm), then the PyMuPDF text layer (never OCR); over 150 pages Docling is skipped, over 200 the layout read (see "Converter limits") |
 | scanned PDF (text layer under 120 characters) | PaddleOCR `tr`, at most `OCR_PDF_MAX_PAGES` (200) pages, truncation stated |
 | DOCX, PPTX, HTML | Docling |
 | Markdown (`.md`, `.markdown`) | as written (decoded, not fenced), engine `markdown`; no Docling and no weights (04b-2, FOLLOWUP-87) |
@@ -217,7 +217,8 @@ Limits, each a recorded refusal with a code (the file's content is never in the 
 | draw.io diagram payload inflated | 64 MiB | `diagram_too_large` |
 | PDF pages, page size rendered at 150 dpi | 5 000, 40 M pixels | `pdf_too_many_pages`, `pdf_page_too_large` |
 | Converter process address space (not its real memory) | `CONVERT_MEMORY_LIMIT_MB` (32768) | `convert_memory_limit` |
-| Converter CPU per file | `CONVERT_CPU_LIMIT_SECONDS` (3600) | `convert_cpu_limit` |
+| Converter CPU per file | `CONVERT_CPU_LIMIT_SECONDS` (empty: computed, see below) | `convert_cpu_limit` |
+| Layout read of a text-layer PDF (Docling and pymupdf4llm together) | `CONVERT_LAYOUT_TIMEOUT_SECONDS` (300) | `convert_layout_timeout`, then the text layer |
 | Worker container memory | `WORKER_MEM_LIMIT` (6g) | `worker_died` |
 
 One worker process converts many files, and the address space belongs to the process (04-9). With
@@ -231,6 +232,68 @@ try stays. What fails there is the file's own failure. The worker log says
 `convert_worker_replaced` (`after=full` when the file itself was fine); after every file
 it means that the limit is too low for the models. An attachment that could not be converted has the code as its
 `gate2` reason.
+
+### Converter limits
+
+Three settings of the installation (FOLLOWUP-337, 0.2.6), read by the ingest worker and shown on
+the console's Installation page; they are changed in the environment file and take effect when the
+backend and the worker start again.
+
+- **`CONVERT_THREADS` (4).** Threads of one converter process: torch, OpenMP, MKL, OpenBLAS,
+  numexpr, Docling (`DOCLING_NUM_THREADS`), onnxruntime (pymupdf4llm's layout model, which reads
+  none of the variables: every session that did not choose its size gets this number) and PaddleOCR
+  (`cpu_threads`). The worker sets them before it imports a converter, so they hold from its first
+  file. Measured on pymupdf4llm (40 synthetic pages, 7 cores): 1, 2 and 4 threads used 1.0, 2.4
+  and 4.8 cores, unset 4.1 to 4.2 whatever OpenMP was told. An explicit number: FFCore does not pick
+  it from the machine's cores. Documents converted at
+  the same time × this number should stay within the cores; the Installation page shows the sum and
+  warns above it (one document at a time today). The cores there are what the backend container
+  sees (`sched_getaffinity`); the ingest worker's container may be limited differently.
+- **`CONVERT_CPU_LIMIT_SECONDS` (empty).** CPU seconds one file may use. Empty, it is
+  `CONVERT_TIMEOUT_SECONDS × CONVERT_THREADS × 1.2` (2880 with the defaults), so a file that keeps
+  its threads busy meets the wall-clock timeout first. CPU seconds add up over every thread: a fixed
+  3600 ran out after about three minutes on a converter that used twenty cores. An explicit value
+  is used as it is; below the computed one the worker logs at start-up
+  `convert_cpu_limit_below_computed explicit=… computed=… timeout=… threads=… factor=1.2`. The start-up
+  line `convert_settings` names every value in effect and whether the limit is `explicit` or
+  `computed`.
+- **`CONVERT_LAYOUT_TIMEOUT_SECONDS` (300).** The layout read of a PDF with a text layer: Docling
+  (up to 150 pages) and then, when Docling gives nothing usable, pymupdf4llm, both in this one time,
+  counted from the file's start. It must be below `CONVERT_TIMEOUT_SECONDS`, or the backend and the
+  worker do not start (`convert_layout_timeout_invalid`).
+
+**Long PDFs have no layout read.** Over `LAYOUT_MAX_PAGES` (200, in `convert/pdf.py`) a text-layer
+PDF goes straight to its text layer, with the warning `layout skipped: <n> pages > 200`. The slowest
+pymupdf4llm read measured took 1.35 s per page (PayCore, 2 CPU): 200 pages fit 300 s, a longer PDF
+would use its layout time and be stopped anyway, and its document's other attachments would wait
+for nothing. The text layer reads 2 to 5 ms per page (a 2 100-page PDF in seconds).
+
+**Text layer after a stopped layout read.** When the layout read is stopped, by its time
+(`convert_layout_timeout`), by the CPU limit (`convert_cpu_limit`) or by the file's timeout
+(`convert_timeout`), whichever tool was reading, the worker process is killed and the PDF's text
+layer is read in a new process. When that text is too thin (under 40 characters), the PDF is OCR'd
+as before, in the same remaining time. The file's time with the defaults:
+
+| Step | Time |
+|---|---|
+| Layout read (Docling, then pymupdf4llm) | at most 300 s from the file's start |
+| Text layer, new process included | the rest of 600 s, at least 300 s (measured 2 to 5 ms per page) |
+| OCR when the text layer is too thin | what the text layer left of the same rest |
+
+The file never takes longer than `CONVERT_TIMEOUT_SECONDS` in all; when the second read does not
+finish either, the file is `timeout`. The result says what happened in its warnings, first line
+`layout stopped: <code> in <docling or pymupdf4llm>[ after <n> s]; read from the text layer`, its
+engine is `pymupdf-text-layer` (or the OCR engine), and the worker logs `convert_layout_stopped`.
+Headings and tables are missing from such a text; after raising `CONVERT_LAYOUT_TIMEOUT_SECONDS`, a
+reconversion (`preset=engine:pymupdf-text-layer`) reads them again. A scanned PDF never starts a
+layout read, so it has no second read: it is OCR'd as before, and a stop there is the file's code.
+Office files keep Docling for their whole time.
+
+**pymupdf4llm runs without OCR.** By default it OCRs pictures on pages that have a text layer. On a
+synthetic PDF with a picture on each page that took 2.4 s and 8.9 CPU seconds per page instead of
+0.34 s and 1.4 (measured 2026-12-17); on pages with only a text layer the output is the same. Text
+inside such pictures is not read (Docling does not read it either, `do_ocr` off); scanned PDFs keep
+their own OCR.
 
 ## Quality gates
 
