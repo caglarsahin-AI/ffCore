@@ -508,3 +508,164 @@ def test_320b_the_worker_memory_default_holds_three_converters():
     assert need <= gigabytes < need + 1
     example = (root / ".env.example").read_text(encoding="utf-8")
     assert f"WORKER_MEM_LIMIT={int(gigabytes)}g" in example
+
+
+# --- with 327's timer and stop (R-327-0002: the risks for 320b) ---------------------------------
+
+
+class Stop(Exception):
+    pass
+
+
+def window_items(group, spec):
+    """`spec[key] = (seconds, kind)`: an item's first half sleeps, then fails, gives a `Later`
+    (its gold waits for the group) or ends."""
+
+    async def first_half(key):
+        seconds, kind = spec[key]
+        await asyncio.sleep(seconds)
+        if kind == "fail":
+            raise RuntimeError(f"broken {key}")
+        if kind == "later":
+
+            async def finish():
+                return f"gold {key}"
+
+            return embed_group.Later(uuid.uuid4(), [f"metin {key}"], finish)
+        return f"silver {key}"
+
+    async def call(key):
+        return await embed_group.settle(lambda: first_half(key), 10)
+
+    return call
+
+
+def window_run(settings, spec, *, width=3, stop_at=None, client=None):
+    """The items of `spec` three at a time through a window, as a source run feeds them. What was
+    recorded and given up, with the seconds since the start."""
+    group = embed_group.GroupEmbedClient(client or Recording(), settings)
+    recorded, abandoned = [], []
+    began = time.monotonic()
+
+    async def record(key, outcome):
+        recorded.append((key, round(time.monotonic() - began, 2)))
+        if key == stop_at:
+            raise Stop()
+
+    async def abandon(key, later):
+        abandoned.append(key)
+
+    async def go():
+        window = embed_group.Window(group, record, abandon, width=width)
+        runner = window.runner(list(spec), window_items(group, spec), lane=lambda _: (None, width))
+        async with runner:
+            await window.take(runner)
+        await window.drain()
+
+    error = None
+    try:
+        run(go())
+    except Stop as stop:
+        error = stop
+    return recorded, abandoned, error, round(time.monotonic() - began, 2), group
+
+
+def test_320b_the_group_timer_runs_while_several_items_are_in_flight(settings, monkeypatch):
+    """1: the timer waits for every item in flight, not one: a group is sent at GROUP_WAIT_S while
+    two slow items run beside it."""
+    monkeypatch.setattr(embed_group, "GROUP_WAIT_S", 0.2)
+    spec = {0: (0.0, "done"), 1: (0.0, "later"), 2: (1.0, "done"), 3: (1.0, "done")}
+    recorded, abandoned, error, _, _ = window_run(settings, spec)
+    assert error is None and abandoned == []
+    assert [key for key, _ in recorded] == [0, 1, 2, 3]  # in the order of the rows
+    seconds = dict(recorded)
+    assert 0.15 < seconds[1] < 0.6  # the timer's, not after the slow items
+    assert seconds[2] >= 1.0
+
+
+def test_320b_a_stop_gives_every_item_in_flight_its_end_in_order(settings):
+    """1: when the run stops, every waiting `Later` in flight is given up (`run_stopped`), every
+    item in flight that ended is recorded, in the order of the rows; none after is started."""
+    spec = {
+        0: (0.05, "done"),
+        1: (0.3, "later"),
+        2: (0.5, "done"),
+        3: (0.0, "later"),
+    }
+    recorded, abandoned, error, _, _ = window_run(settings, spec, stop_at=0)
+    assert isinstance(error, Stop)
+    assert [key for key, _ in recorded] == [0, 2]
+    assert abandoned == [1]  # 3 was never begun: the next run takes it
+
+
+def test_320b_a_stop_by_the_timer_gives_the_items_in_flight_their_end(settings, monkeypatch):
+    """1: the timer's group stops the run (its record raises) while two items run: the waiting
+    one in flight is given up, the one that ends is recorded."""
+    monkeypatch.setattr(embed_group, "GROUP_WAIT_S", 0.1)
+    spec = {0: (0.0, "done"), 1: (0.0, "later"), 2: (0.5, "later"), 3: (0.6, "done")}
+    recorded, abandoned, error, _, _ = window_run(settings, spec, stop_at=1)
+    assert isinstance(error, Stop)
+    assert [key for key, _ in recorded] == [0, 1, 3]
+    assert abandoned == [2]
+
+
+def test_320b_a_stop_waits_for_the_slowest_item_in_flight(settings, caplog):
+    """2: the stop is known when the first item is recorded; it ends when the slowest item in
+    flight has ended its first half. Measured, for the PR note."""
+    spec = {0: (0.0, "done"), 1: (0.4, "later"), 2: (0.8, "done")}
+    recorded, _, error, seconds, _ = window_run(settings, spec, stop_at=0)
+    assert isinstance(error, Stop)
+    stop_known = recorded[0][1]
+    delay = seconds - stop_known
+    logging.getLogger("tests.320b").warning(
+        "stop_delay known=%.2f s ended=%.2f s delay=%.2f s (slowest in flight 0.8 s)",
+        stop_known, seconds, delay,
+    )  # fmt: skip
+    assert 0.7 <= delay < 1.3
+
+
+def test_320b_after_a_failure_the_next_recorded_item_is_finished_alone(settings):
+    """4: `_careful` in the order of the records: the item recorded after a failed one is finished
+    alone even when it ran beside it; the ones after it wait for their group again."""
+    client = Recording()
+    spec = {0: (0.0, "fail"), 1: (0.05, "later"), 2: (0.05, "later"), 3: (0.05, "later")}
+    recorded, abandoned, error, _, _ = window_run(settings, spec, client=client)
+    assert error is None and abandoned == []
+    assert [key for key, _ in recorded] == [0, 1, 2, 3]
+    assert client.requests == [["metin 1"], ["metin 2", "metin 3"]]
+
+
+def test_320b_the_group_time_counts_from_its_first_item_put_in_order(settings, monkeypatch):
+    """4: `_since` is the put of the group's first item, in the order of the records: an item that
+    ended its first half early but is put later does not make its group older."""
+    monkeypatch.setattr(embed_group, "GROUP_WAIT_S", 0.3)
+    # 2 ends first; 1, slow, is put before it. The group's time starts at 1's put (0.5 s).
+    spec = {0: (0.0, "done"), 1: (0.5, "later"), 2: (0.0, "later"), 3: (2.0, "done")}
+    recorded, _, error, _, _ = window_run(settings, spec)
+    assert error is None
+    seconds = dict(recorded)
+    assert 0.7 < seconds[1] < 1.2 and 0.7 < seconds[2] < 1.2
+
+
+def test_320b_the_ingest_worker_has_connections_for_every_document_in_flight(settings, monkeypatch):
+    """3: a document in flight holds its session while it converts, its gold takes another; with
+    the widest source both halves of every document fit the ingest worker's pool."""
+    from ffcore.core import db
+    from ffcore.knowledge import ingest, worker
+
+    seen = {}
+    monkeypatch.setattr(db, "configure", lambda url, **kwargs: seen.update(kwargs))
+    from pydantic import SecretStr
+
+    config = settings.model_copy(
+        update={"fake_embed": True, "database_url": SecretStr("postgresql+psycopg://u:p@db/x")}
+    )
+    monkeypatch.setattr(worker, "get_settings", lambda: config)
+    monkeypatch.setattr(worker, "configure_logging", lambda settings: None)
+    monkeypatch.setattr(ingest, "log_convert_settings", lambda settings: None)
+    import ffcore.knowledge.models as models
+
+    monkeypatch.setattr(models, "missing", lambda *a: [])
+    run(worker.startup({}))
+    base = 5  # SQLAlchemy's pool_size
+    assert base + seen["max_overflow"] >= 2 * ahead.MAX_PARALLEL_DOCUMENTS + 4
