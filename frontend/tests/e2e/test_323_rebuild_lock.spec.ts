@@ -30,7 +30,7 @@ test("test_323_rebuild_lock: the button says why it is closed, in both languages
     const answer = await route.fetch();
     if (route.request().method() !== "GET") return route.fulfill({ response: answer });
     const body = (await answer.json()) as { last_reindex: Record<string, unknown> };
-    Object.assign(body.last_reindex, { status: "running", finished_at: null, updated_at: new Date().toISOString() });
+    Object.assign(body.last_reindex, { status: "running", finished_at: null, updated_at: new Date().toISOString(), locked: true });
     return route.fulfill({ response: answer, json: body });
   });
   for (const [locale, messages] of [["en", en], ["tr", tr]] as const) {

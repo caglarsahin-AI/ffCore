@@ -1,14 +1,17 @@
 """FOLLOWUP-323: one rebuild at a time per knowledge base, and a rebuild can be cancelled.
 
 A second request while a rebuild of the same knowledge base is queued or running is 409
-`reindex_running`; another knowledge base rebuilds meanwhile. A record that shows no sign of life
-for `reindex_status.STALE_S` does not hold the lock. A cancel ends a queued rebuild at once and a
-running one after its current document; the record says `cancelled`.
+`reindex_running`; another knowledge base rebuilds meanwhile. A rebuild whose slice waits in the
+queue holds the lock for `WAITING_ABANDON_AFTER` (as a data source run), one at work until arq has
+stopped its slice for sure (`RUNNING_ABANDON_AFTER`; R-323-0001 MAJOR-1). A cancel ends a waiting
+rebuild at once and a running one after its current document; the record says `cancelled`.
 
 Real app, database and worker function; fake models and queue (as test_10_5).
 """
 
 import asyncio
+import json
+import logging
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -18,6 +21,7 @@ from ffcore import cli
 from ffcore.knowledge import ingest, jobs, reindex_status
 from tests.integration import test_04a_api as kb_api
 from tests.integration import test_10_5_documents_and_rebuild as rebuilds
+from tests.integration.conftest import audit_rows
 from tests.integration.test_04a_api import create_kb, kb_url
 from tests.integration.test_10_5_documents_and_rebuild import Redis, rebuild, state
 
@@ -37,6 +41,10 @@ def cancel(world, kb, client="admin"):
     return world[client].post(f"{kb_url(world, kb['id'])}/reindex/cancel")
 
 
+RUNNING = reindex_status.RUNNING_ABANDON_AFTER.total_seconds()
+WAITING = reindex_status.WAITING_ABANDON_AFTER.total_seconds()
+
+
 def age(pg, kb, seconds):
     """The record's last sign of life `seconds` ago."""
     at = (datetime.now(UTC) - timedelta(seconds=seconds)).isoformat()
@@ -44,6 +52,15 @@ def age(pg, kb, seconds):
         "UPDATE knowledge_bases SET last_reindex = jsonb_set(last_reindex, '{updated_at}',"
         " to_jsonb(%s::text)) WHERE id = %s",
         (at, kb["id"]),
+    )
+
+
+def run(pg, kb, **over):
+    """The record as a slice at work writes it."""
+    record = json.dumps({"status": "running", "waiting": False, **over})
+    pg.execute(
+        "UPDATE knowledge_bases SET last_reindex = last_reindex || %s::jsonb WHERE id = %s",
+        (record, kb["id"]),
     )
 
 
@@ -66,6 +83,7 @@ def test_323_a_second_rebuild_of_a_queued_one_is_refused(world, filled):
     assert again.status_code == 409, again.text
     assert again.json()["error"]["code"] == "reindex_running"
     assert (state(world, filled)["job_id"], state(world, filled)["full"]) == (first, True)
+    assert state(world, filled)["locked"] is True
 
 
 def test_323_a_second_rebuild_of_a_running_one_is_refused(world, filled, work, monkeypatch):
@@ -80,7 +98,7 @@ def test_323_a_second_rebuild_of_a_running_one_is_refused(world, filled, work, m
     work(filled, first)
     assert answers[0].status_code == 409 and answers[0].json()["error"]["code"] == "reindex_running"
     ended = state(world, filled)
-    assert (ended["job_id"], ended["status"]) == (first, "completed")
+    assert (ended["job_id"], ended["status"], ended["locked"]) == (first, "completed", False)
     # Ended: the next one may start.
     assert post_rebuild(world, filled).status_code == 202
 
@@ -92,21 +110,48 @@ def test_323_other_knowledge_bases_rebuild_meanwhile(world, filled):
     assert state(world, other)["status"] == "queued"
 
 
-def test_323_a_record_without_a_sign_of_life_does_not_hold_the_lock(world, filled, pg):
+def test_323_a_queued_rebuild_keeps_the_lock_while_its_message_lives(world, filled, pg):
+    """R-323-0001 MAJOR-1: the ingest queue may hold it for hours behind other slices."""
     old = rebuild(world, filled)
-    age(pg, filled, reindex_status.STALE_S - 30)
+    age(pg, filled, RUNNING + 60)
     assert post_rebuild(world, filled).status_code == 409
-    age(pg, filled, reindex_status.STALE_S + 1)
+    assert state(world, filled)["locked"] is True
+    age(pg, filled, WAITING + 1)  # arq has dropped its message
+    assert state(world, filled)["locked"] is False
     new = rebuild(world, filled, full=False)
     assert new != old and state(world, filled)["job_id"] == new
 
 
-def test_323_an_overtaken_rebuild_stops_without_work(world, filled, work, pg, monkeypatch):
-    """The job of a stale request that was overtaken does nothing when it starts; the newer one
-    is the only one that works on the knowledge base."""
+def test_323_a_running_rebuild_keeps_the_lock_until_arq_has_stopped_it(world, filled, pg):
+    """One document may convert for most of an hour without a write; past the job timeout and
+    its margin arq has stopped the slice, so the worker is gone."""
+    old = rebuild(world, filled)
+    run(pg, filled)
+    age(pg, filled, RUNNING - 30)
+    assert post_rebuild(world, filled).status_code == 409
+    age(pg, filled, RUNNING + 1)
+    assert state(world, filled)["locked"] is False
+    new = rebuild(world, filled, full=False)
+    assert new != old and state(world, filled)["job_id"] == new
+
+
+def test_323_a_rebuild_whose_next_slice_waits_keeps_the_lock(world, filled, work, pg, monkeypatch):
+    monkeypatch.setattr(jobs, "SLICE_S", 0)
+    rebuild(world, filled)
+    work(filled, state(world, filled)["job_id"], redis=Redis())
+    assert (state(world, filled)["status"], state(world, filled)["waiting"]) == ("running", True)
+    age(pg, filled, RUNNING + 60)
+    assert post_rebuild(world, filled).status_code == 409
+    assert state(world, filled)["locked"] is True
+
+
+def test_323_an_overtaken_rebuild_stops_without_work(world, filled, work, pg, monkeypatch, caplog):
+    """The job of an abandoned request that was overtaken does nothing when it starts; the newer
+    one is the only one that works on the knowledge base. Its leaving is a warning that names
+    both jobs (R-323-0001 MAJOR-1, ARCH-06)."""
     old = rebuild(world, filled)
     enqueued = datetime.now(UTC)
-    age(pg, filled, reindex_status.STALE_S + 1)
+    age(pg, filled, WAITING + 1)
     new = rebuild(world, filled, full=False)
     touched, real = [], ingest._gold
 
@@ -115,9 +160,13 @@ def test_323_an_overtaken_rebuild_stops_without_work(world, filled, work, pg, mo
         return await real(document_id, **kwargs)
 
     monkeypatch.setattr(ingest, "_gold", gold)
-    done = work(filled, old, enqueued=enqueued - timedelta(seconds=1))
+    with caplog.at_level(logging.WARNING, logger="ffcore.knowledge.worker"):
+        done = work(filled, old, enqueued=enqueued - timedelta(seconds=1))
     assert done["status"] == "superseded" and touched == []
     assert (state(world, filled)["job_id"], state(world, filled)["status"]) == (new, "queued")
+    (left,) = [r for r in caplog.records if r.getMessage().startswith("reindex_superseded")]
+    assert left.levelno == logging.WARNING
+    assert f"job={old}" in left.getMessage() and f"by={new}" in left.getMessage()
 
 
 def test_323_two_requests_at_once_one_passes(world, filled):
@@ -217,12 +266,15 @@ def test_323_a_running_rebuild_stops_after_its_document(world, filled, work, pg,
     assert post_rebuild(world, filled).status_code == 202
 
 
-def test_323_a_rebuild_between_two_slices_is_cancelled(world, filled, work, monkeypatch):
+def test_323_a_rebuild_between_two_slices_is_cancelled_at_once(world, filled, work, monkeypatch):
+    """Its rest waits in the queue: nobody works on it, so the cancel does not wait for it."""
     monkeypatch.setattr(jobs, "SLICE_S", 0)
     job, redis = rebuild(world, filled), Redis()
     work(filled, job, redis=redis)
     assert (state(world, filled)["status"], state(world, filled)["done"]) == ("running", 1)
-    assert cancel(world, filled).json()["cancel_requested"] is True
+    answer = cancel(world, filled).json()
+    assert (answer["status"], answer["cancel_requested"]) == ("cancelled", False)
+    assert answer["finished_at"] and answer["locked"] is False
     slice_id, (_, *args) = redis.jobs.pop(0)
     done = work(filled, slice_id, *args, redis=redis)
     assert done["status"] == "cancelled" and redis.jobs == []  # no further slice
@@ -230,15 +282,49 @@ def test_323_a_rebuild_between_two_slices_is_cancelled(world, filled, work, monk
     assert (ended["status"], ended["done"]) == ("cancelled", 1)
 
 
+def test_323_a_cancel_during_a_slice_queues_no_further_slice(world, filled, work, monkeypatch):
+    """Asked while the slice's last document is at work and no progress is written in between:
+    the slice's end sees it and does not queue the rest (R-323-0001 MINOR-4)."""
+    monkeypatch.setattr(jobs, "SLICE_S", 0)
+    monkeypatch.setattr(reindex_status, "PROGRESS_S", 10**6)
+    job, redis, answers, real = rebuild(world, filled), Redis(), [], ingest._gold
+
+    async def gold(document_id, **kwargs):
+        if not answers:
+            answers.append(await asyncio.to_thread(cancel, world, filled))
+        return await real(document_id, **kwargs)
+
+    monkeypatch.setattr(ingest, "_gold", gold)
+    done = work(filled, job, redis=redis)
+    assert answers[0].json()["cancel_requested"] is True
+    assert done["status"] == "cancelled" and redis.jobs == []
+    ended = state(world, filled)
+    assert (ended["status"], ended["done"]) == ("cancelled", 1)
+
+
+def test_323_a_first_slice_run_again_after_a_cancel_does_no_work(
+    world, filled, work, pg, monkeypatch
+):
+    """The worker shut down after the cancel was asked; arq runs the first slice again
+    (R-323-0001 MINOR-3)."""
+    job = rebuild(world, filled)
+    run(pg, filled, cancel_requested=True)
+    touched = []
+
+    async def gold(document_id, **kwargs):
+        touched.append(document_id)
+
+    monkeypatch.setattr(ingest, "_gold", gold)
+    done = work(filled, job)
+    assert done["status"] == "cancelled" and touched == []
+    assert state(world, filled)["status"] == "cancelled"
+
+
 def test_323_a_rebuild_without_a_sign_of_life_is_cancelled_at_once(world, filled, work, pg):
-    """Its worker may be gone: nobody would hear the request."""
+    """Arq has stopped its slice: nobody would hear the request."""
     rebuild(world, filled)
-    pg.execute(
-        'UPDATE knowledge_bases SET last_reindex = last_reindex || \'{"status": "running"}\''
-        " WHERE id = %s",
-        (filled["id"],),
-    )
-    age(pg, filled, reindex_status.STALE_S + 1)
+    run(pg, filled)
+    age(pg, filled, RUNNING + 1)
     answer = cancel(world, filled).json()
     assert (answer["status"], answer["cancel_requested"]) == ("cancelled", False)
 
@@ -254,9 +340,17 @@ def test_323_a_finished_or_missing_rebuild_cannot_be_cancelled(world, filled, wo
     assert state(world, filled)["status"] == "completed"
 
 
-def test_323_cancel_needs_the_right_to_edit(world, filled):
+def test_323_cancel_needs_the_right_to_edit(world, filled, pg):
     rebuild(world, filled)
     assert cancel(world, filled, client="admin_read").status_code == 403
     assert cancel(world, filled, client="stranger").status_code == 404
     assert state(world, filled)["status"] == "queued"
-    assert cancel(world, filled, client="analyst").status_code == 200
+    analyst = cancel(world, filled, client="analyst")
+    assert analyst.status_code == 200
+    # 10-5 r1: the counts cover documents the caller may not read (R-323-0001 MINOR-2).
+    hidden = analyst.json()
+    assert (hidden["documents"], hidden["done"], hidden["failed"]) == (None, None, None)
+    # R-323-0001 MINOR-1: the cancel is audited, the refused one too.
+    project = world["project"]
+    assert len(audit_rows(pg, "cancel_reindex", "success", project=project)) == 1
+    assert audit_rows(pg, "cancel_reindex", "denied", project=project)

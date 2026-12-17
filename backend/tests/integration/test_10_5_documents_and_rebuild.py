@@ -270,8 +270,10 @@ def test_10_5_r1_a_database_error_has_a_readable_code(world, filled, work, monke
 def test_10_5_an_older_rebuild_does_not_write_over_a_newer_one(world, filled, work, pg):
     old = rebuild(world, filled)
     enqueued = datetime.now(UTC)
-    # FOLLOWUP-323: a newer request passes only when the older one shows no sign of life.
-    stale = (datetime.now(UTC) - timedelta(seconds=reindex_status.STALE_S + 1)).isoformat()
+    # FOLLOWUP-323: a newer request passes only when the older one was abandoned (its message
+    # dropped from the queue).
+    abandoned = reindex_status.WAITING_ABANDON_AFTER + timedelta(seconds=1)
+    stale = (datetime.now(UTC) - abandoned).isoformat()
     pg.execute(
         "UPDATE knowledge_bases SET last_reindex = jsonb_set(last_reindex, '{updated_at}',"
         " to_jsonb(%s::text)) WHERE id = %s",
