@@ -4,6 +4,21 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-17 · 331 · Outbound calls build their TLS trust once (0.2.6)
+
+- **Faster:** every outbound call (embedding requests of a load, Qdrant, the NER service, memory,
+  model calls) built its TLS trust again, loading the whole CA bundle, about 58 ms of CPU each time,
+  even for `http://` targets. The trust is now built once per process and reused. The egress checks
+  are unchanged and still run for every request: the allowlist and `OFFLINE`, the DNS answer and
+  the address that is dialed, every redirect hop, and the certificate check of each connection.
+- **Changed:** replacing the `OUTBOUND_CA_FILE` file, changing the setting or updating the image's
+  system trust store is picked up at the next call, without a restart. A CA file that is removed
+  while FFCore runs makes outbound calls fail, as before; no earlier trust is used in its place.
+- **Faster:** with Qdrant, loading or removing a document deleted its old points in every knowledge
+  base's collection; it now deletes them in the document's own collection only. The result and the
+  error codes are the same.
+- **Nothing to do** when upgrading.
+
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
 
 - **What:** mail noise is cleaned and the language rule is fairer (04-7); large loads survive an
