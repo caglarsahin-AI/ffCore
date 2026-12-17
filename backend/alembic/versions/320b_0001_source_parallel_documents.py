@@ -1,7 +1,7 @@
 """320b: data_sources.parallel_documents (documents of a source worked on at once)
 
 Revision ID: 320b_0001
-Revises: 10_0003
+Revises: 10_0004
 Create Date: 2026-12-17
 
 - `data_sources.parallel_documents`: how many documents of the source a silver or gold run, and a
@@ -10,14 +10,14 @@ Create Date: 2026-12-17
   exist (server default). A CHECK keeps it to 1..8.
 
 Additive: one column with a default. The downgrade drops it (runs then work one at a time).
-When 04-10 (`10_0004`) is merged before this, the merge revision puts both on one head.
+0.2.6 (combined branch): above 04-10's `10_0004`, one chain without a merge revision.
 """
 
 import sqlalchemy as sa
 from alembic import op
 
 revision = "320b_0001"
-down_revision = "10_0003"
+down_revision = "10_0004"
 branch_labels = None
 depends_on = None
 

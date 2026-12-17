@@ -1,7 +1,7 @@
 """FOLLOWUP-339: installation_settings
 
 Revision ID: 339_0001
-Revises: 10_0003
+Revises: 320b_0001
 Create Date: 2026-12-17
 
 - `installation_settings`: values set in the console for the whole installation, one row per
@@ -9,9 +9,8 @@ Create Date: 2026-12-17
   written (the converter's thread count); no row means the environment's value counts.
 
 Additive: a new table, no row. The downgrade drops it; a value saved in the console is then gone
-and CONVERT_THREADS counts again. down_revision is the head of the branch this package started
-from (337 on 10-7); 04-10 (10_0004) and 320b add migrations on the same head and are put in order
-when the branches are joined.
+and CONVERT_THREADS counts again. 0.2.6 (combined branch): one chain without a merge revision,
+10_0003 -> 10_0004 (04-10) -> 320b_0001 -> 339_0001.
 """
 
 import sqlalchemy as sa
@@ -19,7 +18,7 @@ from alembic import op
 from sqlalchemy.dialects.postgresql import JSONB
 
 revision = "339_0001"
-down_revision = "10_0003"
+down_revision = "320b_0001"
 branch_labels = None
 depends_on = None
 
