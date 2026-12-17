@@ -12,6 +12,7 @@ import logging
 import uuid
 
 import pytest
+from pydantic import ValidationError
 
 from ffcore.api.knowledge_schemas import EmbedRequest
 from ffcore.core.config import Settings
@@ -83,10 +84,9 @@ def test_327_no_request_holds_more_than_the_limit(settings):
     assert limits == [embed.EMBED_REQUEST_TEXTS]
 
 
-def test_327_a_size_over_the_request_limit_is_refused(settings):
-    wide = settings.model_copy(update={"embed_batch_size": 65})
-    with pytest.raises(ValueError, match="EMBED_BATCH_SIZE"):
-        embed_group.GroupEmbedClient(Recording(), wide)
+def test_327_a_size_over_the_request_limit_is_refused_at_start(settings):
+    with pytest.raises(ValidationError, match="embed_batch_size"):
+        Settings(**{**settings.model_dump(), "embed_batch_size": 65})
 
 
 def test_327_the_same_text_of_two_documents_is_embedded_once(settings):
@@ -317,7 +317,7 @@ def test_326_off_measures_nothing(settings, caplog):
 
 
 def test_326_one_line_per_document_with_every_step(timed, caplog):
-    document_id = uuid.uuid4()
+    document_id = uuid.UUID("abcdefab-cdef-abcd-efab-cdefabcdef03")
     steps = step_timing.start(timed, document_id)
     with step_timing.active(steps):
         for name in step_timing.STEPS:
@@ -352,7 +352,12 @@ def test_326_a_step_in_a_thread_counts_for_its_document(timed):
 def test_326_the_group_line_names_its_documents_and_no_text(timed, caplog):
     client = Recording()
     group = embed_group.GroupEmbedClient(client, timed)
-    ids = [uuid.uuid4(), uuid.uuid4()]
+    # Letters in every part: the log scrubber masks runs of digits that look like a card number,
+    # and a random id has them now and then.
+    ids = [
+        uuid.UUID("abcdefab-cdef-abcd-efab-cdefabcdef01"),
+        uuid.UUID("abcdefab-cdef-abcd-efab-cdefabcdef02"),
+    ]
     group.add(ids[0], ["gizli metin bir"], prepare_s=0.01)
     group.add(ids[1], ["gizli metin iki"])
     with caplog.at_level(logging.INFO, logger="ffcore.knowledge.ingest"):

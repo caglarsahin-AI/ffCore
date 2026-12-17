@@ -230,6 +230,12 @@ def test_327_a_skipped_document_between_does_not_stop_the_group(src_world, pg, r
 # --- 326: the step timing log --------------------------------------------------------------------
 
 
+def same(shown: str, real: str) -> bool:
+    """An id in a log line: the scrubber masks digit runs that look like a card number with `*`
+    (a random id has them now and then); everything else is the id itself."""
+    return len(shown) == len(real) and all(a in (b, "*") for a, b in zip(shown, real, strict=True))
+
+
 def lines(caplog, start):
     return [r.getMessage() for r in caplog.records if r.getMessage().startswith(start)]
 
@@ -244,11 +250,14 @@ def test_326_a_source_silver_run_logs_each_document_and_the_group(src_world, pg,
     if not on:
         assert (steps, groups) == ([], [])
         return
-    ids = {str(i) for (i,) in pg.execute("SELECT id FROM documents WHERE kb_id = %s", (w["kb"],))}
-    assert {line.split()[1].removeprefix("document=") for line in steps} == ids
+    ids = sorted(
+        str(i) for (i,) in pg.execute("SELECT id FROM documents WHERE kb_id = %s", (w["kb"],))
+    )
     assert len(steps) == COUNT
-    named = {line.split("documents=")[1] for line in groups}
-    assert set(",".join(named).split(",")) == ids
+    shown = sorted(line.split()[1].removeprefix("document=") for line in steps)
+    assert all(same(a, b) for a, b in zip(shown, ids, strict=True)), (shown, ids)
+    named = sorted(",".join(line.split("documents=")[1] for line in groups).split(","))
+    assert all(same(a, b) for a, b in zip(named, ids, strict=True)), (named, ids)
     group_ids = {line.split()[1].removeprefix("group=") for line in groups}
     assert {line.rsplit("group=", 1)[1] for line in steps} <= group_ids
     for line in steps + groups:
