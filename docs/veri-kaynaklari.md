@@ -311,10 +311,12 @@ an upgraded installation chooses instead of changing without saying so.
   (`api=…, ingest-worker=…, sync-worker=…`); different values fail it with
   `ingest_name_masking_mismatch` (503), and every ingest job and data-source run logs the same
   code as an error. A process with `false` while another says `true` would let names in that the
-  installation masks: its work stops before it starts (an ingest job waits and is tried again,
-  then fails; `ingest-raw` stops with `ingest_name_masking_mismatch`). The other way (`true`
-  among `false`) masks more than asked and is only logged. Restart the service with the wrong
-  value.
+  installation masks: its work stops before it starts. An ingest job waits a minute and is
+  tried again, five tries in all, then fails with the code `ingest_name_masking_mismatch`: the
+  data-source run, the document or the knowledge base's rebuild shows `failed` with that code,
+  so the source is not left locked by a run that waits. `ingest-raw` stops with the same code at
+  once. The other way (`true` among `false`) masks more than asked and is only logged. Restart
+  the service with the wrong value, then start the failed run, upload or rebuild again.
 - The published values stay in Redis (append-only) and are written only when a service starts.
   While the services restart with a new value, the first one up may log
   `ingest_name_masking_mismatch` once against the others' old value (and a `false` job waits

@@ -25,7 +25,8 @@ if anything.
   and the customer-data stop stay.
 - **Changed:** the value is `true` or `false` only (`1`, `yes`, `on`, `TRUE` stop the start-up).
   A process with `false` while another service says `true` does not ingest: an ingest job waits
-  and is tried again, `ingest-raw` stops with `ingest_name_masking_mismatch`. The console's source
+  and is tried again, then fails with the code `ingest_name_masking_mismatch` in the run, the
+  document or the rebuild; `ingest-raw` stops with the same code. The console's source
   form says when a `pii_ner` source is converted without names masked.
 - **Unchanged:** with `true` nothing changes compared with 0.2.5.
 - **Upgrading:** add the line to the environment file before `up`; without it compose stops.
