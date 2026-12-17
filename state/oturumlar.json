@@ -384,6 +384,16 @@
       "rol": "inceleyici",
       "paket": "337",
       "ad": "337 · bağımsız inceleme"
+    },
+    "local_380c5736-ac90-425b-b540-0fc6f15970ea": {
+      "rol": "inceleyici",
+      "paket": "327",
+      "ad": "327 inceleme"
+    },
+    "local_6addaeaa-8f79-48e5-bbf6-11a601622864": {
+      "rol": "inceleyici",
+      "paket": "339",
+      "ad": "339 inceleme"
     }
   }
 }
