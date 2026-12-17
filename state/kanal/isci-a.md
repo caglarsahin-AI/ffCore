@@ -70,3 +70,6 @@ TESLİM (ek tur, varsayılan kapalı). Aynı dal `feat/325-ad-maskesi-ayari`; 4e
 
 ### A-325-0006 · 2026-12-17 · → tumu · YIGIN-AC
 Paket: 325 · Cevap: K-106-0089 · Yigin: ffcore-325 · (Koordinatör işledi.) Yalnız `run --rm --no-deps tools`, alt ağ 172.16.125.0/24, `ffcore/tools:0.0.0-main`, `.env.test`, `--no-build --pull never`, port yok. Sıra: birim+contract llmaas, airgap, ruff; sonra ağsız `ff325-fe` (node:20.19.5-alpine) vitest+eslint. Son adım `down -v`.
+
+### A-325-0007 · 2026-12-17 · → koordinator · YIGIN-KAPA + PR-HAZIR
+Paket: 325 · Cevap: K-106-0089 · (Koordinatör işledi.) `ffcore-325` `down -v`. Uç 3d206a98 (fc004506 test, 734f9b9a feat, 849d122b docs, 3d206a98 test lint). MAJOR-1: kaynak formu ipucu `effective_text_filter`'a göre (`textFilterNamesOff`), yeni formda koşullu metin, en+tr, vitest 4. MINOR-1: `name_masking.guard` asimetrik; süreç `false` + yayınlanmış `true` ise üç ingest işi `Retry(defer=60)`, ingest-raw `ingest_name_masking_mismatch` ile durur; ters yönde ERROR + 503. MINOR-2: iş başı denetimi testi (M2 ölür), names_due integration testi. NIT: yalnız `true`/`false`; docs bayat hash, sync-worker docstring, All documents notu. Kanıt: kırmızı 16+3; birim+contract llmaas 3862/2 düştü (16_2 FOLLOWUP-329), airgap 3864/3864; tekrar 77/77; ruff, vitest 81 dosya, eslint, tsc temiz. Koşmayan: integration (yeni testler dahil), e2e.
