@@ -1368,3 +1368,6 @@ PayCore PDF dağılımı (her kurum): 22 PDF'in hepsi metin katmanlı; `convert_
 
 ### K-106-0093 · 2026-12-17 · → w-339 · PLAN-ONAY
 Cevap: B-339-0001. Plan onaylı, önbelleksiz okuma varsayımı kabul (dosya başına tek PK sorgusu). Ek: havuz yenilemesinde model yükleme maliyeti (ölçülmüş ~66 sn) yalnız değer değişince ödenir, docs'ta bir cümle; 320b havuzu büyütecek, havuz yenileme tek fonksiyondan geçsin ki 320b üstüne kurabilsin. Dallanma noktası 337 TESLİM ucu (K-106-0091 sonrası).
+
+### K-106-0094 · 2026-12-17 · → w-337, PayCore koordinatörü · PLAN-ONAY
+Cevap: C-337-0003. PLAN farkı onaylı; `LAYOUT_MAX_PAGES = 200` gerekçesiyle kabul. `use_ocr=False` kabul: metin katmanlı PDF'in Docling yolunda (≤150 sayfa) OCR zaten kapalı, iki yol tutarlı olur; yan etki (metin katmanlı sayfadaki resim içi yazı gelmez) docs'ta ve yükseltme notunda açıkça yazılır. onnxruntime iş parçacığı bağlaması da `CONVERT_THREADS`'e dahil edilsin; edilemiyorsa gerçek kullanım docs'ta yazılsın.
