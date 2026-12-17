@@ -1363,11 +1363,11 @@ async def reindex_silver(
         return report.checked()
 
     # `timeout`: `make reconvert PRESET=timeout` takes the document again.
-    with ner_store.counting() as found:
+    with ner_store.counting() as counts:
         try:
             return await _reindex_slice(rows, one, position, slice_s, "timeout", on_progress)
         finally:
-            log.info("silver_ner kb=%s stored=%d asked=%d", kb_id, found.stored, found.asked)
+            log.info("silver_ner kb=%s stored=%d asked=%d", kb_id, counts.stored, counts.asked)
 
 
 async def chunk_count(session, document_id: uuid.UUID) -> int:

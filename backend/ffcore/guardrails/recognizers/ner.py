@@ -15,9 +15,11 @@ falls back to regex only.
 
 import asyncio
 import dataclasses
+import functools
 import re
 import threading
 from collections.abc import Callable, Collection, Mapping
+from importlib import metadata
 from typing import Protocol
 
 from ffcore.core.errors import ApiError
@@ -41,9 +43,15 @@ STRIDE = 128
 # Whole words: "simple" split names into sub-word pieces (masked in part).
 AGGREGATION = "first"
 # The ingest filter keeps results (04-10). Raise this when the code here changes what
-# the model finds and no setting in `result_settings` shows it (quantization, `merge_spans`, a
-# library that tokenizes differently). The API and the workers must then be replaced together.
+# the model finds and no setting in `result_settings` shows it (quantization, `merge_spans`).
+# The API and the workers must then be replaced together.
 RESULT_VERSION = 1
+# Their versions are in the key too: an upgrade may join words or count offsets differently
+# (R-0410-0001 MINOR-1). The API and the workers run one image, so they read the same versions.
+LIBRARIES = ("tokenizers", "torch", "transformers")
+# What a readiness check sends: no name, nothing kept. A worker's run asks it once before any
+# kept result is used, so an API on another model stops the run (R-0410-0001 MINOR-2).
+READINESS_TEXT = "NER readiness check."
 # The internal endpoint's request limit (NerRequest.text). A longer text is sent by HttpNer in
 # overlapping windows below it (r1 MAJOR-2): a name cut by one window's edge is whole in the
 # next, and the spans the overlap repeats are merged. The overlap is far above any name.
@@ -155,6 +163,12 @@ def evidence(model: str, revision: str, score: float) -> str:
     return f"ner {model}@{revision[:7]} score {score:.2f}"
 
 
+@functools.cache
+def library_versions() -> tuple[tuple[str, str], ...]:
+    """The installed versions of LIBRARIES; a missing one raises (no key without it)."""
+    return tuple((name, metadata.version(name)) for name in LIBRARIES)
+
+
 def result_settings(model: str, revision: str, categories: Collection[str]) -> dict:
     """Everything besides the text that decides what `HttpNer.find` returns (04-10)."""
     return {
@@ -167,6 +181,7 @@ def result_settings(model: str, revision: str, categories: Collection[str]) -> d
         "stride": STRIDE,
         "window": NER_TEXT_MAX_CHARS,
         "overlap": NER_WINDOW_OVERLAP_CHARS,
+        "libraries": [list(pair) for pair in library_versions()],
     }
 
 

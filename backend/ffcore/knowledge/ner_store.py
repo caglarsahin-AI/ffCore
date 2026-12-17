@@ -45,6 +45,8 @@ TOUCH_AFTER = timedelta(days=1)
 class Counts:
     stored: int = 0
     asked: int = 0
+    # The run asked the model once (MINOR-2); until then every text asks it first.
+    checked: bool = False
 
 
 _counts: ContextVar[Counts | None] = ContextVar("ner_store_counts", default=None)
@@ -117,6 +119,21 @@ async def _write(row_key: bytes, findings: list) -> None:
         await session.commit()
 
 
+async def _check(client) -> None:
+    """One request per run before a kept result is used: `HttpNer` refuses an API on another
+    model (`ner_model_mismatch`), which a run whose texts are all kept would otherwise not see.
+    The error is the caller's, as for any text; a failed check is tried again by the next text."""
+    try:
+        await client.find(ner.READINESS_TEXT, ["PERSON"])
+    except Exception as exc:
+        log.error(
+            "ner_store_check_failed code=%s error=%s",
+            getattr(exc, "code", None),
+            type(exc).__name__,
+        )
+        raise
+
+
 async def find(client, text: str, categories: Collection[str], settings) -> list[Finding]:
     """`client.find`, from the store when it has this very text. Errors of the model are the
     caller's and are never kept; of a store error only the type is logged (its message may quote
@@ -124,6 +141,9 @@ async def find(client, text: str, categories: Collection[str], settings) -> list
     if not client.model or not client.revision:
         return await client.find(text, categories)  # not configured: says so itself
     row_key, counts = key(client, text, categories, settings), _counts.get()
+    if counts is not None and not counts.checked:
+        await _check(client)
+        counts.checked = True
     try:
         record = await _read(row_key)
     except Exception as exc:  # noqa: BLE001 - the model answers instead
@@ -161,6 +181,7 @@ async def find(client, text: str, categories: Collection[str], settings) -> list
 
 async def purge(settings) -> int:
     """Removes the results nobody read for KEEP_UNREAD_DAYS, also those of an earlier model."""
+    # The retention pass's own batched delete, on purpose: one way to remove rows in parts.
     from ffcore.services.retention_job import _delete_where
 
     cutoff = datetime.now(UTC) - timedelta(days=KEEP_UNREAD_DAYS)
