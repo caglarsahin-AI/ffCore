@@ -226,7 +226,9 @@ def test_10_5_the_counters_go_on_over_the_slices(world, filled, work, monkeypatc
 
 
 def test_10_5_failed_documents_are_shown(world, filled, work, monkeypatch):
-    async def slice_(rows, one, position, slice_s, given_up="timeout", on_progress=None):
+    async def slice_(
+        rows, one, position, slice_s, given_up="timeout", on_progress=None, lanes=None
+    ):
         report = ingest.ReindexReport(documents=3, failed=2)
         await on_progress(report)
         return report
@@ -238,7 +240,9 @@ def test_10_5_failed_documents_are_shown(world, filled, work, monkeypatch):
 
 
 def test_10_5_a_rebuild_that_breaks_says_so(world, filled, work, monkeypatch):
-    async def breaks(rows, one, position, slice_s, given_up="timeout", on_progress=None):
+    async def breaks(
+        rows, one, position, slice_s, given_up="timeout", on_progress=None, lanes=None
+    ):
         # The stop of 04-8: an error with a code leaves the slice, with the slice's last counts.
         report = ingest.ReindexReport(documents=1)
         await on_progress(report)
@@ -322,7 +326,7 @@ def test_10_5_migration_round_trip(scratch_db):
         ).fetchone()
 
     heads = [line for line in db.run("heads").splitlines() if line.strip()]
-    assert len(heads) == 1 and heads[0].startswith("10_0003")
+    assert len(heads) == 1 and heads[0].startswith("320b_0001")
     assert tuple(column()) == ("jsonb", "YES")
     db.alembic("downgrade", "16_0003")
     assert column() is None

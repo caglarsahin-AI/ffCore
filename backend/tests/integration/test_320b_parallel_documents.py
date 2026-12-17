@@ -72,15 +72,21 @@ def set_width(w, source, width):
     assert response.json()["parallel_documents"] == width
 
 
+def base(filename):
+    """A source document's name is under its share (`paylasim/b00.md`)."""
+    return filename.rsplit("/", 1)[-1]
+
+
 def snapshot(pg, kb):
     """Everything a run decides, by file name: state, copy, chunks with their vectors."""
-    names = dict(
-        pg.execute(
+    names = {
+        id_: base(filename)
+        for id_, filename in pg.execute(
             "SELECT id, filename FROM documents WHERE kb_id = %s AND deleted_at IS NULL", (kb,)
         ).fetchall()
-    )
+    }
     documents = {
-        filename: (status, (error or "").split(":")[0], names.get(duplicate_of), text_hash)
+        base(filename): (status, (error or "").split(":")[0], names.get(duplicate_of), text_hash)
         for filename, status, error, duplicate_of, text_hash in pg.execute(
             "SELECT filename, status, error, duplicate_of, text_hash FROM documents"
             " WHERE kb_id = %s AND deleted_at IS NULL",
@@ -88,7 +94,8 @@ def snapshot(pg, kb):
         ).fetchall()
     }
     chunks = sorted(
-        pg.execute(
+        (base(row[0]), *row[1:])
+        for row in pg.execute(
             "SELECT d.filename, c.ordinal, c.text, c.chunk_status, c.embedding::text,"
             " c.sparse::text"
             " FROM chunks c JOIN documents d ON d.id = c.document_id"
@@ -97,6 +104,14 @@ def snapshot(pg, kb):
         ).fetchall()
     )
     return documents, chunks
+
+
+def settled(documents):
+    """Every document indexed, but a copy: that one is skipped and names the one it copies."""
+    return all(
+        state == "indexed" if copy_of is None else state == "skipped"
+        for state, _, copy_of, _ in documents.values()
+    )
 
 
 def silver_run(w, source, mode="full"):
@@ -208,7 +223,9 @@ def test_320b_a_rebuild_with_three_gives_what_one_gives(src_world, pg, layer):
     set_width(w, source, 3)
     three = rebuild()
     assert snapshot(pg, w["kb"]) == before
-    assert (three.documents, three.failed) == (one.documents, one.failed) == (len(TEXTS), 0)
+    # A copy has no gold of its own: the gold rebuild goes over the two pairs' first ones only.
+    expected = len(TEXTS) if layer == "silver" else len(TEXTS) - 2
+    assert (three.documents, three.failed) == (one.documents, one.failed) == (expected, 0)
     # The split between reused and embedded may differ; the sum is the same chunks.
     assert three.reused + three.embedded == one.reused + one.embedded
 
@@ -233,7 +250,7 @@ def test_320b_a_copy_decided_side_by_side_is_the_one_of_one_at_a_time(src_world,
     documents, _ = snapshot(pg, w["kb"])
     assert documents["c02.md"][2] == "c01.md" and documents["c01.md"][2] is None
     assert documents["d02.md"][2] == "d01.md" and documents["d01.md"][2] is None
-    assert {state for state, *_ in documents.values()} == {"indexed"}
+    assert settled(documents)
 
 
 def test_320b_a_kb_rebuild_decides_copies_in_order_too(src_world, pg, monkeypatch):
@@ -281,9 +298,35 @@ def test_320b_a_failing_document_fails_alone(src_world, pg, monkeypatch):
     source = load(w, 3)
     documents, _ = snapshot(pg, w["kb"])
     assert documents["b04.md"][:2] == ("failed", "embedding_failed")
-    assert {d[0] for name, d in documents.items() if name != "b04.md"} == {"indexed"}
+    assert settled({name: d for name, d in documents.items() if name != "b04.md"})
     run = [r for r in runs(w, source["id"]) if r["layer"] == "silver"][0]
     assert (run["listed"], len(run["errors"])) == (len(TEXTS), 1)
+
+
+def test_320b_a_document_over_its_time_gives_up_its_turn(src_world, pg, monkeypatch):
+    """K-106-0070 (2) with the database: c01 never ends and is given up after its own limit; the
+    documents behind it, waiting for its turn beside it, go on and are counted in order."""
+    w = src_world
+    real = engine._silver_item
+
+    async def item(row, *args, **kwargs):
+        if row.external_id == "c01.md":
+            await asyncio.sleep(60)
+        return await real(row, *args, **kwargs)
+
+    monkeypatch.setattr(engine, "_silver_item", item)
+    monkeypatch.setattr(jobs, "ITEM_TIMEOUT_S", 3)
+    source = load(w, 3)
+    run = [r for r in runs(w, source["id"]) if r["layer"] == "silver"][0]
+    assert run["status"] == "completed"
+    assert (run["listed"], run["added"]) == (len(TEXTS), len(TEXTS) - 1)
+    assert [(e["external_id"], e["code"]) for e in run["errors"]] == [("c01.md", "item_timeout")]
+    documents, _ = snapshot(pg, w["kb"])
+    assert "c01.md" not in documents or documents["c01.md"][0] != "indexed"
+    others = {name: d for name, d in documents.items() if name != "c01.md"}
+    assert len(others) == len(TEXTS) - 1 and settled(others)
+    # c01 never decided: its twin owns the text; the other pair is decided as with one at a time.
+    assert others["c02.md"][2] is None and others["d02.md"][2] == "d01.md"
 
 
 def test_320b_infrastructure_errors_in_a_row_stop_the_run(src_world, pg, monkeypatch):
@@ -343,7 +386,7 @@ def test_320b_slices_go_on_where_they_stood(src_world, pg, monkeypatch):
     assert (run["listed"], run["added"]) == (len(TEXTS), len(TEXTS))
     documents, _ = snapshot(pg, w["kb"])
     assert len(documents) == len(TEXTS)
-    assert {d[0] for d in documents.values()} == {"indexed"}
+    assert settled(documents)
 
 
 def test_320b_one_timing_line_a_document(src_world, pg, caplog):
@@ -362,4 +405,4 @@ def test_320b_the_group_wait_still_bounds_a_silver_group(src_world, pg, monkeypa
     monkeypatch.setattr(embed_group, "GROUP_WAIT_S", 0)
     load(w, 3)
     documents, _ = snapshot(pg, w["kb"])
-    assert {d[0] for d in documents.values()} == {"indexed"}
+    assert settled(documents)

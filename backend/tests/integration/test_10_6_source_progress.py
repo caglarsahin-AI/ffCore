@@ -26,7 +26,8 @@ NAMES = ("a.md", "b.md", "c.md")
 def filled(src_world):
     w = src_world
     write_tree(w["root"], {name: document_text(name) for name in NAMES})
-    w["source"] = create_fs_source(w)["id"]
+    # 320b: these runs are watched document by document; several at once is test_320b_*.
+    w["source"] = create_fs_source(w, parallel_documents=1)["id"]
     return w
 
 
@@ -274,7 +275,7 @@ def test_10_6_migration_round_trip(scratch_db):
         ).fetchone()
 
     heads = [line for line in db.run("heads").splitlines() if line.strip()]
-    assert len(heads) == 1 and heads[0].startswith("10_0003")
+    assert len(heads) == 1 and heads[0].startswith("320b_0001")
     assert column() == ("integer", "YES")
     db.alembic("downgrade", "10_0001")
     assert column() is None
