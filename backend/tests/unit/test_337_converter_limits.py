@@ -20,7 +20,7 @@ from ffcore.core import installation
 from ffcore.core.config import Settings
 from ffcore.knowledge.convert import process
 from ffcore.knowledge.convert.types import CONVERTED, ERROR, TIMEOUT, ConversionResult
-from ffcore.knowledge.convert.workers import Limits, PersistentPool
+from ffcore.knowledge.convert.workers import NO_LIMITS, Limits, PersistentPool
 from tests.dummy import OBO_SECRET, SERVICE_TOKEN, SETTINGS_03A
 
 REPO = Path(__file__).resolve().parents[3]
@@ -217,7 +217,7 @@ def test_337_paddle_gets_the_thread_count(monkeypatch):
 # --- 3, 4: Docling's own time and the fallback without Docling --------------------------------
 
 
-def _pool(timeout=30, docling=2, limits=Limits()):
+def _pool(timeout=30, docling=2, limits=NO_LIMITS):
     return PersistentPool(timeout, "w337", TARGET, limits, docling_timeout=docling)
 
 

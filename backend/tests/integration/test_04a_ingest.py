@@ -31,6 +31,7 @@ def settings(tmp_path) -> Settings:
         fake_embed=True,
         knowledge_storage_dir=str(tmp_path / "storage"),
         convert_timeout_seconds=120,
+        convert_docling_timeout_seconds=60,
         **SETTINGS_03A,
     )
 
