@@ -1481,3 +1481,6 @@ Cevap: w-339 TESLİM r2 (uç f7ed8764: b9140394, a2f96807, 2b1e2a17, f7ed8764). 
 
 ### K-106-0128 · 2026-12-17 · → rev327, w-320b · 327 r1 TESLİM → YENİDEN İNCELEME + 320b MERGE
 Cevap: B-327-0014/0015 (uç e958de34; Window.run zamanlayıcı, run_stopped, m1 fits, m2 added 16-6 (5,0), m3 sözlük, NIT-1; birim 86/86 ×2, int 71/71 ×2; ffcore-327 kapalı). R-327-0002 aynı inceleyicide. w-320b: mevcut koşu bitince e958de34 merge commit, ilgili int iki profil, sonra TESLİM.
+
+### K-106-0129 · 2026-12-17 · → w-339, birleşik dal · 339 READY
+Cevap: R-339-0003 (APPROVE B0 M0 m0 N2). 339 READY `feat/339-konsol-cekirdek-payi` f7ed8764. Birleşik dalda yapılacaklar (320b ile buluşma): (1) NIT-1 ikinci denemede de kapalı havuz ConversionResult ERROR `convert_pool_closed` dönsün, belge kayıtlı kodla düşsün; (2) NOT-320b: tek giriş `_pool_for` kilit altında; her süreç yuvası `closed` sözleşmesine uyar (`_convert` yeniden başlatma dalı); paralel belge sayısı havuz anahtarında; `_note_read` her dosyada; model yükleme kilit dışında. Rapor: 339-review-R-339-0003.md.

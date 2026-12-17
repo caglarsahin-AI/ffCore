@@ -1,0 +1,42 @@
+.......F                                                                 [100%]
+=================================== FAILURES ===================================
+______ test_probe_minor3_a_pool_closed_by_another_thread_starts_an_orphan ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f56356fe750>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_probe_minor3_a_pool_close0')
+
+    def test_probe_minor3_a_pool_closed_by_another_thread_starts_an_orphan(monkeypatch, tmp_path):
+        """Thread B gets the pool for the new value; before B converts, thread A (value read before
+        the save) asks for the old value, which takes B's pool out and closes it. B's convert then
+        starts a process in a pool no longer in _pools: close_pools never stops it."""
+        monkeypatch.setattr(ingest, "_pools", {})
+        monkeypatch.setattr(workers, "_Worker", FakeWorker)
+        monkeypatch.setattr(
+            workers.PersistentPool, "_convert", lambda self, w, p: ("converted", w)
+        )
+        FakeWorker.started = 0
+        old = _settings(convert_threads=4)
+        new = installation_settings.applied(old, Threads(6, "console", 4))
+        b_pool = ingest._pool_for(new)  # B, value 6
+        ingest._pool_for(old)  # A, value 4 read before the save: takes B's pool out, closes it
+        assert b_pool not in ingest._pools.values()
+>       b_pool.convert(tmp_path / "b.pdf")  # B goes on with the pool it was given
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/probe2/test_rev339_probe_r2.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ffcore.knowledge.convert.workers.PersistentPool object at 0x7f563570b830>
+path = PosixPath('/tmp/pytest-of-root/pytest-0/test_probe_minor3_a_pool_close0/b.pdf')
+
+    def convert(self, path: Path) -> ConversionResult:
+        with self._lock:
+            if self.closed:
+                # A new process here would belong to no one: nobody closes it again.
+>               raise PoolClosed(self.name)
+E               ffcore.knowledge.convert.workers.PoolClosed: convert_pool_closed: converter pool ingest was closed; use the current pool
+
+ffcore/knowledge/convert/workers.py:466: PoolClosed
+=========================== short test summary info ============================
+FAILED ../../probe2/test_rev339_probe_r2.py::test_probe_minor3_a_pool_closed_by_another_thread_starts_an_orphan
+1 failed, 7 passed in 9.95s
