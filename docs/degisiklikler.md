@@ -6,9 +6,14 @@ if anything.
 
 ## 2026-12-17 · 325 · Person names at ingest can be turned off for the installation (0.2.6)
 
-- **New:** `INGEST_NAME_MASKING` (`true` | `false`, default `true`). With `false`, `pii_ner` is
-  applied as `pii_regex` in every source and `ingest-raw` run: identifiers are masked, person names
-  are not looked for. A data-boundary decision (KARARLAR 2026-12-17, class D).
+- **New:** `INGEST_NAME_MASKING` (`true` | `false`, default `false`, K-106-0071). With `false`,
+  `pii_ner` is applied as `pii_regex` in every source and `ingest-raw` run: identifiers are
+  masked, person names are not looked for. A data-boundary decision (KARARLAR 2026-12-17,
+  class D). **Warning:** with `false` person names enter the knowledge base unmasked; an
+  installation whose sources carry patient or customer names sets `true`.
+- **Changed:** the compose file requires the line (`INGEST_NAME_MASKING is not set` stops
+  `docker compose up` when it is missing or empty); `.env.example` says `false`. With `false`
+  each service logs the warning `ingest_name_masking_off` at start-up.
 - **New:** data sources show `effective_text_filter` (additive, OpenAPI 16); the registered
   `text_filter` does not change. Documents record `text_filter_requested` next to the applied
   label.
@@ -18,9 +23,10 @@ if anything.
   (`text_filter_mismatch`) nor a silver reindex (`prsim_requires_ner`) refuses records that asked
   `pii_ner`. The registration rule for personnel data, the regex mask, `Ek <n>`, the egress mask
   and the customer-data stop stay.
-- **Unchanged:** with the default `true` nothing changes, here or in other installations.
-- **Upgrading:** to turn names off, set `INGEST_NAME_MASKING=false` in the environment file and
-  restart backend, worker and sync-worker together (the compose file passes the value to all
+- **Unchanged:** with `true` nothing changes compared with 0.2.5.
+- **Upgrading:** add the line to the environment file before `up`; without it compose stops.
+  `INGEST_NAME_MASKING=true` keeps the behaviour of 0.2.5 (names masked) and needs nothing else.
+  `false` turns names off: restart backend, worker and sync-worker together (the compose file passes the value to all
   three; another compose file must pass it to each of them). No raw data is downloaded again:
   existing documents take the value at their first silver conversion (silver run with
   **All documents**, rebuild or `make reindex LAYER=silver`), and their chunks and vectors are

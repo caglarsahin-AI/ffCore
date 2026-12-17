@@ -236,7 +236,8 @@ indexed, while the page still is.
 A source may carry a named **text filter** (`text_filter`, FOLLOWUP-263), the same filters as
 `ingest-raw`: `pii_regex` masks e-mail addresses, phone numbers, national ids, IBANs and card
 numbers; `pii_ner` masks those and person names (the name recognition model runs in the backend
-API container; the ingest worker calls it). Silver, chunks and the document metadata (title, breadcrumb, attachment names) are
+API container; the ingest worker calls it) while `INGEST_NAME_MASKING=true`; the default is
+`false`, which applies `pii_ner` as `pii_regex` (below). Silver, chunks and the document metadata (title, breadcrumb, attachment names) are
 masked; the raw layer keeps what the source returned. The default is none.
 
 - A personnel-data source (a PRSIM Jira project or Confluence space, a `prsim…` folder) is read
@@ -263,7 +264,14 @@ masked; the raw layer keeps what the source returned. The default is none.
 ### Person names off for the installation (`INGEST_NAME_MASKING`)
 
 One installation setting (`.env`, package 325, KARARLAR 2026-12-17) says whether `pii_ner` looks
-for person names: `true` (default) or `false`, nothing else (an empty value stops the start-up).
+for person names: `true` or `false`, nothing else. `false` is the default (K-106-0071): the code
+and `.env.example` say `false`. The compose file has no default: an environment file without the
+line, or with an empty value, stops `docker compose up` with `INGEST_NAME_MASKING is not set`, so
+an upgraded installation chooses instead of changing without saying so.
+
+> **Warning.** With `false` person names enter the knowledge base unmasked: silver text, chunks,
+> vectors, titles and breadcrumbs. An installation whose sources carry patient or customer names
+> must set `INGEST_NAME_MASKING=true`.
 
 - `true`: everything above holds as written.
 - `false`: wherever `pii_ner` is asked, in every source (PRSIM, Confluence, network folders) and
@@ -291,8 +299,9 @@ for person names: `true` (default) or `false`, nothing else (an empty value stop
 - **Same value in three services.** `backend` (`ingest-raw`, the API's
   `effective_text_filter`), `worker` (registration and silver conversion of data-source items,
   reindex) and `sync-worker` (raw runs) must read the same value; FFCore's compose file passes
-  one `INGEST_NAME_MASKING` to all three. Each logs it when it starts (`ingest_name_masking=… service=…`, a warning when it
-  is `false`) and publishes it in Redis. `/readyz` reports the check `ingest_name_masking`
+  one `INGEST_NAME_MASKING` to all three. Each logs it when it starts (`ingest_name_masking=… service=…`; with `false` a
+  warning with the code `ingest_name_masking_off`, the value and the service, no content) and
+  publishes it in Redis. `/readyz` reports the check `ingest_name_masking`
   (`api=…, ingest-worker=…, sync-worker=…`); different values fail it with
   `ingest_name_masking_mismatch` (503), and every ingest job and data-source run logs the same
   code as an error. Restart the service with the wrong value.
