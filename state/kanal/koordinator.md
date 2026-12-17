@@ -1523,3 +1523,6 @@ R-339-0005 kısa kontrol (f1753ce1..de360853): tepe ≤ size, süren dosya kesil
 
 ### K-106-0143 · 2026-12-17 · → rel-026, rev339 · R-320b-0001 APPROVE (koşullu)
 Cevap: R-320b-0001 (B0 M0 m6 N5; birim+contract 332/332 ×2; mutasyon 13/22). Koşul: ec68a638'de retry yolu close sonrası işçi açıyor (P2, 1 yetim); birleşik dal de360853'te P2 yeniden koşulur, R-339-0005 de doğrular. Docs MINOR'ları birleşik dalda: durma beklemesi N×ITEM_TIMEOUT_S kuramsal, veri-kaynaklari çelişkisi, DB bağlantı toplamı ve max_connections notu. FOLLOWUP-343 (0.2.7): 320b birim test boşlukları (turnike leave/finally, drain rest, havuz hata yolu, want_converters), 9 yaşayan mutant, NIT'ler.
+
+### K-106-0144 · 2026-12-17 · → rel-026 · R-339-0005 APPROVE + ÜÇ KÜÇÜK DÜZELTME
+Cevap: R-339-0005 (APPROVE B0 M0 m1 N3; tepe ≤ size üç durumda, süren dosya kesilmez, bütçe sızıntısı yok, §5 retry yolu kapalı: close sonrası canlı 0). Birleşik dalda: NIT-1 ikinci denemede beklenmeyen istisnada süreç stop + bütçe iadesi (tavanı korur), MINOR-1 `_died` içinde killpg join'den önce, NIT-3 degisiklikler.md:79. NIT-2 (bütçe beklemesi logu) FOLLOWUP-343'e.

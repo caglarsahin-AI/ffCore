@@ -1,0 +1,7 @@
+R5_1A peak=3 live=2 used=2
+.R5_1B peak=3 in_flight=3
+.R5_1C peak=3 live=2 used=2
+.......R5_4D live=1 used=0
+.R5_4E killpg_calls=[]
+.
+11 passed in 7.32s

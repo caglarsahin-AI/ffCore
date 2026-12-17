@@ -1,0 +1,6 @@
+RETRY code=worker_died pids=[] alive=0 used=0
+.RETRY code=convert_memory_limit pids=[] alive=0 used=0
+.TEXTLAYER pids=[] alive=0 used=0
+.P2SHAPE result='ok' pids=[] alive=0 used=0
+.
+4 passed in 0.89s
