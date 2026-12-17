@@ -412,3 +412,32 @@ def test_327_window_goes_ahead_only_after_a_success(settings):
         ("e", [("a", True), ("b", True), ("c", False), ("d", True)]),
     ]
     assert [len(r) for r in client.requests] == [1, 2, 1, 1]
+
+
+def test_327_window_sends_its_group_when_the_oldest_has_waited_long_enough(settings, monkeypatch):
+    """K-106-0076: a group is sent at the latest GROUP_WAIT_S (60 s) after its first item
+    waits, so the progress lags and a cut job does again at most that much work."""
+    assert embed_group.GROUP_WAIT_S == 60
+    monkeypatch.setattr(embed_group, "GROUP_WAIT_S", 0.2)
+    client = Recording()
+    group = embed_group.GroupEmbedClient(client, settings)
+    recorded = []
+
+    async def record(key, outcome):
+        recorded.append(key)
+
+    async def slow(key):
+        await asyncio.sleep(0.15)
+        return await _later(group, key)
+
+    window = embed_group.Window(group, record)
+
+    async def go():
+        for key in "abcde":
+            await window.put(key, await embed_group.settle(lambda k=key: slow(k), 10))
+        await window.drain()
+
+    run(go())
+    # a alone (the first item); b waits; when d comes b has waited 0.3 s: b, c and d go; e last.
+    assert recorded == list("abcde")
+    assert [len(r) for r in client.requests] == [1, 3, 1]
