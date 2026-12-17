@@ -373,7 +373,9 @@ def test_327_window_goes_ahead_only_after_a_success(settings):
     half done (silver without gold, not searchable). So the first item, and each item after an
     error, is finished alone; after a success the window groups again."""
     client = Recording()
-    group = embed_group.GroupEmbedClient(client, settings)
+    group = embed_group.GroupEmbedClient(
+        client, settings.model_copy(update={"embed_batch_size": 2})
+    )
     started, recorded = [], []
 
     async def record(key, outcome):
@@ -401,7 +403,7 @@ def test_327_window_goes_ahead_only_after_a_success(settings):
         await window.drain()
 
     run(go())
-    # a alone; b and c together; c failed, so d alone; then e may wait for a group again.
+    # a alone; b and c fill a group of two; c failed, so d alone; e may wait for a group again.
     assert started == [
         ("a", []),
         ("b", [("a", True)]),
