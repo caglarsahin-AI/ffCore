@@ -1272,3 +1272,6 @@ Kullanıcı (bu oturumda): "Kurulum genelinde". KARARLAR 2026-12-17 maddesi yaz�
 
 ### K-106-0061 · 2026-12-17 · → w-10-7 · KARAR
 **R-107-0001 APPROVE** (B0 M0 m3 N6). Düzeltme turu w-10-7'ye: MINOR-1 200 dışı cevapta gerçek neden, MINOR-2 depo süre sınırı testi, MINOR-3 `docs/api.md` eski anlam, ucuz NIT'ler (NIT-6 npm sürüm bildirimi kapalı). **FOLLOWUP-328** (önceden vardı): Providers tablosu 1280 px'te uzun anahtarlar yüzünden yana kayıyor, işlem düğmeleri kesiliyor (FOLLOWUP-237 ile aynı aile). Merge öncesi tam test-int birleşik koşuda (auth ve config paylaşılan modül).
+
+### K-106-0062 · 2026-12-17 · → w-327, w-323, w-325, w-10-7 · KARAR
+Cevap: B-327-0005. Üç yığın sınırı (5 Kasım bellek kararı) geçerli; açık: ffcore-107, ffcore-323, ffcore-325. Sıra: ffcore-327 ilk YIGIN-KAPA'dan sonra açılır; ardından 04-10 düzeltme turu. Yığınını kapatan işçi kanalına YIGIN-KAPA yazar, koordinatör sıradakini haber verir. Bekleyen: birim ve `--network none` ölçümleri sürer.
