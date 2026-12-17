@@ -160,6 +160,7 @@ deleting your own superadmin account, or a change that would leave none, is 409
 | Project update, members, models | project `admin` |
 | Audit with `project_id` | that project's `admin` |
 | Model catalog | any signed-in user |
+| `GET /installation` (10-7) | superadmin, or `admin` of at least one project; no service account, API key or on-behalf-of call |
 
 A service calling on behalf of a user (`X-On-Behalf-Of`) is bounded by the token's project for
 the whole call: the project list, memberships and `GET /auth/me` show only that project, only the
@@ -188,8 +189,9 @@ even after the project is deleted: it is part of every LiteLLM model name
 `"<project_key>.<model_key>"` (CONTRACTS C1). Projects, users and models are soft deleted.
 
 `GET /projects/{id}/readiness` returns `{passed, total, checks[]}` with three checks: an active
-model provider is assigned, an active vector provider is assigned, the project has an active
-admin member. (03c adds limits and alert rules.)
+model provider is assigned, the installation's vector store answers (key `vector_provider`; before
+10-7 it looked for an assigned vector provider), the project has an active admin member. (03c adds
+limits and alert rules.)
 
 ### Providers
 
@@ -197,6 +199,9 @@ Providers are tenant level and always assigned to at least one project. Drivers 
 (which are required and which are secret) are listed by `GET /provider-drivers`:
 `ollama, vllm, anthropic, openai, azure_openai, bedrock, openai_compatible, local_flagembedding,
 pgvector, qdrant, local_fs`.
+
+A `pgvector` or `qdrant` provider has no effect: `VECTOR_BACKEND` chooses the store for the whole
+installation. Both stay valid driver values; the console no longer offers them (10-7).
 
 The configuration is stored encrypted with `FERNET_KEY`; a value that does not decrypt is an
 error, never an empty configuration. Secret fields are returned and audited as `"***"`; sending
@@ -373,8 +378,8 @@ outbound client.
 
 ### Readiness
 
-`GET /api/v1/projects/{project_id}/readiness` has five checks: model provider, vector provider,
-project admin, `limits` (an active quota), `alert_rules` (an active rule of the project or the
+`GET /api/v1/projects/{project_id}/readiness` has five checks: model provider, the installation's vector store answers
+(`vector_provider`, 10-7), project admin, `limits` (an active quota), `alert_rules` (an active rule of the project or the
 installation).
 
 ### Migrations
@@ -404,6 +409,7 @@ openapi/04a.yaml`; contract test `test_04a_20_*`). Lists are `{"data": [...]}`. 
 | `POST /{kb_id}/test-query` | analyst, also in read mode | the same search, logged with `source=playground` |
 | `POST /internal/embed` | service account only | for the ingest worker; 403 `service_account_required` for anybody else |
 | `POST /api/v1/internal/guardrails/ner` | service account only | the workers' Turkish NER (08 full 1b): spans, category, score and evidence, never values; 503 `ner_not_configured` / `ner_label_unknown` / `ner_offsets_unavailable` / `model_missing` |
+| `GET /api/v1/installation` (10-7) | superadmin, or admin of at least one project | `vector_store` `{backend, ok, code}`; `components[]` `{component, running, tested, state, reason}` for FFCore, Postgres, the store in use, Redis, LiteLLM and Langfuse (`state`: `same`, `different`, `unknown`, `reported`; `reason` only with `unknown`: `not_configured`, `unreachable`, `timeout`, `refused`, `version_not_reported`, `error_status` with the answer's HTTP status in `status_code`); `models` (embedding, rerank, NER). Always 200: a service that does not answer within 3 s costs its own line. No address, key or path |
 | `GET /readyz` | none | 200 ready; 503 `warming`, `warmup_failed`, `model_missing`, `embed_dim_mismatch`, `context_configuration_invalid` (also from Ollama's `/api/ps`, 04b-2), `ollama_ps_unexpected`, `ollama_unreachable`, `vector_store_unavailable`, `redis_unavailable` (`llm_slots`, `ingest_queue`); with `GUARDRAIL_EGRESS_NER=true` also the NER load codes `ner_not_configured` and `ner_label_unknown` |
 
 Document ACL: `acl_roles` and `acl_users`. A manual upload without either gets `["analyst"]`

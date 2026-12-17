@@ -64,11 +64,11 @@ export function ReadinessView({ readiness }: { readiness: Readiness }) {
             const key = check.code ? readinessCodeKey(check.code) : null;
             return (
               <TableRow key={check.name} data-testid={`check-${check.name}`} data-status={check.status}>
-                <TableCell className="align-top font-mono">{check.name}</TableCell>
+                <TableCell className="align-top font-mono whitespace-normal">{check.name}</TableCell>
                 <TableCell className="align-top">
                   <Badge variant={CHECK_VARIANT[check.status]}>{t(`checkStatus.${check.status}`)}</Badge>
                 </TableCell>
-                <TableCell className="align-top">
+                <TableCell className="align-top whitespace-normal">
                   {check.code && <span className="font-mono">{check.code}</span>}
                   {key && (
                     <span className="block text-sm" data-testid="check-explanation">
@@ -76,7 +76,7 @@ export function ReadinessView({ readiness }: { readiness: Readiness }) {
                     </span>
                   )}
                 </TableCell>
-                <TableCell className="align-top font-mono text-sm break-all" data-testid="check-detail">
+                <TableCell className="align-top font-mono text-sm whitespace-normal [overflow-wrap:anywhere]" data-testid="check-detail">
                   {check.detail}
                 </TableCell>
               </TableRow>

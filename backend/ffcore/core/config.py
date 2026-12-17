@@ -114,6 +114,11 @@ class Settings(BaseSettings):
     # other origin are refused (C6). Empty: only requests without a foreign Origin pass.
     console_origins: CommaList = []
 
+    # --- 10-7 ---
+    # The release this process runs (compose passes FFCORE_VERSION); shown on the Installation
+    # page. Unset: the page says the version is unknown.
+    ffcore_version: str | None = None
+
     # --- 01 ---
     # LiteLLM proxy on the internal network (e.g. http://litellm:4000); its host must be in
     # ALLOWED_INTERNAL_HOSTS. Unset means no model calls: callers get an explicit error.
@@ -410,6 +415,7 @@ class Settings(BaseSettings):
     @field_validator(
         "ollama_context_length",
         "inference_backend",
+        "ffcore_version",
         "qdrant_url",
         "qdrant_api_key",
         "eval_pass_threshold",

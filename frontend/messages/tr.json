@@ -39,7 +39,7 @@
       "guardrails": "Guardrail",
       "channels": "Kanallar",
       "usage": "Kullanım",
-      "systemStatus": "Sistem Durumu",
+      "systemStatus": "Kurulum",
       "projects": "Projeler",
       "users": "Kullanıcılar",
       "apiKeys": "API Anahtarları",
@@ -172,6 +172,7 @@
     "activate": "Etkinleştir",
     "actions": "İşlemler",
     "deactivateConfirm": "{label} pasifleştirilsin mi? Modelleri artık sunulmaz.",
+    "vectorNoEffect": "Etkisi yok: vektör deposu kurulum ayarıdır.",
     "domainNames": {
       "model": "Modeller",
       "embedding": "Embedding",
@@ -457,7 +458,7 @@
     "knowledgeBaseKeyTaken": "Bu bilgi tabanı anahtarı projede zaten kullanılıyor.",
     "aclConflict": "Belgeleri tüm üyelere açmak rol ya da kullanıcı seçimiyle birlikte yapılamaz.",
     "requestTooLarge": "Yükleme sunucunun kabul ettiğinden büyük. Bir seferde daha az ya da daha küçük dosya gönderin.",
-    "vectorStoreUnavailable": "Vektör deposuna ulaşılamıyor. Sistem durumuna bakın.",
+    "vectorStoreUnavailable": "Vektör deposuna ulaşılamıyor. Kurulum sayfasına bakın.",
     "networkError": "İstek sunucuya ulaşmadı. Bağlantıyı kontrol edip yeniden deneyin.",
     "toolKeyTaken": "Bu araç anahtarı projede zaten kullanılıyor.",
     "endpointUrlNotAllowed": "Adres yalnızca şema, sunucu, port ve yol içerebilir. Kimlik bilgilerini adrese değil kimlik ayarlarına yazın.",
@@ -893,8 +894,9 @@
     "noHitsBody": "Eşiği geçen parça yok ya da eşleşen belgeleri okuma yetkiniz yok."
   },
   "SystemStatus": {
-    "title": "Sistem durumu",
-    "description": "Kurulumun hizmet verip veremediği: modeller yüklü mü, yapılandırma tutarlı mı, vektör deposuna ulaşılıyor mu.",
+    "title": "Kurulum",
+    "description": "Bu kurulumda ne çalıştığı ve hizmet verip veremediği: hazırlık kontrolleri, vektör deposu, sürümler ve modeller. Salt okunur.",
+    "sectionTitle": "Hazırlık",
     "overall": {
       "ready": "Hazır",
       "warming": "Isınıyor",
@@ -920,6 +922,47 @@
       "embedDimMismatch": "Vektör kolonu boyutu EMBED_DIM ile uyuşmuyor.",
       "vectorStoreUnavailable": "Vektör deposuna ulaşılamıyor."
     }
+  },
+  "Installation": {
+    "storeTitle": "Kullanılan vektör deposu",
+    "storeOk": "Cevap veriyor",
+    "storeFailed": "Cevap vermiyor",
+    "storeScope": "Bütün projeler için tek depo; FFCore kurulurken seçilir. Sağlayıcı kayıtları bunu değiştirmez.",
+    "storeChange": "Değiştirmek için operatör vektörleri make migrate-vectors ile kopyalar, sonra VECTOR_BACKEND değerini değiştirir. Adımlar: docs/bilgi-tabani.md, \"Moving vectors between drivers\".",
+    "openPage": "Kurulum sayfasını aç",
+    "versionsTitle": "Sürümler",
+    "versionsBody": "Çalışan: servisin şu an bildirdiği sürüm. Test edilen: bu FFCore sürümünün test edildiği sürüm. Farklı sürüm bir uyarıdır, FFCore'u durdurmaz.",
+    "component": "Bileşen",
+    "running": "Çalışan",
+    "tested": "Test edilen",
+    "state": "Durum",
+    "unknown": "Bilinmiyor",
+    "notCompared": "Karşılaştırılmaz",
+    "states": {
+      "same": "Test edilenle aynı",
+      "different": "Test edilenden farklı",
+      "unknown": "Bilinmiyor",
+      "reported": "Kurulu"
+    },
+    "reasons": {
+      "not_configured": "Tanımlı değil.",
+      "unreachable": "Servise ulaşılamıyor.",
+      "timeout": "Servis zamanında cevap vermedi.",
+      "refused": "Çıkış kuralı çağrıyı reddetti (ALLOWED_INTERNAL_HOSTS).",
+      "version_not_reported": "Servis cevap verdi ama sürüm bildirmedi.",
+      "error_status": "Servis hata ile cevap verdi (HTTP {status})."
+    },
+    "modelsTitle": "Modeller",
+    "modelNames": {
+      "embedding": "Embedding",
+      "rerank": "Yeniden sıralama",
+      "ner": "Kişi adı tanıma (NER)"
+    },
+    "noNer": "Tanımlı değil",
+    "revision": "Revizyon {revision}",
+    "standIns": "Embedding ve yeniden sıralama modelleri yerine test modelleri çalışıyor (FAKE_EMBED).",
+    "chatModels": "Sohbet modelleri proje bazında kaydedilir.",
+    "openModels": "Modeller sayfasını aç"
   },
   "Tools": {
     "title": "Araçlar",
