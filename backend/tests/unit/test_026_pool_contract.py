@@ -15,6 +15,11 @@ R-339-0004: never more converter processes alive than the documents converted at
 memory WORKER_MEM_LIMIT is sized for), also while a new value replaces the pool and when two
 runs share it; close() returns at once (the file that changed the value does not wait); a
 process already reaped gets no second signal.
+
+R-339-0005: a process started for a file's second try or its text-layer read is stopped when
+that try raises (NIT-1: it belongs to no list, the budget would count one too few); a dead
+converter's process group gets its kill before the leader is reaped (MINOR-1: children it
+started do not outlive it).
 """
 
 import re
@@ -446,3 +451,123 @@ def test_026_a_reaped_process_gets_no_second_signal(monkeypatch):
     )
     workers._Worker.kill(reaped)
     assert sent == [] and closed == [True]
+
+
+# --- R-339-0005 NIT-1: the process of a second try that raises --------------------------------
+
+
+def _then_raises(workers, monkeypatch, *results):
+    """`_one` answers `results` in turn (a result, or an exception to raise)."""
+    answers = list(results)
+
+    def one(self, worker, path, timeout, layout=True, layout_from=None):
+        worker.files += 1
+        answer = answers.pop(0)
+        if isinstance(answer, BaseException):
+            raise answer
+        return answer, False, worker, None
+
+    monkeypatch.setattr(workers.PersistentPool, "_one", one)
+
+
+def test_026_a_second_try_that_raises_stops_its_process_and_frees_its_place(
+    fake_workers, monkeypatch, tmp_path
+):
+    workers = fake_workers
+    ok = ConversionResult("text", "test")
+    died = ConversionResult("", "worker", status=ERROR, error_code="worker_died")
+    _then_raises(workers, monkeypatch, ok, died, ValueError("a broken message"))
+    pool = _pool(workers, size=1)
+    pool.convert(tmp_path / "warm.pdf")  # the process is no longer fresh: a crash gets a retry
+    with pytest.raises(ValueError):
+        pool.convert(tmp_path / "a.pdf")
+    assert len(FakeWorker.started) == 2, "the second try started no process"
+    assert FakeWorker.live == 0, "the second try's process was left alive"
+    assert pool._budget.used == 0
+    assert pool.pids() == []
+
+
+def test_026_a_text_layer_read_that_raises_stops_its_process(fake_workers, monkeypatch, tmp_path):
+    workers = fake_workers
+    monkeypatch.setattr(FakeWorker, "wait_ready", lambda self, timeout: True, raising=False)
+    _then_raises(workers, monkeypatch, ValueError("a broken message"))
+    pool = workers.PersistentPool(timeout=60, name="t026", target="x:y", layout_timeout=10)
+    stopped = ConversionResult("", "timeout", status="timeout", error_code="convert_timeout")
+    with pytest.raises(ValueError):
+        pool._text_layer(tmp_path / "a.pdf", stopped, "layout", time.monotonic())
+    assert len(FakeWorker.started) == 1
+    assert FakeWorker.live == 0, "the text-layer read's process was left alive"
+
+
+# --- R-339-0005 MINOR-1: a dead converter's group --------------------------------------------
+
+
+def test_026_a_dead_converter_s_group_is_killed_before_it_is_reaped(monkeypatch):
+    """`_died` reaps the leader (join); its pid is safe to signal only before that, and its group
+    (setsid) may hold children the converter started."""
+    import os
+
+    from ffcore.knowledge.convert import workers
+
+    steps = []
+    monkeypatch.setattr(os, "killpg", lambda pid, sig: steps.append(("killpg", pid)), raising=False)
+
+    class Dead:
+        """Its pipe closed; `exitcode` is known only once it is reaped (join)."""
+
+        pid, exitcode = 4343, None
+
+        def join(self, timeout=None):
+            steps.append("join")
+            self.exitcode = -9
+
+        def kill(self):
+            steps.append("kill")
+
+        def is_alive(self):
+            return self.exitcode is None
+
+    dead = object.__new__(workers._Worker)
+    dead.process = Dead()
+    dead.conn = SimpleNamespace(close=lambda: None)
+    pool = workers.PersistentPool(timeout=60, name="t026", target="x:y")
+    result = pool._died(dead, Path("a.pdf"), EOFError())
+    assert result.error_code == "worker_died"
+    assert ("killpg", 4343) in steps, "the dead converter's group got no kill"
+    assert steps.index(("killpg", 4343)) < steps.index("join"), "killed only after it was reaped"
+
+
+@pytest.mark.skipif(not Path("/proc").is_dir(), reason="process states are read from /proc")
+def test_026_a_child_of_a_dead_converter_does_not_outlive_it(tmp_path):
+    """The real path: the converter starts a child in its group and dies; the child is gone."""
+    from ffcore.knowledge.convert.workers import PersistentPool
+
+    note = tmp_path / "child.pid"
+    path = tmp_path / "a.txt"
+    path.write_text(f"orphan:{note}")
+    pool = PersistentPool(
+        timeout=60,
+        name="t026orphan",
+        target="tests.unit._convert_targets_parallel:target",
+        start_timeout=120,
+    )
+    try:
+        result = pool.convert(path)
+    finally:
+        pool.close()
+    assert result.error_code == "worker_died"
+    child = int(note.read_text())
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline and _running(child):
+        time.sleep(0.1)
+    assert not _running(child), "the converter's child outlived it"
+
+
+def _running(pid: int) -> bool:
+    """Alive and not a zombie (an orphan's zombie waits for pid 1 in a container)."""
+    stat = Path(f"/proc/{pid}/stat")
+    try:
+        state = stat.read_text().rsplit(")", 1)[1].split()[0]
+    except (OSError, IndexError):
+        return False
+    return state not in ("Z", "X")
