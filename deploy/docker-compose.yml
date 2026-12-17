@@ -56,6 +56,11 @@ x-app-env: &app-env
   EMBED_MODEL: ${EMBED_MODEL:-BAAI/bge-m3}
   RERANK_MODEL: ${RERANK_MODEL:-BAAI/bge-reranker-v2-m3}
   RERANK_MIN_SCORE: ${RERANK_MIN_SCORE:-0.1}
+  # 327: texts per embedding request (at most 64); 326: per-document step times in the log;
+  # K-106-0066: torch threads of the API process (empty = torch's default).
+  EMBED_BATCH_SIZE: ${EMBED_BATCH_SIZE:-64}
+  INGEST_STEP_TIMING: ${INGEST_STEP_TIMING:-false}
+  MODEL_THREADS: ${MODEL_THREADS:-}
   # 04b-2: Turkish normalizer layer A (off) and video transcription (true stops start-up in
   # this build, video_transcriber_unavailable); passed so an .env value is never ignored.
   TEXT_NORMALIZE_TR: ${TEXT_NORMALIZE_TR:-false}

@@ -17,7 +17,7 @@ from ffcore.core.readiness import router as readiness_router
 from ffcore.core.readiness import warmup
 from ffcore.core.session import session_resolver
 from ffcore.core.tracing import init_tracing, shutdown_tracing
-from ffcore.knowledge.embed import probe_dimension
+from ffcore.knowledge.embed import apply_model_threads, probe_dimension
 from ffcore.services import catalog_events
 from ffcore.services.keys import api_key_resolver
 from ffcore.services.litellm_reconcile import background_scheduler
@@ -44,6 +44,8 @@ async def lifespan(app: FastAPI):
 
     # 02: one log configuration, secrets scrubbed, third-party HTTP loggers quiet (FOLLOWUP-49).
     configure_logging(settings())
+    # K-106-0066: before any model loads; the number in effect goes to the log.
+    apply_model_threads(settings())
     # 08 tam 1b: GUARDRAIL_EGRESS_NER=true without a NER model or its weights stops the start-up.
     from ffcore.guardrails.settings import (
         check_egress_ner,

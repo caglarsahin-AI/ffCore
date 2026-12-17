@@ -156,6 +156,9 @@ class Settings(BaseSettings):
     embed_batch_size: int = Field(default=64, gt=0, le=64)
     # 326: one log line per document with the time of each ingest step; off by default.
     ingest_step_timing: bool = False
+    # K-106-0066: torch threads of the API process (embedding, reranker, NER); None keeps
+    # torch's own default. The number in effect is logged at start-up.
+    model_threads: int | None = Field(default=None, gt=0)
     rerank_model: str = "BAAI/bge-reranker-v2-m3"
     rerank_min_score: float = Field(default=0.1, ge=0, le=1)
     # 04b-2 D3: Turkish layer A (circumflex folding) on silver and queries; off by
@@ -413,6 +416,7 @@ class Settings(BaseSettings):
 
     @field_validator(
         "ollama_context_length",
+        "model_threads",
         "inference_backend",
         "qdrant_url",
         "qdrant_api_key",
