@@ -14,6 +14,7 @@ from ffcore.core.config import Settings
 
 KEY = "ffcore:ingest_name_masking"
 CODE = "ingest_name_masking_mismatch"
+OFF_CODE = "ingest_name_masking_off"  # K-106-0071: the start-up warning when names are not masked
 log = logging.getLogger("ffcore.knowledge.name_masking")
 
 
@@ -26,8 +27,9 @@ def announce(settings: Settings, service: str) -> None:
         log.info("ingest_name_masking=true service=%s: pii_ner masks person names", service)
     else:
         log.warning(
-            "ingest_name_masking=false service=%s: pii_ner is applied as pii_regex (identifiers "
+            "%s ingest_name_masking=false service=%s: pii_ner is applied as pii_regex (identifiers "
             "masked, person names not looked for); INGEST_NAME_MASKING",
+            OFF_CODE,
             service,
         )
 

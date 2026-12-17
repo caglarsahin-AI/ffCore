@@ -206,7 +206,8 @@ class Settings(BaseSettings):
     # in every source: identifiers masked, person names not looked for. The registered filter
     # stays; documents take the value at their next silver conversion. The backend, the ingest
     # worker and the sync worker must read the same value (knowledge/name_masking.py).
-    ingest_name_masking: bool = True
+    # K-106-0071: off by default; compose requires the value, `.env.example` says `false`.
+    ingest_name_masking: bool = False
     # --- 05a: tools ---
     # A tool result longer than this reaches the model cut, ending in "[truncated: N/M chars]"
     # (C13); the call log says truncated=true.

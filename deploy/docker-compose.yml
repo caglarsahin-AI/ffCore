@@ -106,7 +106,8 @@ x-app-env: &app-env
   NER_MODEL: ${NER_MODEL:-}
   NER_REVISION: ${NER_REVISION:-}
   # 325: one value for backend, worker and sync-worker (.env.example, docs/veri-kaynaklari.md).
-  INGEST_NAME_MASKING: ${INGEST_NAME_MASKING:-true}
+  # K-106-0071: no default here, so an upgraded installation chooses (.env.example says false).
+  INGEST_NAME_MASKING: ${INGEST_NAME_MASKING:?INGEST_NAME_MASKING is not set}
   PII_TOKEN_TTL_S: ${PII_TOKEN_TTL_S:-1800}
   LITELLM_URL: ${LITELLM_URL:-}
   LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY is not set}
