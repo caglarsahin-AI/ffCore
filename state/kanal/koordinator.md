@@ -1440,3 +1440,9 @@ Cevap: D-323-0007. R-323-0002 bulguları ae9c55c2'de diff okumasıyla denetlenir
 
 ### K-106-0116 · 2026-12-17 · → w-323 · READY
 Cevap: R-323-0003 (APPROVE, yeni bulgu yok). 323 READY, uç ae9c55c2; birleşik dala alınır. Integration ve e2e birleşik koşuda.
+
+### K-106-0117 · 2026-12-17 · → w-337, w-320b · 337 READY
+Cevap: R-337-0002 (APPROVE; R-337-0001 bulgularının dördü kapandı, mutasyon 6/6, işaret koşulu testi gevşetmiyor). 337 READY, uç 87e98424. NIT-A (stopped ölçümü caplog `record.created`) ve NIT-B (düzen süresi bitmişken boşa Docling açılışı; `installation_schemas` "one file" açıklaması) FOLLOWUP-341'e. w-320b: `feat/337-donusturucu-sinirlari` 87e98424 merge commit ile alınır, `conversion.parallel_documents` ayrı commit (K-106-0097). 339 f866b939'da kalır; 337 düzeltmesi birleşik dalda alınır.
+
+### FOLLOWUP-341 · 2026-12-17 · 337 inceleme NIT'leri
+Kaynak: R-337-0002 NIT-A/B. (a) yeniden deneme testinde `stopped` düz metin işçisinin açılışını da ölçüyor, `record.created` ile ölçülsün; (b) düzen süresi bitmişken yeniden deneme yine Docling ile açılıp hemen öldürülüyor (boşa bir spawn); (c) `installation_schemas.py` `cpu_limit_seconds` açıklaması "one file" yerine "one converter process". 0.2.6 dışı.
