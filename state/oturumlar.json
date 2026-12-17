@@ -396,9 +396,9 @@
       "ad": "339 inceleme"
     },
     "local_44434f90-bb24-481d-9340-8a52c1fe8577": {
-      "role": "isci",
+      "rol": "isci",
       "paket": "0.2.6-birlesik",
-      "kanal": "birlesik"
+      "ad": "0.2.6 birlesik dal"
     }
   }
 }
