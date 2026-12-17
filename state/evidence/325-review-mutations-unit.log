@@ -1,0 +1,18 @@
+== m1 ingest_mask.py
+FAILED tests/unit/test_325_ingest_name_masking.py::test_325_off_applies_pii_regex_for_pii_ner_only[pii_ner-pii_regex]
+FAILED tests/unit/test_325_ingest_name_masking.py::test_325_off_switches_a_pii_ner_document_without_the_ner
+2 failed, 38 passed in 14.50s
+cikis 1
+== m2 worker.py
+........................................                                 [100%]
+40 passed in 14.98s
+cikis 0
+== m3 name_masking.py
+=========================== short test summary info ============================
+FAILED tests/unit/test_325_ingest_name_masking.py::test_325_mismatch_names_each_service
+1 failed, 39 passed in 24.60s
+cikis 1
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed, 3639 deselected in 60.45s (0:01:00)
+cikis 0

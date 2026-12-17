@@ -1,0 +1,15 @@
+'true' -> True
+'false' -> False
+'TRUE' -> True
+'True' -> True
+'1' -> True
+'0' -> False
+'yes' -> True
+'no' -> False
+'on' -> True
+'off' -> False
+'y' -> True
+'n' -> False
+' true' -> refused [(('ingest_name_masking',), 'Input should be a valid boolean, unable to interpret input')]
+'' -> refused [(('ingest_name_masking',), 'Input should be a valid boolean, unable to interpret input')]
+cikis 0
