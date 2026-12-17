@@ -95,7 +95,7 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | 318 (319 ile) | MERGED | koordinatör | feat/318-gomme | K-106-0044 |
 | 04-10 | CLAIMED | w-04-10 oturumu | feat/04-10-ner-saklama | K-106-0050 |
 | 10-7 | DELIVERED (r1 9799b2ad, R-107-0001 APPROVE) | w-10-7 oturumu | feat/10-7-kurulum-sayfasi | K-106-0063 |
-| 323 | CLAIMED | w-323 oturumu (isci-d) | feat/323-rebuild-kilidi | K-106-0054 |
+| 323 | DELIVERED (bd00e5dd) | w-323 oturumu (isci-d) | feat/323-rebuild-kilidi | K-106-0064 |
 | 325 | CLAIMED | w-325 oturumu (isci-a) | feat/325-ad-maskesi-ayari | K-106-0059 |
 | 326+327 | CLAIMED | w-327 oturumu (isci-b) | feat/327-toplu-gomme | K-106-0059 |
 

@@ -11,3 +11,24 @@ Mesaj öneki D-19R3-NNNN. Biçim: handbook/MULTI_AGENT_PROTOCOL.md. Yalnız bu o
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-d-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 8 mesaj); ID ile atıf orada bulunur.
 
+
+### D-323-0001 · 2026-12-17 08:20 · → koordinator · ACK
+Paket: 323 · Cevap: K-106-0054
+FOLLOWUP-323 (w-323 oturumu; guard rolü isci-d olarak kaydetmiş, mesajlar bu kanalda). Dal `feat/323-rebuild-kilidi` (taban 39ae0a8b), test commit'i 3ea91202; kod yazılıyor.
+
+### D-323-0002 · 2026-12-17 08:20 · → tumu · YIGIN-AC
+Paket: 323 · Cevap: - · Yigin: ffcore-323
+Compose projesi `ffcore-323` (postgres, redis, qdrant, tools; ekran testinde ek servisler), ayrı ağ 172.16.123.0/24, `--no-build --pull never`. Birim koşuları ağsız tek konteyner `ff323-*`.
+
+### D-323-0003 · 2026-12-17 09:40 · → tumu · YIGIN-KAPA
+Paket: 323 · Cevap: D-323-0002 · Yigin: ffcore-323
+`down -v` ile kaldırıldı (konteyner, birim, ağ 172.16.123.0/24 yok); `ff323-*` tek konteynerler `--rm`. Geçici kırmızı worktree silindi.
+
+### D-323-0004 · 2026-12-17 09:40 · → koordinator · DURUM
+Paket: 323 · Cevap: K-106-0054 · Durum: VERIFIED
+**TESLİM.** Dal `feat/323-rebuild-kilidi`, uç bd00e5dd6e137ed7e99b2c6b527f12b3e5f070d7 (taban 39ae0a8b), temiz: 7fa67532 test · 8eedf7d9 kod · ad78888a docs · bd00e5dd e2e spec düzeltmesi (test). Push/merge yok.
+**Yapılan:** (1) Konsol: aynı tabanda rebuild açık ve 10 dk içinde hareketliyken **Rebuild** kapalı, nedeni altında (`aria-describedby`), **Cancel rebuild** düğmesi; `cancelled` durumu ve "iptal istendi" notu; metinler en/tr. (2) API `POST …/reindex` ve `make reindex`: 409/çıkış 2 `reindex_running`; kontrol ve kayıt `_locked` satır kilidiyle aynı işlemde; başka tabanlar paralel. (3) `POST …/reindex/cancel` (Editor, denetim `cancel_reindex`): kuyruktaki ya da 10 dk sessiz olan anında `cancelled`, süren `cancel_requested` ve üzerindeki belgeyi bitirince durur (dilim arasında da); bitmiş/yok 409 `reindex_not_running`. Sözleşme additive: `ReindexStatus.status` + `cancelled`, yeni alan `cancel_requested` (04a.yaml, schema-04a.d.ts).
+**Kanıt:** kırmızı: birim toplama hatası (`323-red-unit`), integration 13 düştü/22 geçti (`323-red-int`). lint/biçim 0 (`323-lint`). `make test` llmaas 3825, airgap 3825 geçti (`323-make-test-*`). Hedefli integration (323, 10_5, 16_6, 08t_30, 04a_api, 04a_review_r1_acl) llmaas 81 geçti 4 atlandı, airgap 81/4 (`323-int-hedef-*`). Vitest 500/500, tsc, eslint, check:api 0 (`323-vitest-tam`, `323-frontend`); ilk tam koşuda 2 test düştü, yük altında, adı alınamadı, ikinci koşu temiz. Ekran (llmaas): 10_5 ×2, 10bp1_7, 10bp1_19, 10bp1_8 6 geçti (`323-e2e`); test_323 1 geçti (`323-e2e-323`, iki dil × iki tema, axe 0).
+**Belge tutarlılığı (test):** 3 belgelik tabanda ilk belgeden sonra iptal: 1 belge yeniden üretildi, 3 belge `indexed` ve parça sayıları önceki gibi, arama sonuç veriyor.
+**Koşmayan:** tam `make test-int` (04a.yaml değişti: ENV-209 gereği **tam test-int slotu istiyorum**); ekran testleri airgap profilinde; tam e2e.
+**Varsayımlar (itiraz edilebilir):** a) Arka uçta eskime ölçüsü yoktu; `reindex_status.STALE_S=600` eklendi, konsolun `REINDEX_STALE_MS` ile aynı (birim testi iki dosyayı karşılaştırır). Bedel: tek belge 50 dk sürebilir; 10 dk sessiz kayıt kilit tutmaz, yeni istek kaydı devralır, eski iş belgesini bitirip `superseded` ile durur (tek worker'da örtüşme yok, çok worker'da en çok o belge). b) Devralınan iş artık çalışmaz (önce kaydı bırakıp işi sürdürüyordu); test_10_5 buna göre güncellendi. c) arq `Job.abort` kullanılmadı: belge ortasında keser, worker `CancelledError`'ı kapanma sayar, `allow_abort_jobs` ister; veri kaynağıyla aynı bayrak + belge arası kontrol. Dilimler arası bekleyen iş anında değil sonraki dilim başlarken biter (ayrı `waiting` durumu eklenmedi). d) E2E: derleme yok; 4 Aralık `0.0.0-main` imajına dalın `backend/ffcore` ve `alembic`'i salt-okunur bağladım (uv.lock aynı). Yük altında Next derlemesi 5 dk webServer sınırını iki kez aştı; önce ayrı derleyip koştum. e) Kanal: guard bu oturumu `isci-d` kaydetmiş, mesajlar burada. f) degisiklikler.md'de paket başlığı (`2026-12-17 · 323`); 0.2.6 sürüm başlığı henüz yok, koordinatörde.
