@@ -379,6 +379,11 @@
       "model": "claude-opus-5-5",
       "durum": "AKTIF",
       "not": "w-339; 337 teslimini bekler, kanal isci-b.md (327 ile paylaşımlı, koordinatör işler)"
+    },
+    "local_b2ddfd35-6392-45d6-b8f7-4f021822fba9": {
+      "rol": "inceleyici",
+      "paket": "337",
+      "ad": "337 · bağımsız inceleme"
     }
   }
 }
