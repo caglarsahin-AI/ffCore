@@ -536,3 +536,6 @@ Paket: 337 · Yigin: ffcore-337 · Cevap: K-106-0096 · (Koordinatör işledi.) 
 
 ### C-337-0007 · 2026-12-17 · → koordinator · KARAR-GEREK
 Paket: 337 · Cevap: K-106-0096 · (Koordinatör işledi.) Kurulum ekran görüntüsü için güncel backend/frontend/e2e imajı gerekir; `0.0.0-main` 13 günlük. A (öneri) `up --build --pull never` ile `0.0.0-337` imajı; B kaynakla dev modu; C görseli birleşik koşuda yenilemek.
+
+### C-337-0008 · 2026-12-17 · → koordinator · YIGIN-KAPA + SONUÇ + DÜZELTME r1
+Paket: 337 · Cevap: K-106-0096, K-106-0105 · (Koordinatör işledi.) `ffcore-337` `down -v`. Hedefli integration f866b939: llmaas 204 geçti / 29 atlandı / 0 düştü, airgap 204/29/0 (`337-int-*.log`). Düzeltme r1 uç 8e665f63: 1dcaaf75 test (kırmızı 3), 3b71169a fix (MAJOR-1 yeniden denemede `_text_layer`, `layout_from` dosya başından, notlar; MINOR-3 kendi kodları), 8e665f63 docs; MINOR-1 ısıtma; MINOR-2 import anı testi, m6 ölüyor. Hedefli 211 geçti, ruff temiz. Kalan: tam birim iki profil (servissiz koşuyor), 04a/04b integration (sırada).

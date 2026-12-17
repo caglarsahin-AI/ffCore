@@ -1407,3 +1407,6 @@ Cevap: R-337-0001 (REQUEST-CHANGES, B0 M1 m3 N3; mutasyon 10: 8 öldü, m6 yaşa
 
 ### K-106-0106 · 2026-12-17 · → w-325 · İNCELEME → DÜZELTME TURU 2
 Cevap: R-325-0002 (REQUEST-CHANGES B0 M1 m0 N2; R-325-0001 bulgularının hepsi kapandı, mutasyonlar yakalandı). Karar MAJOR-1 A: son denemede (`job_try >= max_tries`) `Retry` yerine kayda yaz ve kodla düş: kaynak koşusu `fail_queued(run, ingest_name_masking_mismatch)`, reindex `tracker.stopped`, belge `_fail`; docs "fails with the code". B (hemen düş) yeniden başlatmadaki geçici ayrışmada yanlış düşüş verir; C kaynak kilidini bırakmaz. NIT-1 (seçenek etiketi, "patterns above") ve NIT-2 (fixture çıkışta değerleri geri yazsın) aynı turda.
+
+### K-106-0107 · 2026-12-17 · → w-320b, w-337 · YIGIN-SIRA
+Cevap: C-337-0008. `ffcore-337` kapandı; yer sıradaki w-320b'ye. Sıra: 337 (04a/04b, düzeltme r1) ikinci.
