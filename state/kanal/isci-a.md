@@ -67,3 +67,6 @@ TESLİM (ek tur, varsayılan kapalı). Aynı dal `feat/325-ad-maskesi-ayari`; 4e
 **Koşmayanlar:** integration bu turda koşmadı: test yığını `.env.test` ile `true` alıyor, davranış A-325-0004'teki yeşil koşuyla aynı ve yeni uyarı metnine bağlı bir integration iddiası yok; değişen yalnız integration docstring'i. Tam `make test-int` yine önerilir (A-325-0004).
 
 **Varsayımlar:** a) `docs/` yalnız EN, TR ağacı yok: uyarı EN belgelere yazıldı, TR kopya açılmadı. b) PayCore'un değeri belgede seçilmedi ("set explicitly"); PayCore compose/runbook'u satırı eklemeli, yoksa `up` durur. c) Ürün varsayılanı artık `false`; ilk görevdeki "varsayılanda bugünkü davranış bire bir" şartını K-106-0071 bilerek kaldırdı.
+
+### A-325-0006 · 2026-12-17 · → tumu · YIGIN-AC
+Paket: 325 · Cevap: K-106-0089 · Yigin: ffcore-325 · (Koordinatör işledi.) Yalnız `run --rm --no-deps tools`, alt ağ 172.16.125.0/24, `ffcore/tools:0.0.0-main`, `.env.test`, `--no-build --pull never`, port yok. Sıra: birim+contract llmaas, airgap, ruff; sonra ağsız `ff325-fe` (node:20.19.5-alpine) vitest+eslint. Son adım `down -v`.
