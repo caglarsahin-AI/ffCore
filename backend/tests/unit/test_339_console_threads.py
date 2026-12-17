@@ -402,9 +402,14 @@ class FakeWorker:
 
     def __init__(self, target, name, limits):
         self.limits, self.stopped = limits, False
+        # 320b's pool hands a process back only while it is alive.
+        self.process = SimpleNamespace(is_alive=lambda: not self.stopped, pid=id(self))
         FakeWorker.started.append(self)
 
     def stop(self):
+        self.stopped = True
+
+    def kill(self):
         self.stopped = True
 
 
@@ -466,8 +471,9 @@ def test_339_a_pool_closed_meanwhile_is_tried_once_more_with_the_current_one(mon
     assert ingest.convert_bounded(tmp_path / "a.pdf", "a.pdf", _settings()) == "converted"
 
     handed[:] = [Closed(), Closed(), Open()]
-    with pytest.raises(workers.PoolClosed):
-        ingest.convert_bounded(tmp_path / "a.pdf", "a.pdf", _settings())
+    # NIT-1 (0.2.6): closed again is the file's result with a code, not an exception.
+    result = ingest.convert_bounded(tmp_path / "a.pdf", "a.pdf", _settings())
+    assert result.error_code == "convert_pool_closed"
     assert len(handed) == 1, "tried more than twice"
 
 
