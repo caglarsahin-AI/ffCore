@@ -814,6 +814,7 @@
       "noText": "no text found in the file",
       "conversionFailed": "could not be converted to text",
       "conversionTimeout": "conversion took too long",
+      "attachmentBudget": "not started: the document's attachments used up their 20 minutes",
       "nameSecret": "file name looks like a secret (API key or token); rename the file"
     },
     "unknownReason": "reason {code}",

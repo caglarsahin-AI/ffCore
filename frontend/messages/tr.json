@@ -814,6 +814,7 @@
       "noText": "dosyada metin bulunamadı",
       "conversionFailed": "metne çevrilemedi",
       "conversionTimeout": "metne çevirme çok uzun sürdü",
+      "attachmentBudget": "başlamadı: belgenin ekleri 20 dakikalık sürelerini doldurdu",
       "nameSecret": "dosya adı bir anahtara benziyor (API anahtarı ya da token); dosyayı yeniden adlandırın"
     },
     "unknownReason": "gerekçe {code}",
