@@ -210,7 +210,7 @@ def test_337_paddle_gets_the_thread_count(monkeypatch):
     monkeypatch.setattr("ffcore.knowledge.models.paddle_dirs", lambda: {})
     monkeypatch.setattr(ocr, "_local", types.SimpleNamespace())
     monkeypatch.setattr(process, "_threads", 3)
-    ocr._engine()
+    ocr._paddle()
     assert built["cpu_threads"] == 3
 
 
