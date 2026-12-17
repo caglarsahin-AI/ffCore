@@ -56,6 +56,7 @@ on the reason:
 | The vector store or the embedding service | `vector_store_error`, `vector_store_unavailable`, `embed_dim_mismatch`, `embedding_failed`, … | takes the item again |
 | The document itself (broken, too slow, too large for the converter, refused by the store) | the converter's code, for example `docling_failed` or `timeout`; `vector_store_rejected` | leaves it; a new version, a full run or `make reconvert` tries it again |
 | Anything else | `ingest_failed`, `item_timeout` | takes the item again |
+| Converted, waiting for its embedding group when five errors in a row stopped the run (327) | `run_stopped` | takes the item again |
 
 Five documents in a row that fail for the first reason end the run as `failed` with that code, so
 an outage does not go through the whole source. One success in between starts the count again; a
@@ -631,8 +632,8 @@ Error codes: `path_outside_base` (400), `fs_source_superadmin_only` (403),
 after a change of `FERNET_KEY`; the connection test answers it too), `count_failed`,
 `listing_failed`, `prune_failed`, `raw_failed`, `empty_failed`, `run_abandoned`,
 `run_timeout`, `enqueue_failed` (the queue refused the next slice), `vector_store_error`,
-`vector_store_unavailable`, `embedding_failed` (five documents in a row, 04-8); `item_timeout` and
-`ingest_failed` per item.
+`vector_store_unavailable`, `embedding_failed` (five documents in a row, 04-8); `item_timeout`,
+`ingest_failed` and `run_stopped` (327) per item.
 Confluence/Jira (16-2): `source_auth_failed`, `source_not_found`, `source_query_refused`,
 `source_unavailable`, `source_bad_response`, `rate_limited`, `foreign_url`, `attachment_gone`,
 `attachment_download_failed`, `pagination_loop`, `endpoint_is_platform` (400 at registration).
