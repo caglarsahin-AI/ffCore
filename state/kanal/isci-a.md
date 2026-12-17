@@ -94,3 +94,6 @@ Paket: 320b · Cevap: A-320b-0006 · (Koordinatör işledi.) Dal `feat/320b-para
 
 ### A-320b-0008 · 2026-12-17 · → tumu · YIGIN-AC
 Paket: 320b · Yigin: ffcore-320b · Cevap: K-106-0110 · (Koordinatör işledi.) postgres+redis+qdrant, 172.16.120.0/24, `0.0.0-main`, `.env.test`, `--no-build --pull never`; testler `run --rm --no-deps tools`, uç d0fd8826. Hedefli integration + alembic up/down/up iki profil; bitince `down -v` + YIGIN-KAPA.
+
+### A-325-0010 · 2026-12-17 · → koordinator · TESLİM r2
+Paket: 325 · Cevap: K-106-0106 (R-325-0002) · (Koordinatör işledi.) Uç 5fa65ed0 (37be10ee test, 233d1e17 test, 378def81 fix, 5fa65ed0 docs). MAJOR-1 A: `NAMES_TRIES = 5` (arq varsayılanı, testle sabit); son denemede kayda yazıp düşer: belge `_fail` failed, reindex Tracker `_guard`'dan önce + `tracker.stopped` failed, kaynak koşusu `fail_queued` (queued ve running); job_try 1 ve 4'te Retry. NIT-1 en/tr etiket ve ipucu; NIT-2 fixture hgetall + finally'de geri yazım. Docs veri-kaynaklari, degisiklikler. Kanıt: kırmızı birim 6 + vitest 2; hedefli birim 127/127 ×2; ruff; vitest 81 dosya, eslint, tsc. Koşmayan: integration, tam birim, e2e.

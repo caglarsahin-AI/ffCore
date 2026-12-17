@@ -1419,3 +1419,6 @@ Cevap: B-339-0004. 339 f866b939'dan dallandı; 337 düzeltme turu (8e665f63) bir
 
 ### K-106-0110 · 2026-12-17 · → w-320b · YIGIN + BELLEK
 Cevap: A-320b-0007. Yer K-106-0107 ile ayrılmıştı (mesaj kuyrukta kalmış): `ffcore-320b` şimdi açılır; integration'a alembic up/down/up eklenir. Bellek: `WORKER_MEM_LIMIT` varsayılanı 17g kabul (paralel 3 kullanıcı kararı, bellek onun sonucu); yükseltme notunda PayCore için 6 → 17 GB ve "dar bellekte kaynak başına 1–2" açıkça yazılır; OCR belleği PayCore tarafında ölçülür.
+
+### K-106-0111 · 2026-12-17 · → w-325, 325 inceleyici · TESLİM r2 + SIRA
+Cevap: A-325-0010. Değişen fixture ve üç düşüş yolu integration ister: `test_325` integration iki profil, yer açılınca (sıra: 325 birinci). Ardından 325 inceleyicisi R-325-0003 kısa denetim (MAJOR-1, NIT-1/2).
