@@ -20,6 +20,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     Text,
     func,
 )
@@ -226,6 +227,22 @@ class Chunk(Base):
     chunk_reason: Mapped[str | None] = mapped_column(Text)
     text_hash: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class NerResult(Base):
+    """04-10: what the NER model found in a text at ingest. `key` is a keyed hash of the text and
+    of what made the answer; a row names no text, document or project (C3 exception)."""
+
+    __tablename__ = "ner_results"
+    __table_args__ = (Index("ix_ner_results_last_used_at", "last_used_at"),)
+
+    key: Mapped[bytes] = mapped_column(LargeBinary, primary_key=True)
+    # [[category, start, end, score], ...]; an empty list: the model found nothing.
+    findings: Mapped[list] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_used_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 class KbQuery(Base):

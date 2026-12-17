@@ -9,7 +9,8 @@ its text.
 label; person names are not caught by it. `pii_ner` (08 tam 1b) adds person names from the NER
 model, asked over HTTP (`POST /api/v1/internal/guardrails/ner`: ingest runs in the worker or the
 ingest-raw CLI, never in the API process that holds the model); a regex finding always wins
-over an overlapping name. NER unreachable fails the text, it is never written unmasked.
+over an overlapping name. NER unreachable fails the text, it is never written unmasked. What the
+model found is kept (04-10, `ner_store`), so the same text is not asked twice.
 """
 
 from collections import Counter
@@ -42,7 +43,8 @@ def _redact(text: str, findings) -> tuple[str, Counter]:
 
 
 def ner_client():
-    """The workers' NER: the API process holds the model (08 tam 1b S2)."""
+    """The workers' NER: the API process holds the model (08 tam 1b S2). Asks it every time (the
+    readiness check needs that); `PiiNerFilter` goes through `ner_store`."""
     from ffcore.core.config import get_settings
     from ffcore.guardrails.recognizers.ner import HttpNer
 
@@ -79,8 +81,13 @@ class PiiNerFilter:
         """`pii_regex` plus person names; a name is cut to the parts outside the regex findings
         (r1 MINOR-5), never dropped whole and never over a regex finding."""
         base = recognize(text, PII_REGEX_CATEGORIES)
-        names = await ner_client().find(text, PII_NER_CATEGORIES) if text.strip() else []
+        from ffcore.core.config import get_settings
         from ffcore.guardrails.recognizers.ner import trim_names
+        from ffcore.knowledge import ner_store
+
+        names = []
+        if text.strip():
+            names = await ner_store.find(ner_client(), text, PII_NER_CATEGORIES, get_settings())
 
         # Cut to the parts outside the regex findings (r1 MINOR-5), never dropped whole.
         return _redact(text, [*base, *trim_names(text, names, base)])

@@ -38,6 +38,12 @@ IGNORED_LABELS = ("O", "MISC", "DATE", "TIME", "MONEY", "PERCENT")
 _PREFIXES = ("B-", "I-", "E-", "S-", "L-", "U-")
 # Long texts are cut into overlapping windows by the pipeline (no silent truncation at 512).
 STRIDE = 128
+# Whole words: "simple" split names into sub-word pieces (masked in part).
+AGGREGATION = "first"
+# The ingest filter keeps results (04-10). Raise this when the code here changes what
+# the model finds and no setting in `result_settings` shows it (quantization, `merge_spans`, a
+# library that tokenizes differently). The API and the workers must then be replaced together.
+RESULT_VERSION = 1
 # The internal endpoint's request limit (NerRequest.text). A longer text is sent by HttpNer in
 # overlapping windows below it (r1 MAJOR-2): a name cut by one window's edge is whole in the
 # next, and the spans the overlap repeats are merged. The overlap is far above any name.
@@ -145,6 +151,25 @@ def _check_labels(labels: Mapping) -> tuple[str, ...]:
     return tuple(sorted(ignored - {"O"}))
 
 
+def evidence(model: str, revision: str, score: float) -> str:
+    return f"ner {model}@{revision[:7]} score {score:.2f}"
+
+
+def result_settings(model: str, revision: str, categories: Collection[str]) -> dict:
+    """Everything besides the text that decides what `HttpNer.find` returns (04-10)."""
+    return {
+        "version": RESULT_VERSION,
+        "model": model,
+        "revision": revision,
+        "categories": sorted(set(categories)),
+        "labels": sorted(NER_LABELS.items()),
+        "aggregation": AGGREGATION,
+        "stride": STRIDE,
+        "window": NER_TEXT_MAX_CHARS,
+        "overlap": NER_WINDOW_OVERLAP_CHARS,
+    }
+
+
 class NerRecognizer:
     """One loaded pipeline; synchronous (callers run it off the event loop under a lock)."""
 
@@ -166,8 +191,7 @@ class NerRecognizer:
             "token-classification",
             model=path,
             tokenizer=path,
-            # Whole words: "simple" split names into sub-word pieces (masked in part).
-            aggregation_strategy="first",
+            aggregation_strategy=AGGREGATION,
             stride=STRIDE,
             device=-1,
         )
@@ -177,7 +201,7 @@ class NerRecognizer:
         return cls(model, revision, pipeline=pipe, labels=pipe.model.config.id2label)
 
     def evidence(self, score: float) -> str:
-        return f"ner {self.model}@{self.revision[:7]} score {score:.2f}"
+        return evidence(self.model, self.revision, score)
 
     def recognize(self, text: str, categories: Collection[str]) -> list[Finding]:
         wanted = set(categories)
