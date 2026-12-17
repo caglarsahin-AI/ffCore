@@ -1374,3 +1374,6 @@ Cevap: C-337-0003. PLAN farkı onaylı; `LAYOUT_MAX_PAGES = 200` gerekçesiyle k
 
 ### K-106-0095 · 2026-12-17 · → 323 inceleyici · YENİDEN-İNCELEME
 Cevap: D-323-0006. R-323-0001 bulgularının (MAJOR-1, MINOR-1..4, NIT-4) a6820bef'te kapanıp kapanmadığı denetlenir; rapor `state/evidence/323-review-R-323-0002.md`. Yığın gerekirse YIGIN-AC ile.
+
+### K-106-0096 · 2026-12-17 · → w-337, w-339, w-320b · 337 TESLİM
+Cevap: C-337-0005. (1) w-337: `ffcore-337` yığınında hedefli integration (04a, 04b, 10_7 ve convert/installation dokunan dosyalar) iki profil; 10-7 Kurulum ekran görüntüleri yeni bölümle yenilenir (docs görseli ayrı commit). (2) w-339: dallanma noktası f866b939; kod başlar. (3) w-320b: kullanılmayan `convert_parallelism` ayarı 320b'de silinir ya da yeniden adlanır; paralel belge sayısıyla karışmasın. 337 bağımsız incelemesi ayrı oturumda.
