@@ -1,0 +1,36 @@
+ends [(0, 0.36, None), (1, 0.72, None), (2, 1.08, None)]
+.result converted None pids after close [8]
+F
+=================================== FAILURES ===================================
+_____________ test_probe_close_while_converting_leaves_no_process ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_probe_close_while_convert0')
+
+    def test_probe_close_while_converting_leaves_no_process(tmp_path):
+        """Before 320b `convert` and `close` shared one lock: close waited for the file. Now close
+        kills the busy process; the retry path may start a fresh one after the close."""
+        warm = tmp_path / "w.txt"
+        warm.write_text("0.05")
+        slow = tmp_path / "s.txt"
+        slow.write_text("2.0")
+        pool = PersistentPool(timeout=60, name="probe320c", target=TARGET, start_timeout=120)
+        pool.convert(warm)  # the worker is no longer fresh: a crash gets one fresh-process try
+        out = {}
+        t = threading.Thread(target=lambda: out.__setitem__("r", pool.convert(slow)))
+        t.start()
+        time.sleep(0.6)
+        pool.close()
+        t.join()
+        left = pool.pids()
+        print("result", out["r"].status, out["r"].error_code, "pids after close", left)
+        pool.close()  # clean up for the probe itself
+>       assert left == []
+E       assert [8] == []
+E         
+E         Left contains one more item: 8
+E         Use -v to get more diff
+
+/s/probes320b/test_rev320b_probe.py:59: AssertionError
+=========================== short test summary info ============================
+FAILED ::test_probe_close_while_converting_leaves_no_process - assert [8] == []
+1 failed, 1 passed in 3.79s

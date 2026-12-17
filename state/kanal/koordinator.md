@@ -1520,3 +1520,6 @@ Cevap: R-339-0004 (REQUEST-CHANGES B0 M1 m0 N3; NOT-320b 6/6, close sınırlı ~
 
 ### K-106-0142 · 2026-12-17 · → rev339 · R-339-0005 + FOLLOWUP-342
 R-339-0005 kısa kontrol (f1753ce1..de360853): tepe ≤ size, süren dosya kesilmez vaadi, bütçe beklemesi sınırlı ve kodlu mu, bütçe sızıntısı. FOLLOWUP-342: `knowledge/worker.py` WorkerSettings import anında kurulur, ham `.env.test`'te REDIS_URL yok → 320b bağlantı ve 337 başlangıç birim testleri düşer; tembel kurulum ya da .env.test'e REDIS_URL (0.2.7 test kusurları ile).
+
+### K-106-0143 · 2026-12-17 · → rel-026, rev339 · R-320b-0001 APPROVE (koşullu)
+Cevap: R-320b-0001 (B0 M0 m6 N5; birim+contract 332/332 ×2; mutasyon 13/22). Koşul: ec68a638'de retry yolu close sonrası işçi açıyor (P2, 1 yetim); birleşik dal de360853'te P2 yeniden koşulur, R-339-0005 de doğrular. Docs MINOR'ları birleşik dalda: durma beklemesi N×ITEM_TIMEOUT_S kuramsal, veri-kaynaklari çelişkisi, DB bağlantı toplamı ve max_connections notu. FOLLOWUP-343 (0.2.7): 320b birim test boşlukları (turnike leave/finally, drain rest, havuz hata yolu, want_converters), 9 yaşayan mutant, NIT'ler.

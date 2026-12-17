@@ -1,0 +1,64 @@
+..................................F..................................... [ 21%]
+F....................................................................... [ 43%]
+........................................................................ [ 65%]
+........................................................................ [ 86%]
+............................................                             [100%]
+=================================== FAILURES ===================================
+___ test_320b_the_ingest_worker_has_connections_for_every_document_in_flight ___
+
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4f8fbdddf0>
+
+    def test_320b_the_ingest_worker_has_connections_for_every_document_in_flight(settings, monkeypatch):
+        """3: a document in flight holds its session while it converts, its gold takes another; with
+        the widest source both halves of every document fit the ingest worker's pool."""
+        from ffcore.core import db
+>       from ffcore.knowledge import ingest, worker
+
+tests/unit/test_320b_parallel_documents.py:654: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/knowledge/worker.py:199: in <module>
+    class WorkerSettings:
+ffcore/knowledge/worker.py:206: in WorkerSettings
+    redis_settings = _redis_settings()
+                     ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _redis_settings():
+        from arq.connections import RedisSettings
+    
+        url = get_settings().redis_url
+        if url is None:
+>           raise RuntimeError("REDIS_URL is not set; the ingest worker needs Redis")
+E           RuntimeError: REDIS_URL is not set; the ingest worker needs Redis
+
+ffcore/knowledge/worker.py:169: RuntimeError
+_____________ test_337_worker_start_up_logs_the_converter_settings _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4fc16e9550>
+
+    def test_337_worker_start_up_logs_the_converter_settings(monkeypatch):
+>       from ffcore.knowledge import ingest, worker
+
+tests/unit/test_337_converter_limits.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/knowledge/worker.py:199: in <module>
+    class WorkerSettings:
+ffcore/knowledge/worker.py:206: in WorkerSettings
+    redis_settings = _redis_settings()
+                     ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _redis_settings():
+        from arq.connections import RedisSettings
+    
+        url = get_settings().redis_url
+        if url is None:
+>           raise RuntimeError("REDIS_URL is not set; the ingest worker needs Redis")
+E           RuntimeError: REDIS_URL is not set; the ingest worker needs Redis
+
+ffcore/knowledge/worker.py:169: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_320b_parallel_documents.py::test_320b_the_ingest_worker_has_connections_for_every_document_in_flight
+FAILED tests/unit/test_337_converter_limits.py::test_337_worker_start_up_logs_the_converter_settings
+2 failed, 330 passed in 246.14s (0:04:06)

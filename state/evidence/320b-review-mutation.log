@@ -1,0 +1,23 @@
+m00_baseline: SURVIVED | 175 passed in 143.91s (0:02:23)
+m01_leave_not_in_finally: SURVIVED | 175 passed in 260.59s (0:04:20)
+m02_no_my_turn: SURVIVED | 175 passed in 246.35s (0:04:06)
+m03_turn_wait_counts_in_time: KILLED | tests/unit/test_320b_parallel_documents.py:281: AssertionError / FAILED tests/unit/test_320b_parallel_documents.py::test_320b_waiting_for_the_turn_is_not_part_of_the_item_time / 1 failed, 17 passed in 11.67s
+m04_lane_width_ignored: SURVIVED | 175 passed in 157.61s (0:02:37)
+m05_total_width_ignored: KILLED | tests/unit/test_320b_parallel_documents.py:87: AssertionError / FAILED tests/unit/test_320b_parallel_documents.py::test_320b_one_at_a_time_starts_nothing_before_the_item_before_is_recorded / 1 failed in 12.42s
+m06_turnstile_off_by_one: KILLED | tests/unit/test_320b_parallel_documents.py:222: AssertionError / FAILED tests/unit/test_320b_parallel_documents.py::test_320b_the_copy_decision_is_taken_in_the_order_of_the_documents / 1 failed, 12 passed in 17.30s
+m07_due_never_runs: KILLED | tests/unit/test_320b_parallel_documents.py:582: AssertionError / FAILED tests/unit/test_320b_parallel_documents.py::test_320b_the_group_timer_runs_while_several_items_are_in_flight / 1 failed, 28 passed in 19.03s
+m08_feed_no_stopped: KILLED | tests/unit/test_320b_parallel_documents.py:597: AssertionError / FAILED tests/unit/test_320b_parallel_documents.py::test_320b_a_stop_gives_every_item_in_flight_its_end_in_order / 1 failed, 29 passed in 17.26s
+m09_later_not_given_up_on_stop: KILLED | tests/unit/test_320b_parallel_documents.py:598: AssertionError / FAILED tests/unit/test_320b_parallel_documents.py::test_320b_a_stop_gives_every_item_in_flight_its_end_in_order / 1 failed, 29 passed in 19.43s
+m10_drain_rest_skipped: SURVIVED | 175 passed in 183.54s (0:03:03)
+m11_drain_notbegun_offby1: KILLED | tests/unit/test_327_group_embedding.py:541: AssertionError / FAILED tests/unit/test_327_group_embedding.py::test_327_the_items_left_when_the_run_stops_are_given_up_aloud / 1 failed, 58 passed in 26.69s
+m12_halves_width_one: KILLED | tests/unit/test_320b_parallel_documents.py:331: AssertionError / FAILED tests/unit/test_320b_parallel_documents.py::test_320b_the_second_halves_run_side_by_side_and_are_recorded_in_order / 1 failed, 18 passed in 12.70s
+m13_pool_no_grow: KILLED | tests/unit/test_320b_parallel_documents.py:352: AssertionError / FAILED tests/unit/test_320b_parallel_documents.py::test_320b_the_converter_pool_grows_to_the_width_and_converts_side_by_side / 1 failed, 19 passed in 11.03s
+m14_pool_ignores_idle: KILLED | tests/unit/test_320b_parallel_documents.py:373: AssertionError / FAILED tests/unit/test_320b_parallel_documents.py::test_320b_the_converter_pool_grows_to_the_width_and_converts_side_by_side / 1 failed, 19 passed in 17.53s
+m15_pool_dead_back_idle: SURVIVED | 175 passed in 145.66s (0:02:25)
+m16_no_kill_on_error: SURVIVED | 175 passed in 147.92s (0:02:27)
+m17_worker_overflow_default: KILLED | tests/unit/test_320b_parallel_documents.py:670: TypeError / FAILED tests/unit/test_320b_parallel_documents.py::test_320b_the_ingest_worker_has_connections_for_every_document_in_flight / 1 failed, 34 passed in 19.82s
+m18_settle_seconds_include_pause: KILLED | tests/unit/test_320b_parallel_documents.py:284: AssertionError / FAILED tests/unit/test_320b_parallel_documents.py::test_320b_waiting_for_the_turn_is_not_part_of_the_item_time / 1 failed, 17 passed in 9.75s
+m19_want_converters_no_grow: SURVIVED | 175 passed in 157.88s (0:02:37)
+m20_careful_ignored: KILLED | tests/unit/test_320b_parallel_documents.py:635: AssertionError / FAILED tests/unit/test_320b_parallel_documents.py::test_320b_after_a_failure_the_next_recorded_item_is_finished_alone / 1 failed, 32 passed in 16.71s
+m21_slice_last_first: SURVIVED | 175 passed in 173.93s (0:02:53)
+m22_stopped_record_not_suppressed_cancel: SURVIVED | 175 passed in 147.09s (0:02:27)
