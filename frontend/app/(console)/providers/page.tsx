@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useReportError } from "@/components/use-report-error";
+import { VectorStoreInUse } from "@/components/vector-store-in-use";
 import { WriteGate } from "@/components/write-gate";
 import { useDeactivateProvider, useProviders, useUpdateProvider } from "@/lib/api/queries";
 import type { Provider } from "@/lib/api/queries";
@@ -49,6 +50,7 @@ export default function ProvidersPage() {
 
   return (
     <Screen title={t("title")} description={t("description")} action={action}>
+      <VectorStoreInUse />
       {form !== null && <ProviderForm provider={form === "new" ? undefined : form} onDone={() => setForm(null)} />}
       <ListState query={providers} empty={{ title: t("emptyTitle"), body: t("emptyBody") }}>
         {(rows) => (
@@ -72,7 +74,12 @@ export default function ProvidersPage() {
                   <TableCell className="font-mono">{provider.key}</TableCell>
                   <TableCell>{provider.label}</TableCell>
                   <TableCell className="font-mono">{provider.driver}</TableCell>
-                  <TableCell>{provider.domains.map((d) => t(`domainNames.${d}`)).join(", ")}</TableCell>
+                  <TableCell>
+                    {provider.domains.map((d) => t(`domainNames.${d}`)).join(", ")}
+                    {provider.domains.includes("vector") && (
+                      <span className="block text-sm whitespace-normal text-muted-foreground">{t("vectorNoEffect")}</span>
+                    )}
+                  </TableCell>
                   <TableCell>{provider.project_ids.length}</TableCell>
                   <TableCell>
                     <Badge variant={provider.is_active ? "secondary" : "outline"}>

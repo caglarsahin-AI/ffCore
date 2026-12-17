@@ -115,6 +115,9 @@ function LoadedProviderForm({
   const [errors, setErrors] = useState<Errors>({});
   const [result, setResult] = useState<TestResult | null>(null);
 
+  // 10-7: the vector store is an installation setting; a provider for it would have no effect, so
+  // a new one is not offered. An old record keeps its driver while it is edited.
+  const offered = editing ? drivers : drivers.filter((d) => !d.domains.includes("vector"));
   const spec = drivers.find((d) => d.driver === driver);
   const fields = spec?.fields ?? [];
   const pending = create.isPending || update.isPending || setProjects.isPending;
@@ -225,7 +228,7 @@ function LoadedProviderForm({
             <option value="" disabled>
               {t("driverPlaceholder")}
             </option>
-            {drivers.map((d) => (
+            {offered.map((d) => (
               <option key={d.driver} value={d.driver}>
                 {d.driver}
               </option>

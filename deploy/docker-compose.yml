@@ -46,6 +46,8 @@ x-langfuse-depends: &langfuse-depends
 
 # Application environment shared by the backend, workers, migrate and the MCP services.
 x-app-env: &app-env
+  # 10-7: the release the backend says it runs (Installation page).
+  FFCORE_VERSION: ${FFCORE_VERSION:?FFCORE_VERSION tanımlı değil}
   DEPLOY_PROFILE: ${DEPLOY_PROFILE:?DEPLOY_PROFILE tanımlı değil}
   INFERENCE_BACKEND: ${INFERENCE_BACKEND:?INFERENCE_BACKEND tanımlı değil}
   # 04a /readyz compares it with the Ollama models' context_tokens (C13).

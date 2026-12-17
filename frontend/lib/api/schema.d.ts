@@ -173,8 +173,9 @@ export interface paths {
         };
         /**
          * Project readiness checks
-         * @description Model provider assigned, vector provider assigned, project admin present; (03c) at least
-         *     one active limit, at least one active alert rule (the project's or the installation's).
+         * @description Model provider assigned, the installation's vector store answering (`vector_provider`,
+         *     10-7: no provider record decides it), project admin present; (03c) at least one active limit,
+         *     at least one active alert rule (the project's or the installation's).
          */
         get: operations["get_readiness_api_v1_projects__project_id__readiness_get"];
         put?: never;

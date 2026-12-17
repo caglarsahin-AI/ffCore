@@ -29,6 +29,8 @@ from ffcore.api.schemas import (
 )
 from ffcore.core.audit import audited
 from ffcore.core.auth import Actor, require_role, require_superadmin
+from ffcore.core.config import Settings, get_settings
+from ffcore.core.installation import vector_store_state
 from ffcore.models.catalog import Provider, ProviderProject
 from ffcore.models.identity import ASSIGNABLE_ROLES, Project, ProjectMember, User
 from ffcore.services.catalog_events import CatalogChanged, publish_on_commit
@@ -165,9 +167,15 @@ async def delete_project(
 @router.get(
     "/{project_id}/readiness", response_model=ReadinessOut, summary="Project readiness checks"
 )
-async def get_readiness(project_id: UUID, actor: ProjectReader, session: SessionDep):
-    """Model provider assigned, vector provider assigned, project admin present; (03c) at least
-    one active limit, at least one active alert rule (the project's or the installation's)."""
+async def get_readiness(
+    project_id: UUID,
+    actor: ProjectReader,
+    session: SessionDep,
+    settings: Annotated[Settings, Depends(get_settings)],
+):
+    """Model provider assigned, the installation's vector store answering (`vector_provider`,
+    10-7: no provider record decides it), project admin present; (03c) at least one active limit,
+    at least one active alert rule (the project's or the installation's)."""
     from ffcore.models.alerts import AlertRule
     from ffcore.models.quota import Quota
 
@@ -205,8 +213,8 @@ async def get_readiness(project_id: UUID, actor: ProjectReader, session: Session
         ),
         ReadinessCheck(
             key="vector_provider",
-            ok=await provider_with("vector"),
-            detail="An active vector store provider is assigned to the project.",
+            ok=(await vector_store_state(settings)).ok,
+            detail="The installation's vector store answers (one store for every project).",
         ),
         ReadinessCheck(
             key="project_admin",

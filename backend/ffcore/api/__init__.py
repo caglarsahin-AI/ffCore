@@ -15,6 +15,7 @@ from ffcore.api import (
     eval,
     guardrails,
     identity,
+    installation,
     keys,
     knowledge,
     mcp_servers,
@@ -64,6 +65,7 @@ for _module in (
     memories,
     sources,
     identity,  # 17
+    installation,  # 10-7
     channels,  # 15
     widget,  # 15: the widget's unauthenticated embed and token exchange
     channel_actions,  # 15-2: chat channel approval buttons (called by the channel's server)

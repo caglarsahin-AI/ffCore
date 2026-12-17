@@ -28,9 +28,9 @@ PACKAGES = {
     },
     "04a": {
         "version": "0.4a",
-        "description": "Knowledge bases, documents, search, internal embedding and readiness "
-        "(package 04a).",
-        "tags": {"knowledge-bases", "internal", "readiness"},
+        "description": "Knowledge bases, documents, search, internal embedding, readiness "
+        "(package 04a) and what is installed (10-7).",
+        "tags": {"knowledge-bases", "internal", "readiness", "installation"},
     },
     "05a": {
         "version": "0.5a",

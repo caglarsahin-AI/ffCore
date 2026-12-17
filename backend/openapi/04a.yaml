@@ -1,7 +1,8 @@
 openapi: 3.1.0
 info:
   title: FFCore API
-  description: Knowledge bases, documents, search, internal embedding and readiness (package 04a).
+  description: Knowledge bases, documents, search, internal embedding, readiness (package 04a) and what
+    is installed (10-7).
   version: 0.4a
 paths:
   /api/v1/projects/{project_id}/knowledge-bases:
@@ -1084,6 +1085,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorBody'
+  /api/v1/installation:
+    get:
+      tags:
+      - installation
+      summary: Vector store in use, versions and models
+      description: 'Superadmin, or administrator of at least one project. 200 also when a service does
+        not
+
+        answer: its line says so. Nothing can be changed here.'
+      operationId: get_installation_api_v1_installation_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstallationOut'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
   /internal/embed:
     post:
       tags:
@@ -1216,6 +1270,61 @@ components:
       - failed
       - skipped
       title: CheckStatus
+    ComponentVersion:
+      properties:
+        component:
+          type: string
+          enum:
+          - ffcore
+          - postgres
+          - pgvector
+          - qdrant
+          - redis
+          - litellm
+          - langfuse
+          title: Component
+        running:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Running
+          description: What the service reports; null when it is unknown.
+        tested:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tested
+          description: The version this FFCore release is tested with.
+        state:
+          type: string
+          enum:
+          - same
+          - different
+          - unknown
+          - reported
+          title: State
+          description: 'same or different from the tested version; unknown: not read, see reason; reported:
+            there is nothing to compare with (FFCore itself).'
+        reason:
+          anyOf:
+          - type: string
+            enum:
+            - not_configured
+            - unreachable
+            - timeout
+            - refused
+            - version_not_reported
+          - type: 'null'
+          title: Reason
+          description: Why the running version is unknown.
+      type: object
+      required:
+      - component
+      - running
+      - tested
+      - state
+      - reason
+      title: ComponentVersion
     DocumentAttachmentOut:
       properties:
         name:
@@ -1706,6 +1815,60 @@ components:
       description: 'Per gate the counts add up to `documents` (every document is counted once per gate).
 
         Only documents the caller may read are counted and listed (C15).'
+    InstallationOut:
+      properties:
+        vector_store:
+          $ref: '#/components/schemas/VectorStoreState'
+        components:
+          items:
+            $ref: '#/components/schemas/ComponentVersion'
+          type: array
+          title: Components
+        models:
+          $ref: '#/components/schemas/InstalledModels'
+      type: object
+      required:
+      - vector_store
+      - components
+      - models
+      title: InstallationOut
+    InstalledModel:
+      properties:
+        name:
+          type: string
+          title: Name
+        revision:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Revision
+      type: object
+      required:
+      - name
+      - revision
+      title: InstalledModel
+    InstalledModels:
+      properties:
+        embedding:
+          $ref: '#/components/schemas/InstalledModel'
+        rerank:
+          $ref: '#/components/schemas/InstalledModel'
+        ner:
+          anyOf:
+          - $ref: '#/components/schemas/InstalledModel'
+          - type: 'null'
+          description: 'null: no NER model is configured.'
+        stand_ins:
+          type: boolean
+          title: Stand Ins
+          description: 'FAKE_EMBED=1 (tests only): deterministic stand-ins run, not these models.'
+      type: object
+      required:
+      - embedding
+      - rerank
+      - ner
+      - stand_ins
+      title: InstalledModels
     KnowledgeBaseCreate:
       properties:
         key:
@@ -2574,3 +2737,28 @@ components:
       - outcome
       - document
       title: UploadedDocument
+    VectorStoreState:
+      properties:
+        backend:
+          type: string
+          enum:
+          - pgvector
+          - qdrant
+          title: Backend
+        ok:
+          type: boolean
+          title: Ok
+          description: The store answers.
+        code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Code
+          description: Why not, e.g. vector_store_unavailable.
+      type: object
+      required:
+      - backend
+      - ok
+      - code
+      title: VectorStoreState
+      description: The one store of the installation, chosen by VECTOR_BACKEND for every project.
