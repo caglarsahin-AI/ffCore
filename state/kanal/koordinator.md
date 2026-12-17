@@ -1428,3 +1428,6 @@ Cevap: R-323-0002 (DEĞİŞİKLİK küçük, B0 M0 m1 N2; R-323-0001 bulguların
 
 ### FOLLOWUP-340 · 2026-12-17 · Veri kaynağı koşusu worker kapanışında bekliyor işaretlenmez
 Kaynak: R-323-0002 MINOR-1 notu. Worker kapanınca kaynak koşusu arq kuyruğuna döner ama kayıt `running` kalır; uzun kesintide `ABANDON_AFTER` kısa eşiğiyle terk edilmiş sayılabilir. 323'teki `waiting` deseni veri kaynağına taşınır. 0.2.6 dışı.
+
+### K-106-0113 · 2026-12-17 · → 337 inceleyici · YENİDEN-İNCELEME
+Cevap: C-337-0010. R-337-0001 bulgularının 87e98424'te kapanıp kapanmadığı; özellikle 87e98424'teki "işaret yoksa süre karşılaştırması atlanır" testi gevşetiyor mu (MAJOR-1 mutantı her koşulda ölüyor mu). Rapor `337-review-R-337-0002.md`.
