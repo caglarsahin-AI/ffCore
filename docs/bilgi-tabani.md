@@ -325,8 +325,10 @@ environment), next to the environment's value.
   (`set_convert_threads` / `reset_convert_threads`) with the old and the new value and their source.
 - *When:* the ingest worker reads the value before every file it converts; no restart. A file being
   converted finishes with its value. When the value differs from the running converters', those
-  processes are closed after their files and new ones are started with the new value; each loads
-  its models again once (about a minute). With the same value nothing is reloaded.
+  processes are closed after their files (an idle one at once) and new ones are started with the
+  new value; each loads its models again once (about a minute). The new ones wait for places, so
+  no more processes are alive than documents converted at once (docs/kurulum.md, "Ingest worker
+  memory"). With the same value nothing is reloaded.
   Files converted at the same time around a change (several documents in parallel) use the value
   read last: a file that read the old value before the change converts with the new one, so the
   process is not replaced back and forth. A file whose converter process was closed meanwhile asks

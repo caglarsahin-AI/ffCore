@@ -63,8 +63,8 @@ stop they are not counted and the next run does them again). Each document conve
 own converter process with its models: the worker's memory grows with the largest value of the
 installation's sources (docs/kurulum.md, "Ingest worker memory"). The first run that asks for more
 documents at once than any before replaces the worker's converter processes with that many, after
-the files they are converting; the new ones load their models once (about a minute each). A
-smaller value later keeps the larger set.
+the files they are converting; the new ones load their models once (about a minute each) and never
+add to the old ones beyond that many. A smaller value later keeps the larger set.
 
 **Items that fail in silver or gold (04-8).** A document that did not get into the search is an
 error of the run with its code, and is not counted as added or updated. What happens next depends

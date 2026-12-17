@@ -62,6 +62,11 @@ once); 0.3 GB is the worker's own process; 1.2 is the 20 % headroom of docs/dona
 | 4 | 22g |
 | 8 | 44g |
 
+N is also the most converter processes alive at once when the processes are replaced: a new
+thread count from the console, or a source with a larger value, closes the running ones after their
+files, and a file of the new value waits for a place instead of adding a process (R-339-0004). Each
+new process loads its models again once (about a minute).
+
 The compose default is 17g, for the default 3. A limit that is too small does not lose documents
 in silence: the kernel kills a converter process, its document fails with `worker_died`, the
 others go on. On a machine where the memory is not there, lower the sources' value (the console's

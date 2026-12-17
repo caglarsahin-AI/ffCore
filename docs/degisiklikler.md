@@ -75,7 +75,8 @@ if anything.
   3; the table in docs/kurulum.md gives it for 1 to 8. A limit too small fails the document whose
   converter is killed with `worker_died`, never in silence. The first run with more documents at
   once than any before starts that many converter processes after the running files end; each
-  loads its models once. With FOLLOWUP-339 a document whose converter was closed twice by a new
+  loads its models once. Also while processes are replaced, no more are alive than the documents
+  at once, so the memory limit above holds (R-339-0004). With FOLLOWUP-339 a document whose converter was closed twice by a new
   thread count fails with `convert_pool_closed`.
 - **Removed:** `CONVERT_PARALLELISM` (it was never read). A worker or API that still finds it in
   its environment logs `convert_parallelism_unused` once at start; take the line out.
