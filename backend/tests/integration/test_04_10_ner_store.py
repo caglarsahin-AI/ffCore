@@ -14,10 +14,10 @@ from ffcore.knowledge import ingest, ingest_mask, jobs, ner_store
 from tests.integration import sources_support
 from tests.integration.engines import worker_engine
 from tests.integration.sources_support import (
-    API,
     create_fs_source,
     document_text,
     drain,
+    sources_url,
     sync,
     write_tree,
 )
@@ -133,12 +133,17 @@ def test_04_10_the_table_holds_no_text_name_or_plain_hash(world, pg):
 
 def test_04_10_a_deleted_document_leaves_nothing_that_leads_to_it(world, pg):
     w = world
-    (document_id, sha256, text_hash) = pg.execute(
-        "SELECT id, sha256, text_hash FROM documents WHERE kb_id = %s LIMIT 1", (w["kb"],)
+    document_id, sha256, text_hash = pg.execute(
+        "SELECT id, sha256, text_hash FROM documents"
+        " WHERE kb_id = %s AND filename LIKE '%%izin-1%%'",
+        (w["kb"],),
     ).fetchone()
-    url = f"{API}/projects/{w['project']}/knowledge-bases/{w['kb']}/documents/{document_id}"
-    gone = w["admin"].delete(url)
-    assert gone.status_code == 204, gone.text
+    (w["root"] / "izin-1.md").unlink()
+    w["admin"].patch(sources_url(w, f"/{w['source']}"), json={"prune_max_ratio": 1.0})
+    sync(w, w["source"])
+    drain(w)
+    left = "SELECT count(*) FROM documents WHERE id = %s AND deleted_at IS NULL"
+    assert pg.execute(left, (document_id,)).fetchone()[0] == 0
     kept = " ".join(str(r[0]) for r in pg.execute("SELECT t::text FROM ner_results t"))
     for trace in (str(document_id), document_id.hex, sha256, text_hash, "izin-", "Ayşe"):
         assert trace not in kept
@@ -180,14 +185,13 @@ def test_04_10_unread_results_are_removed_and_read_ones_stay(world, pg):
     assert purge() == 0
     sync(w, w["source"], layer="silver", mode="full")  # reads them: their time starts again
     drain(w)
+    # The title is masked when the document is registered, so its row was not read here.
     young = "SELECT count(*) FROM ner_results WHERE last_used_at > now() - interval '1 hour'"
-    assert pg.execute(young).fetchone()[0] == total
-    pg.execute(
-        "UPDATE ner_results SET last_used_at = now() - interval '91 days'"
-        " WHERE key <> (SELECT min(key::text)::bytea FROM ner_results)"
-    )
-    assert purge() == total - 1
-    assert pg.execute("SELECT count(*) FROM ner_results").fetchone()[0] == 1
+    read = pg.execute(young).fetchone()[0]
+    assert 0 < read < total
+    pg.execute("UPDATE ner_results SET last_used_at = last_used_at - interval '2 days'")
+    assert purge() == total - read
+    assert pg.execute("SELECT count(*) FROM ner_results").fetchone()[0] == read
 
 
 def test_04_10_migration_round_trip(scratch_db):
