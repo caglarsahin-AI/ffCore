@@ -1,0 +1,5 @@
+1 file left unchanged
+All checks passed!
+FAILED tests/unit/test_320b_parallel_documents.py::test_320b_the_ingest_worker_has_connections_for_every_document_in_flight
+FAILED tests/unit/test_337_converter_limits.py::test_337_worker_start_up_logs_the_converter_settings
+2 failed, 373 passed, 3780 deselected in 272.43s (0:04:32)

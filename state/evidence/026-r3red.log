@@ -1,0 +1,10 @@
+1 file already formatted
+E       AssertionError: the second try's process was left alive
+E       AssertionError: the text-layer read's process was left alive
+E       AssertionError: the dead converter's group got no kill
+E       AssertionError: the converter's child outlived it
+FAILED tests/unit/test_026_pool_contract.py::test_026_a_second_try_that_raises_stops_its_process_and_frees_its_place
+FAILED tests/unit/test_026_pool_contract.py::test_026_a_text_layer_read_that_raises_stops_its_process
+FAILED tests/unit/test_026_pool_contract.py::test_026_a_dead_converter_s_group_is_killed_before_it_is_reaped
+FAILED tests/unit/test_026_pool_contract.py::test_026_a_child_of_a_dead_converter_does_not_outlive_it
+4 failed, 16 passed in 12.05s

@@ -30,3 +30,6 @@ Yigin: ffcore-026 · 172.16.126.0/24, 0.0.0-main, --no-build --pull never, --pro
 
 ### T-026-0007..0008 · 2026-12-17 · → koordinator · ACK + DURUM
 Paket: 0.2.6-birlesik · (Koordinatör işledi.) A uygulandı: kaynak bağlama compose dosyaları scratch'te; ffcore imajlı tüm servislere bağlandı. R-339-0004 düzeltmesi yan worktree'de: 79134d93 test (6 kırmızı), f896c140 style, 1a235db1 fix (paylaşılan ProcessBudget, kapalı havuza dönen süreç hemen stop, close beklemez), de360853 docs. Dört env modu 151 geçti/2 düştü (REDIS_URL import anında; FOLLOWUP-342). 142/142 compose tools ile (OIDC_ISSUER boş). Integration llmaas %78; bitince uç de360853'e, ilgili kapılar yeniden.
+
+### T-026-0009 · 2026-12-18 · → koordinator · DURUM
+Paket: 0.2.6-birlesik · (Koordinatör işledi.) Yan worktree ucu c01cdc93: fbb0441c docs (R-320b-0001 m2 durma beklemesi, m3 veri-kaynaklari, m4 Database connections, max_connections 200 önerisi), f2efb795 test (4 kırmızı), 1ffdc559 fix (`_owned`, `kill_group` join öncesi), c01cdc93 docs (NIT-3). r3green birim 373 geçti/2 bilinen. P2 uçta iki profil `pids []`. Integration llmaas %92.

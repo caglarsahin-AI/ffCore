@@ -1526,3 +1526,6 @@ Cevap: R-320b-0001 (B0 M0 m6 N5; birim+contract 332/332 ×2; mutasyon 13/22). Ko
 
 ### K-106-0144 · 2026-12-17 · → rel-026 · R-339-0005 APPROVE + ÜÇ KÜÇÜK DÜZELTME
 Cevap: R-339-0005 (APPROVE B0 M0 m1 N3; tepe ≤ size üç durumda, süren dosya kesilmez, bütçe sızıntısı yok, §5 retry yolu kapalı: close sonrası canlı 0). Birleşik dalda: NIT-1 ikinci denemede beklenmeyen istisnada süreç stop + bütçe iadesi (tavanı korur), MINOR-1 `_died` içinde killpg join'den önce, NIT-3 degisiklikler.md:79. NIT-2 (bütçe beklemesi logu) FOLLOWUP-343'e.
+
+### K-106-0145 · 2026-12-18 · → rev339 · R-339-0006 KISA FARK KONTROLÜ
+de360853..c01cdc93: NIT-1 used == live, kill_group güvenliği, docs bağlantı sayıları. Yalnız birim.

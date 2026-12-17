@@ -1,0 +1,64 @@
+"""R-320b-0001 P2 rerun on the combined tip: closing a pool while a file converts leaves no process."""
+
+import threading
+import time
+
+from ffcore.knowledge.convert.workers import PersistentPool, PoolClosed
+
+TARGET = "tests.unit._convert_targets_parallel:target"
+
+
+def _run(pool, path, out):
+    try:
+        out["r"] = pool.convert(path)
+    except PoolClosed as exc:
+        out["r"] = exc
+
+
+def _probe(tmp_path, body):
+    warm = tmp_path / "w.txt"
+    warm.write_text("0.05")
+    slow = tmp_path / "s.txt"
+    slow.write_text(body)
+    pool = PersistentPool(timeout=60, name="probe026", target=TARGET, start_timeout=120)
+    pool.convert(warm)  # no longer fresh: a crash gets one fresh-process try
+    out = {}
+    t = threading.Thread(target=_run, args=(pool, slow, out))
+    t.start()
+    time.sleep(0.6)
+    pool.close()
+    t.join()
+    left = pool.pids()
+    r = out["r"]
+    print("P2", body, "result", getattr(r, "status", type(r).__name__), "pids after close", left)
+    return left
+
+
+def test_p2_close_while_converting_leaves_no_process(tmp_path):
+    assert _probe(tmp_path, "2.0") == []
+
+
+def test_p2_crash_after_close_starts_no_process(tmp_path):
+    """The retry path of the reviewer's m1: the busy process dies after the close."""
+    import os
+
+    pool_dir = tmp_path
+    warm = pool_dir / "w.txt"
+    warm.write_text("0.05")
+    path = pool_dir / "c.txt"
+    path.write_text("1.2")
+    pool = PersistentPool(timeout=60, name="probe026c", target=TARGET, start_timeout=120)
+    pool.convert(warm)
+    out = {}
+    t = threading.Thread(target=_run, args=(pool, path, out))
+    t.start()
+    time.sleep(0.6)
+    pool.close()
+    # kill the busy process after the close, as the old close or the memory killer would
+    for pid in pool.pids():
+        os.kill(pid, 9)
+    t.join()
+    left = pool.pids()
+    r = out["r"]
+    print("P2-crash result", getattr(r, "status", type(r).__name__), "pids after close", left)
+    assert left == []
