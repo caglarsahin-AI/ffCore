@@ -1,0 +1,365 @@
+"""320b with the database: a data source's documents several at a time, with the same result.
+
+`data_sources.parallel_documents` (1..8, default 3, existing sources included) is how many
+documents of the source a silver or gold run works on at once; a knowledge base rebuild takes the
+value of each document's source, 1 for a document without one. With 1 and with 3 the same corpus
+ends with the same document states, chunks, vectors and copy decisions (`duplicate_of`); the
+counters `reused` and `embedded` may split differently (a chunk's vector is taken over from
+another document only once that one is written), the vectors are the same.
+"""
+
+import asyncio
+import logging
+import time
+import uuid
+
+import pytest
+
+from ffcore.knowledge import embed_group, ingest, jobs
+from ffcore.sources import engine
+from tests.converters import convert_without_weights
+from tests.integration import sources_support
+from tests.integration.engines import worker_engine
+from tests.integration.sources_support import (
+    create_fs_source,
+    document_text,
+    drain,
+    runs,
+    sources_url,
+    sync,
+    write_tree,
+)
+
+src_world = sources_support.src_world
+
+# Two pairs of copies: the copy decision depends on which of the two was decided first.
+TEXTS = {
+    **{f"b{n:02d}.md": document_text(f"Belge {n}", f"isaret{n}x") for n in range(10)},
+    "c01.md": document_text("Kopya", "ayni metin bir"),
+    "c02.md": document_text("Kopya", "ayni metin bir"),
+    "d01.md": document_text("Ikinci kopya", "ayni metin iki"),
+    "d02.md": document_text("Ikinci kopya", "ayni metin iki"),
+}
+
+
+def in_worker(w, work):
+    async def go():
+        async with worker_engine(w["database_url"]):
+            return await work()
+
+    return asyncio.run(go())
+
+
+def load(w, width, files=TEXTS):
+    write_tree(w["root"], files)
+    source = create_fs_source(w, schedule={"kind": "manual"}, parallel_documents=width)
+    assert source["parallel_documents"] == width
+    response = w["admin"].put(
+        sources_url(w, f"/{source['id']}/acl-mappings"),
+        json={"mappings": [{"external_group": "*", "role": "analyst"}]},
+    )
+    assert response.status_code == 200, response.text
+    sync(w, source["id"])
+    drain(w)
+    return source
+
+
+def set_width(w, source, width):
+    response = w["admin"].patch(
+        sources_url(w, f"/{source['id']}"), json={"parallel_documents": width}
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["parallel_documents"] == width
+
+
+def snapshot(pg, kb):
+    """Everything a run decides, by file name: state, copy, chunks with their vectors."""
+    names = dict(
+        pg.execute(
+            "SELECT id, filename FROM documents WHERE kb_id = %s AND deleted_at IS NULL", (kb,)
+        ).fetchall()
+    )
+    documents = {
+        filename: (status, (error or "").split(":")[0], names.get(duplicate_of), text_hash)
+        for filename, status, error, duplicate_of, text_hash in pg.execute(
+            "SELECT filename, status, error, duplicate_of, text_hash FROM documents"
+            " WHERE kb_id = %s AND deleted_at IS NULL",
+            (kb,),
+        ).fetchall()
+    }
+    chunks = sorted(
+        pg.execute(
+            "SELECT d.filename, c.ordinal, c.text, c.chunk_status, c.embedding::text,"
+            " c.sparse::text"
+            " FROM chunks c JOIN documents d ON d.id = c.document_id"
+            " WHERE c.kb_id = %s AND d.deleted_at IS NULL",
+            (kb,),
+        ).fetchall()
+    )
+    return documents, chunks
+
+
+def silver_run(w, source, mode="full"):
+    sync(w, source["id"], layer="silver", mode=mode)
+    drain(w)
+    return [r for r in runs(w, source["id"]) if r["layer"] == "silver"][0]
+
+
+# --- the field --------------------------------------------------------------------------------
+
+
+def test_320b_a_new_source_works_on_three_documents_at_once(src_world):
+    w = src_world
+    source = create_fs_source(w, schedule={"kind": "manual"})
+    assert source["parallel_documents"] == 3
+    got = w["admin"].get(sources_url(w, f"/{source['id']}")).json()
+    assert got["parallel_documents"] == 3
+
+
+def test_320b_an_existing_source_gets_three(src_world, pg):
+    """The migration's default: a row written without the column (as before 320b) holds 3."""
+    w = src_world
+    source = create_fs_source(w, schedule={"kind": "manual"})
+    default = pg.execute(
+        "SELECT column_default, is_nullable FROM information_schema.columns"
+        " WHERE table_name = 'data_sources' AND column_name = 'parallel_documents'"
+    ).fetchone()
+    assert default == ("3", "NO")
+    pg.execute(
+        "UPDATE data_sources SET parallel_documents = DEFAULT WHERE id = %s", (source["id"],)
+    )
+    assert w["admin"].get(sources_url(w, f"/{source['id']}")).json()["parallel_documents"] == 3
+
+
+@pytest.mark.parametrize("value", [0, 9])
+def test_320b_out_of_one_to_eight_is_refused(src_world, pg, value):
+    w = src_world
+    body = {
+        "key": "disi",
+        "name": "x",
+        "kb_id": w["kb"],
+        "kind": "fs",
+        "config": {"root": "paylasim"},
+    }
+    response = w["super"].post(sources_url(w), json={**body, "parallel_documents": value})
+    assert response.status_code == 422
+    source = create_fs_source(w, schedule={"kind": "manual"})
+    response = w["admin"].patch(
+        sources_url(w, f"/{source['id']}"), json={"parallel_documents": value}
+    )
+    assert response.status_code == 422
+    with pytest.raises(Exception, match="parallel_documents"):
+        pg.execute(
+            "UPDATE data_sources SET parallel_documents = %s WHERE id = %s", (value, source["id"])
+        )
+
+
+def test_320b_it_changes_on_a_source_that_has_read(src_world):
+    """Unlike the text filter, it is how a run works, not what it writes: it changes any time."""
+    w = src_world
+    source = load(w, 1, {"b00.md": TEXTS["b00.md"]})
+    got = w["admin"].get(sources_url(w, f"/{source['id']}")).json()
+    assert got["text_filter_locked"] is True
+    set_width(w, source, 5)
+
+
+# --- the same result with 1 and with 3 --------------------------------------------------------
+
+
+def test_320b_one_and_three_give_the_same_documents_chunks_vectors_and_copies(src_world, pg):
+    w = src_world
+    source = load(w, 1)
+    first = snapshot(pg, w["kb"])
+    documents, chunks = first
+    assert len(documents) == len(TEXTS)
+    assert documents["c02.md"][2] == "c01.md" and documents["c01.md"][2] is None
+    assert documents["d02.md"][2] == "d01.md" and documents["d01.md"][2] is None
+    # The same corpus again, with one and with three at a time: the same everything.
+    assert silver_run(w, source)["status"] == "completed"
+    one = snapshot(pg, w["kb"])
+    set_width(w, source, 3)
+    assert silver_run(w, source)["status"] == "completed"
+    three = snapshot(pg, w["kb"])
+    assert three == one == first
+
+
+@pytest.mark.parametrize("layer", ["silver", "gold"])
+def test_320b_a_rebuild_with_three_gives_what_one_gives(src_world, pg, layer):
+    w = src_world
+    source = load(w, 1)
+    config = w["settings"]
+
+    def rebuild():
+        options = {"convert": convert_without_weights} if layer == "silver" else {}
+        return in_worker(
+            w,
+            lambda: getattr(ingest, f"reindex_{layer}")(
+                uuid.UUID(w["kb"]),
+                full=True,
+                settings=config,
+                store=jobs.get_vector_store(config),
+                embed_client=ingest.LocalEmbedClient(config),
+                **options,
+            ),
+        )
+
+    one = rebuild()
+    before = snapshot(pg, w["kb"])
+    set_width(w, source, 3)
+    three = rebuild()
+    assert snapshot(pg, w["kb"]) == before
+    assert (three.documents, three.failed) == (one.documents, one.failed) == (len(TEXTS), 0)
+    # The split between reused and embedded may differ; the sum is the same chunks.
+    assert three.reused + three.embedded == one.reused + one.embedded
+
+
+def slow_first_copies(monkeypatch, seconds=1.0):
+    """The first copy of each pair converts slowly: with three at a time its later twin would
+    otherwise decide first, and be the one the other is a copy of."""
+
+    def convert(path, filename, settings):
+        if filename.endswith(("c01.md", "d01.md")):
+            time.sleep(seconds)
+        return convert_without_weights(path, filename, settings)
+
+    monkeypatch.setattr(sources_support, "convert_without_weights", convert)
+    return convert
+
+
+def test_320b_a_copy_decided_side_by_side_is_the_one_of_one_at_a_time(src_world, pg, monkeypatch):
+    w = src_world
+    slow_first_copies(monkeypatch)
+    load(w, 3)
+    documents, _ = snapshot(pg, w["kb"])
+    assert documents["c02.md"][2] == "c01.md" and documents["c01.md"][2] is None
+    assert documents["d02.md"][2] == "d01.md" and documents["d01.md"][2] is None
+    assert {state for state, *_ in documents.values()} == {"indexed"}
+
+
+def test_320b_a_kb_rebuild_decides_copies_in_order_too(src_world, pg, monkeypatch):
+    w = src_world
+    load(w, 3)
+    before = snapshot(pg, w["kb"])
+    convert = slow_first_copies(monkeypatch)
+    config = w["settings"]
+    in_worker(
+        w,
+        lambda: ingest.reindex_silver(
+            uuid.UUID(w["kb"]),
+            full=True,
+            settings=config,
+            store=jobs.get_vector_store(config),
+            embed_client=ingest.LocalEmbedClient(config),
+            convert=convert,
+        ),
+    )
+    assert snapshot(pg, w["kb"]) == before
+
+
+def test_320b_a_kb_rebuild_takes_each_documents_source_value_and_one_without(src_world, pg):
+    w = src_world
+    source = load(w, 4, {"b00.md": TEXTS["b00.md"], "b01.md": TEXTS["b01.md"]})
+    ids = [i for (i,) in pg.execute("SELECT id FROM documents WHERE kb_id = %s", (w["kb"],))]
+    lanes = in_worker(w, lambda: ingest.document_lanes(uuid.UUID(w["kb"])))
+    assert {lanes[i] for i in ids} == {(uuid.UUID(source["id"]), 4)}
+    assert lanes.get(uuid.uuid4(), ingest.ahead.ONE) == ingest.ahead.ONE
+
+
+# --- what a run guarantees, three at a time ----------------------------------------------------
+
+
+def test_320b_a_failing_document_fails_alone(src_world, pg, monkeypatch):
+    w = src_world
+    real = ingest.LocalEmbedClient.embed
+
+    async def embed(client, texts):
+        if any("isaret4x" in t for t in texts):
+            raise RuntimeError("internal embed failed: 500")
+        return await real(client, texts)
+
+    monkeypatch.setattr(ingest.LocalEmbedClient, "embed", embed)
+    source = load(w, 3)
+    documents, _ = snapshot(pg, w["kb"])
+    assert documents["b04.md"][:2] == ("failed", "embedding_failed")
+    assert {d[0] for name, d in documents.items() if name != "b04.md"} == {"indexed"}
+    run = [r for r in runs(w, source["id"]) if r["layer"] == "silver"][0]
+    assert (run["listed"], len(run["errors"])) == (len(TEXTS), 1)
+
+
+def test_320b_infrastructure_errors_in_a_row_stop_the_run(src_world, pg, monkeypatch):
+    w = src_world
+
+    async def down(client, texts):
+        raise ingest.EmbeddingFailed("embedding service down")
+
+    write_tree(w["root"], TEXTS)
+    monkeypatch.setattr(ingest.LocalEmbedClient, "embed", down)
+    source = create_fs_source(w, schedule={"kind": "manual"}, parallel_documents=3)
+    sync(w, source["id"])
+    drain(w)
+    run = [r for r in runs(w, source["id"]) if r["layer"] == "silver"][0]
+    assert run["status"] == "failed"
+    # Five recorded in a row, then nothing more is started; the ones begun beside them end but
+    # are not counted, and the next run takes them again.
+    assert run["listed"] == ingest.MAX_INFRASTRUCTURE_ERRORS
+    open_items = pg.execute(
+        "SELECT count(*) FROM source_items WHERE data_source_id = %s AND silver_hash IS NULL",
+        (source["id"],),
+    ).fetchone()[0]
+    assert open_items == len(TEXTS)
+
+
+def test_320b_a_cancel_finishes_the_begun_ones_and_starts_no_more(src_world, pg, monkeypatch):
+    w = src_world
+    write_tree(w["root"], TEXTS)
+    source = create_fs_source(w, schedule={"kind": "manual"}, parallel_documents=3)
+    sync(w, source["id"])
+    asked = 0
+    real = engine._cancel_requested
+
+    async def cancel(run_id):
+        nonlocal asked
+        asked += 1
+        return asked >= 2 or await real(run_id)
+
+    monkeypatch.setattr(engine, "_cancel_requested", cancel)
+    drain(w)
+    run = [r for r in runs(w, source["id"]) if r["layer"] == "silver"][0]
+    assert run["status"] == "cancelled"
+    done = pg.execute(
+        "SELECT count(*) FROM documents WHERE kb_id = %s AND status = 'indexed'", (w["kb"],)
+    ).fetchone()[0]
+    # Every begun document was finished and counted; none after them was begun.
+    assert run["listed"] == done < len(TEXTS)
+    assert done <= 2 + 3
+
+
+def test_320b_slices_go_on_where_they_stood(src_world, pg, monkeypatch):
+    w = src_world
+    monkeypatch.setattr(jobs, "SLICE_S", 0)
+    source = load(w, 3)
+    run = [r for r in runs(w, source["id"]) if r["layer"] == "silver"][0]
+    assert run["status"] == "completed"
+    assert (run["listed"], run["added"]) == (len(TEXTS), len(TEXTS))
+    documents, _ = snapshot(pg, w["kb"])
+    assert len(documents) == len(TEXTS)
+    assert {d[0] for d in documents.values()} == {"indexed"}
+
+
+def test_320b_one_timing_line_a_document(src_world, pg, caplog):
+    w = src_world
+    w["settings"] = w["settings"].model_copy(update={"ingest_step_timing": True})
+    with caplog.at_level(logging.INFO, logger="ffcore.knowledge.ingest"):
+        load(w, 3)
+    steps = [r.getMessage() for r in caplog.records if r.getMessage().startswith("ingest_steps ")]
+    assert len(steps) == len(TEXTS)
+    assert len({line.split()[1] for line in steps}) == len(TEXTS)
+
+
+def test_320b_the_group_wait_still_bounds_a_silver_group(src_world, pg, monkeypatch):
+    """327's limit (K-106-0076) with three at a time: a group is sent at the latest after it."""
+    w = src_world
+    monkeypatch.setattr(embed_group, "GROUP_WAIT_S", 0)
+    load(w, 3)
+    documents, _ = snapshot(pg, w["kb"])
+    assert {d[0] for d in documents.values()} == {"indexed"}
