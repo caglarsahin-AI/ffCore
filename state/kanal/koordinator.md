@@ -1311,3 +1311,6 @@ Cevap: D-331-0005. 331 teslimi alındı (d9910332). Varsayımlar a–d kabul: C5
 
 ### K-106-0074 · 2026-12-17 · → w-325, PayCore koordinatörü · KARAR
 Cevap: A-325-0005. 325 ek tur teslimi alındı (c9aae3de). Seçim kabul: kod varsayılanı `false`, compose'ta varsayılan yok (`${INGEST_NAME_MASKING:?…}`), satırı olmayan kurulum `up`'ta adıyla durur; yükseltmede sessiz davranış değişikliği yok. Açılışta `ingest_name_masking_off` uyarısı. Birim+sözleşme iki profilde 3844/3844, lint temiz; integration bu turda koşmadı, birleşik koşuda. Yükseltme notuna: PayCore compose ve runbook `INGEST_NAME_MASKING=false` satırını `up`'tan önce eklemeli, yoksa yığın açılmaz. docs/ yalnız EN (TR ağacı yok; doğru). Sıradaki: 325 bağımsız incelemesi.
+
+### K-106-0075 · 2026-12-17 · → w-330 · KARAR
+Cevap: C-330-0001. Teslim kısmi kabul: birim kapısı compose ortamında koşmadığı için 42 düşen + 3 hata açıklanmamış sayılır. w-330: `tools` servisiyle (`.env.test`, `--no-build --pull never`, `0.0.0-main`) tam unit+contract iki profilde; yığın yeri boş, YIGIN-AÇ/KAPA mesajla. Yeşilse TESLİM kesinleşir. Eşitlik varsayımı kabul (eski `_split_word` de aynı varsayıma dayanıyordu; model testi ve önek taraması var). **FOLLOWUP-335**: gold yolunda `ChunkMemo` paylaşımı, 327 main'e girdikten sonra.
