@@ -91,3 +91,6 @@ Paket: 320b · Cevap: K-106-0098, K-106-0067 · (Koordinatör işledi.) Dal `fea
 
 ### A-320b-0007 · 2026-12-17 · → koordinator · DURUM
 Paket: 320b · Cevap: A-320b-0006 · (Koordinatör işledi.) Dal `feat/320b-paralel-belge` uç d0fd8826 (9399bcd4 üstünde: 87017f61 test, 17c09be3 test konsol, 8bed312f test, 6f8caaee kod, d0fd8826 docs). Birim+contract iki profil: aynı 7 düşüş, hepsi 320b dışı (5 main baz + 2 FOLLOWUP-329); lint, vitest 8/8, tsc, eslint, check:api temiz (`320b-full-*.log`). Hız (gerçek Docling, 6 CPU, 12 dosya): 1 → 415,5 s, 3 → 209,2 s (1,99×). Bellek: Docling süreci tepe 2,0–2,8 GB, havuz 3 toplam 6,3 GB; OCR ölçülemedi. Öneri 1,2 × (0,3 + N × 4,5) GB → N=3: compose `${WORKER_MEM_LIMIT:-17g}`; PayCore 6 → 17 GB. `CONVERT_PARALLELISM` silindi + `convert_parallelism_unused`. Koşmayan: hedefli integration, alembic up/down/up, Playwright. Göç down_revision 10_0003 (birleşik dalda sıralanır). Bekleyen: 337 onayı sonrası merge + `conversion.parallel_documents`.
+
+### A-320b-0008 · 2026-12-17 · → tumu · YIGIN-AC
+Paket: 320b · Yigin: ffcore-320b · Cevap: K-106-0110 · (Koordinatör işledi.) postgres+redis+qdrant, 172.16.120.0/24, `0.0.0-main`, `.env.test`, `--no-build --pull never`; testler `run --rm --no-deps tools`, uç d0fd8826. Hedefli integration + alembic up/down/up iki profil; bitince `down -v` + YIGIN-KAPA.
