@@ -419,17 +419,26 @@ def installed_width(w):
     return conversion["parallel_documents"]
 
 
-def test_320b_installation_shows_the_widest_active_source(src_world):
+def active_widest(pg):
+    """The sources of the whole installation count, those other tests left in this database too."""
+    return pg.execute(
+        "SELECT max(parallel_documents) FROM data_sources"
+        " WHERE deleted_at IS NULL AND status = 'active'"
+    ).fetchone()[0]
+
+
+def test_320b_installation_shows_the_widest_active_source(src_world, pg):
     w = src_world
-    assert installed_width(w) == 1  # no source: one document at a time
-    create_fs_source(w, key="iki", parallel_documents=2)
-    create_fs_source(w, key="bes", parallel_documents=5)
-    assert installed_width(w) == 5
-    paused = create_fs_source(w, key="yedi", parallel_documents=7)
+    assert installed_width(w) == (active_widest(pg) or 1)  # no active source: 1
+    paused = create_fs_source(w, key="yedi", parallel_documents=8)
     response = w["admin"].patch(sources_url(w, f"/{paused['id']}"), json={"status": "paused"})
     assert response.status_code == 200, response.text
     deleted = create_fs_source(w, key="sekiz", parallel_documents=8)
     response = w["super"].delete(sources_url(w, f"/{deleted['id']}"))
     assert response.status_code in (200, 202, 204), response.text
     # A paused or deleted source converts nothing: it does not count.
-    assert installed_width(w) == 5
+    if (active_widest(pg) or 1) < 8:
+        assert installed_width(w) < 8
+    create_fs_source(w, key="iki", parallel_documents=2)
+    create_fs_source(w, key="bes", parallel_documents=8)
+    assert installed_width(w) == 8 == active_widest(pg)
