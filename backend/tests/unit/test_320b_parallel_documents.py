@@ -667,5 +667,4 @@ def test_320b_the_ingest_worker_has_connections_for_every_document_in_flight(set
 
     monkeypatch.setattr(models, "missing", lambda *a: [])
     run(worker.startup({}))
-    base = 5  # SQLAlchemy's pool_size
-    assert base + seen["max_overflow"] >= 2 * ahead.MAX_PARALLEL_DOCUMENTS + 4
+    assert db.POOL_SIZE + seen["max_overflow"] >= 2 * ahead.MAX_PARALLEL_DOCUMENTS + 4
