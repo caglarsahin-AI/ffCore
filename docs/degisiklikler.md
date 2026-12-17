@@ -23,14 +23,21 @@ if anything.
   (`text_filter_mismatch`) nor a silver reindex (`prsim_requires_ner`) refuses records that asked
   `pii_ner`. The registration rule for personnel data, the regex mask, `Ek <n>`, the egress mask
   and the customer-data stop stay.
+- **Changed:** the value is `true` or `false` only (`1`, `yes`, `on`, `TRUE` stop the start-up).
+  A process with `false` while another service says `true` does not ingest: an ingest job waits
+  and is tried again, `ingest-raw` stops with `ingest_name_masking_mismatch`. The console's source
+  form says when a `pii_ner` source is converted without names masked.
 - **Unchanged:** with `true` nothing changes compared with 0.2.5.
 - **Upgrading:** add the line to the environment file before `up`; without it compose stops.
   `INGEST_NAME_MASKING=true` keeps the behaviour of 0.2.5 (names masked) and needs nothing else.
-  `false` turns names off: restart backend, worker and sync-worker together (the compose file passes the value to all
-  three; another compose file must pass it to each of them). No raw data is downloaded again:
+  `false` turns names off: restart backend, worker and sync-worker together (the compose file
+  passes the value to all three; another compose file must pass it to each of them). No raw data is downloaded again:
   existing documents take the value at their first silver conversion (silver run with
   **All documents**, rebuild or `make reindex LAYER=silver`), and their chunks and vectors are
-  computed again then; plan that run like a full silver run. Details:
+  computed again then; plan that run like a full silver run. Turning `false` back to `true`
+  needs the same **All documents** run (or rebuild) right after the restart: until then documents
+  converted under `false` keep the names, while the API already shows
+  `effective_text_filter: pii_ner`. Details:
   [veri-kaynaklari.md](veri-kaynaklari.md) "Person names off for the installation".
 
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)

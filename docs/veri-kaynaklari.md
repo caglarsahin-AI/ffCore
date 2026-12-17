@@ -264,7 +264,8 @@ masked; the raw layer keeps what the source returned. The default is none.
 ### Person names off for the installation (`INGEST_NAME_MASKING`)
 
 One installation setting (`.env`, package 325, KARARLAR 2026-12-17) says whether `pii_ner` looks
-for person names: `true` or `false`, nothing else. `false` is the default (K-106-0071): the code
+for person names: `true` or `false`, nothing else (`1`, `yes`, `on`, `TRUE` and the like stop the
+start-up too, so the value written is the value compared). `false` is the default (K-106-0071): the code
 and `.env.example` say `false`. The compose file has no default: an environment file without the
 line, or with an empty value, stops `docker compose up` with `INGEST_NAME_MASKING is not set`, so
 an upgraded installation chooses instead of changing without saying so.
@@ -279,7 +280,8 @@ an upgraded installation chooses instead of changing without saying so.
   and card are masked, person names are not looked for and no name recognition is asked. A
   source with no filter or with `pii_regex` is not touched.
 - The source's registered `text_filter` does not change (it stays `pii_ner`, locked as before);
-  the source shows the filter applied as `effective_text_filter` (`pii_regex`). The registration
+  the source shows the filter applied as `effective_text_filter` (`pii_regex`), and the console's
+  source form says that person names are not masked in this installation. The registration
   rule above is unchanged: a personnel-data source still registers only with `pii_ner`.
 - A document records what was applied (`metadata.text_filter = "pii_regex@<version>"`) and what
   was asked (`metadata.text_filter_requested = "pii_ner"`). A reindex does not refuse such a
@@ -290,21 +292,34 @@ an upgraded installation chooses instead of changing without saying so.
   rebuild or `make reindex LAYER=silver`); their chunks and vectors are computed again then.
   **New and changed** converts only what changed. Metadata (title, breadcrumb) masked at
   registration stays masked.
-- Turned back to `true`: the next silver conversion masks names again, in the text and in the
-  metadata registered while it was `false`; `ingest-raw` converts such records again instead of
-  counting them `unchanged`.
+- Turned back to `true`: documents already converted keep their names until they are converted
+  again. Run the source's silver run with **All documents** (or a knowledge-base rebuild, or
+  `make reindex LAYER=silver`) right after the restart: **New and changed** leaves them as they
+  are, while the API already shows `effective_text_filter: pii_ner`. That conversion masks names
+  again, in the text and in the metadata registered while it was `false`; `ingest-raw` converts
+  such records again instead of counting them `unchanged`.
 - What stays: the regex mask, the attachment names `Ek <n>` in personnel data, the egress mask
   (`GUARDRAIL_EGRESS_*`, a separate setting) and the stop on customer data in `ingest-raw`
   (`customer_data_suspected`).
 - **Same value in three services.** `backend` (`ingest-raw`, the API's
-  `effective_text_filter`), `worker` (registration and silver conversion of data-source items,
-  reindex) and `sync-worker` (raw runs) must read the same value; FFCore's compose file passes
+  `effective_text_filter`) and `worker` (registration and silver conversion of data-source items,
+  uploads, reindex) apply it; `sync-worker` (raw runs) applies nothing but reads and publishes it,
+  so a wrong value there shows. All three must read the same value; FFCore's compose file passes
   one `INGEST_NAME_MASKING` to all three. Each logs it when it starts (`ingest_name_masking=… service=…`; with `false` a
   warning with the code `ingest_name_masking_off`, the value and the service, no content) and
   publishes it in Redis. `/readyz` reports the check `ingest_name_masking`
   (`api=…, ingest-worker=…, sync-worker=…`); different values fail it with
   `ingest_name_masking_mismatch` (503), and every ingest job and data-source run logs the same
-  code as an error. Restart the service with the wrong value.
+  code as an error. A process with `false` while another says `true` would let names in that the
+  installation masks: its work stops before it starts (an ingest job waits and is tried again,
+  then fails; `ingest-raw` stops with `ingest_name_masking_mismatch`). The other way (`true`
+  among `false`) masks more than asked and is only logged. Restart the service with the wrong
+  value.
+- The published values stay in Redis (append-only) and are written only when a service starts.
+  While the services restart with a new value, the first one up may log
+  `ingest_name_masking_mismatch` once against the others' old value (and a `false` job waits
+  until they are up); this passes when all three have started. If Redis loses its data, the check
+  compares only the services started since then until the others restart.
 - Each document records the filter it was written with (`metadata.text_filter`,
   `<name>@<version>`); a reindex from raw applies the same one, with `INGEST_NAME_MASKING`
   applied at that time.
