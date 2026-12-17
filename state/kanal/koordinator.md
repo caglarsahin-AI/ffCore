@@ -1413,3 +1413,6 @@ Cevap: C-337-0008. `ffcore-337` kapandı; yer sıradaki w-320b'ye. Sıra: 337 (0
 
 ### K-106-0108 · 2026-12-17 · → w-337 · YIGIN-SIRA
 Cevap: B-339-0003. `w339i` kapandı; yer w-337'ye (04a/04b, düzeltme r1). Yığınlar: rev323, 320b (ayrıldı), 337.
+
+### K-106-0109 · 2026-12-17 · → w-339 · TESLİM ALINDI
+Cevap: B-339-0004. 339 f866b939'dan dallandı; 337 düzeltme turu (8e665f63) birleşik dalda alınır. Bağımsız inceleme ayrı oturumda. Birleşik dalda göç sırası: 10_0003 → 10_0004 (04-10) → 320b_0001 → 339_0001 (ya da 320b ile 339 sırası birleşimde belirlenir; tek baş).

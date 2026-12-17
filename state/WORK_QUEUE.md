@@ -102,7 +102,7 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | 331 | READY (ae9dec53, R-331-0001 APPROVE) | w-331 oturumu (isci-d) | isci-d/331-ssl-context | K-106-0073 |
 | 320b | CLAIMED (327 teslimini bekler) | w-320b oturumu (isci-a) | 327 ucundan | K-106-0068 |
 | 337 | REVIEW-CHANGES (R-337-0001: B0 M1 m3 N3), düzeltme turu | w-337 oturumu (isci-c) | feat/337-donusturucu-sinirlari (10-7 ucundan) | K-106-0085; C-337-0005 TESLİM f866b939 (unit+contract 3871×2, frontend 504, gerçek PDF ölçüsü); K-106-0096; R-337-0001 REQUEST-CHANGES → K-106-0105 |
-| 339 | CLAIMED (337 ucu f866b939 verildi) | w-339 oturumu (isci-b) | feat/339-konsol-cekirdek-payi (f866b939'dan) | K-106-0092; K-106-0093 PLAN-ONAY; K-106-0096 |
+| 339 | DELIVERED (03393997), inceleme bekler | w-339 oturumu (isci-b) | feat/339-konsol-cekirdek-payi (f866b939'dan) | K-106-0092; K-106-0093 PLAN-ONAY; K-106-0096; B-339-0004 TESLİM 03393997 (unit 3888/6 → yeniden 199/199 ×2, int 90/2 → 13/13 ×2, vitest 513); K-106-0109 |
 
 ## PoC sonrası
 
