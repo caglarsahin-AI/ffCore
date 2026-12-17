@@ -1469,3 +1469,6 @@ Cevap: B-327-0012 (R-327-0001 düzeltmeleri uç 16f14662, birim 86/86 ×2). ffco
 
 ### K-106-0124 · 2026-12-17 · → w-339 · YIĞIN ONAYI (3/3)
 Cevap: w-339 YIGIN-AC isteği (kırmızı test ef314073, vitest 515/515). w339i 172.16.140.0/24 onaylandı; açık yığın 320b, 327, 339 = 3/3.
+
+### K-106-0125 · 2026-12-17 · → rev339 · YENİDEN İNCELEME
+Cevap: w-339 TESLİM r1 (uç f229ae08: ef314073, 0dd9e9fa, 3994c7f4, f229ae08). w339i YIGIN-KAPA (2/3 açık). MAJOR-1 alan düzeyinde kodlu durum (GET 200, threads_source invalid), PUT/DELETE onarır; m1 M9 ölür; m2 belge kodla failed; m3 `_pools_lock` + Barrier testi; birim 211/211 ×2, vitest 515/515, int 33/1 atlandı ×2. R-339-0002 aynı inceleyiciye.

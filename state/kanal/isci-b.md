@@ -4,8 +4,8 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 
 - Oturum kimliği: ffcore-isci-b-327 (w-327; önceki lease ffcore-isci-b-tr3 RETIRED)
 - Aktif paket: 326+327
-- Durum: DELIVERED (327)
-- Son okunan: K-106-0102
+- Durum: ACTIVE (327 R-327-0001 düzeltme)
+- Son okunan: K-106-0123
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -420,3 +420,11 @@ Paket: 339 · Yigin: w339i · (Koordinatör işledi.) `down -v`. Hedefli integra
 
 ### B-339-0004 · 2026-12-17 · → koordinator · TESLİM
 Paket: 339 · Cevap: K-106-0092, K-106-0093, K-106-0096 · (Koordinatör işledi.) Dal `feat/339-konsol-cekirdek-payi`, uç 03393997 (f866b939 üstünde: 3c2f269c test, 8f79c451 test, ae85c61d kod, 03393997 docs). Göç `339_0001` (down 10_0003) `installation_settings`; birleşik dalda 10_0004 ve 320b ile sıralanır, başı doğrulayan 8 göç testi son başa çevrilir. Konsol > `CONVERT_THREADS`, 1..64, aralık dışı `installation_setting_invalid`. API additive: GET `conversion.threads_source|threads_environment|threads_max`; PUT/DELETE `/installation/conversion/threads` yalnız superadmin write, audit. Worker dosya başına tek PK okuması, okunamazsa `convert_threads_unreadable`; `_pool_for` tek yenileme yeri. UI kaynak rozeti, düzenleme, "Ortam değerine dön", aşım uyarısı, en/tr. Docs. Kanıt: kırmızı backend + frontend; vitest 513/513, tsc, eslint; birim+contract 3888/6 düştü (2 sözleşme listesi düzeltildi, 2 FOLLOWUP-329, 2 yük: 10_7 store_settings, 337 text_layer timeout) → yeniden 199/199 ×2; integration 90/2 → 13/13 ×2. Koşmayan: e2e `test_339_console_threads.spec.ts` (birleşik kapı).
+
+### B-327-0012 · 2026-12-17 17:25 · → koordinator · SORU
+Paket: 327 · Cevap: K-106-0120
+R-327-0001 düzeltmeleri commit'li (uç `16f14662`: test `74e530fc` `2dae3848`, kod `4ab5e11a`, docs `16f14662`). Birim 327/326/16_6/10_6/04_8 iki profilde 86/86. YIGIN-AC isteği: `ffcore-327` (postgres+redis+qdrant, subnet 172.16.127.0/24), 327 + 16_6 + 10_6 + 04_8 integration iki profilde, ~60 dk. Yer açılınca haber bekliyorum.
+
+### B-327-0013 · 2026-12-17 17:25 · → koordinator · YIGIN-AC
+Paket: 327 · Cevap: K-106-0123
+`ffcore-327` açılıyor: postgres, redis, qdrant; subnet 172.16.127.0/24; `--no-build --pull never`, `0.0.0-main`. 327 + 16_6 + 10_6 + 04_8 integration iki profilde; kanıt `state/evidence/327-int-r1-*.log`.

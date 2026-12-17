@@ -1,0 +1,44 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- /opt/venv/bin/python
+rootdir: /work/backend
+configfile: pyproject.toml
+plugins: Faker-40.43.0, anyio-4.15.1, langsmith-0.14.8
+collecting ... collected 35 items
+
+tests/unit/test_339_console_threads.py::test_339_console_value_wins_over_the_environment PASSED [  2%]
+tests/unit/test_339_console_threads.py::test_339_without_a_console_value_the_environment_counts PASSED [  5%]
+tests/unit/test_339_console_threads.py::test_339_a_stored_value_out_of_bounds_fails_loudly[0] PASSED [  8%]
+tests/unit/test_339_console_threads.py::test_339_a_stored_value_out_of_bounds_fails_loudly[65] PASSED [ 11%]
+tests/unit/test_339_console_threads.py::test_339_a_stored_value_out_of_bounds_fails_loudly[6] PASSED [ 14%]
+tests/unit/test_339_console_threads.py::test_339_a_stored_value_out_of_bounds_fails_loudly[2.5] PASSED [ 17%]
+tests/unit/test_339_console_threads.py::test_339_a_stored_value_out_of_bounds_fails_loudly[True] PASSED [ 20%]
+tests/unit/test_339_console_threads.py::test_339_a_stored_value_out_of_bounds_fails_loudly[NoneType] PASSED [ 22%]
+tests/unit/test_339_console_threads.py::test_339_bounds_are_one_to_the_named_maximum PASSED [ 25%]
+tests/unit/test_339_console_threads.py::test_339_cpu_limit_is_computed_from_the_value_in_effect PASSED [ 28%]
+tests/unit/test_339_console_threads.py::test_339_an_explicit_cpu_limit_stays PASSED [ 31%]
+tests/unit/test_339_console_threads.py::test_339_ingest_reads_the_value_before_a_bounded_conversion PASSED [ 34%]
+tests/unit/test_339_console_threads.py::test_339_an_inline_converter_reads_nothing PASSED [ 37%]
+tests/unit/test_339_console_threads.py::test_339_unreadable_value_fails_the_file_never_the_environment PASSED [ 40%]
+tests/unit/test_339_console_threads.py::test_339_both_conversion_sites_take_the_file_settings PASSED [ 42%]
+tests/unit/test_339_console_threads.py::test_339_same_value_keeps_the_process PASSED [ 45%]
+tests/unit/test_339_console_threads.py::test_339_new_value_replaces_the_process PASSED [ 48%]
+tests/unit/test_339_console_threads.py::test_339_pool_renewal_has_one_entry_point PASSED [ 51%]
+tests/unit/test_339_console_threads.py::test_339_installation_says_value_source_and_environment PASSED [ 54%]
+tests/unit/test_339_console_threads.py::test_339_installation_without_console_value_says_environment PASSED [ 57%]
+tests/unit/test_339_console_threads.py::test_339_only_a_writing_superadmin_changes_it[PUT] PASSED [ 60%]
+tests/unit/test_339_console_threads.py::test_339_only_a_writing_superadmin_changes_it[DELETE] PASSED [ 62%]
+tests/unit/test_339_console_threads.py::test_339_migration_adds_the_table_above_the_branch_head PASSED [ 65%]
+tests/unit/test_339_console_threads.py::test_339_page_says_an_invalid_stored_value_instead_of_failing[0-0] PASSED [ 68%]
+tests/unit/test_339_console_threads.py::test_339_page_says_an_invalid_stored_value_instead_of_failing[65-65] PASSED [ 71%]
+tests/unit/test_339_console_threads.py::test_339_page_says_an_invalid_stored_value_instead_of_failing[6-"6"] PASSED [ 74%]
+tests/unit/test_339_console_threads.py::test_339_page_with_a_valid_value_has_no_error PASSED [ 77%]
+tests/unit/test_339_console_threads.py::test_339_audit_before_reads_the_raw_value[0-before0] PASSED [ 80%]
+tests/unit/test_339_console_threads.py::test_339_audit_before_reads_the_raw_value[6-before1] PASSED [ 82%]
+tests/unit/test_339_console_threads.py::test_339_audit_before_reads_the_raw_value[None-before2] PASSED [ 85%]
+tests/unit/test_339_console_threads.py::test_339_invalid_value_message_names_a_working_recovery PASSED [ 88%]
+tests/unit/test_339_console_threads.py::test_339_invalid_value_logs_its_own_code PASSED [ 91%]
+tests/unit/test_339_console_threads.py::test_339_both_conversions_get_the_settings_read_for_the_file PASSED [ 94%]
+tests/unit/test_339_console_threads.py::test_339_invalid_value_fails_the_attachment_with_its_code PASSED [ 97%]
+tests/unit/test_339_console_threads.py::test_339_parallel_files_with_a_new_value_make_one_process PASSED [100%]
+
+============================== 35 passed in 9.88s ==============================

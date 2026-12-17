@@ -1,0 +1,1142 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/work/frontend[39m
+
+[90mstderr[2m | tests/unit/test_339_console_threads.test.tsx[2m > [22m[2mtest_339_console_threads[2m > [22m[2msays an invalid stored value and its code to every reader
+[22m[39mIntlError: MISSING_MESSAGE: Could not resolve `Installation.conversion.threadsSources.invalid` in messages for locale `en`.
+    at getFallbackFromErrorAndNotify [90m(file:///work/frontend/[39mnode_modules/[4muse-intl[24m/dist/esm/development/initializeConfig-CUsOI8u2.js:96:19[90m)[39m
+    at translateBaseFn [90m(file:///work/frontend/[39mnode_modules/[4muse-intl[24m/dist/esm/development/initializeConfig-CUsOI8u2.js:129:18[90m)[39m
+    at translateFn [90m(file:///work/frontend/[39mnode_modules/[4muse-intl[24m/dist/esm/development/initializeConfig-CUsOI8u2.js:161:20[90m)[39m
+    at ConversionSection [90m(/work/frontend/[39mcomponents/installation-view.tsx:148:16[90m)[39m
+    at react-stack-bottom-frame [90m(/work/frontend/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom-client.development.js:23863:20[90m)[39m
+    at renderWithHooks [90m(/work/frontend/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom-client.development.js:5529:22[90m)[39m
+    at updateFunctionComponent [90m(/work/frontend/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom-client.development.js:8897:19[90m)[39m
+    at beginWork [90m(/work/frontend/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom-client.development.js:10522:18[90m)[39m
+    at runWithFiberInDEV [90m(/work/frontend/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom-client.development.js:1522:13[90m)[39m
+    at performUnitOfWork [90m(/work/frontend/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom-client.development.js:15140:22[90m)[39m {
+  code: [32m'MISSING_MESSAGE'[39m,
+  originalMessage: [32m'Could not resolve `Installation.conversion.threadsSources.invalid` in messages for locale `en`.'[39m
+}
+
+[90mstderr[2m | tests/unit/test_339_console_threads.test.tsx[2m > [22m[2mtest_339_console_threads[2m > [22m[2mlets a writing superadmin repair an invalid value either way
+[22m[39mIntlError: MISSING_MESSAGE: Could not resolve `Installation.conversion.threadsSources.invalid` in messages for locale `en`.
+    at getFallbackFromErrorAndNotify [90m(file:///work/frontend/[39mnode_modules/[4muse-intl[24m/dist/esm/development/initializeConfig-CUsOI8u2.js:96:19[90m)[39m
+    at translateBaseFn [90m(file:///work/frontend/[39mnode_modules/[4muse-intl[24m/dist/esm/development/initializeConfig-CUsOI8u2.js:129:18[90m)[39m
+    at translateFn [90m(file:///work/frontend/[39mnode_modules/[4muse-intl[24m/dist/esm/development/initializeConfig-CUsOI8u2.js:161:20[90m)[39m
+    at ConversionSection [90m(/work/frontend/[39mcomponents/installation-view.tsx:148:16[90m)[39m
+    at react-stack-bottom-frame [90m(/work/frontend/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom-client.development.js:23863:20[90m)[39m
+    at renderWithHooks [90m(/work/frontend/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom-client.development.js:5529:22[90m)[39m
+    at updateFunctionComponent [90m(/work/frontend/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom-client.development.js:8897:19[90m)[39m
+    at beginWork [90m(/work/frontend/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom-client.development.js:10522:18[90m)[39m
+    at runWithFiberInDEV [90m(/work/frontend/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom-client.development.js:1522:13[90m)[39m
+    at performUnitOfWork [90m(/work/frontend/[39mnode_modules/[4mreact-dom[24m/cjs/react-dom-client.development.js:15140:22[90m)[39m {
+  code: [32m'MISSING_MESSAGE'[39m,
+  originalMessage: [32m'Could not resolve `Installation.conversion.threadsSources.invalid` in messages for locale `en`.'[39m
+}
+
+ [31m❯[39m tests/unit/test_339_console_threads.test.tsx [2m([22m[2m11 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 2458[2mms[22m[39m
+     [32m✓[39m says where the value comes from[32m 175[2mms[22m[39m
+     [32m✓[39m offers no change to a project admin or a read-only superadmin[32m 74[2mms[22m[39m
+     [33m[2m✓[22m[39m saves a new value for a writing superadmin and shows the answer [33m 354[2mms[22m[39m
+     [32m✓[39m returns to the environment value[32m 107[2mms[22m[39m
+     [32m✓[39m warns before saving a sum above the cores, and saves it anyway[32m 63[2mms[22m[39m
+     [32m✓[39m refuses out of range before asking the API[32m 71[2mms[22m[39m
+     [32m✓[39m says a refusal of the API[32m 79[2mms[22m[39m
+     [32m✓[39m tells when a new value applies[32m 45[2mms[22m[39m
+[31m     [31m×[31m says an invalid stored value and its code to every reader[39m[33m 1023[2mms[22m[39m
+[31m     [31m×[31m lets a writing superadmin repair an invalid value either way[39m[33m 379[2mms[22m[39m
+     [32m✓[39m is written in Turkish too[32m 77[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/unit/test_339_console_threads.test.tsx[2m > [22mtest_339_console_threads[2m > [22msays an invalid stored value and its code to every reader
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element by: [data-testid="conversion-invalid"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"installation-store-title"[39m
+      [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [33mdata-testid[39m=[32m"installation-store"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-lg font-semibold"[39m
+        [33mid[39m=[32m"installation-store-title"[39m
+      [36m>[39m
+        [0mVector store in use[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-wrap items-center gap-3"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-medium"[39m
+        [36m>[39m
+          [0mPostgreSQL (pgvector)[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center gap-2"[39m
+          [33mdata-status[39m=[32m"ok"[39m
+          [33mdata-testid[39m=[32m"store-status"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80"[39m
+            [33mdata-slot[39m=[32m"badge"[39m
+            [33mdata-variant[39m=[32m"secondary"[39m
+          [36m>[39m
+            [0mAnswers[0m
+          [36m</span>[39m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mOne store for every project, chosen when FFCore is installed. Provider records do not change it.[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mTo change it, the operator copies the vectors with make migrate-vectors and then sets VECTOR_BACKEND. Steps: docs/bilgi-tabani.md, "Moving vectors between drivers".[0m
+      [36m</p>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"installation-versions-title"[39m
+      [33mclass[39m=[32m"flex flex-col gap-3"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-lg font-semibold"[39m
+        [33mid[39m=[32m"installation-versions-title"[39m
+      [36m>[39m
+        [0mVersions[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mRunning: what the service reports now. Tested: what this FFCore release is tested with. A different version is a warning; it does not stop FFCore.[0m
+      [36m</p>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"relative w-full overflow-x-auto"[39m
+        [33mdata-slot[39m=[32m"table-container"[39m
+      [36m>[39m
+        [36m<table[39m
+          [33mclass[39m=[32m"w-full caption-bottom text-sm"[39m
+          [33mdata-slot[39m=[32m"table"[39m
+          [33mdata-testid[39m=[32m"versions-table"[39m
+        [36m>[39m
+          [36m<thead[39m
+            [33mclass[39m=[32m"[&_tr]:border-b"[39m
+            [33mdata-slot[39m=[32m"table-header"[39m
+          [36m>[39m
+            [36m<tr[39m
+              [33mclass[39m=[32m"border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"[39m
+              [33mdata-slot[39m=[32m"table-row"[39m
+            [36m>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+                [33mdata-slot[39m=[32m"table-head"[39m
+              [36m>[39m
+                [0mComponent[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+                [33mdata-slot[39m=[32m"table-head"[39m
+              [36m>[39m
+                [0mRunning[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+                [33mdata-slot[39m=[32m"table-head"[39m
+              [36m>[39m
+                [0mTested[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+                [33mdata-slot[39m=[32m"table-head"[39m
+              [36m>[39m
+                [0mState[0m
+              [36m</th>[39m
+            [36m</tr>[39m
+          [36m</thead>[39m
+          [36m<tbody[39m
+            [33mclass[39m=[32m"[&_tr:last-child]:border-0"[39m
+            [33mdata-slot[39m=[32m"table-body"[39m
+          [36m/>[39m
+        [36m</table>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"installation-models-title"[39m
+      [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [33mdata-testid[39m=[32m"installation-models"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-lg font-semibold"[39m
+        [33mid[39m=[32m"installation-models-title"[39m
+      [36m>[39m
+        [0mModels[0m
+      [36m</h2>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"model-embedding"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mEmbedding[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-mono break-all"[39m
+            [36m>[39m
+              [0mBAAI/bge-m3[0m
+            [36m</span>[39m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"model-rerank"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mReranking[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-mono break-all"[39m
+            [36m>[39m
+              [0mBAAI/bge-reranker-v2-m3[0m
+            [36m</span>[39m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"model-ner"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mPerson name recognition (NER)[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0mNot configured[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mChat models are registered per project.[0m
+        [0m [0m
+        [36m<a[39m
+          [33mclass[39m=[32m"text-foreground underline underline-offset-4"[39m
+          [33mhref[39m=[32m"/models"[39m
+        [36m>[39m
+          [0mOpen Models[0m
+        [36m</a>[39m
+      [36m</p>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"installation-conversion-title"[39m
+      [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [33mdata-testid[39m=[32m"installation-conversion"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-lg font-semibold"[39m
+        [33mid[39m=[32m"installation-conversion-title"[39m
+      [36m>[39m
+        [0mDocument conversion[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mHow the ingest worker converts files. A superadmin with write access sets the thread count here for the whole installation; the other values come from the installation's environment (CONVERT_*).[0m
+      [36m</p>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"conversion-threads"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mThreads per converter process[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"flex flex-wrap items-center gap-2"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-mono"[39m
+            [36m>[39m
+              [0m4[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground"[39m
+              [33mdata-slot[39m=[32m"badge"[39m
+              [33mdata-source[39m=[32m"invalid"[39m
+              [33mdata-testid[39m=[32m"conversion-threads-source"[39m
+              [33mdata-variant[39m=[32m"outline"[39m
+            [36m>[39m
+              [0mInstallation.conversion.threadsSources.invalid[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+            [36m>[39m
+              [0menvironment value (CONVERT_THREADS): 4[0m
+            [36m</span>[39m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"conversion-cpu-limit"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mCPU limit per file (CONVERT_CPU_LIMIT_SECONDS)[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono"[39m
+          [36m>[39m
+            [0m2880 s (computed: timeout × threads × 1.2)[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"conversion-layout"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mLayout read of a text-layer PDF, Docling and pymupdf4llm (CONVERT_LAYOUT_TIMEOUT_SECONDS)[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono"[39m
+          [36m>[39m
+            [0m300 s[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"conversion-timeout"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mTime per file (CONVERT_TIMEOUT_SECONDS)[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono"[39m
+          [36m>[39m
+            [0m600 s[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mParallel documents × threads / cores[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono"[39m
+            [33mdata-over[39m=[32m"false"[39m
+            [33mdata-testid[39m=[32m"conversion-total"[39m
+          [36m>[39m
+            [0m1 × 4 = 4 / 8[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mCores: what the backend container sees on this machine; information only, nothing is chosen from it. The ingest worker's container may be limited differently.[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mOnly a superadmin with write access changes the thread count here. The other values are set by the operator in .env, with a restart of the backend and the worker. Steps: docs/bilgi-tabani.md, "Converter limits".[0m
+      [36m</p>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"installation-store-title"[39m
+      [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [33mdata-testid[39m=[32m"installation-store"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-lg font-semibold"[39m
+        [33mid[39m=[32m"installation-store-title"[39m
+      [36m>[39m
+        [0mVector store in use[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-wrap items-center gap-3"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-medium"[39m
+        [36m>[39m
+          [0mPostgreSQL (pgvector)[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center gap-2"[39m
+          [33mdata-status[39m=[32m"ok"[39m
+          [33mdata-testid[39m=[32m"store-status"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80"[39m
+            [33mdata-slot[39m=[32m"badge"[39m
+            [33mdata-variant[39m=[32m"secondary"[39m
+          [36m>[39m
+            [0mAnswers[0m
+          [36m</span>[39m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mOne store for every project, chosen when FFCore is installed. Provider records do not change it.[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mTo change it, the operator copies the vectors with make migrate-vectors and then sets VECTOR_BACKEND. Steps: docs/bilgi-tabani.md, "Moving vectors between drivers".[0m
+      [36m</p>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"installation-versions-title"[39m
+      [33mclass[39m=[32m"flex flex-col gap-3"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-lg font-semibold"[39m
+        [33mid[39m=[32m"installation-versions-title"[39m
+      [36m>[39m
+        [0mVersions[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mRunning: what the service reports now. Tested: what this FFCore release is tested with. A different version is a warning; it does not stop FFCore.[0m
+      [36m</p>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"relative w-full overflow-x-auto"[39m
+        [33mdata-slot[39m=[32m"table-container"[39m
+      [36m>[39m
+        [36m<table[39m
+          [33mclass[39m=[32m"w-full caption-bottom text-sm"[39m
+          [33mdata-slot[39m=[32m"table"[39m
+          [33mdata-testid[39m=[32m"versions-table"[39m
+        [36m>[39m
+          [36m<thead[39m
+            [33mclass[39m=[32m"[&_tr]:border-b"[39m
+            [33mdata-slot[39m=[32m"table-header"[39m
+          [36m>[39m
+            [36m<tr[39m
+              [33mclass[39m=[32m"border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"[39m
+              [33mdata-slot[39m=[32m"table-row"[39m
+            [36m>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+                [33mdata-slot[39m=[32m"table-head"[39m
+              [36m>[39m
+                [0mComponent[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+                [33mdata-slot[39m=[32m"table-head"[39m
+              [36m>[39m
+                [0mRunning[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+                [33mdata-slot[39m=[32m"table-head"[39m
+              [36m>[39m
+                [0mTested[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+                [33mdata-slot[39m=[32m"table-head"[39m
+              [36m>[39m
+                [0mState[0m
+              [36m</th>[39m
+            [36m</tr>[39m
+          [36m</thead>[39m
+          [36m<tbody[39m
+            [33mclass[39m=[32m"[&_tr:last-child]:border-0"[39m
+            [33mdata-slot[39m=[32m"table-body"[39m
+          [36m/>[39m
+        [36m</table>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"installation-models-title"[39m
+      [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [33mdata-testid[39m=[32m"installation-models"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-lg font-semibold"[39m
+        [33mid[39m=[32m"installation-models-title"[39m
+      [36m>[39m
+        [0mModels[0m
+      [36m</h2>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"model-embedding"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mEmbedding[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-mono break-all"[39m
+            [36m>[39m
+              [0mBAAI/bge-m3[0m
+            [36m</span>[39m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"model-rerank"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mReranking[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-mono break-all"[39m
+            [36m>[39m
+              [0mBAAI/bge-reranker-v2-m3[0m
+            [36m</span>[39m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"model-ner"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mPerson name recognition (NER)[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0mNot configured[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mChat models are registered per project.[0m
+        [0m [0m
+        [36m<a[39m
+          [33mclass[39m=[32m"text-foreground underline underline-offset-4"[39m
+          [33mhref[39m=[32m"/models"[39m
+        [36m>[39m
+          [0mOpen Models[0m
+        [36m</a>[39m
+      [36m</p>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"installation-conversion-title"[39m
+      [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [33mdata-testid[39m=[32m"installation-conversion"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-lg font-semibold"[39m
+        [33mid[39m=[32m"installation-conversion-title"[39m
+      [36m>[39m
+        [0mDocument conversion[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mHow the ingest worker converts files. A superadmin with write access sets the thread count here for the whole installation; the other values come from the installation's environment (CONVERT_*).[0m
+      [36m</p>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"conversion-threads"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mThreads per converter process[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"flex flex-wrap items-center gap-2"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-mono"[39m
+            [36m>[39m
+              [0m4[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground"[39m
+              [33mdata-slot[39m=[32m"badge"[39m
+              [33mdata-source[39m=[32m"invalid"[39m
+              [33mdata-testid[39m=[32m"conversion-threads-source"[39m
+              [33mdata-variant[39m=[32m"outline"[39m
+            [36m>[39m
+              [0mInstallation.conversion.threadsSources.invalid[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+            [36m>[39m
+              [0menvironment value (CONVERT_THREADS): 4[0m
+            [36m</span>[39m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"conversion-cpu-limit"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mCPU limit per file (CONVERT_CPU_LIMIT_SECONDS)[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono"[39m
+          [36m>[39m
+            [0m2880 s (computed: timeout × threads × 1.2)[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"conversion-layout"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mLayout read of a text-layer PDF, Docling and pymupdf4llm (CONVERT_LAYOUT_TIMEOUT_SECONDS)[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono"[39m
+          [36m>[39m
+            [0m300 s[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"conversion-timeout"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mTime per file (CONVERT_TIMEOUT_SECONDS)[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono"[39m
+          [36m>[39m
+            [0m600 s[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mParallel documents × threads / cores[0m
+          [36m</dt>[39m
+          [36m<dd[39m
+            [33mclass[39m=[32m"font-mono"[39m
+            [33mdata-over[39m=[32m"false"[39m
+            [33mdata-testid[39m=[32m"conversion-total"[39m
+          [36m>[39m
+            [0m1 × 4 = 4 / 8[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mCores: what the backend container sees on this machine; information only, nothing is chosen from it. The ingest worker's container may be limited differently.[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mOnly a superadmin with write access changes the thread count here. The other values are set by the operator in .env, with a restart of the backend and the worker. Steps: docs/bilgi-tabani.md, "Converter limits".[0m
+      [36m</p>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m tests/unit/test_339_console_threads.test.tsx:[2m160:32[22m[39m
+    [90m158|[39m     [34mstubApi[39m({ [[33mGET[39m][33m:[39m [34minvalid[39m() })[33m;[39m
+    [90m159|[39m     [34mrenderGov[39m([32m"admin"[39m[33m,[39m [32m"read"[39m[33m,[39m [33m<[39m[33mInstallationView[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m160|[39m     [35mconst[39m alert [33m=[39m [35mawait[39m screen[33m.[39m[34mfindByTestId[39m([32m"conversion-invalid"[39m)[33m;[39m
+    [90m   |[39m                                [31m^[39m
+    [90m161|[39m     [34mexpect[39m(alert[33m.[39m[34mgetAttribute[39m([32m"role"[39m))[33m.[39m[34mtoBe[39m([32m"alert"[39m)[33m;[39m
+    [90m162|[39m     expect(alert.textContent).toBe(c.invalid.replace("{stored}", "0").…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/test_339_console_threads.test.tsx[2m > [22mtest_339_console_threads[2m > [22mlets a writing superadmin repair an invalid value either way
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an accessible element with the role "button" and name "Return to the environment value"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Vector store in use":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"installation-store-title"[39m
+    [33mclass[39m=[32m"flex flex-col gap-3"[39m
+    [33mdata-testid[39m=[32m"installation-store"[39m
+  [36m/>[39m
+
+  Name "Versions":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"installation-versions-title"[39m
+    [33mclass[39m=[32m"flex flex-col gap-3"[39m
+  [36m/>[39m
+
+  Name "Models":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"installation-models-title"[39m
+    [33mclass[39m=[32m"flex flex-col gap-3"[39m
+    [33mdata-testid[39m=[32m"installation-models"[39m
+  [36m/>[39m
+
+  Name "Document conversion":
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"installation-conversion-title"[39m
+    [33mclass[39m=[32m"flex flex-col gap-3"[39m
+    [33mdata-testid[39m=[32m"installation-conversion"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Vector store in use":
+  [36m<h2[39m
+    [33mclass[39m=[32m"text-lg font-semibold"[39m
+    [33mid[39m=[32m"installation-store-title"[39m
+  [36m/>[39m
+
+  Name "Versions":
+  [36m<h2[39m
+    [33mclass[39m=[32m"text-lg font-semibold"[39m
+    [33mid[39m=[32m"installation-versions-title"[39m
+  [36m/>[39m
+
+  Name "Models":
+  [36m<h2[39m
+    [33mclass[39m=[32m"text-lg font-semibold"[39m
+    [33mid[39m=[32m"installation-models-title"[39m
+  [36m/>[39m
+
+  Name "Document conversion":
+  [36m<h2[39m
+    [33mclass[39m=[32m"text-lg font-semibold"[39m
+    [33mid[39m=[32m"installation-conversion-title"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+    [33mdata-testid[39m=[32m"conversion-range"[39m
+    [33mid[39m=[32m"conversion-range"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  table:
+
+  Name "":
+  [36m<table[39m
+    [33mclass[39m=[32m"w-full caption-bottom text-sm"[39m
+    [33mdata-slot[39m=[32m"table"[39m
+    [33mdata-testid[39m=[32m"versions-table"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  [36m<thead[39m
+    [33mclass[39m=[32m"[&_tr]:border-b"[39m
+    [33mdata-slot[39m=[32m"table-header"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<tbody[39m
+    [33mclass[39m=[32m"[&_tr:last-child]:border-0"[39m
+    [33mdata-slot[39m=[32m"table-body"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  row:
+
+  Name "Component Running Tested State":
+  [36m<tr[39m
+    [33mclass[39m=[32m"border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"[39m
+    [33mdata-slot[39m=[32m"table-row"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "Component":
+  [36m<th[39m
+    [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+    [33mdata-slot[39m=[32m"table-head"[39m
+  [36m/>[39m
+
+  Name "Running":
+  [36m<th[39m
+    [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+    [33mdata-slot[39m=[32m"table-head"[39m
+  [36m/>[39m
+
+  Name "Tested":
+  [36m<th[39m
+    [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+    [33mdata-slot[39m=[32m"table-head"[39m
+  [36m/>[39m
+
+  Name "State":
+  [36m<th[39m
+    [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+    [33mdata-slot[39m=[32m"table-head"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  term:
+
+  Name "":
+  [36m<dt[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dt[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dt[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dt[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dt[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dt[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dt[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dt[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  definition:
+
+  Name "":
+  [36m<dd />[39m
+
+  Name "":
+  [36m<dd />[39m
+
+  Name "":
+  [36m<dd />[39m
+
+  Name "":
+  [36m<dd[39m
+    [33mclass[39m=[32m"flex flex-wrap items-center gap-2"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dd[39m
+    [33mclass[39m=[32m"font-mono"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dd[39m
+    [33mclass[39m=[32m"font-mono"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dd[39m
+    [33mclass[39m=[32m"font-mono"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<dd[39m
+    [33mclass[39m=[32m"font-mono"[39m
+    [33mdata-over[39m=[32m"false"[39m
+    [33mdata-testid[39m=[32m"conversion-total"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  link:
+
+  Name "Open Models":
+  [36m<a[39m
+    [33mclass[39m=[32m"text-foreground underline underline-offset-4"[39m
+    [33mhref[39m=[32m"/models"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  spinbutton:
+
+  Name "New thread count":
+  [36m<input[39m
+    [33maria-describedby[39m=[32m"conversion-range"[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33mclass[39m=[32m"h-8 min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 w-28"[39m
+    [33mdata-slot[39m=[32m"input"[39m
+    [33mid[39m=[32m"conversion-threads-input"[39m
+    [33minputmode[39m=[32m"numeric"[39m
+    [33mmax[39m=[32m"64"[39m
+    [33mmin[39m=[32m"1"[39m
+    [33mstep[39m=[32m"1"[39m
+    [33mtype[39m=[32m"number"[39m
+    [33mvalue[39m=[32m"4"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Save":
+  [36m<button[39m
+    [33mclass[39m=[32m"group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 bg-primary text-primary-foreground hover:bg-primary/80 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"[39m
+    [33mdata-slot[39m=[32m"button"[39m
+    [33mtabindex[39m=[32m"0"[39m
+    [33mtype[39m=[32m"submit"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"installation-store-title"[39m
+      [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [33mdata-testid[39m=[32m"installation-store"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-lg font-semibold"[39m
+        [33mid[39m=[32m"installation-store-title"[39m
+      [36m>[39m
+        [0mVector store in use[0m
+      [36m</h2>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-wrap items-center gap-3"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-medium"[39m
+        [36m>[39m
+          [0mPostgreSQL (pgvector)[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center gap-2"[39m
+          [33mdata-status[39m=[32m"ok"[39m
+          [33mdata-testid[39m=[32m"store-status"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3! bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80"[39m
+            [33mdata-slot[39m=[32m"badge"[39m
+            [33mdata-variant[39m=[32m"secondary"[39m
+          [36m>[39m
+            [0mAnswers[0m
+          [36m</span>[39m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mOne store for every project, chosen when FFCore is installed. Provider records do not change it.[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mTo change it, the operator copies the vectors with make migrate-vectors and then sets VECTOR_BACKEND. Steps: docs/bilgi-tabani.md, "Moving vectors between drivers".[0m
+      [36m</p>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"installation-versions-title"[39m
+      [33mclass[39m=[32m"flex flex-col gap-3"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-lg font-semibold"[39m
+        [33mid[39m=[32m"installation-versions-title"[39m
+      [36m>[39m
+        [0mVersions[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+      [36m>[39m
+        [0mRunning: what the service reports now. Tested: what this FFCore release is tested with. A different version is a warning; it does not stop FFCore.[0m
+      [36m</p>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"relative w-full overflow-x-auto"[39m
+        [33mdata-slot[39m=[32m"table-container"[39m
+      [36m>[39m
+        [36m<table[39m
+          [33mclass[39m=[32m"w-full caption-bottom text-sm"[39m
+          [33mdata-slot[39m=[32m"table"[39m
+          [33mdata-testid[39m=[32m"versions-table"[39m
+        [36m>[39m
+          [36m<thead[39m
+            [33mclass[39m=[32m"[&_tr]:border-b"[39m
+            [33mdata-slot[39m=[32m"table-header"[39m
+          [36m>[39m
+            [36m<tr[39m
+              [33mclass[39m=[32m"border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"[39m
+              [33mdata-slot[39m=[32m"table-row"[39m
+            [36m>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+                [33mdata-slot[39m=[32m"table-head"[39m
+              [36m>[39m
+                [0mComponent[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+                [33mdata-slot[39m=[32m"table-head"[39m
+              [36m>[39m
+                [0mRunning[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+                [33mdata-slot[39m=[32m"table-head"[39m
+              [36m>[39m
+                [0mTested[0m
+              [36m</th>[39m
+              [36m<th[39m
+                [33mclass[39m=[32m"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0"[39m
+                [33mdata-slot[39m=[32m"table-head"[39m
+              [36m>[39m
+                [0mState[0m
+              [36m</th>[39m
+            [36m</tr>[39m
+          [36m</thead>[39m
+          [36m<tbody[39m
+            [33mclass[39m=[32m"[&_tr:last-child]:border-0"[39m
+            [33mdata-slot[39m=[32m"table-body"[39m
+          [36m/>[39m
+        [36m</table>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-labelledby[39m=[32m"installation-models-title"[39m
+      [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [33mdata-testid[39m=[32m"installation-models"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"text-lg font-semibold"[39m
+        [33mid[39m=[32m"installation-models-title"[39m
+      [36m>[39m
+        [0mModels[0m
+      [36m</h2>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"flex flex-col gap-3"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"model-embedding"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mEmbedding[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-mono break-all"[39m
+            [36m>[39m
+              [0mBAAI/bge-m3[0m
+            [36m</span>[39m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mdata-testid[39m=[32m"model-rerank"[39m
+        [36m>[39m
+          [36m<dt[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0mReranking[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-mono break-all"[39m
+            [36m>[39m
+              [0mBAAI/bge-reranker-v2-m3[0m
+            [36m</span>[39m
+          [36m</...
+[90m [2m❯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m tests/unit/test_339_console_threads.test.tsx:[2m179:28[22m[39m
+    [90m177|[39m     [34mwriter[39m()[33m;[39m
+    [90m178|[39m     expect(await screen.findByRole("button", { name: c.save })).toBeTr…
+    [90m179|[39m     fireEvent[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByRole[39m([32m"button"[39m[33m,[39m { name[33m:[39m c[33m.[39mreset }))[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m180|[39m     await waitFor(() => expect(calls.some((call) => call.method === "D…
+    [90m181|[39m     await waitFor(() => expect(screen.queryByTestId("conversion-invali…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m9 passed[39m[22m[90m (11)[39m
+[2m   Start at [22m 14:22:25
+[2m   Duration [22m 8.89s[2m (transform 3.80s, setup 0ms, import 4.69s, tests 2.46s, environment 1.43s)[22m
+

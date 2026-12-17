@@ -1,0 +1,285 @@
+.......................FFFFFFFFF.FF                                      [100%]
+=================================== FAILURES ===================================
+______ test_339_page_says_an_invalid_stored_value_instead_of_failing[0-0] ______
+
+stored = 0, shown = '0'
+
+    @pytest.mark.parametrize(
+        ("stored", "shown"), [(0, "0"), (CONVERT_THREADS_MAX + 1, "65"), ("6", '"6"')]
+    )
+    def test_339_page_says_an_invalid_stored_value_instead_of_failing(stored, shown):
+        """MAJOR-1: the Installation page stays up; the section says the stored value is refused."""
+        settings = _settings(convert_threads=4)
+>       threads = asyncio.run(installation_settings.convert_threads_shown(Session(stored), settings))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'ffcore.core.installation_settings' has no attribute 'convert_threads_shown'. Did you mean: 'convert_threads'?
+
+tests/unit/test_339_console_threads.py:275: AttributeError
+_____ test_339_page_says_an_invalid_stored_value_instead_of_failing[65-65] _____
+
+stored = 65, shown = '65'
+
+    @pytest.mark.parametrize(
+        ("stored", "shown"), [(0, "0"), (CONVERT_THREADS_MAX + 1, "65"), ("6", '"6"')]
+    )
+    def test_339_page_says_an_invalid_stored_value_instead_of_failing(stored, shown):
+        """MAJOR-1: the Installation page stays up; the section says the stored value is refused."""
+        settings = _settings(convert_threads=4)
+>       threads = asyncio.run(installation_settings.convert_threads_shown(Session(stored), settings))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'ffcore.core.installation_settings' has no attribute 'convert_threads_shown'. Did you mean: 'convert_threads'?
+
+tests/unit/test_339_console_threads.py:275: AttributeError
+_____ test_339_page_says_an_invalid_stored_value_instead_of_failing[6-"6"] _____
+
+stored = '6', shown = '"6"'
+
+    @pytest.mark.parametrize(
+        ("stored", "shown"), [(0, "0"), (CONVERT_THREADS_MAX + 1, "65"), ("6", '"6"')]
+    )
+    def test_339_page_says_an_invalid_stored_value_instead_of_failing(stored, shown):
+        """MAJOR-1: the Installation page stays up; the section says the stored value is refused."""
+        settings = _settings(convert_threads=4)
+>       threads = asyncio.run(installation_settings.convert_threads_shown(Session(stored), settings))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'ffcore.core.installation_settings' has no attribute 'convert_threads_shown'. Did you mean: 'convert_threads'?
+
+tests/unit/test_339_console_threads.py:275: AttributeError
+________________ test_339_page_with_a_valid_value_has_no_error _________________
+
+    def test_339_page_with_a_valid_value_has_no_error():
+        settings = _settings(convert_threads=4)
+>       threads = asyncio.run(installation_settings.convert_threads_shown(Session(6), settings))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'ffcore.core.installation_settings' has no attribute 'convert_threads_shown'. Did you mean: 'convert_threads'?
+
+tests/unit/test_339_console_threads.py:284: AttributeError
+_____________ test_339_audit_before_reads_the_raw_value[0-before0] _____________
+
+stored = 0, before = {'threads': 0, 'source': 'console', 'environment': 4}
+
+    @pytest.mark.parametrize(
+        ("stored", "before"),
+        [
+            (0, {"threads": 0, "source": "console", "environment": 4}),
+            ("6", {"threads": "6", "source": "console", "environment": 4}),
+            (None, {"threads": 4, "source": "environment", "environment": 4}),
+        ],
+    )
+    def test_339_audit_before_reads_the_raw_value(stored, before):
+        """MAJOR-1: PUT and DELETE load their before state unvalidated, so they can repair a row."""
+        from ffcore.api import installation as api
+    
+        settings = _settings(convert_threads=4)
+>       assert asyncio.run(api._threads_before(session=Session(stored), settings=settings)) == before
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_339_console_threads.py:303: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+ffcore/api/installation.py:40: in _threads_before
+    threads = await installation_settings.convert_threads(session, settings)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ffcore/core/installation_settings.py:85: in convert_threads
+    return Threads(_valid(row.value), "console", environment)
+                   ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 0
+
+    def _valid(value) -> int:
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or not 1 <= value <= CONVERT_THREADS_MAX
+        ):
+>           raise InstallationSettingInvalid(
+                f"installation_setting_invalid: {CONVERT_THREADS} is {value!r}, not a whole number "
+                f"within 1..{CONVERT_THREADS_MAX}; save it again on the Installation page or delete "
+                "the row to use CONVERT_THREADS"
+            )
+E           ffcore.core.installation_settings.InstallationSettingInvalid: installation_setting_invalid: convert_threads is 0, not a whole number within 1..64; save it again on the Installation page or delete the row to use CONVERT_THREADS
+
+ffcore/core/installation_settings.py:71: InstallationSettingInvalid
+_____________ test_339_audit_before_reads_the_raw_value[6-before1] _____________
+
+stored = '6', before = {'threads': '6', 'source': 'console', 'environment': 4}
+
+    @pytest.mark.parametrize(
+        ("stored", "before"),
+        [
+            (0, {"threads": 0, "source": "console", "environment": 4}),
+            ("6", {"threads": "6", "source": "console", "environment": 4}),
+            (None, {"threads": 4, "source": "environment", "environment": 4}),
+        ],
+    )
+    def test_339_audit_before_reads_the_raw_value(stored, before):
+        """MAJOR-1: PUT and DELETE load their before state unvalidated, so they can repair a row."""
+        from ffcore.api import installation as api
+    
+        settings = _settings(convert_threads=4)
+>       assert asyncio.run(api._threads_before(session=Session(stored), settings=settings)) == before
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_339_console_threads.py:303: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+ffcore/api/installation.py:40: in _threads_before
+    threads = await installation_settings.convert_threads(session, settings)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ffcore/core/installation_settings.py:85: in convert_threads
+    return Threads(_valid(row.value), "console", environment)
+                   ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = '6'
+
+    def _valid(value) -> int:
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or not 1 <= value <= CONVERT_THREADS_MAX
+        ):
+>           raise InstallationSettingInvalid(
+                f"installation_setting_invalid: {CONVERT_THREADS} is {value!r}, not a whole number "
+                f"within 1..{CONVERT_THREADS_MAX}; save it again on the Installation page or delete "
+                "the row to use CONVERT_THREADS"
+            )
+E           ffcore.core.installation_settings.InstallationSettingInvalid: installation_setting_invalid: convert_threads is '6', not a whole number within 1..64; save it again on the Installation page or delete the row to use CONVERT_THREADS
+
+ffcore/core/installation_settings.py:71: InstallationSettingInvalid
+___________ test_339_audit_before_reads_the_raw_value[None-before2] ____________
+
+stored = None
+before = {'threads': 4, 'source': 'environment', 'environment': 4}
+
+    @pytest.mark.parametrize(
+        ("stored", "before"),
+        [
+            (0, {"threads": 0, "source": "console", "environment": 4}),
+            ("6", {"threads": "6", "source": "console", "environment": 4}),
+            (None, {"threads": 4, "source": "environment", "environment": 4}),
+        ],
+    )
+    def test_339_audit_before_reads_the_raw_value(stored, before):
+        """MAJOR-1: PUT and DELETE load their before state unvalidated, so they can repair a row."""
+        from ffcore.api import installation as api
+    
+        settings = _settings(convert_threads=4)
+>       assert asyncio.run(api._threads_before(session=Session(stored), settings=settings)) == before
+E       AssertionError: assert ConvertThread...environment=4) == {'threads': 4...vironment': 4}
+E         
+E         Use -v to get more diff
+
+tests/unit/test_339_console_threads.py:303: AssertionError
+___________ test_339_invalid_value_message_names_a_working_recovery ____________
+
+    def test_339_invalid_value_message_names_a_working_recovery():
+        with pytest.raises(installation_settings.InstallationSettingInvalid) as caught:
+            asyncio.run(installation_settings.convert_threads(Session(0), _settings()))
+        message = str(caught.value)
+        assert message.startswith("installation_setting_invalid: ")
+>       assert "Installation page" in message and "/installation/conversion/threads" in message
+E       AssertionError: assert ('Installation page' in 'installation_setting_invalid: convert_threads is 0, not a whole number within 1..64; save it again on the Installation page or delete the row to use CONVERT_THREADS' and '/installation/conversion/threads' in 'installation_setting_invalid: convert_threads is 0, not a whole number within 1..64; save it again on the Installation page or delete the row to use CONVERT_THREADS')
+
+tests/unit/test_339_console_threads.py:311: AssertionError
+___________________ test_339_invalid_value_logs_its_own_code ___________________
+
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7fa87ff25dc0>
+
+    def test_339_invalid_value_logs_its_own_code(caplog):
+        """NIT-2: an invalid value is not an unreadable one; the log says which, with the reason."""
+        from ffcore.knowledge import ingest
+    
+        with (
+            caplog.at_level(logging.ERROR, logger="ffcore.knowledge"),
+            pytest.raises(installation_settings.InstallationSettingInvalid),
+        ):
+            asyncio.run(ingest.file_settings(Session(0), _settings(), ingest.convert_bounded))
+        messages = [r.getMessage() for r in caplog.records]
+>       assert any(m.startswith("installation_setting_invalid") and "is 0" in m for m in messages)
+E       assert False
+E        +  where False = any(<generator object test_339_invalid_value_logs_its_own_code.<locals>.<genexpr> at 0x7fa87fe2d560>)
+
+tests/unit/test_339_console_threads.py:325: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    ffcore.knowledge.ingest:ingest.py:174 convert_threads_unreadable error=InstallationSettingInvalid
+__________ test_339_invalid_value_fails_the_attachment_with_its_code ___________
+
+    def test_339_invalid_value_fails_the_attachment_with_its_code():
+        """MINOR-2: an attachment is skipped with the code, the way a failed conversion is."""
+        source = (BACKEND / "ffcore" / "knowledge" / "ingest.py").read_text("utf-8")
+>       assert re.search(
+            r"except installation_settings\.InstallationSettingInvalid:\s*\n\s*attachment\.gate2_status,"
+            r" attachment\.gate2_reason = \"skipped\", INSTALLATION_SETTING_INVALID",
+            source,
+        )
+E       assert None
+E        +  where None = <function search at 0x7fa88b0e1080>('except installation_settings\\.InstallationSettingInvalid:\\s*\\n\\s*attachment\\.gate2_status, attachment\\.gate2_reason = \\"skipped\\", INSTALLATION_SETTING_INVALID', '"""Ingest: raw → silver → gold for one document (brief 04 pipeline steps 1-9, D1-D3, D5).\n\nAdapted from PayCore `in..."ReindexRefused",\n    "ReindexStopped",\n    "check_reindex_silver",\n    "reindex_gold",\n    "reindex_silver",\n]\n')
+E        +    where <function search at 0x7fa88b0e1080> = re.search
+
+tests/unit/test_339_console_threads.py:339: AssertionError
+__________ test_339_parallel_files_with_a_new_value_make_one_process ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa87ff25430>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_339_parallel_files_with_a0')
+
+    def test_339_parallel_files_with_a_new_value_make_one_process(monkeypatch, tmp_path):
+        import threading
+    
+        from ffcore.knowledge import ingest
+    
+        FakePool.made = []
+        monkeypatch.setattr(ingest, "PersistentPool", SlowPool)
+        monkeypatch.setattr(ingest, "_pools", {})
+        first = _settings(convert_threads=4)
+        ingest._pool_for(first)
+        second = installation_settings.applied(first, Threads(6, "console", 4))
+        start = threading.Barrier(4)
+    
+        def one():
+            start.wait()
+            ingest._pool_for(second)
+    
+        workers = [threading.Thread(target=one) for _ in range(4)]
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join()
+        old, *new = FakePool.made
+        assert old.closed
+>       assert len(new) == 1, f"{len(new)} processes for one value: the others are orphans"
+E       AssertionError: 4 processes for one value: the others are orphans
+E       assert 4 == 1
+E        +  where 4 = len([<tests.unit.test_339_console_threads.SlowPool object at 0x7fa87fd943b0>, <tests.unit.test_339_console_threads.SlowPoo...le_threads.SlowPool object at 0x7fa87fd94c80>, <tests.unit.test_339_console_threads.SlowPool object at 0x7fa87fd94ad0>])
+
+tests/unit/test_339_console_threads.py:389: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_339_console_threads.py::test_339_page_says_an_invalid_stored_value_instead_of_failing[0-0]
+FAILED tests/unit/test_339_console_threads.py::test_339_page_says_an_invalid_stored_value_instead_of_failing[65-65]
+FAILED tests/unit/test_339_console_threads.py::test_339_page_says_an_invalid_stored_value_instead_of_failing[6-"6"]
+FAILED tests/unit/test_339_console_threads.py::test_339_page_with_a_valid_value_has_no_error
+FAILED tests/unit/test_339_console_threads.py::test_339_audit_before_reads_the_raw_value[0-before0]
+FAILED tests/unit/test_339_console_threads.py::test_339_audit_before_reads_the_raw_value[6-before1]
+FAILED tests/unit/test_339_console_threads.py::test_339_audit_before_reads_the_raw_value[None-before2]
+FAILED tests/unit/test_339_console_threads.py::test_339_invalid_value_message_names_a_working_recovery
+FAILED tests/unit/test_339_console_threads.py::test_339_invalid_value_logs_its_own_code
+FAILED tests/unit/test_339_console_threads.py::test_339_invalid_value_fails_the_attachment_with_its_code
+FAILED tests/unit/test_339_console_threads.py::test_339_parallel_files_with_a_new_value_make_one_process
+11 failed, 24 passed in 12.40s

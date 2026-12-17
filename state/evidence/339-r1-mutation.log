@@ -1,0 +1,7 @@
+== M9: attachment gets settings
+1
+1 failed, 34 deselected in 1.40s
+== MINOR-3: no lock
+1
+E       AssertionError: 4 processes for one value: the others are orphans
+1 failed, 34 deselected in 2.14s
