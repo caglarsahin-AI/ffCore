@@ -155,23 +155,33 @@ async def settle(call: Callable[[], Awaitable[Any]], budget: float) -> Outcome:
 class Window:
     """The items of a run whose second half waits for the group call, in their order. `record`
     gets every item's outcome in the order the items came, whichever half ended it; an error it
-    raises ends the run (the items still waiting stay as a stopped item does: not done)."""
+    raises ends the run (the items still waiting stay as a stopped item does: not done).
+
+    The window goes ahead only after a success: the first item, and every item after one that
+    failed, is finished alone. A run whose store or embedding service is down then stops after
+    its five errors in a row (04-8) with the rest as it was, instead of leaving a group of
+    documents converted but not published (not searchable until the next run)."""
 
     def __init__(self, group: GroupEmbedClient, record: Callable[[Any, Outcome], Awaitable[None]]):
         self.group = group
         self._record = record
         self._waiting: list[tuple[Any, Later, float]] = []
+        self._careful = True
+
+    async def _recorded(self, key: Any, outcome: Outcome) -> None:
+        self._careful = outcome.error is not None
+        await self._record(key, outcome)
 
     async def put(self, key: Any, outcome: Outcome) -> None:
         if isinstance(outcome.result, Later):
             later = outcome.result
             self._waiting.append((key, later, outcome.seconds))
             self.group.add(later.document_id, later.texts, later.prepare_s)
-            if self.group.full():
+            if self._careful or self.group.full():
                 await self.drain()
             return
         await self.drain()
-        await self._record(key, outcome)
+        await self._recorded(key, outcome)
 
     async def drain(self) -> None:
         """The group call, then the second half of each waiting item within what is left of its
@@ -185,6 +195,6 @@ class Window:
             for key, later, used in waiting:
                 outcome = await settle(later.finish, max(jobs.ITEM_TIMEOUT_S - used, 0.001))
                 outcome.seconds += used
-                await self._record(key, outcome)
+                await self._recorded(key, outcome)
         finally:
             self.group.clear()
