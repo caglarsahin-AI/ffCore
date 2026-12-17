@@ -20,7 +20,9 @@ if anything.
   five-errors-in-a-row stop start no further document and finish the ones begun.
 - **API (additive):** `parallel_documents` on `DataSourceOut`, `DataSourceCreate` (default 3)
   and `DataSourceUpdate`; outside 1..8 is 422. It changes also on a source that has read.
-  Console: the data source form and page.
+  Console: the data source form and page. The Installation page's `conversion.parallel_documents`
+  is the largest value of the active data sources (1 without any), so its documents × threads sum
+  and warning follow the sources.
 - **Memory:** each document converting needs its own converter process with its models.
   `WORKER_MEM_LIMIT` is now 17g in the compose file and `.env.example` (was 6g), for the default
   3; the table in docs/kurulum.md gives it for 1 to 8. A limit too small fails the document whose
@@ -31,7 +33,9 @@ if anything.
   either give the worker the memory (`WORKER_MEM_LIMIT`, docs/kurulum.md) or set the sources to
   what the machine holds (1 is the behaviour of 0.2.5, with 6g). An installation whose worker
   has 6 GB today (PayCore) goes from 6 to 17 GB for the default 3; where memory is tight, set
-  each source to 1 or 2 instead (1 needs 6g, 2 needs 12g). PaddleOCR was not measured again for
+  each source to 1 or 2 instead (1 needs 6g, 2 needs 12g). Threads too: documents at once ×
+  `CONVERT_THREADS` should stay within the worker's cores (PayCore: 3 × 6 = 18); the
+  Installation page warns above them. PaddleOCR was not measured again for
   this change (its weights were not on the test machine); the formula uses its 1.7 GB of
   2026-10-29, to be checked on the first installation that converts scans with several at
   once. Remove `CONVERT_PARALLELISM` from `.env`.

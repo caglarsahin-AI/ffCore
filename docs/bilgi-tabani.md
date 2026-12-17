@@ -247,7 +247,8 @@ backend and the worker start again.
   and 4.8 cores, unset 4.1 to 4.2 whatever OpenMP was told. An explicit number: FFCore does not pick
   it from the machine's cores. Documents converted at
   the same time × this number should stay within the cores; the Installation page shows the sum and
-  warns above it (one document at a time today). The cores there are what the backend container
+  warns above it; its documents at once are the largest `parallel_documents` of the active data
+  sources (1 without any, 320b). The cores there are what the backend container
   sees (`sched_getaffinity`); the ingest worker's container may be limited differently.
 - **`CONVERT_CPU_LIMIT_SECONDS` (empty).** CPU seconds one process may use for a file: a second
   try or the text-layer read below runs in a new process with the same limit. Empty, it is
