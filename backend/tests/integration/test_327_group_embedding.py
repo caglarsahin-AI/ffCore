@@ -22,6 +22,7 @@ from tests.integration.sources_support import (
     create_fs_source,
     document_text,
     drain,
+    runs,
     sources_url,
     sync,
     write_tree,
@@ -242,6 +243,7 @@ def test_327_an_outage_mid_group_stops_a_rebuild_with_none_half_done(src_world, 
     `failed` with `run_stopped`, in the report and its errors: none is left `gated` unsaid."""
     w = src_world
     load(w)
+    drop_vectors(pg, w)  # else every vector is reused and nothing is asked
     requests.sizes.clear()
     requests.down_after = 1
     with pytest.raises(ingest.ReindexStopped) as stopped:
@@ -259,9 +261,12 @@ def test_327_an_outage_mid_group_stops_a_rebuild_with_none_half_done(src_world, 
 def test_327_an_outage_mid_group_stops_a_source_run_with_every_item_named(src_world, pg, requests):
     w = src_world
     requests.down_after = 1
-    _, (_, silver) = load(w)
-    assert (silver["status"], silver["error"]) == ("failed", "embedding_failed")
-    codes = sorted(e["code"] for e in silver["errors"])
+    source, (_, silver) = load(w)
+    assert silver == {"status": "failed", "error": "embedding_failed"}
+    run = next(r for r in runs(w, source["id"]) if r["layer"] == "silver")
+    assert (run["listed"], run["added"]) == (COUNT, 1)
+    # The items' errors; the run's own (no item) names why it stopped, as in 04-8.
+    codes = sorted(e["code"] for e in run["errors"] if e["external_id"] is not None)
     assert codes == ["embedding_failed"] * 5 + ["run_stopped"] * 4
     found = states(pg, w["kb"])
     assert "gated" not in {status for status, _ in found.values()}
