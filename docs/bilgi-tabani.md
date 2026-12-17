@@ -127,14 +127,18 @@ python -m ffcore.cli ingest-raw --project <p> --kb <kb> --raw-dir <tree, read-on
   `ingest-raw` alike: a silver rebuild of unchanged text does not ask the model again. A row
   holds category, offsets and score under a keyed hash (HMAC with a key derived from
   `SECRET_KEY`); no text, name, document or project. The hash covers the model, `NER_REVISION`,
-  the category list and the window settings, so a change of any of them asks again. The regex
+  the category list, the window settings and the `transformers`, `tokenizers` and `torch`
+  versions, so a change of any of them asks again. Each silver run and rebuild asks the model once
+  before it uses a kept result: an API on another model (`ner_model_mismatch`, logged as
+  `ner_store_check_failed`) fails the run's documents even when every text is kept. The regex
   identifiers and the rule that joins both are worked out on every run. A row that does not fit
   the text is logged (`ner_store_record_broken`) and asked again; when the table cannot be read or
   written the model answers and the document goes on. A failed NER is never kept.
 - Each slice of a silver run logs `silver_ner ... stored=<n> asked=<n>`: texts taken from the table
   and texts the model was asked. Rows nobody read for 90 days go with the daily pass (03:00 UTC,
-  `ner_store_purged rows=<n>`), also while `RETENTION_DRY_RUN=true`. Changing `SECRET_KEY`, or
-  emptying the table, only costs the time of asking again.
+  `ner_store_purged rows=<n>`), also while `RETENTION_DRY_RUN=true`. The rows of a deleted
+  document stay too until then: nothing in them leads to the document without `SECRET_KEY`.
+  Emptying the table is safe and, like changing `SECRET_KEY`, only costs the time of asking again.
 - `pii_ner` is the default in every profile, airgap included: without the NER weights (or an
   API that answers NER) a default `ingest-raw` stops with `ner_unavailable` whatever the source.
   `GUARDRAIL_EGRESS_NER=false` (airgap) is about egress, not ingest.

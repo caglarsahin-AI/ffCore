@@ -14,8 +14,9 @@ if anything.
   silver run after the upgrade fills it and takes as long as before; the next ones are shorter.
   No new environment key. The log line `silver_ner ... stored=<n> asked=<n>` shows the effect.
 - **Good to know:** rows hold no text, name or document id and go after 90 days without a read,
-  also with `RETENTION_DRY_RUN=true`. A new `NER_MODEL`, `NER_REVISION` or `SECRET_KEY` asks the
-  model again for every text.
+  also with `RETENTION_DRY_RUN=true`; those of a deleted document too. A new `NER_MODEL`,
+  `NER_REVISION`, `SECRET_KEY` or `transformers`, `tokenizers`, `torch` version asks the model
+  again for every text. Each run still asks the model once, so an API on another model stops it.
 
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
 
