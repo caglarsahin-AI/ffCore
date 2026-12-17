@@ -406,3 +406,30 @@ def test_320b_the_group_wait_still_bounds_a_silver_group(src_world, pg, monkeypa
     load(w, 3)
     documents, _ = snapshot(pg, w["kb"])
     assert settled(documents)
+
+
+# --- the Installation page (K-106-0097 (2)) ---------------------------------------------------
+
+
+def installed_width(w):
+    response = w["admin"].get("/api/v1/installation")
+    assert response.status_code == 200, response.text
+    conversion = response.json()["conversion"]
+    assert conversion["threads_total"] == conversion["parallel_documents"] * conversion["threads"]
+    return conversion["parallel_documents"]
+
+
+def test_320b_installation_shows_the_widest_active_source(src_world):
+    w = src_world
+    assert installed_width(w) == 1  # no source: one document at a time
+    create_fs_source(w, key="iki", parallel_documents=2)
+    create_fs_source(w, key="bes", parallel_documents=5)
+    assert installed_width(w) == 5
+    paused = create_fs_source(w, key="yedi", parallel_documents=7)
+    response = w["admin"].patch(sources_url(w, f"/{paused['id']}"), json={"status": "paused"})
+    assert response.status_code == 200, response.text
+    deleted = create_fs_source(w, key="sekiz", parallel_documents=8)
+    response = w["super"].delete(sources_url(w, f"/{deleted['id']}"))
+    assert response.status_code in (200, 202, 204), response.text
+    # A paused or deleted source converts nothing: it does not count.
+    assert installed_width(w) == 5

@@ -597,7 +597,7 @@ def test_337_a_2000_page_attachment_gives_content_and_the_next_attachment_starts
 
 def test_337_installation_says_the_converter_settings_and_their_sum():
     settings = _settings(convert_threads=6)
-    out = installation.conversion_out(settings, cores=20)
+    out = installation.conversion_out(settings, cores=20, parallel_documents=1)
     assert out.model_dump() == {
         "threads": 6,
         "cpu_limit_seconds": 4320,
@@ -609,10 +609,21 @@ def test_337_installation_says_the_converter_settings_and_their_sum():
         "cores": 20,
         "over_cores": False,
     }
-    over = installation.conversion_out(_settings(convert_threads=8), cores=4)
+    over = installation.conversion_out(_settings(convert_threads=8), cores=4, parallel_documents=1)
     assert (over.threads_total, over.over_cores) == (8, True)
-    explicit = installation.conversion_out(_settings(convert_cpu_limit_seconds=3600), cores=4)
+    explicit = installation.conversion_out(
+        _settings(convert_cpu_limit_seconds=3600), cores=4, parallel_documents=1
+    )
     assert (explicit.cpu_limit_seconds, explicit.cpu_limit_source) == (3600, "explicit")
+
+
+def test_320b_installation_counts_the_widest_sources_documents_times_threads():
+    """K-106-0097 (2): documents at once is the largest parallel_documents of the active sources;
+    the sum and the warning follow it."""
+    out = installation.conversion_out(_settings(convert_threads=6), cores=16, parallel_documents=3)
+    assert (out.parallel_documents, out.threads_total, out.over_cores) == (3, 18, True)
+    fits = installation.conversion_out(_settings(convert_threads=4), cores=16, parallel_documents=4)
+    assert (fits.threads_total, fits.over_cores) == (16, False)
 
 
 def test_337_installation_answer_carries_the_converter_settings():
