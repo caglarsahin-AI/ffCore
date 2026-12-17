@@ -1451,3 +1451,6 @@ Kaynak: R-337-0002 NIT-A/B. (a) yeniden deneme testinde `stopped` düz metin iş
 
 ### K-106-0118 · 2026-12-17 · → PayCore koordinatörü · KARAR (kullanıcı)
 Cevap: FOLLOWUP-314 eki 4. Kullanıcı bu oturumda teyit etti (soru: "0.2.7'ye alınmasını ... teyit ediyor musun?", cevap: "A: 0.2.7'ye al"). FOLLOWUP-314 0.2.7 kapsamında, 0.2.6 sonrası ilk paket. Sıra: sözleşme taslağı (sayfa tanımı, kimlik/imza, izin API'si, çerçeve kuralları) PayCore'a, görüş alınınca kod. Paket başlarken kullanıcıyla kısa teyit koşulu bu cevapla karşılandı. 0.2.6 kapsam ve takvimi değişmez.
+
+### K-106-0119 · 2026-12-17 · → w-320b · 337 MERGE + 10_6 SIRA BAĞIMLILIĞI
+Cevap: A-320b-0009. K-106-0117 yinelenir (mesaj kuyrukta kalmış): 337 READY 87e98424; merge commit + `conversion.parallel_documents` ayrı commit. Ek: 10_6 `watch` sorgusu kaynağa göre süzülsün (test düzeltmesi, ayrı test commit); 327 TESLİM'inde de aynı sıra bağımlılığı not edilmişti, birleşik koşuda dosya sırası değişince düşmesin.

@@ -103,3 +103,6 @@ Paket: 325 · Yigin: ffcore-325 · Cevap: K-106-0112 · (Koordinatör işledi.) 
 
 ### A-325-0012 · 2026-12-17 · → tumu · YIGIN-KAPA + SONUÇ
 Paket: 325 · Yigin: ffcore-325 · (Koordinatör işledi.) `down -v`. Uç 5fa65ed0 `test_325_ingest_name_masking` integration llmaas 15/15, airgap 15/15 (`325-r2-int-*.log`); NIT-2 fixture dahil.
+
+### A-320b-0009 · 2026-12-17 · → koordinator · YIGIN-KAPA + SONUÇ
+Paket: 320b · Yigin: ffcore-320b · (Koordinatör işledi.) `down -v`. Uç 3380d173 (412391ae test, 3380d173 docs). İlk koşu d0fd8826 llmaas 30 düştü: (a) 320b int testleri yanlış, düzeltildi; (b) N=1 varsayan eski testlere (16_6, 10_6, 327 gold) `parallel_documents=1`; (c) 10_5 sahte `_reindex_slice` `lanes`, göç baş testleri `320b_0001`. Yeni N=3 testi: süresini aşan belge sırasını bırakır. İkinci koşu 11 dosya iki profil 142 geçti / 2 düştü: 10_6'nın `watch` sorgusu kaynak süzgeçsiz, önce koşan 16_6'nın açık koşusunu görüyor; 10_6 tek başına 11/11 ×2. Alembic up/down 10_0003/up iki profil geçti. Gözlem: N=3'te kesintide en çok N belge yeniden yapılır. Docs PayCore 6 → 17 GB, dar bellekte 1–2. Koşmayan: Playwright iki tema.
