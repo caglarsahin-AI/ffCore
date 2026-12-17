@@ -1,0 +1,51 @@
+PROBE b waited 1.00s with GROUP_WAIT_S=0.2
+F
+=================================== FAILURES ===================================
+________ test_probe_ceiling_is_only_checked_when_the_next_item_arrives _________
+
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f242f2fe630>
+
+    def test_probe_ceiling_is_only_checked_when_the_next_item_arrives(settings, monkeypatch):
+        """GROUP_WAIT_S = 0.2; item b waits while item c's first half runs 1.0 s: b's gold is made
+        only after c arrives, ~1.0 s later (5x the ceiling)."""
+        monkeypatch.setattr(embed_group, "GROUP_WAIT_S", 0.2)
+        finished = {}
+    
+        async def run():
+            recorded = []
+    
+            async def record(key, outcome):
+                recorded.append(key)
+    
+            window = Window(GroupEmbedClient(Fake(), settings), record)
+            t0 = time.monotonic()
+    
+            def later(key):
+                async def finish():
+                    finished[key] = time.monotonic() - t0
+                    return key
+    
+                return Later(uuid.uuid4(), [f"text {key}"], finish)
+    
+            await window.put("a", Outcome(later("a")))  # first item: alone
+            await window.put("b", Outcome(later("b")))  # waits
+            b_queued = time.monotonic() - t0
+            await asyncio.sleep(1.0)  # item c's silver half (a slow conversion)
+            await window.put("c", Outcome(later("c")))
+            await window.drain()
+            return b_queued, recorded
+    
+        b_queued, recorded = asyncio.run(run())
+        waited = finished["b"] - b_queued
+        print(f"PROBE b waited {waited:.2f}s with GROUP_WAIT_S=0.2")
+        assert recorded == ["a", "b", "c"]
+        # The ceiling would hold if b were finished within ~0.2 s of being queued.
+>       assert waited < 0.5, f"b waited {waited:.2f}s: the ceiling is not a timer"
+E       AssertionError: b waited 1.00s: the ceiling is not a timer
+E       assert 1.0013366999992286 < 0.5
+
+tests/unit/test_rev327_probe.py:58: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_rev327_probe.py::test_probe_ceiling_is_only_checked_when_the_next_item_arrives
+1 failed in 2.70s

@@ -1,0 +1,39 @@
+== m1_careful_off
+        # a alone; b and c fill a group of two; c failed, so d alone; e may wait for a group again.
+FAILED tests/unit/test_327_group_embedding.py::test_327_window_goes_ahead_only_after_a_success
+1 failed, 20 passed in 11.89s
+== m2_no_wait_cap
+FAILED tests/unit/test_327_group_embedding.py::test_327_window_sends_its_group_when_the_oldest_has_waited_long_enough
+1 failed, 20 passed in 14.30s
+== m3_full_budget
+FAILED tests/unit/test_327_group_embedding.py::test_327_the_second_half_gets_what_is_left_of_the_item_time
+1 failed, 20 passed in 19.69s
+== m4_full_docs
+FAILED tests/unit/test_327_group_embedding.py::test_327_full_at_the_size_in_texts_or_in_documents
+1 failed, 20 passed in 28.37s
+== m5_flush_raises
+_____ test_327_a_failed_group_call_fails_only_the_document_that_breaks_it ______
+    def test_327_a_failed_group_call_fails_only_the_document_that_breaks_it(settings, caplog):
+>           raise RuntimeError("internal embed failed: 500")
+E           RuntimeError: internal embed failed: 500
+WARNING  ffcore.knowledge.ingest:embed_group.py:82 embed_group_failed group=mbifenfomkhn texts=2 error=RuntimeError; each document asks alone
+FAILED tests/unit/test_327_group_embedding.py::test_327_a_failed_group_call_fails_only_the_document_that_breaks_it
+1 failed, 20 passed in 47.21s
+== m6_truncated_lost
+FAILED tests/unit/test_327_group_embedding.py::test_327_the_truncated_flag_comes_with_the_vector
+1 failed, 20 passed in 20.83s
+== m7_no_drain_before_record
+FAILED tests/unit/test_327_group_embedding.py::test_327_window_records_in_the_order_of_the_items
+1 failed, 20 passed in 16.35s
+== m8_group_line_always
+21 passed in 15.08s
+== m9_clear_keeps_docs
+        # a alone; b and c fill a group of two; c failed, so d alone; e may wait for a group again.
+FAILED tests/unit/test_327_group_embedding.py::test_327_window_drains_when_full
+FAILED tests/unit/test_327_group_embedding.py::test_327_window_goes_ahead_only_after_a_success
+2 failed, 19 passed in 17.12s
+== m10_finally_no_clear
+        # a alone; b and c fill a group of two; c failed, so d alone; e may wait for a group again.
+FAILED tests/unit/test_327_group_embedding.py::test_327_window_drains_when_full
+FAILED tests/unit/test_327_group_embedding.py::test_327_window_goes_ahead_only_after_a_success
+2 failed, 19 passed in 16.97s
