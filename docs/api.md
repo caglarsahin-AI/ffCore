@@ -328,7 +328,8 @@ optional `project_id` for a project override; outside the class's min/max: 422
 (the removal record, append-only). The daily job (03:00 UTC, background worker) only counts while
 `RETENTION_DRY_RUN=true` (the default). One pass at a time; per class the count is recorded, then
 rows are removed in batches (`RETENTION_BATCH`) and what was removed is recorded; a failing class
-is recorded `partial` and the other classes go on.
+is recorded `partial` and the other classes go on. The same job removes kept NER results nobody
+read for 90 days (04-10); they are no data class and go also in a dry run.
 
 | Class | Default (min-max) days | What expires |
 |---|---|---|

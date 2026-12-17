@@ -93,6 +93,9 @@ calls the model.
   The internal endpoint takes at most 200,000 characters per request; a worker sends a longer
   text (a large document at ingest) in windows overlapping by 2,000 characters and merges the
   spans the overlap repeats, so a name on a window edge is still found.
+- Only the ingest filter `pii_ner` keeps results between runs (04-10, see the knowledge base
+  guide). The chat, the guardrail stages, egress and the internal endpoint ask the model every
+  time and neither read nor write that table.
 - Model: `akdeniz27/bert-base-turkish-cased-ner` at `99995f7d2be4b3a28c74f0d36ee97f8c04ee0571`
   (MIT licence on the model card; BERT-base, labels `PER`/`ORG`/`LOC`), chosen by measurement
   (08 full 1c, [NER quality report](#ner-quality-report)). The pipeline labels whole words
