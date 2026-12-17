@@ -200,17 +200,18 @@ class Settings(BaseSettings):
     # the limit leaves room for both models plus a large file.
     convert_memory_limit_mb: int = Field(default=32768, gt=0)
     # FOLLOWUP-337: threads of one converter process (torch, OpenMP/MKL/OpenBLAS, Docling,
-    # PaddleOCR), set before the converters are imported. An explicit number, not the machine's
-    # cores (no "auto"): every parallel document takes this many.
+    # onnxruntime for pymupdf4llm's layout model, PaddleOCR), set before the converters are
+    # imported. An explicit number, not the machine's cores (no "auto"): every parallel document
+    # takes this many.
     convert_threads: int = Field(default=4, gt=0)
     # CPU seconds per file. Unset: CONVERT_TIMEOUT_SECONDS x CONVERT_THREADS x 1.2, so a file
     # that keeps its threads busy meets the wall-clock timeout first. An explicit value below
     # that is used, with a warning at start-up.
     convert_cpu_limit_seconds: int | None = Field(default=None, gt=0)
-    # FOLLOWUP-337: Docling's own time on a text-layer PDF, from the file's start. Past it (or at
-    # the CPU limit or the timeout while Docling reads) the PDF is read again without Docling in
-    # a new process, in the rest of CONVERT_TIMEOUT_SECONDS.
-    convert_docling_timeout_seconds: int = Field(default=300, gt=0)
+    # FOLLOWUP-337: the layout read of a text-layer PDF (Docling, then pymupdf4llm, together),
+    # from the file's start. Past it (or at the CPU limit or the timeout during that read) the
+    # PDF's text layer is read in a new process, in the rest of CONVERT_TIMEOUT_SECONDS.
+    convert_layout_timeout_seconds: int = Field(default=300, gt=0)
     # One POST /documents request (all its files), checked before the body is parsed: the
     # largest single file Kapı 0 accepts (scope.MAX_BYTES, 500 MiB) plus form overhead.
     upload_max_request_bytes: int = Field(default=516 * 1024 * 1024, gt=0)
@@ -479,12 +480,12 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
-    def _docling_leaves_time_for_the_fallback(self) -> "Settings":
-        if self.convert_docling_timeout_seconds >= self.convert_timeout_seconds:
+    def _layout_leaves_time_for_the_text_layer(self) -> "Settings":
+        if self.convert_layout_timeout_seconds >= self.convert_timeout_seconds:
             raise ValueError(
-                "convert_docling_timeout_invalid: CONVERT_DOCLING_TIMEOUT_SECONDS must be below "
-                "CONVERT_TIMEOUT_SECONDS, or a PDF Docling could not read has no time left to "
-                "be read without it"
+                "convert_layout_timeout_invalid: CONVERT_LAYOUT_TIMEOUT_SECONDS must be below "
+                "CONVERT_TIMEOUT_SECONDS, or a PDF whose layout read was stopped has no time left "
+                "for its text layer"
             )
         return self
 

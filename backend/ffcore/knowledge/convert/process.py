@@ -1,17 +1,19 @@
 """What a converter process knows about itself (FOLLOWUP-337): its thread count, whether this
-file may use Docling, and where it says that Docling started and finished.
+file may have a layout read, and where it says that a layout read started and finished.
 
-The worker (workers._worker_main) sets these; in a process that is no worker (tests, CLI) Docling
-is allowed, nothing is reported and the libraries keep their own thread defaults.
+A layout read is Docling or pymupdf4llm on a PDF with a text layer: the slow, model-driven part.
+The worker (workers._worker_main) sets these; in a process that is no worker (tests, CLI) the
+layout read is allowed, nothing is reported and the libraries keep their own thread defaults.
 """
 
 import os
 from collections.abc import Callable
 
-DOCLING_STARTED = "docling_started"
-DOCLING_FINISHED = "docling_finished"
+LAYOUT_STARTED = "layout_started"
+LAYOUT_FINISHED = "layout_finished"
 # Every library the converters load reads one of these when it starts its thread pools: torch and
-# OpenMP, MKL, OpenBLAS, numexpr, Apple Accelerate, Docling's AcceleratorOptions.
+# OpenMP, MKL, OpenBLAS, numexpr, Apple Accelerate, Docling's AcceleratorOptions. onnxruntime
+# (pymupdf4llm's layout model) reads none of them: see _size_onnxruntime.
 THREAD_VARIABLES = (
     "OMP_NUM_THREADS",
     "MKL_NUM_THREADS",
@@ -22,8 +24,8 @@ THREAD_VARIABLES = (
 )
 
 _threads: int | None = None
-_docling = True
-_report: Callable[[str], None] | None = None
+_layout = True
+_report: Callable[..., None] | None = None
 
 
 def set_threads(count: int | None) -> None:
@@ -34,26 +36,52 @@ def set_threads(count: int | None) -> None:
         return
     for name in THREAD_VARIABLES:
         os.environ[name] = str(count)
+    _size_onnxruntime(count)
+
+
+def _size_onnxruntime(count: int) -> None:
+    """onnxruntime sizes a session's pool by the machine's cores unless its options say otherwise
+    (measured: pymupdf4llm used about four cores with OMP_NUM_THREADS=2). In a converter process
+    every session that did not choose a size gets `count`."""
+    try:
+        import onnxruntime as ort
+    except ImportError:
+        return
+    session = ort.InferenceSession
+    if getattr(session, "_ffcore_threads", None) is not None:
+        session._ffcore_threads = count
+        return
+    original = session.__init__
+
+    def __init__(self, path_or_bytes, sess_options=None, *args, **kwargs):
+        options = sess_options if sess_options is not None else ort.SessionOptions()
+        if options.intra_op_num_threads == 0:
+            options.intra_op_num_threads = session._ffcore_threads
+        original(self, path_or_bytes, options, *args, **kwargs)
+
+    session.__init__ = __init__
+    session._ffcore_threads = count
 
 
 def threads() -> int | None:
     return _threads
 
 
-def set_job(*, docling: bool, report: Callable[[str], None] | None) -> None:
-    global _docling, _report
-    _docling, _report = docling, report
+def set_job(*, layout: bool, report: Callable[..., None] | None) -> None:
+    global _layout, _report
+    _layout, _report = layout, report
 
 
-def docling_allowed() -> bool:
-    return _docling
+def layout_allowed() -> bool:
+    return _layout
 
 
-def docling_started() -> None:
+def layout_started(step: str) -> None:
+    """`step`: docling or pymupdf4llm, named in the warning when the read is stopped."""
     if _report is not None:
-        _report(DOCLING_STARTED)
+        _report(LAYOUT_STARTED, step)
 
 
-def docling_finished() -> None:
+def layout_finished() -> None:
     if _report is not None:
-        _report(DOCLING_FINISHED)
+        _report(LAYOUT_FINISHED)

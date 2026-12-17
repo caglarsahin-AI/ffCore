@@ -120,7 +120,7 @@ function ConversionSection({ conversion }: { conversion: ConversionSettings }) {
       label: t("cpuLimit"),
       value: t("cpuLimitValue", { seconds: conversion.cpu_limit_seconds, source: t(`sources.${conversion.cpu_limit_source}`) }),
     },
-    { key: "docling", label: t("docling"), value: t("seconds", { seconds: conversion.docling_timeout_seconds }) },
+    { key: "layout", label: t("layout"), value: t("seconds", { seconds: conversion.layout_timeout_seconds }) },
     { key: "timeout", label: t("timeout"), value: t("seconds", { seconds: conversion.timeout_seconds }) },
   ];
   return (

@@ -1350,10 +1350,11 @@ components:
           title: Cpu Limit Source
           description: 'explicit: CONVERT_CPU_LIMIT_SECONDS is set; computed: CONVERT_TIMEOUT_SECONDS
             x CONVERT_THREADS x 1.2.'
-        docling_timeout_seconds:
+        layout_timeout_seconds:
           type: integer
-          title: Docling Timeout Seconds
-          description: Docling's time on a text-layer PDF; past it the PDF is read without Docling.
+          title: Layout Timeout Seconds
+          description: The layout read's time on a text-layer PDF (Docling, pymupdf4llm); past it the
+            PDF's text layer is read.
         timeout_seconds:
           type: integer
           title: Timeout Seconds
@@ -1379,7 +1380,7 @@ components:
       - threads
       - cpu_limit_seconds
       - cpu_limit_source
-      - docling_timeout_seconds
+      - layout_timeout_seconds
       - timeout_seconds
       - parallel_documents
       - threads_total

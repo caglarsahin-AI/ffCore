@@ -249,7 +249,7 @@ def conversion_out(settings: Settings, *, cores: int) -> ConversionSettings:
         threads=settings.convert_threads,
         cpu_limit_seconds=settings.convert_cpu_limit_effective,
         cpu_limit_source=settings.convert_cpu_limit_source,
-        docling_timeout_seconds=settings.convert_docling_timeout_seconds,
+        layout_timeout_seconds=settings.convert_layout_timeout_seconds,
         timeout_seconds=settings.convert_timeout_seconds,
         parallel_documents=PARALLEL_DOCUMENTS,
         threads_total=total,

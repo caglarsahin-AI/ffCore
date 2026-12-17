@@ -60,8 +60,9 @@ class ConversionSettings(BaseModel):
         description="explicit: CONVERT_CPU_LIMIT_SECONDS is set; computed: "
         "CONVERT_TIMEOUT_SECONDS x CONVERT_THREADS x 1.2."
     )
-    docling_timeout_seconds: int = Field(
-        description="Docling's time on a text-layer PDF; past it the PDF is read without Docling."
+    layout_timeout_seconds: int = Field(
+        description="The layout read's time on a text-layer PDF (Docling, pymupdf4llm); past it "
+        "the PDF's text layer is read."
     )
     timeout_seconds: int = Field(description="CONVERT_TIMEOUT_SECONDS: one file's whole time.")
     parallel_documents: int = Field(description="Documents converted at the same time.")

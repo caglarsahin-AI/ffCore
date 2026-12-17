@@ -341,10 +341,10 @@ export interface components {
              */
             cpu_limit_source: "explicit" | "computed";
             /**
-             * Docling Timeout Seconds
-             * @description Docling's time on a text-layer PDF; past it the PDF is read without Docling.
+             * Layout Timeout Seconds
+             * @description The layout read's time on a text-layer PDF (Docling, pymupdf4llm); past it the PDF's text layer is read.
              */
-            docling_timeout_seconds: number;
+            layout_timeout_seconds: number;
             /**
              * Timeout Seconds
              * @description CONVERT_TIMEOUT_SECONDS: one file's whole time.

@@ -974,13 +974,13 @@
         "explicit": "açıkça ayarlı",
         "computed": "hesaplanan: süre × iş parçacığı × 1,2"
       },
-      "docling": "Metin katmanlı PDF'te Docling süresi (CONVERT_DOCLING_TIMEOUT_SECONDS)",
+      "layout": "Metin katmanlı PDF'in düzen okuması, Docling ve pymupdf4llm (CONVERT_LAYOUT_TIMEOUT_SECONDS)",
       "timeout": "Dosya başına süre (CONVERT_TIMEOUT_SECONDS)",
       "seconds": "{seconds} sn",
       "total": "Paralel belge × iş parçacığı / çekirdek",
       "totalValue": "{documents} × {threads} = {total} / {cores}",
       "over": "{cores} çekirdek için {total} dönüştürücü iş parçacığı: dönüştürmeler birbirini yavaşlatır. CONVERT_THREADS değerini düşürün.",
-      "coresInfo": "Çekirdek: backend sürecinin bu makinede gördüğü sayı; yalnız bilgi, hiçbir değer buna göre seçilmez.",
+      "coresInfo": "Çekirdek: backend konteynerinin bu makinede gördüğü sayı; yalnız bilgi, hiçbir değer buna göre seçilmez. Ingest worker konteyneri farklı sınırlanmış olabilir.",
       "change": "Bir değeri değiştirmek için operatör .env dosyasında ayarlar, backend ve worker'ı yeniden başlatır. Adımlar: docs/bilgi-tabani.md, \"Dönüştürücü sınırları\"."
     }
   },

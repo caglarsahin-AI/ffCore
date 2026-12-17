@@ -129,8 +129,8 @@ def convert_bounded(path: Path, filename: str, settings: Settings) -> Conversion
         settings.convert_cpu_limit_effective,
         threads=settings.convert_threads,
     )
-    docling_timeout = settings.convert_docling_timeout_seconds
-    key = (timeout, start_timeout, limits, docling_timeout)
+    layout_timeout = settings.convert_layout_timeout_seconds
+    key = (timeout, start_timeout, limits, layout_timeout)
     pool = _pools.get(key)
     if pool is None:
         pool = _pools[key] = PersistentPool(
@@ -139,7 +139,7 @@ def convert_bounded(path: Path, filename: str, settings: Settings) -> Conversion
             target=convert_pipeline.CONVERT_TARGET,
             limits=limits,
             start_timeout=start_timeout,
-            docling_timeout=docling_timeout,
+            layout_timeout=layout_timeout,
         )
     return pool.convert(path)
 
@@ -148,12 +148,12 @@ def log_convert_settings(settings: Settings) -> None:
     """The converter values in effect, at the ingest worker's start (FOLLOWUP-337)."""
     log.info(
         "convert_settings convert_threads=%s convert_cpu_limit_seconds=%s source=%s "
-        "convert_timeout_seconds=%s convert_docling_timeout_seconds=%s",
+        "convert_timeout_seconds=%s convert_layout_timeout_seconds=%s",
         settings.convert_threads,
         settings.convert_cpu_limit_effective,
         settings.convert_cpu_limit_source,
         settings.convert_timeout_seconds,
-        settings.convert_docling_timeout_seconds,
+        settings.convert_layout_timeout_seconds,
     )
     computed = settings.convert_cpu_limit_computed
     if settings.convert_cpu_limit_effective < computed:
