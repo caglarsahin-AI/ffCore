@@ -40,25 +40,41 @@ async def startup(ctx) -> None:
 
 
 NAMES_WAIT_S = 60  # 325: a job waits this long when names would enter unmasked
+NAMES_TRIES = 5  # arq's own `max_tries` (WorkerSettings sets none): it never calls a 6th time
 
 
-async def _guard(settings, ctx) -> None:
+async def _guard(settings, ctx, fail) -> None:
     """325 (R-325-0001 MINOR-1): before any work, compare with the other services; when this
-    worker would let names in that another masks, the job waits (`Retry`) and fails loudly after
-    arq's tries."""
+    worker would let names in that another masks, the job waits (`Retry`). On arq's last try
+    (R-325-0002 MAJOR-1) `fail` writes `ingest_name_masking_mismatch` into the job's record
+    and the job fails: arq itself would only log "max retries exceeded"."""
     from arq import Retry
 
     try:
         await name_masking.guard(settings, "ingest-worker", ctx.get("redis"))
     except name_masking.NamesWouldEnter as exc:
-        raise Retry(defer=NAMES_WAIT_S) from exc
+        if ctx.get("job_try", 1) < NAMES_TRIES:
+            raise Retry(defer=NAMES_WAIT_S) from exc
+        await fail(exc)
+        raise
+
+
+def _document_failed(document_id: str):
+    async def fail(exc: name_masking.NamesWouldEnter) -> None:
+        async with db.session_scope() as session:
+            document = await session.get(Document, uuid.UUID(document_id))
+            if document is not None:
+                ingest._fail(document, "failed", exc.code, f"{exc.code}: {exc.detail}")
+                await session.commit()
+
+    return fail
 
 
 async def ingest_document_job(ctx, document_id: str) -> dict:
     from arq import Retry
 
     settings = get_settings()
-    await _guard(settings, ctx)  # 325
+    await _guard(settings, ctx, _document_failed(document_id))  # 325
     async with db.session_scope() as session:
         exists = await session.get(Document, uuid.UUID(document_id))
     if exists is None:
@@ -86,12 +102,12 @@ async def reindex_job(
     """Rebuilds a knowledge base's layer in slices (16-6): after `jobs.SLICE_S` the rest goes to
     the end of the queue as a new job. `progress` is what the slices before this one did."""
     settings = get_settings()
-    await _guard(settings, ctx)  # 325
     first = progress is None
     progress = progress or {"id": ctx["job_id"], "slice": 0, "position": None}
     tracker = reindex_status.Tracker(
         uuid.UUID(kb_id), progress["id"], progress.get("documents", 0), progress.get("failed", 0)
     )
+    await _guard(settings, ctx, tracker.stopped)  # 325
     try:
         if first:
             enqueued = ctx.get("enqueue_time") or datetime.now(UTC)
@@ -190,7 +206,11 @@ async def source_layer_job(ctx, run_id: str) -> dict:
     try:
         await engine.wait_for_run(ctx, uuid.UUID(run_id))
         settings = get_settings()
-        await _guard(settings, ctx)  # 325
+
+        async def run_failed(exc: name_masking.NamesWouldEnter) -> None:
+            await engine.fail_queued(uuid.UUID(run_id), exc.code)
+
+        await _guard(settings, ctx, run_failed)  # 325
         return await engine.run_layer(
             uuid.UUID(run_id),
             settings=settings,

@@ -2336,12 +2336,12 @@
       "textFilters": {
         "none": "Yok",
         "pii_regex": "Kişisel veri kalıpları (pii_regex)",
-        "pii_ner": "Kişisel veri kalıpları ve kişi adları (pii_ner)"
+        "pii_ner": "Kişisel veri kalıpları, kurulum maskeliyorsa kişi adları da (pii_ner)"
       },
       "textFilterHints": {
         "none": "Metin okunduğu gibi indekslenir. Personel verisi içeren kaynak pii_ner ister.",
         "pii_regex": "E-posta, telefon, kimlik no, IBAN ve kart numaraları indekslenmeden önce maskelenir; kaynağın kopyası okunduğu gibi kalır.",
-        "pii_ner": "Kurulumun INGEST_NAME_MASKING ayarı true ise kişi adları da maskelenir (ad tanıma modeli); false iken (varsayılan) yalnız yukarıdaki kalıplar maskelenir. Personel verisi için zorunlu."
+        "pii_ner": "Kurulumun INGEST_NAME_MASKING ayarı true ise kişi adları da maskelenir (ad tanıma modeli); false iken (varsayılan) yalnız e-posta, telefon, kimlik no, IBAN ve kart numaraları maskelenir. Personel verisi için zorunlu."
       },
       "textFilterNamesOff": "Bu kurulumda kişi adları maskelenmez (INGEST_NAME_MASKING=false): kaynak yalnız kalıp maskesiyle (pii_regex) dönüştürülür; e-posta, telefon, kimlik no, IBAN ve kart numaraları maskelenir.",
       "textFilterLocked": "Kaynak bir şey okuduktan ya da bir senkron kuyruğa alındıktan sonra sabittir; başka süzgeç için yeni kaynak kaydedin."
