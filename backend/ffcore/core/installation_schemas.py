@@ -51,7 +51,28 @@ class InstalledModels(BaseModel):
     )
 
 
+class ConversionSettings(BaseModel):
+    """FOLLOWUP-337: the converter values of the installation (environment, read only)."""
+
+    threads: int = Field(description="CONVERT_THREADS: threads of one converter process.")
+    cpu_limit_seconds: int = Field(description="CPU seconds one file may use.")
+    cpu_limit_source: Literal["explicit", "computed"] = Field(
+        description="explicit: CONVERT_CPU_LIMIT_SECONDS is set; computed: "
+        "CONVERT_TIMEOUT_SECONDS x CONVERT_THREADS x 1.2."
+    )
+    layout_timeout_seconds: int = Field(
+        description="The layout read's time on a text-layer PDF (Docling, pymupdf4llm); past it "
+        "the PDF's text layer is read."
+    )
+    timeout_seconds: int = Field(description="CONVERT_TIMEOUT_SECONDS: one file's whole time.")
+    parallel_documents: int = Field(description="Documents converted at the same time.")
+    threads_total: int = Field(description="parallel_documents x threads.")
+    cores: int = Field(description="CPU cores the backend process sees; information only.")
+    over_cores: bool = Field(description="threads_total is above cores.")
+
+
 class InstallationOut(BaseModel):
     vector_store: VectorStoreState
     components: list[ComponentVersion]
     models: InstalledModels
+    conversion: ConversionSettings

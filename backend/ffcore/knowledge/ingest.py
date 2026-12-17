@@ -28,7 +28,7 @@ import yaml
 from sqlalchemy import delete, func, literal, or_, select, tuple_
 
 from ffcore.core import db
-from ffcore.core.config import Settings, get_settings
+from ffcore.core.config import CONVERT_CPU_LIMIT_FACTOR, Settings, get_settings
 from ffcore.knowledge import gates, ingest_mask, jobs, ner_store, raw_staging, scope
 from ffcore.knowledge.chunking import (
     BREADCRUMB_SEPARATOR,
@@ -107,7 +107,7 @@ class HttpEmbedClient:
 Converter = Callable[[Path, str, Settings], ConversionResult]
 
 
-_pools: dict[tuple[int, int, Limits], PersistentPool] = {}
+_pools: dict[tuple[int, int, Limits, int], PersistentPool] = {}
 
 
 def close_pools() -> None:
@@ -125,8 +125,13 @@ def convert_bounded(path: Path, filename: str, settings: Settings) -> Conversion
     """Convert in this process's long-lived worker (timeout kill, models loaded once)."""
     timeout = settings.convert_timeout_seconds
     start_timeout = settings.convert_worker_start_timeout_seconds
-    limits = Limits(settings.convert_memory_limit_mb, settings.convert_cpu_limit_seconds)
-    key = (timeout, start_timeout, limits)
+    limits = Limits(
+        settings.convert_memory_limit_mb,
+        settings.convert_cpu_limit_effective,
+        threads=settings.convert_threads,
+    )
+    layout_timeout = settings.convert_layout_timeout_seconds
+    key = (timeout, start_timeout, limits, layout_timeout)
     pool = _pools.get(key)
     if pool is None:
         pool = _pools[key] = PersistentPool(
@@ -135,8 +140,33 @@ def convert_bounded(path: Path, filename: str, settings: Settings) -> Conversion
             target=convert_pipeline.CONVERT_TARGET,
             limits=limits,
             start_timeout=start_timeout,
+            layout_timeout=layout_timeout,
         )
     return pool.convert(path)
+
+
+def log_convert_settings(settings: Settings) -> None:
+    """The converter values in effect, at the ingest worker's start (FOLLOWUP-337)."""
+    log.info(
+        "convert_settings convert_threads=%s convert_cpu_limit_seconds=%s source=%s "
+        "convert_timeout_seconds=%s convert_layout_timeout_seconds=%s",
+        settings.convert_threads,
+        settings.convert_cpu_limit_effective,
+        settings.convert_cpu_limit_source,
+        settings.convert_timeout_seconds,
+        settings.convert_layout_timeout_seconds,
+    )
+    computed = settings.convert_cpu_limit_computed
+    if settings.convert_cpu_limit_effective < computed:
+        log.warning(
+            "convert_cpu_limit_below_computed explicit=%s computed=%s timeout=%s threads=%s "
+            "factor=%s",
+            settings.convert_cpu_limit_effective,
+            computed,
+            settings.convert_timeout_seconds,
+            settings.convert_threads,
+            CONVERT_CPU_LIMIT_FACTOR,
+        )
 
 
 def convert_inline(path: Path, filename: str, settings: Settings) -> ConversionResult:
@@ -181,6 +211,9 @@ def _raw_name(filename: str) -> str:
 
 
 # --- failures (04-8) ---
+
+# An attachment not started because its document's attachments used up jobs.ATTACHMENTS_S.
+ATTACHMENT_BUDGET = "attachment_budget"
 
 # A run stops after this many documents in a row that failed because of the vector store or the
 # embedding service: the next ones would only fail the same way (BUG-299).
@@ -528,7 +561,8 @@ async def _attachment_texts(
     gone from raw is a row `file_missing`, not an error: one lost file does not stop the rest, and
     the log gets the document and the number, never the name (FOLLOWUP-289). The attachments of
     one document share `jobs.ATTACHMENTS_S` (16-6 r1): the ones not started by then are rows with
-    `timeout`, like a conversion that took too long, and the document is finished without them.
+    `attachment_budget` (FOLLOWUP-337: not `timeout`, they never ran), and the document is
+    finished without them.
     `mails` takes the mail noise away (04-7); `originals` gets every usable text, masked, as it
     was before that."""
     await session.execute(delete(Attachment).where(Attachment.document_id == document.id))
@@ -559,8 +593,8 @@ async def _attachment_texts(
             continue
         started = time.monotonic()
         if started >= end:
-            attachment.gate2_status, attachment.gate2_reason = "skipped", TIMEOUT
-            log.error("attachment document=%s n=%d code=timeout not_started", document.id, n)
+            attachment.gate2_status, attachment.gate2_reason = "skipped", ATTACHMENT_BUDGET
+            log.error("attachment document=%s n=%d code=%s", document.id, n, ATTACHMENT_BUDGET)
             continue
         # In a thread: the job limit, a cancel and the worker's shutdown are heard meanwhile.
         result = await asyncio.to_thread(convert, path, name, settings)

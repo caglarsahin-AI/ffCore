@@ -206,6 +206,12 @@ service never holds the page:
   to the version this FFCore release is tested with. A difference is a warning and does not change
   readiness. A version that cannot be read is "Unknown" with the reason, never a guess.
 - **Models:** embedding, reranking and NER with their revisions, and a link to the chat models.
+- **Document conversion (FOLLOWUP-337):** `CONVERT_THREADS`, the CPU limit per file and whether it
+  is set or computed, the layout read's time on a text-layer PDF, the time per file, and documents
+  converted at the same time × threads against the cores the backend container sees (the worker's
+  container may be limited differently). Above the cores a warning says to lower `CONVERT_THREADS`;
+  the cores are information, nothing is chosen from them. The values come from the environment
+  (`docs/bilgi-tabani.md`, "Converter limits").
 
 The page shows no address, key or connection string.
 

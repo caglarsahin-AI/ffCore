@@ -80,6 +80,8 @@ const GATE_REASONS = {
   skipped_empty: "noText",
   error: "conversionFailed",
   timeout: "conversionTimeout",
+  // FOLLOWUP-337: the document's attachments used up their time before this one started.
+  attachment_budget: "attachmentBudget",
 } as const;
 export type GateReasonKey = (typeof GATE_REASONS)[keyof typeof GATE_REASONS];
 export const GATE_REASON_KEYS = Object.values(GATE_REASONS);

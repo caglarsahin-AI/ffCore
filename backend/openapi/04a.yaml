@@ -1407,6 +1407,62 @@ components:
       - state
       - reason
       title: ComponentVersion
+    ConversionSettings:
+      properties:
+        threads:
+          type: integer
+          title: Threads
+          description: 'CONVERT_THREADS: threads of one converter process.'
+        cpu_limit_seconds:
+          type: integer
+          title: Cpu Limit Seconds
+          description: CPU seconds one file may use.
+        cpu_limit_source:
+          type: string
+          enum:
+          - explicit
+          - computed
+          title: Cpu Limit Source
+          description: 'explicit: CONVERT_CPU_LIMIT_SECONDS is set; computed: CONVERT_TIMEOUT_SECONDS
+            x CONVERT_THREADS x 1.2.'
+        layout_timeout_seconds:
+          type: integer
+          title: Layout Timeout Seconds
+          description: The layout read's time on a text-layer PDF (Docling, pymupdf4llm); past it the
+            PDF's text layer is read.
+        timeout_seconds:
+          type: integer
+          title: Timeout Seconds
+          description: 'CONVERT_TIMEOUT_SECONDS: one file''s whole time.'
+        parallel_documents:
+          type: integer
+          title: Parallel Documents
+          description: Documents converted at the same time.
+        threads_total:
+          type: integer
+          title: Threads Total
+          description: parallel_documents x threads.
+        cores:
+          type: integer
+          title: Cores
+          description: CPU cores the backend process sees; information only.
+        over_cores:
+          type: boolean
+          title: Over Cores
+          description: threads_total is above cores.
+      type: object
+      required:
+      - threads
+      - cpu_limit_seconds
+      - cpu_limit_source
+      - layout_timeout_seconds
+      - timeout_seconds
+      - parallel_documents
+      - threads_total
+      - cores
+      - over_cores
+      title: ConversionSettings
+      description: 'FOLLOWUP-337: the converter values of the installation (environment, read only).'
     DocumentAttachmentOut:
       properties:
         name:
@@ -1908,11 +1964,14 @@ components:
           title: Components
         models:
           $ref: '#/components/schemas/InstalledModels'
+        conversion:
+          $ref: '#/components/schemas/ConversionSettings'
       type: object
       required:
       - vector_store
       - components
       - models
+      - conversion
       title: InstallationOut
     InstalledModel:
       properties:

@@ -7,7 +7,7 @@ import { QueryError } from "@/components/screen";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PRODUCTS, VectorStoreStatus } from "@/components/vector-store-in-use";
-import { useInstallation } from "@/lib/api/installation-queries";
+import { type ConversionSettings, useInstallation } from "@/lib/api/installation-queries";
 import { isUnauthenticated } from "@/lib/login-redirect";
 
 const STATE_VARIANT = { same: "secondary", reported: "secondary", different: "outline", unknown: "outline" } as const;
@@ -22,7 +22,7 @@ export function InstallationView() {
   if (query.isError && !isUnauthenticated(query.error)) return <QueryError error={query.error} />;
   if (!query.isSuccess) return <p className="text-muted-foreground">{tState("loading")}</p>;
 
-  const { vector_store: store, components, models } = query.data;
+  const { vector_store: store, components, models, conversion } = query.data;
   const modelRows = [
     { key: "embedding", model: models.embedding },
     { key: "rerank", model: models.rerank },
@@ -103,6 +103,58 @@ export function InstallationView() {
           </Link>
         </p>
       </section>
+
+      <ConversionSection conversion={conversion} />
     </>
+  );
+}
+
+// FOLLOWUP-337: the converter values from the environment (CONVERT_*), read only. The sum of
+// documents x threads is set against the cores the backend sees; the cores are information.
+function ConversionSection({ conversion }: { conversion: ConversionSettings }) {
+  const t = useTranslations("Installation.conversion");
+  const rows = [
+    { key: "threads", label: t("threads"), value: String(conversion.threads) },
+    {
+      key: "cpu-limit",
+      label: t("cpuLimit"),
+      value: t("cpuLimitValue", { seconds: conversion.cpu_limit_seconds, source: t(`sources.${conversion.cpu_limit_source}`) }),
+    },
+    { key: "layout", label: t("layout"), value: t("seconds", { seconds: conversion.layout_timeout_seconds }) },
+    { key: "timeout", label: t("timeout"), value: t("seconds", { seconds: conversion.timeout_seconds }) },
+  ];
+  return (
+    <section className="flex flex-col gap-3" aria-labelledby="installation-conversion-title" data-testid="installation-conversion">
+      <h2 id="installation-conversion-title" className="text-lg font-semibold">
+        {t("title")}
+      </h2>
+      <p className="text-sm text-muted-foreground">{t("body")}</p>
+      <dl className="flex flex-col gap-3">
+        {rows.map((row) => (
+          <div key={row.key} data-testid={`conversion-${row.key}`}>
+            <dt className="text-sm text-muted-foreground">{row.label}</dt>
+            <dd className="font-mono">{row.value}</dd>
+          </div>
+        ))}
+        <div>
+          <dt className="text-sm text-muted-foreground">{t("total")}</dt>
+          <dd className="font-mono" data-testid="conversion-total" data-over={String(conversion.over_cores)}>
+            {t("totalValue", {
+              documents: conversion.parallel_documents,
+              threads: conversion.threads,
+              total: conversion.threads_total,
+              cores: conversion.cores,
+            })}
+          </dd>
+        </div>
+      </dl>
+      {conversion.over_cores && (
+        <p className="text-sm font-medium text-destructive" role="alert" data-testid="conversion-over">
+          {t("over", { total: conversion.threads_total, cores: conversion.cores })}
+        </p>
+      )}
+      <p className="text-sm text-muted-foreground">{t("coresInfo")}</p>
+      <p className="text-sm text-muted-foreground">{t("change")}</p>
+    </section>
   );
 }

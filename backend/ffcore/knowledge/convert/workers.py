@@ -15,6 +15,15 @@ taking all memory before it runs out.
 keep what they mapped. So a worker that ran out of it, or is close to it, is replaced, and a file
 that failed for that reason, or with the process, in a worker that had converted files before is
 tried once more in a fresh one. What fails there is the file's own fault.
+
+FOLLOWUP-337: a worker sets its thread count (Limits.threads) before it imports a converter, so
+the CPU limit can be counted from it. On a text-layer PDF the worker says when its layout read
+(Docling, then pymupdf4llm) starts and finishes; the layout read gets `layout_timeout` seconds from
+the file's start, both tools together. Stopped there (that time, the CPU limit or the file's
+timeout), the PDF's text layer is read in a new worker, in
+what is left of the file's `timeout`, the new worker's start included; the result says so in its
+warnings. A file that never started a layout read (a scan, a PDF over pdf.LAYOUT_MAX_PAGES, any
+other format) has no such second read.
 """
 
 import contextlib
@@ -32,6 +41,7 @@ from dataclasses import dataclass, replace
 from multiprocessing.connection import Connection
 from pathlib import Path
 
+from ffcore.knowledge.convert import process
 from ffcore.knowledge.convert.types import ERROR, TIMEOUT, ConversionResult
 
 log = logging.getLogger("ffcore.knowledge.convert")
@@ -45,6 +55,7 @@ OnResult = Callable[[Path, ConversionResult, float], None]
 class Limits:
     memory_mb: int | None = None
     cpu_seconds: int | None = None
+    threads: int | None = None
 
 
 NO_LIMITS = Limits()
@@ -62,6 +73,8 @@ CROWDED_SHARE_AFTER_ERROR = 0.5
 PROCESS_FAILURES = frozenset({"convert_memory_limit", "worker_died"})
 # Spawn + imports, bounded on its own: the default is wide, a slow start is not a slow file.
 DEFAULT_START_TIMEOUT = 60.0
+# Why a layout read was stopped (FOLLOWUP-337): only these give the PDF its text-layer read.
+LAYOUT_STOPS = frozenset({"convert_layout_timeout", "convert_cpu_limit", "convert_timeout"})
 
 
 def _apply_memory_limit(limits: Limits) -> None:
@@ -106,6 +119,8 @@ def _worker_main(target: str, conn: Connection, limits: Limits = NO_LIMITS) -> N
         # Own process group: a kill also takes children a converter started.
         with contextlib.suppress(OSError):
             os.setsid()
+    # Before the imports: the libraries size their thread pools when they load (FOLLOWUP-337).
+    process.set_threads(limits.threads)
     fn = _resolve(target)
     # After the imports: the limit is for the files, measured on a worker with its models.
     _apply_memory_limit(limits)
@@ -117,7 +132,8 @@ def _worker_main(target: str, conn: Connection, limits: Limits = NO_LIMITS) -> N
             return
         if job is None:
             return
-        path, deadline = job
+        path, deadline, layout = job
+        process.set_job(layout=layout, report=lambda *stage: conn.send(stage))
         _apply_cpu_budget(limits)
         try:
             result = fn(Path(path), deadline)
@@ -199,6 +215,7 @@ class BoundedPool:
         target: str,
         limits: Limits = NO_LIMITS,
         start_timeout: float = DEFAULT_START_TIMEOUT,
+        layout_timeout: float | None = None,
     ):
         self.size = max(1, size)
         self.timeout = timeout
@@ -206,6 +223,8 @@ class BoundedPool:
         self.target = target
         self.limits = limits
         self.start_timeout = start_timeout
+        # None: the layout read has the file's whole time and nothing is read a second time.
+        self.layout_timeout = layout_timeout
 
     def run(self, paths: Iterable[Path], on_start: OnStart, on_result: OnResult) -> None:
         jobs: queue.Queue[Path] = queue.Queue()
@@ -243,19 +262,84 @@ class BoundedPool:
     def _convert(self, worker: _Worker, path: Path):
         """The file's result and the worker for the next one (None: a new one is needed)."""
         fresh, started = worker.files == 0, time.monotonic()
-        result, crowded, worker = self._one(worker, path, self.timeout)
+        result, crowded, worker, step = self._one(worker, path, self.timeout)
+        if step is not None and result.error_code in LAYOUT_STOPS and self.layout_timeout:
+            return self._text_layer(path, result, step, started)
         blamed = result.status == ERROR and (crowded or result.error_code in PROCESS_FAILURES)
         if blamed and not fresh:
             self._replaced(worker, result)
             worker = _Worker(self.target, f"{self.name}-worker", self.limits)
-            # Both tries share the file's time; the jobs' limits count on it.
+            # Both tries share the file's time, the layout time too (R-337-0001 MAJOR-1).
             left = max(self.timeout - (time.monotonic() - started), 1.0)
             first = result
-            result, crowded, worker = self._one(worker, path, left)
+            result, crowded, worker, step = self._one(worker, path, left, layout_from=started)
+            if step is not None and result.error_code in LAYOUT_STOPS and self.layout_timeout:
+                earlier = [f"first try: {w}" for w in first.warnings]
+                return self._text_layer(path, result, step, started, earlier)
             if result.status == TIMEOUT:
                 # Why the first try failed says more than that the rest of the time was short.
-                note = f"second try: exceeded {int(left)} s"
-                result = replace(first, warnings=[*first.warnings, note])
+                notes = [f"second try: {w}" for w in result.warnings]
+                result = replace(first, warnings=[*first.warnings, *notes])
+        if crowded:
+            self._replaced(worker, result)
+            worker = None
+        return result, worker
+
+    def _text_layer(
+        self,
+        path: Path,
+        stopped: ConversionResult,
+        step: str,
+        started: float,
+        earlier: list[str] | None = None,
+    ):
+        """The PDF's text layer in a new worker, in what is left of the file's time. `earlier`:
+        what an earlier try of the file said, kept after the note."""
+        seconds = (
+            f" after {int(self.layout_timeout)} s"
+            if stopped.error_code == "convert_layout_timeout"
+            else ""
+        )
+        note = f"layout stopped: {stopped.error_code} in {step}{seconds}; read from the text layer"
+        log.warning(
+            "convert_layout_stopped path=%s pool=%s step=%s code=%s",
+            path,
+            self.name,
+            step,
+            stopped.error_code,
+        )
+
+        def left() -> float:
+            return self.timeout - (time.monotonic() - started)
+
+        notes = [note, *(earlier or [])]
+
+        def timed_out() -> ConversionResult:
+            return ConversionResult(
+                "",
+                "timeout",
+                status=TIMEOUT,
+                warnings=[*notes, f"exceeded {int(self.timeout)} s"],
+                error_code="convert_timeout",
+            )
+
+        if left() <= 0:
+            return timed_out(), None
+        worker = _Worker(self.target, f"{self.name}-worker", self.limits)
+        # Its start has its own limit and its own code (R-337-0001 MINOR-3), within the file's time.
+        try:
+            ready = worker.wait_ready(min(self.start_timeout, max(left(), 0.0)))
+        except (EOFError, OSError) as exc:
+            result = self._died(worker, path, exc)
+            return replace(result, warnings=[*notes, *result.warnings]), None
+        if not ready or left() <= 0:
+            if left() > 0:
+                result = self._start_timeout(worker, path)
+                return replace(result, warnings=[*notes, *result.warnings]), None
+            worker.kill()
+            return timed_out(), None
+        result, crowded, worker, _ = self._one(worker, path, left(), layout=False)
+        result = replace(result, warnings=[*notes, *result.warnings])
         if crowded:
             self._replaced(worker, result)
             worker = None
@@ -268,36 +352,58 @@ class BoundedPool:
         if worker is not None:
             worker.stop()
 
-    def _one(self, worker: _Worker, path: Path, timeout: float):
+    def _one(
+        self,
+        worker: _Worker,
+        path: Path,
+        timeout: float,
+        layout: bool = True,
+        layout_from: float | None = None,
+    ):
+        """(result, crowded, worker for the next file, the layout step the file was in or None).
+        The layout time counts from `layout_from` (the file's start, on a second try), else from
+        when the file is sent."""
         worker.files += 1
+        step: str | None = None
         try:
             if not worker.wait_ready(self.start_timeout):
-                return self._start_timeout(worker, path), False, None
-            worker.conn.send((str(path), time.time() + timeout))
-            if worker.conn.poll(timeout):
-                return *worker.conn.recv(), worker
+                return self._start_timeout(worker, path), False, None, None
+            sent = time.monotonic()
+            end = sent + timeout
+            layout_start = sent if layout_from is None else layout_from
+            layout_end = layout_start + self.layout_timeout if self.layout_timeout else end
+            worker.conn.send((str(path), time.time() + timeout, layout))
+            while True:
+                until = min(end, layout_end) if step is not None else end
+                if not worker.conn.poll(max(until - time.monotonic(), 0.0)):
+                    break
+                message = worker.conn.recv()
+                if message[0] == process.LAYOUT_STARTED:
+                    step = message[1]
+                elif message[0] == process.LAYOUT_FINISHED:
+                    step = None
+                else:
+                    return *message, worker, None
         except (EOFError, OSError) as exc:
-            worker.process.join(5)
-            exitcode = worker.process.exitcode
-            worker.kill()
-            cpu = exitcode == -getattr(signal, "SIGXCPU", -1)
-            code = "convert_cpu_limit" if cpu else "worker_died"
-            log.error(
-                "convert_worker_died path=%s pool=%s code=%s exitcode=%s error=%s",
+            return self._died(worker, path, exc), False, None, step
+        worker.kill()
+        if step is not None and layout_end < end:
+            log.warning(
+                "convert_layout_timeout path=%s pool=%s step=%s seconds=%s",
                 path,
                 self.name,
-                code,
-                exitcode,
-                exc,
+                step,
+                self.layout_timeout,
             )
-            message = f"cpu limit {self.limits.cpu_seconds} s" if cpu else f"worker died: {exc}"
-            return (
-                ConversionResult("", "worker", status=ERROR, warnings=[message], error_code=code),
-                False,
-                None,
+            result = ConversionResult(
+                "",
+                "timeout",
+                status=TIMEOUT,
+                warnings=[f"{step} exceeded the layout time {int(self.layout_timeout)} s"],
+                error_code="convert_layout_timeout",
             )
+            return result, False, None, step
         log.warning("convert_timeout path=%s pool=%s seconds=%s", path, self.name, timeout)
-        worker.kill()
         return (
             ConversionResult(
                 "",
@@ -308,7 +414,26 @@ class BoundedPool:
             ),
             False,
             None,
+            step,
         )
+
+    def _died(self, worker: _Worker, path: Path, exc: BaseException) -> ConversionResult:
+        """A worker whose pipe closed: killed by its CPU limit, or dead for another reason."""
+        worker.process.join(5)
+        exitcode = worker.process.exitcode
+        worker.kill()
+        cpu = exitcode == -getattr(signal, "SIGXCPU", -1)
+        code = "convert_cpu_limit" if cpu else "worker_died"
+        log.error(
+            "convert_worker_died path=%s pool=%s code=%s exitcode=%s error=%s",
+            path,
+            self.name,
+            code,
+            exitcode,
+            exc,
+        )
+        message = f"cpu limit {self.limits.cpu_seconds} s" if cpu else f"worker died: {exc}"
+        return ConversionResult("", "worker", status=ERROR, warnings=[message], error_code=code)
 
     def _start_timeout(self, worker: _Worker, path: Path) -> ConversionResult:
         log.error(
@@ -340,6 +465,7 @@ class PersistentPool(BoundedPool):
         target: str,
         limits: Limits = NO_LIMITS,
         start_timeout: float = DEFAULT_START_TIMEOUT,
+        layout_timeout: float | None = None,
     ):
         super().__init__(
             size=1,
@@ -348,6 +474,7 @@ class PersistentPool(BoundedPool):
             target=target,
             limits=limits,
             start_timeout=start_timeout,
+            layout_timeout=layout_timeout,
         )
         self._worker: _Worker | None = None
         self._lock = threading.Lock()

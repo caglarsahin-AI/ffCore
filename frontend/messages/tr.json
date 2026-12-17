@@ -816,6 +816,7 @@
       "noText": "dosyada metin bulunamadı",
       "conversionFailed": "metne çevrilemedi",
       "conversionTimeout": "metne çevirme çok uzun sürdü",
+      "attachmentBudget": "başlamadı: belgenin ekleri 20 dakikalık sürelerini doldurdu",
       "nameSecret": "dosya adı bir anahtara benziyor (API anahtarı ya da token); dosyayı yeniden adlandırın"
     },
     "unknownReason": "gerekçe {code}",
@@ -969,7 +970,26 @@
     "revision": "Revizyon {revision}",
     "standIns": "Embedding ve yeniden sıralama modelleri yerine test modelleri çalışıyor (FAKE_EMBED).",
     "chatModels": "Sohbet modelleri proje bazında kaydedilir.",
-    "openModels": "Modeller sayfasını aç"
+    "openModels": "Modeller sayfasını aç",
+    "conversion": {
+      "title": "Belge dönüştürme",
+      "body": "Ingest worker'ın dosyaları nasıl dönüştürdüğü. Kurulumun ortam ayarlarından gelir (CONVERT_*); burada değiştirilemez.",
+      "threads": "Dönüştürücü süreç başına iş parçacığı (CONVERT_THREADS)",
+      "cpuLimit": "Dosya başına CPU sınırı (CONVERT_CPU_LIMIT_SECONDS)",
+      "cpuLimitValue": "{seconds} sn ({source})",
+      "sources": {
+        "explicit": "açıkça ayarlı",
+        "computed": "hesaplanan: süre × iş parçacığı × 1,2"
+      },
+      "layout": "Metin katmanlı PDF'in düzen okuması, Docling ve pymupdf4llm (CONVERT_LAYOUT_TIMEOUT_SECONDS)",
+      "timeout": "Dosya başına süre (CONVERT_TIMEOUT_SECONDS)",
+      "seconds": "{seconds} sn",
+      "total": "Paralel belge × iş parçacığı / çekirdek",
+      "totalValue": "{documents} × {threads} = {total} / {cores}",
+      "over": "{cores} çekirdek için {total} dönüştürücü iş parçacığı: dönüştürmeler birbirini yavaşlatır. CONVERT_THREADS değerini düşürün.",
+      "coresInfo": "Çekirdek: backend konteynerinin bu makinede gördüğü sayı; yalnız bilgi, hiçbir değer buna göre seçilmez. Ingest worker konteyneri farklı sınırlanmış olabilir.",
+      "change": "Bir değeri değiştirmek için operatör .env dosyasında ayarlar, backend ve worker'ı yeniden başlatır. Adımlar: docs/bilgi-tabani.md, \"Dönüştürücü sınırları\"."
+    }
   },
   "Tools": {
     "title": "Araçlar",

@@ -816,6 +816,7 @@
       "noText": "no text found in the file",
       "conversionFailed": "could not be converted to text",
       "conversionTimeout": "conversion took too long",
+      "attachmentBudget": "not started: the document's attachments used up their 20 minutes",
       "nameSecret": "file name looks like a secret (API key or token); rename the file"
     },
     "unknownReason": "reason {code}",
@@ -969,7 +970,26 @@
     "revision": "Revision {revision}",
     "standIns": "Test stand-ins run instead of the embedding and reranking models (FAKE_EMBED).",
     "chatModels": "Chat models are registered per project.",
-    "openModels": "Open Models"
+    "openModels": "Open Models",
+    "conversion": {
+      "title": "Document conversion",
+      "body": "How the ingest worker converts files. Set by the installation's environment (CONVERT_*); nothing can be changed here.",
+      "threads": "Threads per converter process (CONVERT_THREADS)",
+      "cpuLimit": "CPU limit per file (CONVERT_CPU_LIMIT_SECONDS)",
+      "cpuLimitValue": "{seconds} s ({source})",
+      "sources": {
+        "explicit": "set explicitly",
+        "computed": "computed: timeout × threads × 1.2"
+      },
+      "layout": "Layout read of a text-layer PDF, Docling and pymupdf4llm (CONVERT_LAYOUT_TIMEOUT_SECONDS)",
+      "timeout": "Time per file (CONVERT_TIMEOUT_SECONDS)",
+      "seconds": "{seconds} s",
+      "total": "Parallel documents × threads / cores",
+      "totalValue": "{documents} × {threads} = {total} / {cores}",
+      "over": "{total} converter threads for {cores} cores: conversions slow each other down. Lower CONVERT_THREADS.",
+      "coresInfo": "Cores: what the backend container sees on this machine; information only, nothing is chosen from it. The ingest worker's container may be limited differently.",
+      "change": "To change a value, the operator sets it in .env and restarts the backend and the worker. Steps: docs/bilgi-tabani.md, \"Converter limits\"."
+    }
   },
   "Tools": {
     "title": "Tools",
