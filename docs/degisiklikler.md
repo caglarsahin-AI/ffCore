@@ -4,6 +4,22 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-17 · 326, 327 · Several documents in one embedding request, and step times in the log
+
+- **Faster:** a rebuild or a data source run sends the chunks of several documents in one
+  embedding request, up to `EMBED_BATCH_SIZE` texts (default 64); a ticket record of about three
+  chunks sent three before. The vectors are the same (same model and weights). Measured locally
+  with the real model: see `state/evidence/327-measure.log` (PR note).
+- **Behaviour:** a silver run's counters and its progress on the screen move when a group of
+  documents is done, not after each document; a gold run still shows each document as before.
+  A failed group request fails only the document whose text breaks it; the others are indexed.
+- **New settings (`.env.example`):** `EMBED_BATCH_SIZE` was there without an entry; it is now
+  limited to 64 (the request's limit) and a larger value stops start-up. `INGEST_STEP_TIMING`
+  (default `false`) logs one line per document with the time of each step and one per embedding
+  group, ids and numbers only.
+- **Upgrading:** nothing to do; no migration. Turn `INGEST_STEP_TIMING` on for the load whose
+  times you want, then off.
+
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
 
 - **What:** mail noise is cleaned and the language rule is fairer (04-7); large loads survive an
