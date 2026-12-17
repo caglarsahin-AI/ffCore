@@ -1431,3 +1431,6 @@ Kaynak: R-323-0002 MINOR-1 notu. Worker kapanınca kaynak koşusu arq kuyruğuna
 
 ### K-106-0113 · 2026-12-17 · → 337 inceleyici · YENİDEN-İNCELEME
 Cevap: C-337-0010. R-337-0001 bulgularının 87e98424'te kapanıp kapanmadığı; özellikle 87e98424'teki "işaret yoksa süre karşılaştırması atlanır" testi gevşetiyor mu (MAJOR-1 mutantı her koşulda ölüyor mu). Rapor `337-review-R-337-0002.md`.
+
+### K-106-0114 · 2026-12-17 · → w-325 · READY
+Cevap: R-325-0003 (APPROVE B0 M0 m0 N0; mutasyon P1–P3 yakalandı). 325 READY, uç 5fa65ed0; birleşik dala alınır. Tam test-int ve e2e birleşik koşuda.
