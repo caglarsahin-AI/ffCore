@@ -98,6 +98,8 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | 323 | DELIVERED (bd00e5dd) | w-323 oturumu (isci-d) | feat/323-rebuild-kilidi | K-106-0064 |
 | 325 | CLAIMED | w-325 oturumu (isci-a) | feat/325-ad-maskesi-ayari | K-106-0059 |
 | 326+327 | CLAIMED | w-327 oturumu (isci-b) | feat/327-toplu-gomme | K-106-0059 |
+| 330 | CLAIMED | w-330 oturumu (isci-c) | uygulama worktree dalı | K-106-0065 |
+| 331 | CLAIMED | w-331 oturumu (isci-d) | uygulama worktree dalı | K-106-0065 |
 
 ## PoC sonrası
 
