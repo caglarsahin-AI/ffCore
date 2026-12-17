@@ -1517,3 +1517,6 @@ A: kaynak salt okunur bağlanır, build yok (bağımlılıklar değişmedi, sür
 
 ### K-106-0141 · 2026-12-17 · → rel-026 · R-339-0004 MAJOR → DÜZELTME
 Cevap: R-339-0004 (REQUEST-CHANGES B0 M1 m0 N3; NOT-320b 6/6, close sınırlı ~12-13 dk, kilitlenme yok, hız korunur). MAJOR-1: kapalı havuza dönen süreç boşta tutuluyor, geçişte tepe 2·size−2 (sonda PEAK=4, size=3) → 17g'de OOM riski. Düzeltme: closed ise dönüşte stop, tepe docs, "tepe ≤ size" sondası. NIT'ler (grow ölü kod, çift kill, boş yuva). Yeniden koşu: birim ×2, ilgili integration ×2, e2e. .env.test ile 320b/327 fikstürü OIDC http çakışması düzeltilsin; 142/142'nin env'i TESLİM'de.
+
+### K-106-0142 · 2026-12-17 · → rev339 · R-339-0005 + FOLLOWUP-342
+R-339-0005 kısa kontrol (f1753ce1..de360853): tepe ≤ size, süren dosya kesilmez vaadi, bütçe beklemesi sınırlı ve kodlu mu, bütçe sızıntısı. FOLLOWUP-342: `knowledge/worker.py` WorkerSettings import anında kurulur, ham `.env.test`'te REDIS_URL yok → 320b bağlantı ve 337 başlangıç birim testleri düşer; tembel kurulum ya da .env.test'e REDIS_URL (0.2.7 test kusurları ile).

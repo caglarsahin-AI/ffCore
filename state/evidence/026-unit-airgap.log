@@ -1,0 +1,5 @@
+===== unit+contract airgap 22:39:59
+ Network ffcore-026u_default  Creating
+ Network ffcore-026u_default  Error
+failed to create network ffcore-026u_default: Error response from daemon: could not find an available, non-overlapping IPv4 address pool among the defaults to assign to the network
+unit_airgap_exit=1

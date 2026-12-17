@@ -27,3 +27,6 @@ Paket: 0.2.6-birlesik · (Koordinatör işledi.) Uç f1753ce1. 320b ec68a638 mer
 
 ### T-026-0006 · 2026-12-17 · → koordinator · YIGIN-AC
 Yigin: ffcore-026 · 172.16.126.0/24, 0.0.0-main, --no-build --pull never, --profile qdrant (+ test, e2e).
+
+### T-026-0007..0008 · 2026-12-17 · → koordinator · ACK + DURUM
+Paket: 0.2.6-birlesik · (Koordinatör işledi.) A uygulandı: kaynak bağlama compose dosyaları scratch'te; ffcore imajlı tüm servislere bağlandı. R-339-0004 düzeltmesi yan worktree'de: 79134d93 test (6 kırmızı), f896c140 style, 1a235db1 fix (paylaşılan ProcessBudget, kapalı havuza dönen süreç hemen stop, close beklemez), de360853 docs. Dört env modu 151 geçti/2 düştü (REDIS_URL import anında; FOLLOWUP-342). 142/142 compose tools ile (OIDC_ISSUER boş). Integration llmaas %78; bitince uç de360853'e, ilgili kapılar yeniden.

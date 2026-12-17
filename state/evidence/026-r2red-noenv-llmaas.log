@@ -1,0 +1,409 @@
+===== r2red noenv llmaas 23:18:15
+F.........FF.FFF..................................F..................... [ 47%]
+...........F............................................................ [ 94%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+_ test_026_close_returns_at_once_and_the_file_in_flight_stops_its_process_after_it _
+
+fake_workers = <module 'ffcore.knowledge.convert.workers' from '/work/backend/ffcore/knowledge/convert/workers.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe1c6519550>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_026_close_returns_at_once0')
+
+    def test_026_close_returns_at_once_and_the_file_in_flight_stops_its_process_after_it(
+        fake_workers, monkeypatch, tmp_path
+    ):
+        workers = fake_workers
+        inside, release = threading.Event(), threading.Event()
+        seen = {}
+    
+        def slow(self, worker, path):
+            inside.set()
+            release.wait(5)
+            seen["stopped_during_file"] = worker.stopped
+            return ConversionResult("x", "docling"), worker
+    
+        monkeypatch.setattr(workers.PersistentPool, "_convert", slow)
+        pool = _pool(workers)
+        converting = threading.Thread(target=pool.convert, args=(tmp_path / "a.pdf",))
+        converting.start()
+        assert inside.wait(5)
+        closing = threading.Thread(target=pool.close)
+        closing.start()
+        closing.join(1)
+        # NIT-3 (R-339-0004): the file that changed the value does not wait for the old pool's files.
+>       assert not closing.is_alive(), "close() waited for a file in flight"
+E       AssertionError: close() waited for a file in flight
+E       assert not True
+E        +  where True = is_alive()
+E        +    where is_alive = <Thread(Thread-2 (close), started 140607658424000)>.is_alive
+
+tests/unit/test_026_pool_contract.py:121: AssertionError
+________ test_026_a_new_value_mid_run_keeps_live_processes_at_the_size _________
+
+ingest_pools = <module 'ffcore.knowledge.ingest' from '/work/backend/ffcore/knowledge/ingest.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe1c653e7b0>
+
+    def test_026_a_new_value_mid_run_keeps_live_processes_at_the_size(
+        ingest_pools, monkeypatch
+    ):
+        """The reviewer's probe: three documents at once, the value changes mid-run."""
+        from ffcore.knowledge.convert import workers
+    
+        ingest = ingest_pools
+        lanes = Lanes(workers, ingest, monkeypatch)
+        four, six = _two_values()
+        ingest.want_converters(3)
+        for name in ("a1", "b1", "c1"):
+            lanes.start(name, four)
+        lanes.release("a1")
+        lanes.start("a2", six)  # A's next file reads 6: a new pool, the old one closed
+        lanes.release("b1")
+        lanes.start("b2", six)
+>       assert FakeWorker.live <= 3
+E       assert 4 <= 3
+E        +  where 4 = FakeWorker.live
+
+tests/unit/test_026_pool_contract.py:376: AssertionError
+____________ test_026_two_runs_sharing_the_pool_never_pass_the_size ____________
+
+ingest_pools = <module 'ffcore.knowledge.ingest' from '/work/backend/ffcore/knowledge/ingest.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe1c655d7c0>
+
+    def test_026_two_runs_sharing_the_pool_never_pass_the_size(ingest_pools, monkeypatch):
+        """`sources/worker.py` max_jobs=2: two runs of three share the process's pools."""
+        from ffcore.knowledge.convert import workers
+    
+        ingest = ingest_pools
+        lanes = Lanes(workers, ingest, monkeypatch)
+        four, six = _two_values()
+        ingest.want_converters(3)
+        for name in ("r1a", "r1b", "r1c"):
+            lanes.start(name, four)
+        for name in ("r2a", "r2b", "r2c"):  # the second run read the new value
+            lanes.start(name, six)
+>       assert FakeWorker.live <= 3
+E       assert 5 <= 3
+E        +  where 5 = FakeWorker.live
+
+tests/unit/test_026_pool_contract.py:395: AssertionError
+__________ test_026_a_process_given_back_to_a_closed_pool_is_stopped ___________
+
+fake_workers = <module 'ffcore.knowledge.convert.workers' from '/work/backend/ffcore/knowledge/convert/workers.py'>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_026_a_process_given_back_0')
+
+    def test_026_a_process_given_back_to_a_closed_pool_is_stopped(fake_workers, tmp_path):
+        workers = fake_workers
+        pool = _pool(workers, size=2)
+        taken = pool._take()
+        pool.closed = True
+        pool._give_back(taken, taken)
+>       assert taken.stopped and pool._idle == []
+E       assert (False)
+E        +  where False = <tests.unit.test_026_pool_contract.FakeWorker object at 0x7fe1c655f200>.stopped
+
+tests/unit/test_026_pool_contract.py:419: AssertionError
+___________ test_026_a_pool_has_its_size_from_the_start_and_no_grow ____________
+
+    def test_026_a_pool_has_its_size_from_the_start_and_no_grow():
+        from ffcore.knowledge.convert import workers
+    
+>       assert not hasattr(workers.PersistentPool, "grow")
+E       AssertionError: assert not True
+E        +  where True = hasattr(<class 'ffcore.knowledge.convert.workers.PersistentPool'>, 'grow')
+E        +    where <class 'ffcore.knowledge.convert.workers.PersistentPool'> = <module 'ffcore.knowledge.convert.workers' from '/work/backend/ffcore/knowledge/convert/workers.py'>.PersistentPool
+
+tests/unit/test_026_pool_contract.py:428: AssertionError
+_______________ test_026_a_reaped_process_gets_no_second_signal ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe1c6394410>
+
+    def test_026_a_reaped_process_gets_no_second_signal(monkeypatch):
+        """`_replaced` stopped and reaped the process; the PoolClosed path's kill() must not send a
+        group signal to its pid, which may belong to another process by now."""
+        import os
+    
+        from ffcore.knowledge.convert import workers
+    
+        sent = []
+        monkeypatch.setattr(os, "killpg", lambda pid, sig: sent.append(pid), raising=False)
+        closed = []
+        reaped = SimpleNamespace(
+            process=SimpleNamespace(
+                pid=4242, exitcode=0, kill=lambda: sent.append("kill"), join=lambda t=None: None
+            ),
+            conn=SimpleNamespace(close=lambda: closed.append(True)),
+        )
+        workers._Worker.kill(reaped)
+>       assert sent == [] and closed == [True]
+E       AssertionError: assert ([4242, 'kill'] == []
+E         
+E         Left contains 2 more items, first extra item: 4242
+E         Use -v to get more diff)
+
+tests/unit/test_026_pool_contract.py:450: AssertionError
+___ test_320b_the_ingest_worker_has_connections_for_every_document_in_flight ___
+
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe1c655d0a0>
+
+    def test_320b_the_ingest_worker_has_connections_for_every_document_in_flight(settings, monkeypatch):
+        """3: a document in flight holds its session while it converts, its gold takes another; with
+        the widest source both halves of every document fit the ingest worker's pool."""
+        from ffcore.core import db
+>       from ffcore.knowledge import ingest, worker
+
+tests/unit/test_320b_parallel_documents.py:650: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/knowledge/worker.py:254: in <module>
+    class WorkerSettings:
+ffcore/knowledge/worker.py:257: in WorkerSettings
+    queue_name = get_settings().arq_queue_ingest
+                 ^^^^^^^^^^^^^^
+ffcore/core/config.py:658: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+__pydantic_self__ = Settings(), _case_sensitive = None
+_nested_model_default_partial_update = None, _env_prefix = None
+_env_prefix_target = None, _env_file = PosixPath('.'), _env_file_encoding = None
+_env_file_depth = None, _env_ignore_empty = None, _env_nested_delimiter = None
+_env_nested_max_split = None, _env_parse_none_str = None
+_env_parse_enums = None, _cli_prog_name = None, _cli_parse_args = None
+_cli_settings_source = None, _cli_parse_none_str = None
+_cli_hide_none_type = None, _cli_avoid_json = None, _cli_enforce_required = None
+_cli_use_class_docs_for_groups = None, _cli_show_env_vars = None
+_cli_exit_on_error = None, _cli_prefix = None, _cli_flag_prefix_char = None
+_cli_implicit_flags = None, _cli_ignore_unknown_args = None
+_cli_kebab_case = None, _cli_shortcuts = None, _secrets_dir = None
+_build_sources = None, values = {}
+
+    def __init__(
+        __pydantic_self__,
+        _case_sensitive: bool | None = None,
+        _nested_model_default_partial_update: bool | None = None,
+        _env_prefix: str | None = None,
+        _env_prefix_target: EnvPrefixTarget | None = None,
+        _env_file: DotenvType | None = ENV_FILE_SENTINEL,
+        _env_file_encoding: str | None = None,
+        _env_file_depth: int | None = None,
+        _env_ignore_empty: bool | None = None,
+        _env_nested_delimiter: str | None = None,
+        _env_nested_max_split: int | None = None,
+        _env_parse_none_str: str | None = None,
+        _env_parse_enums: bool | None = None,
+        _cli_prog_name: str | None = None,
+        _cli_parse_args: bool | list[str] | tuple[str, ...] | None = None,
+        _cli_settings_source: CliSettingsSource[Any] | None = None,
+        _cli_parse_none_str: str | None = None,
+        _cli_hide_none_type: bool | None = None,
+        _cli_avoid_json: bool | None = None,
+        _cli_enforce_required: bool | None = None,
+        _cli_use_class_docs_for_groups: bool | None = None,
+        _cli_show_env_vars: bool | None = None,
+        _cli_exit_on_error: bool | None = None,
+        _cli_prefix: str | None = None,
+        _cli_flag_prefix_char: str | None = None,
+        _cli_implicit_flags: bool | Literal['dual', 'toggle'] | None = None,
+        _cli_ignore_unknown_args: bool | None = None,
+        _cli_kebab_case: bool | Literal['all', 'no_enums'] | None = None,
+        _cli_shortcuts: Mapping[str, str | list[str]] | None = None,
+        _secrets_dir: PathType | None = None,
+        _build_sources: tuple[tuple[PydanticBaseSettingsSource, ...], dict[str, Any]] | None = None,
+        **values: Any,
+    ) -> None:
+        sources, init_kwargs = (
+            _build_sources
+            if _build_sources is not None
+            else __pydantic_self__.__class__._settings_init_sources(
+                _case_sensitive=_case_sensitive,
+                _nested_model_default_partial_update=_nested_model_default_partial_update,
+                _env_prefix=_env_prefix,
+                _env_prefix_target=_env_prefix_target,
+                _env_file=_env_file,
+                _env_file_encoding=_env_file_encoding,
+                _env_file_depth=_env_file_depth,
+                _env_ignore_empty=_env_ignore_empty,
+                _env_nested_delimiter=_env_nested_delimiter,
+                _env_nested_max_split=_env_nested_max_split,
+                _env_parse_none_str=_env_parse_none_str,
+                _env_parse_enums=_env_parse_enums,
+                _cli_prog_name=_cli_prog_name,
+                _cli_parse_args=_cli_parse_args,
+                _cli_settings_source=_cli_settings_source,
+                _cli_parse_none_str=_cli_parse_none_str,
+                _cli_hide_none_type=_cli_hide_none_type,
+                _cli_avoid_json=_cli_avoid_json,
+                _cli_enforce_required=_cli_enforce_required,
+                _cli_use_class_docs_for_groups=_cli_use_class_docs_for_groups,
+                _cli_show_env_vars=_cli_show_env_vars,
+                _cli_exit_on_error=_cli_exit_on_error,
+                _cli_prefix=_cli_prefix,
+                _cli_flag_prefix_char=_cli_flag_prefix_char,
+                _cli_implicit_flags=_cli_implicit_flags,
+                _cli_ignore_unknown_args=_cli_ignore_unknown_args,
+                _cli_kebab_case=_cli_kebab_case,
+                _cli_shortcuts=_cli_shortcuts,
+                _secrets_dir=_secrets_dir,
+                _init_kwargs=values,
+            )
+        )
+    
+>       super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E       pydantic_core._pydantic_core.ValidationError: 6 validation errors for Settings
+E       offline
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       service_token
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       obo_jwt_secret
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       secret_key
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       fernet_key
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       embed_dim
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+
+/opt/venv/lib/python3.12/site-packages/pydantic_settings/main.py:292: ValidationError
+_____________ test_337_worker_start_up_logs_the_converter_settings _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe1c655f5f0>
+
+    def test_337_worker_start_up_logs_the_converter_settings(monkeypatch):
+>       from ffcore.knowledge import ingest, worker
+
+tests/unit/test_337_converter_limits.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/knowledge/worker.py:254: in <module>
+    class WorkerSettings:
+ffcore/knowledge/worker.py:257: in WorkerSettings
+    queue_name = get_settings().arq_queue_ingest
+                 ^^^^^^^^^^^^^^
+ffcore/core/config.py:658: in get_settings
+    return Settings()
+           ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+__pydantic_self__ = Settings(), _case_sensitive = None
+_nested_model_default_partial_update = None, _env_prefix = None
+_env_prefix_target = None, _env_file = PosixPath('.'), _env_file_encoding = None
+_env_file_depth = None, _env_ignore_empty = None, _env_nested_delimiter = None
+_env_nested_max_split = None, _env_parse_none_str = None
+_env_parse_enums = None, _cli_prog_name = None, _cli_parse_args = None
+_cli_settings_source = None, _cli_parse_none_str = None
+_cli_hide_none_type = None, _cli_avoid_json = None, _cli_enforce_required = None
+_cli_use_class_docs_for_groups = None, _cli_show_env_vars = None
+_cli_exit_on_error = None, _cli_prefix = None, _cli_flag_prefix_char = None
+_cli_implicit_flags = None, _cli_ignore_unknown_args = None
+_cli_kebab_case = None, _cli_shortcuts = None, _secrets_dir = None
+_build_sources = None, values = {}
+
+    def __init__(
+        __pydantic_self__,
+        _case_sensitive: bool | None = None,
+        _nested_model_default_partial_update: bool | None = None,
+        _env_prefix: str | None = None,
+        _env_prefix_target: EnvPrefixTarget | None = None,
+        _env_file: DotenvType | None = ENV_FILE_SENTINEL,
+        _env_file_encoding: str | None = None,
+        _env_file_depth: int | None = None,
+        _env_ignore_empty: bool | None = None,
+        _env_nested_delimiter: str | None = None,
+        _env_nested_max_split: int | None = None,
+        _env_parse_none_str: str | None = None,
+        _env_parse_enums: bool | None = None,
+        _cli_prog_name: str | None = None,
+        _cli_parse_args: bool | list[str] | tuple[str, ...] | None = None,
+        _cli_settings_source: CliSettingsSource[Any] | None = None,
+        _cli_parse_none_str: str | None = None,
+        _cli_hide_none_type: bool | None = None,
+        _cli_avoid_json: bool | None = None,
+        _cli_enforce_required: bool | None = None,
+        _cli_use_class_docs_for_groups: bool | None = None,
+        _cli_show_env_vars: bool | None = None,
+        _cli_exit_on_error: bool | None = None,
+        _cli_prefix: str | None = None,
+        _cli_flag_prefix_char: str | None = None,
+        _cli_implicit_flags: bool | Literal['dual', 'toggle'] | None = None,
+        _cli_ignore_unknown_args: bool | None = None,
+        _cli_kebab_case: bool | Literal['all', 'no_enums'] | None = None,
+        _cli_shortcuts: Mapping[str, str | list[str]] | None = None,
+        _secrets_dir: PathType | None = None,
+        _build_sources: tuple[tuple[PydanticBaseSettingsSource, ...], dict[str, Any]] | None = None,
+        **values: Any,
+    ) -> None:
+        sources, init_kwargs = (
+            _build_sources
+            if _build_sources is not None
+            else __pydantic_self__.__class__._settings_init_sources(
+                _case_sensitive=_case_sensitive,
+                _nested_model_default_partial_update=_nested_model_default_partial_update,
+                _env_prefix=_env_prefix,
+                _env_prefix_target=_env_prefix_target,
+                _env_file=_env_file,
+                _env_file_encoding=_env_file_encoding,
+                _env_file_depth=_env_file_depth,
+                _env_ignore_empty=_env_ignore_empty,
+                _env_nested_delimiter=_env_nested_delimiter,
+                _env_nested_max_split=_env_nested_max_split,
+                _env_parse_none_str=_env_parse_none_str,
+                _env_parse_enums=_env_parse_enums,
+                _cli_prog_name=_cli_prog_name,
+                _cli_parse_args=_cli_parse_args,
+                _cli_settings_source=_cli_settings_source,
+                _cli_parse_none_str=_cli_parse_none_str,
+                _cli_hide_none_type=_cli_hide_none_type,
+                _cli_avoid_json=_cli_avoid_json,
+                _cli_enforce_required=_cli_enforce_required,
+                _cli_use_class_docs_for_groups=_cli_use_class_docs_for_groups,
+                _cli_show_env_vars=_cli_show_env_vars,
+                _cli_exit_on_error=_cli_exit_on_error,
+                _cli_prefix=_cli_prefix,
+                _cli_flag_prefix_char=_cli_flag_prefix_char,
+                _cli_implicit_flags=_cli_implicit_flags,
+                _cli_ignore_unknown_args=_cli_ignore_unknown_args,
+                _cli_kebab_case=_cli_kebab_case,
+                _cli_shortcuts=_cli_shortcuts,
+                _secrets_dir=_secrets_dir,
+                _init_kwargs=values,
+            )
+        )
+    
+>       super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+E       pydantic_core._pydantic_core.ValidationError: 6 validation errors for Settings
+E       offline
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       service_token
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       obo_jwt_secret
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       secret_key
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       fernet_key
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       embed_dim
+E         Field required [type=missing]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+
+/opt/venv/lib/python3.12/site-packages/pydantic_settings/main.py:292: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/test_026_pool_contract.py::test_026_close_returns_at_once_and_the_file_in_flight_stops_its_process_after_it
+FAILED tests/unit/test_026_pool_contract.py::test_026_a_new_value_mid_run_keeps_live_processes_at_the_size
+FAILED tests/unit/test_026_pool_contract.py::test_026_two_runs_sharing_the_pool_never_pass_the_size
+FAILED tests/unit/test_026_pool_contract.py::test_026_a_process_given_back_to_a_closed_pool_is_stopped
+FAILED tests/unit/test_026_pool_contract.py::test_026_a_pool_has_its_size_from_the_start_and_no_grow
+FAILED tests/unit/test_026_pool_contract.py::test_026_a_reaped_process_gets_no_second_signal
+FAILED tests/unit/test_320b_parallel_documents.py::test_320b_the_ingest_worker_has_connections_for_every_document_in_flight
+FAILED tests/unit/test_337_converter_limits.py::test_337_worker_start_up_logs_the_converter_settings
+8 failed, 145 passed in 111.33s (0:01:51)
