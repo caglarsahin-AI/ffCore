@@ -4,6 +4,20 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-17 · 04-10 · A silver rebuild does not look for names twice
+
+- **What:** the person names the NER model finds at ingest (`pii_ner`) are kept in Postgres as
+  category, offsets and score under a keyed hash of the text. A text that did not change is not
+  sent to the model again; new or changed text is. Masking rules run on every rebuild as before.
+  Chat and guardrails do not use it.
+- **What to do:** nothing beyond the migration (`10_0004`, a new table `ner_results`). The first
+  silver run after the upgrade fills it and takes as long as before; the next ones are shorter.
+  No new environment key. The log line `silver_ner ... stored=<n> asked=<n>` shows the effect.
+- **Good to know:** rows hold no text, name or document id and go after 90 days without a read,
+  also with `RETENTION_DRY_RUN=true`; those of a deleted document too. A new `NER_MODEL`,
+  `NER_REVISION`, `SECRET_KEY` or `transformers`, `tokenizers`, `torch` version asks the model
+  again for every text. Each run still asks the model once, so an API on another model stops it.
+
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
 
 - **What:** mail noise is cleaned and the language rule is fairer (04-7); large loads survive an

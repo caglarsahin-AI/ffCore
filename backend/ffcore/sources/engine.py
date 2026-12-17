@@ -49,7 +49,7 @@ from sqlalchemy.exc import IntegrityError
 from ffcore.core import db
 from ffcore.core.config import Settings
 from ffcore.core.secrets import decrypt_json
-from ffcore.knowledge import ingest, jobs, raw_staging, removal
+from ffcore.knowledge import ingest, jobs, ner_store, raw_staging, removal
 from ffcore.knowledge.jobs import JobQueue
 from ffcore.knowledge.normalize import storable
 from ffcore.knowledge.vectorstore.base import VectorStore, VectorStoreError
@@ -1237,9 +1237,25 @@ async def run_layer(
         if run.layer == "gold":
             more = await _gold(run, source, stats, settings, store, embed_client, progress, slice_s)
         else:
-            more = await _silver(
-                run, source, stats, settings, store, embed_client, convert, progress, slice_s
-            )
+            with ner_store.counting() as found:
+                try:
+                    more = await _silver(
+                        run,
+                        source,
+                        stats,
+                        settings,
+                        store,
+                        embed_client,
+                        convert,
+                        progress,
+                        slice_s,
+                    )
+                finally:
+                    # Of this slice: texts whose names were kept, and texts the model was asked.
+                    log.info(
+                        "silver_ner source=%s run=%s stored=%d asked=%d",
+                        source.id, run.id, found.stored, found.asked,
+                    )  # fmt: skip
     except _Cancelled:
         return await _end_layer(run, stats, progress, "cancelled")
     except asyncio.CancelledError:

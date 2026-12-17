@@ -9,7 +9,14 @@ from ffcore.models.eval import EvalRun, EvalSuite  # 09
 from ffcore.models.guardrails import GuardrailEventRow, GuardrailPolicy, PiiPolicy  # 08
 from ffcore.models.identity import Project, ProjectMember, User  # 03a
 from ffcore.models.keys import ApiKey  # 03c
-from ffcore.models.knowledge import Attachment, Chunk, Document, KbQuery, KnowledgeBase  # 04a
+from ffcore.models.knowledge import (  # 04a
+    Attachment,
+    Chunk,
+    Document,
+    KbQuery,
+    KnowledgeBase,
+    NerResult,
+)
 from ffcore.models.mcp_servers import McpServer, McpServerCall  # 05b
 from ffcore.models.memory import Memory, MemoryOptOut, MemorySetting  # 14
 from ffcore.models.quota import Quota, UsageDaily  # 03c
@@ -58,6 +65,7 @@ __all__ = [
     "MemorySetting",
     "Message",
     "Model",
+    "NerResult",
     "NotificationSettings",
     "ModelCatalogEntry",
     "PiiPolicy",

@@ -288,10 +288,10 @@ def _sha256(path: Path) -> str:
 async def check_ner(sources: list[str]) -> None:
     """`pii_ner` needs the API's NER before the first file: a tree is never half name-masked.
     With a PRSIM source the refusal keeps its name (`prsim_requires_ner`, karar 5)."""
-    from ffcore.guardrails.recognizers.ner import NerConfigError, NerUnavailable
+    from ffcore.guardrails.recognizers.ner import READINESS_TEXT, NerConfigError, NerUnavailable
 
     try:
-        await ingest_mask.ner_client().find("NER readiness check.", ["PERSON"])
+        await ingest_mask.ner_client().find(READINESS_TEXT, ["PERSON"])
     except (NerConfigError, NerUnavailable) as exc:
         prsim = any(raw_staging.is_prsim(s) for s in sources)
         code = "prsim_requires_ner" if prsim else "ner_unavailable"

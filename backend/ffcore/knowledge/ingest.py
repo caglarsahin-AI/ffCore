@@ -29,7 +29,7 @@ from sqlalchemy import delete, func, literal, or_, select, tuple_
 
 from ffcore.core import db
 from ffcore.core.config import Settings
-from ffcore.knowledge import gates, ingest_mask, jobs, raw_staging, scope
+from ffcore.knowledge import gates, ingest_mask, jobs, ner_store, raw_staging, scope
 from ffcore.knowledge.chunking import (
     BREADCRUMB_SEPARATOR,
     ChunkingError,
@@ -1363,7 +1363,11 @@ async def reindex_silver(
         return report.checked()
 
     # `timeout`: `make reconvert PRESET=timeout` takes the document again.
-    return await _reindex_slice(rows, one, position, slice_s, "timeout", on_progress)
+    with ner_store.counting() as counts:
+        try:
+            return await _reindex_slice(rows, one, position, slice_s, "timeout", on_progress)
+        finally:
+            log.info("silver_ner kb=%s stored=%d asked=%d", kb_id, counts.stored, counts.asked)
 
 
 async def chunk_count(session, document_id: uuid.UUID) -> int:
