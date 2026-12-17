@@ -29,8 +29,12 @@ if anything.
   its environment logs `convert_parallelism_unused` once at start; take the line out.
 - **Upgrading:** the migration `320b_0001` gives every existing source 3. Before starting,
   either give the worker the memory (`WORKER_MEM_LIMIT`, docs/kurulum.md) or set the sources to
-  what the machine holds (1 is the behaviour of 0.2.5, with 6g). Remove `CONVERT_PARALLELISM`
-  from `.env`.
+  what the machine holds (1 is the behaviour of 0.2.5, with 6g). An installation whose worker
+  has 6 GB today (PayCore) goes from 6 to 17 GB for the default 3; where memory is tight, set
+  each source to 1 or 2 instead (1 needs 6g, 2 needs 12g). PaddleOCR was not measured again for
+  this change (its weights were not on the test machine); the formula uses its 1.7 GB of
+  2026-10-29, to be checked on the first installation that converts scans with several at
+  once. Remove `CONVERT_PARALLELISM` from `.env`.
 
 ## 2026-12-17 · 326, 327 · Several documents in one embedding request, step times, model threads
 

@@ -50,8 +50,8 @@ installation's sources:
 
 4.5 GB is one converter process with both models: Docling peaked at 2.8 GB resident (2026-12-17,
 real weights, no network, `state/evidence/320b-mem-speed.log`; three processes side by side peaked
-at 2.0 to 2.2 GB each), PaddleOCR at 1.7 GB (2026-10-29); 0.3 GB is the worker's own process; 1.2 is
-the 20 % headroom of docs/donanim.md.
+at 2.0 to 2.2 GB each), PaddleOCR at 1.7 GB (2026-10-29; not measured again with several at
+once); 0.3 GB is the worker's own process; 1.2 is the 20 % headroom of docs/donanim.md.
 
 | Largest `parallel_documents` of the installation's sources | `WORKER_MEM_LIMIT` |
 |---|---|
