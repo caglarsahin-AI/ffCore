@@ -57,12 +57,22 @@ the document list or the ingest report to see which. The state is:
 - `completed`: every document had its turn. With `failed` above 0 the console does not say
   "Completed" but how many failed.
 - `failed`: the rebuild itself stopped; `error` is the code. Documents done until then stay done.
+- `cancelled` (FOLLOWUP-323): stopped on request. A queued rebuild ends at once; a running one
+  sets `cancel_requested` and stops after the document at work, also between two slices. The
+  documents done are rebuilt, the rest keep their earlier layer and stay searchable; nothing is
+  half done. To finish the work, start the same rebuild again.
 
 When the database is away at the moment a rebuild ends, its end cannot be written and the state
 stays `running`; the console then shows the 10 minute note. The worker log has the reason.
 
-A newer request takes the place of an older one in this record; the older job still runs to its
-end. The counts cover every document of the knowledge base, also the ones a reader may not open:
+**One rebuild at a time per knowledge base (FOLLOWUP-323).** While a rebuild is `queued` or
+`running` and moved in the last 10 minutes, a new one of the same knowledge base is refused with
+409 `reindex_running` (API and `make reindex`, exit 2) and the console closes **Rebuild** and says
+why. Other knowledge bases rebuild meanwhile. After 10 minutes without a sign of life the record no
+longer holds the lock: a new request takes its place, and the older job stops before its next
+document when it notices. **Cancel rebuild** (`POST …/reindex/cancel`) ends such a rebuild at once,
+since its worker may be gone. A single long document can take longer than 10 minutes; a new
+rebuild then waits behind it on the same worker. The counts cover every document of the knowledge base, also the ones a reader may not open:
 `documents`, `done` and `failed` are `null` for everyone but the project admin, and the console
 then says that it does not show them. The record holds no names and no content.
 

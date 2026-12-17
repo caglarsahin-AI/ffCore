@@ -4,6 +4,17 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-17 · 323 · One rebuild at a time per knowledge base, and it can be cancelled
+
+- **Changed:** while a rebuild of a knowledge base is queued or running, **Rebuild** is closed and
+  says why; `POST …/reindex` and `make reindex` refuse a second one (409 `reindex_running`, exit 2).
+  Other knowledge bases rebuild meanwhile. A rebuild that showed no sign of life for 10 minutes no
+  longer blocks.
+- **New:** **Cancel rebuild** and `POST …/reindex/cancel`. A queued rebuild ends at once, a running
+  one after the document at work; the state is `cancelled` (`ReindexStatus.status`, additive, with
+  `cancel_requested`). Documents done stay rebuilt, the rest keep their earlier layer.
+- **To do:** nothing; no migration and no new environment key.
+
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
 
 - **What:** mail noise is cleaned and the language rule is fairer (04-7); large loads survive an
