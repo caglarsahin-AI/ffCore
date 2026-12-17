@@ -319,6 +319,16 @@
       "model": "claude-opus-5-5",
       "durum": "AKTIF",
       "not": "w-331 (FOLLOWUP-331); kanal isci-d.md, 323 ile paylaşımlı"
+    },
+    "local_4fcff22b-60ae-47a6-8a17-7258668a72d1": {
+      "rol": "isci-a",
+      "paket": "320b",
+      "pr": "320b",
+      "lease": "ffcore-isci-a-320b",
+      "acildi": "2026-12-17",
+      "model": "claude-opus-5-5",
+      "durum": "AKTIF",
+      "not": "w-320b; 327 teslimini bekler, kanal isci-a.md (325 ile paylaşımlı)"
     }
   }
 }
