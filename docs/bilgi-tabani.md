@@ -461,6 +461,17 @@ files beside it go on, and nothing is tried again in silence beyond the one fres
 described above. The removed setting `CONVERT_PARALLELISM` was never read; a worker or API that
 still finds it in its environment logs `convert_parallelism_unused` once at start.
 
+With the embedding group of 327: the group is still sent at the latest `GROUP_WAIT_S` after its
+first document was put, whichever document in flight is running then. "After a failure" is in
+the order of the documents: the one counted after a failed document is finished alone, even when
+it ran beside it. When five errors in a row stop the run, every document in flight first ends
+its conversion: one waiting for its gold is `failed` with `run_stopped`, one that ended is counted
+as it ended, and none after them is begun. A stop therefore waits for the slowest document in
+flight (measured: 0.8 s for a slowest of 0.8 s; at most `ITEM_TIMEOUT_S`). A document in flight
+keeps its database connection while it converts and its gold takes another: the ingest worker
+opens up to 2 × 8 + 4 = 20 connections (other processes keep SQLAlchemy's 15); Postgres needs
+them within its `max_connections` (100 by default).
+
 ## Embedding and search
 
 - Embedding: `EMBED_MODEL` (`BAAI/bge-m3`, dense 1024 + sparse) in the API process only, one

@@ -17,7 +17,9 @@ if anything.
   `reused` and `embedded` can split differently: a chunk's vector is taken over from another
   document only once that one is written, so with several at once a few chunks are embedded
   instead of reused (the vectors are the same). A cancel, the end of a slice and the
-  five-errors-in-a-row stop start no further document and finish the ones begun.
+  five-errors-in-a-row stop start no further document and finish the ones begun: on that stop a
+  document waiting for its gold is `failed` with `run_stopped` (327), so a stop waits for the
+  slowest document in flight. The ingest worker opens up to 20 database connections (was 15).
 - **API (additive):** `parallel_documents` on `DataSourceOut`, `DataSourceCreate` (default 3)
   and `DataSourceUpdate`; outside 1..8 is 422. It changes also on a source that has read.
   Console: the data source form and page. The Installation page's `conversion.parallel_documents`
