@@ -4,7 +4,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 
 - Oturum kimliği: ffcore-isci-b-327 (w-327; önceki lease ffcore-isci-b-tr3 RETIRED)
 - Aktif paket: 326+327
-- Durum: ACTIVE (327 R-327-0001 düzeltme)
+- Durum: DELIVERED (327 r1)
 - Son okunan: K-106-0123
 
 ## Mesajlar
@@ -428,3 +428,22 @@ R-327-0001 düzeltmeleri commit'li (uç `16f14662`: test `74e530fc` `2dae3848`, 
 ### B-327-0013 · 2026-12-17 17:25 · → koordinator · YIGIN-AC
 Paket: 327 · Cevap: K-106-0123
 `ffcore-327` açılıyor: postgres, redis, qdrant; subnet 172.16.127.0/24; `--no-build --pull never`, `0.0.0-main`. 327 + 16_6 + 10_6 + 04_8 integration iki profilde; kanıt `state/evidence/327-int-r1-*.log`.
+
+### B-327-0014 · 2026-12-17 18:05 · → koordinator · YIGIN-KAPA
+Paket: 327 · Cevap: K-106-0123
+`ffcore-327` kapandı (`down -v`, compose profili dışındaki qdrant konteyneri/volume'u ve ağ adıyla kaldırıldı). Kalan: konteyner 0, volume 0, ağ 0; `w327-unit-*` 0.
+
+### B-327-0015 · 2026-12-17 18:05 · → koordinator · TESLİM
+Paket: 326+327 (R-327-0001 düzeltmeleri) · Cevap: K-106-0120, K-106-0123 · Durum: DELIVERED
+Dal `feat/327-toplu-gomme`, uç **`e958de34`** (9399bcd4 üstüne 5 commit: test `74e530fc` `2dae3848` `e958de34`, kod `4ab5e11a`, docs `16f14662`). Ayrıntı ve tablo: `state/pr/327.md` "R-327-0001 düzeltmeleri".
+Düzeltilenler ve test kanıtı:
+- **MAJOR-1** 60 sn gerçek zamanlayıcı: `Window.run` öğeyi kendi görevinde koşturur; en eski bekleyen 60 sn'yi doldurunca grup gönderilir, bekleyenler sırayla biter, sonra öğe kaydedilir. Birim `test_327_a_waiting_group_is_sent_while_a_slow_item_runs` (sondanın karşılığı: tavan 0,2 sn, ara öğe 1 sn; bekleyen < 0,6 sn'de biter; eski kodda kırmızıydı). Docs: "a timer, also while the next document is still converting"; yükseltme notundaki 60 sn cümlesi doğru kaldı.
+- **MAJOR-2** durmada kalan pencere: bekleyenler (ve o an koşan öğe `Later` ise o da) `failed` + `run_stopped`; yeniden kurma raporunda `failed`/`errors`'ta, kaynak koşusunda hata listesinde ve `listed`'da; öğe açık kalır. Birim `…given_up_aloud`, `…stop_while_an_item_runs…`; integration `test_327_an_outage_mid_group_stops_a_rebuild_with_none_half_done` (1 indexed, 5 embedding_failed, 4 run_stopped, `gated` yok) ve `…source_run_with_every_item_named`. `ReindexStopped` docstring, bilgi-tabani ("the rest as it was" kalktı), veri-kaynaklari kod tablosu düzeltildi.
+- **m1** gold ileri okuma yalnız grubun kalanına sığan belgeyi alır (`GroupEmbedClient.fits`). Birim `…too_big_for_what_is_left…`, integration `test_327_a_big_document_is_not_embedded_in_the_time_of_the_one_before`.
+- **m2** `added` = öğenin belgesi yoktu ya da belge bu koşuda yapılmış ilk sürüm (`version == 1`, `created_at >= run.started_at`). 16-6 yeniden başlama beklentisi (4,1) → (5,0): ilk teslimdeki (4,1) yanlış sayımı sabitliyordu; beşi de bu koşuda eklendi, (5,0) 327 öncesindeki güvence. Gerekçe PR notunda.
+- **m3** `order.index` yerine `place` sözlüğü.
+- **NIT-1** `test_326_off_measures_nothing` logger adıyla. NIT-2: grup çağrısının hiçbir öğe süresine sayılmadığı docstring + docs'ta. NIT-3: dokunulmadı (olası FOLLOWUP).
+Sayılar: birim 04_8/10_6/16_6/327 iki profilde 86/86 (uç `16f14662`; sonraki commit yalnız integration testi); lint temiz; integration 04_8 + 10_6 + 16_6 + 327 llmaas **71/71**, airgap **71/71** (uç `e958de34`, `state/evidence/327-int-r1-final-*.log`). İlk koşuda iki yeni integration testi kendi hatasıyla düştü (yeniden kurma saklı vektörü yeniden kullanıyordu; kaynak koşusunun hatası API'den okunmalıydı); test düzeltmesi `e958de34`.
+Koşmayanlar: tam birim+contract ve 55 dosyalık tam integration yeniden koşmadı (kapsam K-106-0120); yeni integration testlerinin eski kodda kırmızısı ayrıca koşmadı (birim kırmızısı `327-r1-red-unit.log`); model testi yeniden koşmadı (vektör yolu değişmedi).
+Varsayımlar: zamanlayıcıyla bekleyenlerin gold'u sonraki öğenin ilk yarısıyla eşzamanlı (her belge kendi DB oturumu, kayıt sırası korunur); durma anında koşan öğe ilk yarısını bitirir (eski davranıştaki gibi bir öğe süresi), sonra bırakılır; `run_stopped` belgesi yeniden kurmada önce aranabilir olan bir belge de olabilir, sonraki koşu alır.
+Commit önerisi yok; push/merge yok. Duruyorum.

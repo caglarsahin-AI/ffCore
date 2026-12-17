@@ -1,0 +1,393 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_327_an_outage_mid_group_stops_a_source_run_with_every_item_named _____
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****..._s1/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_327_an_outage_mid_group_s1/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_d177c5559230) at 0x7ff212b5bd70>
+requests = <tests.integration.test_327_group_embedding.Requests object at 0x7ff1dc455670>
+
+    def test_327_an_outage_mid_group_stops_a_source_run_with_every_item_named(src_world, pg, requests):
+        w = src_world
+        requests.down_after = 1
+        source, (_, silver) = load(w)
+        assert silver == {"status": "failed", "error": "embedding_failed"}
+        run = next(r for r in runs(w, source["id"]) if r["layer"] == "silver")
+        assert (run["listed"], run["added"]) == (COUNT, 1)
+        codes = sorted(e["code"] for e in run["errors"])
+>       assert codes == ["embedding_failed"] * 5 + ["run_stopped"] * 4
+E       AssertionError: assert ['embedding_f..._failed', ...] == ['embedding_f...stopped', ...]
+E         
+E         At index 5 diff: 'embedding_failed' != 'run_stopped'
+E         Left contains one more item: 'run_stopped'
+E         Use -v to get more diff
+
+tests/integration/test_327_group_embedding.py:269: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 14:39:42,834 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 14:39:43,053 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=130
+2026-12-17 14:39:43,056 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 14:39:43,265 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=124
+2026-12-17 14:39:43,268 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 14:39:43,546 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=208
+2026-12-17 14:39:43,553 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 14:39:43,890 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=252
+2026-12-17 14:39:43,998 INFO ffcore.access access method=POST path=/api/v1/projects/d336cf95-aff3-4e5a-8fab-fff8e07946d9/knowledge-bases status=201 ms=101
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=130
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=124
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=208
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=252
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d336cf95-aff3-4e5a-8fab-fff8e07946d9/knowledge-bases status=201 ms=101
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 14:39:44,097 INFO ffcore.access access method=POST path=/api/v1/projects/d336cf95-aff3-4e5a-8fab-fff8e07946d9/data-sources status=201 ms=94
+2026-12-17 14:39:44,238 INFO ffcore.access access method=PUT path=/api/v1/projects/d336cf95-aff3-4e5a-8fab-fff8e07946d9/data-sources/e05d580c-f653-423b-b0e5-c4947ee50a19/acl-mappings status=200 ms=136
+2026-12-17 14:39:44,356 INFO ffcore.access access method=POST path=/api/v1/projects/d336cf95-aff3-4e5a-8fab-fff8e07946d9/data-sources/e05d580c-f653-423b-b0e5-c4947ee50a19/sync status=202 ms=109
+2026-12-17 14:39:44,811 INFO ffcore.sources source_raw source=e05d580c-f653-423b-b0e5-c4947ee50a19 run=4ee590b3-c584-4a96-9c4e-52b7147f5ce0 status=completed listed=10 added=10 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-17 14:39:45,088 INFO ffcore.knowledge.ingest gold document=3f2d502e-e3f0-4349-9f25-64a29693e85b reused=0 embedded=1
+2026-12-17 14:39:45,559 WARNING ffcore.knowledge.ingest embed_group_failed group=pjppionmbkha texts=9 error=RuntimeError; each document asks alone
+2026-12-17 14:39:45,575 ERROR ffcore.sources source_silver_failed source=e05d580c-f653-423b-b0e5-c4947ee50a19 item=6bad1730-3be9-4dca-972d-5667287ef377
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 899, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_327_group_embedding.py", line 52, in embed
+    raise RuntimeError("internal embed failed: 503")
+RuntimeError: internal embed failed: 503
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 163, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 967, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 983, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1023, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 901, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: RuntimeError
+2026-12-17 14:39:45,606 ERROR ffcore.sources source_silver_failed source=e05d580c-f653-423b-b0e5-c4947ee50a19 item=17adc9d8-ff85-4789-98a3-201b99c8fdf2
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 899, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_327_group_embedding.py", line 52, in embed
+    raise RuntimeError("internal embed failed: 503")
+RuntimeError: internal embed failed: 503
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 163, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 967, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 983, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1023, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 901, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: RuntimeError
+2026-12-17 14:39:45,624 ERROR ffcore.sources source_silver_failed source=e05d580c-f653-423b-b0e5-c4947ee50a19 item=c2367744-fade-4d5a-bd5e-1b6796f6cda2
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 899, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_327_group_embedding.py", line 52, in embed
+    raise RuntimeError("internal embed failed: 503")
+RuntimeError: internal embed failed: 503
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 163, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 967, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 983, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1023, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 901, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: RuntimeError
+2026-12-17 14:39:45,643 ERROR ffcore.sources source_silver_failed source=e05d580c-f653-423b-b0e5-c4947ee50a19 item=a78822a1-3deb-49ea-99e3-e9b5f57cb444
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 899, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_327_group_embedding.py", line 52, in embed
+    raise RuntimeError("internal embed failed: 503")
+RuntimeError: internal embed failed: 503
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 163, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 967, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 983, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1023, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 901, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: RuntimeError
+2026-12-17 14:39:45,664 ERROR ffcore.sources source_silver_failed source=e05d580c-f653-423b-b0e5-c4947ee50a19 item=14fa7b0a-44ac-46fd-952f-a9c208e15420
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 899, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_327_group_embedding.py", line 52, in embed
+    raise RuntimeError("internal embed failed: 503")
+RuntimeError: internal embed failed: 503
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 163, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 967, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 983, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1023, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 901, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: RuntimeError
+2026-12-17 14:39:45,677 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 14:39:45,693 ERROR ffcore.sources source_layer_failed source=e05d580c-f653-423b-b0e5-c4947ee50a19 run=aebdd6e7-4a11-43f7-9967-c4b72322dec9
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1241, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1380, in _silver
+    await window.drain()
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 271, in drain
+    await self._recorded(key, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 199, in _recorded
+    await self._record(key, outcome)
+  File "/work/backend/ffcore/sources/engine.py", line 1348, in record
+    raise SourceError(code, f"{progress.in_a_row} documents in a row")
+ffcore.sources.base.SourceError: embedding_failed: 5 documents in a row
+2026-12-17 14:39:45,763 INFO ffcore.access access method=GET path=/api/v1/projects/d336cf95-aff3-4e5a-8fab-fff8e07946d9/data-sources/e05d580c-f653-423b-b0e5-c4947ee50a19/runs status=200 ms=50
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d336cf95-aff3-4e5a-8fab-fff8e07946d9/data-sources status=201 ms=94
+INFO     ffcore.access:logging.py:263 access method=PUT path=/api/v1/projects/d336cf95-aff3-4e5a-8fab-fff8e07946d9/data-sources/e05d580c-f653-423b-b0e5-c4947ee50a19/acl-mappings status=200 ms=136
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/d336cf95-aff3-4e5a-8fab-fff8e07946d9/data-sources/e05d580c-f653-423b-b0e5-c4947ee50a19/sync status=202 ms=109
+INFO     ffcore.sources:engine.py:528 source_raw source=e05d580c-f653-423b-b0e5-c4947ee50a19 run=4ee590b3-c584-4a96-9c4e-52b7147f5ce0 status=completed listed=10 added=10 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:1094 gold document=3f2d502e-e3f0-4349-9f25-64a29693e85b reused=0 embedded=1
+WARNING  ffcore.knowledge.ingest:embed_group.py:92 embed_group_failed group=pjppionmbkha texts=9 error=RuntimeError; each document asks alone
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=e05d580c-f653-423b-b0e5-c4947ee50a19 item=6bad1730-3be9-4dca-972d-5667287ef377
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 899, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_327_group_embedding.py", line 52, in embed
+    raise RuntimeError("internal embed failed: 503")
+RuntimeError: internal embed failed: 503
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 163, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 967, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 983, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1023, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 901, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: RuntimeError
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=e05d580c-f653-423b-b0e5-c4947ee50a19 item=17adc9d8-ff85-4789-98a3-201b99c8fdf2
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 899, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_327_group_embedding.py", line 52, in embed
+    raise RuntimeError("internal embed failed: 503")
+RuntimeError: internal embed failed: 503
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 163, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 967, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 983, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1023, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 901, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: RuntimeError
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=e05d580c-f653-423b-b0e5-c4947ee50a19 item=c2367744-fade-4d5a-bd5e-1b6796f6cda2
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 899, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_327_group_embedding.py", line 52, in embed
+    raise RuntimeError("internal embed failed: 503")
+RuntimeError: internal embed failed: 503
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 163, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 967, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 983, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1023, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 901, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: RuntimeError
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=e05d580c-f653-423b-b0e5-c4947ee50a19 item=a78822a1-3deb-49ea-99e3-e9b5f57cb444
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 899, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_327_group_embedding.py", line 52, in embed
+    raise RuntimeError("internal embed failed: 503")
+RuntimeError: internal embed failed: 503
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 163, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 967, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 983, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1023, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 901, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: RuntimeError
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=e05d580c-f653-423b-b0e5-c4947ee50a19 item=14fa7b0a-44ac-46fd-952f-a9c208e15420
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 899, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_327_group_embedding.py", line 52, in embed
+    raise RuntimeError("internal embed failed: 503")
+RuntimeError: internal embed failed: 503
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 163, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 967, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 983, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1023, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 901, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: RuntimeError
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.sources:engine.py:1258 source_layer_failed source=e05d580c-f653-423b-b0e5-c4947ee50a19 run=aebdd6e7-4a11-43f7-9967-c4b72322dec9
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1241, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1380, in _silver
+    await window.drain()
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 271, in drain
+    await self._recorded(key, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 199, in _recorded
+    await self._record(key, outcome)
+  File "/work/backend/ffcore/sources/engine.py", line 1348, in record
+    raise SourceError(code, f"{progress.in_a_row} documents in a row")
+ffcore.sources.base.SourceError: embedding_failed: 5 documents in a row
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/d336cf95-aff3-4e5a-8fab-fff8e07946d9/data-sources/e05d580c-f653-423b-b0e5-c4947ee50a19/runs status=200 ms=50
+=========================== short test summary info ============================
+FAILED tests/integration/test_327_group_embedding.py::test_327_an_outage_mid_group_stops_a_source_run_with_every_item_named
+1 failed, 1 passed, 13 deselected in 32.50s
