@@ -21,9 +21,11 @@ START = TEXT.index(NAME)
 class FakeNer:
     def __init__(self, model="acme/turkish-ner", revision="0123456789abcdef", error=None):
         self.model, self.revision, self.error, self.calls = model, revision, error, 0
+        self.texts = []
 
     async def find(self, text, categories):
         self.calls += 1
+        self.texts.append(text)
         if self.error is not None:
             raise self.error
         at = text.find(NAME)
@@ -97,6 +99,30 @@ def test_04_10_another_model_revision_or_category_asks_again(rows):
     same = FakeNer()
     find(same, categories=("LOCATION", "PERSON"))  # the order says nothing
     assert same.calls == 0
+
+
+@pytest.mark.parametrize("library", ["transformers", "tokenizers", "torch"])
+def test_04_10_a_library_upgrade_asks_again(rows, monkeypatch, library):
+    """Brief decision 3 (R-0410-0001 MINOR-1): word joining and offsets may change with them."""
+    client = FakeNer()
+    find(client)
+    installed = ner.metadata.version
+    monkeypatch.setattr(
+        ner.metadata, "version", lambda name: "99.0.0" if name == library else installed(name)
+    )
+    ner.library_versions.cache_clear()
+    try:
+        find(client)
+    finally:
+        monkeypatch.undo()
+        ner.library_versions.cache_clear()
+    assert client.calls == 2
+
+
+def test_04_10_the_key_holds_the_installed_library_versions():
+    libraries = ner.result_settings("m", "r", ["PERSON"])["libraries"]
+    assert [name for name, _ in libraries] == ["tokenizers", "torch", "transformers"]
+    assert all(version == ner.metadata.version(name) for name, version in libraries)
 
 
 def test_04_10_the_key_needs_the_secret(rows):
@@ -198,6 +224,40 @@ def test_04_10_the_readiness_check_asks_the_model(rows, monkeypatch):
     for _ in range(2):
         asyncio.run(raw_ingest.check_ner([]))
     assert client.calls == 2 and rows == {}
+
+
+def test_04_10_each_run_asks_the_model_once_also_when_every_text_is_kept(rows):
+    """R-0410-0001 MINOR-2: an API on another model stops the run, kept results or not."""
+    client = FakeNer()
+    find(client)
+    with ner_store.counting() as counts:
+        find(client)
+        find(client)
+    assert client.texts == [TEXT, ner.READINESS_TEXT]
+    assert (counts.stored, counts.asked) == (2, 0)
+
+
+def test_04_10_a_model_mismatch_stops_a_run_whose_texts_are_all_kept(rows, caplog):
+    find(FakeNer())
+    mismatch = ner.NerUnavailable("API runs another NER", status=200, code="ner_model_mismatch")
+    other = FakeNer(error=mismatch)
+    with ner_store.counting(), caplog.at_level(logging.ERROR, "ffcore.knowledge.ner_store"):
+        for _ in range(2):  # every text of the run, not only the first
+            with pytest.raises(ner.NerUnavailable):
+                find(other)
+    assert other.texts == [ner.READINESS_TEXT] * 2
+    assert "ner_store_check_failed code=ner_model_mismatch" in caplog.text
+    assert find(other)[0].value == NAME  # outside a run: the kept result, as before
+
+
+def test_04_10_a_blank_text_asks_nobody(rows, monkeypatch):
+    """R-0410-0001 NIT-3: nothing to find, nothing to keep."""
+    client = FakeNer()
+    monkeypatch.setattr(ingest_mask, "ner_client", lambda: client)
+    f = ingest_mask.resolve("pii_ner")
+    for blank in ("", "  \n\t "):
+        assert asyncio.run(f.mask(blank))[0] == blank
+    assert client.calls == 0 and rows == {}
 
 
 def test_04_10_counts_say_where_the_results_came_from(rows):

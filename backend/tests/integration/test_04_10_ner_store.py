@@ -30,12 +30,17 @@ class Api:
     """The API's NER behind the real `HttpNer`: one entry per request."""
 
     def __init__(self, settings):
-        self.texts = []
+        self.texts, self.checks, self.mismatch = [], 0, False
         self.settings = settings.model_copy(
             update={"ner_model": "acme/turkish-ner", "ner_revision": uuid.uuid4().hex}
         )
 
     async def post(self, client, text, categories):
+        if self.mismatch:
+            raise ner.NerUnavailable("API runs another NER", status=200, code="ner_model_mismatch")
+        if text == ner.READINESS_TEXT:  # once per run (R-0410-0001 MINOR-2)
+            self.checks += 1
+            return []
         self.texts.append(text)
         hits, at = [], text.find(NAME)
         while at != -1:
@@ -78,12 +83,12 @@ def silver(pg, w):
 
 def test_04_10_the_second_silver_run_asks_nothing_and_writes_the_same_bytes(world, pg, caplog):
     w, api = world, world["api"]
-    first, asked = silver(pg, w), len(api.texts)
+    first, asked, checks = silver(pg, w), len(api.texts), api.checks
     assert asked > 0 and b"[PERSON]" in first[0] and NAME.encode() not in b"".join(first)
     with caplog.at_level(logging.INFO, "ffcore"):
         sync(w, w["source"], layer="silver", mode="full")
         drain(w)
-    assert len(api.texts) == asked
+    assert len(api.texts) == asked and api.checks == checks + 1
     assert silver(pg, w) == first
     lines = [r.getMessage() for r in caplog.records if r.getMessage().startswith("silver_ner")]
     assert len(lines) == 1 and " asked=0" in lines[0] and " stored=0" not in lines[0]
@@ -91,7 +96,7 @@ def test_04_10_the_second_silver_run_asks_nothing_and_writes_the_same_bytes(worl
 
 def test_04_10_a_rebuild_of_the_knowledge_base_takes_them_too(world, pg, caplog):
     w, api = world, world["api"]
-    first, asked = silver(pg, w), len(api.texts)
+    first, asked, checks = silver(pg, w), len(api.texts), api.checks
 
     async def rebuild():
         async with worker_engine(w["database_url"]):
@@ -106,10 +111,25 @@ def test_04_10_a_rebuild_of_the_knowledge_base_takes_them_too(world, pg, caplog)
     with caplog.at_level(logging.INFO, "ffcore"):
         assert asyncio.run(rebuild()).documents == 2
     assert len(api.texts) == asked and silver(pg, w) == first
+    assert api.checks == checks + 1
     assert any(
         r.getMessage().startswith("silver_ner kb=") and " asked=0" in r.getMessage()
         for r in caplog.records
     )
+
+
+def test_04_10_an_api_on_another_model_stops_a_run_whose_texts_are_all_kept(world, pg, caplog):
+    """R-0410-0001 MINOR-2: before 04-10 every text failed; a kept result must not hide it."""
+    w, api = world, world["api"]
+    first = silver(pg, w)
+    api.mismatch = True
+    with caplog.at_level(logging.ERROR, "ffcore"):
+        queued = sync(w, w["source"], layer="silver", mode="full")
+        drain(w)
+    run = next(r for r in sources_support.runs(w, w["source"]) if r["id"] == queued["id"])
+    assert run["status"] != "completed", run
+    assert "ner_store_check_failed code=ner_model_mismatch" in caplog.text
+    assert silver(pg, w) == first  # nothing written from the kept results
 
 
 def test_04_10_the_table_holds_no_text_name_or_plain_hash(world, pg):
@@ -131,8 +151,11 @@ def test_04_10_the_table_holds_no_text_name_or_plain_hash(world, pg):
             assert category == "PERSON" and end - start == len(NAME) and 0 < score <= 1
 
 
-def test_04_10_a_deleted_document_leaves_nothing_that_leads_to_it(world, pg):
+def test_04_10_a_deleted_document_keeps_its_rows_but_nothing_that_leads_to_it(world, pg):
+    """R-0410-0001 MINOR-3 (A): its rows stay until 90 days without a read (docs say so); a
+    row holds no id, hash or name, so without SECRET_KEY nothing leads back to the text."""
     w = world
+    rows = pg.execute("SELECT count(*) FROM ner_results").fetchone()[0]
     document_id, sha256, text_hash = pg.execute(
         "SELECT id, sha256, text_hash FROM documents"
         " WHERE kb_id = %s AND filename LIKE '%%izin-1%%'",
@@ -144,6 +167,7 @@ def test_04_10_a_deleted_document_leaves_nothing_that_leads_to_it(world, pg):
     drain(w)
     left = "SELECT count(*) FROM documents WHERE id = %s AND deleted_at IS NULL"
     assert pg.execute(left, (document_id,)).fetchone()[0] == 0
+    assert pg.execute("SELECT count(*) FROM ner_results").fetchone()[0] == rows
     kept = " ".join(str(r[0]) for r in pg.execute("SELECT t::text FROM ner_results t"))
     for trace in (str(document_id), document_id.hex, sha256, text_hash, "izin-", "Ayşe"):
         assert trace not in kept
