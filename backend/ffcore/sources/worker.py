@@ -24,7 +24,7 @@ async def startup(ctx) -> None:
 async def sync_raw_job(ctx, run_id: str) -> dict:
     await engine.wait_for_run(ctx, uuid.UUID(run_id))
     settings = get_settings()
-    await name_masking.warn_if_mismatch(settings, "sync-worker")  # 325
+    await name_masking.warn_if_mismatch(settings, "sync-worker", ctx.get("redis"))  # 325
     return await engine.run_raw(
         uuid.UUID(run_id),
         settings=settings,

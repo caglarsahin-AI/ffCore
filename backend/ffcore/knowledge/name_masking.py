@@ -59,21 +59,26 @@ async def publish(settings: Settings, service: str) -> None:
         await client.aclose()
 
 
-async def published(settings: Settings) -> dict[str, str]:
-    client = _client(settings)
-    try:
-        raw = await client.hgetall(KEY)
-    finally:
-        await client.aclose()
+async def published(settings: Settings, redis=None) -> dict[str, str]:
+    """The hash; read on `redis` (an arq job's own connection) when given, else a new client."""
+    if redis is not None:
+        raw = await redis.hgetall(KEY)
+    else:
+        client = _client(settings)
+        try:
+            raw = await client.hgetall(KEY)
+        finally:
+            await client.aclose()
     return {k.decode(): v.decode() for k, v in raw.items()}
 
 
-async def warn_if_mismatch(settings: Settings, service: str) -> str | None:
-    """The published values with this process's own; logged with the code when they differ."""
-    if settings.redis_url is None:
+async def warn_if_mismatch(settings: Settings, service: str, redis=None) -> str | None:
+    """The published values with this process's own; logged with the code when they differ.
+    A job passes its arq connection (`ctx["redis"]`) as `redis`."""
+    if redis is None and settings.redis_url is None:
         return None
     try:
-        values = {**await published(settings), service: value(settings)}
+        values = {**await published(settings, redis), service: value(settings)}
     except Exception as exc:  # noqa: BLE001 - said with its type; the job itself goes on
         log.error("%s check failed service=%s error=%s", CODE, service, type(exc).__name__)
         return None
