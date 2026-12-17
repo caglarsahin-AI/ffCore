@@ -33,6 +33,7 @@ from ffcore.knowledge import gates, ingest_mask, jobs, raw_staging, scope
 from ffcore.knowledge.chunking import (
     BREADCRUMB_SEPARATOR,
     ChunkingError,
+    ChunkMemo,
     ChunkSettings,
     chunk_markdown,
 )
@@ -488,13 +489,14 @@ def _searched_texts(
     *,
     attachment: str | None = None,
     good: bool = False,
+    memo: ChunkMemo | None = None,
 ) -> list[str]:
     """The chunks of the document's body or of one attachment that are searched, cut as gold cuts
     them; `good`: without the ones that are searched with a flag. A text that cannot be chunked
-    has none; gold then fails the document loudly."""
+    has none; gold then fails the document loudly. `memo`: the document's cuts so far (330)."""
     silver = text if attachment is None else f"# Ek: {attachment}\n\n{text}"
     try:
-        chunks = _chunks_for(kb, document, silver, count)
+        chunks = _chunks_for(kb, document, silver, count, memo)
     except ChunkingError:
         return []
     return [
@@ -705,8 +707,19 @@ async def ingest_document(
             body = await masking(body)
         mails, originals, original_body = MailCleaner(), [], body
 
+        # 330: the mail cleaning asks for the same texts again; each is cut once per document.
+        # Made on the first question, as the counter was before (a text without mail asks none).
+        memos: list[ChunkMemo] = []
+
         def searched(text: str, **which) -> list[str]:
-            return _searched_texts(kb, document, text, token_counter(settings), **which)
+            if not memos:
+                count = token_counter(settings)
+                memos.append(
+                    ChunkMemo(ChunkSettings.from_kb(kb.chunk_size, kb.chunk_overlap, count))
+                )
+            memo = memos[0]
+            count = memo.settings.count
+            return _searched_texts(kb, document, text, count, memo=memo, **which)
 
         # In a thread, like the conversion. The first text of the record cannot repeat another one.
         body = (
@@ -808,8 +821,12 @@ async def ingest_document(
     return await _gold(document_id, settings=settings, store=store, embed_client=embed_client)
 
 
-def _chunks_for(kb: KnowledgeBase, document: Document, silver_text: str, count) -> list[NewChunk]:
+def _chunks_for(
+    kb: KnowledgeBase, document: Document, silver_text: str, count, memo: ChunkMemo | None = None
+) -> list[NewChunk]:
+    """`memo` (330): the document's cuts so far, made with the same settings and counter."""
     settings = ChunkSettings.from_kb(kb.chunk_size, kb.chunk_overlap, count)
+    cut = memo.chunks if memo is not None else functools.partial(chunk_markdown, settings=settings)
     out, seen = [], set()
     # An empty body leaves the first attachment's heading at the start of the stripped text.
     if silver_text.startswith("# Ek: "):
@@ -820,7 +837,7 @@ def _chunks_for(kb: KnowledgeBase, document: Document, silver_text: str, count) 
         name, _, text = piece.partition("\n\n")
         sections.append((f"{document.breadcrumb}{BREADCRUMB_SEPARATOR}Ek: {name}", text))
     for crumb, text in sections:
-        for chunk in chunk_markdown(text, breadcrumb=crumb, settings=settings):
+        for chunk in cut(text, breadcrumb=crumb):
             body_hash = text_hash(chunk.body)
             duplicate = "previous chunk" if body_hash in seen else None
             seen.add(body_hash)

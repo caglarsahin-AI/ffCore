@@ -201,6 +201,10 @@ def _tokenizer(model: str) -> Any:
     return AutoTokenizer.from_pretrained(str(hf_path(model)))
 
 
+# Texts per tokenizer call when chunking counts words (330); bounds the batch's memory.
+COUNT_BATCH = 2048
+
+
 def token_counter(settings: Settings):
     """Chunk limits in the embedding model's own tokens (K-04a-0010). The tokenizer alone loads
     in the worker (no model weights); FAKE_EMBED=1 uses the estimate, explicitly."""
@@ -213,4 +217,14 @@ def token_counter(settings: Settings):
     def count(text: str) -> int:
         return len(tokenizer(text, add_special_tokens=False)["input_ids"])
 
+    def many(texts: list[str]) -> list[int]:
+        """`count` of each text, a batch per call (330): the same numbers without the cost of a
+        call per word."""
+        out: list[int] = []
+        for start in range(0, len(texts), COUNT_BATCH):
+            batch = texts[start : start + COUNT_BATCH]
+            out += [len(ids) for ids in tokenizer(batch, add_special_tokens=False)["input_ids"]]
+        return out
+
+    count.many = many
     return count
