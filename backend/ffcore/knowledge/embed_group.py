@@ -26,6 +26,11 @@ from ffcore.knowledge.embed import Embeddings
 
 log = logging.getLogger("ffcore.knowledge.ingest")
 
+# K-106-0076: a silver group is sent at the latest when its oldest item has waited this long, so
+# the progress lags, and a cut job does again, at most this much work. A constant, not a setting:
+# nothing has been measured that a setting would choose by.
+GROUP_WAIT_S = 60
+
 
 class GroupEmbedClient:
     """An embedding client (`model`, `embed`) that answers from the group's vectors; a text the
@@ -160,13 +165,16 @@ class Window:
     The window goes ahead only after a success: the first item, and every item after one that
     failed, is finished alone. A run whose store or embedding service is down then stops after
     its five errors in a row (04-8) with the rest as it was, instead of leaving a group of
-    documents converted but not published (not searchable until the next run)."""
+    documents converted but not published (not searchable until the next run). And it waits at
+    most GROUP_WAIT_S for its group: a job cut meanwhile (job limit, worker restart) cannot
+    finish the waiting items, and the next run does them again."""
 
     def __init__(self, group: GroupEmbedClient, record: Callable[[Any, Outcome], Awaitable[None]]):
         self.group = group
         self._record = record
         self._waiting: list[tuple[Any, Later, float]] = []
         self._careful = True
+        self._since = 0.0
 
     async def _recorded(self, key: Any, outcome: Outcome) -> None:
         self._careful = outcome.error is not None
@@ -175,9 +183,12 @@ class Window:
     async def put(self, key: Any, outcome: Outcome) -> None:
         if isinstance(outcome.result, Later):
             later = outcome.result
+            if not self._waiting:
+                self._since = time.monotonic()
             self._waiting.append((key, later, outcome.seconds))
             self.group.add(later.document_id, later.texts, later.prepare_s)
-            if self._careful or self.group.full():
+            waited = time.monotonic() - self._since >= GROUP_WAIT_S
+            if self._careful or waited or self.group.full():
                 await self.drain()
             return
         await self.drain()
