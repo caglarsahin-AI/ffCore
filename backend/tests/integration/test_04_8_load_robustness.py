@@ -78,6 +78,11 @@ class Switch:
 
         monkeypatch.setattr(store_class, "upsert", upsert)
         monkeypatch.setattr(store_class, "delete_by_document", delete)
+
+        async def delete_in_kb(store, kb_id, document_id):  # FOLLOWUP-331: Qdrant's own path
+            return await delete(store, document_id)
+
+        monkeypatch.setattr(store_class, "delete_document_in_kb", delete_in_kb)
         monkeypatch.setattr(ingest.LocalEmbedClient, "embed", vectors)
 
 
