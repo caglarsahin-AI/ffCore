@@ -201,7 +201,8 @@ def _split_words(text: str, max_tokens: int, count=approx_tokens) -> list[str]:
     ends = [0, *itertools.accumulate(len(piece) + 1 for piece in pieces)]
     out: list[str] = []
     # Where the search starts, never where it ends: the share of the text the limit takes, then
-    # the length of the chunk before.
+    # the length of the chunk before. A wrong guess costs counts, not chunks: the end is decided
+    # by `fits` alone.
     start, chars = 0, ends[-1] * max_tokens // total
     while start < len(pieces):
         end = _last_fitting(pieces, ends, start, chars, max_tokens, count)
