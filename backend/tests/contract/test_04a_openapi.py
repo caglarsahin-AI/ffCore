@@ -25,6 +25,7 @@ EXPECTED = {
     KB + "/{kb_id}/test-query": {"post"},
     "/internal/embed": {"post"},
     "/readyz": {"get"},
+    "/api/v1/installation": {"get"},  # 10-7
 }
 
 

@@ -149,14 +149,9 @@ def test_03a_11_readiness_three_checks(world, make_user, make_project, client_fa
     assert body["total"] == 5
     assert {c["key"]: c["ok"] for c in body["checks"] if c["key"] in OWN} == {
         "model_provider": False,
-        "vector_provider": False,
+        "vector_provider": True,  # 10-7: the installation's store answers, no provider needed
         "project_admin": False,
     }
-    edit.post(
-        f"{API}/providers",
-        json={"key": f"vec-{uuid.uuid4().hex[:6]}", "label": "pgvector", "driver": "pgvector",
-              "domains": ["vector"], "config": {}, "project_ids": [str(empty)]},
-    )  # fmt: skip
     make_user(memberships={empty: ("admin", "edit")})
     body = edit.get(f"{API}/projects/{empty}/readiness").json()
     checks = {c["key"]: c["ok"] for c in body["checks"] if c["key"] in OWN}
