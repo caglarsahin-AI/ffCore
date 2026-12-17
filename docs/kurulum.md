@@ -39,6 +39,33 @@ secret is mandatory: compose stops and names the missing variable. For `llmaas`:
 | `TLS_CERT_DIR` | the certificate directory |
 | `LOCAL_LOGIN`, `LDAP_*` | optional: directory sign-in for the organisation's users (`docs/kimlik.md`); with a directory `LOCAL_LOGIN=superadmin_only` |
 
+### Ingest worker memory (`WORKER_MEM_LIMIT`, 320b)
+
+A data source converts up to its `parallel_documents` documents at once (default 3,
+docs/veri-kaynaklari.md), each in its own converter process that keeps Docling and PaddleOCR
+loaded. The ingest worker's memory therefore grows with the largest value among the
+installation's sources:
+
+`WORKER_MEM_LIMIT` ≈ 1.2 × (0.3 GB + N × 4.5 GB)
+
+4.5 GB is one converter process with both models: Docling peaked at 2.8 GB resident (2026-12-17,
+real weights, no network, `state/evidence/320b-mem-speed.log`; three processes side by side peaked
+at 2.0 to 2.2 GB each), PaddleOCR at 1.7 GB (2026-10-29); 0.3 GB is the worker's own process; 1.2 is
+the 20 % headroom of docs/donanim.md.
+
+| Largest `parallel_documents` of the installation's sources | `WORKER_MEM_LIMIT` |
+|---|---|
+| 1 | 6g |
+| 2 | 12g |
+| 3 (default) | 17g |
+| 4 | 22g |
+| 8 | 44g |
+
+The compose default is 17g, for the default 3. A limit that is too small does not lose documents
+in silence: the kernel kills a converter process, its document fails with `worker_died`, the
+others go on. On a machine where the memory is not there, lower the sources' value (the console's
+data source form) or raise the limit and take it from another container.
+
 Langfuse's first install keys and admin password (printed once, copy them into `.env`):
 
 ```bash

@@ -64,7 +64,7 @@ Source: KARARLAR "PayCore sunucu belleği 96 GB" (FFCore and PayCore stacks toge
 | Component | Memory | Source |
 |---|---|---|
 | Ollama (chat model + context) | `OLLAMA_MEM_LIMIT`, 36 GB in the PayCore example | `.env.example` airgap example |
-| Ingest worker (one converter process: Docling 2.3 GB, PaddleOCR 1.7 GB peak) | `WORKER_MEM_LIMIT=6g` | measured 2026-10-29, compose comment |
+| Ingest worker (one converter process per document at once: Docling 2.8 GB, PaddleOCR 1.7 GB peak) | `WORKER_MEM_LIMIT`: 6g for 1, 17g for the default 3 (docs/kurulum.md table) | measured 2026-10-29 and 2026-12-17 (320b), compose comment |
 | Each MCP server (mcp-search, mcp-sql) | `MCP_MEM_LIMIT=512m` | compose |
 | Backend (API, embedding with bge-m3, reranker) | not measured | |
 | Agent workers (interactive and background) | not measured | |

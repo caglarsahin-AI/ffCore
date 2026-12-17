@@ -4,6 +4,34 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-17 · 320b · A data source converts several documents at once
+
+- **Faster:** a data source's silver and gold runs and a knowledge base rebuild work on several
+  documents at the same time: as many as the source's new field **Documents at once**
+  (`parallel_documents`, 1 to 8, default 3) says; a document without a source goes alone.
+  Conversion of the same twelve sample documents with real Docling took 415 s one at a time and
+  209 s three at a time (1.99x, 6 CPUs; `state/evidence/320b-mem-speed.log`). Chunking does not
+  get faster (it runs in the worker's event loop).
+- **Same result:** the documents are still counted in their order, the copy decision too; with 1
+  and 3 a corpus ends with the same states, chunks, vectors and copies. Only the counters
+  `reused` and `embedded` can split differently: a chunk's vector is taken over from another
+  document only once that one is written, so with several at once a few chunks are embedded
+  instead of reused (the vectors are the same). A cancel, the end of a slice and the
+  five-errors-in-a-row stop start no further document and finish the ones begun.
+- **API (additive):** `parallel_documents` on `DataSourceOut`, `DataSourceCreate` (default 3)
+  and `DataSourceUpdate`; outside 1..8 is 422. It changes also on a source that has read.
+  Console: the data source form and page.
+- **Memory:** each document converting needs its own converter process with its models.
+  `WORKER_MEM_LIMIT` is now 17g in the compose file and `.env.example` (was 6g), for the default
+  3; the table in docs/kurulum.md gives it for 1 to 8. A limit too small fails the document whose
+  converter is killed with `worker_died`, never in silence.
+- **Removed:** `CONVERT_PARALLELISM` (it was never read). A worker or API that still finds it in
+  its environment logs `convert_parallelism_unused` once at start; take the line out.
+- **Upgrading:** the migration `320b_0001` gives every existing source 3. Before starting,
+  either give the worker the memory (`WORKER_MEM_LIMIT`, docs/kurulum.md) or set the sources to
+  what the machine holds (1 is the behaviour of 0.2.5, with 6g). Remove `CONVERT_PARALLELISM`
+  from `.env`.
+
 ## 2026-12-17 · 326, 327 · Several documents in one embedding request, step times, model threads
 
 - **Faster:** a rebuild or a data source run sends the chunks of several documents in one

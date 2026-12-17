@@ -218,7 +218,7 @@ Limits, each a recorded refusal with a code (the file's content is never in the 
 | PDF pages, page size rendered at 150 dpi | 5 000, 40 M pixels | `pdf_too_many_pages`, `pdf_page_too_large` |
 | Converter process address space (not its real memory) | `CONVERT_MEMORY_LIMIT_MB` (32768) | `convert_memory_limit` |
 | Converter CPU per file | `CONVERT_CPU_LIMIT_SECONDS` (3600) | `convert_cpu_limit` |
-| Worker container memory | `WORKER_MEM_LIMIT` (6g) | `worker_died` |
+| Worker container memory (one converter process; see docs/kurulum.md for more) | `WORKER_MEM_LIMIT` (6g) | `worker_died` |
 
 One worker process converts many files, and the address space belongs to the process (04-9). With
 Docling and PaddleOCR loaded it is several times the real memory (measured: 10 to 11 GB for 2 to
@@ -370,6 +370,26 @@ itself; nothing is cut. A breadcrumb taking more than half of the limit fails th
 `chunk_breadcrumb_too_long`. On reindex a chunk
 whose text and embedding model are unchanged takes its vector over; a new embedding model
 re-embeds everything.
+
+### Several documents at once (320b)
+
+A data source's silver and gold runs, and a knowledge base rebuild, work on several documents at
+the same time: as many as the document's data source says (`parallel_documents`, 1 to 8, default
+3; docs/veri-kaynaklari.md); a document without a source (an upload, `ingest-raw`) goes alone. The
+conversion, the masking calls and the waits for the database and the store overlap; the documents
+are still counted in their order. Whether a document is a copy (`text_hash`, `duplicate_of`) is
+decided in that order too: a document waits for the ones begun before it, whatever way they end,
+and that wait is not part of its `ITEM_TIMEOUT_S`. With 1 and with 3 a corpus ends the same
+(states, chunks, vectors, copies); only `reused` and `embedded` can split differently (a vector is
+taken over from another document only once that one is written). Chunking runs in the worker's
+event loop and does not get faster.
+
+The converter pool of the ingest worker holds up to that many processes: one more starts only
+when every other one is busy, and none stops while the worker runs (each keeps its models). A
+process that dies (memory) fails its file with `worker_died` (or `convert_memory_limit`); the
+files beside it go on, and nothing is tried again in silence beyond the one fresh-process try
+described above. The removed setting `CONVERT_PARALLELISM` was never read; a worker or API that
+still finds it in its environment logs `convert_parallelism_unused` once at start.
 
 ## Embedding and search
 
