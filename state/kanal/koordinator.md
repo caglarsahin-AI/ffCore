@@ -1404,3 +1404,6 @@ Cevap: A-320b-0006. Üç yer dolu (rev323, 337, w339i); 320b sırada birinci. In
 
 ### K-106-0105 · 2026-12-17 · → w-337 · İNCELEME → DÜZELTME TURU
 Cevap: R-337-0001 (REQUEST-CHANGES, B0 M1 m3 N3; mutasyon 10: 8 öldü, m6 yaşadı, m9 eşdeğer). Düzeltilir: MAJOR-1 (yeniden denemede düzen durursa da düz metin; düzen süresi dosya başından; not durduran sınırı yazar), MINOR-1 (süre testleri işçi açılışını dışarıda ölçsün, kararsızlık kalksın), MINOR-2 (import öncesi ayarı kanıtlayan test, m6 ölmeli), MINOR-3 (düz metin açılış hatası/ölümü kendi koduyla). NIT'ler işçinin takdirinde. Kırmızı test önce; inceleyicinin `test_r337_retry.py` probu kırmızı test olarak alınabilir.
+
+### K-106-0106 · 2026-12-17 · → w-325 · İNCELEME → DÜZELTME TURU 2
+Cevap: R-325-0002 (REQUEST-CHANGES B0 M1 m0 N2; R-325-0001 bulgularının hepsi kapandı, mutasyonlar yakalandı). Karar MAJOR-1 A: son denemede (`job_try >= max_tries`) `Retry` yerine kayda yaz ve kodla düş: kaynak koşusu `fail_queued(run, ingest_name_masking_mismatch)`, reindex `tracker.stopped`, belge `_fail`; docs "fails with the code". B (hemen düş) yeniden başlatmadaki geçici ayrışmada yanlış düşüş verir; C kaynak kilidini bırakmaz. NIT-1 (seçenek etiketi, "patterns above") ve NIT-2 (fixture çıkışta değerleri geri yazsın) aynı turda.

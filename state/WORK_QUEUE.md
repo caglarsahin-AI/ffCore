@@ -96,7 +96,7 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | 04-10 | DELIVERED (r1 ce7c7108, R-0410-0001 APPROVE) | w-04-10 oturumu | feat/04-10-ner-saklama | K-106-0072 |
 | 10-7 | DELIVERED (r1 9799b2ad, R-107-0001 APPROVE) | w-10-7 oturumu | feat/10-7-kurulum-sayfasi | K-106-0063 |
 | 323 | DELIVERED r1 (a6820bef), yeniden inceleme | w-323 oturumu (isci-d) | feat/323-rebuild-kilidi | K-106-0077; D-323-0006 TESLİM r1 a6820bef (make test 3831×2, hedefli int 17/17 ×2, vitest 501); K-106-0095 yeniden inceleme |
-| 325 | DELIVERED r1 (3d206a98), yeniden inceleme | w-325 oturumu (isci-a) | feat/325-ad-maskesi-ayari | K-106-0074; A-325-0007 TESLİM r1 3d206a98 (unit 3862/2 llmaas FOLLOWUP-329, 3864 airgap); A-325-0009 hedefli int 110/110 ×2; K-106-0101 yeniden inceleme |
+| 325 | REVIEW-CHANGES (R-325-0002: B0 M1 m0 N2), düzeltme turu 2 | w-325 oturumu (isci-a) | feat/325-ad-maskesi-ayari | K-106-0074; A-325-0007 TESLİM r1 3d206a98 (unit 3862/2 llmaas FOLLOWUP-329, 3864 airgap); A-325-0009 hedefli int 110/110 ×2; K-106-0101 yeniden inceleme; R-325-0002 REQUEST-CHANGES → K-106-0106 |
 | 326+327 | DELIVERED (9399bcd4), inceleme bekler | w-327 oturumu (isci-b) | feat/327-toplu-gomme | K-106-0059; B-327-0011 TESLİM 9399bcd4 (int 431/2 atlandı ×2, unit yalnız main'de de düşen 5 + FOLLOWUP-329, model 2/2, 1,09×); PR notu state/pr/327.md; K-106-0103 |
 | 330 | READY (3b2f0292, R-330-0001 APPROVE) | w-330 oturumu (isci-c) | isci-c/330-chunk-split | K-106-0075 |
 | 331 | READY (ae9dec53, R-331-0001 APPROVE) | w-331 oturumu (isci-d) | isci-d/331-ssl-context | K-106-0073 |
