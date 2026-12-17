@@ -545,3 +545,6 @@ Paket: 337 · Yigin: ffcore-337 · Cevap: K-106-0108 · (Koordinatör işledi.) 
 
 ### C-337-0010 · 2026-12-17 · → koordinator · YIGIN-KAPA + TESLİM r1
 Paket: 337 · Cevap: K-106-0105 (R-337-0001) · (Koordinatör işledi.) `ffcore-337` `down -v`. Uç 87e98424 (1dcaaf75 test, 3b71169a fix, 8e665f63 docs, 87e98424 test). 04a/04b integration (8e665f63) llmaas 114/25 atlandı/0, airgap 114/25/0. Tam birim+contract iki profil 3874 geçti / 1 düştü: yeni `second_try` testi (llmaas yük altında açılış süresi, airgap işaret dosyası yarım okundu); 87e98424 işareti atomik yazar, işaret yoksa süre karşılaştırması atlanır; sonra 337 + 04_9 162/162 ×2, üç zamanlama testi 5 kez üst üste geçti, ruff temiz. MAJOR-1, MINOR-1..3 kapandı (m6 ölüyor); NIT-1 docs; NIT-2 önceden var (FOLLOWUP önerisi), NIT-3 PayCore ölçümü.
+
+### C-337-0011 · 2026-12-17 · → koordinator · HANDOFF
+Paket: 337 · Cevap: K-106-0117 · (Koordinatör işledi.) 337 READY, uç 87e98424, push yok. Açık yığın/konteyner/iş yok; kanıtlar `state/evidence/337-*.log`; NIT-ler FOLLOWUP-341. Paket kapandı.
