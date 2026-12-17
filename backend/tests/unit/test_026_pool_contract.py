@@ -10,6 +10,11 @@
 5. The models load outside the lock (the process starts outside `_free` and `_pools_lock`).
 6. NIT-1: a second refusal is a conversion result `convert_pool_closed`, the document fails
    with that code.
+
+R-339-0004: never more converter processes alive than the documents converted at once (the
+memory WORKER_MEM_LIMIT is sized for), also while a new value replaces the pool and when two
+runs share it; close() returns at once (the file that changed the value does not wait); a
+process already reaped gets no second signal.
 """
 
 import re
@@ -28,11 +33,13 @@ BACKEND = Path(__file__).resolve().parents[2]
 
 
 def _settings(**over) -> Settings:
+    # The fields the environment would give: the test runs with and without .env.test.
     return Settings(
-        **SETTINGS_03A,
-        obo_signing_secret=OBO_SECRET,
-        service_account_token=SERVICE_TOKEN,
-        **over,
+        deploy_profile="llmaas",
+        offline=False,
+        service_token=SERVICE_TOKEN,
+        obo_jwt_secret=OBO_SECRET,
+        **{**SETTINGS_03A, **over},
     )
 
 
@@ -46,18 +53,27 @@ class FakeProcess:
 
 
 class FakeWorker:
-    """The converter process: started and stopped, nothing loaded."""
+    """The converter process: started and stopped, nothing loaded. `live`/`peak`: how many are
+    alive at once (each would hold its models: the memory the limit is sized for)."""
 
     started: list["FakeWorker"] = []
+    live = peak = 0
+    counting = threading.Lock()
 
     def __init__(self, target, name, limits):
         self.limits, self.stopped, self.files = limits, False, 0
         self.process = FakeProcess()
-        FakeWorker.started.append(self)
+        with FakeWorker.counting:
+            FakeWorker.started.append(self)
+            FakeWorker.live += 1
+            FakeWorker.peak = max(FakeWorker.peak, FakeWorker.live)
 
     def stop(self):
-        self.stopped = True
-        self.process.alive = False
+        with FakeWorker.counting:
+            if not self.stopped:
+                FakeWorker.live -= 1
+            self.stopped = True
+            self.process.alive = False
 
     def kill(self):
         self.stop()
@@ -68,20 +84,19 @@ def fake_workers(monkeypatch):
     from ffcore.knowledge.convert import workers
 
     FakeWorker.started = []
+    FakeWorker.live = FakeWorker.peak = 0
     monkeypatch.setattr(workers, "_Worker", FakeWorker)
     return workers
 
 
 def _pool(workers, size=2):
-    pool = workers.PersistentPool(timeout=60, name="t026", target="x:y")
-    pool.grow(size)
-    return pool
+    return workers.PersistentPool(timeout=60, name="t026", target="x:y", size=size)
 
 
 # --- 2. closed: busy files finish, no process for a closed pool -------------------------------
 
 
-def test_026_close_waits_for_a_file_in_flight_and_stops_its_process_after_it(
+def test_026_close_returns_at_once_and_the_file_in_flight_stops_its_process_after_it(
     fake_workers, monkeypatch, tmp_path
 ):
     workers = fake_workers
@@ -101,11 +116,12 @@ def test_026_close_waits_for_a_file_in_flight_and_stops_its_process_after_it(
     assert inside.wait(5)
     closing = threading.Thread(target=pool.close)
     closing.start()
-    time.sleep(0.2)
-    assert closing.is_alive(), "close() returned while a file was still converting"
+    closing.join(1)
+    # NIT-3 (R-339-0004): the file that changed the value does not wait for the old pool's files.
+    assert not closing.is_alive(), "close() waited for a file in flight"
+    assert not FakeWorker.started[0].stopped, "the process was stopped half way through a file"
     release.set()
     converting.join(5)
-    closing.join(5)
     assert seen == {"stopped_during_file": False}
     assert [w.stopped for w in FakeWorker.started] == [True]
 
@@ -200,7 +216,15 @@ def ingest_pools(monkeypatch, fake_workers):
     monkeypatch.setattr(ingest, "_pools", {})
     monkeypatch.setattr(ingest, "_read_at", {})
     monkeypatch.setattr(ingest, "_converter_size", 1)
+    if hasattr(workers_module(), "ProcessBudget"):
+        monkeypatch.setattr(ingest, "_budget", workers_module().ProcessBudget(), raising=False)
     return ingest
+
+
+def workers_module():
+    from ffcore.knowledge.convert import workers
+
+    return workers
 
 
 def test_026_the_documents_at_once_are_in_the_pool_key(ingest_pools):
@@ -283,3 +307,144 @@ def test_026_closed_twice_is_a_conversion_result_convert_pool_closed(monkeypatch
     report = ingest._conversion_failed(document, "failed", result)
     assert document.status == "failed" and document.error.startswith("convert_pool_closed")
     assert report.failure.code == "convert_pool_closed"
+
+
+# --- R-339-0004 MAJOR-1: never more processes alive than documents at once ---------------------
+
+
+class Lanes:
+    """Files converted in parallel threads, each held in `_convert` until released by name."""
+
+    def __init__(self, workers, ingest, monkeypatch):
+        self.ingest, self.gates, self.done = ingest, {}, {}
+        self.threads: list[threading.Thread] = []
+        gates = self.gates
+
+        def held(pool, worker, path):
+            gates.setdefault(path.name, threading.Event()).wait(10)
+            return ConversionResult(f"{worker.limits.threads}", "docling"), worker
+
+        monkeypatch.setattr(workers.PersistentPool, "_convert", held)
+
+    def start(self, name, settings):
+        self.ingest._note_read(settings)  # what file_settings does before each file
+        self.gates.setdefault(name, threading.Event())
+
+        def run():
+            self.done[name] = self.ingest.convert_bounded(Path(name), name, settings)
+
+        thread = threading.Thread(target=run)
+        thread.start()
+        self.threads.append(thread)
+        time.sleep(0.1)
+
+    def release(self, name):
+        self.gates[name].set()
+        time.sleep(0.1)
+
+    def finish(self):
+        for gate in self.gates.values():
+            gate.set()
+        for thread in self.threads:
+            thread.join(10)
+
+
+def _two_values():
+    from ffcore.core import installation_settings
+    from ffcore.core.installation_settings import Threads
+
+    four = _settings(convert_threads=4)
+    return four, installation_settings.applied(four, Threads(6, "console", 4))
+
+
+def test_026_a_new_value_mid_run_keeps_live_processes_at_the_size(
+    ingest_pools, monkeypatch
+):
+    """The reviewer's probe: three documents at once, the value changes mid-run."""
+    from ffcore.knowledge.convert import workers
+
+    ingest = ingest_pools
+    lanes = Lanes(workers, ingest, monkeypatch)
+    four, six = _two_values()
+    ingest.want_converters(3)
+    for name in ("a1", "b1", "c1"):
+        lanes.start(name, four)
+    lanes.release("a1")
+    lanes.start("a2", six)  # A's next file reads 6: a new pool, the old one closed
+    lanes.release("b1")
+    lanes.start("b2", six)
+    assert FakeWorker.live <= 3
+    lanes.finish()
+    assert FakeWorker.peak <= 3, f"{FakeWorker.peak} processes alive, the size is 3"
+    assert sorted(lanes.done) == ["a1", "a2", "b1", "b2", "c1"]
+    assert all(r.status != ERROR for r in lanes.done.values())
+
+
+def test_026_two_runs_sharing_the_pool_never_pass_the_size(ingest_pools, monkeypatch):
+    """`sources/worker.py` max_jobs=2: two runs of three share the process's pools."""
+    from ffcore.knowledge.convert import workers
+
+    ingest = ingest_pools
+    lanes = Lanes(workers, ingest, monkeypatch)
+    four, six = _two_values()
+    ingest.want_converters(3)
+    for name in ("r1a", "r1b", "r1c"):
+        lanes.start(name, four)
+    for name in ("r2a", "r2b", "r2c"):  # the second run read the new value
+        lanes.start(name, six)
+    assert FakeWorker.live <= 3
+    for name in ("r1a", "r1b", "r1c"):
+        lanes.release(name)
+    lanes.finish()
+    assert FakeWorker.peak <= 3, f"{FakeWorker.peak} processes alive, the size is 3"
+    assert len(lanes.done) == 6 and all(r.status != ERROR for r in lanes.done.values())
+    assert sum(not w.stopped for w in FakeWorker.started) <= 3
+
+
+def test_026_an_idle_process_of_a_closed_pool_is_stopped_at_once(fake_workers, tmp_path):
+    workers = fake_workers
+    pool = _pool(workers, size=2)
+    idle = FakeWorker("x:y", "t026-worker", pool.limits)
+    pool._idle.append(idle)
+    pool.close()
+    assert idle.stopped
+
+
+def test_026_a_process_given_back_to_a_closed_pool_is_stopped(fake_workers, tmp_path):
+    workers = fake_workers
+    pool = _pool(workers, size=2)
+    taken = pool._take()
+    pool.closed = True
+    pool._give_back(taken, taken)
+    assert taken.stopped and pool._idle == []
+
+
+# --- R-339-0004 NIT-1 and NIT-2 ----------------------------------------------------------------
+
+
+def test_026_a_pool_has_its_size_from_the_start_and_no_grow():
+    from ffcore.knowledge.convert import workers
+
+    assert not hasattr(workers.PersistentPool, "grow")
+    source = (BACKEND / "ffcore" / "knowledge" / "ingest.py").read_text("utf-8")
+    assert "A pool grows when all its processes are busy" not in source
+
+
+def test_026_a_reaped_process_gets_no_second_signal(monkeypatch):
+    """`_replaced` stopped and reaped the process; the PoolClosed path's kill() must not send a
+    group signal to its pid, which may belong to another process by now."""
+    import os
+
+    from ffcore.knowledge.convert import workers
+
+    sent = []
+    monkeypatch.setattr(os, "killpg", lambda pid, sig: sent.append(pid), raising=False)
+    closed = []
+    reaped = SimpleNamespace(
+        process=SimpleNamespace(
+            pid=4242, exitcode=0, kill=lambda: sent.append("kill"), join=lambda t=None: None
+        ),
+        conn=SimpleNamespace(close=lambda: closed.append(True)),
+    )
+    workers._Worker.kill(reaped)
+    assert sent == [] and closed == [True]

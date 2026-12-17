@@ -155,6 +155,14 @@ def test_339_both_conversion_sites_take_the_file_settings():
 # --- a new value: a new converter process, the old one closed after its file -------------------
 
 
+def _fresh_budget(monkeypatch, ingest):
+    """R-339-0004: one process budget per test, so a test's processes never hold the next's."""
+    from ffcore.knowledge.convert import workers
+
+    if hasattr(workers, "ProcessBudget"):
+        monkeypatch.setattr(ingest, "_budget", workers.ProcessBudget(), raising=False)
+
+
 class FakePool:
     made: list["FakePool"] = []
 
@@ -179,6 +187,7 @@ def pools(monkeypatch):
     monkeypatch.setattr(ingest, "PersistentPool", FakePool)
     monkeypatch.setattr(ingest, "_pools", {})
     monkeypatch.setattr(ingest, "_read_at", {})
+    _fresh_budget(monkeypatch, ingest)
     return ingest
 
 
@@ -372,6 +381,7 @@ def test_339_parallel_files_with_a_new_value_make_one_process(monkeypatch, tmp_p
     monkeypatch.setattr(ingest, "PersistentPool", SlowPool)
     monkeypatch.setattr(ingest, "_pools", {})
     monkeypatch.setattr(ingest, "_read_at", {})
+    _fresh_budget(monkeypatch, ingest)
     first = _settings(convert_threads=4)
     ingest._pool_for(first)
     second = installation_settings.applied(first, Threads(6, "console", 4))
@@ -426,6 +436,7 @@ def real_pools(monkeypatch):
     )
     monkeypatch.setattr(ingest, "_pools", {})
     monkeypatch.setattr(ingest, "_read_at", {})
+    _fresh_budget(monkeypatch, ingest)
     return ingest
 
 

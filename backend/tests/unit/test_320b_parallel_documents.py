@@ -344,11 +344,8 @@ def test_320b_the_converter_pool_grows_to_the_width_and_converts_side_by_side(tm
         path = tmp_path / f"f{n}.txt"
         path.write_text("0.6")
         files.append(path)
-    pool = PersistentPool(timeout=60, name="p320b", target=TARGET, start_timeout=120)
+    pool = PersistentPool(timeout=60, name="p320b", target=TARGET, start_timeout=120, size=3)
     try:
-        assert pool.size == 1
-        pool.grow(3)
-        pool.grow(2)  # it never shrinks: a process keeps its loaded models
         assert pool.size == 3
         # Started once, so the timing below is the files', not the spawns'.
         threads = [threading.Thread(target=pool.convert, args=(f,)) for f in files]
@@ -387,8 +384,7 @@ def test_320b_a_converter_killed_for_memory_fails_its_file_loudly_and_only_it(tm
         path = tmp_path / name
         path.write_text(text)
         paths.append(path)
-    pool = PersistentPool(timeout=60, name="p320bk", target=TARGET, start_timeout=120)
-    pool.grow(3)
+    pool = PersistentPool(timeout=60, name="p320bk", target=TARGET, start_timeout=120, size=3)
     results: dict = {}
     try:
         threads = [

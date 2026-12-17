@@ -16,5 +16,8 @@ def settings() -> Settings:
         obo_jwt_secret=OBO_SECRET,
         egress_allowlist=[],
         allowed_internal_hosts=[],
+        # 0.2.6 (R-339-0004): .env.test points the stack at the fake OIDC provider over http; with
+        # no internal hosts that is refused, so the unit settings take no issuer of their own.
+        oidc_issuer=None,
         **SETTINGS_03A,
     )
