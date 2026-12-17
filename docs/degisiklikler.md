@@ -4,6 +4,22 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-17 · 325 · Personnel data without name recognition, by an installation setting (0.2.6)
+
+- **New:** `PERSONNEL_TEXT_FILTER` (`pii_ner` | `pii_regex`, default `pii_ner`) decides the text
+  filter of personnel-data sources (a PRSIM project or space, a `prsim…` folder) for the whole
+  installation. With `pii_regex` they are read and indexed without name recognition: identifiers
+  are masked, person names are not, and `prsim_requires_ner` / `text_filter_mismatch` no longer
+  refuse them. The regex mask, `Ek <n>`, the egress mask and the customer-data stop stay. A data
+  boundary decision (KARARLAR 2026-12-17, class D). Every process logs the value at start-up.
+- **Unchanged:** with the default `pii_ner` nothing changes, here or in other installations.
+- **Upgrading:** add `PERSONNEL_TEXT_FILTER` to the environment file only to change it (the compose
+  file passes `pii_ner` otherwise). After switching to `pii_regex`, no raw data is downloaded
+  again: existing personnel-data documents take `pii_regex` at their first silver conversion
+  (silver run with **All documents**, rebuild or `make reindex LAYER=silver`), and their chunks and
+  vectors are computed again then; plan that first run's time like a full silver run. Details:
+  [veri-kaynaklari.md](veri-kaynaklari.md) "Personnel data without name recognition".
+
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
 
 - **What:** mail noise is cleaned and the language rule is fairer (04-7); large loads survive an

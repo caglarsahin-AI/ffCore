@@ -244,7 +244,8 @@ masked; the raw layer keeps what the source returned. The default is none.
   with another filter is `422 prsim_requires_ner`. For Jira and Confluence the space is known
   only per item, so the source registers and each personnel-data item is refused in the run
   (`prsim_requires_ner` on the item; nothing reaches silver). Choose `pii_ner` when you register
-  a source that can see a PRSIM project or space.
+  a source that can see a PRSIM project or space. An installation can take personnel data
+  without name recognition instead: `PERSONNEL_TEXT_FILTER=pii_regex` (below).
 - The filter is fixed once the source has read anything or while a sync is queued or running
   (`409 text_filter_locked`; the source shows it as `text_filter_locked`): changing it would
   leave the earlier documents under the old filter without saying so. Register a new source for
@@ -258,6 +259,37 @@ masked; the raw layer keeps what the source returned. The default is none.
   (`prsim/<file name>`) becomes the document name and shows in search results, chat sources
   and the item list. Name files in a personnel-data folder without person names.
 - Choosing or clearing it needs the kind's registrar, like a change of what the source reads.
+
+### Personnel data without name recognition (`PERSONNEL_TEXT_FILTER`)
+
+One installation setting (`.env`, package 325, KARARLAR 2026-12-17) decides the filter of
+personnel-data sources: `pii_ner` (default) or `pii_regex`. Any other value, an empty one
+included, stops the start-up. The API, the ingest worker, the sync worker and `ingest-raw` log
+the value when they start (`personnel_text_filter=…`; a warning under `pii_regex`).
+
+- `pii_ner`: everything above holds as written.
+- `pii_regex`: a personnel-data source is registered and read whatever its own filter is (none,
+  `pii_regex` or `pii_ner`): `prsim_requires_ner` is not returned for it. Each of its records is
+  masked with `pii_regex`: e-mail, phone, national id, IBAN and card are masked, person names are
+  not, and no name recognition is asked. A record is never indexed unmasked, also when the source
+  has no filter. A `fs` source whose root is a `prsim…` folder counts as personnel data whatever
+  its key.
+- The source's own `text_filter` is not changed and stays locked as before
+  (`text_filter_locked`); the setting decides over it for personnel data. Other sources keep
+  their own filter.
+- Documents written earlier with `pii_ner` need no new download: at their next silver
+  conversion (the source's silver run with **All documents**, a knowledge-base rebuild or
+  `make reindex LAYER=silver`) they are converted with `pii_regex` and record
+  `pii_regex@<version>`; their chunks and vectors are made again. Their metadata (title,
+  breadcrumb) was masked when they were registered and stays masked. Exception: a document of a
+  `fs` source with a `prsim…` root under a key that does not start with `prsim` is recognised as
+  personnel data only by that source's own silver run; a knowledge-base rebuild keeps its
+  `pii_ner` label (names stay masked there).
+- What stays: the regex mask, the attachment names `Ek <n>`, the egress mask
+  (`GUARDRAIL_EGRESS_*`) and the stop on customer data in `ingest-raw`
+  (`customer_data_suspected`).
+- Setting it back to `pii_ner` restores the refusals; documents converted under `pii_regex` keep
+  that label until they are ingested again with `pii_ner`.
 - Each document records the filter it was written with (`metadata.text_filter`,
   `<name>@<version>`); a reindex from raw applies the same one.
 

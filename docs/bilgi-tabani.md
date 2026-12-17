@@ -153,6 +153,14 @@ python -m ffcore.cli ingest-raw --project <p> --kb <kb> --raw-dir <tree, read-on
   with `--layer gold` it is refused (`flag_not_applicable`, exit 2). A reindex requested through
   the API with such a record in scope is refused at the endpoint with 409 `prsim_requires_ner`
   before anything is queued (the API has no M3 flag; the job checks again).
+- Under `PERSONNEL_TEXT_FILTER=pii_regex` (package 325, [veri-kaynaklari.md](veri-kaynaklari.md)
+  "Personnel data without name recognition") a personnel-data file is taken without
+  `--accept-personnel-data` and ingested with `pii_regex`, whatever `--text-filter` says; the run
+  asks no NER when all its sources are PRSIM. A record of the same bytes written earlier with
+  `pii_ner` is not `text_filter_mismatch`: it is `unchanged` (or retried) and takes `pii_regex`
+  at its next silver conversion. A silver reindex refuses no personnel-data record
+  (`prsim_requires_ner`), the API's included; such records are converted with `pii_regex`. The
+  customer-data stop stays.
 - Attachment file names are masked too: in a personnel-data source (PRSIM) the shown name
   (attachment record, silver heading, chunk breadcrumb) is `Ek <n>`; in other sources the name
   goes through the text filter with `_` and `-` read as spaces. The raw file keeps its name.
