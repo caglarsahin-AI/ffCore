@@ -54,7 +54,7 @@ needs `hastane-a-admin-read`, one `klinik-b-admin-edit`.
 
 | Min | Use case | Screen | What the audience sees | Evidence |
 |---|---|---|---|---|
-| 0-1 | (context) | Home, System status | One gateway, every model call through it; the status page shows the knowledge worker ready and the model list. | `/readyz`; Setup row of the F table |
+| 0-1 | (context) | Home, Installation | One gateway, every model call through it; the Installation page shows the knowledge worker ready and the model list. | `/readyz`; Setup row of the F table |
 | 1-3 | F1 Document assistant with sources | Agents → `sozlesme-asistani` → test panel | Ask about the notice period of the device maintenance contract: the answer names the contract and clause it used; the run shows a `sources` event with the document and its breadcrumb (article number and short title, never clause text). | `test_18_f1_1`, `f1_1b` passed; exam score → real model |
 | 3-5 | F2 Ticket reply with approval | Agents → `e2e-bilet`, then Approvals | The assistant drafts a reply to ticket `tkt-001`; `send_reply` waits in the approval queue. Switch to `hastane-a-admin-read`: the decide buttons are off and the API says 403. Approve as the analyst: the fake ticket desk records exactly one reply. Reject another: nothing is sent. | `test_18_f2_7`-`f2_10` passed |
 | 5-7 | F3 Read-only data questions | Agents → `e2e-sql`, Approvals, Runs | One `run_sql` call waits for approval, then runs on the read-only demo database. Fifteen disguised writes are refused with their codes; table row counts stay the same. | `test_18_f3_8`, `f3_9` passed; `sql-20` ≥ 80 % → real model |

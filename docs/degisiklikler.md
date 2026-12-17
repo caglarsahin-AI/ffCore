@@ -4,6 +4,21 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-17 · 10-7 · Installation page: the vector store in use, versions and models
+
+- **New:** "System status" is now "Installation" (same address). Below the readiness checks it shows
+  the vector store in use and whether it answers, the running version of FFCore, Postgres, the
+  store, Redis, LiteLLM and Langfuse next to the tested one, and the models. Read only, for
+  administrators. A different version is a warning; `/readyz` has not changed.
+- **New:** `GET /api/v1/installation` (`docs/api.md`).
+- **Changed:** Providers shows the store in use and no longer offers `qdrant` and `pgvector` for a new
+  provider; such a record never had an effect. Existing ones stay, with a note, and can be
+  deactivated. The API still accepts both drivers.
+- **Changed:** the project readiness check `vector_provider` says whether the installation's store
+  answers. It needs no provider record any more.
+- **To do:** nothing with FFCore's own compose file. If you run the backend from another compose file,
+  pass `FFCORE_VERSION` to it; without it the page says the FFCore version is unknown.
+
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
 
 - **What:** mail noise is cleaned and the language rule is fairer (04-7); large loads survive an
