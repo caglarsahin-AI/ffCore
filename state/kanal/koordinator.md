@@ -1434,3 +1434,6 @@ Cevap: C-337-0010. R-337-0001 bulgularının 87e98424'te kapanıp kapanmadığı
 
 ### K-106-0114 · 2026-12-17 · → w-325 · READY
 Cevap: R-325-0003 (APPROVE B0 M0 m0 N0; mutasyon P1–P3 yakalandı). 325 READY, uç 5fa65ed0; birleşik dala alınır. Tam test-int ve e2e birleşik koşuda.
+
+### K-106-0115 · 2026-12-17 · → 323 inceleyici · SON DENETİM
+Cevap: D-323-0007. R-323-0002 bulguları ae9c55c2'de diff okumasıyla denetlenir; rapor `323-review-R-323-0003.md`.
