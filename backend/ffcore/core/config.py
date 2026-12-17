@@ -202,6 +202,11 @@ class Settings(BaseSettings):
     # falls back to regex.
     ner_model: str | None = None
     ner_revision: str | None = None
+    # 325 (KARARLAR 2026-12-17): the text filter of personnel-data sources (PRSIM, `prsim*`
+    # folders) in this installation. `pii_ner` (default): names masked too, personnel data is
+    # refused without it (prsim_requires_ner). `pii_regex`: identifiers masked, names not;
+    # existing documents take it at their next silver run. Logged at start-up; no other value.
+    personnel_text_filter: Literal["pii_ner", "pii_regex"] = "pii_ner"
     # --- 05a: tools ---
     # A tool result longer than this reaches the model cut, ending in "[truncated: N/M chars]"
     # (C13); the call log says truncated=true.

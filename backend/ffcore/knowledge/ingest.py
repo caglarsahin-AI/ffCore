@@ -28,7 +28,7 @@ import yaml
 from sqlalchemy import delete, func, literal, or_, select, tuple_
 
 from ffcore.core import db
-from ffcore.core.config import Settings
+from ffcore.core.config import Settings, get_settings
 from ffcore.knowledge import gates, ingest_mask, jobs, raw_staging, scope
 from ffcore.knowledge.chunking import (
     BREADCRUMB_SEPARATOR,
@@ -618,13 +618,23 @@ class _CountingFilter:
         return masked
 
 
-def _text_filter(document: Document) -> _CountingFilter | None:
+def _text_filter(document: Document, settings: Settings) -> _CountingFilter | None:
     """The filter the document was registered with (`<name>@<version>`, 19); a reindex from raw
-    applies the same one. An unknown name fails the document loudly, never passes unmasked."""
-    label = (document.meta or {}).get("text_filter")
-    if label is None:
+    applies the same one. An unknown name fails the document loudly, never passes unmasked.
+
+    325: a personnel-data document under `PERSONNEL_TEXT_FILTER=pii_regex` is converted with
+    `pii_regex` whatever it was registered with (none included), and its label says so from
+    this conversion on."""
+    meta = document.meta or {}
+    label = meta.get("text_filter")
+    name = None if label is None else str(label).split("@", 1)[0]
+    if raw_staging.personnel_data(str(meta.get("source") or ""), document.filename):
+        name = ingest_mask.personnel_filter(name, settings)
+        if name is not None and label != (current := ingest_mask.resolve(name).label):
+            document.meta = {**meta, "text_filter": current}
+    if name is None:
         return None
-    return _CountingFilter(str(label).split("@", 1)[0])
+    return _CountingFilter(name)
 
 
 def _fail(
@@ -695,7 +705,7 @@ async def ingest_document(
             await session.commit()
             return report
 
-        text_md, masking = storable(result.text_md), _text_filter(document)
+        text_md, masking = storable(result.text_md), _text_filter(document, settings)
         if masking is not None:
             # 19: raw stays byte for byte; silver (and text_raw beside it) is masked before it
             # is written, so gold and the model only ever see the masked text (K-M3S-0003).
@@ -1155,6 +1165,7 @@ async def check_reindex_silver(
     accept_personnel_data: bool = False,
     preset: str | None = None,
     document_ids: list[uuid.UUID] | None = None,
+    settings: Settings | None = None,
 ) -> int:
     """r2 NOTE-5 (KARARLAR "08 tam 1b r2 ekleri"): a personnel-data record written with
     `pii_regex` (the M3 mode, names not masked) is reconverted only with
@@ -1162,7 +1173,12 @@ async def check_reindex_silver(
     touched (`prsim_requires_ner`). The same personnel-data rule as staging (MINOR-r2-1).
 
     With the flag the reindex goes on and the number of such records in scope is returned and
-    logged (FOLLOWUP-172 N2: the M3 mode is visible, as ingest-raw's is)."""
+    logged (FOLLOWUP-172 N2: the M3 mode is visible, as ingest-raw's is).
+
+    325: under `PERSONNEL_TEXT_FILTER=pii_regex` (`settings`; the process's when not given) a
+    personnel-data record is reconverted with `pii_regex` whatever its label: nothing to refuse."""
+    if (settings or get_settings()).personnel_text_filter == "pii_regex":
+        return 0
     async with db.session_scope() as session:
         rows = (await session.execute(_silver_scope(kb_id, full, preset, document_ids))).all()
     personnel = 0
@@ -1350,6 +1366,7 @@ async def reindex_silver(
             accept_personnel_data=accept_personnel_data,
             preset=preset,
             document_ids=document_ids,
+            settings=settings,
         )
     async with db.session_scope() as session:
         scope = _after(_silver_scope(kb_id, full, preset, document_ids), position)

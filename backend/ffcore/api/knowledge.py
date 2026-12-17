@@ -788,6 +788,7 @@ async def reindex_knowledge_base(
     session: SessionDep,
     queue: QueueDep,
     resource_id: KbIdDep,
+    settings: SettingsDep,
 ):
     kb = await _kb(session, project_id, kb_id)
     if body.preset is not None and body.layer != ReindexLayer.silver:
@@ -796,7 +797,9 @@ async def reindex_knowledge_base(
         # FOLLOWUP-172 N1: refuse here (409) instead of a 202 whose job fails; the job keeps the
         # same check (the API body has no personnel-data flag, the CLI has).
         try:
-            await ingest.check_reindex_silver(kb.id, full=body.full, preset=body.preset)
+            await ingest.check_reindex_silver(
+                kb.id, full=body.full, preset=body.preset, settings=settings
+            )
         except ingest.ReindexRefused as exc:
             raise conflict(exc.code, str(exc)) from None
     scope = (body.layer.value, body.full, body.preset)

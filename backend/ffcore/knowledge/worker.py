@@ -15,7 +15,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from ffcore.core import db
 from ffcore.core.config import get_settings
 from ffcore.core.logging import configure_logging
-from ffcore.knowledge import ingest, jobs, reindex_status
+from ffcore.knowledge import ingest, ingest_mask, jobs, reindex_status
 from ffcore.knowledge.jobs import get_vector_store
 from ffcore.models.knowledge import Document
 
@@ -32,6 +32,7 @@ async def startup(ctx) -> None:
 
     settings = get_settings()
     configure_logging(settings)  # 02 r1: the same scrubbed logging as the API process
+    ingest_mask.announce_personnel_filter(settings)  # 325
     if not settings.fake_embed:
         hf_path(settings.embed_model)
     for gap in missing(settings.embed_model, settings.rerank_model):

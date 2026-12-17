@@ -49,7 +49,7 @@ from sqlalchemy.exc import IntegrityError
 from ffcore.core import db
 from ffcore.core.config import Settings
 from ffcore.core.secrets import decrypt_json
-from ffcore.knowledge import ingest, jobs, raw_staging, removal
+from ffcore.knowledge import ingest, ingest_mask, jobs, raw_staging, removal
 from ffcore.knowledge.jobs import JobQueue
 from ffcore.knowledge.normalize import storable
 from ffcore.knowledge.vectorstore.base import VectorStore, VectorStoreError
@@ -567,16 +567,22 @@ async def _record_item_error(ctx: _RawContext, item: ItemRef, code: str, detail:
         await session.commit()
 
 
-def _refuse_personnel_data(source, space: str, external_id: str) -> None:
+def _refuse_personnel_data(source, space: str, external_id: str, settings: Settings) -> bool:
     """Karar 5 / FOLLOWUP-263: personnel data is read and indexed only with `pii_ner`. Checked
     at raw and again at silver (rv022 R-022-8): each run reads the source's filter afresh, so a
-    filter that changed between the two never indexes names unmasked."""
-    if source.text_filter != "pii_ner" and raw_staging.personnel_data(
-        f"{source.kind}:{space}", external_id
-    ):
+    filter that changed between the two never indexes names unmasked. 325: under
+    `PERSONNEL_TEXT_FILTER=pii_regex` it is taken with `pii_regex`. True: personnel data."""
+    personnel = raw_staging.personnel_data(f"{source.kind}:{space}", external_id)
+    if source.kind == "fs" and not personnel:
+        # The API's root rule (a `prsim*` root folder): the items' own paths do not show it, and
+        # under pii_regex a source with no filter may hold it (325).
+        root = str((source.config or {}).get("root", "")).strip("/")
+        personnel = bool(root) and raw_staging.personnel_data(f"fs:{root}", f"{root}/x")
+    if personnel and not ingest_mask.personnel_allowed(source.text_filter, settings):
         raise SourceError(
             "prsim_requires_ner", "personnel data is ingested only with the pii_ner filter"
         )
+    return personnel
 
 
 async def _raw_item(ctx: _RawContext, item: ItemRef) -> None:
@@ -602,7 +608,7 @@ async def _raw_item(ctx: _RawContext, item: ItemRef) -> None:
 
 async def _raw_item_inner(ctx: _RawContext, item: ItemRef) -> None:
     source, settings = ctx.source, ctx.settings
-    _refuse_personnel_data(source, item.space, item.external_id)
+    _refuse_personnel_data(source, item.space, item.external_id, settings)
     name = PurePosixPath(item.external_id).name
     if item.size is not None:
         status, reason = gate0.decide(name, item.size, None, min_date=None)
@@ -1363,8 +1369,8 @@ async def _silver_item(item, source, driver, settings, store, embed_client, conv
     `timeout` is raised (04-8). The item is done when the document is, or failed by its own fault:
     a schedule does not convert a broken file again every few minutes. Whatever else stops it
     leaves the item open for the next delta, also in a full run over an item that was done."""
-    _refuse_personnel_data(
-        source, (item.acl_source or {}).get("space", "default"), item.external_id
+    personnel = _refuse_personnel_data(
+        source, (item.acl_source or {}).get("space", "default"), item.external_id, settings
     )
     payload_path = Path(item.raw_path)
     raw = RawPayload(
@@ -1410,6 +1416,8 @@ async def _silver_item(item, source, driver, settings, store, embed_client, conv
         ):
             # Same page bytes (a full silver run, an attachment change): reconvert this
             # document from raw; registering it again would make a new version (raw_ingest).
+            if personnel:
+                await _personnel_label(document.id, settings)
             return await finish(document.id)
     metadata = {
         "kb_id": str(source.kb_id),
@@ -1430,9 +1438,27 @@ async def _silver_item(item, source, driver, settings, store, embed_client, conv
         str(page),
         metadata,
         {"roles": acl_source.get("roles", ["admin"]), "users": acl_source.get("users", [])},
-        text_filter=source.text_filter,
+        text_filter=ingest_mask.personnel_filter(source.text_filter, settings)
+        if personnel
+        else source.text_filter,
     )
     return await finish(document_id)
+
+
+async def _personnel_label(document_id: uuid.UUID, settings: Settings) -> None:
+    """325: a personnel-data document of this source registered under another filter takes the
+    installation's (`PERSONNEL_TEXT_FILTER=pii_regex`) at this conversion; ingest_document applies
+    the label. Its path may not show it is personnel data (an fs `prsim*` root), so the engine
+    says it here. Metadata masked at registration stays as masked."""
+    async with db.session_scope() as session:
+        document = await session.get(Document, document_id, with_for_update=True)
+        label = (document.meta or {}).get("text_filter")
+        name = ingest_mask.personnel_filter(
+            None if label is None else str(label).split("@", 1)[0], settings
+        )
+        if name is not None and label != (current := ingest_mask.resolve(name).label):
+            document.meta = {**(document.meta or {}), "text_filter": current}
+            await session.commit()
 
 
 async def _mark_silver(item: SourceItem, document_id: uuid.UUID, *, done: bool) -> None:

@@ -44,6 +44,10 @@ async def lifespan(app: FastAPI):
 
     # 02: one log configuration, secrets scrubbed, third-party HTTP loggers quiet (FOLLOWUP-49).
     configure_logging(settings())
+    # 325: the personnel-data text filter of this installation, in every start-up log.
+    from ffcore.knowledge.ingest_mask import announce_personnel_filter
+
+    announce_personnel_filter(settings())
     # 08 tam 1b: GUARDRAIL_EGRESS_NER=true without a NER model or its weights stops the start-up.
     from ffcore.guardrails.settings import (
         check_egress_ner,

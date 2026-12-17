@@ -59,7 +59,7 @@ from ffcore.core.config import Settings, get_settings
 from ffcore.core.egress import refuse_platform_target
 from ffcore.core.errors import ApiError
 from ffcore.core.secrets import decrypt_json, encrypt_json
-from ffcore.knowledge import jobs, raw_staging
+from ffcore.knowledge import ingest_mask, jobs, raw_staging
 from ffcore.models.identity import ProjectMember
 from ffcore.models.knowledge import Document, KnowledgeBase
 from ffcore.models.sources import (
@@ -150,7 +150,8 @@ def _validate(
     text_filter: str | None = None,
 ):
     """The driver for (kind, deployment), the validated configuration and credentials.
-    A personnel-data folder needs the pii_ner text filter (FOLLOWUP-263, karar 5)."""
+    A personnel-data folder needs the pii_ner text filter (FOLLOWUP-263, karar 5), unless the
+    installation takes personnel data with `pii_regex` (PERSONNEL_TEXT_FILTER, 325)."""
     try:
         driver = registry.driver_for(kind, deployment, settings)
     except SourceError as exc:
@@ -160,7 +161,9 @@ def _validate(
             root = paths.check_root(str(config.get("root", "")))
         except SourceError as exc:
             raise _source_error(exc) from None
-        if text_filter != "pii_ner" and raw_staging.personnel_data(f"fs:{root}", f"{root}/x"):
+        if not ingest_mask.personnel_allowed(text_filter, settings) and raw_staging.personnel_data(
+            f"fs:{root}", f"{root}/x"
+        ):
             raise invalid(
                 "prsim_requires_ner",
                 "This folder holds personnel data; it is indexed only with the pii_ner "

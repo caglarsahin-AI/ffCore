@@ -10,12 +10,14 @@ import uuid
 
 from ffcore.core.config import get_settings
 from ffcore.core.logging import configure_logging
+from ffcore.knowledge import ingest_mask
 from ffcore.knowledge.jobs import ArqQueue, get_vector_store
 from ffcore.sources import engine, scheduler
 
 
 async def startup(ctx) -> None:
     configure_logging(get_settings())
+    ingest_mask.announce_personnel_filter(get_settings())  # 325
 
 
 async def sync_raw_job(ctx, run_id: str) -> dict:

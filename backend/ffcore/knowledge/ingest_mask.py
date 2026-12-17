@@ -12,14 +12,19 @@ ingest-raw CLI, never in the API process that holds the model); a regex finding 
 over an overlapping name. NER unreachable fails the text, it is never written unmasked.
 """
 
+import logging
 from collections import Counter
 from dataclasses import dataclass
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from ffcore.guardrails.masking import redact_label
 from ffcore.guardrails.recognizers.regex import recognize
 
+if TYPE_CHECKING:
+    from ffcore.core.config import Settings
+
 TextFilterName = Literal["pii_regex", "pii_ner"]
+log = logging.getLogger("ffcore.knowledge.ingest_mask")
 
 # Bump when the categories or recognizers change: the label changes, so does text_hash.
 # 2: a card number beside other digits (FOLLOWUP-316); `pii_ner` holds the same recognizers.
@@ -131,6 +136,33 @@ async def mask_metadata(f: TextFilter, metadata: dict) -> tuple[dict, Counter]:
         return value
 
     return {k: (v if k in UNMASKED_KEYS else await one(v)) for k, v in metadata.items()}, counts
+
+
+def personnel_filter(requested: str | None, settings: "Settings") -> str | None:
+    """The filter a personnel-data record gets (325, KARARLAR 2026-12-17): with
+    `PERSONNEL_TEXT_FILTER=pii_regex` always `pii_regex`, whatever the source or the document
+    asked (none included: personnel data is never indexed unmasked); with the default `pii_ner`
+    the requested one, which the callers refuse unless it is `pii_ner` (karar 5) or the M3
+    mode. The one rule; sources, the engine, ingest-raw, reindex and silver ask it."""
+    if settings.personnel_text_filter == "pii_regex":
+        return "pii_regex"
+    return requested
+
+
+def personnel_allowed(requested: str | None, settings: "Settings") -> bool:
+    """Whether personnel data may be read under `requested` (else `prsim_requires_ner`)."""
+    return requested == "pii_ner" or settings.personnel_text_filter == "pii_regex"
+
+
+def announce_personnel_filter(settings: "Settings") -> None:
+    """Every process that ingests says the setting at start-up (fail-loud, never silent)."""
+    if settings.personnel_text_filter == "pii_regex":
+        log.warning(
+            "personnel_text_filter=pii_regex (PERSONNEL_TEXT_FILTER): personnel-data sources "
+            "are masked without name recognition; identifiers are masked, names are not"
+        )
+    else:
+        log.info("personnel_text_filter=pii_ner (PERSONNEL_TEXT_FILTER): names masked too")
 
 
 def resolve(name: str) -> TextFilter:
