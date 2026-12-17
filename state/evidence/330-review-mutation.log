@@ -1,0 +1,11 @@
+baseline: GECTI rc=0 | 129 passed in 31.03s
+M1 fits <= -> <: YAKALANDI rc=1 | 63 failed, 66 passed in 41.26s
+M2 sonuc bir geri: YAKALANDI rc=1 | 65 failed, 64 passed in 47.45s
+M3 memo anahtari breadcrumb'siz: YAKALANDI rc=1 | 2 failed, 127 passed in 46.23s
+M4 dogrulanmamis ileri: YAKALANDI rc=1 | 65 failed, 64 passed in 28.68s
+M5 ileri dortnala bozuk: YAKALANDI rc=1 | 60 failed, 69 passed in 26.52s
+M6 geri dortnala bir fazla: YAKALANDI rc=1 | 25 failed, 104 passed in 26.40s
+M7 ingest memo yok sayilir: YAKALANDI rc=1 | 1 failed, 128 passed in 27.34s
+M8 sondaki parca dusurulur: YAKALANDI rc=1 | 53 failed, 76 passed in 25.21s
+M9 many toplu dilim eksik: YAKALANDI rc=1 | 5 failed, 17 passed in 123.04s (0:02:03)
+M10 tek kelime kontrolu yok: YAKALANDI rc=1 | 18 failed, 111 passed in 20.84s

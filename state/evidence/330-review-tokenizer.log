@@ -1,0 +1,5 @@
+Token indices sequence length is longer than the specified maximum sequence length for this model (9415 > 8192). Running this sequence through the model will result in indexing errors
+bge-m3: 1500 metin tamam, toplam fark 0, 532 sn
+approx: 1500 metin tamam, toplam fark 0, 542 sn
+SONUC: 3022 karsilastirma, 0 fark
+MONOTON: 0 ihlal
