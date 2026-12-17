@@ -3,7 +3,11 @@ services, who may read them, nothing secret in the answer, and the project readi
 
 import json
 import os
+import socket
+import threading
+import time
 import uuid
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
@@ -35,6 +39,55 @@ def configure(app, app_settings):
         return settings
 
     return apply
+
+
+@pytest.fixture
+def silent_port():
+    """A port that accepts connections and never answers (a hung service)."""
+    server = socket.socket()
+    server.bind(("127.0.0.1", 0))
+    server.listen(8)
+    held = []
+    stop = threading.Event()
+
+    def accept():
+        server.settimeout(0.2)
+        while not stop.is_set():
+            try:
+                held.append(server.accept()[0])
+            except OSError:
+                continue
+
+    thread = threading.Thread(target=accept, daemon=True)
+    thread.start()
+    yield server.getsockname()[1]
+    stop.set()
+    thread.join()
+    for conn in held:
+        conn.close()
+    server.close()
+
+
+@pytest.fixture
+def refusing_port():
+    """An HTTP service that answers every request with 401, like a wrong API key."""
+
+    class Refuse(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(401)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"detail": "unauthorized"}')
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Refuse)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield server.server_address[1]
+    server.shutdown()
+    server.server_close()
 
 
 @pytest.fixture
@@ -211,3 +264,22 @@ def test_10_7_project_readiness_asks_the_real_store(superadmin, configure, make_
     down = _vector_check(superadmin, project)
     assert down["ok"] is False
     assert "installation" in down["detail"]
+
+
+def test_10_7_a_silent_store_costs_the_readiness_seconds_not_a_minute(
+    superadmin, configure, make_project, silent_port
+):
+    """R-107-0001 m-2: a Qdrant that accepts and never answers."""
+    project = make_project()
+    configure(vector_backend="qdrant", qdrant_url=f"http://127.0.0.1:{silent_port}")
+    started = time.monotonic()
+    check = _vector_check(superadmin, project)
+    assert time.monotonic() - started < 6
+    assert check["ok"] is False
+
+
+def test_10_7_an_error_answer_says_so_with_its_status(superadmin, configure, refusing_port):
+    """R-107-0001 m-1: a 401 (wrong key) is not "answered without a version"."""
+    configure(vector_backend="pgvector", litellm_url=f"http://127.0.0.1:{refusing_port}")
+    row = _rows(superadmin.get(URL).json())["litellm"]
+    assert (row["state"], row["reason"], row["status_code"]) == ("unknown", "error_status", 401)

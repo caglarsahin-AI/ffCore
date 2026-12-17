@@ -116,6 +116,19 @@ def test_10_7_a_version_that_cannot_be_read_is_unknown_with_its_reason(probe, re
     assert "hunter2" not in row.model_dump_json()
 
 
+@pytest.mark.parametrize("status", [401, 403, 500, 503])
+def test_10_7_an_error_answer_is_named_with_its_status(status):
+    """R-107-0001 m-1: a refused or failing request is not "answered without a version"."""
+    probe = _probe(error=installation.ServiceErrorStatus(status))
+    row = asyncio.run(installation.read_version("litellm", probe))
+    assert (row.state, row.reason, row.status_code) == ("unknown", "error_status", status)
+
+
+def test_10_7_only_an_error_answer_has_a_status_code():
+    row = asyncio.run(installation.read_version("litellm", _probe(answer=None)))
+    assert (row.reason, row.status_code) == ("version_not_reported", None)
+
+
 def test_10_7_not_configured_is_its_own_reason():
     row = asyncio.run(installation.read_version("litellm", None))
     assert (row.state, row.reason) == ("unknown", "not_configured")
@@ -134,6 +147,26 @@ def test_10_7_a_slow_service_does_not_hold_the_answer(monkeypatch):
     rows = asyncio.run(both())
     assert time.monotonic() - started < 2
     assert {r.reason for r in rows} == {"timeout"}
+
+
+class _SilentQdrant:
+    name = "qdrant"
+
+    async def _call(self, *args, **kwargs):
+        await asyncio.sleep(30)
+
+
+def test_10_7_a_silent_store_does_not_hold_the_readiness(monkeypatch):
+    """R-107-0001 m-2: project readiness asks the store on every call; a store that never
+    answers costs READ_TIMEOUT_S, not the driver's own timeout (up to 60 s)."""
+    import ffcore.knowledge.jobs as jobs
+
+    monkeypatch.setattr(installation, "READ_TIMEOUT_S", 0.2)
+    monkeypatch.setattr(jobs, "get_vector_store", lambda settings: _SilentQdrant())
+    started = time.monotonic()
+    store = asyncio.run(installation.vector_store_state(_settings(vector_backend="qdrant")))
+    assert time.monotonic() - started < 2
+    assert (store.ok, store.code) == (False, "vector_store_unavailable")
 
 
 def test_10_7_models_are_the_configured_ones():

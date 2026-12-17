@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), use
 const URL = "GET /api/v1/installation";
 
 const row = (component: string, over: Record<string, unknown> = {}) => ({
-  component, running: "1.0.0", tested: "1.0.0", state: "same", reason: null, ...over,
+  component, running: "1.0.0", tested: "1.0.0", state: "same", reason: null, status_code: null, ...over,
 });
 
 function installation(over: Record<string, unknown> = {}) {
@@ -96,6 +96,23 @@ describe("test_10_7_installation", () => {
     expect((await cells("redis"))[1]).toBe(en.Installation.unknown);
     expect((await line("redis")).textContent).toContain(en.Installation.reasons.timeout);
     expect((await line("litellm")).textContent).toContain(en.Installation.reasons.not_configured);
+  });
+
+  it("names an error answer with its HTTP status, in both languages (R-107-0001 m-1)", async () => {
+    const answer = installation({
+      components: [row("litellm", { running: null, tested: "1.80.0", state: "unknown", reason: "error_status", status_code: 401 })],
+    });
+    stubApi({ [URL]: answer });
+    renderGov("admin", "read", <InstallationView />);
+    const text = (await screen.findByTestId("version-litellm")).textContent;
+    expect(text).toContain(en.Installation.reasons.error_status.replace("{status}", "401"));
+    expect(text).not.toContain(en.Installation.reasons.version_not_reported);
+    cleanup();
+    stubApi({ [URL]: answer });
+    renderGov("admin", "read", <InstallationView />, { locale: "tr" });
+    expect((await screen.findByTestId("version-litellm")).textContent).toContain(
+      tr.Installation.reasons.error_status.replace("{status}", "401"),
+    );
   });
 
   it("lists the models, says when there is none, and links to the chat models", async () => {
