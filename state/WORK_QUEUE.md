@@ -101,6 +101,7 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | 330 | READY (3b2f0292, R-330-0001 APPROVE) | w-330 oturumu (isci-c) | isci-c/330-chunk-split | K-106-0075 |
 | 331 | REVIEW-APPROVE (R-331-0001), küçük düzeltme turu | w-331 oturumu (isci-d) | isci-d/331-ssl-context | K-106-0073 |
 | 320b | CLAIMED (327 teslimini bekler) | w-320b oturumu (isci-a) | 327 ucundan | K-106-0068 |
+| 337 | CLAIMED | w-337 oturumu (isci-c) | feat/337-donusturucu-sinirlari (10-7 ucundan) | K-106-0085 |
 
 ## PoC sonrası
 
