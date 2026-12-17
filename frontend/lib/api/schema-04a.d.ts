@@ -141,7 +141,7 @@ export interface paths {
         /**
          * Reindex Knowledge Base
          * @description One rebuild at a time per knowledge base (FOLLOWUP-323): while one is queued or running
-         *     and shows a sign of life, 409 `reindex_running`; other knowledge bases rebuild meanwhile.
+         *     and not abandoned (`locked`), 409 `reindex_running`; other knowledge bases rebuild meanwhile.
          */
         post: operations["reindex_knowledge_base_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_post"];
         delete?: never;
@@ -161,9 +161,9 @@ export interface paths {
         put?: never;
         /**
          * Cancel Reindex
-         * @description FOLLOWUP-323, as a data source run's cancel: a queued rebuild, or one without a sign of
-         *     life, is cancelled at once; a running one stops after its current document
-         *     (`cancel_requested`). The documents done are rebuilt, the rest keep their earlier layer.
+         * @description FOLLOWUP-323, as a data source run's cancel: a rebuild nobody works on (queued, its next
+         *     slice waiting in the queue, or abandoned) is cancelled at once; one at work stops after its
+         *     current document (`cancel_requested`). The documents done are rebuilt, the rest keep their earlier layer.
          *     409 `reindex_not_running` when no rebuild is open.
          */
         post: operations["cancel_reindex_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_cancel_post"];
@@ -851,6 +851,12 @@ export interface components {
              * @default false
              */
             cancel_requested: boolean;
+            /**
+             * Locked
+             * @description This rebuild holds the lock of its knowledge base (FOLLOWUP-323): a new request is 409 `reindex_running`. False once it ended or was abandoned: a slice at work without a sign of life past the job timeout, a waiting one past the life of its queue message.
+             * @default false
+             */
+            locked: boolean;
             /**
              * Documents
              * @description Documents in scope. Project admin only.

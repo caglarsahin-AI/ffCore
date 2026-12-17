@@ -866,7 +866,7 @@ paths:
       summary: Reindex Knowledge Base
       description: 'One rebuild at a time per knowledge base (FOLLOWUP-323): while one is queued or running
 
-        and shows a sign of life, 409 `reindex_running`; other knowledge bases rebuild meanwhile.'
+        and not abandoned (`locked`), 409 `reindex_running`; other knowledge bases rebuild meanwhile.'
       operationId: reindex_knowledge_base_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_post
       parameters:
       - name: project_id
@@ -937,12 +937,13 @@ paths:
       tags:
       - knowledge-bases
       summary: Cancel Reindex
-      description: 'FOLLOWUP-323, as a data source run''s cancel: a queued rebuild, or one without a sign
-        of
+      description: 'FOLLOWUP-323, as a data source run''s cancel: a rebuild nobody works on (queued, its
+        next
 
-        life, is cancelled at once; a running one stops after its current document
+        slice waiting in the queue, or abandoned) is cancelled at once; one at work stops after its
 
-        (`cancel_requested`). The documents done are rebuilt, the rest keep their earlier layer.
+        current document (`cancel_requested`). The documents done are rebuilt, the rest keep their earlier
+        layer.
 
         409 `reindex_not_running` when no rebuild is open.'
       operationId: cancel_reindex_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_cancel_post
@@ -2211,6 +2212,13 @@ components:
           type: boolean
           title: Cancel Requested
           description: A cancel was asked (FOLLOWUP-323); the rebuild stops after its current document.
+          default: false
+        locked:
+          type: boolean
+          title: Locked
+          description: 'This rebuild holds the lock of its knowledge base (FOLLOWUP-323): a new request
+            is 409 `reindex_running`. False once it ended or was abandoned: a slice at work without a
+            sign of life past the job timeout, a waiting one past the life of its queue message.'
           default: false
         documents:
           anyOf:

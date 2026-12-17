@@ -1,6 +1,6 @@
 "use client";
 
-import { useNow, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 
@@ -12,24 +12,23 @@ import { useReportError } from "@/components/use-report-error";
 import { WriteGate } from "@/components/write-gate";
 import { useCancelReindex, useReindex } from "@/lib/api/knowledge-queries";
 import type { ReindexRequest, ReindexStatus } from "@/lib/api/knowledge-queries";
-import { reindexActive, reindexLocked } from "@/lib/knowledge";
+import { reindexActive } from "@/lib/knowledge";
 
 const LAYERS = ["silver", "gold"] as const satisfies readonly ReindexRequest["layer"][];
 
 // "Rebuild a layer" (D3): silver from raw or gold from silver, changed documents or all of them.
 // Under the form: what the latest rebuild does or how it ended (10-5).
 // In read mode the fields are disabled too, not only the button (review r1 MINOR-2).
-// FOLLOWUP-323: one rebuild at a time per knowledge base. While one is open and shows a sign of
-// life the button is closed and says why; an open rebuild can be cancelled (also a stale one,
-// whose worker may be gone).
+// FOLLOWUP-323: one rebuild at a time per knowledge base. While the API says the open rebuild holds
+// the lock (`locked`; R-323-0001 MAJOR-1: the console measures no time) the button is closed and
+// says why; an open rebuild can be cancelled (also an abandoned one, whose worker is gone).
 export function ReindexForm({ projectId, kbId, last }: { projectId: string; kbId: string; last?: ReindexStatus | null }) {
   const t = useTranslations("Documents");
   const tLayers = useTranslations("Documents.layers");
   const tRebuild = useTranslations("Documents.rebuild");
   const reindex = useReindex(projectId, kbId);
   const cancel = useCancelReindex(projectId, kbId);
-  const now = useNow({ updateInterval: 30_000 });
-  const locked = reindexLocked(last, now);
+  const locked = !!last?.locked;
   const lockedId = useId();
   const { canWrite } = useAccess(projectId);
   const report = useReportError();
