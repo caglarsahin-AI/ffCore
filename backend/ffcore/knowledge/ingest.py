@@ -120,14 +120,14 @@ class HttpEmbedClient:
 Converter = Callable[[Path, str, Settings], ConversionResult]
 
 
-_pools: dict[tuple[int, int, Limits, int], PersistentPool] = {}
+_pools: dict[tuple[int, int, Limits, int, int], PersistentPool] = {}
 # R-339-0001: files converted in parallel threads (320b) read and replace `_pools` one at a time;
 # without it two threads with a new value each make a process and one is left an orphan.
 _pools_lock = threading.Lock()
 # R-339-0002: when each pool key's values were last read (file_settings), in reading order. A
 # file whose value was read before a newer one does not replace the newer pool: no 4-6-4 flip.
 _reads = itertools.count(1)
-_read_at: dict[tuple[int, int, Limits, int], int] = {}
+_read_at: dict[tuple[int, int, Limits, int, int], int] = {}
 # 320b: how many converter processes a pool of this process may hold: the largest
 # `parallel_documents` a run asked for. A pool grows when all its processes are busy; it never
 # shrinks (each process keeps its loaded models).
@@ -135,11 +135,12 @@ _converter_size = 1
 
 
 def want_converters(width: int) -> None:
-    """A run converts up to `width` documents at once."""
+    """A run converts up to `width` documents at once. The size is part of the pool key
+    (R-339-0003): the next file's `_pool_for` makes the larger pool and closes the smaller one
+    after its files."""
     global _converter_size
-    _converter_size = max(_converter_size, min(max(width, 1), ahead.MAX_PARALLEL_DOCUMENTS))
-    for pool in _pools.values():
-        pool.grow(_converter_size)
+    with _pools_lock:
+        _converter_size = max(_converter_size, min(max(width, 1), ahead.MAX_PARALLEL_DOCUMENTS))
 
 
 def converter_size() -> int:
@@ -171,7 +172,7 @@ def _pool_for(settings: Settings) -> PersistentPool:
     on this function.
     """
     key = _pool_key(settings)
-    timeout, start_timeout, limits, layout_timeout = key
+    timeout, start_timeout, limits, layout_timeout, size = key
     with _pools_lock:
         pool = _pools.get(key)
         replaced = []
@@ -189,15 +190,15 @@ def _pool_for(settings: Settings) -> PersistentPool:
                 limits=limits,
                 start_timeout=start_timeout,
                 layout_timeout=layout_timeout,
+                size=size,
             )
-            pool.grow(_converter_size)  # 320b
     for old in replaced:
         log.info("convert_pool_replaced threads=%s", settings.convert_threads)
         old.close()
     return pool
 
 
-def _pool_key(settings: Settings) -> tuple[int, int, Limits, int]:
+def _pool_key(settings: Settings) -> tuple[int, int, Limits, int, int]:
     limits = Limits(
         settings.convert_memory_limit_mb,
         settings.convert_cpu_limit_effective,
@@ -208,6 +209,7 @@ def _pool_key(settings: Settings) -> tuple[int, int, Limits, int]:
         settings.convert_worker_start_timeout_seconds,
         limits,
         settings.convert_layout_timeout_seconds,
+        _converter_size,  # 320b: documents converted at once (R-339-0003)
     )
 
 
@@ -226,7 +228,14 @@ def convert_bounded(path: Path, filename: str, settings: Settings) -> Conversion
         return _pool_for(settings).convert(path)
     except PoolClosed:
         log.info("convert_pool_closed retry=1 threads=%s", settings.convert_threads)
-    return _pool_for(settings).convert(path)
+    try:
+        return _pool_for(settings).convert(path)
+    except PoolClosed as exc:
+        # NIT-1 (R-339-0003): the document fails with the code, like any other conversion error.
+        log.error("convert_pool_closed retry=2 threads=%s", settings.convert_threads)
+        return ConversionResult(
+            "", "worker", status=ERROR, warnings=[str(exc)], error_code=exc.code
+        )
 
 
 async def file_settings(session, settings: Settings, convert: Converter) -> Settings:

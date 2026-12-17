@@ -268,7 +268,7 @@ class BoundedPool:
         blamed = result.status == ERROR and (crowded or result.error_code in PROCESS_FAILURES)
         if blamed and not fresh:
             self._replaced(worker, result)
-            worker = _Worker(self.target, f"{self.name}-worker", self.limits)
+            worker = self._spawn()
             # Both tries share the file's time, the layout time too (R-337-0001 MAJOR-1).
             left = max(self.timeout - (time.monotonic() - started), 1.0)
             first = result
@@ -325,7 +325,7 @@ class BoundedPool:
 
         if left() <= 0:
             return timed_out(), None
-        worker = _Worker(self.target, f"{self.name}-worker", self.limits)
+        worker = self._spawn()
         # Its start has its own limit and its own code (R-337-0001 MINOR-3), within the file's time.
         try:
             ready = worker.wait_ready(min(self.start_timeout, max(left(), 0.0)))
@@ -344,6 +344,10 @@ class BoundedPool:
             self._replaced(worker, result)
             worker = None
         return result, worker
+
+    def _spawn(self) -> _Worker:
+        """A new process for a file's second try or its text-layer read."""
+        return _Worker(self.target, f"{self.name}-worker", self.limits)
 
     def _replaced(self, worker: _Worker | None, result: ConversionResult) -> None:
         log.warning(
@@ -468,10 +472,16 @@ class PersistentPool(BoundedPool):
     131 s ingest in a freshly spawned process). A timeout, a crash or a full address
     space replaces the process.
 
-    320b: `size` processes at most (`grow`, from a data source's `parallel_documents`): a file
-    takes an idle process, a new one while fewer than `size` exist, or waits. A process is started
-    only when every other one is busy, and none is stopped while the pool lives: each holds its
-    models (memory: `size` times a process's peak, docs/kurulum.md)."""
+    320b: `size` processes at most (the ingest worker's documents at once, part of its pool key):
+    a file takes an idle process, a new one while fewer than `size` exist, or waits. A process is
+    started only when every other one is busy, and none is stopped while the pool lives: each
+    holds its models (memory: `size` times a process's peak, docs/kurulum.md).
+
+    0.2.6 (R-339-0003): `closed` holds for every process slot. A closed pool starts no process:
+    not for a new file, not for one waiting for a free process, not for a file's second try or
+    its text-layer read (PoolClosed; the caller asks for the current pool). close() waits for the
+    files in flight, so each finishes with the values it started with, then stops every process.
+    A process starts outside the pool's lock: its models load without holding other files."""
 
     def __init__(
         self,
@@ -481,9 +491,10 @@ class PersistentPool(BoundedPool):
         limits: Limits = NO_LIMITS,
         start_timeout: float = DEFAULT_START_TIMEOUT,
         layout_timeout: float | None = None,
+        size: int = 1,
     ):
         super().__init__(
-            size=1,
+            size=size,
             timeout=timeout,
             name=name,
             target=target,
@@ -525,12 +536,21 @@ class PersistentPool(BoundedPool):
             self._give_back(taken, after)
         return result
 
-    def _take(self) -> _Worker:
+    def _spawn(self) -> _Worker:
         with self._free:
             if self.closed:
                 # A new process here would belong to no one: nobody closes it again.
                 raise PoolClosed(self.name)
-            while not self._idle and len(self._busy) + self._starting >= self.size:
+        return super()._spawn()
+
+    def _take(self) -> _Worker:
+        with self._free:
+            while True:
+                if self.closed:
+                    # A new process here would belong to no one: nobody closes it again.
+                    raise PoolClosed(self.name)
+                if self._idle or len(self._busy) + self._starting < self.size:
+                    break
                 self._free.wait()
             if self._idle:
                 worker = self._idle.pop()
@@ -539,11 +559,17 @@ class PersistentPool(BoundedPool):
             self._starting += 1
         try:
             worker = _Worker(self.target, f"{self.name}-worker", self.limits)
-        finally:
+        except BaseException:
             with self._free:
                 self._starting -= 1
-                self._free.notify()
+                self._free.notify_all()
+            raise
         with self._free:
+            self._starting -= 1
+            self._free.notify_all()
+            if self.closed:
+                worker.kill()
+                raise PoolClosed(self.name)
             self._busy.append(worker)
         return worker
 
@@ -553,13 +579,15 @@ class PersistentPool(BoundedPool):
             if taken in self._busy:
                 self._busy.remove(taken)
             if after is not None and after.process.is_alive():
-                self._idle.append(after)
-            self._free.notify()
+                self._idle.append(after)  # a closed pool's close() stops it
+            self._free.notify_all()
 
     def close(self) -> None:
         with self._free:
             self.closed = True
-            workers = [*self._idle, *self._busy]
-            self._idle, self._busy = [], []
+            self._free.notify_all()  # files waiting for a process are refused
+            while self._busy or self._starting:
+                self._free.wait()
+            workers, self._idle = self._idle, []
         for worker in workers:
             worker.stop()
