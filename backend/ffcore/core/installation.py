@@ -1,4 +1,5 @@
-"""What is installed (10-7): the vector store in use, running and tested versions, the models.
+"""What is installed (10-7): the vector store in use, running and tested versions, the models,
+and the converter settings (FOLLOWUP-337).
 
 Read only. Every service is asked at the same time and each has READ_TIMEOUT_S, so a service that
 does not answer costs its own line, never the page. A version that cannot be read is `unknown`
@@ -8,6 +9,7 @@ than the tested one is information for the administrator and no readiness failur
 
 import asyncio
 import logging
+import os
 import re
 from collections.abc import Awaitable, Callable
 from typing import Any
@@ -25,6 +27,7 @@ from ffcore.core.egress import (
 from ffcore.core.installation_schemas import (
     Component,
     ComponentVersion,
+    ConversionSettings,
     InstallationOut,
     InstalledModel,
     InstalledModels,
@@ -46,6 +49,8 @@ TESTED_VERSIONS: dict[str, str] = {
     "litellm": "1.80.0",
     "langfuse": "3.120.0",
 }
+# FOLLOWUP-337: one converter process today (ingest.PersistentPool); 320b makes it a setting.
+PARALLEL_DOCUMENTS = 1
 _VERSION = re.compile(r"\d[0-9A-Za-z.+_-]{0,63}")
 
 Probe = Callable[[], Awaitable[Any]]
@@ -231,6 +236,28 @@ def models_out(settings: Settings) -> InstalledModels:
     )
 
 
+def cores() -> int:
+    """The cores this process may run on (a container's cpuset included); information only."""
+    if hasattr(os, "sched_getaffinity"):
+        return len(os.sched_getaffinity(0))
+    return os.cpu_count() or 1
+
+
+def conversion_out(settings: Settings, *, cores: int) -> ConversionSettings:
+    total = PARALLEL_DOCUMENTS * settings.convert_threads
+    return ConversionSettings(
+        threads=settings.convert_threads,
+        cpu_limit_seconds=settings.convert_cpu_limit_effective,
+        cpu_limit_source=settings.convert_cpu_limit_source,
+        docling_timeout_seconds=settings.convert_docling_timeout_seconds,
+        timeout_seconds=settings.convert_timeout_seconds,
+        parallel_documents=PARALLEL_DOCUMENTS,
+        threads_total=total,
+        cores=cores,
+        over_cores=total > cores,
+    )
+
+
 async def read_installation(settings: Settings) -> InstallationOut:
     store: tuple[Component, Probe | None] = (
         ("qdrant", _qdrant(settings))
@@ -248,4 +275,9 @@ async def read_installation(settings: Settings) -> InstallationOut:
     state, *components = await asyncio.gather(
         vector_store_state(settings), *(read_version(name, probe) for name, probe in probes)
     )
-    return InstallationOut(vector_store=state, components=components, models=models_out(settings))
+    return InstallationOut(
+        vector_store=state,
+        components=components,
+        models=models_out(settings),
+        conversion=conversion_out(settings, cores=cores()),
+    )

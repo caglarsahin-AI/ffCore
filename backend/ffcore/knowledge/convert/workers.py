@@ -15,6 +15,13 @@ taking all memory before it runs out.
 keep what they mapped. So a worker that ran out of it, or is close to it, is replaced, and a file
 that failed for that reason, or with the process, in a worker that had converted files before is
 tried once more in a fresh one. What fails there is the file's own fault.
+
+FOLLOWUP-337: a worker sets its thread count (Limits.threads) before it imports a converter, so
+the CPU limit can be counted from it. On a text-layer PDF the worker says when Docling starts and
+finishes; Docling gets `docling_timeout` seconds from the file's start. Stopped there (that time,
+the CPU limit or the file's timeout), the PDF is read again without Docling in a new worker, in
+what is left of the file's `timeout`, the new worker's start included; the result says so in its
+warnings. A file that never reached Docling (a scan, any other format) has no such second read.
 """
 
 import contextlib
@@ -32,6 +39,7 @@ from dataclasses import dataclass, replace
 from multiprocessing.connection import Connection
 from pathlib import Path
 
+from ffcore.knowledge.convert import process
 from ffcore.knowledge.convert.types import ERROR, TIMEOUT, ConversionResult
 
 log = logging.getLogger("ffcore.knowledge.convert")
@@ -45,6 +53,7 @@ OnResult = Callable[[Path, ConversionResult, float], None]
 class Limits:
     memory_mb: int | None = None
     cpu_seconds: int | None = None
+    threads: int | None = None
 
 
 NO_LIMITS = Limits()
@@ -62,6 +71,8 @@ CROWDED_SHARE_AFTER_ERROR = 0.5
 PROCESS_FAILURES = frozenset({"convert_memory_limit", "worker_died"})
 # Spawn + imports, bounded on its own: the default is wide, a slow start is not a slow file.
 DEFAULT_START_TIMEOUT = 60.0
+# Why Docling was stopped (FOLLOWUP-337): only these give a text-layer PDF its read without it.
+DOCLING_STOPS = frozenset({"convert_docling_timeout", "convert_cpu_limit", "convert_timeout"})
 
 
 def _apply_memory_limit(limits: Limits) -> None:
@@ -106,6 +117,8 @@ def _worker_main(target: str, conn: Connection, limits: Limits = NO_LIMITS) -> N
         # Own process group: a kill also takes children a converter started.
         with contextlib.suppress(OSError):
             os.setsid()
+    # Before the imports: the libraries size their thread pools when they load (FOLLOWUP-337).
+    process.set_threads(limits.threads)
     fn = _resolve(target)
     # After the imports: the limit is for the files, measured on a worker with its models.
     _apply_memory_limit(limits)
@@ -117,7 +130,8 @@ def _worker_main(target: str, conn: Connection, limits: Limits = NO_LIMITS) -> N
             return
         if job is None:
             return
-        path, deadline = job
+        path, deadline, docling = job
+        process.set_job(docling=docling, report=conn.send)
         _apply_cpu_budget(limits)
         try:
             result = fn(Path(path), deadline)
@@ -199,6 +213,7 @@ class BoundedPool:
         target: str,
         limits: Limits = NO_LIMITS,
         start_timeout: float = DEFAULT_START_TIMEOUT,
+        docling_timeout: float | None = None,
     ):
         self.size = max(1, size)
         self.timeout = timeout
@@ -206,6 +221,8 @@ class BoundedPool:
         self.target = target
         self.limits = limits
         self.start_timeout = start_timeout
+        # None: Docling has the file's whole time and nothing is read a second time.
+        self.docling_timeout = docling_timeout
 
     def run(self, paths: Iterable[Path], on_start: OnStart, on_result: OnResult) -> None:
         jobs: queue.Queue[Path] = queue.Queue()
@@ -243,7 +260,9 @@ class BoundedPool:
     def _convert(self, worker: _Worker, path: Path):
         """The file's result and the worker for the next one (None: a new one is needed)."""
         fresh, started = worker.files == 0, time.monotonic()
-        result, crowded, worker = self._one(worker, path, self.timeout)
+        result, crowded, worker, in_docling = self._one(worker, path, self.timeout)
+        if in_docling and result.error_code in DOCLING_STOPS and self.docling_timeout:
+            return self._without_docling(path, result, started)
         blamed = result.status == ERROR and (crowded or result.error_code in PROCESS_FAILURES)
         if blamed and not fresh:
             self._replaced(worker, result)
@@ -251,11 +270,48 @@ class BoundedPool:
             # Both tries share the file's time; the jobs' limits count on it.
             left = max(self.timeout - (time.monotonic() - started), 1.0)
             first = result
-            result, crowded, worker = self._one(worker, path, left)
+            result, crowded, worker, _ = self._one(worker, path, left)
             if result.status == TIMEOUT:
                 # Why the first try failed says more than that the rest of the time was short.
                 note = f"second try: exceeded {int(left)} s"
                 result = replace(first, warnings=[*first.warnings, note])
+        if crowded:
+            self._replaced(worker, result)
+            worker = None
+        return result, worker
+
+    def _without_docling(self, path: Path, stopped: ConversionResult, started: float):
+        """The PDF again in a new worker without Docling, in what is left of the file's time."""
+        seconds = (
+            f" after {int(self.docling_timeout)} s"
+            if stopped.error_code == "convert_docling_timeout"
+            else ""
+        )
+        note = f"docling stopped: {stopped.error_code}{seconds}; read without docling"
+        log.warning(
+            "convert_docling_stopped path=%s pool=%s code=%s", path, self.name, stopped.error_code
+        )
+
+        def left() -> float:
+            return self.timeout - (time.monotonic() - started)
+
+        worker = _Worker(self.target, f"{self.name}-worker", self.limits)
+        try:
+            ready = left() > 0 and worker.wait_ready(min(self.start_timeout, max(left(), 0.0)))
+        except (EOFError, OSError):
+            ready = False
+        if not ready or left() <= 0:
+            worker.kill()
+            result = ConversionResult(
+                "",
+                "timeout",
+                status=TIMEOUT,
+                warnings=[note, f"exceeded {int(self.timeout)} s"],
+                error_code="convert_timeout",
+            )
+            return result, None
+        result, crowded, worker, _ = self._one(worker, path, left(), docling=False)
+        result = replace(result, warnings=[note, *result.warnings])
         if crowded:
             self._replaced(worker, result)
             worker = None
@@ -268,14 +324,28 @@ class BoundedPool:
         if worker is not None:
             worker.stop()
 
-    def _one(self, worker: _Worker, path: Path, timeout: float):
+    def _one(self, worker: _Worker, path: Path, timeout: float, docling: bool = True):
+        """(result, crowded, worker for the next file, whether the file was in Docling)."""
         worker.files += 1
+        in_docling = False
         try:
             if not worker.wait_ready(self.start_timeout):
-                return self._start_timeout(worker, path), False, None
-            worker.conn.send((str(path), time.time() + timeout))
-            if worker.conn.poll(timeout):
-                return *worker.conn.recv(), worker
+                return self._start_timeout(worker, path), False, None, False
+            sent = time.monotonic()
+            end = sent + timeout
+            docling_end = sent + self.docling_timeout if self.docling_timeout else end
+            worker.conn.send((str(path), time.time() + timeout, docling))
+            while True:
+                until = min(end, docling_end) if in_docling else end
+                if not worker.conn.poll(max(until - time.monotonic(), 0.0)):
+                    break
+                message = worker.conn.recv()
+                if message == process.DOCLING_STARTED:
+                    in_docling = True
+                elif message == process.DOCLING_FINISHED:
+                    in_docling = False
+                else:
+                    return *message, worker, False
         except (EOFError, OSError) as exc:
             worker.process.join(5)
             exitcode = worker.process.exitcode
@@ -295,9 +365,25 @@ class BoundedPool:
                 ConversionResult("", "worker", status=ERROR, warnings=[message], error_code=code),
                 False,
                 None,
+                in_docling,
             )
-        log.warning("convert_timeout path=%s pool=%s seconds=%s", path, self.name, timeout)
         worker.kill()
+        if in_docling and docling_end < end:
+            log.warning(
+                "convert_docling_timeout path=%s pool=%s seconds=%s",
+                path,
+                self.name,
+                self.docling_timeout,
+            )
+            result = ConversionResult(
+                "",
+                "timeout",
+                status=TIMEOUT,
+                warnings=[f"docling exceeded {int(self.docling_timeout)} s"],
+                error_code="convert_docling_timeout",
+            )
+            return result, False, None, True
+        log.warning("convert_timeout path=%s pool=%s seconds=%s", path, self.name, timeout)
         return (
             ConversionResult(
                 "",
@@ -308,6 +394,7 @@ class BoundedPool:
             ),
             False,
             None,
+            in_docling,
         )
 
     def _start_timeout(self, worker: _Worker, path: Path) -> ConversionResult:
@@ -340,6 +427,7 @@ class PersistentPool(BoundedPool):
         target: str,
         limits: Limits = NO_LIMITS,
         start_timeout: float = DEFAULT_START_TIMEOUT,
+        docling_timeout: float | None = None,
     ):
         super().__init__(
             size=1,
@@ -348,6 +436,7 @@ class PersistentPool(BoundedPool):
             target=target,
             limits=limits,
             start_timeout=start_timeout,
+            docling_timeout=docling_timeout,
         )
         self._worker: _Worker | None = None
         self._lock = threading.Lock()

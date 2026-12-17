@@ -6,12 +6,15 @@ Adapted from PayCore `convert/pdf.py` with its measured limits: a text layer of 
 3 × 40 characters means "not a scan"; text PDFs over 150 pages skip Docling (1-3 s per page);
 a result under 40 characters falls to the next tool. Rasterizing a text-layer PDF into OCR is
 the failure this order exists to prevent (PayCore: four manuals held every worker nine hours).
+
+FOLLOWUP-337: Docling's read is announced to the worker (process.docling_started/finished), which
+gives it a shorter time; a PDF read again after that skips Docling (process.docling_allowed).
 """
 
 import importlib.metadata
 from pathlib import Path
 
-from ffcore.knowledge.convert import office
+from ffcore.knowledge.convert import office, process
 from ffcore.knowledge.convert.ocr import ocr_pdf
 from ffcore.knowledge.convert.types import ConversionResult
 
@@ -67,8 +70,14 @@ def convert_pdf(path: Path) -> ConversionResult:
         return ocr_pdf(path)
     pages = page_count(path)
     warnings: list[str] = []
-    if pages <= DOCLING_MAX_PAGES:
-        docling = office.convert_with_docling(path)
+    if not process.docling_allowed():
+        pass  # read again after Docling was stopped: the worker adds why to the warnings
+    elif pages <= DOCLING_MAX_PAGES:
+        process.docling_started()
+        try:
+            docling = office.convert_with_docling(path)
+        finally:
+            process.docling_finished()
         if docling.ok and len(docling.text_md) >= OCR_MIN_CHARS:
             docling.page_count = pages
             return docling

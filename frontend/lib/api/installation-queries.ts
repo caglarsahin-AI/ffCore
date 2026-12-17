@@ -11,6 +11,7 @@ type S = components["schemas"];
 export type Installation = S["InstallationOut"];
 export type ComponentVersion = S["ComponentVersion"];
 export type VectorStoreState = S["VectorStoreState"];
+export type ConversionSettings = S["ConversionSettings"];
 
 export function useInstallation() {
   return useQuery({

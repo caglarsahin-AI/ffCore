@@ -319,6 +319,58 @@ export interface components {
              */
             status_code?: number | null;
         };
+        /**
+         * ConversionSettings
+         * @description FOLLOWUP-337: the converter values of the installation (environment, read only).
+         */
+        ConversionSettings: {
+            /**
+             * Threads
+             * @description CONVERT_THREADS: threads of one converter process.
+             */
+            threads: number;
+            /**
+             * Cpu Limit Seconds
+             * @description CPU seconds one file may use.
+             */
+            cpu_limit_seconds: number;
+            /**
+             * Cpu Limit Source
+             * @description explicit: CONVERT_CPU_LIMIT_SECONDS is set; computed: CONVERT_TIMEOUT_SECONDS x CONVERT_THREADS x 1.2.
+             * @enum {string}
+             */
+            cpu_limit_source: "explicit" | "computed";
+            /**
+             * Docling Timeout Seconds
+             * @description Docling's time on a text-layer PDF; past it the PDF is read without Docling.
+             */
+            docling_timeout_seconds: number;
+            /**
+             * Timeout Seconds
+             * @description CONVERT_TIMEOUT_SECONDS: one file's whole time.
+             */
+            timeout_seconds: number;
+            /**
+             * Parallel Documents
+             * @description Documents converted at the same time.
+             */
+            parallel_documents: number;
+            /**
+             * Threads Total
+             * @description parallel_documents x threads.
+             */
+            threads_total: number;
+            /**
+             * Cores
+             * @description CPU cores the backend process sees; information only.
+             */
+            cores: number;
+            /**
+             * Over Cores
+             * @description threads_total is above cores.
+             */
+            over_cores: boolean;
+        };
         /** DocumentAttachmentOut */
         DocumentAttachmentOut: {
             /**
@@ -613,6 +665,7 @@ export interface components {
             /** Components */
             components: components["schemas"]["ComponentVersion"][];
             models: components["schemas"]["InstalledModels"];
+            conversion: components["schemas"]["ConversionSettings"];
         };
         /** InstalledModel */
         InstalledModel: {

@@ -32,6 +32,7 @@ async def startup(ctx) -> None:
 
     settings = get_settings()
     configure_logging(settings)  # 02 r1: the same scrubbed logging as the API process
+    ingest.log_convert_settings(settings)
     if not settings.fake_embed:
         hf_path(settings.embed_model)
     for gap in missing(settings.embed_model, settings.rerank_model):
