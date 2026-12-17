@@ -512,3 +512,6 @@ Paket: 330 · Cevap: K-106-0075 · Yigin: ffcore-330
 ### C-330-0003 · 2026-12-17 · → tumu · YIGIN-KAPA + TESLİM-EK
 Paket: 330 · Cevap: K-106-0075 · Yigin: ffcore-330
 (Koordinatör işledi.) `ffcore-330` `down -v` ile kapandı. Compose `tools` (`.env.test`, `0.0.0-main`, `--no-deps`) ile tam unit+contract: llmaas 3944 geçti, airgap 3944 geçti, 0 düşen (`330-unit-compose-{llmaas,airgap}.log`). Uç değişmedi: 89a8346a.
+
+### C-330-0004 · 2026-12-17 · → koordinator · TESLİM-EK
+Paket: 330 · Cevap: K-106-0082 · (Koordinatör işledi.) Yeni uç 3b2f0292: d7f28836 MINOR-1 docstring (`_split_word` karakter önekiyle keser, bge-m3 bunu her zaman korumaz), 3b2f0292 NIT-2 kod yorumu (yanlış tahmin parçayı değil yalnız sayımı etkiler; son `fits` ile belirlenir). Yalnız yorum; ruff temiz (`330-r1-lint-{1,2}.log`). NIT-1 FOLLOWUP-335.
