@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ffcore.core.config import Settings
-from ffcore.knowledge import jobs, step_timing
+from ffcore.knowledge import ahead, jobs, step_timing
 from ffcore.knowledge.embed import Embeddings
 
 log = logging.getLogger("ffcore.knowledge.ingest")
@@ -146,15 +146,24 @@ class Outcome:
 
 
 async def settle(call: Callable[[], Awaitable[Any]], budget: float) -> Outcome:
-    """`call` within `budget` seconds; its result or its error, never raised."""
+    """`call` within `budget` seconds; its result or its error, never raised. 320b: the time
+    an item waits for its turn (`ahead.my_turn`) is added to its limit and is not in `seconds`."""
     limit, began = asyncio.timeout(budget), time.monotonic()
+    held = ahead.Budget(limit)
+    token = ahead.budget.set(held)
     try:
         async with limit:
             result = await call()
     except Exception as exc:
         expired = isinstance(exc, TimeoutError) and limit.expired()
-        return Outcome(error=exc, expired=expired, seconds=time.monotonic() - began)
-    return Outcome(result, seconds=time.monotonic() - began)
+        return Outcome(error=exc, expired=expired, seconds=_own(began, held))
+    finally:
+        ahead.budget.reset(token)
+    return Outcome(result, seconds=_own(began, held))
+
+
+def _own(began: float, held: "ahead.Budget") -> float:
+    return time.monotonic() - began - held.paused
 
 
 class Window:
@@ -169,9 +178,17 @@ class Window:
     most GROUP_WAIT_S for its group: a job cut meanwhile (job limit, worker restart) cannot
     finish the waiting items, and the next run does them again."""
 
-    def __init__(self, group: GroupEmbedClient, record: Callable[[Any, Outcome], Awaitable[None]]):
+    def __init__(
+        self,
+        group: GroupEmbedClient,
+        record: Callable[[Any, Outcome], Awaitable[None]],
+        *,
+        width: int = 1,
+    ):
         self.group = group
         self._record = record
+        # 320b: how many second halves run at once; they are still recorded in order.
+        self.width = width
         self._waiting: list[tuple[Any, Later, float]] = []
         self._careful = True
         self._since = 0.0
@@ -202,10 +219,17 @@ class Window:
             return
         waiting, self._waiting = self._waiting, []
         await self.group.flush()
+
+        async def finish(entry: tuple[Any, Later, float]) -> Outcome:
+            _, later, used = entry
+            outcome = await settle(later.finish, max(jobs.ITEM_TIMEOUT_S - used, 0.001))
+            outcome.seconds += used
+            return outcome
+
         try:
-            for key, later, used in waiting:
-                outcome = await settle(later.finish, max(jobs.ITEM_TIMEOUT_S - used, 0.001))
-                outcome.seconds += used
-                await self._recorded(key, outcome)
+            halves = ahead.Ahead(waiting, finish, lane=lambda _: (None, self.width))
+            async with halves:
+                async for (key, _, _), outcome in halves:
+                    await self._recorded(key, outcome)
         finally:
             self.group.clear()

@@ -9,7 +9,7 @@ from ffcore.api.upload_limit import UploadSizeLimit
 from ffcore.channels.resolver import widget_session_resolver
 from ffcore.core.audit import ensure_audit_partitions
 from ffcore.core.auth import register_credential_resolver
-from ffcore.core.config import get_settings
+from ffcore.core.config import get_settings, warn_removed_settings
 from ffcore.core.errors import install_error_handlers
 from ffcore.core.logging import AccessLogMiddleware, configure_logging
 from ffcore.core.proxies import TrustedProxyHeaders
@@ -44,6 +44,7 @@ async def lifespan(app: FastAPI):
 
     # 02: one log configuration, secrets scrubbed, third-party HTTP loggers quiet (FOLLOWUP-49).
     configure_logging(settings())
+    warn_removed_settings()
     # K-106-0066: before any model loads; the number in effect goes to the log.
     apply_model_threads(settings())
     # 08 tam 1b: GUARDRAIL_EGRESS_NER=true without a NER model or its weights stops the start-up.

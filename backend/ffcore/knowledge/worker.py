@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from sqlalchemy.exc import SQLAlchemyError
 
 from ffcore.core import db
-from ffcore.core.config import get_settings
+from ffcore.core.config import get_settings, warn_removed_settings
 from ffcore.core.logging import configure_logging
 from ffcore.knowledge import ingest, jobs, reindex_status
 from ffcore.knowledge.jobs import get_vector_store
@@ -32,6 +32,7 @@ async def startup(ctx) -> None:
 
     settings = get_settings()
     configure_logging(settings)  # 02 r1: the same scrubbed logging as the API process
+    warn_removed_settings()
     if not settings.fake_embed:
         hf_path(settings.embed_model)
     for gap in missing(settings.embed_model, settings.rerank_model):

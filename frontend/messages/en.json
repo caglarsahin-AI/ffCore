@@ -2329,6 +2329,9 @@
       },
       "prune_max_ratio": "Deletion limit",
       "pruneRatioHint": "Largest share of items one sync may delete without confirmation; empty keeps {ratio}.",
+      "parallel_documents": "Documents at once",
+      "parallelDocumentsHint": "How many documents a run works on at the same time (1–8). 1 is one at a time; each extra one uses its own converter process and that much more memory.",
+      "parallelDocumentsInvalid": "Enter a whole number from 1 to 8.",
       "ratioInvalid": "Enter a number above 0 and at most 1.",
       "save": "Save",
       "cancel": "Cancel",
@@ -2360,6 +2363,7 @@
       "full": "Full"
     },
     "pruneLimit": "Deletion limit",
+    "parallelDocuments": "Documents at once",
     "credentials": "Credentials",
     "credentialsStored": "Stored (hidden)",
     "tabs": {

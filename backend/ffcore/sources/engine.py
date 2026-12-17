@@ -50,6 +50,7 @@ from ffcore.core import db
 from ffcore.core.config import Settings
 from ffcore.core.secrets import decrypt_json
 from ffcore.knowledge import ingest, jobs, raw_staging, removal
+from ffcore.knowledge.ahead import Ahead
 from ffcore.knowledge.embed_group import GroupEmbedClient, Window, settle
 from ffcore.knowledge.jobs import JobQueue
 from ffcore.knowledge.normalize import storable
@@ -1345,29 +1346,41 @@ async def _silver(
         if infrastructure and progress.in_a_row >= ingest.MAX_INFRASTRUCTURE_ERRORS:
             raise SourceError(code, f"{progress.in_a_row} documents in a row")
 
-    window = Window(GroupEmbedClient(embed_client, settings), record)
+    # 320b: up to the source's parallel_documents items at once, counted in their order.
+    lane = (source.id, source.parallel_documents)
+    group = GroupEmbedClient(embed_client, settings)
+
+    async def started(item: SourceItem):
+        return await settle(
+            lambda: _silver_item(item, source, driver, settings, store, group, convert),
+            jobs.ITEM_TIMEOUT_S,
+        )
+
     try:
         if run.mode == "full" and progress.after is None:
             await _open_items(source.id)
         items = await _silver_items(source.id, run.mode == "full", progress.after)
         if progress.after is None:
             await shown.start(stats, len(items))
-        for n, item in enumerate(items, 1):
-            if n > 1 and await _cancel_requested(run.id):
-                await window.drain()  # the items already begun are finished, then the run stops
-                raise _Cancelled()
-            outcome = await settle(
-                lambda item=item: _silver_item(
-                    item, source, driver, settings, store, window.group, convert
-                ),
-                jobs.ITEM_TIMEOUT_S,
-            )
-            await window.put(item, outcome)
-            if end is not None and n < len(items) and time.monotonic() >= end:
-                await window.drain()
-                return True
+        runner = Ahead(items, started, lane=lambda _: lane)
+        ingest.want_converters(runner.width)
+        window = Window(group, record, width=runner.width)
+        cancelled = False
+        async with runner:
+            async for item, outcome in runner:
+                await window.put(item, outcome)
+                if runner.stopped or not runner.remaining:
+                    continue
+                if await _cancel_requested(run.id):
+                    # The items already begun are finished, then the run stops.
+                    cancelled = True
+                    runner.stop()
+                elif end is not None and time.monotonic() >= end:
+                    runner.stop()
         await window.drain()
-        return False
+        if cancelled:
+            raise _Cancelled()
+        return runner.stopped
     finally:
         await driver.aclose()
 

@@ -22,14 +22,14 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import BinaryIO, Protocol
+from typing import Any, BinaryIO, Protocol
 
 import yaml
 from sqlalchemy import delete, func, literal, or_, select, tuple_
 
 from ffcore.core import db
 from ffcore.core.config import Settings
-from ffcore.knowledge import gates, ingest_mask, jobs, raw_staging, scope, step_timing
+from ffcore.knowledge import ahead, gates, ingest_mask, jobs, raw_staging, scope, step_timing
 from ffcore.knowledge.chunking import (
     BREADCRUMB_SEPARATOR,
     ChunkingError,
@@ -108,6 +108,22 @@ Converter = Callable[[Path, str, Settings], ConversionResult]
 
 
 _pools: dict[tuple[int, int, Limits], PersistentPool] = {}
+# 320b: how many converter processes a pool of this process may hold: the largest
+# `parallel_documents` a run asked for. A pool grows when all its processes are busy; it never
+# shrinks (each process keeps its loaded models).
+_converter_size = 1
+
+
+def want_converters(width: int) -> None:
+    """A run converts up to `width` documents at once."""
+    global _converter_size
+    _converter_size = max(_converter_size, min(max(width, 1), ahead.MAX_PARALLEL_DOCUMENTS))
+    for pool in _pools.values():
+        pool.grow(_converter_size)
+
+
+def converter_size() -> int:
+    return _converter_size
 
 
 def close_pools() -> None:
@@ -136,6 +152,7 @@ def convert_bounded(path: Path, filename: str, settings: Settings) -> Conversion
             limits=limits,
             start_timeout=start_timeout,
         )
+        pool.grow(_converter_size)
     return pool.convert(path)
 
 
@@ -791,6 +808,8 @@ async def _to_silver(
         # Before the mail cleaning: whether a document is a copy does not depend on it (r1).
         document.text_hash = document_text_hash(original_body, originals)
         store_ = PgKnowledgeStore(session)
+        # 320b: decided in the order of the run's documents, as one at a time would.
+        await ahead.my_turn()
         owner = await store_.text_hash_owner(kb.id, document.text_hash, document.id)
         document.duplicate_of = owner
         document.gate1_status, document.gate1_reason = gates.gate1(
@@ -1356,23 +1375,30 @@ async def reindex_gold(
         if document_ids is not None:
             statement = statement.where(Document.id.in_(document_ids))
         rows = (await session.execute(_after(statement, position))).all()
-    order = [row[0] for row in rows]
-    group, ahead = GroupEmbedClient(embed_client, settings), set()
+    order = {row[0]: n for n, row in enumerate(rows)}
+    ids = list(order)
+    # 320b: several documents may publish at once; each keeps the group it was embedded in.
+    groups: dict[uuid.UUID, GroupEmbedClient] = {}
+    filling = asyncio.Lock()
 
     async def one(document_id: uuid.UUID) -> IngestReport:
-        if document_id not in ahead:
-            # 327: the texts of this document and the next ones in one group call; the documents
-            # are then published one by one, in order, as before.
-            group.clear()
-            ahead.clear()
-            for next_id in order[order.index(document_id) :]:
-                if group.full():
-                    break
-                began = time.monotonic()
-                texts = await gold_texts(next_id, settings=settings, model=group.model)
-                group.add(next_id, texts, time.monotonic() - began)
-                ahead.add(next_id)
-            await group.flush()
+        async with filling:
+            group = groups.pop(document_id, None)
+            if group is None:
+                # 327: the texts of this document and the next ones in one group call; the
+                # documents are then published one by one, in order, as before.
+                group = GroupEmbedClient(embed_client, settings)
+                for next_id in ids[order[document_id] :]:
+                    if group.full():
+                        break
+                    if next_id in groups:  # already in a group a document before started
+                        continue
+                    began = time.monotonic()
+                    texts = await gold_texts(next_id, settings=settings, model=group.model)
+                    group.add(next_id, texts, time.monotonic() - began)
+                    groups[next_id] = group
+                groups.pop(document_id, None)
+                await group.flush()
         steps = step_timing.start(settings, document_id)
         try:
             with step_timing.active(steps):
@@ -1384,7 +1410,8 @@ async def reindex_gold(
         return report.checked()
 
     # `failed`: the next full gold rebuild takes the document again.
-    report = await _reindex_slice(rows, one, position, slice_s, "failed", on_progress)
+    lanes = await document_lanes(kb_id)
+    report = await _reindex_slice(rows, one, position, slice_s, "failed", on_progress, lanes=lanes)
     log.info(
         "reindex gold kb=%s reused=%d embedded=%d failed=%d",
         kb_id, report.reused, report.embedded, report.failed,
@@ -1416,6 +1443,7 @@ async def _reindex_slice(
     given_up: str = "timeout",
     on_progress: Callable[[ReindexReport], Awaitable[None]] | None = None,
     group: GroupEmbedClient | None = None,
+    lanes: dict[uuid.UUID, ahead.Lane] | None = None,
 ) -> ReindexReport:
     """16-6: `one` for each (id, created_at) row until `slice_s` is over (None: all of them), at
     least once. `report.position` then says where the next call goes on. A document that takes
@@ -1426,7 +1454,11 @@ async def _reindex_slice(
     a row raise `ReindexStopped`; the position carries their number to the next slice.
 
     327: `one` may give a `Later` (silver done, gold waits for the `group` call): the documents
-    are then counted when their gold is done, still in the order of the rows."""
+    are then counted when their gold is done, still in the order of the rows.
+
+    320b: `lanes` gives each document its source and that source's `parallel_documents`; that
+    many of them run at once (`ahead.Ahead`), counted in the order of the rows. A document not in
+    it is alone. When the slice is over no more are started; the ones begun are counted first."""
     report, end = ReindexReport(), None if slice_s is None else time.monotonic() + slice_s
     in_a_row = int((position or "").split("|")[3]) if (position or "").count("|") == 3 else 0
 
@@ -1460,25 +1492,32 @@ async def _reindex_slice(
         if on_progress is not None:
             await on_progress(report)
 
-    window = Window(group, record) if group is not None else None
-    for n, (document_id, created_at) in enumerate(rows, 1):
-        outcome = await settle(
-            lambda document_id=document_id: one(document_id), jobs.ITEM_TIMEOUT_S
-        )
-        if window is not None:
-            await window.put(document_id, outcome)
-        else:
-            await record(document_id, outcome)
-        if end is not None and n < len(rows) and time.monotonic() >= end:
+    lanes = lanes or {}
+
+    async def started(row) -> Any:
+        return await settle(lambda: one(row[0]), jobs.ITEM_TIMEOUT_S)
+
+    runner = ahead.Ahead(rows, started, lane=lambda row: lanes.get(row[0], ahead.ONE))
+    want_converters(runner.width)
+    window = Window(group, record, width=runner.width) if group is not None else None
+    last = None
+    async with runner:
+        async for (document_id, created_at), outcome in runner:
             if window is not None:
-                await window.drain()
-            until = position.split("|")[0] if position else rows[-1][1].isoformat()
-            report.position = f"{until}|{created_at.isoformat()}|{document_id}"
-            if in_a_row:
-                report.position += f"|{in_a_row}"
-            return report
+                await window.put(document_id, outcome)
+            else:
+                await record(document_id, outcome)
+            last = (document_id, created_at)
+            if end is not None and runner.remaining and time.monotonic() >= end:
+                runner.stop()
     if window is not None:
         await window.drain()
+    if runner.stopped and last is not None:
+        document_id, created_at = last
+        until = position.split("|")[0] if position else rows[-1][1].isoformat()
+        report.position = f"{until}|{created_at.isoformat()}|{document_id}"
+        if in_a_row:
+            report.position += f"|{in_a_row}"
     return report
 
 
@@ -1523,7 +1562,25 @@ async def reindex_silver(
         )
 
     # `timeout`: `make reconvert PRESET=timeout` takes the document again.
-    return await _reindex_slice(rows, one, position, slice_s, "timeout", on_progress, group=group)
+    lanes = await document_lanes(kb_id)
+    return await _reindex_slice(
+        rows, one, position, slice_s, "timeout", on_progress, group=group, lanes=lanes
+    )
+
+
+async def document_lanes(kb_id: uuid.UUID) -> dict[uuid.UUID, ahead.Lane]:
+    """320b: each document of the knowledge base that comes from a data source, with that source
+    and its `parallel_documents`. A document without a source is not in it (alone)."""
+    from ffcore.models.sources import DataSource, SourceItem
+
+    statement = (
+        select(SourceItem.document_id, DataSource.id, DataSource.parallel_documents)
+        .join(DataSource, DataSource.id == SourceItem.data_source_id)
+        .where(DataSource.kb_id == kb_id, SourceItem.document_id.is_not(None))
+    )
+    async with db.session_scope() as session:
+        found = (await session.execute(statement)).all()
+    return {document_id: (source_id, width) for document_id, source_id, width in found}
 
 
 async def chunk_count(session, document_id: uuid.UUID) -> int:

@@ -328,10 +328,15 @@ class BoundedPool:
 
 
 class PersistentPool(BoundedPool):
-    """One long-lived worker process for the ingest worker's jobs: Docling and PaddleOCR load
+    """Long-lived worker processes for the ingest worker's jobs: Docling and PaddleOCR load
     once per process, not once per document (PayCore's design; A-04a-0020 measured 66 s of a
     131 s ingest in a freshly spawned process). A timeout, a crash or a full address
-    space replaces the process."""
+    space replaces the process.
+
+    320b: `size` processes at most (`grow`, from a data source's `parallel_documents`): a file
+    takes an idle process, a new one while fewer than `size` exist, or waits. A process is started
+    only when every other one is busy, and none is stopped while the pool lives: each holds its
+    models (memory: `size` times a process's peak, docs/kurulum.md)."""
 
     def __init__(
         self,
@@ -349,18 +354,70 @@ class PersistentPool(BoundedPool):
             limits=limits,
             start_timeout=start_timeout,
         )
-        self._worker: _Worker | None = None
-        self._lock = threading.Lock()
+        self._idle: list[_Worker] = []
+        self._busy: list[_Worker] = []
+        self._starting = 0
+        self._free = threading.Condition()
+
+    @property
+    def _worker(self) -> _Worker | None:
+        """The process of a pool of one (the tests before 320b read it)."""
+        with self._free:
+            workers = [*self._idle, *self._busy]
+        return workers[0] if workers else None
+
+    def grow(self, size: int) -> None:
+        with self._free:
+            self.size = max(self.size, size)
+            self._free.notify_all()
+
+    def pids(self) -> list[int]:
+        with self._free:
+            return [w.process.pid for w in (*self._idle, *self._busy)]
 
     def convert(self, path: Path) -> ConversionResult:
-        with self._lock:
-            if self._worker is None:
-                self._worker = _Worker(self.target, f"{self.name}-worker", self.limits)
-            result, self._worker = self._convert(self._worker, path)
-            return result
+        taken = self._take()
+        after: _Worker | None = None
+        try:
+            result, after = self._convert(taken, path)
+        except BaseException:
+            taken.kill()  # never left behind half way through a file
+            raise
+        finally:
+            self._give_back(taken, after)
+        return result
+
+    def _take(self) -> _Worker:
+        with self._free:
+            while not self._idle and len(self._busy) + self._starting >= self.size:
+                self._free.wait()
+            if self._idle:
+                worker = self._idle.pop()
+                self._busy.append(worker)
+                return worker
+            self._starting += 1
+        try:
+            worker = _Worker(self.target, f"{self.name}-worker", self.limits)
+        finally:
+            with self._free:
+                self._starting -= 1
+                self._free.notify()
+        with self._free:
+            self._busy.append(worker)
+        return worker
+
+    def _give_back(self, taken: _Worker, after: _Worker | None) -> None:
+        """`after` is the process for the next file: `taken`, its replacement, or None (lost)."""
+        with self._free:
+            if taken in self._busy:
+                self._busy.remove(taken)
+            if after is not None and after.process.is_alive():
+                self._idle.append(after)
+            self._free.notify()
 
     def close(self) -> None:
-        with self._lock:
-            if self._worker is not None:
-                self._worker.stop()
-                self._worker = None
+        with self._free:
+            workers = [*self._idle, *self._busy]
+            self._idle, self._busy = [], []
+        for worker in workers:
+            worker.stop()

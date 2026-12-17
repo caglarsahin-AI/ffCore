@@ -2329,6 +2329,9 @@
       },
       "prune_max_ratio": "Silme sınırı",
       "pruneRatioHint": "Bir senkronun onaysız silebileceği en büyük öğe oranı; boşsa {ratio} kalır.",
+      "parallel_documents": "Aynı anda işlenen belge",
+      "parallelDocumentsHint": "Bir çalıştırmanın aynı anda işlediği belge sayısı (1–8). 1 belgeleri sırayla işler; her ek belge kendi dönüştürücü sürecini ve o kadar daha fazla belleği kullanır.",
+      "parallelDocumentsInvalid": "1 ile 8 arasında bir tam sayı girin.",
       "ratioInvalid": "0'dan büyük, en çok 1 olan bir sayı girin.",
       "save": "Kaydet",
       "cancel": "Vazgeç",
@@ -2360,6 +2363,7 @@
       "full": "Tam"
     },
     "pruneLimit": "Silme sınırı",
+    "parallelDocuments": "Aynı anda işlenen belge",
     "credentials": "Kimlik bilgileri",
     "credentialsStored": "Kayıtlı (gizli)",
     "tabs": {

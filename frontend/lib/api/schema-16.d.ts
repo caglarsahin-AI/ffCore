@@ -387,6 +387,12 @@ export interface components {
              * @description Named text filter for silver, gold and metadata (pii_regex, pii_ner); none by default. A personnel-data source needs pii_ner. Fixed once the source has read anything (text_filter_locked).
              */
             text_filter?: ("pii_regex" | "pii_ner") | null;
+            /**
+             * Parallel Documents
+             * @description How many of the source's documents a silver or gold run works on at the same time (1..8; 1 is one at a time). Each one converting needs its own converter process: memory grows with it (docs/kurulum.md). Changes at any time.
+             * @default 3
+             */
+            parallel_documents: number;
         };
         /** DataSourceList */
         DataSourceList: {
@@ -445,6 +451,11 @@ export interface components {
              * @description The text filter can no longer change (409 text_filter_locked): the source has read an item, has synced, or has a queued or running sync.
              */
             text_filter_locked: boolean;
+            /**
+             * Parallel Documents
+             * @description How many of the source's documents a silver or gold run works on at the same time (1..8; 1 is one at a time). Each one converting needs its own converter process: memory grows with it (docs/kurulum.md). Changes at any time.
+             */
+            parallel_documents: number;
             status: components["schemas"]["SourceStatus"];
             /** Last Sync At */
             last_sync_at: string | null;
@@ -501,6 +512,11 @@ export interface components {
              * @default false
              */
             clear_text_filter: boolean;
+            /**
+             * Parallel Documents
+             * @description How many of the source's documents a silver or gold run works on at the same time (1..8; 1 is one at a time). Each one converting needs its own converter process: memory grows with it (docs/kurulum.md). Changes at any time.
+             */
+            parallel_documents?: number | null;
         };
         /**
          * Deployment

@@ -3,6 +3,7 @@
 Profile differences are configuration values, never `if profile` branches (PLAN 5).
 """
 
+import logging
 import os
 import ssl
 from datetime import date
@@ -14,6 +15,22 @@ from pydantic import AfterValidator, Field, SecretStr, field_validator, model_va
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from ffcore.evaluation.ticks import TICK_PLAN_S
+
+log = logging.getLogger("ffcore.config")
+
+# Settings that are no longer read, with what to use instead; one line at start if still set.
+REMOVED_SETTINGS = {
+    # 320b (K-106-0096): never read; how many documents at once is per data source.
+    "CONVERT_PARALLELISM": "set parallel_documents on each data source (1..8, default 3)",
+}
+
+
+def warn_removed_settings() -> None:
+    """A removed setting left in the environment is named, not silently ignored (ARCH-06)."""
+    for name, instead in REMOVED_SETTINGS.items():
+        if name in os.environ:
+            log.warning("%s_unused: %s is not read; %s", name.lower(), name, instead)
+
 
 CommaList = Annotated[list[str], NoDecode]
 # 17: email, UPN or account name; `{login}` is the escaped value the user typed.
@@ -191,7 +208,6 @@ class Settings(BaseSettings):
     convert_timeout_seconds: int = Field(default=600, gt=0)
     # A fresh converter worker's spawn and imports, bounded apart from the file (FOLLOWUP-97).
     convert_worker_start_timeout_seconds: int = Field(default=60, gt=0)
-    convert_parallelism: int = Field(default=4, gt=0)
     # Converter process limits (review r1 MAJOR-5). Address space: a worker with Docling and
     # PaddleOCR loaded peaked at 6.6 GB virtual / 2.3 GB resident on the samples (2026-10-29);
     # the limit leaves room for both models plus a large file. CPU per file: six busy cores for
