@@ -3,6 +3,7 @@ import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { InstallationView } from "@/components/installation-view";
+import { gateReason } from "@/lib/knowledge";
 import en from "@/messages/en.json";
 import tr from "@/messages/tr.json";
 
@@ -80,5 +81,10 @@ describe("test_337_conversion_settings", () => {
     expect(section.textContent).toContain(tr.Installation.conversion.title);
     expect(screen.getByTestId("conversion-over").textContent).toBe(tr.Installation.conversion.over.replace("{total}", "8").replace("{cores}", "4"));
     expect(Object.keys(tr.Installation.conversion).sort()).toEqual(Object.keys(en.Installation.conversion).sort());
+  });
+
+  it("names an attachment never started for its document's budget, not a timeout", () => {
+    expect(gateReason("attachment_budget").key).toBe("attachmentBudget");
+    expect(gateReason("timeout").key).toBe("conversionTimeout");
   });
 });
