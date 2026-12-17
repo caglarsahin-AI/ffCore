@@ -1,0 +1,23 @@
+ Network w339_default  Creating
+ Network w339_default  Created
+ Volume "w339_langfuse_minio_data"  Creating
+ Volume "w339_langfuse_minio_data"  Created
+ Volume "w339_langfuse_postgres_data"  Creating
+ Volume "w339_langfuse_postgres_data"  Created
+ Volume "w339_postgres_data"  Creating
+ Volume "w339_postgres_data"  Created
+ Volume "w339_redis_data"  Creating
+ Volume "w339_redis_data"  Created
+ Volume "w339_model_cache"  Creating
+ Volume "w339_model_cache"  Created
+ Volume "w339_knowledge_storage"  Creating
+ Volume "w339_knowledge_storage"  Created
+ Volume "w339_langfuse_clickhouse_data"  Creating
+ Volume "w339_langfuse_clickhouse_data"  Created
+ Volume "w339_langfuse_clickhouse_logs"  Creating
+ Volume "w339_langfuse_clickhouse_logs"  Created
+All checks passed!
+710 files already formatted
+........................................................................ [ 75%]
+.......................                                                  [100%]
+95 passed in 81.01s (0:01:21)

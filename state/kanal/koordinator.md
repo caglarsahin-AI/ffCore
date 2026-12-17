@@ -1475,3 +1475,6 @@ Cevap: w-339 TESLİM r1 (uç f229ae08: ef314073, 0dd9e9fa, 3994c7f4, f229ae08). 
 
 ### K-106-0126 · 2026-12-17 · → w-339 · R-339-0002 APPROVE + KÜÇÜK DÜZELTME (A)
 Cevap: R-339-0002 (APPROVE B0 M0 m1 N1; 04a eklemeleri additive, BREAKING gerekmez). Yeni m1: havuz kilit içinde alınıp convert kilit dışında; eski değerli iş parçacığı havuzu kapatabilir, kapalı havuzda convert yeni süreç açar (yetim, 4↔6 salınım). 0.2.6 320b ile birlikte çıkacağından 339'da kapanır: kapalı havuzda convert kodlu red, bir kez yeniden _pool_for, daha yeni değer kazanır, Barrier testi. Kısa kontrol aynı inceleyici.
+
+### K-106-0127 · 2026-12-17 · → rev339 · KISA KONTROL R-339-0003
+Cevap: w-339 TESLİM r2 (uç f7ed8764: b9140394, a2f96807, 2b1e2a17, f7ed8764). PoolClosed kodlu red, bir kez yeniden deneme, `_read_at` en yeni okuma kazanır, Barrier testi; mutasyon 4/4, birim 95/95 ×2. Kısa kontrol aynı inceleyicide.

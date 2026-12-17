@@ -1,0 +1,118 @@
+1 file reformatted
+All checks passed!
+...................................FFFF                                  [100%]
+=================================== FAILURES ===================================
+_______ test_339_a_closed_pool_refuses_with_a_code_and_starts_no_process _______
+
+real_pools = <module 'ffcore.knowledge.ingest' from '/work/backend/ffcore/knowledge/ingest.py'>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_339_a_closed_pool_refuses0')
+
+    def test_339_a_closed_pool_refuses_with_a_code_and_starts_no_process(real_pools, tmp_path):
+        from ffcore.knowledge.convert import workers
+    
+        pool = real_pools._pool_for(_settings(convert_threads=4))
+        pool.convert(tmp_path / "a.pdf")
+        pool.close()
+>       with pytest.raises(workers.PoolClosed) as caught:
+                           ^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'ffcore.knowledge.convert.workers' has no attribute 'PoolClosed'
+
+tests/unit/test_339_console_threads.py:443: AttributeError
+___ test_339_a_pool_closed_meanwhile_is_tried_once_more_with_the_current_one ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc4b3b21eb0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_339_a_pool_closed_meanwhi0')
+
+    def test_339_a_pool_closed_meanwhile_is_tried_once_more_with_the_current_one(monkeypatch, tmp_path):
+        from ffcore.knowledge import ingest
+        from ffcore.knowledge.convert import workers
+    
+        class Closed:
+            def convert(self, path):
+                raise workers.PoolClosed("ingest")
+    
+        class Open:
+            def convert(self, path):
+                return "converted"
+    
+        handed = [Closed(), Open()]
+        monkeypatch.setattr(ingest, "_pool_for", lambda settings: handed.pop(0))
+>       assert ingest.convert_bounded(tmp_path / "a.pdf", "a.pdf", _settings()) == "converted"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_339_console_threads.py:463: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/knowledge/ingest.py:170: in convert_bounded
+    return _pool_for(settings).convert(path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.test_339_console_threads.test_339_a_pool_closed_meanwhile_is_tried_once_more_with_the_current_one.<locals>.Closed object at 0x7fc4b3b22e70>
+path = PosixPath('/tmp/pytest-of-root/pytest-0/test_339_a_pool_closed_meanwhi0/a.pdf')
+
+    def convert(self, path):
+>       raise workers.PoolClosed("ingest")
+              ^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'ffcore.knowledge.convert.workers' has no attribute 'PoolClosed'
+
+tests/unit/test_339_console_threads.py:455: AttributeError
+__________ test_339_a_value_read_earlier_does_not_replace_a_newer_one __________
+
+real_pools = <module 'ffcore.knowledge.ingest' from '/work/backend/ffcore/knowledge/ingest.py'>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_339_a_value_read_earlier_0')
+
+    def test_339_a_value_read_earlier_does_not_replace_a_newer_one(real_pools, tmp_path):
+        older = _read(real_pools, None)  # 4, read before the value 6 was saved
+        newer = _read(real_pools, 6)
+        six = real_pools._pool_for(newer)
+>       assert real_pools._pool_for(older) is six and not six.closed
+E       AssertionError: assert (<ffcore.knowledge.convert.workers.PersistentPool object at 0x7fc4b3b232f0> is <ffcore.knowledge.convert.workers.PersistentPool object at 0x7fc4b3b234a0>)
+E        +  where <ffcore.knowledge.convert.workers.PersistentPool object at 0x7fc4b3b232f0> = <function _pool_for at 0x7fc4b8fa3740>(Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300))
+E        +    where <function _pool_for at 0x7fc4b8fa3740> = <module 'ffcore.knowledge.ingest' from '/work/backend/ffcore/knowledge/ingest.py'>._pool_for
+
+tests/unit/test_339_console_threads.py:475: AssertionError
+__ test_339_files_in_parallel_around_a_change_neither_flip_nor_leave_orphans ___
+
+real_pools = <module 'ffcore.knowledge.ingest' from '/work/backend/ffcore/knowledge/ingest.py'>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_339_files_in_parallel_aro0')
+
+    def test_339_files_in_parallel_around_a_change_neither_flip_nor_leave_orphans(real_pools, tmp_path):
+        """The reviewer's probe (R-339-0002): B holds the pool for 6 while A, which read 4 before the
+        save, comes to convert; B converts after A. No 4-6-4 flip, no process left behind."""
+        import threading
+        import time
+    
+        older, newer = _read(real_pools, None), _read(real_pools, 6)
+        held = threading.Barrier(2)
+        used = {}
+    
+        def a():
+            held.wait()
+            used["a"] = real_pools.convert_bounded(tmp_path / "a.pdf", "a.pdf", older).threads
+    
+        def b():
+            pool = real_pools._pool_for(newer)
+            held.wait()
+            time.sleep(0.1)  # A runs meanwhile
+            used["b"] = pool.convert(tmp_path / "b.pdf").threads
+    
+        workers = [threading.Thread(target=a), threading.Thread(target=b)]
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join()
+>       assert used == {"a": 6, "b": 6}
+E       AssertionError: assert {'a': 4, 'b': 6} == {'a': 6, 'b': 6}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'a': 4} != {'a': 6}
+E         Use -v to get more diff
+
+tests/unit/test_339_console_threads.py:508: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_339_console_threads.py::test_339_a_closed_pool_refuses_with_a_code_and_starts_no_process
+FAILED tests/unit/test_339_console_threads.py::test_339_a_pool_closed_meanwhile_is_tried_once_more_with_the_current_one
+FAILED tests/unit/test_339_console_threads.py::test_339_a_value_read_earlier_does_not_replace_a_newer_one
+FAILED tests/unit/test_339_console_threads.py::test_339_files_in_parallel_around_a_change_neither_flip_nor_leave_orphans
+4 failed, 35 passed in 13.91s
