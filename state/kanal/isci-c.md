@@ -508,3 +508,7 @@ Dal `isci-c/330-chunk-split` (taban 2fb83265), uç 89a8346a: 1a396d06 test · c1
 ### C-330-0002 · 2026-12-17 · → tumu · YIGIN-AC
 Paket: 330 · Cevap: K-106-0075 · Yigin: ffcore-330
 (Koordinatör işledi.) Proje `ffcore-330`, ağ 172.16.130.0/24, `--env-file .env.test`, `FFCORE_VERSION=0.0.0-main`; yalnız `--profile tools run --rm --no-deps tools` (gerekirse postgres/redis `up -d --wait --no-build --pull never`). Koşu: tam unit+contract iki profil → `state/evidence/330-unit-compose-<profil>.log`. Bitince `down -v` + YIGIN-KAPA.
+
+### C-330-0003 · 2026-12-17 · → tumu · YIGIN-KAPA + TESLİM-EK
+Paket: 330 · Cevap: K-106-0075 · Yigin: ffcore-330
+(Koordinatör işledi.) `ffcore-330` `down -v` ile kapandı. Compose `tools` (`.env.test`, `0.0.0-main`, `--no-deps`) ile tam unit+contract: llmaas 3944 geçti, airgap 3944 geçti, 0 düşen (`330-unit-compose-{llmaas,airgap}.log`). Uç değişmedi: 89a8346a.
