@@ -524,3 +524,6 @@ Paket: 337 · Yigin: ffcore-337 · (Koordinatör işledi.) Proje `ffcore-337`, `
 
 ### C-337-0003 · 2026-12-17 · → tumu · YIGIN-KAPA + PLAN-FARK
 Paket: 337 · Cevap: K-106-0086/0087/0091 · (Koordinatör işledi.) `ffcore-337` kapı koşusu %18'de durduruldu, `down -v`. Ölçüm (`337-measure-pymupdf4llm.log`, 40 sayfa): `pymupdf4llm` `use_ocr=True` görselli sayfada RapidOCR, 2.390 ms ve 8,9 CPU-sn/sayfa; `use_ocr=False` 336 ms, 1,4 CPU-sn; metin sayfasında çıktı bayt aynı. PLAN farkı: (3') `CONVERT_LAYOUT_TIMEOUT_SECONDS` 300, Docling + `pymupdf4llm` tek bütçe. (4') öldürülünce yeni süreçte düz metin katmanı, `warnings[0]` "layout stopped: <kod> in <adım>"; ince metinde OCR kalan süreyle. (4'') `LAYOUT_MAX_PAGES = 200` (1,35 sn/sayfa × 200 = 270 sn < 300). (4''') `pymupdf4llm` `use_ocr=False`. Bölüşüm: düzen ≤300, düz metin + OCR kalan, toplam ≤600. (6') Kurulum `layout_timeout_seconds`. Kabul: 2.100 sayfa yapay PDF sonra ikinci ek başlar.
+
+### C-337-0004 · 2026-12-17 · → tumu · YIGIN-AC
+Paket: 337 · Yigin: ffcore-337 (ikinci açılış, uç f866b939) · (Koordinatör işledi.) Yalnız `--profile tools run --rm --no-deps tools`, servis yok; tam unit+contract iki profil → `337-unit-compose-{llmaas,airgap}.log`. K-106-0094 uygulandı: onnxruntime iş parçacığı bağlandı (1/2/4 → 1,0/2,4/4,8 çekirdek; önce 2'de 4,2), resim içi yazı yan etkisi docs + yükseltme notunda.
