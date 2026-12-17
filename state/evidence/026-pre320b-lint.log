@@ -1,0 +1,24 @@
+===== lint 19:36:02
+ Network ffcore-026pre_default  Creating
+ Network ffcore-026pre_default  Created
+ Volume "ffcore-026pre_langfuse_clickhouse_logs"  Creating
+ Volume "ffcore-026pre_langfuse_clickhouse_logs"  Created
+ Volume "ffcore-026pre_redis_data"  Creating
+ Volume "ffcore-026pre_redis_data"  Created
+ Volume "ffcore-026pre_langfuse_postgres_data"  Creating
+ Volume "ffcore-026pre_langfuse_postgres_data"  Created
+ Volume "ffcore-026pre_model_cache"  Creating
+ Volume "ffcore-026pre_model_cache"  Created
+ Volume "ffcore-026pre_knowledge_storage"  Creating
+ Volume "ffcore-026pre_knowledge_storage"  Created
+ Volume "ffcore-026pre_langfuse_minio_data"  Creating
+ Volume "ffcore-026pre_langfuse_minio_data"  Created
+ Volume "ffcore-026pre_postgres_data"  Creating
+ Volume "ffcore-026pre_postgres_data"  Created
+ Volume "ffcore-026pre_langfuse_clickhouse_data"  Creating
+ Volume "ffcore-026pre_langfuse_clickhouse_data"  Created
+ruff check backend scripts data/samples/scripts services tests/deploy
+All checks passed!
+ruff format --check backend scripts data/samples/scripts services tests/deploy
+805 files already formatted
+lint_exit=0
