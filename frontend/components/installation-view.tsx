@@ -64,7 +64,7 @@ export function InstallationView() {
                 <TableCell className="font-mono whitespace-normal">{row.tested ?? t("notCompared")}</TableCell>
                 <TableCell className="whitespace-normal">
                   <Badge variant={STATE_VARIANT[row.state]}>{t(`states.${row.state}`)}</Badge>
-                  {row.reason && <span className="block text-sm text-muted-foreground">{t(`reasons.${row.reason}`)}</span>}
+                  {row.reason && <span className="block text-sm text-muted-foreground">{t(`reasons.${row.reason}`, { status: row.status_code ?? "" })}</span>}
                 </TableCell>
               </TableRow>
             ))}

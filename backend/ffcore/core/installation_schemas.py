@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 Component = Literal["ffcore", "postgres", "pgvector", "qdrant", "redis", "litellm", "langfuse"]
 VersionState = Literal["same", "different", "unknown", "reported"]
 VersionReason = Literal[
-    "not_configured", "unreachable", "timeout", "refused", "version_not_reported"
+    "not_configured", "unreachable", "timeout", "refused", "version_not_reported", "error_status"
 ]
 
 
@@ -31,6 +31,10 @@ class ComponentVersion(BaseModel):
         "reported: there is nothing to compare with (FFCore itself)."
     )
     reason: VersionReason | None = Field(description="Why the running version is unknown.")
+    status_code: int | None = Field(
+        default=None,
+        description="The HTTP status of the service's answer; only with reason error_status.",
+    )
 
 
 class InstalledModel(BaseModel):

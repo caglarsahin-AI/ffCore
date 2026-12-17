@@ -312,7 +312,12 @@ export interface components {
              * Reason
              * @description Why the running version is unknown.
              */
-            reason: ("not_configured" | "unreachable" | "timeout" | "refused" | "version_not_reported") | null;
+            reason: ("not_configured" | "unreachable" | "timeout" | "refused" | "version_not_reported" | "error_status") | null;
+            /**
+             * Status Code
+             * @description The HTTP status of the service's answer; only with reason error_status.
+             */
+            status_code?: number | null;
         };
         /** DocumentAttachmentOut */
         DocumentAttachmentOut: {

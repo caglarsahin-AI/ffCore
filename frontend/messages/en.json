@@ -949,7 +949,8 @@
       "unreachable": "The service cannot be reached.",
       "timeout": "The service did not answer in time.",
       "refused": "The outbound policy refused the call (ALLOWED_INTERNAL_HOSTS).",
-      "version_not_reported": "The service answered without a version."
+      "version_not_reported": "The service answered without a version.",
+      "error_status": "The service answered with an error (HTTP {status})."
     },
     "modelsTitle": "Models",
     "modelNames": {

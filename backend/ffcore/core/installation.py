@@ -51,6 +51,15 @@ _VERSION = re.compile(r"\d[0-9A-Za-z.+_-]{0,63}")
 Probe = Callable[[], Awaitable[Any]]
 
 
+class ServiceErrorStatus(Exception):
+    """The service answered, but not with 200 (e.g. 401 for a wrong key, 503): said with its
+    status, never as "answered without a version" (R-107-0001 m-1)."""
+
+    def __init__(self, status_code: int):
+        super().__init__(status_code)
+        self.status_code = status_code
+
+
 def _clean(value: object) -> str | None:
     """A version and nothing else: whatever a server sends is shown to people."""
     if not isinstance(value, str):
@@ -72,13 +81,16 @@ def version_row(component: Component, running: str, *, tested: str | None) -> Co
     )
 
 
-def _unknown(component: Component, reason: VersionReason) -> ComponentVersion:
+def _unknown(
+    component: Component, reason: VersionReason, status_code: int | None = None
+) -> ComponentVersion:
     return ComponentVersion(
         component=component,
         running=None,
         tested=TESTED_VERSIONS.get(component),
         state="unknown",
         reason=reason,
+        status_code=status_code,
     )
 
 
@@ -93,6 +105,8 @@ async def read_version(component: Component, probe: Probe | None) -> ComponentVe
         reason = "timeout"
     except EgressDenied:
         reason = "refused"
+    except ServiceErrorStatus as exc:
+        return _unknown(component, "error_status", exc.status_code)
     except Exception as exc:  # noqa: BLE001 - said on the page as `unreachable`, type logged
         log.warning("version of %s could not be read: %s", component, type(exc).__name__)
         reason = "unreachable"
@@ -109,7 +123,7 @@ async def _get_json(url: str, settings: Settings, headers: dict[str, str] | None
     async with SafeOutboundClient(timeout=timeout, settings=settings) as client:
         response = await client.request("GET", url, headers=headers or {})
     if response.status_code != 200:
-        return {}
+        raise ServiceErrorStatus(response.status_code)
     try:
         body = response.json()
     except ValueError:

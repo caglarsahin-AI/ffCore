@@ -949,7 +949,8 @@
       "unreachable": "Servise ulaşılamıyor.",
       "timeout": "Servis zamanında cevap vermedi.",
       "refused": "Çıkış kuralı çağrıyı reddetti (ALLOWED_INTERNAL_HOSTS).",
-      "version_not_reported": "Servis cevap verdi ama sürüm bildirmedi."
+      "version_not_reported": "Servis cevap verdi ama sürüm bildirmedi.",
+      "error_status": "Servis hata ile cevap verdi (HTTP {status})."
     },
     "modelsTitle": "Modeller",
     "modelNames": {

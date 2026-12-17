@@ -1314,9 +1314,16 @@ components:
             - timeout
             - refused
             - version_not_reported
+            - error_status
           - type: 'null'
           title: Reason
           description: Why the running version is unknown.
+        status_code:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Status Code
+          description: The HTTP status of the service's answer; only with reason error_status.
       type: object
       required:
       - component
