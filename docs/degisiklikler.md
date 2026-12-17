@@ -4,6 +4,34 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-17 · FOLLOWUP-339 · The converter's thread count is set on the Installation page
+
+- **New:** a superadmin with write access sets the converter's thread count for the whole
+  installation on the console's Installation page (`PUT /api/v1/installation/conversion/threads`
+  `{threads}`, 1..64) and returns it to the environment's value ("Return to the environment value",
+  `DELETE` on the same path). Everybody else who reads the page (a read-only superadmin, a project
+  administrator) gets 403 for both. Every change and every return is an audit event
+  (`set_convert_threads`, `reset_convert_threads`, resource `installation_setting`) with the old and
+  the new value and their source, nothing else.
+- **Rule:** a value saved in the console wins; without one `CONVERT_THREADS` counts. The page and
+  `GET /api/v1/installation` say which (`conversion.threads_source`: `console` or `environment`,
+  additive, with `threads_environment` and `threads_max`). The other converter values stay read only
+  and come from the environment.
+- **When it applies:** from the next file the ingest worker converts, without a restart. A file
+  being converted finishes with the value it started with. The converter process is then started
+  again with the new value and loads its models once more (about a minute, only when the value
+  changed). Unless `CONVERT_CPU_LIMIT_SECONDS` is set, the CPU limit per file follows the new value
+  (`CONVERT_TIMEOUT_SECONDS × threads × 1.2`).
+- **Warning, not refusal:** documents converted at the same time × threads above the cores is
+  saved and the page warns, before saving and after. The cores are information.
+- **Fail-loud:** the worker reads the value before every file (one database read). If it cannot be
+  read, or a stored value is not a whole number within 1..64 (a row changed by hand,
+  `installation_setting_invalid`), the file fails and the log says `convert_threads_unreadable`;
+  the environment's value is not used instead.
+- **To do:** run the migration (`alembic upgrade heads`, new table `installation_settings`, no
+  rows). Nothing changes until somebody saves a value. Downgrade drops the table and with it a
+  saved value; `CONVERT_THREADS` counts again.
+
 ## 2026-12-17 · FOLLOWUP-337 · Converter threads, a CPU limit that follows them, a layout time for PDFs
 
 - **New:** `CONVERT_THREADS` (4): threads of one converter process (torch, OpenMP/MKL/OpenBLAS,

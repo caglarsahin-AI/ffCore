@@ -209,9 +209,13 @@ service never holds the page:
 - **Document conversion (FOLLOWUP-337):** `CONVERT_THREADS`, the CPU limit per file and whether it
   is set or computed, the layout read's time on a text-layer PDF, the time per file, and documents
   converted at the same time × threads against the cores the backend container sees (the worker's
-  container may be limited differently). Above the cores a warning says to lower `CONVERT_THREADS`;
+  container may be limited differently). Above the cores a warning says to lower the thread count;
   the cores are information, nothing is chosen from them. The values come from the environment
-  (`docs/bilgi-tabani.md`, "Converter limits").
+  (`docs/bilgi-tabani.md`, "Converter limits"), except the thread count (FOLLOWUP-339): next to it
+  the page says whether it is set in the console or comes from the environment, and a superadmin
+  with write access changes it here (1 to 64, a warning before saving a sum above the cores) or
+  returns to the environment's value. It applies from the next file the ingest worker converts,
+  without a restart. Everybody else sees the value and its source only.
 
 The page shows no address, key or connection string.
 
