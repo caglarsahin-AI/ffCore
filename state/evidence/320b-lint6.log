@@ -1,0 +1,21 @@
+B905 `zip()` without an explicit `strict=` parameter
+   --> ffcore/knowledge/ahead.py:151:72
+    |
+149 |         self._pending.clear()
+150 |         results = await asyncio.gather(*(task for _, task in pending), return_exceptions=True)
+151 |         return [(self._items[index], result) for (index, _), result in zip(pending, results)]
+    |                                                                        ^^^^^^^^^^^^^^^^^^^^^
+152 |
+153 |     async def __aenter__(self) -> "Ahead[T]":
+    |
+help: Add explicit value for parameter `strict=`
+    |
+150 |         results = await asyncio.gather(*(task for _, task in pending), return_exceptions=True)
+    -         return [(self._items[index], result) for (index, _), result in zip(pending, results)]
+151 +         return [(self._items[index], result) for (index, _), result in zip(pending, results, strict=False)]
+152 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+Found 1 error.
+1 unsafe fix available with `--fix --unsafe-fixes`.

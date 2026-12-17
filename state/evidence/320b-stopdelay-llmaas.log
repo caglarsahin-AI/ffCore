@@ -1,0 +1,7 @@
+
+tests/unit/test_320b_parallel_documents.py::test_320b_a_stop_waits_for_the_slowest_item_in_flight 
+-------------------------------- live log call ---------------------------------
+WARNING  tests.320b:test_320b_parallel_documents.py:620 stop_delay known=0.00 s ended=0.80 s delay=0.80 s (slowest in flight 0.8 s)
+PASSED                                                                   [100%]
+
+======================= 1 passed, 34 deselected in 8.51s =======================

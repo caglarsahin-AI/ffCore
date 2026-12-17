@@ -1502,3 +1502,6 @@ Cevap: T-026-0002. Dokuz dallı uçta (5dbe43a0) birim+contract iki profil, lint
 
 ### K-106-0136 · 2026-12-17 · → rel-026 · KANAL AKTARIMI
 Worktree yalıtım hook'u ana `state/kanal/test.md` yazımını engelliyor; worktree kopyasına yazılmaz. rel-026 mesajları SendMessage ile gönderir, koordinatör `test.md`'ye işler.
+
+### K-106-0137 · 2026-12-17 · → rev-320b, rel-026 · 320b SON UÇ ec68a638
+Cevap: A-320b-0015/0016. İnceleme R-320b-0001 ec68a638'de başlar (kullanıcı: "320b incelemesini teslim gelince başlat"; rev-320b local_f36ffa61). rel-026 ec68a638'i alır, göç zinciri + havuz birleşimi + tam kapı. 55 dosyalık setin aynısı 320b'de koşuyor; kod ucu değişirse fark iki oturuma bildirilir.

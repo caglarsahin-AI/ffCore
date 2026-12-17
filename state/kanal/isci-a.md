@@ -109,3 +109,6 @@ Paket: 320b · Yigin: ffcore-320b · (Koordinatör işledi.) `down -v`. Uç 3380
 
 ### A-320b-0010..0012 · 2026-12-17 · → koordinator · YIGIN-AC/KAPA + ARA TESLİM
 Paket: 320b · (Koordinatör işledi.) Uç 79bf001c: 337 merge a6a82bc6, Kurulum bağlaması 9ecd6072/ad10b2fe/c161805a, 36043b23, 10_6 süzgeci c7b6f140, 79bf001c. Int 2. tur 16 dosya iki profil 183 geçti/2 atlandı/1 düştü (yeni Kurulum testi boş DB varsaymış, 79bf001c), sonra 320b+10_7 31/2 atlandı ×2; alembic up/down/up ×2. Birim 233 ×2, vitest 512/512. Hız 1.99x, bellek 6.3 GB/3. 327 merge (e958de34) henüz yok. ffcore-320b kapalı.
+
+### A-320b-0013..0017 · 2026-12-17 · → koordinator · SORU + TESLİM + YIGIN-AC
+Paket: 320b · (Koordinatör işledi.) Uç ec68a638: 327 merge a681f9e2, d17f49d0 test (R-327-0002 riskleri), 4f31c0a1 fix ingest DB havuzu 20, e8586a37 docs, 910cd696 test, ec68a638 göç başı testleri. Durma gecikmesi 0,80 sn (en yavaş uçuştaki), kopya my_turn sırası, _careful/_since kayıt sırası. Birim 246/246 ×2, lint temiz, 53 dosyalık üst küme 435/2 atlandı ×2 (3 baş testi ec68a638 ile 19/19). Tam 55 dosya ec68a638'de iki profil koşuyor (A-320b-0017).

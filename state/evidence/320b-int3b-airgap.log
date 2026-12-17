@@ -1,0 +1,407 @@
+................................................F.....                   [100%]
+=================================== FAILURES ===================================
+____________ test_320b_infrastructure_errors_in_a_row_stop_the_run _____________
+
+src_world = {'settings': Settings(deploy_profile='airgap', inference_backend='ollama', offline=False, database_url=SecretStr('****...or0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_320b_infrastructure_error0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_843f441638ce) at 0x7fd21c4840e0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fd23c38ec90>
+
+>   ???
+E   AssertionError: assert 8 == 7
+E    +  where 8 = len([{'code': 'embedding_failed', 'external_id': 'b00.md', 'detail': 'EmbeddingFailed'}, {'code': 'embedding_failed', 'ext...ed'}, {'code': 'run_stopped', 'external_id': 'b05.md', 'detail': '5 errors in a row stopped the run before gold'}, ...])
+
+tests/integration/test_320b_parallel_documents.py:349: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 16:27:12,530 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 16:27:12,856 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=226
+2026-12-17 16:27:12,859 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 16:27:13,159 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=179
+2026-12-17 16:27:13,162 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 16:27:13,451 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=214
+2026-12-17 16:27:13,455 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 16:27:13,760 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=200
+2026-12-17 16:27:13,857 INFO ffcore.access access method=POST path=/api/v1/projects/9ec14edc-3138-4d83-aaae-92b86c513092/knowledge-bases status=201 ms=93
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=226
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=179
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=214
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=200
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9ec14edc-3138-4d83-aaae-92b86c513092/knowledge-bases status=201 ms=93
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 16:27:13,975 INFO ffcore.access access method=POST path=/api/v1/projects/9ec14edc-3138-4d83-aaae-92b86c513092/data-sources status=201 ms=112
+2026-12-17 16:27:14,058 INFO ffcore.access access method=POST path=/api/v1/projects/9ec14edc-3138-4d83-aaae-92b86c513092/data-sources/142287e7-95f9-41fb-8c2d-82cb475da4a1/sync status=202 ms=79
+2026-12-17 16:27:14,297 INFO ffcore.sources source_raw source=142287e7-95f9-41fb-8c2d-82cb475da4a1 run=56935638-87af-4851-baa8-07c891357c3a status=completed listed=14 added=14 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-17 16:27:14,483 WARNING ffcore.knowledge.ingest embed_group_failed group=melnegnlfhjd texts=1 error=EmbeddingFailed; each document asks alone
+2026-12-17 16:27:14,551 ERROR ffcore.sources source_silver_failed source=142287e7-95f9-41fb-8c2d-82cb475da4a1 item=dde48aaf-e859-417a-98e1-7a79d2cbd6e8
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+2026-12-17 16:27:14,561 WARNING ffcore.knowledge.ingest embed_group_failed group=kndkpkohlonb texts=1 error=EmbeddingFailed; each document asks alone
+2026-12-17 16:27:14,595 ERROR ffcore.sources source_silver_failed source=142287e7-95f9-41fb-8c2d-82cb475da4a1 item=c174ebbd-0233-4a60-b996-979060b45003
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+2026-12-17 16:27:14,601 WARNING ffcore.knowledge.ingest embed_group_failed group=eadcelahpjob texts=1 error=EmbeddingFailed; each document asks alone
+2026-12-17 16:27:14,651 ERROR ffcore.sources source_silver_failed source=142287e7-95f9-41fb-8c2d-82cb475da4a1 item=eae68821-62db-4cc3-962a-632175d83dec
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+2026-12-17 16:27:14,662 WARNING ffcore.knowledge.ingest embed_group_failed group=fdiciiodfeog texts=1 error=EmbeddingFailed; each document asks alone
+2026-12-17 16:27:14,724 ERROR ffcore.sources source_silver_failed source=142287e7-95f9-41fb-8c2d-82cb475da4a1 item=ff854693-5c77-4bf4-b846-702c574dcfd8
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+2026-12-17 16:27:14,732 WARNING ffcore.knowledge.ingest embed_group_failed group=ieihmmpdolnd texts=1 error=EmbeddingFailed; each document asks alone
+2026-12-17 16:27:14,778 ERROR ffcore.sources source_silver_failed source=142287e7-95f9-41fb-8c2d-82cb475da4a1 item=8bd9daea-98d0-4d09-878e-f4e60dbc9f6f
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+2026-12-17 16:27:14,852 ERROR ffcore.sources source_layer_failed source=142287e7-95f9-41fb-8c2d-82cb475da4a1 run=fee78399-44c0-47c0-b21e-e773f7506363
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1241, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1394, in _silver
+    await window.take(runner, after)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 250, in take
+    await runner.feed(self.put, after, self._stopped_after)
+  File "/work/backend/ffcore/knowledge/ahead.py", line 181, in feed
+    await give(item, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 275, in put
+    await self.drain()
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 306, in drain
+    await self._recorded(key, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 226, in _recorded
+    await self._record(key, outcome)
+  File "/work/backend/ffcore/sources/engine.py", line 1348, in record
+    raise SourceError(code, f"{progress.in_a_row} documents in a row")
+ffcore.sources.base.SourceError: embedding_failed: 5 documents in a row
+2026-12-17 16:27:14,945 INFO ffcore.access access method=GET path=/api/v1/projects/9ec14edc-3138-4d83-aaae-92b86c513092/data-sources/142287e7-95f9-41fb-8c2d-82cb475da4a1/runs status=200 ms=68
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9ec14edc-3138-4d83-aaae-92b86c513092/data-sources status=201 ms=112
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9ec14edc-3138-4d83-aaae-92b86c513092/data-sources/142287e7-95f9-41fb-8c2d-82cb475da4a1/sync status=202 ms=79
+INFO     ffcore.sources:engine.py:528 source_raw source=142287e7-95f9-41fb-8c2d-82cb475da4a1 run=56935638-87af-4851-baa8-07c891357c3a status=completed listed=14 added=14 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+WARNING  ffcore.knowledge.ingest:embed_group.py:92 embed_group_failed group=melnegnlfhjd texts=1 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=142287e7-95f9-41fb-8c2d-82cb475da4a1 item=dde48aaf-e859-417a-98e1-7a79d2cbd6e8
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:92 embed_group_failed group=kndkpkohlonb texts=1 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=142287e7-95f9-41fb-8c2d-82cb475da4a1 item=c174ebbd-0233-4a60-b996-979060b45003
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:92 embed_group_failed group=eadcelahpjob texts=1 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=142287e7-95f9-41fb-8c2d-82cb475da4a1 item=eae68821-62db-4cc3-962a-632175d83dec
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:92 embed_group_failed group=fdiciiodfeog texts=1 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=142287e7-95f9-41fb-8c2d-82cb475da4a1 item=ff854693-5c77-4bf4-b846-702c574dcfd8
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:92 embed_group_failed group=ieihmmpdolnd texts=1 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=142287e7-95f9-41fb-8c2d-82cb475da4a1 item=8bd9daea-98d0-4d09-878e-f4e60dbc9f6f
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+ERROR    ffcore.sources:engine.py:1258 source_layer_failed source=142287e7-95f9-41fb-8c2d-82cb475da4a1 run=fee78399-44c0-47c0-b21e-e773f7506363
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1241, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1394, in _silver
+    await window.take(runner, after)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 250, in take
+    await runner.feed(self.put, after, self._stopped_after)
+  File "/work/backend/ffcore/knowledge/ahead.py", line 181, in feed
+    await give(item, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 275, in put
+    await self.drain()
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 306, in drain
+    await self._recorded(key, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 226, in _recorded
+    await self._record(key, outcome)
+  File "/work/backend/ffcore/sources/engine.py", line 1348, in record
+    raise SourceError(code, f"{progress.in_a_row} documents in a row")
+ffcore.sources.base.SourceError: embedding_failed: 5 documents in a row
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/9ec14edc-3138-4d83-aaae-92b86c513092/data-sources/142287e7-95f9-41fb-8c2d-82cb475da4a1/runs status=200 ms=68
+=============================== warnings summary ===============================
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_320b_parallel_documents.py::test_320b_infrastructure_errors_in_a_row_stop_the_run
+1 failed, 53 passed, 6 warnings in 418.90s (0:06:58)

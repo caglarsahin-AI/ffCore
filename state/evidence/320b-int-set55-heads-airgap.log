@@ -1,0 +1,8 @@
+...................                                                      [100%]
+=============================== warnings summary ===============================
+tests/integration/test_263_source_text_filter.py: 24 warnings
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+19 passed, 24 warnings in 124.13s (0:02:04)

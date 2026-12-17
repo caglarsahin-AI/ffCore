@@ -1,0 +1,25 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+_______ test_337_installation_says_the_converter_settings_and_their_sum ________
+
+    def test_337_installation_says_the_converter_settings_and_their_sum():
+        settings = _settings(convert_threads=6)
+>       out = installation.conversion_out(settings, cores=20, parallel_documents=1)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: conversion_out() got an unexpected keyword argument 'parallel_documents'
+
+tests/unit/test_337_converter_limits.py:600: TypeError
+___ test_320b_installation_counts_the_widest_sources_documents_times_threads ___
+
+    def test_320b_installation_counts_the_widest_sources_documents_times_threads():
+        """K-106-0097 (2): documents at once is the largest parallel_documents of the active sources;
+        the sum and the warning follow it."""
+>       out = installation.conversion_out(_settings(convert_threads=6), cores=16, parallel_documents=3)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: conversion_out() got an unexpected keyword argument 'parallel_documents'
+
+tests/unit/test_337_converter_limits.py:623: TypeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_337_converter_limits.py::test_337_installation_says_the_converter_settings_and_their_sum
+FAILED tests/unit/test_337_converter_limits.py::test_320b_installation_counts_the_widest_sources_documents_times_threads
+2 failed, 1 passed, 29 deselected in 2.48s

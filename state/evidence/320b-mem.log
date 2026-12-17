@@ -1,0 +1,59 @@
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+SZL-2023-019_yazilim-lisans.pdf {'status': 'converted', 'method': 'docling@2.125.0', 'seconds': 80.7, 'chars': 4687, 'worker_peak_rss_kib': 1792044, 'worker_rss_kib': 1488036}
+SZL-2025-003_temizlik-hizmet.docx {'status': 'converted', 'method': 'docling@2.125.0', 'seconds': 0.1, 'chars': 2624, 'worker_peak_rss_kib': 1792044, 'worker_rss_kib': 1489316}
+tarama.pdf {'status': 'error', 'method': 'paddle_tr', 'seconds': 0.4, 'chars': 0, 'worker_peak_rss_kib': 1792044, 'worker_rss_kib': 1534768}
+buyuk.xlsx {'status': 'skipped_out_of_scope', 'method': 'skip_scope', 'seconds': 0.0, 'chars': 0, 'worker_peak_rss_kib': 1792044, 'worker_rss_kib': 1534768}
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+three {'processes': 3, 'peaks_kib': [139344, 187936, 1903724], 'sum_peak_kib': 2231004, 'seconds': 64.4}
+{
+  "files": {
+    "SZL-2023-019_yazilim-lisans.pdf": {
+      "status": "converted",
+      "method": "docling@2.125.0",
+      "seconds": 80.7,
+      "chars": 4687,
+      "worker_peak_rss_kib": 1792044,
+      "worker_rss_kib": 1488036
+    },
+    "SZL-2025-003_temizlik-hizmet.docx": {
+      "status": "converted",
+      "method": "docling@2.125.0",
+      "seconds": 0.1,
+      "chars": 2624,
+      "worker_peak_rss_kib": 1792044,
+      "worker_rss_kib": 1489316
+    },
+    "tarama.pdf": {
+      "status": "error",
+      "method": "paddle_tr",
+      "seconds": 0.4,
+      "chars": 0,
+      "worker_peak_rss_kib": 1792044,
+      "worker_rss_kib": 1534768
+    },
+    "buyuk.xlsx": {
+      "status": "skipped_out_of_scope",
+      "method": "skip_scope",
+      "seconds": 0.0,
+      "chars": 0,
+      "worker_peak_rss_kib": 1792044,
+      "worker_rss_kib": 1534768
+    }
+  },
+  "parent_rss_kib_start": 235448,
+  "one_worker_peak_rss_kib": 1792044,
+  "three": {
+    "processes": 3,
+    "peaks_kib": [
+      139344,
+      187936,
+      1903724
+    ],
+    "sum_peak_kib": 2231004,
+    "seconds": 64.4
+  },
+  "parent_peak_rss_kib": 256412
+}

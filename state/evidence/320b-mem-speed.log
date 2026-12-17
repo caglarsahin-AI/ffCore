@@ -1,0 +1,42 @@
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+1 {'seconds': 415.5, 'per_file_s': 34.63, 'statuses': ['converted'], 'process_peaks_kib': [2790816], 'sum_peaks_kib': 2790816}
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+3 {'seconds': 209.2, 'per_file_s': 17.43, 'statuses': ['converted'], 'process_peaks_kib': [2149496, 2043084, 2110904], 'sum_peaks_kib': 6303484}
+{
+  "cpus": 7,
+  "files": 12,
+  "warm_1_s": 38.0,
+  "pool_1": {
+    "seconds": 415.5,
+    "per_file_s": 34.63,
+    "statuses": [
+      "converted"
+    ],
+    "process_peaks_kib": [
+      2790816
+    ],
+    "sum_peaks_kib": 2790816
+  },
+  "warm_3_s": 109.3,
+  "pool_3": {
+    "seconds": 209.2,
+    "per_file_s": 17.43,
+    "statuses": [
+      "converted"
+    ],
+    "process_peaks_kib": [
+      2149496,
+      2043084,
+      2110904
+    ],
+    "sum_peaks_kib": 6303484
+  },
+  "speedup_3_over_1": 1.99,
+  "parent_peak_rss_kib": 41340
+}

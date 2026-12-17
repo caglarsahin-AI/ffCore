@@ -1,0 +1,38 @@
+E       AssertionError: assert {'indexed', 'skipped'} == {'indexed'}
+E         
+E         Extra items in the left set:
+E         'skipped'
+E         Use -v to get more diff
+documents  = {'b00.md': ('indexed', '', None, '2882947217afc7a8d7252f07eae44cf4ead9dc8fe33e40a75794e690b66376c0'), 'b01.md': ('inde...31c17429e1'), 'b03.md': ('indexed', '', None, 'fd98d24070ab39eca8b05f24ee62a6dcd5cf1273198b7fd7ce732264f10eefd7'), ...}
+E       AssertionError: assert {'indexed', 'skipped'} == {'indexed'}
+E         
+E         Extra items in the left set:
+E         'skipped'
+E         Use -v to get more diff
+documents  = {'c02.md': ('skipped', '', 'c01.md', '18973c97fa36e99304caa4ba0abf9db50e1080d7936385334c7a875ded062e3b'), 'c01.md': ('...cda96249a6'), 'b00.md': ('indexed', '', None, '2882947217afc7a8d7252f07eae44cf4ead9dc8fe33e40a75794e690b66376c0'), ...}
+E       AssertionError: assert (13 == (14 - 1) and {'indexed', 'skipped'} == {'indexed'}
+E        +  where 13 = len({'b00.md': ('indexed', '', None, '2882947217afc7a8d7252f07eae44cf4ead9dc8fe33e40a75794e690b66376c0'), 'b01.md': ('inde...31c17429e1'), 'b03.md': ('indexed', '', None, 'fd98d24070ab39eca8b05f24ee62a6dcd5cf1273198b7fd7ce732264f10eefd7'), ...})
+E        +  and   14 = len({'b00.md': '# Belge 0\n\nBu belge kurum içi süreçleri anlatır ve her adımın sorumlusunu açıkça belirtir. Başvurular ya...mlusunu açıkça belirtir. Başvurular yazılı yapılır, yanıt süresi on iş günüdür ve kayıt altına alınır. isaret3x ', ...})
+E         
+E         Extra items in the left set:
+E         'skipped'
+E         Use -v to get more diff)
+documents  = {'b00.md': ('indexed', '', None, '2882947217afc7a8d7252f07eae44cf4ead9dc8fe33e40a75794e690b66376c0'), 'b01.md': ('inde...31c17429e1'), 'b03.md': ('indexed', '', None, 'fd98d24070ab39eca8b05f24ee62a6dcd5cf1273198b7fd7ce732264f10eefd7'), ...}
+E       AssertionError: assert {'indexed', 'skipped'} == {'indexed'}
+E         
+E         Extra items in the left set:
+E         'skipped'
+E         Use -v to get more diff
+documents  = {'b00.md': ('indexed', '', None, '2882947217afc7a8d7252f07eae44cf4ead9dc8fe33e40a75794e690b66376c0'), 'b01.md': ('inde...31c17429e1'), 'b03.md': ('indexed', '', None, 'fd98d24070ab39eca8b05f24ee62a6dcd5cf1273198b7fd7ce732264f10eefd7'), ...}
+E       AssertionError: assert {'indexed', 'skipped'} == {'indexed'}
+E         
+E         Extra items in the left set:
+E         'skipped'
+E         Use -v to get more diff
+documents  = {'b02.md': ('indexed', '', None, 'e2b64e053e1e533bb687ecf18527633fd3826745a1a74305fbe88c31c17429e1'), 'b01.md': ('inde...90b66376c0'), 'b04.md': ('indexed', '', None, '249de3fa2016efe2a42db1398ffb9ad8d776be30c6cb020d696e90cda96249a6'), ...}
+FAILED tests/integration/test_320b_parallel_documents.py::test_320b_a_copy_decided_side_by_side_is_the_one_of_one_at_a_time
+FAILED tests/integration/test_320b_parallel_documents.py::test_320b_a_failing_document_fails_alone
+FAILED tests/integration/test_320b_parallel_documents.py::test_320b_a_document_over_its_time_gives_up_its_turn
+FAILED tests/integration/test_320b_parallel_documents.py::test_320b_slices_go_on_where_they_stood
+FAILED tests/integration/test_320b_parallel_documents.py::test_320b_the_group_wait_still_bounds_a_silver_group
+5 failed, 13 passed in 135.10s (0:02:15)

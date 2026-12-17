@@ -1,0 +1,901 @@
+...........F..........................................FFF.....F......... [ 77%]
+...............F.....                                                    [100%]
+=================================== FAILURES ===================================
+____ test_327_a_big_document_is_not_embedded_in_the_time_of_the_one_before _____
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...ot0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_327_a_big_document_is_not0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_8838acf10da1) at 0x7fea606f9cd0>
+requests = <tests.integration.test_327_group_embedding.Requests object at 0x7fea6048a2a0>
+
+    def test_327_a_big_document_is_not_embedded_in_the_time_of_the_one_before(src_world, pg, requests):
+        """MINOR-1: gold embeds ahead within the first document's own time. A document whose texts do
+        not fit what is left of the group is not taken ahead: it is embedded in its own group."""
+        w = src_world
+        files = {f"b{n:02d}.md": document_text(f"Belge {n}", f"isaret{n}x") for n in range(3)}
+        files["b01.md"] = "\n\n".join(document_text(f"Bolum {n}", f"buyuk{n}x") for n in range(12))
+        write_tree(w["root"], files)
+        source = create_fs_source(w, schedule={"kind": "manual"})
+        sync(w, source["id"])
+        drain(w)
+        drop_vectors(pg, w)
+        requests.sizes.clear()
+        requests.texts.clear()
+        w["settings"] = w["settings"].model_copy(update={"embed_batch_size": 4})
+        report = rebuild(w, "gold")
+        assert (report.documents, report.failed) == (3, 0)
+    
+        def big(texts):
+            return [("buyuk" in t) for t in texts]
+    
+        # The small document before it goes alone, never with the big one's texts.
+>       assert not any(big(requests.texts[0])), requests.sizes
+E       AssertionError: [4, 2, 2]
+E       assert not True
+E        +  where True = any([True, True, True, True])
+E        +    where [True, True, True, True] = <function test_327_a_big_document_is_not_embedded_in_the_time_of_the_one_before.<locals>.big at 0x7fea6042cd60>(['Kaynak › b01.md › Bolum 0 · Bolum 1\n\nBu belge kurum içi süreçleri anlatır ve her adımın sorumlusunu açıkça belirti...ın sorumlusunu açıkça belirtir. Başvurular yazılı yapılır, yanıt süresi on iş günüdür ve kayıt altına alınır. buyuk7x'])
+
+tests/integration/test_327_group_embedding.py:299: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 15:46:38,415 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:46:38,690 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=165
+2026-12-17 15:46:38,692 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:46:38,944 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=170
+2026-12-17 15:46:38,948 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:46:39,196 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=156
+2026-12-17 15:46:39,201 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:46:39,480 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=185
+2026-12-17 15:46:39,602 INFO ffcore.access access method=POST path=/api/v1/projects/4870da76-2949-4449-a8f5-ad72265fc428/knowledge-bases status=201 ms=116
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=165
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=170
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=156
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=185
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/4870da76-2949-4449-a8f5-ad72265fc428/knowledge-bases status=201 ms=116
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 15:46:39,728 INFO ffcore.access access method=POST path=/api/v1/projects/4870da76-2949-4449-a8f5-ad72265fc428/data-sources status=201 ms=115
+2026-12-17 15:46:39,838 INFO ffcore.access access method=POST path=/api/v1/projects/4870da76-2949-4449-a8f5-ad72265fc428/data-sources/990dbf13-d82f-4328-a152-cc82c8682afa/sync status=202 ms=97
+2026-12-17 15:46:40,013 INFO ffcore.sources source_raw source=990dbf13-d82f-4328-a152-cc82c8682afa run=2ffa590c-9099-42e2-8e65-77706a4633a3 status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-17 15:46:40,279 INFO ffcore.knowledge.ingest gold document=2fff1814-1ad1-484a-ae82-b73e3764ca7d reused=0 embedded=1
+2026-12-17 15:46:40,356 INFO ffcore.knowledge.ingest gold document=0dde9554-1126-4fdd-b88b-aba774a7740b reused=0 embedded=1
+2026-12-17 15:46:40,390 INFO ffcore.knowledge.ingest gold document=574cd984-acf9-4ad0-b75f-682f0e13c852 reused=0 embedded=6
+2026-12-17 15:46:40,785 INFO ffcore.knowledge.ingest gold document=574cd984-acf9-4ad0-b75f-682f0e13c852 reused=0 embedded=6
+2026-12-17 15:46:40,836 INFO ffcore.knowledge.ingest gold document=0dde9554-1126-4fdd-b88b-aba774a7740b reused=0 embedded=1
+2026-12-17 15:46:40,838 INFO ffcore.knowledge.ingest gold document=2fff1814-1ad1-484a-ae82-b73e3764ca7d reused=0 embedded=1
+2026-12-17 15:46:40,839 INFO ffcore.knowledge.ingest reindex gold kb=466b3a35-2c83-414f-a6ac-604030220c89 reused=0 embedded=8 failed=0
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/4870da76-2949-4449-a8f5-ad72265fc428/data-sources status=201 ms=115
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/4870da76-2949-4449-a8f5-ad72265fc428/data-sources/990dbf13-d82f-4328-a152-cc82c8682afa/sync status=202 ms=97
+INFO     ffcore.sources:engine.py:528 source_raw source=990dbf13-d82f-4328-a152-cc82c8682afa run=2ffa590c-9099-42e2-8e65-77706a4633a3 status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=2fff1814-1ad1-484a-ae82-b73e3764ca7d reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=0dde9554-1126-4fdd-b88b-aba774a7740b reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=574cd984-acf9-4ad0-b75f-682f0e13c852 reused=0 embedded=6
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=574cd984-acf9-4ad0-b75f-682f0e13c852 reused=0 embedded=6
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=0dde9554-1126-4fdd-b88b-aba774a7740b reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=2fff1814-1ad1-484a-ae82-b73e3764ca7d reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1471 reindex gold kb=466b3a35-2c83-414f-a6ac-604030220c89 reused=0 embedded=8 failed=0
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-17 15:46:43,136 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+________ test_04_8_five_errors_in_a_row_end_the_run_and_leave_the_rest _________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...ow0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_04_8_five_errors_in_a_row0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_8838acf10da1) at 0x7fea282bf110>
+switch = <tests.integration.test_04_8_load_robustness.Switch object at 0x7fe9d4474e90>
+
+    def test_04_8_five_errors_in_a_row_end_the_run_and_leave_the_rest(src_world, pg, switch):
+        w = src_world
+        switch.on = "store"
+        source, (_, silver) = load(w, 8)
+        assert silver == {"status": "failed", "error": "vector_store_error"}
+        run = next(r for r in runs(w, source["id"]) if r["layer"] == "silver")
+>       assert (run["status"], run["error"], run["listed"]) == ("failed", "vector_store_error", 5)
+E       AssertionError: assert ('failed', 'v...ore_error', 7) == ('failed', 'v...ore_error', 5)
+E         
+E         At index 2 diff: 7 != 5
+E         Use -v to get more diff
+
+tests/integration/test_04_8_load_robustness.py:174: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 15:53:04,064 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:53:04,447 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=248
+2026-12-17 15:53:04,454 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:53:04,833 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=235
+2026-12-17 15:53:04,837 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:53:05,212 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=226
+2026-12-17 15:53:05,216 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:53:05,693 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=262
+2026-12-17 15:53:05,827 INFO ffcore.access access method=POST path=/api/v1/projects/4e2d0da9-02cb-4e80-9055-b4160b12093e/knowledge-bases status=201 ms=129
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=248
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=235
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=226
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=262
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/4e2d0da9-02cb-4e80-9055-b4160b12093e/knowledge-bases status=201 ms=129
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 15:53:05,991 INFO ffcore.access access method=POST path=/api/v1/projects/4e2d0da9-02cb-4e80-9055-b4160b12093e/data-sources status=201 ms=156
+2026-12-17 15:53:06,092 INFO ffcore.access access method=PUT path=/api/v1/projects/4e2d0da9-02cb-4e80-9055-b4160b12093e/data-sources/73d4127c-a7ef-4893-bb99-4650565c9559/acl-mappings status=200 ms=93
+2026-12-17 15:53:06,219 INFO ffcore.access access method=POST path=/api/v1/projects/4e2d0da9-02cb-4e80-9055-b4160b12093e/data-sources/73d4127c-a7ef-4893-bb99-4650565c9559/sync status=202 ms=122
+2026-12-17 15:53:06,494 INFO ffcore.sources source_raw source=73d4127c-a7ef-4893-bb99-4650565c9559 run=86f0b665-a1ca-4ed5-a988-cac53bce42a6 status=completed listed=8 added=8 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-17 15:53:06,780 ERROR ffcore.knowledge.ingest gold document=4346f0f3-ec09-475e-b7d0-e55cfb74856f publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:06,858 ERROR ffcore.knowledge.ingest gold document=7bdb04d5-01eb-47bd-9f25-3caf38dc3156 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:06,932 ERROR ffcore.knowledge.ingest gold document=71795c18-fcae-4aea-8200-2099aecacc42 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:07,001 ERROR ffcore.knowledge.ingest gold document=e3991453-ac6d-4451-8788-24c2e8a53517 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:07,071 ERROR ffcore.knowledge.ingest gold document=1ca7e805-085a-41ab-afd4-e89713c169f8 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:07,119 ERROR ffcore.sources source_layer_failed source=73d4127c-a7ef-4893-bb99-4650565c9559 run=72e8fbaf-3a14-482b-a7dd-287c6130fc07
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1241, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1394, in _silver
+    await window.take(runner, after)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 250, in take
+    await runner.feed(self.put, after, self._stopped_after)
+  File "/work/backend/ffcore/knowledge/ahead.py", line 181, in feed
+    await give(item, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 275, in put
+    await self.drain()
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 306, in drain
+    await self._recorded(key, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 226, in _recorded
+    await self._record(key, outcome)
+  File "/work/backend/ffcore/sources/engine.py", line 1348, in record
+    raise SourceError(code, f"{progress.in_a_row} documents in a row")
+ffcore.sources.base.SourceError: vector_store_error: 5 documents in a row
+2026-12-17 15:53:07,247 INFO ffcore.access access method=GET path=/api/v1/projects/4e2d0da9-02cb-4e80-9055-b4160b12093e/data-sources/73d4127c-a7ef-4893-bb99-4650565c9559/runs status=200 ms=89
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/4e2d0da9-02cb-4e80-9055-b4160b12093e/data-sources status=201 ms=156
+INFO     ffcore.access:logging.py:263 access method=PUT path=/api/v1/projects/4e2d0da9-02cb-4e80-9055-b4160b12093e/data-sources/73d4127c-a7ef-4893-bb99-4650565c9559/acl-mappings status=200 ms=93
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/4e2d0da9-02cb-4e80-9055-b4160b12093e/data-sources/73d4127c-a7ef-4893-bb99-4650565c9559/sync status=202 ms=122
+INFO     ffcore.sources:engine.py:528 source_raw source=73d4127c-a7ef-4893-bb99-4650565c9559 run=86f0b665-a1ca-4ed5-a988-cac53bce42a6 status=completed listed=8 added=8 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=4346f0f3-ec09-475e-b7d0-e55cfb74856f publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=7bdb04d5-01eb-47bd-9f25-3caf38dc3156 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=71795c18-fcae-4aea-8200-2099aecacc42 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=e3991453-ac6d-4451-8788-24c2e8a53517 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=1ca7e805-085a-41ab-afd4-e89713c169f8 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.sources:engine.py:1258 source_layer_failed source=73d4127c-a7ef-4893-bb99-4650565c9559 run=72e8fbaf-3a14-482b-a7dd-287c6130fc07
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1241, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1394, in _silver
+    await window.take(runner, after)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 250, in take
+    await runner.feed(self.put, after, self._stopped_after)
+  File "/work/backend/ffcore/knowledge/ahead.py", line 181, in feed
+    await give(item, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 275, in put
+    await self.drain()
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 306, in drain
+    await self._recorded(key, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 226, in _recorded
+    await self._record(key, outcome)
+  File "/work/backend/ffcore/sources/engine.py", line 1348, in record
+    raise SourceError(code, f"{progress.in_a_row} documents in a row")
+ffcore.sources.base.SourceError: vector_store_error: 5 documents in a row
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/4e2d0da9-02cb-4e80-9055-b4160b12093e/data-sources/73d4127c-a7ef-4893-bb99-4650565c9559/runs status=200 ms=89
+_______________ test_04_8_a_rebuild_stops_by_the_same_rule[gold] _______________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****..._t0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_04_8_a_rebuild_stops_by_t0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_8838acf10da1) at 0x7fea284c25a0>
+switch = <tests.integration.test_04_8_load_robustness.Switch object at 0x7fe9d47a9f70>
+layer = 'gold'
+
+    @pytest.mark.parametrize("layer", ["gold", "silver"])
+    def test_04_8_a_rebuild_stops_by_the_same_rule(src_world, pg, switch, layer):
+        w = src_world
+        source, _ = load(w, 7)
+        switch.on = "store"
+        with pytest.raises(ingest.ReindexStopped) as stopped:
+            rebuild(w, layer)
+        assert stopped.value.code == "vector_store_error"
+        count = sorted(status for _, status, _ in items(pg, source).values())
+>       assert count == ["failed"] * 5 + ["indexed"] * 2
+E       AssertionError: assert ['failed', 'f...'failed', ...] == ['failed', 'f...indexed', ...]
+E         
+E         At index 5 diff: 'failed' != 'indexed'
+E         Use -v to get more diff
+
+tests/integration/test_04_8_load_robustness.py:201: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 15:53:13,735 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:53:14,091 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=252
+2026-12-17 15:53:14,094 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:53:14,420 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=208
+2026-12-17 15:53:14,425 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:53:14,766 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=216
+2026-12-17 15:53:14,770 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:53:15,095 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=210
+2026-12-17 15:53:15,208 INFO ffcore.access access method=POST path=/api/v1/projects/9e61d2b6-a836-4b02-8361-f0612e0693fd/knowledge-bases status=201 ms=109
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=252
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=208
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=216
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=210
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9e61d2b6-a836-4b02-8361-f0612e0693fd/knowledge-bases status=201 ms=109
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 15:53:15,347 INFO ffcore.access access method=POST path=/api/v1/projects/9e61d2b6-a836-4b02-8361-f0612e0693fd/data-sources status=201 ms=131
+2026-12-17 15:53:15,429 INFO ffcore.access access method=PUT path=/api/v1/projects/9e61d2b6-a836-4b02-8361-f0612e0693fd/data-sources/bfc9a376-9063-4444-ba84-9ad2427f5ca0/acl-mappings status=200 ms=78
+2026-12-17 15:53:15,537 INFO ffcore.access access method=POST path=/api/v1/projects/9e61d2b6-a836-4b02-8361-f0612e0693fd/data-sources/bfc9a376-9063-4444-ba84-9ad2427f5ca0/sync status=202 ms=105
+2026-12-17 15:53:15,780 INFO ffcore.sources source_raw source=bfc9a376-9063-4444-ba84-9ad2427f5ca0 run=18aff817-55ec-4077-9a18-a69d17741819 status=completed listed=7 added=7 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-17 15:53:16,095 INFO ffcore.knowledge.ingest gold document=763fbd33-e784-4a46-a0f7-dcb4cd386094 reused=0 embedded=1
+2026-12-17 15:53:16,384 INFO ffcore.knowledge.ingest gold document=92a9cc80-43c9-455e-a387-8a40ec718421 reused=0 embedded=1
+2026-12-17 15:53:16,395 INFO ffcore.knowledge.ingest gold document=c53ee471-4cdf-401d-8492-0667a5c2ceab reused=0 embedded=1
+2026-12-17 15:53:16,415 INFO ffcore.knowledge.ingest gold document=33b4d759-e2b7-4859-82e7-53c9fbd10de9 reused=0 embedded=1
+2026-12-17 15:53:16,519 INFO ffcore.knowledge.ingest gold document=3b659c8c-1283-4180-af28-5a36ec941e09 reused=0 embedded=1
+2026-12-17 15:53:16,525 INFO ffcore.knowledge.ingest gold document=b75af7f6-3226-4e23-98fc-a683bb57bfc1 reused=0 embedded=1
+2026-12-17 15:53:16,528 INFO ffcore.knowledge.ingest gold document=bdff24a1-e2a4-4b62-b108-adbdd99d8cb3 reused=0 embedded=1
+2026-12-17 15:53:17,057 ERROR ffcore.knowledge.ingest gold document=763fbd33-e784-4a46-a0f7-dcb4cd386094 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:17,060 ERROR ffcore.knowledge.ingest gold document=92a9cc80-43c9-455e-a387-8a40ec718421 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:17,061 ERROR ffcore.knowledge.ingest reindex document=92a9cc80-43c9-455e-a387-8a40ec718421 code=vector_store_error error=DocumentFailed
+2026-12-17 15:53:17,061 ERROR ffcore.knowledge.ingest reindex document=763fbd33-e784-4a46-a0f7-dcb4cd386094 code=vector_store_error error=DocumentFailed
+2026-12-17 15:53:17,064 ERROR ffcore.knowledge.ingest gold document=33b4d759-e2b7-4859-82e7-53c9fbd10de9 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:17,065 ERROR ffcore.knowledge.ingest reindex document=33b4d759-e2b7-4859-82e7-53c9fbd10de9 code=vector_store_error error=DocumentFailed
+2026-12-17 15:53:17,273 ERROR ffcore.knowledge.ingest gold document=3b659c8c-1283-4180-af28-5a36ec941e09 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:17,275 ERROR ffcore.knowledge.ingest gold document=b75af7f6-3226-4e23-98fc-a683bb57bfc1 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:17,283 ERROR ffcore.knowledge.ingest gold document=c53ee471-4cdf-401d-8492-0667a5c2ceab publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:17,284 ERROR ffcore.knowledge.ingest reindex document=c53ee471-4cdf-401d-8492-0667a5c2ceab code=vector_store_error error=DocumentFailed
+2026-12-17 15:53:17,285 ERROR ffcore.knowledge.ingest reindex document=3b659c8c-1283-4180-af28-5a36ec941e09 code=vector_store_error error=DocumentFailed
+2026-12-17 15:53:17,397 ERROR ffcore.knowledge.ingest gold document=bdff24a1-e2a4-4b62-b108-adbdd99d8cb3 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:17,397 ERROR ffcore.knowledge.ingest reindex document=b75af7f6-3226-4e23-98fc-a683bb57bfc1 code=vector_store_error error=DocumentFailed
+2026-12-17 15:53:17,398 ERROR ffcore.knowledge.ingest reindex document=bdff24a1-e2a4-4b62-b108-adbdd99d8cb3 code=vector_store_error error=DocumentFailed
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9e61d2b6-a836-4b02-8361-f0612e0693fd/data-sources status=201 ms=131
+INFO     ffcore.access:logging.py:263 access method=PUT path=/api/v1/projects/9e61d2b6-a836-4b02-8361-f0612e0693fd/data-sources/bfc9a376-9063-4444-ba84-9ad2427f5ca0/acl-mappings status=200 ms=78
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9e61d2b6-a836-4b02-8361-f0612e0693fd/data-sources/bfc9a376-9063-4444-ba84-9ad2427f5ca0/sync status=202 ms=105
+INFO     ffcore.sources:engine.py:528 source_raw source=bfc9a376-9063-4444-ba84-9ad2427f5ca0 run=18aff817-55ec-4077-9a18-a69d17741819 status=completed listed=7 added=7 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=763fbd33-e784-4a46-a0f7-dcb4cd386094 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=92a9cc80-43c9-455e-a387-8a40ec718421 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=c53ee471-4cdf-401d-8492-0667a5c2ceab reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=33b4d759-e2b7-4859-82e7-53c9fbd10de9 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=3b659c8c-1283-4180-af28-5a36ec941e09 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=b75af7f6-3226-4e23-98fc-a683bb57bfc1 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=bdff24a1-e2a4-4b62-b108-adbdd99d8cb3 reused=0 embedded=1
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=763fbd33-e784-4a46-a0f7-dcb4cd386094 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=92a9cc80-43c9-455e-a387-8a40ec718421 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1541 reindex document=92a9cc80-43c9-455e-a387-8a40ec718421 code=vector_store_error error=DocumentFailed
+ERROR    ffcore.knowledge.ingest:ingest.py:1541 reindex document=763fbd33-e784-4a46-a0f7-dcb4cd386094 code=vector_store_error error=DocumentFailed
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=33b4d759-e2b7-4859-82e7-53c9fbd10de9 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1541 reindex document=33b4d759-e2b7-4859-82e7-53c9fbd10de9 code=vector_store_error error=DocumentFailed
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=3b659c8c-1283-4180-af28-5a36ec941e09 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=b75af7f6-3226-4e23-98fc-a683bb57bfc1 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=c53ee471-4cdf-401d-8492-0667a5c2ceab publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1541 reindex document=c53ee471-4cdf-401d-8492-0667a5c2ceab code=vector_store_error error=DocumentFailed
+ERROR    ffcore.knowledge.ingest:ingest.py:1541 reindex document=3b659c8c-1283-4180-af28-5a36ec941e09 code=vector_store_error error=DocumentFailed
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=bdff24a1-e2a4-4b62-b108-adbdd99d8cb3 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1541 reindex document=b75af7f6-3226-4e23-98fc-a683bb57bfc1 code=vector_store_error error=DocumentFailed
+ERROR    ffcore.knowledge.ingest:ingest.py:1541 reindex document=bdff24a1-e2a4-4b62-b108-adbdd99d8cb3 code=vector_store_error error=DocumentFailed
+______________ test_04_8_a_rebuild_stops_by_the_same_rule[silver] ______________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****..._t1/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_04_8_a_rebuild_stops_by_t1/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_8838acf10da1) at 0x7fea841786b0>
+switch = <tests.integration.test_04_8_load_robustness.Switch object at 0x7fea60637d10>
+layer = 'silver'
+
+    @pytest.mark.parametrize("layer", ["gold", "silver"])
+    def test_04_8_a_rebuild_stops_by_the_same_rule(src_world, pg, switch, layer):
+        w = src_world
+        source, _ = load(w, 7)
+        switch.on = "store"
+        with pytest.raises(ingest.ReindexStopped) as stopped:
+            rebuild(w, layer)
+        assert stopped.value.code == "vector_store_error"
+        count = sorted(status for _, status, _ in items(pg, source).values())
+>       assert count == ["failed"] * 5 + ["indexed"] * 2
+E       AssertionError: assert ['failed', 'f...'failed', ...] == ['failed', 'f...indexed', ...]
+E         
+E         At index 5 diff: 'failed' != 'indexed'
+E         Use -v to get more diff
+
+tests/integration/test_04_8_load_robustness.py:201: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 15:53:23,119 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:53:23,435 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=213
+2026-12-17 15:53:23,439 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:53:23,832 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=274
+2026-12-17 15:53:23,837 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:53:24,227 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=248
+2026-12-17 15:53:24,232 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:53:24,531 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=187
+2026-12-17 15:53:24,629 INFO ffcore.access access method=POST path=/api/v1/projects/dbf1218c-2f83-4e8f-9f8d-afd57db126f1/knowledge-bases status=201 ms=93
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=213
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=274
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=248
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=187
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/dbf1218c-2f83-4e8f-9f8d-afd57db126f1/knowledge-bases status=201 ms=93
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 15:53:24,761 INFO ffcore.access access method=POST path=/api/v1/projects/dbf1218c-2f83-4e8f-9f8d-afd57db126f1/data-sources status=201 ms=124
+2026-12-17 15:53:24,862 INFO ffcore.access access method=PUT path=/api/v1/projects/dbf1218c-2f83-4e8f-9f8d-afd57db126f1/data-sources/7eca647a-9a9b-4446-8fdc-48507bcd4086/acl-mappings status=200 ms=98
+2026-12-17 15:53:24,964 INFO ffcore.access access method=POST path=/api/v1/projects/dbf1218c-2f83-4e8f-9f8d-afd57db126f1/data-sources/7eca647a-9a9b-4446-8fdc-48507bcd4086/sync status=202 ms=97
+2026-12-17 15:53:25,217 INFO ffcore.sources source_raw source=7eca647a-9a9b-4446-8fdc-48507bcd4086 run=c8148235-cb51-48ae-9c0b-83e098b2af81 status=completed listed=7 added=7 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-17 15:53:25,441 INFO ffcore.knowledge.ingest gold document=e12c5bf0-ed60-40f4-9cb0-d925c8adb94d reused=0 embedded=1
+2026-12-17 15:53:25,719 INFO ffcore.knowledge.ingest gold document=fb3c02b7-2317-4334-ae3b-ccb7b259d004 reused=0 embedded=1
+2026-12-17 15:53:25,723 INFO ffcore.knowledge.ingest gold document=106ad2c6-bc06-4a70-ac0c-55c0e5c96d3a reused=0 embedded=1
+2026-12-17 15:53:25,732 INFO ffcore.knowledge.ingest gold document=8aef9197-d6bc-4b7e-b1a6-006f8cfc5687 reused=0 embedded=1
+2026-12-17 15:53:25,806 INFO ffcore.knowledge.ingest gold document=6e86dab9-15b8-407d-9b7e-2eae5bb0ce5f reused=0 embedded=1
+2026-12-17 15:53:25,810 INFO ffcore.knowledge.ingest gold document=c9585696-260b-407b-9cc4-d3d08cc2a999 reused=0 embedded=1
+2026-12-17 15:53:25,814 INFO ffcore.knowledge.ingest gold document=a02b02cb-7f23-4a38-9421-7e3c7018abd9 reused=0 embedded=1
+2026-12-17 15:53:26,172 ERROR ffcore.knowledge.ingest gold document=8aef9197-d6bc-4b7e-b1a6-006f8cfc5687 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:26,174 ERROR ffcore.knowledge.ingest reindex document=8aef9197-d6bc-4b7e-b1a6-006f8cfc5687 code=vector_store_error error=DocumentFailed
+2026-12-17 15:53:26,288 ERROR ffcore.knowledge.ingest gold document=fb3c02b7-2317-4334-ae3b-ccb7b259d004 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:26,289 ERROR ffcore.knowledge.ingest reindex document=fb3c02b7-2317-4334-ae3b-ccb7b259d004 code=vector_store_error error=DocumentFailed
+2026-12-17 15:53:26,407 ERROR ffcore.knowledge.ingest gold document=e12c5bf0-ed60-40f4-9cb0-d925c8adb94d publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:26,408 ERROR ffcore.knowledge.ingest reindex document=e12c5bf0-ed60-40f4-9cb0-d925c8adb94d code=vector_store_error error=DocumentFailed
+2026-12-17 15:53:26,531 ERROR ffcore.knowledge.ingest gold document=106ad2c6-bc06-4a70-ac0c-55c0e5c96d3a publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:26,532 ERROR ffcore.knowledge.ingest reindex document=106ad2c6-bc06-4a70-ac0c-55c0e5c96d3a code=vector_store_error error=DocumentFailed
+2026-12-17 15:53:26,638 ERROR ffcore.knowledge.ingest gold document=6e86dab9-15b8-407d-9b7e-2eae5bb0ce5f publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:53:26,638 ERROR ffcore.knowledge.ingest reindex document=6e86dab9-15b8-407d-9b7e-2eae5bb0ce5f code=vector_store_error error=DocumentFailed
+2026-12-17 15:53:26,661 ERROR ffcore.knowledge.ingest reindex document=a02b02cb-7f23-4a38-9421-7e3c7018abd9 code=run_stopped
+2026-12-17 15:53:26,690 ERROR ffcore.knowledge.ingest reindex document=c9585696-260b-407b-9cc4-d3d08cc2a999 code=run_stopped
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/dbf1218c-2f83-4e8f-9f8d-afd57db126f1/data-sources status=201 ms=124
+INFO     ffcore.access:logging.py:263 access method=PUT path=/api/v1/projects/dbf1218c-2f83-4e8f-9f8d-afd57db126f1/data-sources/7eca647a-9a9b-4446-8fdc-48507bcd4086/acl-mappings status=200 ms=98
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/dbf1218c-2f83-4e8f-9f8d-afd57db126f1/data-sources/7eca647a-9a9b-4446-8fdc-48507bcd4086/sync status=202 ms=97
+INFO     ffcore.sources:engine.py:528 source_raw source=7eca647a-9a9b-4446-8fdc-48507bcd4086 run=c8148235-cb51-48ae-9c0b-83e098b2af81 status=completed listed=7 added=7 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=e12c5bf0-ed60-40f4-9cb0-d925c8adb94d reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=fb3c02b7-2317-4334-ae3b-ccb7b259d004 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=106ad2c6-bc06-4a70-ac0c-55c0e5c96d3a reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=8aef9197-d6bc-4b7e-b1a6-006f8cfc5687 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=6e86dab9-15b8-407d-9b7e-2eae5bb0ce5f reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=c9585696-260b-407b-9cc4-d3d08cc2a999 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1148 gold document=a02b02cb-7f23-4a38-9421-7e3c7018abd9 reused=0 embedded=1
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=8aef9197-d6bc-4b7e-b1a6-006f8cfc5687 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1541 reindex document=8aef9197-d6bc-4b7e-b1a6-006f8cfc5687 code=vector_store_error error=DocumentFailed
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=fb3c02b7-2317-4334-ae3b-ccb7b259d004 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1541 reindex document=fb3c02b7-2317-4334-ae3b-ccb7b259d004 code=vector_store_error error=DocumentFailed
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=e12c5bf0-ed60-40f4-9cb0-d925c8adb94d publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1541 reindex document=e12c5bf0-ed60-40f4-9cb0-d925c8adb94d code=vector_store_error error=DocumentFailed
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=106ad2c6-bc06-4a70-ac0c-55c0e5c96d3a publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1541 reindex document=106ad2c6-bc06-4a70-ac0c-55c0e5c96d3a code=vector_store_error error=DocumentFailed
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=6e86dab9-15b8-407d-9b7e-2eae5bb0ce5f publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1541 reindex document=6e86dab9-15b8-407d-9b7e-2eae5bb0ce5f code=vector_store_error error=DocumentFailed
+ERROR    ffcore.knowledge.ingest:ingest.py:1560 reindex document=a02b02cb-7f23-4a38-9421-7e3c7018abd9 code=run_stopped
+ERROR    ffcore.knowledge.ingest:ingest.py:1560 reindex document=c9585696-260b-407b-9cc4-d3d08cc2a999 code=run_stopped
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-17 15:53:27,125 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+_______ test_04_8_r1_a_bad_file_between_neither_counts_nor_starts_again ________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...ee0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_04_8_r1_a_bad_file_betwee0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_8838acf10da1) at 0x7fe9c02e7e90>
+switch = <tests.integration.test_04_8_load_robustness.Switch object at 0x7fe9c0613cb0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe9c0611f10>
+
+    def test_04_8_r1_a_bad_file_between_neither_counts_nor_starts_again(
+        src_world, pg, switch, monkeypatch
+    ):
+        """R-025-0001 NOTE-3."""
+        w = src_world
+        BrokenFile(monkeypatch)
+        (w["root"] / "b2a.md").write_text(document_text("Bozuk", "bozukdosya"), "utf-8")
+        switch.on = "store"
+        source, (_, silver) = load(w, 8)
+        assert silver == {"status": "failed", "error": "vector_store_error"}
+        run = next(r for r in runs(w, source["id"]) if r["layer"] == "silver")
+>       assert run["listed"] == 6  # five of the store and the file
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 8 == 6
+
+tests/integration/test_04_8_load_robustness.py:280: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 15:54:12,165 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:54:12,704 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=377
+2026-12-17 15:54:12,712 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:54:13,131 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=295
+2026-12-17 15:54:13,136 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:54:13,555 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=284
+2026-12-17 15:54:13,565 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:54:13,939 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=238
+2026-12-17 15:54:14,108 INFO ffcore.access access method=POST path=/api/v1/projects/956df974-3888-4c48-bc81-59fffe6d9ab1/knowledge-bases status=201 ms=159
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=377
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=295
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=284
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=238
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/956df974-3888-4c48-bc81-59fffe6d9ab1/knowledge-bases status=201 ms=159
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 15:54:14,310 INFO ffcore.access access method=POST path=/api/v1/projects/956df974-3888-4c48-bc81-59fffe6d9ab1/data-sources status=201 ms=188
+2026-12-17 15:54:14,474 INFO ffcore.access access method=PUT path=/api/v1/projects/956df974-3888-4c48-bc81-59fffe6d9ab1/data-sources/26ccd8b7-b09c-4e41-8e02-4852efb2ba62/acl-mappings status=200 ms=149
+2026-12-17 15:54:14,615 INFO ffcore.access access method=POST path=/api/v1/projects/956df974-3888-4c48-bc81-59fffe6d9ab1/data-sources/26ccd8b7-b09c-4e41-8e02-4852efb2ba62/sync status=202 ms=136
+2026-12-17 15:54:14,997 INFO ffcore.sources source_raw source=26ccd8b7-b09c-4e41-8e02-4852efb2ba62 run=f89d2a48-d1f9-46a9-bcc9-9d3963d90dea status=completed listed=9 added=9 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-17 15:54:15,251 ERROR ffcore.knowledge.ingest gold document=147f0200-5a80-4943-afd0-ecab27361ff4 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:54:15,294 ERROR ffcore.knowledge.ingest gold document=9bc7a149-cdca-4f8a-9c30-fa0f569a0dbd publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:54:15,462 ERROR ffcore.knowledge.ingest gold document=e401cfa8-b564-4c94-8111-5f7051315f00 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:54:15,745 ERROR ffcore.knowledge.ingest gold document=1d7286ff-d6ba-4d67-905d-89c37408e8a1 publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:54:15,939 ERROR ffcore.knowledge.ingest gold document=cd081f47-514e-4e19-998b-5d46defb451f publication failed: vector_store_error Qdrant PUT /points: 500
+2026-12-17 15:54:16,065 ERROR ffcore.sources source_layer_failed source=26ccd8b7-b09c-4e41-8e02-4852efb2ba62 run=0f4cc43a-b700-49b7-95c5-be6e35405b7c
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1241, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1394, in _silver
+    await window.take(runner, after)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 250, in take
+    await runner.feed(self.put, after, self._stopped_after)
+  File "/work/backend/ffcore/knowledge/ahead.py", line 181, in feed
+    await give(item, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 275, in put
+    await self.drain()
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 306, in drain
+    await self._recorded(key, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 226, in _recorded
+    await self._record(key, outcome)
+  File "/work/backend/ffcore/sources/engine.py", line 1348, in record
+    raise SourceError(code, f"{progress.in_a_row} documents in a row")
+ffcore.sources.base.SourceError: vector_store_error: 5 documents in a row
+2026-12-17 15:54:16,490 INFO ffcore.access access method=GET path=/api/v1/projects/956df974-3888-4c48-bc81-59fffe6d9ab1/data-sources/26ccd8b7-b09c-4e41-8e02-4852efb2ba62/runs status=200 ms=246
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/956df974-3888-4c48-bc81-59fffe6d9ab1/data-sources status=201 ms=188
+INFO     ffcore.access:logging.py:263 access method=PUT path=/api/v1/projects/956df974-3888-4c48-bc81-59fffe6d9ab1/data-sources/26ccd8b7-b09c-4e41-8e02-4852efb2ba62/acl-mappings status=200 ms=149
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/956df974-3888-4c48-bc81-59fffe6d9ab1/data-sources/26ccd8b7-b09c-4e41-8e02-4852efb2ba62/sync status=202 ms=136
+INFO     ffcore.sources:engine.py:528 source_raw source=26ccd8b7-b09c-4e41-8e02-4852efb2ba62 run=f89d2a48-d1f9-46a9-bcc9-9d3963d90dea status=completed listed=9 added=9 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=147f0200-5a80-4943-afd0-ecab27361ff4 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=9bc7a149-cdca-4f8a-9c30-fa0f569a0dbd publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=e401cfa8-b564-4c94-8111-5f7051315f00 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=1d7286ff-d6ba-4d67-905d-89c37408e8a1 publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.knowledge.ingest:ingest.py:1138 gold document=cd081f47-514e-4e19-998b-5d46defb451f publication failed: vector_store_error Qdrant PUT /points: 500
+ERROR    ffcore.sources:engine.py:1258 source_layer_failed source=26ccd8b7-b09c-4e41-8e02-4852efb2ba62 run=0f4cc43a-b700-49b7-95c5-be6e35405b7c
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1241, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1394, in _silver
+    await window.take(runner, after)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 250, in take
+    await runner.feed(self.put, after, self._stopped_after)
+  File "/work/backend/ffcore/knowledge/ahead.py", line 181, in feed
+    await give(item, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 275, in put
+    await self.drain()
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 306, in drain
+    await self._recorded(key, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 226, in _recorded
+    await self._record(key, outcome)
+  File "/work/backend/ffcore/sources/engine.py", line 1348, in record
+    raise SourceError(code, f"{progress.in_a_row} documents in a row")
+ffcore.sources.base.SourceError: vector_store_error: 5 documents in a row
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/956df974-3888-4c48-bc81-59fffe6d9ab1/data-sources/26ccd8b7-b09c-4e41-8e02-4852efb2ba62/runs status=200 ms=246
+____________ test_320b_infrastructure_errors_in_a_row_stop_the_run _____________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...or0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_320b_infrastructure_error0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_8838acf10da1) at 0x7fe9d44756a0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe9e4150350>
+
+    def test_320b_infrastructure_errors_in_a_row_stop_the_run(src_world, pg, monkeypatch):
+        w = src_world
+    
+        async def down(client, texts):
+            raise ingest.EmbeddingFailed("embedding service down")
+    
+        write_tree(w["root"], TEXTS)
+        monkeypatch.setattr(ingest.LocalEmbedClient, "embed", down)
+        source = create_fs_source(w, schedule={"kind": "manual"}, parallel_documents=3)
+        sync(w, source["id"])
+        drain(w)
+        run = [r for r in runs(w, source["id"]) if r["layer"] == "silver"][0]
+        assert run["status"] == "failed"
+        # Five recorded in a row, then nothing more is started; the ones begun beside them end but
+        # are not counted, and the next run takes them again.
+>       assert run["listed"] == ingest.MAX_INFRASTRUCTURE_ERRORS
+E       assert 7 == 5
+E        +  where 5 = ingest.MAX_INFRASTRUCTURE_ERRORS
+
+tests/integration/test_320b_parallel_documents.py:347: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 15:58:09,192 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:58:09,475 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=199
+2026-12-17 15:58:09,478 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:58:09,710 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=137
+2026-12-17 15:58:09,712 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:58:09,908 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=129
+2026-12-17 15:58:09,911 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 15:58:10,114 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=136
+2026-12-17 15:58:10,195 INFO ffcore.access access method=POST path=/api/v1/projects/967e36a7-5d3c-4806-b26d-e8835f0841bc/knowledge-bases status=201 ms=77
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=199
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=137
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=129
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=136
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/967e36a7-5d3c-4806-b26d-e8835f0841bc/knowledge-bases status=201 ms=77
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 15:58:10,283 INFO ffcore.access access method=POST path=/api/v1/projects/967e36a7-5d3c-4806-b26d-e8835f0841bc/data-sources status=201 ms=83
+2026-12-17 15:58:10,376 INFO ffcore.access access method=POST path=/api/v1/projects/967e36a7-5d3c-4806-b26d-e8835f0841bc/data-sources/cd410294-200c-455a-9e71-917cd0b7376a/sync status=202 ms=89
+2026-12-17 15:58:10,635 INFO ffcore.sources source_raw source=cd410294-200c-455a-9e71-917cd0b7376a run=4d6ae5ae-de71-484e-8400-6f4369e2c2c5 status=completed listed=14 added=14 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-17 15:58:10,783 WARNING ffcore.knowledge.ingest embed_group_failed group=jmefplkkoofa texts=1 error=EmbeddingFailed; each document asks alone
+2026-12-17 15:58:10,828 ERROR ffcore.sources source_silver_failed source=cd410294-200c-455a-9e71-917cd0b7376a item=1504469d-98d5-4c78-af6b-a403d2f7539e
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+2026-12-17 15:58:10,832 WARNING ffcore.knowledge.ingest embed_group_failed group=lkioloanjpga texts=1 error=EmbeddingFailed; each document asks alone
+2026-12-17 15:58:10,860 ERROR ffcore.sources source_silver_failed source=cd410294-200c-455a-9e71-917cd0b7376a item=f163da86-0796-4435-9f90-4c74b26a7316
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+2026-12-17 15:58:10,864 WARNING ffcore.knowledge.ingest embed_group_failed group=mhnbdhajimnl texts=1 error=EmbeddingFailed; each document asks alone
+2026-12-17 15:58:10,904 ERROR ffcore.sources source_silver_failed source=cd410294-200c-455a-9e71-917cd0b7376a item=e74ca8a1-cbb3-4c20-bd58-b2e8b3b7fa68
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+2026-12-17 15:58:10,913 WARNING ffcore.knowledge.ingest embed_group_failed group=nhafidpmmafc texts=1 error=EmbeddingFailed; each document asks alone
+2026-12-17 15:58:10,951 ERROR ffcore.sources source_silver_failed source=cd410294-200c-455a-9e71-917cd0b7376a item=e7f78572-c3d6-4e7b-85ba-8cdc73b7d5be
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+2026-12-17 15:58:10,959 WARNING ffcore.knowledge.ingest embed_group_failed group=jkdaiedodpla texts=1 error=EmbeddingFailed; each document asks alone
+2026-12-17 15:58:10,997 ERROR ffcore.sources source_silver_failed source=cd410294-200c-455a-9e71-917cd0b7376a item=5ce57206-c1fe-4de7-910e-28de6b2b5bca
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+2026-12-17 15:58:11,048 ERROR ffcore.sources source_layer_failed source=cd410294-200c-455a-9e71-917cd0b7376a run=0218f3cd-d089-4b9f-a450-93b114f187cc
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1241, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1394, in _silver
+    await window.take(runner, after)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 250, in take
+    await runner.feed(self.put, after, self._stopped_after)
+  File "/work/backend/ffcore/knowledge/ahead.py", line 181, in feed
+    await give(item, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 275, in put
+    await self.drain()
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 306, in drain
+    await self._recorded(key, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 226, in _recorded
+    await self._record(key, outcome)
+  File "/work/backend/ffcore/sources/engine.py", line 1348, in record
+    raise SourceError(code, f"{progress.in_a_row} documents in a row")
+ffcore.sources.base.SourceError: embedding_failed: 5 documents in a row
+2026-12-17 15:58:11,133 INFO ffcore.access access method=GET path=/api/v1/projects/967e36a7-5d3c-4806-b26d-e8835f0841bc/data-sources/cd410294-200c-455a-9e71-917cd0b7376a/runs status=200 ms=56
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/967e36a7-5d3c-4806-b26d-e8835f0841bc/data-sources status=201 ms=83
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/967e36a7-5d3c-4806-b26d-e8835f0841bc/data-sources/cd410294-200c-455a-9e71-917cd0b7376a/sync status=202 ms=89
+INFO     ffcore.sources:engine.py:528 source_raw source=cd410294-200c-455a-9e71-917cd0b7376a run=4d6ae5ae-de71-484e-8400-6f4369e2c2c5 status=completed listed=14 added=14 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+WARNING  ffcore.knowledge.ingest:embed_group.py:92 embed_group_failed group=jmefplkkoofa texts=1 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=cd410294-200c-455a-9e71-917cd0b7376a item=1504469d-98d5-4c78-af6b-a403d2f7539e
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:92 embed_group_failed group=lkioloanjpga texts=1 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=cd410294-200c-455a-9e71-917cd0b7376a item=f163da86-0796-4435-9f90-4c74b26a7316
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:92 embed_group_failed group=mhnbdhajimnl texts=1 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=cd410294-200c-455a-9e71-917cd0b7376a item=e74ca8a1-cbb3-4c20-bd58-b2e8b3b7fa68
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:92 embed_group_failed group=nhafidpmmafc texts=1 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=cd410294-200c-455a-9e71-917cd0b7376a item=e7f78572-c3d6-4e7b-85ba-8cdc73b7d5be
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:92 embed_group_failed group=jkdaiedodpla texts=1 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.sources:engine.py:1332 source_silver_failed source=cd410294-200c-455a-9e71-917cd0b7376a item=5ce57206-c1fe-4de7-910e-28de6b2b5bca
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 953, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 124, in embed
+    result = await self.client.embed(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/tests/integration/test_320b_parallel_documents.py", line 336, in down
+    raise ingest.EmbeddingFailed("embedding service down")
+ffcore.knowledge.ingest.EmbeddingFailed: embedding service down
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 166, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1021, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1037, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1077, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 955, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: EmbeddingFailed
+ERROR    ffcore.sources:engine.py:1258 source_layer_failed source=cd410294-200c-455a-9e71-917cd0b7376a run=0218f3cd-d089-4b9f-a450-93b114f187cc
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1241, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1394, in _silver
+    await window.take(runner, after)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 250, in take
+    await runner.feed(self.put, after, self._stopped_after)
+  File "/work/backend/ffcore/knowledge/ahead.py", line 181, in feed
+    await give(item, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 275, in put
+    await self.drain()
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 306, in drain
+    await self._recorded(key, outcome)
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 226, in _recorded
+    await self._record(key, outcome)
+  File "/work/backend/ffcore/sources/engine.py", line 1348, in record
+    raise SourceError(code, f"{progress.in_a_row} documents in a row")
+ffcore.sources.base.SourceError: embedding_failed: 5 documents in a row
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/967e36a7-5d3c-4806-b26d-e8835f0841bc/data-sources/cd410294-200c-455a-9e71-917cd0b7376a/runs status=200 ms=56
+=============================== warnings summary ===============================
+tests/integration/test_16_6_long_layer_runs.py: 2 warnings
+tests/integration/test_10_6_source_progress.py: 11 warnings
+tests/integration/test_320b_parallel_documents.py: 6 warnings
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_327_group_embedding.py::test_327_a_big_document_is_not_embedded_in_the_time_of_the_one_before
+FAILED tests/integration/test_04_8_load_robustness.py::test_04_8_five_errors_in_a_row_end_the_run_and_leave_the_rest
+FAILED tests/integration/test_04_8_load_robustness.py::test_04_8_a_rebuild_stops_by_the_same_rule[gold]
+FAILED tests/integration/test_04_8_load_robustness.py::test_04_8_a_rebuild_stops_by_the_same_rule[silver]
+FAILED tests/integration/test_04_8_load_robustness.py::test_04_8_r1_a_bad_file_between_neither_counts_nor_starts_again
+FAILED tests/integration/test_320b_parallel_documents.py::test_320b_infrastructure_errors_in_a_row_stop_the_run
+6 failed, 87 passed, 19 warnings in 906.67s (0:15:06)

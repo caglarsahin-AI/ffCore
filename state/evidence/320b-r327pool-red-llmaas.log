@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_320b_the_ingest_worker_has_connections_for_every_document_in_flight ___
+
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0ad5d3a210>
+
+    def test_320b_the_ingest_worker_has_connections_for_every_document_in_flight(settings, monkeypatch):
+        """3: a document in flight holds its session while it converts, its gold takes another; with
+        the widest source both halves of every document fit the ingest worker's pool."""
+        from ffcore.core import db
+        from ffcore.knowledge import ingest, worker
+    
+        seen = {}
+        monkeypatch.setattr(db, "configure", lambda url, **kwargs: seen.update(kwargs))
+        from pydantic import SecretStr
+    
+        config = settings.model_copy(
+            update={"fake_embed": True, "database_url": SecretStr("postgresql+psycopg://u:p@db/x")}
+        )
+        monkeypatch.setattr(worker, "get_settings", lambda: config)
+        monkeypatch.setattr(worker, "configure_logging", lambda settings: None)
+        monkeypatch.setattr(ingest, "log_convert_settings", lambda settings: None)
+        import ffcore.knowledge.models as models
+    
+        monkeypatch.setattr(models, "missing", lambda *a: [])
+        run(worker.startup({}))
+        base = 5  # SQLAlchemy's pool_size
+>       assert base + seen["max_overflow"] >= 2 * ahead.MAX_PARALLEL_DOCUMENTS + 4
+                      ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'max_overflow'
+
+tests/unit/test_320b_parallel_documents.py:671: KeyError
+=========================== short test summary info ============================
+FAILED tests/unit/test_320b_parallel_documents.py::test_320b_the_ingest_worker_has_connections_for_every_document_in_flight
+1 failed, 34 deselected in 7.87s

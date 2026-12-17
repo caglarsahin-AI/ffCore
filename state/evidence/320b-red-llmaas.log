@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+_________ ERROR collecting tests/unit/test_320b_parallel_documents.py __________
+ImportError while importing test module '/work/backend/tests/unit/test_320b_parallel_documents.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_320b_parallel_documents.py:26: in <module>
+    from ffcore.knowledge import ahead, embed_group, jobs
+E   ImportError: cannot import name 'ahead' from 'ffcore.knowledge' (/work/backend/ffcore/knowledge/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/unit/test_320b_parallel_documents.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 16.94s

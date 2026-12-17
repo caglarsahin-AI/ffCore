@@ -1,0 +1,24 @@
+    [90m 36|[39m
+    [90m 37|[39m   [34mit[39m([32m"knows exactly the C9 SSE event names"[39m[33m,[39m () [33m=>[39m {
+    [90m 38|[39m     [35mconst[39m contracts [33m=[39m [34mreadFileSync[39m([32m"../handbook/CONTRACTS.md"[39m[33m,[39m [32m"utf8"[39m)[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m 39|[39m     const row = contracts.split("\n").find((line) => line.startsWith("…
+    [90m 40|[39m     const names = /`SSE` event adları \(10\): ([^(]+)\(/.exec(row ?? "…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m80 passed[39m[22m[90m (83)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m508 passed[39m[22m[90m (512)[39m
+[2m   Start at [22m 14:05:40
+[2m   Duration [22m 131.73s[2m (transform 18.80s, setup 0ms, import 194.11s, tests 235.01s, environment 222.18s)[22m
+
+> ffcore-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+> ffcore-frontend@0.1.0 lint
+> eslint
+
+> node scripts/check-api.mjs
+
+API contract copies and generated types are current.

@@ -1,0 +1,499 @@
+.................F...................................................... [ 67%]
+...F............FF..FFFF.F.FF.....                                       [100%]
+=================================== FAILURES ===================================
+_________ test_320b_waiting_for_the_turn_is_not_part_of_the_item_time __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7540cc5070>
+
+    def test_320b_waiting_for_the_turn_is_not_part_of_the_item_time(monkeypatch):
+        """A document that waits for a slow one before it does not run out of its own time."""
+        monkeypatch.setattr(jobs, "ITEM_TIMEOUT_S", 0.3)
+        decided: list[int] = []
+    
+        async def call(n):
+            async def first_half():
+                await asyncio.sleep(0.25 if n == 0 else 0.05)
+                await ahead.my_turn()
+                await asyncio.sleep(0.05)
+                decided.append(n)
+                return n
+    
+            return await embed_group.settle(first_half, jobs.ITEM_TIMEOUT_S)
+    
+        runner = ahead.Ahead([0, 1, 2], call, lane=lambda _: ("s", 3))
+        got = run(collect(runner))
+>       assert [outcome.error for _, outcome in got] == [None, None, None]
+E       assert [TimeoutError...imeoutError()] == [None, None, None]
+E         
+E         At index 0 diff: TimeoutError() != None
+E         Use -v to get more diff
+
+tests/unit/test_320b_parallel_documents.py:280: AssertionError
+_____________ test_04awr_5_ingest_pool_uses_start_timeout_setting ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_04awr_5_ingest_pool_uses_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f748ea79fa0>
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    def test_04awr_5_ingest_pool_uses_start_timeout_setting(tmp_path, monkeypatch, settings):
+        from ffcore.knowledge import ingest
+    
+        created = {}
+    
+        class FakePool:
+            def __init__(self, **kwargs):
+                created.update(kwargs)
+    
+            def convert(self, path):
+                return "converted"
+    
+        monkeypatch.setattr(ingest, "PersistentPool", FakePool)
+        monkeypatch.setattr(ingest, "_pools", {})
+        # Explicit values (unit conftest), not the process environment (R-04AWR-0001 MINOR-1).
+        settings = settings.model_copy(update={"convert_worker_start_timeout_seconds": 42})
+>       assert ingest.convert_bounded(tmp_path / "x.txt", "x.txt", settings) == "converted"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_04a_convert.py:311: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-0/test_04awr_5_ingest_pool_uses_0/x.txt')
+filename = 'x.txt'
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    def convert_bounded(path: Path, filename: str, settings: Settings) -> ConversionResult:
+        """Convert in this process's long-lived worker (timeout kill, models loaded once)."""
+        timeout = settings.convert_timeout_seconds
+        start_timeout = settings.convert_worker_start_timeout_seconds
+        limits = Limits(settings.convert_memory_limit_mb, settings.convert_cpu_limit_seconds)
+        key = (timeout, start_timeout, limits)
+        pool = _pools.get(key)
+        if pool is None:
+            pool = _pools[key] = PersistentPool(
+                timeout=timeout,
+                name="ingest",
+                target=convert_pipeline.CONVERT_TARGET,
+                limits=limits,
+                start_timeout=start_timeout,
+            )
+>           pool.grow(_converter_size)
+            ^^^^^^^^^
+E           AttributeError: 'FakePool' object has no attribute 'grow'
+
+ffcore/knowledge/ingest.py:155: AttributeError
+___ test_16_6_r1_an_item_that_blocks_in_an_attachment_does_not_hold_the_rest ___
+
+world = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c48ff50>, <cl... at 0x7f748c48ff50>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c48f230>, seen=[], fail=set(), opened=1)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f748c48fe30>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_16_6_r1_an_item_that_bloc0')
+
+    def test_16_6_r1_an_item_that_blocks_in_an_attachment_does_not_hold_the_rest(
+        world, monkeypatch, tmp_path
+    ):
+        w = world
+    
+        async def item(row, *args):
+            w.seen.append(row.external_id)
+            if row.external_id == "b0":
+                await attachments(tmp_path, blocking(2))[1]
+            return True
+    
+        monkeypatch.setattr(engine, "_silver_item", item)
+        monkeypatch.setattr(jobs, "ITEM_TIMEOUT_S", 0.3)
+        asyncio.run(layer(w, 600))
+>       assert w.seen == NAMES and (w.run.status, w.run.added) == ("completed", 4)
+E       AssertionError: assert ([] == ['b0', 'b1', 'b2', 'b3', 'b4']
+E         
+E         Right contains 5 more items, first extra item: 'b0'
+E         Use -v to get more diff)
+
+tests/unit/test_16_6_r1.py:103: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.sources:engine.py:151 source_progress_not_written run=8fbf3d6f-2a8e-4005-9230-510dabd66cdd error=AttributeError
+ERROR    ffcore.sources:engine.py:1259 source_layer_failed source=0571f867-5b1a-4be6-9260-811feb0951c3 run=8fbf3d6f-2a8e-4005-9230-510dabd66cdd
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1242, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1365, in _silver
+    runner = Ahead(items, started, lane=lambda _: lane)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 108, in __init__
+    self._lanes = [_bounded(lane(item)) for item in self._items]
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 179, in _bounded
+    return key, min(max(int(width), 1), MAX_PARALLEL_DOCUMENTS)
+                        ^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+______ test_16_6_r1_a_restart_during_an_attachment_leaves_the_run_waiting ______
+
+world = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4c8260>, <cl... at 0x7f748c4c8260>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4c82c0>, seen=[], fail=set(), opened=1)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f748c4c84d0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_16_6_r1_a_restart_during_0')
+
+    def test_16_6_r1_a_restart_during_an_attachment_leaves_the_run_waiting(
+        world, monkeypatch, tmp_path
+    ):
+        w = world
+    
+        async def item(row, *args):
+            if row.external_id == "b2":
+                await attachments(tmp_path, blocking(2))[1]
+            return True
+    
+        async def go():
+            task = asyncio.create_task(layer(w, 600))
+            await asyncio.sleep(0.3)
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+    
+        with monkeypatch.context() as patched:
+            patched.setattr(engine, "_silver_item", item)
+>           asyncio.run(go())
+
+tests/unit/test_16_6_r1.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def go():
+        task = asyncio.create_task(layer(w, 600))
+        await asyncio.sleep(0.3)
+        task.cancel()
+>       with pytest.raises(asyncio.CancelledError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CancelledError
+
+tests/unit/test_16_6_r1.py:121: Failed
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.sources:engine.py:151 source_progress_not_written run=294e8f86-7585-4c18-912b-5d3a07dca7aa error=AttributeError
+ERROR    ffcore.sources:engine.py:1259 source_layer_failed source=d625a5d8-113e-43bc-804e-17d2bc3be55b run=294e8f86-7585-4c18-912b-5d3a07dca7aa
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1242, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1365, in _silver
+    runner = Ahead(items, started, lane=lambda _: lane)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 108, in __init__
+    self._lanes = [_bounded(lane(item)) for item in self._items]
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 179, in _bounded
+    return key, min(max(int(width), 1), MAX_PARALLEL_DOCUMENTS)
+                        ^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+______ test_16_6_r1_a_waiting_run_lives_as_long_as_its_message[14-False] _______
+
+world = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4c95b0>, <cl... at 0x7f748c4c95b0>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4c9220>, seen=[], fail=set(), opened=1)
+hours = 14, dead = False
+
+    @pytest.mark.parametrize(("hours", "dead"), [(14, False), (24, False), (26, True)])
+    def test_16_6_r1_a_waiting_run_lives_as_long_as_its_message(world, hours, dead):
+        w = world
+>       now, *_ = waiting_since(w, hours)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_16_6_r1.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4c95b0>, <cl... at 0x7f748c4c95b0>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4c9220>, seen=[], fail=set(), opened=1)
+hours = 14
+
+    def waiting_since(w, hours):
+        asyncio.run(layer(w))
+        now = datetime.now(UTC)
+        w.run.started_at = now - timedelta(hours=100)
+        state = w.rows[SourceSyncState]
+        progress = engine._Progress.read(state.cursor)
+>       progress.at = (now - timedelta(hours=hours)).isoformat()
+        ^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'at'
+
+tests/unit/test_16_6_r1.py:160: AttributeError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.sources:engine.py:151 source_progress_not_written run=6c01a15b-0192-4442-a8ec-ac76a33f379e error=AttributeError
+ERROR    ffcore.sources:engine.py:1259 source_layer_failed source=920751d0-bec6-4386-aee1-5f4937c6c470 run=6c01a15b-0192-4442-a8ec-ac76a33f379e
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1242, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1365, in _silver
+    runner = Ahead(items, started, lane=lambda _: lane)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 108, in __init__
+    self._lanes = [_bounded(lane(item)) for item in self._items]
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 179, in _bounded
+    return key, min(max(int(width), 1), MAX_PARALLEL_DOCUMENTS)
+                        ^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+______ test_16_6_r1_a_waiting_run_lives_as_long_as_its_message[24-False] _______
+
+world = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4cacc0>, <cl... at 0x7f748c4cacc0>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4cb050>, seen=[], fail=set(), opened=1)
+hours = 24, dead = False
+
+    @pytest.mark.parametrize(("hours", "dead"), [(14, False), (24, False), (26, True)])
+    def test_16_6_r1_a_waiting_run_lives_as_long_as_its_message(world, hours, dead):
+        w = world
+>       now, *_ = waiting_since(w, hours)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_16_6_r1.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4cacc0>, <cl... at 0x7f748c4cacc0>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4cb050>, seen=[], fail=set(), opened=1)
+hours = 24
+
+    def waiting_since(w, hours):
+        asyncio.run(layer(w))
+        now = datetime.now(UTC)
+        w.run.started_at = now - timedelta(hours=100)
+        state = w.rows[SourceSyncState]
+        progress = engine._Progress.read(state.cursor)
+>       progress.at = (now - timedelta(hours=hours)).isoformat()
+        ^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'at'
+
+tests/unit/test_16_6_r1.py:160: AttributeError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.sources:engine.py:151 source_progress_not_written run=cd0c7d44-0c9b-4c92-89ae-ede9fe9fd835 error=AttributeError
+ERROR    ffcore.sources:engine.py:1259 source_layer_failed source=544979f8-5658-469b-9d15-4c4d91bea291 run=cd0c7d44-0c9b-4c92-89ae-ede9fe9fd835
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1242, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1365, in _silver
+    runner = Ahead(items, started, lane=lambda _: lane)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 108, in __init__
+    self._lanes = [_bounded(lane(item)) for item in self._items]
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 179, in _bounded
+    return key, min(max(int(width), 1), MAX_PARALLEL_DOCUMENTS)
+                        ^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+_______ test_16_6_r1_a_waiting_run_lives_as_long_as_its_message[26-True] _______
+
+world = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4cb7a0>, <cl... at 0x7f748c4cb7a0>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4c93d0>, seen=[], fail=set(), opened=1)
+hours = 26, dead = True
+
+    @pytest.mark.parametrize(("hours", "dead"), [(14, False), (24, False), (26, True)])
+    def test_16_6_r1_a_waiting_run_lives_as_long_as_its_message(world, hours, dead):
+        w = world
+>       now, *_ = waiting_since(w, hours)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_16_6_r1.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4cb7a0>, <cl... at 0x7f748c4cb7a0>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4c93d0>, seen=[], fail=set(), opened=1)
+hours = 26
+
+    def waiting_since(w, hours):
+        asyncio.run(layer(w))
+        now = datetime.now(UTC)
+        w.run.started_at = now - timedelta(hours=100)
+        state = w.rows[SourceSyncState]
+        progress = engine._Progress.read(state.cursor)
+>       progress.at = (now - timedelta(hours=hours)).isoformat()
+        ^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'at'
+
+tests/unit/test_16_6_r1.py:160: AttributeError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.sources:engine.py:151 source_progress_not_written run=01f909b5-6a51-46af-8a39-f06f6f87e8b0 error=AttributeError
+ERROR    ffcore.sources:engine.py:1259 source_layer_failed source=6d3b580f-4c31-4388-8151-8a5f7f0e8e08 run=01f909b5-6a51-46af-8a39-f06f6f87e8b0
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1242, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1365, in _silver
+    runner = Ahead(items, started, lane=lambda _: lane)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 108, in __init__
+    self._lanes = [_bounded(lane(item)) for item in self._items]
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 179, in _bounded
+    return key, min(max(int(width), 1), MAX_PARALLEL_DOCUMENTS)
+                        ^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+_______ test_16_6_r1_a_run_whose_worker_died_is_given_up_after_13_hours ________
+
+world = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4cba10>, <cl... at 0x7f748c4cba10>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4cb830>, seen=[], fail=set(), opened=1)
+
+    def test_16_6_r1_a_run_whose_worker_died_is_given_up_after_13_hours(world):
+        w = world
+>       now, state, progress = waiting_since(w, 14)
+                               ^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_16_6_r1.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+w = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4cba10>, <cl... at 0x7f748c4cba10>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4cb830>, seen=[], fail=set(), opened=1)
+hours = 14
+
+    def waiting_since(w, hours):
+        asyncio.run(layer(w))
+        now = datetime.now(UTC)
+        w.run.started_at = now - timedelta(hours=100)
+        state = w.rows[SourceSyncState]
+        progress = engine._Progress.read(state.cursor)
+>       progress.at = (now - timedelta(hours=hours)).isoformat()
+        ^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'at'
+
+tests/unit/test_16_6_r1.py:160: AttributeError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.sources:engine.py:151 source_progress_not_written run=0d9c2e1a-d45b-42c1-80ed-181487b63a59 error=AttributeError
+ERROR    ffcore.sources:engine.py:1259 source_layer_failed source=abbbc455-be1b-45df-b6ca-b481693f9306 run=0d9c2e1a-d45b-42c1-80ed-181487b63a59
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1242, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1365, in _silver
+    runner = Ahead(items, started, lane=lambda _: lane)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 108, in __init__
+    self._lanes = [_bounded(lane(item)) for item in self._items]
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 179, in _bounded
+    return key, min(max(int(width), 1), MAX_PARALLEL_DOCUMENTS)
+                        ^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+_______________ test_16_6_r1_a_waiting_run_is_cancelled_at_once ________________
+
+world = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4ca630>, <cl... at 0x7f748c4ca630>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4ca4e0>, seen=[], fail=set(), opened=1)
+
+    def test_16_6_r1_a_waiting_run_is_cancelled_at_once(world):
+        w = world
+        asyncio.run(layer(w))
+>       assert asyncio.run(engine.cancel_waiting(Session(w), w.run)) is True
+E       AssertionError: assert False is True
+E        +  where False = <function run at 0x7f7549a6b4c0>(<coroutine object cancel_waiting at 0x7f748eaab790>)
+E        +    where <function run at 0x7f7549a6b4c0> = asyncio.run
+E        +    and   <coroutine object cancel_waiting at 0x7f748eaab790> = <function cancel_waiting at 0x7f7540e9dbc0>(<tests.unit.test_16_6_slices.Session object at 0x7f748c4cbb60>, <ffcore.models.sources.SyncRun object at 0x7f748c4ca630>)
+E        +      where <function cancel_waiting at 0x7f7540e9dbc0> = engine.cancel_waiting
+E        +      and   <tests.unit.test_16_6_slices.Session object at 0x7f748c4cbb60> = Session(namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4ca630>, <cl... at 0x7f748c4ca630>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4ca4e0>, seen=[], fail=set(), opened=1))
+E        +      and   <ffcore.models.sources.SyncRun object at 0x7f748c4ca630> = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4ca630>, <cl... at 0x7f748c4ca630>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4ca4e0>, seen=[], fail=set(), opened=1).run
+
+tests/unit/test_16_6_r1.py:188: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.sources:engine.py:151 source_progress_not_written run=517329c6-3982-4431-b506-b756ea0e8e14 error=AttributeError
+ERROR    ffcore.sources:engine.py:1259 source_layer_failed source=15edcb21-a5ad-4d08-858c-5f259f1abf54 run=517329c6-3982-4431-b506-b756ea0e8e14
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1242, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1365, in _silver
+    runner = Ahead(items, started, lane=lambda _: lane)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 108, in __init__
+    self._lanes = [_bounded(lane(item)) for item in self._items]
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 179, in _bounded
+    return key, min(max(int(width), 1), MAX_PARALLEL_DOCUMENTS)
+                        ^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+___________ test_16_6_r1_a_cancel_stops_between_two_items_of_a_slice ___________
+
+world = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4c95b0>, <cl... at 0x7f748c4c95b0>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4c9400>, seen=[], fail=set(), opened=1)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f748c4cbd10>
+
+    def test_16_6_r1_a_cancel_stops_between_two_items_of_a_slice(world, monkeypatch):
+        w = world
+    
+        async def item(row, *args):
+            w.seen.append(row.external_id)
+            w.run.cancel_requested = row.external_id == "b1"
+            return True
+    
+        monkeypatch.setattr(engine, "_silver_item", item)
+>       assert asyncio.run(layer(w, 600)) == {"status": "cancelled"}
+E       AssertionError: assert {'status': 'f...layer_failed'} == {'status': 'cancelled'}
+E         
+E         Differing items:
+E         {'status': 'failed'} != {'status': 'cancelled'}
+E         Left contains 1 more item:
+E         {'error': 'layer_failed'}
+E         Use -v to get more diff
+
+tests/unit/test_16_6_r1.py:212: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.sources:engine.py:151 source_progress_not_written run=8df192f8-c1d0-4239-a625-b9c63e612661 error=AttributeError
+ERROR    ffcore.sources:engine.py:1259 source_layer_failed source=5e95a71f-f7e0-4ec8-af93-ab12ff44b9bf run=8df192f8-c1d0-4239-a625-b9c63e612661
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1242, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1365, in _silver
+    runner = Ahead(items, started, lane=lambda _: lane)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 108, in __init__
+    self._lanes = [_bounded(lane(item)) for item in self._items]
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 179, in _bounded
+    return key, min(max(int(width), 1), MAX_PARALLEL_DOCUMENTS)
+                        ^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+_____ test_16_6_r1_a_cancel_during_the_last_item_of_a_slice_does_not_wait ______
+
+world = namespace(rows={<class 'ffcore.models.sources.SyncRun'>: <ffcore.models.sources.SyncRun object at 0x7f748c4c8dd0>, <cl... at 0x7f748c4c8dd0>, queue=<tests.unit.test_16_6_slices.Queue object at 0x7f748c4c8050>, seen=[], fail=set(), opened=1)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f748c4c8e30>
+
+    def test_16_6_r1_a_cancel_during_the_last_item_of_a_slice_does_not_wait(world, monkeypatch):
+        w = world
+    
+        async def item(row, *args):
+            w.run.cancel_requested = True
+            return True
+    
+        monkeypatch.setattr(engine, "_silver_item", item)
+>       assert asyncio.run(layer(w)) == {"status": "cancelled"}
+E       AssertionError: assert {'status': 'f...layer_failed'} == {'status': 'cancelled'}
+E         
+E         Differing items:
+E         {'status': 'failed'} != {'status': 'cancelled'}
+E         Left contains 1 more item:
+E         {'error': 'layer_failed'}
+E         Use -v to get more diff
+
+tests/unit/test_16_6_r1.py:224: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.sources:engine.py:151 source_progress_not_written run=1ac0b9ca-7691-4733-bee9-39b46883b750 error=AttributeError
+ERROR    ffcore.sources:engine.py:1259 source_layer_failed source=b8d8a0bb-fef1-4221-97ff-e0198f1156e7 run=1ac0b9ca-7691-4733-bee9-39b46883b750
+Traceback (most recent call last):
+  File "/work/backend/ffcore/sources/engine.py", line 1242, in run_layer
+    more = await _silver(
+           ^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/sources/engine.py", line 1365, in _silver
+    runner = Ahead(items, started, lane=lambda _: lane)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 108, in __init__
+    self._lanes = [_bounded(lane(item)) for item in self._items]
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ahead.py", line 179, in _bounded
+    return key, min(max(int(width), 1), MAX_PARALLEL_DOCUMENTS)
+                        ^^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+=========================== short test summary info ============================
+FAILED tests/unit/test_320b_parallel_documents.py::test_320b_waiting_for_the_turn_is_not_part_of_the_item_time
+FAILED tests/unit/test_04a_convert.py::test_04awr_5_ingest_pool_uses_start_timeout_setting
+FAILED tests/unit/test_16_6_r1.py::test_16_6_r1_an_item_that_blocks_in_an_attachment_does_not_hold_the_rest
+FAILED tests/unit/test_16_6_r1.py::test_16_6_r1_a_restart_during_an_attachment_leaves_the_run_waiting
+FAILED tests/unit/test_16_6_r1.py::test_16_6_r1_a_waiting_run_lives_as_long_as_its_message[14-False]
+FAILED tests/unit/test_16_6_r1.py::test_16_6_r1_a_waiting_run_lives_as_long_as_its_message[24-False]
+FAILED tests/unit/test_16_6_r1.py::test_16_6_r1_a_waiting_run_lives_as_long_as_its_message[26-True]
+FAILED tests/unit/test_16_6_r1.py::test_16_6_r1_a_run_whose_worker_died_is_given_up_after_13_hours
+FAILED tests/unit/test_16_6_r1.py::test_16_6_r1_a_waiting_run_is_cancelled_at_once
+FAILED tests/unit/test_16_6_r1.py::test_16_6_r1_a_cancel_stops_between_two_items_of_a_slice
+FAILED tests/unit/test_16_6_r1.py::test_16_6_r1_a_cancel_during_the_last_item_of_a_slice_does_not_wait
+11 failed, 95 passed in 181.37s (0:03:01)

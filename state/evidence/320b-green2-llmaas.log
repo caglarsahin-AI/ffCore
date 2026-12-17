@@ -1,0 +1,35 @@
+.................F...................................................... [ 60%]
+................................................                         [100%]
+=================================== FAILURES ===================================
+_________ test_320b_waiting_for_the_turn_is_not_part_of_the_item_time __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fb35e5ac3b0>
+
+    def test_320b_waiting_for_the_turn_is_not_part_of_the_item_time(monkeypatch):
+        """A document that waits for a slow one before it does not run out of its own time."""
+        monkeypatch.setattr(jobs, "ITEM_TIMEOUT_S", 1.0)
+        decided: list[int] = []
+    
+        async def call(n):
+            async def first_half():
+                await asyncio.sleep(0.8 if n == 0 else 0.05)
+                await ahead.my_turn()
+                # Waited ~0.8 s and ~1.1 s: counted, the later ones would be over their 1 s.
+                await asyncio.sleep(0.05 if n == 0 else 0.3)
+                decided.append(n)
+                return n
+    
+            return await embed_group.settle(first_half, jobs.ITEM_TIMEOUT_S)
+    
+        runner = ahead.Ahead([0, 1, 2], call, lane=lambda _: ("s", 3))
+        got = run(collect(runner))
+>       assert [outcome.error for _, outcome in got] == [None, None, None]
+E       assert [None, None, TimeoutError()] == [None, None, None]
+E         
+E         At index 2 diff: TimeoutError() != None
+E         Use -v to get more diff
+
+tests/unit/test_320b_parallel_documents.py:281: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_320b_parallel_documents.py::test_320b_waiting_for_the_turn_is_not_part_of_the_item_time
+1 failed, 119 passed in 152.80s (0:02:32)

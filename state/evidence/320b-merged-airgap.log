@@ -1,0 +1,64 @@
+........................................................................ [ 30%]
+........................................................................ [ 61%]
+...................................................................F.... [ 92%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+_________ test_337_ingest_pool_gets_threads_cpu_limit_and_docling_time _________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_337_ingest_pool_gets_thre0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2dbb8bf500>
+
+    def test_337_ingest_pool_gets_threads_cpu_limit_and_docling_time(tmp_path, monkeypatch):
+        from ffcore.knowledge import ingest
+    
+        created = {}
+    
+        class FakePool:
+            def __init__(self, **kwargs):
+                created.update(kwargs)
+    
+            def convert(self, path):
+                return "converted"
+    
+        monkeypatch.setattr(ingest, "PersistentPool", FakePool)
+        monkeypatch.setattr(ingest, "_pools", {})
+        settings = _settings(convert_threads=6, convert_layout_timeout_seconds=200)
+>       assert ingest.convert_bounded(tmp_path / "x.pdf", "x.pdf", settings) == "converted"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_337_converter_limits.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-0/test_337_ingest_pool_gets_thre0/x.pdf')
+filename = 'x.pdf'
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    def convert_bounded(path: Path, filename: str, settings: Settings) -> ConversionResult:
+        """Convert in this process's long-lived worker (timeout kill, models loaded once)."""
+        timeout = settings.convert_timeout_seconds
+        start_timeout = settings.convert_worker_start_timeout_seconds
+        limits = Limits(
+            settings.convert_memory_limit_mb,
+            settings.convert_cpu_limit_effective,
+            threads=settings.convert_threads,
+        )
+        layout_timeout = settings.convert_layout_timeout_seconds
+        key = (timeout, start_timeout, limits, layout_timeout)
+        pool = _pools.get(key)
+        if pool is None:
+            pool = _pools[key] = PersistentPool(
+                timeout=timeout,
+                name="ingest",
+                target=convert_pipeline.CONVERT_TARGET,
+                limits=limits,
+                start_timeout=start_timeout,
+                layout_timeout=layout_timeout,
+            )
+>           pool.grow(_converter_size)
+            ^^^^^^^^^
+E           AttributeError: 'FakePool' object has no attribute 'grow'
+
+ffcore/knowledge/ingest.py:161: AttributeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_337_converter_limits.py::test_337_ingest_pool_gets_threads_cpu_limit_and_docling_time
+1 failed, 233 passed in 218.43s (0:03:38)

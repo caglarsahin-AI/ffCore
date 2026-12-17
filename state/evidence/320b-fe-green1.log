@@ -1,0 +1,77 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/tmp/w/frontend[39m
+
+ [32m✓[39m tests/unit/test_16_3_2_r2.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 4213[2mms[22m[39m
+     [33m[2m✓[22m[39m links an item to its source only for http(s) addresses [33m 1479[2mms[22m[39m
+     [33m[2m✓[22m[39m puts a schedule_invalid refusal under the Time field it names [33m 2068[2mms[22m[39m
+     [33m[2m✓[22m[39m gives the form's text areas the inputs' background [33m 656[2mms[22m[39m
+ [32m✓[39m tests/unit/test_16_5_minutes_schedule.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 8104[2mms[22m[39m
+     [33m[2m✓[22m[39m offers the four intervals, 15 minutes first chosen, and sends the chosen one [33m 3743[2mms[22m[39m
+     [33m[2m✓[22m[39m opens the form with the stored interval [33m 854[2mms[22m[39m
+     [33m[2m✓[22m[39m puts a schedule.every refusal under the interval [33m 1517[2mms[22m[39m
+     [33m[2m✓[22m[39m names the delta mode 'New and changed' everywhere [33m 610[2mms[22m[39m
+     [33m[2m✓[22m[39m says in the list and on the source page that a refused sign-in stopped the schedule [33m 1099[2mms[22m[39m
+ [31m❯[39m tests/unit/test_320b_parallel_documents.test.tsx [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 10211[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the value on the source's page [33m 620[2mms[22m[39m
+     [33m[2m✓[22m[39m changes it on a source that has read, and sends only the number [33m 2590[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses "0" without asking the API [33m 1331[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses "9" without asking the API [33m 1682[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses "2.5" without asking the API [33m 984[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses "" without asking the API [33m 1061[2mms[22m[39m
+     [33m[2m✓[22m[39m starts a new source at 3 and sends it [33m 1425[2mms[22m[39m
+[31m     [31m×[31m speaks Turkish too, with the cost of each document[39m[33m 515[2mms[22m[39m
+ [32m✓[39m tests/unit/test_16_3_2_data_sources.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 10733[2mms[22m[39m
+     [33m[2m✓[22m[39m lists sources with kind, state and schedule; adding is an admin's [33m 890[2mms[22m[39m
+     [33m[2m✓[22m[39m lets a developer sync now but not delete past the limit [33m 1049[2mms[22m[39m
+     [33m[2m✓[22m[39m asks an admin to confirm a forced delete with the limit and the last refused run [33m 2350[2mms[22m[39m
+     [33m[2m✓[22m[39m shows a refused prune and a run's errors in the run list [33m 1086[2mms[22m[39m
+     [33m[2m✓[22m[39m edits the ACL mapping from the reported groups and warns about unmapped groups and * [33m 1359[2mms[22m[39m
+     [33m[2m✓[22m[39m puts each wide table in a named region a keyboard can scroll (axe scrollable-region-focusable) [33m 2116[2mms[22m[39m
+     [33m[2m✓[22m[39m leaves a network folder's empty include list to the API default (every file) [33m 1339[2mms[22m[39m
+     [33m[2m✓[22m[39m sends only re-entered credentials when a source is changed [33m 463[2mms[22m[39m
+ [32m✓[39m tests/unit/test_16_4_atlassian_basic.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 21830[2mms[22m[39m
+     [33m[2m✓[22m[39m offers both methods for a confluence server source, the token first, and sends only the token [33m 3611[2mms[22m[39m
+     [33m[2m✓[22m[39m offers both methods for a jira server source, the token first, and sends only the token [33m 1631[2mms[22m[39m
+     [33m[2m✓[22m[39m sends a confluence user name trimmed and the password exactly as typed, without a token [33m 2378[2mms[22m[39m
+     [33m[2m✓[22m[39m sends a jira user name trimmed and the password exactly as typed, without a token [33m 1829[2mms[22m[39m
+     [33m[2m✓[22m[39m hides the password and keeps the browser from filling either field [33m 850[2mms[22m[39m
+     [33m[2m✓[22m[39m does not save with only the User name [33m 644[2mms[22m[39m
+     [33m[2m✓[22m[39m does not save with only the Password [33m 953[2mms[22m[39m
+     [33m[2m✓[22m[39m does not send values typed for one method under the other [33m 1373[2mms[22m[39m
+     [33m[2m✓[22m[39m leaves Cloud and SharePoint without a method choice [33m 2348[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the stored method (token) when editing and sends no credentials while nothing changed [33m 970[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the stored method (basic) when editing and sends no credentials while nothing changed [33m 598[2mms[22m[39m
+     [33m[2m✓[22m[39m asks for new credentials once the stored method is changed [33m 765[2mms[22m[39m
+     [33m[2m✓[22m[39m returns to the kept credentials when the stored method is chosen again [33m 1266[2mms[22m[39m
+     [33m[2m✓[22m[39m says in en that a new address needs the credentials again [33m 711[2mms[22m[39m
+     [33m[2m✓[22m[39m says in tr that a new address needs the credentials again [33m 647[2mms[22m[39m
+     [33m[2m✓[22m[39m saves the new address once the credentials are entered again [33m 623[2mms[22m[39m
+     [33m[2m✓[22m[39m says a password needs an https address and leaves the refusal to the API [33m 611[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/unit/test_320b_parallel_documents.test.tsx[2m > [22mtest_320b_parallel_documents[2m > [22mspeaks Turkish too, with the cost of each document
+[31m[1mAssertionError[22m: expected 'Bir çalıştırmanın aynı anda işlediği …' to match /bellek/[39m
+
+[32m- Expected:[39m
+/bellek/
+
+[31m+ Received:[39m
+"Bir çalıştırmanın aynı anda işlediği belge sayısı (1–8). 1 belgeleri sırayla işler; her ek belge kendi dönüştürücü sürecini ve o kadar daha fazla belleği kullanır."
+
+[36m [2m❯[22m tests/unit/test_320b_parallel_documents.test.tsx:[2m121:42[22m[39m
+    [90m119|[39m     expect(T.form.parallelDocumentsHint).not.toBe(M.form.parallelDocum…
+    [90m120|[39m     [34mexpect[39m([33mM[39m[33m.[39mform[33m.[39mparallelDocumentsHint)[33m.[39m[34mtoMatch[39m([36m/memory/[39m)[33m;[39m
+    [90m121|[39m     [34mexpect[39m([33mT[39m[33m.[39mform[33m.[39mparallelDocumentsHint)[33m.[39m[34mtoMatch[39m([36m/bellek/[39m)[33m;[39m
+    [90m   |[39m                                          [31m^[39m
+    [90m122|[39m   })[33m;[39m
+    [90m123|[39m })[33m;[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m44 passed[39m[22m[90m (45)[39m
+[2m   Start at [22m 11:41:45
+[2m   Duration [22m 42.82s[2m (transform 12.66s, setup 0ms, import 45.13s, tests 55.09s, environment 50.49s)[22m
+

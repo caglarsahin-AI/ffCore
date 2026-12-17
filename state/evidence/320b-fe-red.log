@@ -1,0 +1,298 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/tmp/w/frontend[39m
+
+ [31m❯[39m tests/unit/test_320b_parallel_documents.test.tsx [2m([22m[2m8 tests[22m[2m | [22m[31m8 failed[39m[2m)[22m[33m 5163[2mms[22m[39m
+[31m     [31m×[31m shows the value on the source's page[39m[33m 1222[2mms[22m[39m
+[31m     [31m×[31m changes it on a source that has read, and sends only the number[39m[33m 526[2mms[22m[39m
+[31m     [31m×[31m refuses "0" without asking the API[39m[33m 442[2mms[22m[39m
+[31m     [31m×[31m refuses "9" without asking the API[39m[33m 458[2mms[22m[39m
+[31m     [31m×[31m refuses "2.5" without asking the API[39m[33m 583[2mms[22m[39m
+[31m     [31m×[31m refuses "" without asking the API[39m[33m 730[2mms[22m[39m
+[31m     [31m×[31m starts a new source at 3 and sends it[39m[33m 342[2mms[22m[39m
+[31m     [31m×[31m speaks Turkish too, with the cost of each document[39m[33m 848[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 8 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/unit/test_320b_parallel_documents.test.tsx[2m > [22mtest_320b_parallel_documents[2m > [22mshows the value on the source's page
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element by: [data-testid="data-source-parallel-documents"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-4"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"[39m
+        [33mhref[39m=[32m"/data-sources"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-arrow-left size-4"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m12 19-7-7 7-7"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M19 12H5"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [0mData sources[0m
+      [36m</a>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-6"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-start justify-between gap-4"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex max-w-2xl flex-col gap-1"[39m
+          [36m>[39m
+            [36m<h1[39m
+              [33mclass[39m=[32m"text-2xl font-semibold"[39m
+            [36m>[39m
+              [0mPolicies[0m
+            [36m</h1>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-muted-foreground"[39m
+            [36m>[39m
+              [0mWhat this source reads, how it syncs, its runs and items, and who may read its documents.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-wrap gap-2"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"[39m
+              [33mdata-slot[39m=[32m"button"[39m
+              [33mdata-testid[39m=[32m"data-source-test"[39m
+              [33mdata-write[39m=[32m""[39m
+              [33mtabindex[39m=[32m"0"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mTest connection[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"[39m
+              [33mdata-slot[39m=[32m"button"[39m
+              [33mdata-testid[39m=[32m"data-source-pause"[39m
+              [33mdata-write[39m=[32m""[39m
+              [33mtabindex[39m=[32m"0"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mPause[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"[39m
+              [33mdata-slot[39m=[32m"button"[39m
+              [33mdata-testid[39m=[32m"data-source-edit"[39m
+              [33mdata-write[39m=[32m""[39m
+              [33mtabindex[39m=[32m"0"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mEdit[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"[39m
+              [33mdata-slot[39m=[32m"button"[39m
+              [33mdata-testid[39m=[32m"data-source-empty"[39m
+              [33mdata-write[39m=[32m""[39m
+       ...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-4"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"[39m
+        [33mhref[39m=[32m"/data-sources"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-arrow-left size-4"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m12 19-7-7 7-7"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M19 12H5"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [0mData sources[0m
+      [36m</a>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-6"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-start justify-between gap-4"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex max-w-2xl flex-col gap-1"[39m
+          [36m>[39m
+            [36m<h1[39m
+              [33mclass[39m=[32m"text-2xl font-semibold"[39m
+            [36m>[39m
+              [0mPolicies[0m
+            [36m</h1>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-muted-foreground"[39m
+            [36m>[39m
+              [0mWhat this source reads, how it syncs, its runs and items, and who may read its documents.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-wrap gap-2"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"[39m
+              [33mdata-slot[39m=[32m"button"[39m
+              [33mdata-testid[39m=[32m"data-source-test"[39m
+              [33mdata-write[39m=[32m""[39m
+              [33mtabindex[39m=[32m"0"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mTest connection[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"[39m
+              [33mdata-slot[39m=[32m"button"[39m
+              [33mdata-testid[39m=[32m"data-source-pause"[39m
+              [33mdata-write[39m=[32m""[39m
+              [33mtabindex[39m=[32m"0"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mPause[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"[39m
+              [33mdata-slot[39m=[32m"button"[39m
+              [33mdata-testid[39m=[32m"data-source-edit"[39m
+              [33mdata-write[39m=[32m""[39m
+              [33mtabindex[39m=[32m"0"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mEdit[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2"[39m
+              [33mdata-slot[39m=[32m"button"[39m
+              [33mdata-testid[39m=[32m"data-source-empty"[39m
+              [33mdata-write[39m=[32m""[39m
+       ...
+[90m [2m❯[22m waitForWrapper ../../../app/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../../app/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m tests/unit/test_320b_parallel_documents.test.tsx:[2m54:32[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m8 failed[39m[22m[90m (8)[39m
+[2m   Start at [22m 11:29:48
+[2m   Duration [22m 18.49s[2m (transform 2.27s, setup 0ms, import 6.87s, tests 5.16s, environment 5.40s)[22m
+
+    [90m 52|[39m     [34mstubDetail[39m({ parallel_documents[33m:[39m [34m5[39m })[33m;[39m
+    [90m 53|[39m     [34mrenderGov[39m([32m"admin"[39m[33m,[39m [32m"edit"[39m[33m,[39m [33m<[39m[33mDataSourcePage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 54|[39m     const value = await screen.findByTestId("data-source-parallel-docu…
+    [90m   |[39m                                [31m^[39m
+    [90m 55|[39m     [34mexpect[39m(value[33m.[39mtextContent)[33m.[39m[34mtoBe[39m([32m"5"[39m)[33m;[39m
+    [90m 56|[39m     [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([33mM[39m[33m.[39mparallelDocuments))[33m.[39m[34mtoBeTruthy[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/test_320b_parallel_documents.test.tsx[2m > [22mtest_320b_parallel_documents[2m > [22mchanges it on a source that has read, and sends only the number
+[31m[1mError[22m: It looks like undefined was passed instead of a matcher. Did you do something like getByText(undefined)?[39m
+[90m [2m❯[22m assertNotNullOrUndefined ../../../app/node_modules/@testing-library/dom/dist/matches.js:[2m12:11[22m[39m
+[90m [2m❯[22m matches ../../../app/node_modules/@testing-library/dom/dist/matches.js:[2m35:3[22m[39m
+[90m [2m❯[22m ../../../app/node_modules/@testing-library/dom/dist/queries/label-text.js:[2m67:9[22m[39m
+[90m [2m❯[22m queryAllByLabelText ../../../app/node_modules/@testing-library/dom/dist/queries/label-text.js:[2m57:6[22m[39m
+[90m [2m❯[22m getAllByLabelText ../../../app/node_modules/@testing-library/dom/dist/queries/label-text.js:[2m100:15[22m[39m
+[90m [2m❯[22m ../../../app/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../../app/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m tests/unit/test_320b_parallel_documents.test.tsx:[2m62:32[22m[39m
+    [90m 60|[39m     const api = stubDetail({ text_filter_locked: true }, { [`PATCH ${D…
+    [90m 61|[39m     [35mconst[39m form [33m=[39m [35mawait[39m [34mopenForm[39m()[33m;[39m
+    [90m 62|[39m     const field = within(form).getByLabelText(M.form.parallel_document…
+    [90m   |[39m                                [31m^[39m
+    [90m 63|[39m     [34mexpect[39m(field[33m.[39mvalue)[33m.[39m[34mtoBe[39m([32m"3"[39m)[33m;[39m
+    [90m 64|[39m     [34mexpect[39m(field[33m.[39mdisabled)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/test_320b_parallel_documents.test.tsx[2m > [22mtest_320b_parallel_documents[2m > [22mrefuses "0" without asking the API
+[41m[1m FAIL [22m[49m tests/unit/test_320b_parallel_documents.test.tsx[2m > [22mtest_320b_parallel_documents[2m > [22mrefuses "9" without asking the API
+[41m[1m FAIL [22m[49m tests/unit/test_320b_parallel_documents.test.tsx[2m > [22mtest_320b_parallel_documents[2m > [22mrefuses "2.5" without asking the API
+[41m[1m FAIL [22m[49m tests/unit/test_320b_parallel_documents.test.tsx[2m > [22mtest_320b_parallel_documents[2m > [22mrefuses "" without asking the API
+[31m[1mError[22m: It looks like undefined was passed instead of a matcher. Did you do something like getByText(undefined)?[39m
+[90m [2m❯[22m assertNotNullOrUndefined ../../../app/node_modules/@testing-library/dom/dist/matches.js:[2m12:11[22m[39m
+[90m [2m❯[22m matches ../../../app/node_modules/@testing-library/dom/dist/matches.js:[2m35:3[22m[39m
+[90m [2m❯[22m ../../../app/node_modules/@testing-library/dom/dist/queries/label-text.js:[2m67:9[22m[39m
+[90m [2m❯[22m queryAllByLabelText ../../../app/node_modules/@testing-library/dom/dist/queries/label-text.js:[2m57:6[22m[39m
+[90m [2m❯[22m getAllByLabelText ../../../app/node_modules/@testing-library/dom/dist/queries/label-text.js:[2m100:15[22m[39m
+[90m [2m❯[22m ../../../app/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../../app/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m tests/unit/test_320b_parallel_documents.test.tsx:[2m80:35[22m[39m
+    [90m 78|[39m     [35mconst[39m api [33m=[39m [34mstubDetail[39m()[33m;[39m
+    [90m 79|[39m     [35mconst[39m form [33m=[39m [35mawait[39m [34mopenForm[39m()[33m;[39m
+    [90m 80|[39m     fireEvent.change(within(form).getByLabelText(M.form.parallel_docum…
+    [90m   |[39m                                   [31m^[39m
+    [90m 81|[39m     fireEvent.click(within(form).getByRole("button", { name: "Save" })…
+    [90m 82|[39m     expect(await within(form).findByText(M.form.parallelDocumentsInval…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/test_320b_parallel_documents.test.tsx[2m > [22mtest_320b_parallel_documents[2m > [22mstarts a new source at 3 and sends it
+[31m[1mError[22m: It looks like undefined was passed instead of a matcher. Did you do something like getByText(undefined)?[39m
+[90m [2m❯[22m assertNotNullOrUndefined ../../../app/node_modules/@testing-library/dom/dist/matches.js:[2m12:11[22m[39m
+[90m [2m❯[22m matches ../../../app/node_modules/@testing-library/dom/dist/matches.js:[2m35:3[22m[39m
+[90m [2m❯[22m ../../../app/node_modules/@testing-library/dom/dist/queries/label-text.js:[2m67:9[22m[39m
+[90m [2m❯[22m queryAllByLabelText ../../../app/node_modules/@testing-library/dom/dist/queries/label-text.js:[2m57:6[22m[39m
+[90m [2m❯[22m getAllByLabelText ../../../app/node_modules/@testing-library/dom/dist/queries/label-text.js:[2m100:15[22m[39m
+[90m [2m❯[22m ../../../app/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../../app/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m tests/unit/test_320b_parallel_documents.test.tsx:[2m95:26[22m[39m
+    [90m 93|[39m     fireEvent[33m.[39m[34mclick[39m([35mawait[39m screen[33m.[39m[34mfindByTestId[39m([32m"primary-action"[39m))[33m;[39m
+    [90m 94|[39m     [35mconst[39m form [33m=[39m [35mawait[39m screen[33m.[39m[34mfindByTestId[39m([32m"data-source-form"[39m)[33m;[39m
+    [90m 95|[39m     expect((within(form).getByLabelText(M.form.parallel_documents) as …
+    [90m   |[39m                          [31m^[39m
+    [90m 96|[39m     fireEvent.change(within(form).getByLabelText("Key"), { target: { v…
+    [90m 97|[39m     fireEvent.change(within(form).getByLabelText("Name"), { target: { …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/test_320b_parallel_documents.test.tsx[2m > [22mtest_320b_parallel_documents[2m > [22mspeaks Turkish too, with the cost of each document
+[31m[1mError[22m: It looks like undefined was passed instead of a matcher. Did you do something like getByText(undefined)?[39m
+[90m [2m❯[22m assertNotNullOrUndefined ../../../app/node_modules/@testing-library/dom/dist/matches.js:[2m12:11[22m[39m
+[90m [2m❯[22m matches ../../../app/node_modules/@testing-library/dom/dist/matches.js:[2m35:3[22m[39m
+[90m [2m❯[22m ../../../app/node_modules/@testing-library/dom/dist/queries/label-text.js:[2m67:9[22m[39m
+[90m [2m❯[22m queryAllByLabelText ../../../app/node_modules/@testing-library/dom/dist/queries/label-text.js:[2m57:6[22m[39m
+[90m [2m❯[22m getAllByLabelText ../../../app/node_modules/@testing-library/dom/dist/queries/label-text.js:[2m100:15[22m[39m
+[90m [2m❯[22m ../../../app/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../../app/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m tests/unit/test_320b_parallel_documents.test.tsx:[2m113:32[22m[39m
+    [90m111|[39m     [35mconst[39m form [33m=[39m [35mawait[39m [34mopenForm[39m([32m"tr"[39m)[33m;[39m
+    [90m112|[39m     [35mconst[39m [33mT[39m [33m=[39m tr[33m.[39m[33mDataSources[39m[33m;[39m
+    [90m113|[39m     const field = within(form).getByLabelText(T.form.parallel_document…
+    [90m   |[39m                                [31m^[39m
+    [90m114|[39m     const hint = form.querySelector(`#${field.id}-hint`)?.textContent …
+    [90m115|[39m     [34mexpect[39m(hint)[33m.[39m[34mtoBe[39m([33mT[39m[33m.[39mform[33m.[39mparallelDocumentsHint)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯[22m[39m
+

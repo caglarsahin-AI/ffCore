@@ -1,0 +1,89 @@
+..............................................................s......... [ 16%]
+........................................................................ [ 32%]
+........................................................................ [ 49%]
+.....................F.................................................. [ 65%]
+........................................................................ [ 81%]
+..s.....................F..................F............................ [ 98%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+________________________ test_16_1_migration_round_trip ________________________
+
+scratch_db = <tests.integration.conftest.ScratchDatabase object at 0x7f67c01ea630>
+
+    def test_16_1_migration_round_trip(scratch_db):
+        db = scratch_db
+        heads = [line for line in db.run("heads").splitlines() if line.strip()]
+        # 17_0001 sits above 16_0001 (17-1 rebase), 15_0001 above 17_0001 (15-1) and 15_0002 above
+        # 15_0001 (15-2), 16_0002 (FOLLOWUP-263, a column) above 15_0002: one head, and their tables go
+        # down with it.
+>       assert len(heads) == 1 and heads[0].startswith("320b_0001")  # FOLLOWUP-267, then 273, 320b
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert (1 == 1 and False)
+E        +  where 1 = len(['320b_0001 (03a, 03c, 17, 04a, 09, 14, 16, 11, 08, 03b, 05b, 06b, 12, 04b, 06a, 07, 15, 05a) (head)'])
+E        +  and   False = <built-in method startswith of str object at 0x7f67a05f16b0>('10_0003')
+E        +    where <built-in method startswith of str object at 0x7f67a05f16b0> = '320b_0001 (03a, 03c, 17, 04a, 09, 14, 16, 11, 08, 03b, 05b, 06b, 12, 04b, 06a, 07, 15, 05a) (head)'.startswith
+
+tests/integration/test_16_1_migration.py:54: AssertionError
+____________________ test_263_migration_16_0002_round_trip _____________________
+
+scratch_db = <tests.integration.conftest.ScratchDatabase object at 0x7f679b3c8500>
+
+    def test_263_migration_16_0002_round_trip(scratch_db):
+        db = scratch_db
+        heads = [line for line in db.run("heads").splitlines() if line.strip()]
+>       assert len(heads) == 1 and heads[0].startswith("320b_0001")  # FOLLOWUP-267, then 273, 320b
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert (1 == 1 and False)
+E        +  where 1 = len(['320b_0001 (09, 03a, 15, 08, 06a, 17, 12, 06b, 05a, 14, 11, 03c, 04a, 04b, 03b, 16, 07, 05b) (head)'])
+E        +  and   False = <built-in method startswith of str object at 0x7f68084cf240>('10_0003')
+E        +    where <built-in method startswith of str object at 0x7f68084cf240> = '320b_0001 (09, 03a, 15, 08, 06a, 17, 12, 06b, 05a, 14, 11, 03c, 04a, 04b, 03b, 16, 07, 05b) (head)'.startswith
+
+tests/integration/test_263_source_text_filter.py:168: AssertionError
+_________________ test_273_migration_sync_run_empty_round_trip _________________
+
+scratch_db = <tests.integration.conftest.ScratchDatabase object at 0x7f6770ddfb00>
+
+    def test_273_migration_sync_run_empty_round_trip(scratch_db):
+        db = scratch_db
+        heads = [line for line in db.run("heads").splitlines() if line.strip()]
+>       assert len(heads) == 1 and heads[0].startswith("320b_0001")  # above 05a_0002 (0.2.3), then 320b
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert (1 == 1 and False)
+E        +  where 1 = len(['320b_0001 (05b, 11, 04a, 15, 04b, 14, 09, 05a, 06a, 03c, 06b, 08, 17, 03a, 12, 03b, 07, 16) (head)'])
+E        +  and   False = <built-in method startswith of str object at 0x7f676c1d73f0>('10_0003')
+E        +    where <built-in method startswith of str object at 0x7f676c1d73f0> = '320b_0001 (05b, 11, 04a, 15, 04b, 14, 09, 05a, 06a, 03c, 06b, 08, 17, 03a, 12, 03b, 07, 16) (head)'.startswith
+
+tests/integration/test_273_migration.py:15: AssertionError
+=============================== warnings summary ===============================
+tests/integration/test_04a_worker.py::test_04a_upload_job_runs_in_worker
+tests/integration/test_04a_worker.py::test_04a_job_for_missing_row_retries_then_fails_loud
+  /opt/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+tests/integration/test_10_6_source_progress.py: 11 warnings
+tests/integration/test_16_1_api.py: 21 warnings
+tests/integration/test_16_1_attachments.py: 4 warnings
+tests/integration/test_16_1_r2.py: 10 warnings
+tests/integration/test_16_1_scale.py: 1 warning
+tests/integration/test_16_1_scheduler.py: 10 warnings
+tests/integration/test_16_1_sync.py: 15 warnings
+tests/integration/test_16_2_r2.py: 5 warnings
+tests/integration/test_16_5_minutes_schedule.py: 119 warnings
+tests/integration/test_16_6_long_layer_runs.py: 6 warnings
+tests/integration/test_263_source_text_filter.py: 24 warnings
+tests/integration/test_273_empty_source.py: 2 warnings
+tests/integration/test_320b_parallel_documents.py: 6 warnings
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+tests/integration/test_16_3_2_acl_groups.py::test_16_3_2_acl_groups_lists_every_reported_group_with_counts
+  sys:1: SAWarning: SELECT statement has a cartesian product between FROM element(s) "g" and FROM element "source_items".  Apply join condition(s) between each element to resolve.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_16_1_migration.py::test_16_1_migration_round_trip
+FAILED tests/integration/test_263_source_text_filter.py::test_263_migration_16_0002_round_trip
+FAILED tests/integration/test_273_migration.py::test_273_migration_sync_run_empty_round_trip
+SKIPPED [1] tests/integration/test_04a_ingest.py:281: NOT_RUN: needs RUN_MODEL_TESTS=1
+SKIPPED [1] tests/integration/test_19_ingest_raw.py:157: root ignores file modes; the mount test runs :ro
+3 failed, 435 passed, 2 skipped, 237 warnings in 2922.01s (0:48:42)

@@ -1,0 +1,4 @@
+    .distinct(SyncRun.data_source_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+11 passed, 11 warnings in 97.22s (0:01:37)

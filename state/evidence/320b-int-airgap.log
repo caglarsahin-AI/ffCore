@@ -1,0 +1,163 @@
+== alembic up/down/up
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+320b_0001 (head)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 320b_0001 -> 10_0003, 320b: data_sources.parallel_documents (documents of a source worked on at once)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+10_0003
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 10_0003 -> 320b_0001, 320b: data_sources.parallel_documents (documents of a source worked on at once)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+320b_0001 (head)
+== integration
+.......................................................F..F............. [ 50%]
+........................................................................ [100%]
+=================================== FAILURES ===================================
+_______ test_10_6_a_run_shows_its_total_and_its_counters_while_it_works ________
+
+filled = {'settings': Settings(deploy_profile='airgap', inference_backend='ollama', offline=False, database_url=SecretStr('****...ta0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_10_6_a_run_shows_its_tota0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_d8b2afcb442a) at 0x7f5a1c7744a0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5a644a0170>
+
+    def test_10_6_a_run_shows_its_total_and_its_counters_while_it_works(filled, pg, monkeypatch):
+        w = filled
+        raw = watch(monkeypatch, pg, "_raw_item")
+        silver = watch(monkeypatch, pg, "_silver_item")
+        sync(w, w["source"])
+        drain(w)
+>       assert raw == [(3, 0, 0), (3, 1, 0), (3, 2, 0)]
+E       assert [(5, 2, 0), (...0), (5, 2, 0)] == [(3, 0, 0), (...0), (3, 2, 0)]
+E         
+E         At index 0 diff: (5, 2, 0) != (3, 0, 0)
+E         Use -v to get more diff
+
+tests/integration/test_10_6_source_progress.py:72: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 13:41:04,047 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 13:41:04,242 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=122
+2026-12-17 13:41:04,244 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 13:41:04,423 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=120
+2026-12-17 13:41:04,426 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 13:41:04,611 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=120
+2026-12-17 13:41:04,617 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 13:41:04,805 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=123
+2026-12-17 13:41:04,888 INFO ffcore.access access method=POST path=/api/v1/projects/4e8551a5-8a39-41b9-ae51-38e80b7e3751/knowledge-bases status=201 ms=80
+2026-12-17 13:41:04,982 INFO ffcore.access access method=POST path=/api/v1/projects/4e8551a5-8a39-41b9-ae51-38e80b7e3751/data-sources status=201 ms=90
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=122
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=120
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=120
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=123
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/4e8551a5-8a39-41b9-ae51-38e80b7e3751/knowledge-bases status=201 ms=80
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/4e8551a5-8a39-41b9-ae51-38e80b7e3751/data-sources status=201 ms=90
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 13:41:05,057 INFO ffcore.access access method=POST path=/api/v1/projects/4e8551a5-8a39-41b9-ae51-38e80b7e3751/data-sources/57d0e839-3cc5-4c13-94e7-7b6125c46b8a/sync status=202 ms=70
+2026-12-17 13:41:05,206 INFO ffcore.sources source_raw source=57d0e839-3cc5-4c13-94e7-7b6125c46b8a run=e3049f72-84ed-49e6-9633-6ddb6d3a9a8b status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-17 13:41:05,324 INFO ffcore.knowledge.ingest gold document=3b6fac71-9d14-4d12-bf7e-67b59a267e1f reused=0 embedded=1
+2026-12-17 13:41:05,443 INFO ffcore.knowledge.ingest gold document=ea921b44-22ef-4d14-87ff-144bbd4fb512 reused=0 embedded=1
+2026-12-17 13:41:05,485 INFO ffcore.knowledge.ingest gold document=3c7bcd03-7b72-4260-bbad-02ade2e4e93d reused=0 embedded=1
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/4e8551a5-8a39-41b9-ae51-38e80b7e3751/data-sources/57d0e839-3cc5-4c13-94e7-7b6125c46b8a/sync status=202 ms=70
+INFO     ffcore.sources:engine.py:529 source_raw source=57d0e839-3cc5-4c13-94e7-7b6125c46b8a run=e3049f72-84ed-49e6-9633-6ddb6d3a9a8b status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:1099 gold document=3b6fac71-9d14-4d12-bf7e-67b59a267e1f reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1099 gold document=ea921b44-22ef-4d14-87ff-144bbd4fb512 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1099 gold document=3c7bcd03-7b72-4260-bbad-02ade2e4e93d reused=0 embedded=1
+___________________ test_10_6_a_gold_run_shows_its_documents ___________________
+
+filled = {'settings': Settings(deploy_profile='airgap', inference_backend='ollama', offline=False, database_url=SecretStr('****...ts0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_10_6_a_gold_run_shows_its0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_d8b2afcb442a) at 0x7f5a640fcd10>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f59d5fda9c0>
+
+    def test_10_6_a_gold_run_shows_its_documents(filled, pg, monkeypatch):
+        w = filled
+        sync(w, w["source"])
+        drain(w)
+        monkeypatch.setattr(engine, "PROGRESS_EVERY_S", 0)
+        seen, real = [], engine.ingest._gold
+    
+        async def watched(*args, **kwargs):
+            seen.append(
+                pg.execute(
+                    "SELECT total, listed, updated FROM sync_runs WHERE status = 'running'"
+                ).fetchone()
+            )
+            return await real(*args, **kwargs)
+    
+        monkeypatch.setattr(engine.ingest, "_gold", watched)
+        sync(w, w["source"], layer="gold")
+        drain(w)
+>       assert seen == [(3, 0, 0), (3, 1, 1), (3, 2, 2)]
+E       assert [(5, 2, 0), (...0), (5, 2, 0)] == [(3, 0, 0), (...1), (3, 2, 2)]
+E         
+E         At index 0 diff: (5, 2, 0) != (3, 0, 0)
+E         Use -v to get more diff
+
+tests/integration/test_10_6_source_progress.py:128: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 13:41:20,944 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 13:41:21,134 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=126
+2026-12-17 13:41:21,137 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 13:41:21,323 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=121
+2026-12-17 13:41:21,328 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 13:41:21,791 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=234
+2026-12-17 13:41:21,794 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 13:41:21,985 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=118
+2026-12-17 13:41:22,054 INFO ffcore.access access method=POST path=/api/v1/projects/137d1acb-1a33-4f8c-9010-2942964ea798/knowledge-bases status=201 ms=64
+2026-12-17 13:41:22,149 INFO ffcore.access access method=POST path=/api/v1/projects/137d1acb-1a33-4f8c-9010-2942964ea798/data-sources status=201 ms=89
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=126
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=121
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=234
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=118
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/137d1acb-1a33-4f8c-9010-2942964ea798/knowledge-bases status=201 ms=64
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/137d1acb-1a33-4f8c-9010-2942964ea798/data-sources status=201 ms=89
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 13:41:22,229 INFO ffcore.access access method=POST path=/api/v1/projects/137d1acb-1a33-4f8c-9010-2942964ea798/data-sources/b85fff8a-22c4-446b-9aff-b0a027de2eb6/sync status=202 ms=76
+2026-12-17 13:41:22,360 INFO ffcore.sources source_raw source=b85fff8a-22c4-446b-9aff-b0a027de2eb6 run=1269dd3c-c742-4fdf-830b-4f6efd6c11f6 status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-17 13:41:22,476 INFO ffcore.knowledge.ingest gold document=85073b54-5bb0-47c0-828b-81f7a19a42f9 reused=0 embedded=1
+2026-12-17 13:41:22,587 INFO ffcore.knowledge.ingest gold document=b8c10fb4-546c-4024-b1f9-8823240991de reused=0 embedded=1
+2026-12-17 13:41:22,623 INFO ffcore.knowledge.ingest gold document=31ad3529-aae3-4abc-9ebe-aa325630efdf reused=0 embedded=1
+2026-12-17 13:41:22,709 INFO ffcore.access access method=POST path=/api/v1/projects/137d1acb-1a33-4f8c-9010-2942964ea798/data-sources/b85fff8a-22c4-446b-9aff-b0a027de2eb6/sync status=202 ms=69
+2026-12-17 13:41:22,838 INFO ffcore.knowledge.ingest gold document=85073b54-5bb0-47c0-828b-81f7a19a42f9 reused=1 embedded=0
+2026-12-17 13:41:22,871 INFO ffcore.knowledge.ingest gold document=b8c10fb4-546c-4024-b1f9-8823240991de reused=1 embedded=0
+2026-12-17 13:41:22,906 INFO ffcore.knowledge.ingest gold document=31ad3529-aae3-4abc-9ebe-aa325630efdf reused=1 embedded=0
+2026-12-17 13:41:22,910 INFO ffcore.knowledge.ingest reindex gold kb=91d64833-c07f-4824-8f87-6ada12b8cdcc reused=3 embedded=0 failed=0
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/137d1acb-1a33-4f8c-9010-2942964ea798/data-sources/b85fff8a-22c4-446b-9aff-b0a027de2eb6/sync status=202 ms=76
+INFO     ffcore.sources:engine.py:529 source_raw source=b85fff8a-22c4-446b-9aff-b0a027de2eb6 run=1269dd3c-c742-4fdf-830b-4f6efd6c11f6 status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:1099 gold document=85073b54-5bb0-47c0-828b-81f7a19a42f9 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1099 gold document=b8c10fb4-546c-4024-b1f9-8823240991de reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1099 gold document=31ad3529-aae3-4abc-9ebe-aa325630efdf reused=0 embedded=1
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/137d1acb-1a33-4f8c-9010-2942964ea798/data-sources/b85fff8a-22c4-446b-9aff-b0a027de2eb6/sync status=202 ms=69
+INFO     ffcore.knowledge.ingest:ingest.py:1099 gold document=85073b54-5bb0-47c0-828b-81f7a19a42f9 reused=1 embedded=0
+INFO     ffcore.knowledge.ingest:ingest.py:1099 gold document=b8c10fb4-546c-4024-b1f9-8823240991de reused=1 embedded=0
+INFO     ffcore.knowledge.ingest:ingest.py:1099 gold document=31ad3529-aae3-4abc-9ebe-aa325630efdf reused=1 embedded=0
+INFO     ffcore.knowledge.ingest:ingest.py:1415 reindex gold kb=91d64833-c07f-4824-8f87-6ada12b8cdcc reused=3 embedded=0 failed=0
+=============================== warnings summary ===============================
+tests/integration/test_16_6_long_layer_runs.py: 2 warnings
+tests/integration/test_10_6_source_progress.py: 11 warnings
+tests/integration/test_273_empty_source.py: 2 warnings
+tests/integration/test_16_1_api.py: 21 warnings
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_10_6_source_progress.py::test_10_6_a_run_shows_its_total_and_its_counters_while_it_works
+FAILED tests/integration/test_10_6_source_progress.py::test_10_6_a_gold_run_shows_its_documents
+2 failed, 142 passed, 36 warnings in 1071.24s (0:17:51)
