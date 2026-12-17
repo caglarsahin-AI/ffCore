@@ -324,13 +324,14 @@ environment), next to the environment's value.
   source and change nothing (403). Each save and each return is an audit event
   (`set_convert_threads` / `reset_convert_threads`) with the old and the new value and their source.
 - *When:* the ingest worker reads the value before every file it converts; no restart. A file being
-  converted finishes with its value. When the value differs from the running converter's, that
-  process is closed after its file and a new one is started with the new value; it loads its models
-  again once (about a minute). With the same value nothing is reloaded.
+  converted finishes with its value. When the value differs from the running converters', those
+  processes are closed after their files and new ones are started with the new value; each loads
+  its models again once (about a minute). With the same value nothing is reloaded.
   Files converted at the same time around a change (several documents in parallel) use the value
   read last: a file that read the old value before the change converts with the new one, so the
   process is not replaced back and forth. A file whose converter process was closed meanwhile asks
-  for the current one once more; closed again, it fails with `convert_pool_closed`.
+  for the current one once more; closed again, the document fails with `convert_pool_closed` (a
+  conversion error like any other, in its row and the run's errors).
 - *CPU limit:* unless `CONVERT_CPU_LIMIT_SECONDS` is set, it is computed from the value in effect.
 - *Upper bound 64:* one converter process converts one file; past 64 threads the libraries gain
   nothing on one document and only contend. Above the cores the page warns, before and after saving,
