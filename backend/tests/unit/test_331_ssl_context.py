@@ -63,7 +63,10 @@ def _pki(base, ca_name):
 @pytest.fixture(scope="module")
 def pki(tmp_path_factory):
     base = tmp_path_factory.mktemp("pki331")
-    return {"a": _pki(base / "a", "FFCore test CA 331 a"), "b": _pki(base / "b", "FFCore test CA 331 b")}
+    return {
+        "a": _pki(base / "a", "FFCore test CA 331 a"),
+        "b": _pki(base / "b", "FFCore test CA 331 b"),
+    }
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -180,7 +183,8 @@ def _chain(error):
 def _warm(settings, http_port, **overrides):
     """One successful request, so the shared context exists before the check under test."""
     resolver = _resolver({"internal.test": ["127.0.0.1"]})
-    client = _client(settings, resolver, allowed_internal_hosts=["internal.test"], **overrides)
+    overrides.setdefault("allowed_internal_hosts", ["internal.test"])
+    client = _client(settings, resolver, **overrides)
     response = anyio.run(_get, client, f"http://internal.test:{http_port}/ok")
     assert (response.status_code, response.text) == (200, "ok")
     return egress.shared_outbound_ssl_context(_configured(settings, **overrides))
@@ -262,7 +266,7 @@ def test_331_ca_file_replaced_in_place_builds_a_new_context(settings, builds, pk
     os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
     after = egress.shared_outbound_ssl_context(configured)
     assert after is not before
-    subjects = [dict(x[0] for x in c["subject"])["commonName"] for c in after.get_ca_certs()]
+    subjects = [dict(x[0] for x in c["subject"]).get("commonName") for c in after.get_ca_certs()]
     assert "FFCore test CA 331 b" in subjects and "FFCore test CA 331 a" not in subjects
     assert builds == [str(path), str(path)]
 
@@ -321,11 +325,15 @@ def test_331_unknown_ca_still_refused_after_warm_cache(settings, https_port, htt
 def test_331_trusted_ca_still_checks_the_host_name(settings, pki, https_port):
     ca = str(pki["a"] / "ca.pem")
     resolver = _resolver({HOST: ["127.0.0.1"], OTHER_HOST: ["127.0.0.1"]})
-    good = _client(settings, resolver, allowed_internal_hosts=[HOST, OTHER_HOST], outbound_ca_file=ca)
+    good = _client(
+        settings, resolver, allowed_internal_hosts=[HOST, OTHER_HOST], outbound_ca_file=ca
+    )
     response = anyio.run(_get, good, f"https://{HOST}:{https_port}/ok")
     assert (response.status_code, response.text) == (200, "ok")
     # Same cached context, a name the certificate does not carry: refused in the handshake.
-    wrong = _client(settings, resolver, allowed_internal_hosts=[HOST, OTHER_HOST], outbound_ca_file=ca)
+    wrong = _client(
+        settings, resolver, allowed_internal_hosts=[HOST, OTHER_HOST], outbound_ca_file=ca
+    )
     assert _contexts(wrong)[0] is _contexts(good)[0]
     with pytest.raises(EgressRequestFailed) as caught:
         anyio.run(_get, wrong, f"https://{OTHER_HOST}:{https_port}/ok")
@@ -334,7 +342,9 @@ def test_331_trusted_ca_still_checks_the_host_name(settings, pki, https_port):
 
 def test_331_ca_of_another_setting_not_trusted(settings, pki, https_port):
     # The server's CA ("a") is cached for one setting; a client with CA "b" must not trust it.
-    egress.shared_outbound_ssl_context(_configured(settings, outbound_ca_file=str(pki["a"] / "ca.pem")))
+    egress.shared_outbound_ssl_context(
+        _configured(settings, outbound_ca_file=str(pki["a"] / "ca.pem"))
+    )
     resolver = _resolver({HOST: ["127.0.0.1"]})
     client = _client(
         settings, resolver, allowed_internal_hosts=[HOST], outbound_ca_file=str(pki["b"] / "ca.pem")
@@ -351,7 +361,11 @@ def test_331_not_allowlisted_refused_with_cached_context(settings, http_port):
     _warm(settings, http_port)
     for url, code, overrides in (
         ("https://evil.example/x", "egress_not_allowlisted", {"egress_allowlist": ["example.com"]}),
-        ("http://example.com/x", "egress_offline", {"offline": True, "egress_allowlist": ["example.com"]}),
+        (
+            "http://example.com/x",
+            "egress_offline",
+            {"offline": True, "egress_allowlist": ["example.com"]},
+        ),
         ("file:///etc/passwd", "egress_invalid_url", {}),
     ):
         resolver = _resolver({})
@@ -426,7 +440,6 @@ def test_331_redirect_limit_kept_with_cached_context(settings, http_port):
     assert caught.value.code == "egress_too_many_redirects"
 
 
-
 # --- QdrantStore.delete_by_document: the document's collection only -----------------------------
 
 
@@ -446,7 +459,9 @@ class _QdrantClient:
         return False
 
     async def request(self, method, url, **kwargs):
-        type(self).calls.append((method, url.removeprefix("http://qdrant:6333"), kwargs.get("json")))
+        type(self).calls.append(
+            (method, url.removeprefix("http://qdrant:6333"), kwargs.get("json"))
+        )
         status = type(self).answers.get(method, 200)
         body = {"result": {"collections": [{"name": "kb_a"}, {"name": "kb_b"}, {"name": "x"}]}}
         return SimpleNamespace(status_code=status, content=b"{}", json=lambda: body)
@@ -457,7 +472,9 @@ def qdrant_calls(monkeypatch):
     _QdrantClient.calls = []
     _QdrantClient.answers = {}
     monkeypatch.setattr(qdrant, "SafeOutboundClient", _QdrantClient)
-    store = qdrant.QdrantStore(SimpleNamespace(qdrant_url="http://qdrant:6333", qdrant_api_key=None))
+    store = qdrant.QdrantStore(
+        SimpleNamespace(qdrant_url="http://qdrant:6333", qdrant_api_key=None)
+    )
     return store, _QdrantClient
 
 
@@ -482,7 +499,9 @@ def test_331_qdrant_delete_missing_collection_is_nothing_to_delete(qdrant_calls)
     anyio.run(store.delete_document_in_kb, uuid4(), uuid4())
 
 
-@pytest.mark.parametrize(("status", "code"), [(500, "vector_store_error"), (400, "vector_store_error")])
+@pytest.mark.parametrize(
+    ("status", "code"), [(500, "vector_store_error"), (400, "vector_store_error")]
+)
 def test_331_qdrant_delete_error_codes_unchanged(qdrant_calls, status, code):
     store, client = qdrant_calls
     client.answers = {"POST": status}
@@ -499,7 +518,9 @@ def test_331_qdrant_delete_unavailable_code_unchanged(monkeypatch):
             raise egress.EgressRequestFailed("egress_connect_failed", "qdrant:6333", "refused")
 
     monkeypatch.setattr(qdrant, "SafeOutboundClient", Down)
-    store = qdrant.QdrantStore(SimpleNamespace(qdrant_url="http://qdrant:6333", qdrant_api_key=None))
+    store = qdrant.QdrantStore(
+        SimpleNamespace(qdrant_url="http://qdrant:6333", qdrant_api_key=None)
+    )
     with pytest.raises(VectorStoreError) as caught:
         anyio.run(store.delete_document_in_kb, uuid4(), uuid4())
     assert caught.value.code == "vector_store_unavailable"
