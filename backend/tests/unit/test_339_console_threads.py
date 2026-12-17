@@ -121,9 +121,7 @@ def test_339_ingest_reads_the_value_before_a_bounded_conversion(caplog):
         used = asyncio.run(ingest.file_settings(session, settings, ingest.convert_bounded))
     assert used.convert_threads == 6
     assert session.asked == [("installation_settings", "convert_threads")]
-    assert any(
-        "convert_threads value=6 source=console" in r.getMessage() for r in caplog.records
-    )
+    assert any("convert_threads value=6 source=console" in r.getMessage() for r in caplog.records)
 
 
 def test_339_an_inline_converter_reads_nothing():
@@ -246,9 +244,7 @@ def _route(path, method):
 @pytest.mark.parametrize("method", ["PUT", "DELETE"])
 def test_339_only_a_writing_superadmin_changes_it(method):
     route = _route("/installation/conversion/threads", method)
-    requirements = [
-        d.call for d in route.dependant.dependencies if hasattr(d.call, "min_role")
-    ] + [
+    requirements = [d.call for d in route.dependant.dependencies if hasattr(d.call, "min_role")] + [
         sub.call
         for d in route.dependant.dependencies
         for sub in d.dependencies

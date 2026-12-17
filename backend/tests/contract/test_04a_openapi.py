@@ -26,6 +26,7 @@ EXPECTED = {
     "/internal/embed": {"post"},
     "/readyz": {"get"},
     "/api/v1/installation": {"get"},  # 10-7
+    "/api/v1/installation/conversion/threads": {"put", "delete"},  # FOLLOWUP-339
 }
 
 

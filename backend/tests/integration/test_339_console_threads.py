@@ -60,9 +60,7 @@ def test_339_migration_round_trip(scratch_db):
     assert "installation_settings" in db.tables()
 
 
-def test_339_console_value_wins_and_reset_returns_to_environment(
-    writer, environment, clean, pg
-):
+def test_339_console_value_wins_and_reset_returns_to_environment(writer, environment, clean, pg):
     before = _conversion(writer)
     assert (before["threads"], before["threads_source"], before["threads_environment"]) == (
         4,
@@ -85,9 +83,7 @@ def test_339_console_value_wins_and_reset_returns_to_environment(
     assert pg.execute("SELECT count(*) FROM installation_settings").fetchone()[0] == 0
 
 
-def test_339_every_change_is_audited_with_old_and_new_value_only(
-    writer, environment, clean, pg
-):
+def test_339_every_change_is_audited_with_old_and_new_value_only(writer, environment, clean, pg):
     writer.put(THREADS, json={"threads": 6})
     writer.put(THREADS, json={"threads": 8})
     writer.delete(THREADS)
@@ -110,8 +106,16 @@ def test_339_every_change_is_audited_with_old_and_new_value_only(
         assert set(before) == set(after) == {"threads", "source", "environment"}
 
 
-@pytest.mark.parametrize("body", [{"threads": 0}, {"threads": CONVERT_THREADS_MAX + 1},
-                                  {"threads": "6"}, {}, {"threads": 6, "x": 1}])
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"threads": 0},
+        {"threads": CONVERT_THREADS_MAX + 1},
+        {"threads": "6"},
+        {},
+        {"threads": 6, "x": 1},
+    ],
+)
 def test_339_out_of_bounds_is_refused(writer, environment, clean, pg, body):
     response = writer.put(THREADS, json=body)
     assert response.status_code == 422, response.text
@@ -127,8 +131,9 @@ def test_339_above_the_cores_is_saved_with_a_warning(writer, environment, clean)
     assert conversion["threads"] == CONVERT_THREADS_MAX
 
 
-def test_339_only_a_writing_superadmin(make_user, make_project, client_factory, environment,
-                                       clean, pg):
+def test_339_only_a_writing_superadmin(
+    make_user, make_project, client_factory, environment, clean, pg
+):
     project = make_project()
     reader_id, reader = make_user(superadmin="read")
     admin_id, admin = make_user(memberships={project: ("admin", "edit")})
@@ -143,23 +148,15 @@ def test_339_only_a_writing_superadmin(make_user, make_project, client_factory, 
     assert not done & {str(reader_id), str(admin_id)}
 
 
-def test_339_worker_reads_the_saved_value_for_the_next_file(
-    writer, environment, clean, database_url
-):
+def test_339_worker_reads_the_saved_value_for_the_next_file(writer, environment, clean):
+    """The app fixture's engine (unpooled, so usable from another event loop) is the worker's."""
     from ffcore.core import db
     from ffcore.knowledge import ingest
 
-    async def go():
-        db.configure(database_url, pooled=False)
-        try:
-            async with db.session_scope() as session:
-                used = await ingest.file_settings(session, environment, ingest.convert_bounded)
-            return used.convert_threads, used.convert_cpu_limit_effective
-        finally:
-            db.reset()
-
-    def read():
-        return go()
+    async def read():
+        async with db.session_scope() as session:
+            used = await ingest.file_settings(session, environment, ingest.convert_bounded)
+        return used.convert_threads, used.convert_cpu_limit_effective
 
     assert asyncio.run(read())[0] == 4
     writer.put(THREADS, json={"threads": 6})

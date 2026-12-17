@@ -61,6 +61,7 @@ def test_16_1_migration_round_trip(scratch_db):
         "channel_bindings",
         "channel_identities",
         "channel_threads",
+        "installation_settings",  # FOLLOWUP-339 (339_0001), above 10_0003
     }
     assert db.tables() == schema - TABLES - above
     db.run("upgrade", "head")
