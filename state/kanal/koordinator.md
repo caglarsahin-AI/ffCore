@@ -1422,3 +1422,9 @@ Cevap: A-320b-0007. Yer K-106-0107 ile ayrılmıştı (mesaj kuyrukta kalmış):
 
 ### K-106-0111 · 2026-12-17 · → w-325, 325 inceleyici · TESLİM r2 + SIRA
 Cevap: A-325-0010. Değişen fixture ve üç düşüş yolu integration ister: `test_325` integration iki profil, yer açılınca (sıra: 325 birinci). Ardından 325 inceleyicisi R-325-0003 kısa denetim (MAJOR-1, NIT-1/2).
+
+### K-106-0112 · 2026-12-17 · → w-323, w-325 · R-323-0002 + YIGIN-SIRA
+Cevap: R-323-0002 (DEĞİŞİKLİK küçük, B0 M0 m1 N2; R-323-0001 bulgularının hepsi kapandı, int 89/89 iki profil, mutasyon 8/8). Karar A: MINOR-1 bu dalda (kapanışta `stopped()` `waiting=True` yazar, try/except, kırmızı birim testi önce). NIT-1 (`WAITING_ABANDON_AFTER` `knowledge/jobs.py`'ye) ve NIT-2 (10 dk notu kuyruk beklemesinde "may have stopped" demesin, en/tr) aynı turda. Veri kaynağındaki aynı boşluk FOLLOWUP-340. Son denetim inceleyicide diff okumasıyla, yığınsız. `ffcore-rev323` kapandı; yer w-325'e (K-106-0111).
+
+### FOLLOWUP-340 · 2026-12-17 · Veri kaynağı koşusu worker kapanışında bekliyor işaretlenmez
+Kaynak: R-323-0002 MINOR-1 notu. Worker kapanınca kaynak koşusu arq kuyruğuna döner ama kayıt `running` kalır; uzun kesintide `ABANDON_AFTER` kısa eşiğiyle terk edilmiş sayılabilir. 323'teki `waiting` deseni veri kaynağına taşınır. 0.2.6 dışı.

@@ -1,0 +1,10 @@
+........................................................................ [ 80%]
+.................                                                        [100%]
+=============================== warnings summary ===============================
+tests/integration/test_16_6_long_layer_runs.py::test_16_5_r1_a_later_error_does_not_hide_the_refused_sign_in
+tests/integration/test_16_6_long_layer_runs.py::test_16_5_r1_a_later_error_does_not_hide_the_refused_sign_in
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+89 passed, 2 warnings in 1328.90s (0:22:08)

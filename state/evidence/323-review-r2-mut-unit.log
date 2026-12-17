@@ -1,0 +1,27 @@
+== r1_no_waiting_patience
+            (record("failed"), False),
+            (record("failed"), False),
+            (record("failed"), False),
+FAILED tests/unit/test_323_rebuild_lock.py::test_323_which_record_holds_the_lock[current5-True]
+FAILED tests/unit/test_323_rebuild_lock.py::test_323_which_record_holds_the_lock[current6-True]
+FAILED tests/unit/test_323_rebuild_lock.py::test_323_which_record_holds_the_lock[current8-True]
+3 failed, 13 passed in 9.51s
+== r2_queued_not_waiting
+            (record("failed"), False),
+            (record("failed"), False),
+FAILED tests/unit/test_323_rebuild_lock.py::test_323_which_record_holds_the_lock[current5-True]
+FAILED tests/unit/test_323_rebuild_lock.py::test_323_which_record_holds_the_lock[current6-True]
+2 failed, 14 passed in 9.35s
+== r3_no_margin
+FAILED tests/unit/test_323_rebuild_lock.py::test_r323_same_patience_as_a_data_source_run
+1 failed, 15 passed in 8.47s
+== r4_le
+            (record("failed"), False),
+            (record("failed"), False),
+            (record("failed"), False),
+FAILED tests/unit/test_323_rebuild_lock.py::test_323_which_record_holds_the_lock[current4-False]
+FAILED tests/unit/test_323_rebuild_lock.py::test_323_which_record_holds_the_lock[current7-False]
+FAILED tests/unit/test_323_rebuild_lock.py::test_323_which_record_holds_the_lock[current9-False]
+3 failed, 13 passed in 5.33s
+== r5_start_ignores_cancel_requested
+16 passed in 13.04s

@@ -1,0 +1,756 @@
+=== j1_no_waits (knowledge/worker.py)
+.....F.....F.....                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_323_a_rebuild_whose_next_slice_waits_keeps_the_lock ___________
+
+world = {'project': '9a6cd626-4937-4fcf-8054-0d0a7a8b275b', 'other': 'dcca9f33-30cc-421d-a420-091422c736a1', 'admin': <starlet...nt.TestClient object at 0x7fbd6c5160c0>, 'admin_read': <starlette.testclient.TestClient object at 0x7fbd6c6ac680>, ...}
+filled = {'id': '0d06116e-3896-44fe-b250-867e324daaa3', 'project_id': '9a6cd626-4937-4fcf-8054-0d0a7a8b275b', 'key': 'sozlesme', 'name': 'Sözleşmeler', ...}
+work = <function work.<locals>.run at 0x7fbd6c26e840>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e7ffe1c83b48) at 0x7fbd6c7f2db0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fbd6c221970>
+
+    def test_323_a_rebuild_whose_next_slice_waits_keeps_the_lock(world, filled, work, pg, monkeypatch):
+        monkeypatch.setattr(jobs, "SLICE_S", 0)
+        rebuild(world, filled)
+        work(filled, state(world, filled)["job_id"], redis=Redis())
+        (record,) = pg.execute(
+            "SELECT last_reindex FROM knowledge_bases WHERE id = %s", (filled["id"],)
+        ).fetchone()  # `waiting` is the record's, not the API's
+>       assert (record["status"], record["waiting"]) == ("running", True)
+E       AssertionError: assert ('running', False) == ('running', True)
+E         
+E         At index 1 diff: False != True
+E         Use -v to get more diff
+
+tests/integration/test_323_rebuild_lock.py:145: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 12:24:05,504 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=557
+2026-12-17 12:24:06,065 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=331
+2026-12-17 12:24:06,588 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=324
+2026-12-17 12:24:07,115 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=326
+2026-12-17 12:24:07,391 INFO ffcore.access access method=POST path=/api/v1/projects/9a6cd626-4937-4fcf-8054-0d0a7a8b275b/knowledge-bases status=201 ms=134
+2026-12-17 12:24:07,533 INFO ffcore.access access method=POST path=/api/v1/projects/9a6cd626-4937-4fcf-8054-0d0a7a8b275b/knowledge-bases/0d06116e-3896-44fe-b250-867e324daaa3/documents status=202 ms=135
+2026-12-17 12:24:07,655 INFO ffcore.access access method=POST path=/api/v1/projects/9a6cd626-4937-4fcf-8054-0d0a7a8b275b/knowledge-bases/0d06116e-3896-44fe-b250-867e324daaa3/documents status=202 ms=117
+2026-12-17 12:24:07,749 INFO ffcore.access access method=POST path=/api/v1/projects/9a6cd626-4937-4fcf-8054-0d0a7a8b275b/knowledge-bases/0d06116e-3896-44fe-b250-867e324daaa3/documents status=202 ms=88
+2026-12-17 12:24:07,901 INFO ffcore.knowledge.ingest gold document=4e636379-f7f3-4985-b38b-b3a7450a8c7a reused=0 embedded=1
+2026-12-17 12:24:08,042 INFO ffcore.knowledge.ingest gold document=9c265f84-a9b1-4077-a5a4-c7fa8037e7af reused=0 embedded=1
+2026-12-17 12:24:08,191 INFO ffcore.knowledge.ingest gold document=65177b03-f51c-461d-9b95-1812e9fc479e reused=0 embedded=1
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=557
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=331
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=324
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=326
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9a6cd626-4937-4fcf-8054-0d0a7a8b275b/knowledge-bases status=201 ms=134
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9a6cd626-4937-4fcf-8054-0d0a7a8b275b/knowledge-bases/0d06116e-3896-44fe-b250-867e324daaa3/documents status=202 ms=135
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9a6cd626-4937-4fcf-8054-0d0a7a8b275b/knowledge-bases/0d06116e-3896-44fe-b250-867e324daaa3/documents status=202 ms=117
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9a6cd626-4937-4fcf-8054-0d0a7a8b275b/knowledge-bases/0d06116e-3896-44fe-b250-867e324daaa3/documents status=202 ms=88
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=4e636379-f7f3-4985-b38b-b3a7450a8c7a reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=9c265f84-a9b1-4077-a5a4-c7fa8037e7af reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=65177b03-f51c-461d-9b95-1812e9fc479e reused=0 embedded=1
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 12:24:08,291 INFO ffcore.access access method=POST path=/api/v1/projects/9a6cd626-4937-4fcf-8054-0d0a7a8b275b/knowledge-bases/0d06116e-3896-44fe-b250-867e324daaa3/reindex status=202 ms=93
+2026-12-17 12:24:08,371 INFO ffcore.access access method=GET path=/api/v1/projects/9a6cd626-4937-4fcf-8054-0d0a7a8b275b/knowledge-bases/0d06116e-3896-44fe-b250-867e324daaa3 status=200 ms=76
+2026-12-17 12:24:08,538 INFO ffcore.knowledge.ingest gold document=4e636379-f7f3-4985-b38b-b3a7450a8c7a reused=1 embedded=0
+2026-12-17 12:24:08,567 INFO ffcore.knowledge.ingest reindex gold kb=0d06116e-3896-44fe-b250-867e324daaa3 reused=1 embedded=0 failed=0
+2026-12-17 12:24:08,593 INFO ffcore.knowledge.worker reindex_slice kb=0d06116e-3896-44fe-b250-867e324daaa3 layer=gold documents=1
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/9a6cd626-4937-4fcf-8054-0d0a7a8b275b/knowledge-bases/0d06116e-3896-44fe-b250-867e324daaa3/reindex status=202 ms=93
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/9a6cd626-4937-4fcf-8054-0d0a7a8b275b/knowledge-bases/0d06116e-3896-44fe-b250-867e324daaa3 status=200 ms=76
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=4e636379-f7f3-4985-b38b-b3a7450a8c7a reused=1 embedded=0
+INFO     ffcore.knowledge.ingest:ingest.py:1246 reindex gold kb=0d06116e-3896-44fe-b250-867e324daaa3 reused=1 embedded=0 failed=0
+INFO     ffcore.knowledge.worker:worker.py:164 reindex_slice kb=0d06116e-3896-44fe-b250-867e324daaa3 layer=gold documents=1
+__________ test_323_a_rebuild_between_two_slices_is_cancelled_at_once __________
+
+world = {'project': '274c916c-22d3-4016-9eeb-2412b36fe510', 'other': '6fc2e904-a81d-4e9e-9ac7-a02db1825be8', 'admin': <starlet...nt.TestClient object at 0x7fbd54470440>, 'admin_read': <starlette.testclient.TestClient object at 0x7fbd54511ca0>, ...}
+filled = {'id': '30b91edf-cc03-46f4-b899-1ae4c1d80abf', 'project_id': '274c916c-22d3-4016-9eeb-2412b36fe510', 'key': 'sozlesme', 'name': 'Sözleşmeler', ...}
+work = <function work.<locals>.run at 0x7fbd6c400d60>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fbd5443a0f0>
+
+    def test_323_a_rebuild_between_two_slices_is_cancelled_at_once(world, filled, work, monkeypatch):
+        """Its rest waits in the queue: nobody works on it, so the cancel does not wait for it."""
+        monkeypatch.setattr(jobs, "SLICE_S", 0)
+        job, redis = rebuild(world, filled), Redis()
+        work(filled, job, redis=redis)
+        assert (state(world, filled)["status"], state(world, filled)["done"]) == ("running", 1)
+        answer = cancel(world, filled).json()
+>       assert (answer["status"], answer["cancel_requested"]) == ("cancelled", False)
+E       AssertionError: assert ('running', True) == ('cancelled', False)
+E         
+E         At index 0 diff: 'running' != 'cancelled'
+E         Use -v to get more diff
+
+tests/integration/test_323_rebuild_lock.py:279: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 12:24:50,144 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=300
+2026-12-17 12:24:50,566 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=289
+2026-12-17 12:24:51,009 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=291
+2026-12-17 12:24:51,549 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=366
+2026-12-17 12:24:52,031 INFO ffcore.access access method=POST path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases status=201 ms=292
+2026-12-17 12:24:52,299 INFO ffcore.access access method=POST path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf/documents status=202 ms=261
+2026-12-17 12:24:52,507 INFO ffcore.access access method=POST path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf/documents status=202 ms=203
+2026-12-17 12:24:52,695 INFO ffcore.access access method=POST path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf/documents status=202 ms=172
+2026-12-17 12:24:52,696 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:24:52,824 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:24:53,134 INFO ffcore.knowledge.ingest gold document=b798977a-54b2-47d0-897e-cf85da45b497 reused=0 embedded=1
+2026-12-17 12:24:53,428 INFO ffcore.knowledge.ingest gold document=2b4c565a-4047-4a6e-83ff-4c8428a2b012 reused=0 embedded=1
+2026-12-17 12:24:53,754 INFO ffcore.knowledge.ingest gold document=d8fa64e0-1d59-4ef6-8f91-2fa39d5f7f93 reused=0 embedded=1
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=300
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=289
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=291
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=366
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases status=201 ms=292
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf/documents status=202 ms=261
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf/documents status=202 ms=203
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf/documents status=202 ms=172
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=b798977a-54b2-47d0-897e-cf85da45b497 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=2b4c565a-4047-4a6e-83ff-4c8428a2b012 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=d8fa64e0-1d59-4ef6-8f91-2fa39d5f7f93 reused=0 embedded=1
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 12:24:54,101 INFO ffcore.access access method=POST path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf/reindex status=202 ms=200
+2026-12-17 12:24:54,217 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:24:54,451 INFO ffcore.knowledge.ingest gold document=b798977a-54b2-47d0-897e-cf85da45b497 reused=1 embedded=0
+2026-12-17 12:24:54,501 INFO ffcore.knowledge.ingest reindex gold kb=30b91edf-cc03-46f4-b899-1ae4c1d80abf reused=1 embedded=0 failed=0
+2026-12-17 12:24:54,542 INFO ffcore.knowledge.worker reindex_slice kb=30b91edf-cc03-46f4-b899-1ae4c1d80abf layer=gold documents=1
+2026-12-17 12:24:54,627 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:24:54,668 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:24:54,686 INFO ffcore.access access method=GET path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf status=200 ms=133
+2026-12-17 12:24:54,835 INFO ffcore.access access method=GET path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf status=200 ms=145
+2026-12-17 12:24:54,972 INFO ffcore.access access method=POST path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf/reindex/cancel status=200 ms=132
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf/reindex status=202 ms=200
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=b798977a-54b2-47d0-897e-cf85da45b497 reused=1 embedded=0
+INFO     ffcore.knowledge.ingest:ingest.py:1246 reindex gold kb=30b91edf-cc03-46f4-b899-1ae4c1d80abf reused=1 embedded=0 failed=0
+INFO     ffcore.knowledge.worker:worker.py:164 reindex_slice kb=30b91edf-cc03-46f4-b899-1ae4c1d80abf layer=gold documents=1
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf status=200 ms=133
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf status=200 ms=145
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/274c916c-22d3-4016-9eeb-2412b36fe510/knowledge-bases/30b91edf-cc03-46f4-b899-1ae4c1d80abf/reindex/cancel status=200 ms=132
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-17 12:24:56,747 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+=========================== short test summary info ============================
+FAILED tests/integration/test_323_rebuild_lock.py::test_323_a_rebuild_whose_next_slice_waits_keeps_the_lock
+FAILED tests/integration/test_323_rebuild_lock.py::test_323_a_rebuild_between_two_slices_is_cancelled_at_once
+2 failed, 15 passed in 225.07s (0:03:45)
+=== j2_no_locked (knowledge/reindex_status.py)
+F..F.F...........                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_323_a_second_rebuild_of_a_queued_one_is_refused _____________
+
+world = {'project': '64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4', 'other': '500adf73-4257-44ff-9881-44574a17a9cf', 'admin': <starlet...nt.TestClient object at 0x7fc0dce9d070>, 'admin_read': <starlette.testclient.TestClient object at 0x7fc0c07ee870>, ...}
+filled = {'id': 'e70b1b9a-f714-4f70-b889-c8953ef0a9c1', 'project_id': '64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4', 'key': 'sozlesme', 'name': 'Sözleşmeler', ...}
+
+    def test_323_a_second_rebuild_of_a_queued_one_is_refused(world, filled):
+        first = rebuild(world, filled)
+        again = post_rebuild(world, filled, full=False)
+        assert again.status_code == 409, again.text
+        assert again.json()["error"]["code"] == "reindex_running"
+        assert (state(world, filled)["job_id"], state(world, filled)["full"]) == (first, True)
+>       assert state(world, filled)["locked"] is True
+E       assert False is True
+
+tests/integration/test_323_rebuild_lock.py:86: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 12:27:09,169 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=401
+2026-12-17 12:27:09,523 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=227
+2026-12-17 12:27:09,876 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=223
+2026-12-17 12:27:10,268 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=251
+2026-12-17 12:27:10,919 INFO ffcore.access access method=POST path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases status=201 ms=495
+2026-12-17 12:27:11,109 INFO ffcore.access access method=POST path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1/documents status=202 ms=184
+2026-12-17 12:27:11,255 INFO ffcore.access access method=POST path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1/documents status=202 ms=144
+2026-12-17 12:27:11,434 INFO ffcore.access access method=POST path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1/documents status=202 ms=166
+2026-12-17 12:27:11,676 INFO ffcore.knowledge.ingest gold document=6c67ad56-65ed-4099-aaa8-7ac3aecdb454 reused=0 embedded=1
+2026-12-17 12:27:11,965 INFO ffcore.knowledge.ingest gold document=7ba081eb-c65c-4f82-9799-6b9ba82656f6 reused=0 embedded=1
+2026-12-17 12:27:12,228 INFO ffcore.knowledge.ingest gold document=0aa1f226-22cd-4e98-be12-530106d381e1 reused=0 embedded=1
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=401
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=227
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=223
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=251
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases status=201 ms=495
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1/documents status=202 ms=184
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1/documents status=202 ms=144
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1/documents status=202 ms=166
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=6c67ad56-65ed-4099-aaa8-7ac3aecdb454 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=7ba081eb-c65c-4f82-9799-6b9ba82656f6 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=0aa1f226-22cd-4e98-be12-530106d381e1 reused=0 embedded=1
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 12:27:12,414 INFO ffcore.access access method=POST path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1/reindex status=202 ms=175
+2026-12-17 12:27:12,570 INFO ffcore.access access method=POST path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1/reindex status=409 ms=147
+2026-12-17 12:27:12,679 INFO ffcore.access access method=GET path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1 status=200 ms=102
+2026-12-17 12:27:12,790 INFO ffcore.access access method=GET path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1 status=200 ms=106
+2026-12-17 12:27:12,881 INFO ffcore.access access method=GET path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1 status=200 ms=79
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1/reindex status=202 ms=175
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1/reindex status=409 ms=147
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1 status=200 ms=102
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1 status=200 ms=106
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/64ced9de-a4f7-4f50-8f2d-ee47d6dab1f4/knowledge-bases/e70b1b9a-f714-4f70-b889-c8953ef0a9c1 status=200 ms=79
+_______ test_323_a_queued_rebuild_keeps_the_lock_while_its_message_lives _______
+
+world = {'project': 'f36a98ab-6c2e-4ad6-8981-f7bd7260f305', 'other': '0874f6de-62bd-481d-95b8-3182ee5781e7', 'admin': <starlet...nt.TestClient object at 0x7fc0a46987a0>, 'admin_read': <starlette.testclient.TestClient object at 0x7fc0a45ff3b0>, ...}
+filled = {'id': 'b73ecaba-4b06-444f-a7e6-81b895b69744', 'project_id': 'f36a98ab-6c2e-4ad6-8981-f7bd7260f305', 'key': 'sozlesme', 'name': 'Sözleşmeler', ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_5a126fc40e0a) at 0x7fc0a4698470>
+
+    def test_323_a_queued_rebuild_keeps_the_lock_while_its_message_lives(world, filled, pg):
+        """R-323-0001 MAJOR-1: the ingest queue may hold it for hours behind other slices."""
+        old = rebuild(world, filled)
+        age(pg, filled, RUNNING + 60)
+        assert post_rebuild(world, filled).status_code == 409
+>       assert state(world, filled)["locked"] is True
+E       assert False is True
+
+tests/integration/test_323_rebuild_lock.py:118: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 12:27:34,821 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=266
+2026-12-17 12:27:35,274 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=279
+2026-12-17 12:27:35,705 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=247
+2026-12-17 12:27:35,981 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=176
+2026-12-17 12:27:36,170 INFO ffcore.access access method=POST path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases status=201 ms=92
+2026-12-17 12:27:36,278 INFO ffcore.access access method=POST path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases/b73ecaba-4b06-444f-a7e6-81b895b69744/documents status=202 ms=105
+2026-12-17 12:27:36,397 INFO ffcore.access access method=POST path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases/b73ecaba-4b06-444f-a7e6-81b895b69744/documents status=202 ms=115
+2026-12-17 12:27:36,511 INFO ffcore.access access method=POST path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases/b73ecaba-4b06-444f-a7e6-81b895b69744/documents status=202 ms=106
+2026-12-17 12:27:36,679 INFO ffcore.knowledge.ingest gold document=ce6cdfff-602b-4a36-ae3d-5c42818e9a7d reused=0 embedded=1
+2026-12-17 12:27:36,831 INFO ffcore.knowledge.ingest gold document=ca2a7f41-95a6-4e61-af19-e326444ae7dd reused=0 embedded=1
+2026-12-17 12:27:37,018 INFO ffcore.knowledge.ingest gold document=dd218915-889e-4455-a26a-28730a44c119 reused=0 embedded=1
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=266
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=279
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=247
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=176
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases status=201 ms=92
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases/b73ecaba-4b06-444f-a7e6-81b895b69744/documents status=202 ms=105
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases/b73ecaba-4b06-444f-a7e6-81b895b69744/documents status=202 ms=115
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases/b73ecaba-4b06-444f-a7e6-81b895b69744/documents status=202 ms=106
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=ce6cdfff-602b-4a36-ae3d-5c42818e9a7d reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=ca2a7f41-95a6-4e61-af19-e326444ae7dd reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=dd218915-889e-4455-a26a-28730a44c119 reused=0 embedded=1
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 12:27:37,128 INFO ffcore.access access method=POST path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases/b73ecaba-4b06-444f-a7e6-81b895b69744/reindex status=202 ms=104
+2026-12-17 12:27:37,241 INFO ffcore.access access method=POST path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases/b73ecaba-4b06-444f-a7e6-81b895b69744/reindex status=409 ms=103
+2026-12-17 12:27:37,342 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:27:37,357 INFO ffcore.access access method=GET path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases/b73ecaba-4b06-444f-a7e6-81b895b69744 status=200 ms=109
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases/b73ecaba-4b06-444f-a7e6-81b895b69744/reindex status=202 ms=104
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases/b73ecaba-4b06-444f-a7e6-81b895b69744/reindex status=409 ms=103
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/f36a98ab-6c2e-4ad6-8981-f7bd7260f305/knowledge-bases/b73ecaba-4b06-444f-a7e6-81b895b69744 status=200 ms=109
+___________ test_323_a_rebuild_whose_next_slice_waits_keeps_the_lock ___________
+
+world = {'project': 'da7e5d3a-1d39-4e98-909f-153955c0cebe', 'other': 'bbd3dd7c-20ab-48ad-8eac-315f66561931', 'admin': <starlet...nt.TestClient object at 0x7fc0a449c920>, 'admin_read': <starlette.testclient.TestClient object at 0x7fc0a44a3aa0>, ...}
+filled = {'id': 'd8ac6d02-ebd1-4010-98a3-b7d78c4bc236', 'project_id': 'da7e5d3a-1d39-4e98-909f-153955c0cebe', 'key': 'sozlesme', 'name': 'Sözleşmeler', ...}
+work = <function work.<locals>.run at 0x7fc0a43c1ee0>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_5a126fc40e0a) at 0x7fc0a449f770>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc0bcc8c470>
+
+    def test_323_a_rebuild_whose_next_slice_waits_keeps_the_lock(world, filled, work, pg, monkeypatch):
+        monkeypatch.setattr(jobs, "SLICE_S", 0)
+        rebuild(world, filled)
+        work(filled, state(world, filled)["job_id"], redis=Redis())
+        (record,) = pg.execute(
+            "SELECT last_reindex FROM knowledge_bases WHERE id = %s", (filled["id"],)
+        ).fetchone()  # `waiting` is the record's, not the API's
+        assert (record["status"], record["waiting"]) == ("running", True)
+        age(pg, filled, RUNNING + 60)
+        assert post_rebuild(world, filled).status_code == 409
+>       assert state(world, filled)["locked"] is True
+E       assert False is True
+
+tests/integration/test_323_rebuild_lock.py:148: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 12:27:50,438 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=304
+2026-12-17 12:27:51,013 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=354
+2026-12-17 12:27:51,401 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=210
+2026-12-17 12:27:51,730 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=201
+2026-12-17 12:27:52,056 INFO ffcore.access access method=POST path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases status=201 ms=189
+2026-12-17 12:27:52,304 INFO ffcore.access access method=POST path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236/documents status=202 ms=243
+2026-12-17 12:27:52,509 INFO ffcore.access access method=POST path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236/documents status=202 ms=193
+2026-12-17 12:27:52,668 INFO ffcore.access access method=POST path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236/documents status=202 ms=153
+2026-12-17 12:27:52,952 INFO ffcore.knowledge.ingest gold document=d28a63c5-0d8c-4acb-b117-62ecb8d3f884 reused=0 embedded=1
+2026-12-17 12:27:53,196 INFO ffcore.knowledge.ingest gold document=d0687936-3e58-427c-8417-64d328204a08 reused=0 embedded=1
+2026-12-17 12:27:53,409 INFO ffcore.knowledge.ingest gold document=7bd4a117-bd16-472c-91e0-8e1874fb4d5c reused=0 embedded=1
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=304
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=354
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=210
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=201
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases status=201 ms=189
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236/documents status=202 ms=243
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236/documents status=202 ms=193
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236/documents status=202 ms=153
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=d28a63c5-0d8c-4acb-b117-62ecb8d3f884 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=d0687936-3e58-427c-8417-64d328204a08 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=7bd4a117-bd16-472c-91e0-8e1874fb4d5c reused=0 embedded=1
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 12:27:53,589 INFO ffcore.access access method=POST path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236/reindex status=202 ms=162
+2026-12-17 12:27:53,724 INFO ffcore.access access method=GET path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236 status=200 ms=131
+2026-12-17 12:27:53,937 INFO ffcore.knowledge.ingest gold document=d28a63c5-0d8c-4acb-b117-62ecb8d3f884 reused=1 embedded=0
+2026-12-17 12:27:53,960 INFO ffcore.knowledge.ingest reindex gold kb=d8ac6d02-ebd1-4010-98a3-b7d78c4bc236 reused=1 embedded=0 failed=0
+2026-12-17 12:27:53,983 INFO ffcore.knowledge.worker reindex_slice kb=d8ac6d02-ebd1-4010-98a3-b7d78c4bc236 layer=gold documents=1
+2026-12-17 12:27:54,089 INFO ffcore.access access method=POST path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236/reindex status=409 ms=97
+2026-12-17 12:27:54,176 INFO ffcore.access access method=GET path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236 status=200 ms=78
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236/reindex status=202 ms=162
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236 status=200 ms=131
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=d28a63c5-0d8c-4acb-b117-62ecb8d3f884 reused=1 embedded=0
+INFO     ffcore.knowledge.ingest:ingest.py:1246 reindex gold kb=d8ac6d02-ebd1-4010-98a3-b7d78c4bc236 reused=1 embedded=0 failed=0
+INFO     ffcore.knowledge.worker:worker.py:164 reindex_slice kb=d8ac6d02-ebd1-4010-98a3-b7d78c4bc236 layer=gold documents=1
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236/reindex status=409 ms=97
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/da7e5d3a-1d39-4e98-909f-153955c0cebe/knowledge-bases/d8ac6d02-ebd1-4010-98a3-b7d78c4bc236 status=200 ms=78
+=========================== short test summary info ============================
+FAILED tests/integration/test_323_rebuild_lock.py::test_323_a_second_rebuild_of_a_queued_one_is_refused
+FAILED tests/integration/test_323_rebuild_lock.py::test_323_a_queued_rebuild_keeps_the_lock_while_its_message_lives
+FAILED tests/integration/test_323_rebuild_lock.py::test_323_a_rebuild_whose_next_slice_waits_keeps_the_lock
+3 failed, 14 passed in 189.66s (0:03:09)
+=== j3_cancel_waiting_ignored (knowledge/reindex_status.py)
+...........F.....                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_323_a_rebuild_between_two_slices_is_cancelled_at_once __________
+
+world = {'project': 'aed6228c-33e6-4bfc-a888-4882310d004a', 'other': '0b589cce-33f0-478b-ba30-cf05899c8235', 'admin': <starlet...nt.TestClient object at 0x7f1dfc202a50>, 'admin_read': <starlette.testclient.TestClient object at 0x7f1dfc437d70>, ...}
+filled = {'id': '4de89e77-6d69-45b4-933c-cc7486e15918', 'project_id': 'aed6228c-33e6-4bfc-a888-4882310d004a', 'key': 'sozlesme', 'name': 'Sözleşmeler', ...}
+work = <function work.<locals>.run at 0x7f1dfc6a3f60>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f1dfc6eca10>
+
+    def test_323_a_rebuild_between_two_slices_is_cancelled_at_once(world, filled, work, monkeypatch):
+        """Its rest waits in the queue: nobody works on it, so the cancel does not wait for it."""
+        monkeypatch.setattr(jobs, "SLICE_S", 0)
+        job, redis = rebuild(world, filled), Redis()
+        work(filled, job, redis=redis)
+        assert (state(world, filled)["status"], state(world, filled)["done"]) == ("running", 1)
+        answer = cancel(world, filled).json()
+>       assert (answer["status"], answer["cancel_requested"]) == ("cancelled", False)
+E       AssertionError: assert ('running', True) == ('cancelled', False)
+E         
+E         At index 0 diff: 'running' != 'cancelled'
+E         Use -v to get more diff
+
+tests/integration/test_323_rebuild_lock.py:279: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 12:32:42,368 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=343
+2026-12-17 12:32:42,895 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=395
+2026-12-17 12:32:43,577 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=469
+2026-12-17 12:32:44,249 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=471
+2026-12-17 12:32:44,602 INFO ffcore.access access method=POST path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases status=201 ms=175
+2026-12-17 12:32:44,765 INFO ffcore.access access method=POST path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918/documents status=202 ms=159
+2026-12-17 12:32:44,884 INFO ffcore.access access method=POST path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918/documents status=202 ms=115
+2026-12-17 12:32:45,041 INFO ffcore.access access method=POST path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918/documents status=202 ms=153
+2026-12-17 12:32:45,281 INFO ffcore.knowledge.ingest gold document=d8f63e03-3288-4da1-b5c9-1c06835e6c72 reused=0 embedded=1
+2026-12-17 12:32:45,540 INFO ffcore.knowledge.ingest gold document=82976b4d-5bd7-4b30-9dce-9ed1fb77a5d2 reused=0 embedded=1
+2026-12-17 12:32:45,838 INFO ffcore.knowledge.ingest gold document=d3130877-b71f-4c17-b7e2-bf45ea66cb7d reused=0 embedded=1
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=343
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=395
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=469
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=471
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases status=201 ms=175
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918/documents status=202 ms=159
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918/documents status=202 ms=115
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918/documents status=202 ms=153
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=d8f63e03-3288-4da1-b5c9-1c06835e6c72 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=82976b4d-5bd7-4b30-9dce-9ed1fb77a5d2 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=d3130877-b71f-4c17-b7e2-bf45ea66cb7d reused=0 embedded=1
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 12:32:45,884 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:32:45,927 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:32:46,136 INFO ffcore.access access method=POST path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918/reindex status=202 ms=292
+2026-12-17 12:32:46,308 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:32:46,508 INFO ffcore.knowledge.ingest gold document=d8f63e03-3288-4da1-b5c9-1c06835e6c72 reused=1 embedded=0
+2026-12-17 12:32:46,567 INFO ffcore.knowledge.ingest reindex gold kb=4de89e77-6d69-45b4-933c-cc7486e15918 reused=1 embedded=0 failed=0
+2026-12-17 12:32:46,608 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:32:46,610 INFO ffcore.knowledge.worker reindex_slice kb=4de89e77-6d69-45b4-933c-cc7486e15918 layer=gold documents=1
+2026-12-17 12:32:46,872 INFO ffcore.access access method=GET path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918 status=200 ms=236
+2026-12-17 12:32:47,205 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:32:47,218 INFO ffcore.access access method=GET path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918 status=200 ms=341
+2026-12-17 12:32:47,373 INFO ffcore.access access method=POST path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918/reindex/cancel status=200 ms=151
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918/reindex status=202 ms=292
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=d8f63e03-3288-4da1-b5c9-1c06835e6c72 reused=1 embedded=0
+INFO     ffcore.knowledge.ingest:ingest.py:1246 reindex gold kb=4de89e77-6d69-45b4-933c-cc7486e15918 reused=1 embedded=0 failed=0
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.knowledge.worker:worker.py:164 reindex_slice kb=4de89e77-6d69-45b4-933c-cc7486e15918 layer=gold documents=1
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918 status=200 ms=236
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918 status=200 ms=341
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/aed6228c-33e6-4bfc-a888-4882310d004a/knowledge-bases/4de89e77-6d69-45b4-933c-cc7486e15918/reindex/cancel status=200 ms=151
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-17 12:32:49,779 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+=========================== short test summary info ============================
+FAILED tests/integration/test_323_rebuild_lock.py::test_323_a_rebuild_between_two_slices_is_cancelled_at_once
+1 failed, 16 passed in 195.57s (0:03:15)
+=== j4_start_ignores_cancel_requested (knowledge/reindex_status.py)
+.............F...                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_323_a_first_slice_run_again_after_a_cancel_does_no_work _________
+
+world = {'project': '18b80bad-6e4b-4988-981b-2500542ef408', 'other': 'f917ff49-4ce7-465c-a2c2-8f08a6119a0b', 'admin': <starlet...nt.TestClient object at 0x7f78187a3dd0>, 'admin_read': <starlette.testclient.TestClient object at 0x7f7818534f50>, ...}
+filled = {'id': '70f2fa4a-a411-4db0-8ab5-666bfd5f8226', 'project_id': '18b80bad-6e4b-4988-981b-2500542ef408', 'key': 'sozlesme', 'name': 'Sözleşmeler', ...}
+work = <function work.<locals>.run at 0x7f781852a340>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e9ac1537c17f) at 0x7f78186106b0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f78306863c0>
+
+    def test_323_a_first_slice_run_again_after_a_cancel_does_no_work(
+        world, filled, work, pg, monkeypatch
+    ):
+        """The worker shut down after the cancel was asked; arq runs the first slice again
+        (R-323-0001 MINOR-3)."""
+        job = rebuild(world, filled)
+        run(pg, filled, cancel_requested=True)
+        touched = []
+    
+        async def gold(document_id, **kwargs):
+            touched.append(document_id)
+    
+        monkeypatch.setattr(ingest, "_gold", gold)
+        done = work(filled, job)
+>       assert done["status"] == "cancelled" and touched == []
+E       AssertionError: assert ('cancelled' == 'cancelled'
+E         
+E           cancelled and [UUID('4c843d...6f4d3cddb8b')] == []
+E         
+E         Left contains one more item: UUID('4c843d09-c02b-4ddb-9a0f-f6f4d3cddb8b')
+E         Use -v to get more diff)
+
+tests/integration/test_323_rebuild_lock.py:322: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 12:37:06,231 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=244
+2026-12-17 12:37:06,581 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=205
+2026-12-17 12:37:06,866 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=180
+2026-12-17 12:37:07,173 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=198
+2026-12-17 12:37:07,434 INFO ffcore.access access method=POST path=/api/v1/projects/18b80bad-6e4b-4988-981b-2500542ef408/knowledge-bases status=201 ms=147
+2026-12-17 12:37:07,550 INFO ffcore.access access method=POST path=/api/v1/projects/18b80bad-6e4b-4988-981b-2500542ef408/knowledge-bases/70f2fa4a-a411-4db0-8ab5-666bfd5f8226/documents status=202 ms=111
+2026-12-17 12:37:07,640 INFO ffcore.access access method=POST path=/api/v1/projects/18b80bad-6e4b-4988-981b-2500542ef408/knowledge-bases/70f2fa4a-a411-4db0-8ab5-666bfd5f8226/documents status=202 ms=85
+2026-12-17 12:37:07,740 INFO ffcore.access access method=POST path=/api/v1/projects/18b80bad-6e4b-4988-981b-2500542ef408/knowledge-bases/70f2fa4a-a411-4db0-8ab5-666bfd5f8226/documents status=202 ms=95
+2026-12-17 12:37:07,921 INFO ffcore.knowledge.ingest gold document=4c843d09-c02b-4ddb-9a0f-f6f4d3cddb8b reused=0 embedded=1
+2026-12-17 12:37:08,094 INFO ffcore.knowledge.ingest gold document=d8d2f7a4-2467-420d-8f47-08365665bfe6 reused=0 embedded=1
+2026-12-17 12:37:08,260 INFO ffcore.knowledge.ingest gold document=fd7f2a44-abf3-44da-a928-9472d6dfbe70 reused=0 embedded=1
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=244
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=205
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=180
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=198
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/18b80bad-6e4b-4988-981b-2500542ef408/knowledge-bases status=201 ms=147
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/18b80bad-6e4b-4988-981b-2500542ef408/knowledge-bases/70f2fa4a-a411-4db0-8ab5-666bfd5f8226/documents status=202 ms=111
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/18b80bad-6e4b-4988-981b-2500542ef408/knowledge-bases/70f2fa4a-a411-4db0-8ab5-666bfd5f8226/documents status=202 ms=85
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/18b80bad-6e4b-4988-981b-2500542ef408/knowledge-bases/70f2fa4a-a411-4db0-8ab5-666bfd5f8226/documents status=202 ms=95
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=4c843d09-c02b-4ddb-9a0f-f6f4d3cddb8b reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=d8d2f7a4-2467-420d-8f47-08365665bfe6 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=fd7f2a44-abf3-44da-a928-9472d6dfbe70 reused=0 embedded=1
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 12:37:08,382 INFO ffcore.access access method=POST path=/api/v1/projects/18b80bad-6e4b-4988-981b-2500542ef408/knowledge-bases/70f2fa4a-a411-4db0-8ab5-666bfd5f8226/reindex status=202 ms=113
+2026-12-17 12:37:08,497 ERROR ffcore.knowledge.ingest reindex document=4c843d09-c02b-4ddb-9a0f-f6f4d3cddb8b code=ingest_failed error=AttributeError
+2026-12-17 12:37:08,553 INFO ffcore.knowledge.worker reindex_cancelled kb=70f2fa4a-a411-4db0-8ab5-666bfd5f8226 job=job-1
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/18b80bad-6e4b-4988-981b-2500542ef408/knowledge-bases/70f2fa4a-a411-4db0-8ab5-666bfd5f8226/reindex status=202 ms=113
+ERROR    ffcore.knowledge.ingest:ingest.py:1305 reindex document=4c843d09-c02b-4ddb-9a0f-f6f4d3cddb8b code=ingest_failed error=AttributeError
+INFO     ffcore.knowledge.worker:worker.py:94 reindex_cancelled kb=70f2fa4a-a411-4db0-8ab5-666bfd5f8226 job=job-1
+=========================== short test summary info ============================
+FAILED tests/integration/test_323_rebuild_lock.py::test_323_a_first_slice_run_again_after_a_cancel_does_no_work
+1 failed, 16 passed in 212.69s (0:03:32)
+=== j5_no_slice_end_check (knowledge/worker.py)
+............F....                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_323_a_cancel_during_a_slice_queues_no_further_slice ___________
+
+world = {'project': '3ebaa9da-64cb-47ec-a83d-49fc557669c9', 'other': 'cc29c2ee-a667-4e75-b477-f0190b3d90f5', 'admin': <starlet...nt.TestClient object at 0x7f623452ff20>, 'admin_read': <starlette.testclient.TestClient object at 0x7f62002d0860>, ...}
+filled = {'id': '83879fa0-fee1-4be7-ab64-839bde351ebc', 'project_id': '3ebaa9da-64cb-47ec-a83d-49fc557669c9', 'key': 'sozlesme', 'name': 'Sözleşmeler', ...}
+work = <function work.<locals>.run at 0x7f620022cae0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6242ad2ba0>
+
+    def test_323_a_cancel_during_a_slice_queues_no_further_slice(world, filled, work, monkeypatch):
+        """Asked while the slice's last document is at work and no progress is written in between:
+        the slice's end sees it and does not queue the rest (R-323-0001 MINOR-4)."""
+        monkeypatch.setattr(jobs, "SLICE_S", 0)
+        monkeypatch.setattr(reindex_status, "PROGRESS_S", 10**6)
+        job, redis, answers, real = rebuild(world, filled), Redis(), [], ingest._gold
+    
+        async def gold(document_id, **kwargs):
+            if not answers:
+                answers.append(await asyncio.to_thread(cancel, world, filled))
+            return await real(document_id, **kwargs)
+    
+        monkeypatch.setattr(ingest, "_gold", gold)
+        done = work(filled, job, redis=redis)
+        assert answers[0].json()["cancel_requested"] is True
+>       assert done["status"] == "cancelled" and redis.jobs == []
+               ^^^^^^^^^^^^^^
+E       KeyError: 'status'
+
+tests/integration/test_323_rebuild_lock.py:303: KeyError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 12:40:31,155 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=621
+2026-12-17 12:40:31,844 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=425
+2026-12-17 12:40:32,441 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=364
+2026-12-17 12:40:33,015 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=377
+2026-12-17 12:40:33,455 INFO ffcore.access access method=POST path=/api/v1/projects/3ebaa9da-64cb-47ec-a83d-49fc557669c9/knowledge-bases status=201 ms=189
+2026-12-17 12:40:33,616 INFO ffcore.access access method=POST path=/api/v1/projects/3ebaa9da-64cb-47ec-a83d-49fc557669c9/knowledge-bases/83879fa0-fee1-4be7-ab64-839bde351ebc/documents status=202 ms=157
+2026-12-17 12:40:33,750 INFO ffcore.access access method=POST path=/api/v1/projects/3ebaa9da-64cb-47ec-a83d-49fc557669c9/knowledge-bases/83879fa0-fee1-4be7-ab64-839bde351ebc/documents status=202 ms=129
+2026-12-17 12:40:33,886 INFO ffcore.access access method=POST path=/api/v1/projects/3ebaa9da-64cb-47ec-a83d-49fc557669c9/knowledge-bases/83879fa0-fee1-4be7-ab64-839bde351ebc/documents status=202 ms=132
+2026-12-17 12:40:34,182 INFO ffcore.knowledge.ingest gold document=6986fe4f-75bb-46da-96a2-06b873ce44ee reused=0 embedded=1
+2026-12-17 12:40:34,440 INFO ffcore.knowledge.ingest gold document=4a89bdd6-111f-45a8-9331-90a719007df0 reused=0 embedded=1
+2026-12-17 12:40:34,673 INFO ffcore.knowledge.ingest gold document=90c4fd51-6e3f-4fe8-adce-9cbf2f39b4c0 reused=0 embedded=1
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=621
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=425
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=364
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=377
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3ebaa9da-64cb-47ec-a83d-49fc557669c9/knowledge-bases status=201 ms=189
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3ebaa9da-64cb-47ec-a83d-49fc557669c9/knowledge-bases/83879fa0-fee1-4be7-ab64-839bde351ebc/documents status=202 ms=157
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3ebaa9da-64cb-47ec-a83d-49fc557669c9/knowledge-bases/83879fa0-fee1-4be7-ab64-839bde351ebc/documents status=202 ms=129
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3ebaa9da-64cb-47ec-a83d-49fc557669c9/knowledge-bases/83879fa0-fee1-4be7-ab64-839bde351ebc/documents status=202 ms=132
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=6986fe4f-75bb-46da-96a2-06b873ce44ee reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=4a89bdd6-111f-45a8-9331-90a719007df0 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=90c4fd51-6e3f-4fe8-adce-9cbf2f39b4c0 reused=0 embedded=1
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 12:40:34,838 INFO ffcore.access access method=POST path=/api/v1/projects/3ebaa9da-64cb-47ec-a83d-49fc557669c9/knowledge-bases/83879fa0-fee1-4be7-ab64-839bde351ebc/reindex status=202 ms=149
+2026-12-17 12:40:35,058 INFO ffcore.access access method=POST path=/api/v1/projects/3ebaa9da-64cb-47ec-a83d-49fc557669c9/knowledge-bases/83879fa0-fee1-4be7-ab64-839bde351ebc/reindex/cancel status=200 ms=124
+2026-12-17 12:40:35,230 INFO ffcore.knowledge.ingest gold document=6986fe4f-75bb-46da-96a2-06b873ce44ee reused=1 embedded=0
+2026-12-17 12:40:35,233 INFO ffcore.knowledge.ingest reindex gold kb=83879fa0-fee1-4be7-ab64-839bde351ebc reused=1 embedded=0 failed=0
+2026-12-17 12:40:35,268 INFO ffcore.knowledge.worker reindex_slice kb=83879fa0-fee1-4be7-ab64-839bde351ebc layer=gold documents=1
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3ebaa9da-64cb-47ec-a83d-49fc557669c9/knowledge-bases/83879fa0-fee1-4be7-ab64-839bde351ebc/reindex status=202 ms=149
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3ebaa9da-64cb-47ec-a83d-49fc557669c9/knowledge-bases/83879fa0-fee1-4be7-ab64-839bde351ebc/reindex/cancel status=200 ms=124
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=6986fe4f-75bb-46da-96a2-06b873ce44ee reused=1 embedded=0
+INFO     ffcore.knowledge.ingest:ingest.py:1246 reindex gold kb=83879fa0-fee1-4be7-ab64-839bde351ebc reused=1 embedded=0 failed=0
+INFO     ffcore.knowledge.worker:worker.py:163 reindex_slice kb=83879fa0-fee1-4be7-ab64-839bde351ebc layer=gold documents=1
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-17 12:40:39,437 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+=========================== short test summary info ============================
+FAILED tests/integration/test_323_rebuild_lock.py::test_323_a_cancel_during_a_slice_queues_no_further_slice
+1 failed, 16 passed in 200.29s (0:03:20)
+=== j6_cancel_no_acl_hide (api/knowledge.py)
+................F                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_323_cancel_needs_the_right_to_edit ____________________
+
+world = {'project': '14a59afe-b8ea-4339-ab66-ee08c24a5dc5', 'other': '6276147d-1f9a-4dd2-af14-4e876e6b0763', 'admin': <starlet...nt.TestClient object at 0x7fdbe4518fb0>, 'admin_read': <starlette.testclient.TestClient object at 0x7fdbe41ecb00>, ...}
+filled = {'id': '87ee08e5-9c04-4f27-b705-dbd91229b607', 'project_id': '14a59afe-b8ea-4339-ab66-ee08c24a5dc5', 'key': 'sozlesme', 'name': 'Sözleşmeler', ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_a5234306d641) at 0x7fdbcc202ff0>
+
+    def test_323_cancel_needs_the_right_to_edit(world, filled, pg):
+        rebuild(world, filled)
+        assert cancel(world, filled, client="admin_read").status_code == 403
+        assert cancel(world, filled, client="stranger").status_code == 404
+        assert state(world, filled)["status"] == "queued"
+        analyst = cancel(world, filled, client="analyst")
+        assert analyst.status_code == 200
+        # 10-5 r1: the counts cover documents the caller may not read (R-323-0001 MINOR-2).
+        hidden = analyst.json()
+>       assert (hidden["documents"], hidden["done"], hidden["failed"]) == (None, None, None)
+E       assert (3, 0, 0) == (None, None, None)
+E         
+E         At index 0 diff: 3 != None
+E         Use -v to get more diff
+
+tests/integration/test_323_rebuild_lock.py:355: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 12:45:35,191 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=216
+2026-12-17 12:45:35,444 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=166
+2026-12-17 12:45:35,711 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=185
+2026-12-17 12:45:36,019 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=185
+2026-12-17 12:45:36,230 INFO ffcore.access access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases status=201 ms=94
+2026-12-17 12:45:36,311 INFO ffcore.access access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/documents status=202 ms=77
+2026-12-17 12:45:36,387 INFO ffcore.access access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/documents status=202 ms=72
+2026-12-17 12:45:36,454 INFO ffcore.access access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/documents status=202 ms=64
+2026-12-17 12:45:36,576 INFO ffcore.knowledge.ingest gold document=e54531d9-fce5-40e5-8330-a7442c2762cc reused=0 embedded=1
+2026-12-17 12:45:36,688 INFO ffcore.knowledge.ingest gold document=1835352d-78a4-4660-bb51-e146c1d374ca reused=0 embedded=1
+2026-12-17 12:45:36,797 INFO ffcore.knowledge.ingest gold document=87fa356d-ef84-43d3-a599-b05890cbffde reused=0 embedded=1
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=216
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=166
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=185
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=185
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases status=201 ms=94
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/documents status=202 ms=77
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/documents status=202 ms=72
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/documents status=202 ms=64
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=e54531d9-fce5-40e5-8330-a7442c2762cc reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=1835352d-78a4-4660-bb51-e146c1d374ca reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=87fa356d-ef84-43d3-a599-b05890cbffde reused=0 embedded=1
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 12:45:36,861 INFO ffcore.access access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/reindex status=202 ms=59
+2026-12-17 12:45:36,905 INFO ffcore.access access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/reindex/cancel status=403 ms=40
+2026-12-17 12:45:36,954 INFO ffcore.access access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/reindex/cancel status=404 ms=46
+2026-12-17 12:45:37,008 INFO ffcore.access access method=GET path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607 status=200 ms=51
+2026-12-17 12:45:37,058 INFO ffcore.access access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/reindex/cancel status=200 ms=47
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/reindex status=202 ms=59
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/reindex/cancel status=403 ms=40
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/reindex/cancel status=404 ms=46
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607 status=200 ms=51
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/14a59afe-b8ea-4339-ab66-ee08c24a5dc5/knowledge-bases/87ee08e5-9c04-4f27-b705-dbd91229b607/reindex/cancel status=200 ms=47
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-17 12:45:39,142 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:45:39,437 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:45:39,717 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:45:48,180 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+=========================== short test summary info ============================
+FAILED tests/integration/test_323_rebuild_lock.py::test_323_cancel_needs_the_right_to_edit
+1 failed, 16 passed in 231.32s (0:03:51)
+=== j7_superseded_info (knowledge/worker.py)
+......F..........                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_323_an_overtaken_rebuild_stops_without_work _______________
+
+world = {'project': '3300f7ec-f080-4bbc-b9eb-61b28ea54327', 'other': '27a136f0-2a76-4fa3-9931-99b2c7e5e6d0', 'admin': <starlet...nt.TestClient object at 0x7f692060d100>, 'admin_read': <starlette.testclient.TestClient object at 0x7f69382d1b80>, ...}
+filled = {'id': '760e769e-0670-4c07-b4bd-9025e8c169bc', 'project_id': '3300f7ec-f080-4bbc-b9eb-61b28ea54327', 'key': 'sozlesme', 'name': 'Sözleşmeler', ...}
+work = <function work.<locals>.run at 0x7f69204b7a60>
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_f97738f0bad0) at 0x7f6938e79af0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f692065b830>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x7f69204d33b0>
+
+    def test_323_an_overtaken_rebuild_stops_without_work(world, filled, work, pg, monkeypatch, caplog):
+        """The job of an abandoned request that was overtaken does nothing when it starts; the newer
+        one is the only one that works on the knowledge base. Its leaving is a warning that names
+        both jobs (R-323-0001 MAJOR-1, ARCH-06)."""
+        old = rebuild(world, filled)
+        enqueued = datetime.now(UTC)
+        age(pg, filled, WAITING + 1)
+        new = rebuild(world, filled, full=False)
+        touched, real = [], ingest._gold
+    
+        async def gold(document_id, **kwargs):
+            touched.append(document_id)
+            return await real(document_id, **kwargs)
+    
+        monkeypatch.setattr(ingest, "_gold", gold)
+        with caplog.at_level(logging.WARNING, logger="ffcore.knowledge.worker"):
+            done = work(filled, old, enqueued=enqueued - timedelta(seconds=1))
+        assert done["status"] == "superseded" and touched == []
+        assert (state(world, filled)["job_id"], state(world, filled)["status"]) == (new, "queued")
+>       (left,) = [r for r in caplog.records if r.getMessage().startswith("reindex_superseded")]
+        ^^^^^^^
+E       ValueError: not enough values to unpack (expected 1, got 0)
+
+tests/integration/test_323_rebuild_lock.py:170: ValueError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 12:47:02,964 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=156
+2026-12-17 12:47:03,191 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=132
+2026-12-17 12:47:03,400 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=139
+2026-12-17 12:47:03,618 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=129
+2026-12-17 12:47:03,770 INFO ffcore.access access method=POST path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases status=201 ms=76
+2026-12-17 12:47:03,857 INFO ffcore.access access method=POST path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc/documents status=202 ms=83
+2026-12-17 12:47:03,944 INFO ffcore.access access method=POST path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc/documents status=202 ms=84
+2026-12-17 12:47:04,022 INFO ffcore.access access method=POST path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc/documents status=202 ms=73
+2026-12-17 12:47:04,149 INFO ffcore.knowledge.ingest gold document=24af40d6-2679-464d-b7bc-3c623a2fd14d reused=0 embedded=1
+2026-12-17 12:47:04,240 INFO ffcore.knowledge.ingest gold document=86407191-3cbb-4d2d-94c5-7a4f8d991b29 reused=0 embedded=1
+2026-12-17 12:47:04,348 INFO ffcore.knowledge.ingest gold document=799bae41-5c2d-4b72-a43b-974b48d0a45f reused=0 embedded=1
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=156
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=132
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=139
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=129
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases status=201 ms=76
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc/documents status=202 ms=83
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc/documents status=202 ms=84
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc/documents status=202 ms=73
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=24af40d6-2679-464d-b7bc-3c623a2fd14d reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=86407191-3cbb-4d2d-94c5-7a4f8d991b29 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=799bae41-5c2d-4b72-a43b-974b48d0a45f reused=0 embedded=1
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 12:47:04,425 INFO ffcore.access access method=POST path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc/reindex status=202 ms=71
+2026-12-17 12:47:04,507 INFO ffcore.access access method=POST path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc/reindex status=202 ms=70
+2026-12-17 12:47:04,590 INFO ffcore.access access method=GET path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc status=200 ms=51
+2026-12-17 12:47:04,635 INFO ffcore.access access method=GET path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc status=200 ms=42
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc/reindex status=202 ms=71
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc/reindex status=202 ms=70
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc status=200 ms=51
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/3300f7ec-f080-4bbc-b9eb-61b28ea54327/knowledge-bases/760e769e-0670-4c07-b4bd-9025e8c169bc status=200 ms=42
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-17 12:47:06,815 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-17 12:47:07,045 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+=========================== short test summary info ============================
+FAILED tests/integration/test_323_rebuild_lock.py::test_323_an_overtaken_rebuild_stops_without_work
+1 failed, 16 passed in 166.03s (0:02:46)
+=== j8_cancel_audit_renamed (api/knowledge.py)
+................F                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_323_cancel_needs_the_right_to_edit ____________________
+
+world = {'project': 'f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf', 'other': 'db3a9110-944b-43ce-8931-4ed4dfc22c3b', 'admin': <starlet...nt.TestClient object at 0x7f38a42fcf20>, 'admin_read': <starlette.testclient.TestClient object at 0x7f3894302180>, ...}
+filled = {'id': '34581bce-9c18-49b5-a758-c5cf800e31f0', 'project_id': 'f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf', 'key': 'sozlesme', 'name': 'Sözleşmeler', ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_c9572eab1d25) at 0x7f38941d7020>
+
+    def test_323_cancel_needs_the_right_to_edit(world, filled, pg):
+        rebuild(world, filled)
+        assert cancel(world, filled, client="admin_read").status_code == 403
+        assert cancel(world, filled, client="stranger").status_code == 404
+        assert state(world, filled)["status"] == "queued"
+        analyst = cancel(world, filled, client="analyst")
+        assert analyst.status_code == 200
+        # 10-5 r1: the counts cover documents the caller may not read (R-323-0001 MINOR-2).
+        hidden = analyst.json()
+        assert (hidden["documents"], hidden["done"], hidden["failed"]) == (None, None, None)
+        # R-323-0001 MINOR-1: the cancel is audited, the refused one too.
+        project = world["project"]
+>       assert len(audit_rows(pg, "cancel_reindex", "success", project=project)) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = audit_rows(<psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_c9572eab1d25) at 0x7f38941d7020>, 'cancel_reindex', 'success', project='f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf')
+
+tests/integration/test_323_rebuild_lock.py:358: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 12:50:57,372 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=135
+2026-12-17 12:50:57,566 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=123
+2026-12-17 12:50:57,771 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=136
+2026-12-17 12:50:57,963 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=123
+2026-12-17 12:50:58,144 INFO ffcore.access access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases status=201 ms=84
+2026-12-17 12:50:58,226 INFO ffcore.access access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/documents status=202 ms=77
+2026-12-17 12:50:58,385 INFO ffcore.access access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/documents status=202 ms=156
+2026-12-17 12:50:58,473 INFO ffcore.access access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/documents status=202 ms=82
+2026-12-17 12:50:58,633 INFO ffcore.knowledge.ingest gold document=9c30cdc5-a892-4b18-916c-f90cd95eed3f reused=0 embedded=1
+2026-12-17 12:50:58,761 INFO ffcore.knowledge.ingest gold document=8daaad5a-d842-486c-9aed-c9aa58f30a9e reused=0 embedded=1
+2026-12-17 12:50:58,930 INFO ffcore.knowledge.ingest gold document=0003d7b5-9556-4627-b909-b843c81a1596 reused=0 embedded=1
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=135
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=123
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=136
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=123
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases status=201 ms=84
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/documents status=202 ms=77
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/documents status=202 ms=156
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/documents status=202 ms=82
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=9c30cdc5-a892-4b18-916c-f90cd95eed3f reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=8daaad5a-d842-486c-9aed-c9aa58f30a9e reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:965 gold document=0003d7b5-9556-4627-b909-b843c81a1596 reused=0 embedded=1
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 12:50:59,000 INFO ffcore.access access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/reindex status=202 ms=64
+2026-12-17 12:50:59,053 INFO ffcore.access access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/reindex/cancel status=403 ms=49
+2026-12-17 12:50:59,116 INFO ffcore.access access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/reindex/cancel status=404 ms=61
+2026-12-17 12:50:59,190 INFO ffcore.access access method=GET path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0 status=200 ms=70
+2026-12-17 12:50:59,255 INFO ffcore.access access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/reindex/cancel status=200 ms=62
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/reindex status=202 ms=64
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/reindex/cancel status=403 ms=49
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/reindex/cancel status=404 ms=61
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0 status=200 ms=70
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/f69fa34b-b5dc-4d28-be0f-4ca7b12a07bf/knowledge-bases/34581bce-9c18-49b5-a758-c5cf800e31f0/reindex/cancel status=200 ms=62
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-17 12:51:03,563 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+=========================== short test summary info ============================
+FAILED tests/integration/test_323_rebuild_lock.py::test_323_cancel_needs_the_right_to_edit
+1 failed, 16 passed in 119.26s (0:01:59)

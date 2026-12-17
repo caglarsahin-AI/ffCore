@@ -1,0 +1,22 @@
+................F                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_r323_r2_shutdown_marks_the_slice_waiting _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f399122d700>
+
+    def test_r323_r2_shutdown_marks_the_slice_waiting(monkeypatch):
+        written = []
+    
+        async def write(self, **changes):
+            written.append(changes)
+    
+        monkeypatch.setattr(reindex_status.Tracker, "write", write)
+        tracker = reindex_status.Tracker(uuid.uuid4(), "job-1")
+        asyncio.run(tracker.stopped(asyncio.CancelledError()))  # shutdown, long before the timeout
+>       assert written and written[-1].get("waiting") is True
+E       assert ([])
+
+/rev/test_r323_r2_shutdown.py:18: AssertionError
+=========================== short test summary info ============================
+FAILED ::test_r323_r2_shutdown_marks_the_slice_waiting - assert ([])
+1 failed, 16 passed in 5.63s
