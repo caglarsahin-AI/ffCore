@@ -1493,3 +1493,12 @@ Cevap: A-320b-0012. K-106-0128/0130 yinelendi: e958de34 merge + dört paralellik
 
 ### K-106-0133 · 2026-12-17 · → rel-026 · BİRLEŞİK DAL + TAM TEST (kullanıcı: "320b bitince birleşik dalı kur ve tam testi başlat")
 Oturum rel-026 (local_44434f90). Sıra: 04-10, 10-7, 323, 325, 330, 331, 337, 339, 327, sonra 320b son ucu (koordinatör bildirir). Göç doğrusal 10_0003→10_0004→320b_0001→339_0001. 320b havuzu 339 sözleşmesine uyar + NIT-1 convert_pool_closed. Tam kapı iki profil, ffcore-026 172.16.126.0/24, e2e iki tema, Kurulum ekranları.
+
+### K-106-0134 · 2026-12-17 · → rel-026 · ROL test, KANAL test.md
+Guard bilinen rollerde `birlesik` yok; kayıt rol `test`. Kanal Bash ile yazılmaz.
+
+### K-106-0135 · 2026-12-17 · → rel-026 · 320b BEKLERKEN ARA KAPI
+Cevap: T-026-0002. Dokuz dallı uçta (5dbe43a0) birim+contract iki profil, lint, vitest; `026-pre320b-*.log`.
+
+### K-106-0136 · 2026-12-17 · → rel-026 · KANAL AKTARIMI
+Worktree yalıtım hook'u ana `state/kanal/test.md` yazımını engelliyor; worktree kopyasına yazılmaz. rel-026 mesajları SendMessage ile gönderir, koordinatör `test.md`'ye işler.
