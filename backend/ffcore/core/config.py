@@ -373,6 +373,15 @@ class Settings(BaseSettings):
             return [item.strip().lower() for item in value.split(",") if item.strip()]
         return value
 
+    @field_validator("ingest_name_masking", mode="before")
+    @classmethod
+    def _true_or_false(cls, value: object) -> object:
+        """325 (R-325-0001 NIT-1): `true` or `false` only; pydantic's 1/yes/on/TRUE stop the
+        start, so the value written is the value compared across the three services."""
+        if isinstance(value, bool) or value in ("true", "false"):
+            return value
+        raise ValueError("INGEST_NAME_MASKING must be true or false")
+
     @field_validator("trusted_proxies", mode="before")
     @classmethod
     def _trusted_proxies(cls, value: object) -> object:

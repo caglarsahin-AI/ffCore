@@ -2341,8 +2341,9 @@
       "textFilterHints": {
         "none": "Text is indexed as read. A personnel-data source needs pii_ner.",
         "pii_regex": "E-mail, phone, national id, IBAN and card numbers are masked before indexing; the source copy is kept as read.",
-        "pii_ner": "Person names are masked too (name recognition model). Required for personnel data."
+        "pii_ner": "Person names are masked too (name recognition model) when the installation's INGEST_NAME_MASKING is true; with false (the default) only the patterns above are. Required for personnel data."
       },
+      "textFilterNamesOff": "Person names are not masked in this installation (INGEST_NAME_MASKING=false): this source is converted with the personal data patterns only (pii_regex); e-mail, phone, national id, IBAN and card numbers are masked.",
       "textFilterLocked": "Fixed once the source has read anything or a sync is queued; register a new source to use another filter."
     },
     "back": "Data sources",

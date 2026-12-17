@@ -318,7 +318,10 @@ async def ingest_tree(
     installation = settings if settings is not None else get_settings()
     applied = ingest_mask.applied_filter(text_filter, installation)
     name_masking.announce(installation, "ingest-raw")
-    await name_masking.warn_if_mismatch(installation, "ingest-raw")
+    try:
+        await name_masking.guard(installation, "ingest-raw")
+    except name_masking.NamesWouldEnter as exc:
+        raise RawIngestError(exc.code, exc.detail) from exc
     raw_staging.check_sources(
         sources, accept_personnel_data=accept_personnel_data, text_filter=text_filter
     )
