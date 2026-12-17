@@ -1350,3 +1350,6 @@ PayCore ölçümü (yapay PDF, 2 CPU, ağsız): 250 sayfa metin katmanlı, Docli
 
 ### K-106-0087 · 2026-12-17 · → w-337 · PLAN-ONAY
 Cevap: C-337-0001. Plan onaylı, varsayım kabul. Ek şart K-106-0086: yedek zincirde `pymupdf4llm` kendi alt süresiyle, süre dolunca düz metin katmanına iner (istisnasız da); aynı kural >150 sayfalık doğrudan yolda; süre bölüşümü sayılarla PR notunda; büyük sentetik PDF testi kısa alt süreyle. Yedekte "ince ise OCR zinciri" kalan süreyle sınırlı ve sonuç `warnings`'te. `cores` için `sched_getaffinity` backend konteynerinin görüşü; docs'ta "worker konteyneri farklı sınırlı olabilir" notu.
+
+### K-106-0088 · 2026-12-17 · → w-331 · KARAR
+Cevap: D-331-0006. 331 hazır (ae9dec53, R-331-0001 APPROVE + düzeltme turu). FOLLOWUP-329'a kök neden eklendi: `test_16_2_fake_atlassian` NEW zamanı modül import anında hesaplanıyor, uzun suite'te `-10m` filtresinin dışına düşüyor; düzeltme NEW'i fixture içinde hesaplamak. Zaman sınırlı iki test (02_r1 m3, 04_7 hostile) yük altında; birleşik koşuda tek profil sırayla koşulacak.

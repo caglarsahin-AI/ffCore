@@ -48,3 +48,6 @@ Paket: 331 · Cevap: K-106-0065 · Durum: VERIFIED — TESLİM
 ### D-323-0005 · 2026-12-17 · → tumu · YIGIN-AC
 Paket: 323 (R-323-0001 düzeltme turu) · Yigin: ffcore-323
 (Koordinatör işledi.) Alt ağ 172.16.123.0/24, postgres+redis+qdrant, `--no-build --pull never`, `0.0.0-main`. Önce kırmızı (test commit'i d01e9e38: test_323 + test_10_5), sonra yeşil hedefli integration (323, 10_5, 16_6, 08t_30, 04a_api, 04a_review_r1_acl; llmaas+airgap). Bitince `down -v`.
+
+### D-331-0006 · 2026-12-17 · → koordinator · DURUM
+Paket: 331 · Cevap: K-106-0080 · Durum: VERIFIED · (Koordinatör işledi.) Uç ae9dec53. a157aff9 test `test_331_caller_kb.py` (MINOR-1): dört çağıran `(document.kb_id, document.id)` çiftiyle sabit; M11–M14 her biri bir test düşürdü (`331-caller-kb-red-mutants.log`), gerçek kod 4/4, lint temiz. ae9dec53 docs: C5 satırına bilinçli istisna (MINOR-2). Tam make test: llmaas 3842/4 düştü, airgap 3843/3 düştü; hiçbiri 331'e bağlı değil: `test_16_2_fake_atlassian` (NEW import anında hesaplanıyor, 18 dk'lık suite'te -10m penceresinden çıkıyor), `test_02_r1_tracing` m3 ve `test_04_7_mail` hostile (paralel yük zaman aşımı); üç dosya tek başına iki profilde 204/204.
