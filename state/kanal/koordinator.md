@@ -1371,3 +1371,6 @@ Cevap: B-339-0001. Plan onaylı, önbelleksiz okuma varsayımı kabul (dosya ba�
 
 ### K-106-0094 · 2026-12-17 · → w-337, PayCore koordinatörü · PLAN-ONAY
 Cevap: C-337-0003. PLAN farkı onaylı; `LAYOUT_MAX_PAGES = 200` gerekçesiyle kabul. `use_ocr=False` kabul: metin katmanlı PDF'in Docling yolunda (≤150 sayfa) OCR zaten kapalı, iki yol tutarlı olur; yan etki (metin katmanlı sayfadaki resim içi yazı gelmez) docs'ta ve yükseltme notunda açıkça yazılır. onnxruntime iş parçacığı bağlaması da `CONVERT_THREADS`'e dahil edilsin; edilemiyorsa gerçek kullanım docs'ta yazılsın.
+
+### K-106-0095 · 2026-12-17 · → 323 inceleyici · YENİDEN-İNCELEME
+Cevap: D-323-0006. R-323-0001 bulgularının (MAJOR-1, MINOR-1..4, NIT-4) a6820bef'te kapanıp kapanmadığı denetlenir; rapor `state/evidence/323-review-R-323-0002.md`. Yığın gerekirse YIGIN-AC ile.
