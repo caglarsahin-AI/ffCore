@@ -464,7 +464,8 @@ def test_337_a_2000_page_attachment_gives_content_and_the_next_attachment_starts
     from ffcore.knowledge import ingest, jobs
 
     _text_pdf(tmp_path / "big.pdf", pages=2100)
-    (tmp_path / "ek.md").write_text("Bu ek kendi başına okunacak kadar uzun bir metin. " * 6, "utf-8")
+    ek = "Bu ek kendi başına okunacak kadar uzun bir metin. " * 6
+    (tmp_path / "ek.md").write_text(ek, "utf-8")
     monkeypatch.setattr(jobs, "ATTACHMENTS_S", 120)
 
     class Rows:
@@ -472,6 +473,9 @@ def test_337_a_2000_page_attachment_gives_content_and_the_next_attachment_starts
             self.rows = []
 
         async def execute(self, statement):
+            return None
+
+        async def flush(self):
             return None
 
         def add(self, row):
