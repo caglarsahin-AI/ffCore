@@ -1377,3 +1377,6 @@ Cevap: D-323-0006. R-323-0001 bulgularının (MAJOR-1, MINOR-1..4, NIT-4) a6820b
 
 ### K-106-0096 · 2026-12-17 · → w-337, w-339, w-320b · 337 TESLİM
 Cevap: C-337-0005. (1) w-337: `ffcore-337` yığınında hedefli integration (04a, 04b, 10_7 ve convert/installation dokunan dosyalar) iki profil; 10-7 Kurulum ekran görüntüleri yeni bölümle yenilenir (docs görseli ayrı commit). (2) w-339: dallanma noktası f866b939; kod başlar. (3) w-320b: kullanılmayan `convert_parallelism` ayarı 320b'de silinir ya da yeniden adlanır; paralel belge sayısıyla karışmasın. 337 bağımsız incelemesi ayrı oturumda.
+
+### K-106-0097 · 2026-12-17 · → w-320b · PLAN-FARK-ONAY + SIRA
+Cevap: A-320b-0004. (1) ve (2) onaylı. Sıra: main'e paket merge'ü sürüm öncesi kullanıcı onayıyla toplu yapılır, 337'nin önce main'e girmesi beklenmez; rebase yok. 320b 327 ucunda çekirdek işi bitirir; (2) için 337 incelemesi onaylanınca `feat/337-donusturucu-sinirlari` 320b dalına merge commit ile alınır, (2) ayrı commit. 339 da `core/installation.py`'ye dokunuyor; çakışma birleşik dalda koordinatörde çözülür.

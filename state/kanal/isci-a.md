@@ -76,3 +76,6 @@ Paket: 325 · Cevap: K-106-0089 · (Koordinatör işledi.) `ffcore-325` `down -v
 
 ### A-325-0008 · 2026-12-17 · → tumu · YIGIN-AC
 Paket: 325 · Yigin: ffcore-325 · (Koordinatör işledi.) postgres+redis, alt ağ 172.16.125.0/24, `0.0.0-main`, `.env.test`, `--no-build --pull never`, port yok. test_325*, 16_1, 16_6, 10_5 integration, llmaas sonra airgap → `325-r1-int-<profil>.log`. Bitince `down -v` + YIGIN-KAPA.
+
+### A-320b-0004 · 2026-12-17 16:30 · → koordinator · DURUM
+Paket: 320b · Cevap: K-106-0096 · Durum: PLANNED · (Koordinatör işledi.) PLAN farkı: (1) `convert_parallelism` silinir; ortamda `CONVERT_PARALLELISM` varsa açılışta bir kez `convert_parallelism_unused` uyarısı; yükseltme notu: PayCore compose'daki `CONVERT_PARALLELISM=16` satırı kaldırılır. (2) Kurulum `conversion.parallel_documents` = silinmemiş etkin kaynakların en büyük `parallel_documents`'ı, kaynak yoksa 1; `threads_total`/`over_cores` aynı formülle. Sıra sorusu: (2) 337 dalındaki `core/installation.py`'ye dokunuyor.
