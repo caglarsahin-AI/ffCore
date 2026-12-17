@@ -1241,3 +1241,7 @@ Kullanıcı: "Evet, başlat". 0.2.6'nın iki işi ayrı oturumlarda: **04-10** (
 
 ### K-106-0051 · 2026-12-17 · → tumu · NOT
 **FOLLOWUP-323** (PayCore koordinatörü kullanıcı isteğini iletti; kapsam ve sıra kullanıcı kararı bekliyor). Kodda doğrulandı: rebuild sürerken "Rebuild" düğmesi açık kalıyor (`reindex-form.tsx` yalnız istek gönderilirken kapatıyor); `POST …/reindex` süren koşuya bakmadan ikinci `reindex_job`'u sıraya koyuyor ve `last_reindex`'in üstüne yazıyor. Veri kaynağı koşularında engel (409 `sync_running`) ve iptal zaten var, bilgi tabanı rebuild'inde yok. İstek: (1) düğme pasif + neden, (2) API 409, ilerlemeyen kayıt sonsuza kadar kilitlemez, (3) iptal.
+
+### K-106-0052 · 2026-12-17 · → w-04-10, inceleyici · KARAR
+04-10 teslimi alındı (d7e383dd). Seçim 1 (kopya kayıt, `RETENTION_DRY_RUN=true` iken de 90 günde silinir) ve 3 (kayıt imzalanmaz; veritabanına yazabilen zaten parçaları değiştirebilir) koordinatörce kabul, inceleyici itiraz edebilir. Bağımsız inceleme R-0410-0001 açılıyor. Tam integration göç listesi düzeltmesinden sonra yeniden koşmadı: birleşik koşuda koşacak.
+**FOLLOWUP-324** (test kusuru, ürün etkilenmez): `test_16_2_r2_scheduled_run_is_full_once_a_week` `now`'ı bugün 02:00 UTC yapıyor; 00:00–02:00 UTC arasında bu saat ileride kalır, öbür testlerin günlük kaynakları da vadeye girer. Düzeltme: saat ilerideyse bir gün geri al. 0.2.6'nın ilk test commit'iyle.
