@@ -357,9 +357,7 @@ def _two_values():
     return four, installation_settings.applied(four, Threads(6, "console", 4))
 
 
-def test_026_a_new_value_mid_run_keeps_live_processes_at_the_size(
-    ingest_pools, monkeypatch
-):
+def test_026_a_new_value_mid_run_keeps_live_processes_at_the_size(ingest_pools, monkeypatch):
     """The reviewer's probe: three documents at once, the value changes mid-run."""
     from ffcore.knowledge.convert import workers
 
