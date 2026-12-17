@@ -250,7 +250,7 @@ Dalga değişikliğinin M1'e etkisi: altyapı kilometre taşı 00 + 03a + 01 + 0
 
 ## 9. Kapsam dışı (ilk sürüm)
 
-Görsel akış tasarımcısı (Flow canvas), alt agent (sub-agent) devri, zamanlanmış görevler, webhook tetikleyici, sandbox'ta kod çalıştırma, ses, AD/LDAP ve son kullanıcı açılışı (17, M6 sonrası), çok kiracılı (tenant) yapı, Kubernetes, ekip ve kurum düzeyi hafıza (14'te yalnızca kullanıcı hafızası), WhatsApp/Telegram/e-posta kanalları (15'te widget, Slack, Teams, Mattermost), Google Drive/Notion/e-posta kutusu bağlayıcıları (16'da Confluence, Jira, SharePoint, ağ klasörü). Veri modeli bunları engellemeyecek şekilde kurulur (örn. `agents.kind`, `runs.trigger_type`, `memories.scope` alanları).
+Görsel akış tasarımcısı (Flow canvas), alt agent (sub-agent) devri, sandbox'ta kod çalıştırma, ses, AD/LDAP ve son kullanıcı açılışı (17, M6 sonrası), çok kiracılı (tenant) yapı, Kubernetes, ekip ve kurum düzeyi hafıza (14'te yalnızca kullanıcı hafızası), WhatsApp/Telegram/e-posta kanalları (15'te widget, Slack, Teams, Mattermost), Google Drive/Notion/e-posta kutusu bağlayıcıları (16'da Confluence, Jira, SharePoint, ağ klasörü). Zamanlanmış görev ve webhook tetikleyici 17 Aralık 2026 kullanıcı kararıyla bu listeden çıktı; Kubernetes için Helm chart + HA belgesi kapsamda, operator değil (KARARLAR "Ürün ve pazar"). Veri modeli bunları engellemeyecek şekilde kurulur (örn. `agents.kind`, `runs.trigger_type`, `memories.scope` alanları).
 
 ## 10. Agent'a brief verirken
 

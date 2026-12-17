@@ -20,6 +20,10 @@ Kural (16 Kasım 2026): yeni madde ≤ 600 karakter, gerekçe ayrıntısı PR no
 - Reddedilen · [PayCore entegrasyonu]
 - 2026-12-05 · PayCore artımlı senkron FFCore veri kaynaklarında, 0.2.2 kapsamı · [PayCore entegrasyonu]
 - 2026-12-17 · Kişi verisi kaynaklarında ad maskesi kurulum ayarıyla kalkabilir, 0.2.6 · [PayCore entegrasyonu] · tersine
+- 2026-12-17 · Konum: beş kategoride piyasanın en iyisi, PayCore ilk müşteri · [Ürün ve pazar]
+- 2026-12-17 · 0.2.7 kapsamı: 314 + prompt injection/içerik kuralları + gateway önbellek ve /v1/embeddings · [Ürün ve pazar]
+- 2026-12-17 · PLAN 9: zamanlanmış ve webhook tetikleyici kapsama alındı; alt agent ve bağlayıcı SDK kapsam dışı kalır · [Ürün ve pazar] · tersine
+- 2026-12-17 · Kubernetes: çekirdek değişmeden Helm chart + HA belgesi; Compose ana yol kalır · [Ürün ve pazar] · tersine
 - (A3, 27 Ekim) PoC'de giriş kalır ama küçülür · [Kimlik ve roller]
 - (A4, 27 Ekim) LiteLLM team/sanal anahtar/`end_user` bütçesi kullanılmaz · [Kimlik ve roller]
 - (A2) API anahtarları, kotalar, retention, uyarılar, bildirim ayarları 03c'dir · [Kimlik ve roller]
@@ -310,6 +314,10 @@ Brief'lerde yazmayan ama planı şekillendiren kararlar. Koordinatör oturumu bu
 - 16 Kasım 2026 · fix/ajan-hooklari r1 kararları (kapı tee kapsamı, kayıt maskesi) · [Geliştirme düzeni]
 ## Ürün ve pazar
 
+- **Konum: beş kategoride piyasanın en iyisi** (17 Aralık 2026, kullanıcı): FFCore AI Agent Platform, AI Governance / AI Control Plane, Enterprise RAG / Knowledge Assistant, AI / LLM Gateway ve LLMOps (izleme ve değerlendirme) ürünüdür; hedef bu alanlarda piyasanın en iyisi olmak. PayCore ilk müşteridir, tek müşteri değil. Boşluk analizi `plan/pazar-bosluk-analizi.md`.
+- **0.2.7 kapsamı** (17 Aralık 2026, kullanıcı seçimi A): FOLLOWUP-314 (kuruma özel sayfa) + prompt injection ve içerik kuralları (`LATER_RULE_TYPES` injection/topic/banned_words) + gateway yanıt önbelleği ve `/v1/embeddings` (LiteLLM'in sunduğu açılır, yeniden yazılmaz). Analiz Öneri 1 ve 7.
+- **PLAN 9 tetikleyici** (17 Aralık 2026, kullanıcı seçimi A): zamanlanmış görev ve webhook tetikleyici kapsam dışından çıkar (`runs.trigger_type` hazır). Alt agent devri ve bağlayıcı SDK'sı kapsam dışında kalır. Sürümü sonra belirlenir.
+- **Kubernetes** (17 Aralık 2026, kullanıcı seçimi A; 24 Ekim reddi kısmen tersine): çekirdek ve Compose ana kurulum yolu değişmez; Helm chart ve yüksek erişilebilirlik (HA) belgesi eklenir. Gerekçe: "tek müşteri" varsayımı yeni konumla geçersiz. Operator ve otomatik ölçekleme yok.
 - **Ürün varsayılanı `llmaas`** (26 Ekim 2026): model sağlayıcıdan, veri ve orta katman kurumda. Türkiye Hastanesi pilotu da bu profilde. `airgap` ikincil profil, tam desteklenir; geliştirme sunucusu (internetsiz, Qwen 3.5 35B Ollama CPU) airgap testleri için kullanılır.
 - Cognipeer'e alternatif, açık kaynak parçalar üstünde kendi ürünümüz; 8 çekirdek özellik + kullanıcı hafızası + kanallar + veri kaynakları. Cognipeer'in 31 servisinin geri kalanı (GPU fleet, voice, sandbox, red team, crawler, web search) kapsam dışı.
 - Lisans tamamen bizim; Cognipeer fork edilmedi (AGPL ve Next.js bağımlılığı). Ürün kodu müşteri deposunda yaşamaz (karar 1).
@@ -428,7 +436,7 @@ Brief'lerde yazmayan ama planı şekillendiren kararlar. Koordinatör oturumu bu
 | Reddedilen | Neden | Tarih |
 |---|---|---|
 | Cognipeer'i fork etmek | AGPL lisansı ve Next.js kilidi; sahiplenilemez | 24 Ekim |
-| Kubernetes | Tek Linux sunucu, tek müşteri tipi; Compose yeter, K8s kalıcı karmaşıklık (ARCH-07) | 24 Ekim |
+| Kubernetes (operator, otomatik ölçekleme) | Compose ana yol; 17 Aralık 2026'dan beri Helm chart + HA belgesi kapsamda, çekirdek K8s'e bağlanmaz (ARCH-07) | 24 Ekim, 17 Aralık |
 | SQLite vektör deposu | Eşzamanlı yazma ve ACL filtresi zayıf; pgvector ek servis istemeden aynı işi görür | 25 Ekim |
 | Elle yazılan statik LiteLLM config | İki kaynak (DB ve dosya) sapar; config tablolardan üretilir (P1) | 26 Ekim |
 | Ayrı `tool_invocations` tablosu | `run_events` ve `mcp_server_calls` zaten taşıyor (ARCH-09, R4.2) | 26 Ekim |
