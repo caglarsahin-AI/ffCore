@@ -342,9 +342,12 @@ def test_320b_infrastructure_errors_in_a_row_stop_the_run(src_world, pg, monkeyp
     drain(w)
     run = [r for r in runs(w, source["id"]) if r["layer"] == "silver"][0]
     assert run["status"] == "failed"
-    # Five recorded in a row, then nothing more is started; the ones begun beside them end but
-    # are not counted, and the next run takes them again.
-    assert run["listed"] == ingest.MAX_INFRASTRUCTURE_ERRORS
+    # Five recorded in a row, then nothing more is started; the ones begun beside them end and
+    # are counted as they ended (R-327-0002), and the next run takes every one of them again.
+    most = ingest.MAX_INFRASTRUCTURE_ERRORS + 3 - 1
+    assert ingest.MAX_INFRASTRUCTURE_ERRORS <= run["listed"] <= most
+    # One entry per document counted; the run's own error has no external_id.
+    assert len([e for e in run["errors"] if e.get("external_id")]) == run["listed"]
     open_items = pg.execute(
         "SELECT count(*) FROM source_items WHERE data_source_id = %s AND silver_hash IS NULL",
         (source["id"],),
