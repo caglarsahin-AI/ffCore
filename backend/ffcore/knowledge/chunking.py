@@ -187,8 +187,9 @@ def _split_words(text: str, max_tokens: int, count=approx_tokens) -> list[str]:
     the limit. FOLLOWUP-330: the end of each chunk is searched instead of counting the gathered
     text again for every word, which grew with the square of the chunk. The chunks are the same
     as long as appending a word never lowers the count: true for `approx_tokens`, and for bge-m3,
-    whose words are cut apart at the spaces (tests/models/test_330_chunk_split_models.py);
-    `_split_word` relies on the same."""
+    whose words are cut apart at the spaces (tests/models/test_330_chunk_split_models.py).
+    `_split_word` cuts a word by character prefixes, a different assumption that bge-m3 does not
+    always keep (a longer prefix can count fewer tokens); 330 leaves it as it was."""
     total = count(text)
     if total <= max_tokens:
         return [text]
