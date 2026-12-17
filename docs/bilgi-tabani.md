@@ -249,7 +249,8 @@ backend and the worker start again.
   the same time × this number should stay within the cores; the Installation page shows the sum and
   warns above it (one document at a time today). The cores there are what the backend container
   sees (`sched_getaffinity`); the ingest worker's container may be limited differently.
-- **`CONVERT_CPU_LIMIT_SECONDS` (empty).** CPU seconds one file may use. Empty, it is
+- **`CONVERT_CPU_LIMIT_SECONDS` (empty).** CPU seconds one process may use for a file: a second
+  try or the text-layer read below runs in a new process with the same limit. Empty, it is
   `CONVERT_TIMEOUT_SECONDS × CONVERT_THREADS × 1.2` (2880 with the defaults), so a file that keeps
   its threads busy meets the wall-clock timeout first. CPU seconds add up over every thread: a fixed
   3600 ran out after about three minutes on a converter that used twenty cores. An explicit value
@@ -287,6 +288,11 @@ engine is `pymupdf-text-layer` (or the OCR engine), and the worker logs `convert
 Headings and tables are missing from such a text; after raising `CONVERT_LAYOUT_TIMEOUT_SECONDS`, a
 reconversion (`preset=engine:pymupdf-text-layer`) reads them again. A scanned PDF never starts a
 layout read, so it has no second read: it is OCR'd as before, and a stop there is the file's code.
+When a worker that converted files before dies or hits its memory limit, the file is tried once
+more in a fresh one, in the same time and the same layout time; a layout read stopped there is also
+read from the text layer, and the earlier try's warnings follow the first line as `first try: …`.
+When the text layer's new process does not start, the file says so with that process's own code
+(`convert_worker_start_timeout` or `worker_died`), after the `layout stopped` line.
 Office files keep Docling for their whole time.
 
 **pymupdf4llm runs without OCR.** By default it OCRs pictures on pages that have a text layer. On a
