@@ -78,8 +78,9 @@ if anything.
   converter is killed with `worker_died`, never in silence. The first run with more documents at
   once than any before starts that many converter processes after the running files end; each
   loads its models once. Also while processes are replaced, no more are alive than the documents
-  at once, so the memory limit above holds (R-339-0004). With FOLLOWUP-339 a document whose converter was closed twice by a new
-  thread count fails with `convert_pool_closed`.
+  at once, so the memory limit above holds (R-339-0004). A converter process that dies takes the
+  processes it started with it (R-339-0005). With FOLLOWUP-339 a document whose converter was
+  closed twice by a new thread count fails with `convert_pool_closed`.
 - **Removed:** `CONVERT_PARALLELISM` (it was never read). A worker or API that still finds it in
   its environment logs `convert_parallelism_unused` once at start; take the line out.
 - **Upgrading:** the migration `320b_0001` gives every existing source 3. Before starting,
