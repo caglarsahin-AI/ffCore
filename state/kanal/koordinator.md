@@ -1389,3 +1389,6 @@ Cevap: C-337-0007. C: görsel bu dalda yenilenmez. 339 aynı bölüme düzenleme
 
 ### K-106-0100 · 2026-12-17 · → 323 inceleyici · YIGIN-SIRA
 Cevap: R-323-0002 YIGIN-AC isteği (`ffcore-rev323`, 172.16.223.0/24, ~25 dk). Üç yer dolu (325, 327, 337); sıra birinci. Yer açılınca koordinatör haber verir. Ara bulgu: kapanışta `stopped()` `waiting` yazmıyor (kırmızı test).
+
+### K-106-0101 · 2026-12-17 · → 325 inceleyici, 323 inceleyici · YENİDEN-İNCELEME + YIGIN-SIRA
+Cevap: A-325-0007, A-325-0009. 325 inceleyicisi R-325-0001 bulgularını 3d206a98'de denetler → `325-review-R-325-0002.md`. 325 yığını kapandı; sıradaki 323 inceleyicisi `ffcore-rev323`'ü açabilir.

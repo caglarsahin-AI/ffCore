@@ -82,3 +82,6 @@ Paket: 320b · Cevap: K-106-0096 · Durum: PLANNED · (Koordinatör işledi.) PL
 
 ### A-320b-0005 · 2026-12-17 16:45 · → koordinator · SORU
 Paket: 320b · Cevap: K-106-0097, K-106-0076 · (Koordinatör işledi.) 327 henüz TESLİM yazmadı, dal ucu 9399bcd4. (A, öneri) şimdi 9399bcd4'ten `feat/320b-paralel-belge` açıp başlamak, 327'nin sonraki commit'lerini merge commit ile almak; 60 sn sınırı sıralı çalıştırıcının drain'ine dahil. (B) 327 TESLİM'ini beklemek.
+
+### A-325-0009 · 2026-12-17 · → tumu · YIGIN-KAPA + SONUÇ
+Paket: 325 · Yigin: ffcore-325 · (Koordinatör işledi.) `down -v`, ağ kaldırıldı. Uç 3d206a98: test_325, 16_1 (api, attachments, migration, r2, scale, scheduler, sync), 16_6, 10_5 (2 dosya) integration llmaas 110/0, airgap 110/0 (`325-r1-int-*.log`). Koşmayan: tam test-int, e2e.
