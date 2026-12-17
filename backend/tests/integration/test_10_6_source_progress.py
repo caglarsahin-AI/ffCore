@@ -68,7 +68,10 @@ def test_10_6_a_run_shows_its_total_and_its_counters_while_it_works(filled, pg, 
     silver = watch(monkeypatch, pg, "_silver_item")
     sync(w, w["source"])
     drain(w)
-    assert raw == silver == [(3, 0, 0), (3, 1, 0), (3, 2, 0)]
+    assert raw == [(3, 0, 0), (3, 1, 0), (3, 2, 0)]
+    # 327: silver finishes its documents after their group's embedding call, so the counters
+    # move once the group is done (here all three are one group), still one per document.
+    assert silver == [(3, 0, 0), (3, 0, 0), (3, 0, 0)]
     assert [(latest(w, x)["total"], latest(w, x)["listed"]) for x in ("raw", "silver")] == [
         (3, 3),
         (3, 3),
