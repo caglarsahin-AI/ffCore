@@ -112,3 +112,6 @@ Paket: 320b · (Koordinatör işledi.) Uç 79bf001c: 337 merge a6a82bc6, Kurulum
 
 ### A-320b-0013..0017 · 2026-12-17 · → koordinator · SORU + TESLİM + YIGIN-AC
 Paket: 320b · (Koordinatör işledi.) Uç ec68a638: 327 merge a681f9e2, d17f49d0 test (R-327-0002 riskleri), 4f31c0a1 fix ingest DB havuzu 20, e8586a37 docs, 910cd696 test, ec68a638 göç başı testleri. Durma gecikmesi 0,80 sn (en yavaş uçuştaki), kopya my_turn sırası, _careful/_since kayıt sırası. Birim 246/246 ×2, lint temiz, 53 dosyalık üst küme 435/2 atlandı ×2 (3 baş testi ec68a638 ile 19/19). Tam 55 dosya ec68a638'de iki profil koşuyor (A-320b-0017).
+
+### A-320b-0018 · 2026-12-17 · → koordinator · TESLİM (son) + YIGIN-KAPA
+Paket: 320b · (Koordinatör işledi.) 327'nin 55 dosyalık seti ec68a638'de: llmaas 434 geçti/2 atlandı/0 (38 dk), airgap 434/2/0 (60 dk); `320b-int3-set55-*.log`. ffcore-320b `down -v`. Uç ec68a638. R-327-0002 merge kapısı (MINOR-1) karşılandı.
