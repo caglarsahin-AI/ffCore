@@ -216,13 +216,13 @@ def test_327_window_drains_when_full(settings):
     async def go():
         for key in "abcde":
             await window.put(key, await embed_group.settle(lambda k=key: _later(group, k), 10))
-            if key == "b":
-                assert recorded == ["a", "b"]
+            if key == "c":  # a went alone (the first item), b and c filled the group
+                assert recorded == ["a", "b", "c"]
         await window.drain()
 
     run(go())
     assert recorded == list("abcde")
-    assert [len(r) for r in client.requests] == [2, 2, 1]
+    assert [len(r) for r in client.requests] == [1, 2, 2]
 
 
 def test_327_an_error_of_the_second_half_is_recorded_for_its_item(settings):
@@ -365,3 +365,48 @@ def test_326_the_group_line_names_its_documents_and_no_text(timed, caplog):
     (line,) = [r.getMessage() for r in caplog.records]
     assert line.startswith(f"ingest_embed_group group={group.id} texts=2 requests=1 failed=0 ")
     assert line.endswith(f"documents={ids[0]},{ids[1]}") and "gizli" not in line
+
+
+def test_327_window_goes_ahead_only_after_a_success(settings):
+    """04-8: five infrastructure errors in a row end a run and leave the rest as it was. A window
+    that converted the next documents before it learned that the store is down would leave them
+    half done (silver without gold, not searchable). So the first item, and each item after an
+    error, is finished alone; after a success the window groups again."""
+    client = Recording()
+    group = embed_group.GroupEmbedClient(client, settings)
+    started, recorded = [], []
+
+    async def record(key, outcome):
+        recorded.append((key, outcome.error is None))
+
+    def item(key, fails=False):
+        async def first():
+            started.append((key, list(recorded)))
+
+            async def finish():
+                await group.embed([f"text {key}"])
+                if fails:
+                    raise RuntimeError("store down")
+                return key
+
+            return embed_group.Later(uuid.uuid4(), [f"text {key}"], finish)
+
+        return first
+
+    window = embed_group.Window(group, record)
+
+    async def go():
+        for key, fails in [("a", False), ("b", False), ("c", True), ("d", False), ("e", False)]:
+            await window.put(key, await embed_group.settle(item(key, fails), 10))
+        await window.drain()
+
+    run(go())
+    # a alone; b and c together; c failed, so d alone; then e may wait for a group again.
+    assert started == [
+        ("a", []),
+        ("b", [("a", True)]),
+        ("c", [("a", True)]),
+        ("d", [("a", True), ("b", True), ("c", False)]),
+        ("e", [("a", True), ("b", True), ("c", False), ("d", True)]),
+    ]
+    assert [len(r) for r in client.requests] == [1, 2, 1, 1]
