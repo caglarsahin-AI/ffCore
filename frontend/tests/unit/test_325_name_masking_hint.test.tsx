@@ -78,4 +78,17 @@ describe("test_325_name_masking_hint", () => {
       expect(messages.DataSources.form.textFilterNamesOff).toContain("INGEST_NAME_MASKING=false");
     }
   });
+
+  // R-325-0002 NIT-1: the option label says names only on a condition, and the hint names what
+  // stays masked instead of pointing at a text that is not on the screen.
+  it.each([
+    ["en", en, "when the installation masks them", "above"],
+    ["tr", tr, "kurulum maskeliyorsa", "yukarıdaki"],
+  ] as const)("label and hint for pii_ner hold with the setting off (%s)", (_locale, messages, condition, pointer) => {
+    const T = messages.DataSources.form;
+    expect(T.textFilters.pii_ner).toContain(condition);
+    expect(T.textFilters.pii_ner).toContain("(pii_ner)");
+    expect(T.textFilterHints.pii_ner).not.toContain(pointer);
+    expect(T.textFilterHints.pii_ner).toContain("IBAN");
+  });
 });

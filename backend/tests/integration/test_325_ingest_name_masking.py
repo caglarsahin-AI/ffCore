@@ -206,13 +206,19 @@ SERVICES = ("api", "ingest-worker", "sync-worker")
 
 @pytest.fixture(autouse=True)
 def _published_values(app_settings):
-    """Each test starts and ends with no published value (R-325-0001 MINOR-1: a `false` run
-    stops while another service says `true`); later files see only what their apps publish."""
+    """Each test starts with no published value (R-325-0001 MINOR-1: a `false` run stops while
+    another service says `true`). What the stack's services published before is written back
+    afterwards (R-325-0002 NIT-2): later files see the same values as without this one."""
     client = redis.Redis.from_url(app_settings.redis_url.get_secret_value())
+    before = client.hgetall(name_masking.KEY)
     client.delete(name_masking.KEY)
-    yield
-    client.delete(name_masking.KEY)
-    client.close()
+    try:
+        yield
+    finally:
+        client.delete(name_masking.KEY)
+        if before:
+            client.hset(name_masking.KEY, mapping=before)
+        client.close()
 
 
 def _off(settings):

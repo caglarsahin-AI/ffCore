@@ -16,6 +16,7 @@ import inspect
 import logging
 import uuid
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -301,9 +302,19 @@ def _jobs(worker, monkeypatch):
     def reached(*args, **kwargs):
         raise Reached
 
+    class Tracker:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def start(self, *args, **kwargs):
+            raise Reached
+
+        async def stopped(self, exc):
+            pass
+
     monkeypatch.setattr(engine, "wait_for_run", no_wait)
     monkeypatch.setattr(worker.db, "session_scope", reached)
-    monkeypatch.setattr(worker.reindex_status, "Tracker", reached)
+    monkeypatch.setattr(worker.reindex_status, "Tracker", Tracker)
     monkeypatch.setattr(engine, "run_layer", reached)
     ident = str(uuid.uuid4())
     return {
@@ -317,13 +328,16 @@ JOBS = ("ingest_document_job", "reindex_job", "source_layer_job")
 
 
 @pytest.mark.parametrize("job", JOBS)
-def test_325_job_retries_before_any_work_when_names_would_enter(worker, monkeypatch, job, caplog):
+@pytest.mark.parametrize("job_try", [1, 4])
+def test_325_job_retries_before_any_work_when_names_would_enter(
+    worker, monkeypatch, job, job_try, caplog
+):
     from arq import Retry
 
     off = _settings(ingest_name_masking=False)
     monkeypatch.setattr(worker, "get_settings", lambda: off)
     run = _jobs(worker, monkeypatch)[job]
-    ctx = {"redis": FakeRedis(api="true"), "job_id": "j1", "job_try": 1}
+    ctx = {"redis": FakeRedis(api="true"), "job_id": "j1", "job_try": job_try}
     with pytest.raises(Retry):
         asyncio.run(run(ctx))
     assert any(name_masking.CODE in r.getMessage() for r in caplog.records)
@@ -339,6 +353,105 @@ def test_325_job_logs_the_mismatch_and_goes_on_when_it_masks(worker, monkeypatch
         asyncio.run(run(ctx))
     messages = [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR]
     assert any(name_masking.CODE in m and "ingest-worker=true" in m for m in messages)
+
+
+# --- R-325-0002 MAJOR-1: on arq's last try the job fails with the code in its record ---
+
+
+class FakeSession:
+    """One row behind `db.session_scope()`."""
+
+    def __init__(self, row):
+        self.row, self.committed = row, False
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def get(self, model, ident):
+        return self.row
+
+    async def commit(self):
+        self.committed = True
+
+
+def _last_try(worker, monkeypatch):
+    off = _settings(ingest_name_masking=False)
+    monkeypatch.setattr(worker, "get_settings", lambda: off)
+    return {"redis": FakeRedis(api="true"), "job_id": "j1", "job_try": 5}
+
+
+def test_325_names_tries_is_arqs_own_limit(worker):
+    """arq never calls a job after its last try (`max tries exceeded`): the job's last call is
+    the try that writes the failure."""
+    from arq.worker import Worker
+
+    assert not hasattr(worker.WorkerSettings, "max_tries")
+    assert inspect.signature(Worker.__init__).parameters["max_tries"].default == 5
+    assert worker.NAMES_TRIES == 5
+
+
+def test_325_ingest_document_fails_with_the_code_on_the_last_try(worker, monkeypatch):
+    ctx = _last_try(worker, monkeypatch)
+    document = SimpleNamespace(
+        status="queued",
+        error=None,
+        gate1_status=None,
+        gate1_reason=None,
+        gate2_status=None,
+        gate2_reason=None,
+    )
+    session = FakeSession(document)
+    monkeypatch.setattr(worker.db, "session_scope", lambda: session)
+    with pytest.raises(name_masking.NamesWouldEnter):
+        asyncio.run(worker.ingest_document_job(ctx, str(uuid.uuid4())))
+    assert document.status == "failed"
+    assert document.error.startswith(f"{name_masking.CODE}: ")
+    assert "ingest-worker=false" in document.error and session.committed
+
+
+@pytest.mark.parametrize("progress", [None, {"id": "j0", "slice": 1, "position": "x"}])
+def test_325_reindex_fails_with_the_code_on_the_last_try(worker, monkeypatch, progress):
+    ctx = _last_try(worker, monkeypatch)
+    written = []
+
+    async def write(self, **changes):
+        written.append({"job_id": self.job_id, **changes})
+
+    async def start(self, *args, **kwargs):
+        raise AssertionError("started while names would enter")
+
+    monkeypatch.setattr(worker.reindex_status.Tracker, "write", write)
+    monkeypatch.setattr(worker.reindex_status.Tracker, "start", start)
+    kb = str(uuid.uuid4())
+    with pytest.raises(name_masking.NamesWouldEnter):
+        asyncio.run(worker.reindex_job(ctx, kb, "silver", True, progress=progress))
+    [record] = written
+    assert record["job_id"] == (progress or {"id": "j1"})["id"]
+    assert record["status"] == "failed" and record["error"] == name_masking.CODE
+
+
+@pytest.mark.parametrize("status", ["queued", "running"])
+def test_325_source_run_fails_with_the_code_on_the_last_try(worker, monkeypatch, status):
+    from ffcore.sources import engine
+
+    async def no_wait(ctx, run_id):
+        return None
+
+    async def no_run(*args, **kwargs):
+        raise AssertionError("run started while names would enter")
+
+    ctx = _last_try(worker, monkeypatch)
+    run = SimpleNamespace(status=status, error=None, ended_at=None)
+    session = FakeSession(run)
+    monkeypatch.setattr(engine, "wait_for_run", no_wait)
+    monkeypatch.setattr(engine, "run_layer", no_run)
+    monkeypatch.setattr(worker.db, "session_scope", lambda: session)
+    with pytest.raises(name_masking.NamesWouldEnter):
+        asyncio.run(worker.source_layer_job(ctx, str(uuid.uuid4())))
+    assert run.status == "failed" and run.error == name_masking.CODE and session.committed
 
 
 def test_325_ingest_raw_stops_before_any_work_when_names_would_enter(monkeypatch, tmp_path):
