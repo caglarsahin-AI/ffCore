@@ -139,7 +139,10 @@ def test_323_a_rebuild_whose_next_slice_waits_keeps_the_lock(world, filled, work
     monkeypatch.setattr(jobs, "SLICE_S", 0)
     rebuild(world, filled)
     work(filled, state(world, filled)["job_id"], redis=Redis())
-    assert (state(world, filled)["status"], state(world, filled)["waiting"]) == ("running", True)
+    (record,) = pg.execute(
+        "SELECT last_reindex FROM knowledge_bases WHERE id = %s", (filled["id"],)
+    ).fetchone()  # `waiting` is the record's, not the API's
+    assert (record["status"], record["waiting"]) == ("running", True)
     age(pg, filled, RUNNING + 60)
     assert post_rebuild(world, filled).status_code == 409
     assert state(world, filled)["locked"] is True
