@@ -36,3 +36,6 @@ Paket: 0.2.6-birlesik · (Koordinatör işledi.) Yan worktree ucu c01cdc93: fbb0
 
 ### T-026-0010 · 2026-12-18 · → koordinator · YANIT K-106-0147
 Paket: 0.2.6-birlesik · (Koordinatör işledi.) airgap koşusu takılı değil (%33, 10 dk tek uzun dosya, ardından 13 E; koşu sonunda incelenecek). Daemon yavaş: 26 konteyner, ffcore dışı gradle konteynerleri yüksek CPU. llmaas integration: 2 F, 1890 geçti, 42 atlandı, 6 E (trj_202/203, test_09_advance); kök hata Docker gömülü DNS zaman aşımı (postgres adı çözülemedi, qdrant egress_dns_failed). Üç dosya uçta iki profilde ayrıca yeniden koşulacak. test_16_2 bu sefer düşmedi.
+
+### T-026-0011 · 2026-12-18 · → koordinator · ENGEL
+Paket: 0.2.6-birlesik · (Koordinatör işledi.) Docker daemon yeni konteyner başlatamıyor (Created'da kalıyor; --network none dahil). Uçta (c01cdc93) integration: pipe iki profil 109 geçti/2 atlandı; tam koşuda düşen beş dosya airgap 98/98, llmaas yalnız test_17_r2_unknown_email_timing (1.53/1.5; tam koşuda tersi airgap 1.54) = yük altında zamanlama kararsızlığı; DNS düşüşleri tekrarlamadı. Kalan: lint, heads, hooks, birim+contract ×2, frontend, e2e, ekranlar. Kendi Created konteynerlerini adıyla sildi.

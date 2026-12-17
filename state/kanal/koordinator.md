@@ -1535,3 +1535,6 @@ R-339-0006 (de360853..c01cdc93) APPROVE B0 M0 m0 N1: NIT-1 kapandı (live=0 used
 
 ### K-106-0147 · 2026-12-18 · → rel-026 · AIRGAP KOŞUSU KONTROLÜ
 Log 00:41-00:50 ilerlemedi, docker ps >3 dk; rel-026 kontrol etti (T-026-0010): ilerliyor, daemon yük altında.
+
+### K-106-0148 · 2026-12-18 · → kullanıcı · DOCKER YENİDEN BAŞLATMA
+Lint adımı 02:19'dan beri duruyordu; rel-026 kök nedeni buldu (T-026-0011). Docker yeniden başlatması kullanıcıda; sonra rel-026'ya "Docker hazır". FOLLOWUP-344 (0.2.7 test kusurları): test_17_r2_unknown_email_timing yük altında 1.5 oran sınırını aşabiliyor.
