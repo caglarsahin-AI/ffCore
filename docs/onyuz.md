@@ -3,7 +3,7 @@
 Next.js 15 App Router, shadcn/ui (`sidebar-07`, `dashboard-01` blocks), next-intl, next-themes.
 This page covers packages 10a (console skeleton), 10a-binding (connected to the 03a backend:
 sign-in, projects, members), 10a-forms (provider and model forms) and 10b-poc-1 (knowledge bases
-and system status).
+and system status, since 10-7 the Installation page).
 
 ## Screen map
 
