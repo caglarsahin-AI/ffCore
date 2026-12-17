@@ -1,0 +1,191 @@
+"""FOLLOWUP-325 (KARARLAR 2026-12-17 "Kişi verisi kaynaklarında ad maskesi kurulum ayarıyla
+kalkabilir", K-106-0060): one installation setting, `INGEST_NAME_MASKING`, decides whether the
+`pii_ner` text filter looks for person names at ingest.
+
+`true` (the default) keeps today's behaviour. `false`: wherever `pii_ner` is asked (a source's
+`text_filter`, `ingest-raw --text-filter`), `pii_regex` is applied; identifiers are still masked.
+The asked filter is kept (`text_filter_requested`), the label says what was applied. The backend,
+the ingest worker and the sync worker must read the same value: each logs it at start-up and
+publishes it in Redis; a difference is `ingest_name_masking_mismatch`.
+"""
+
+import asyncio
+import inspect
+import logging
+from pathlib import Path
+
+import pytest
+import yaml
+from pydantic import ValidationError
+
+from ffcore import main
+from ffcore.core.config import Settings
+from ffcore.guardrails.findings import Finding
+from ffcore.knowledge import ingest_mask, name_masking, raw_ingest
+from tests.dummy import SETTINGS_03A
+from tests.unit.conftest import OBO_SECRET, SERVICE_TOKEN
+
+PROFILES = ("llmaas", "airgap")
+REPO = Path(__file__).resolve().parents[3]
+REGEX = f"pii_regex@{ingest_mask.PII_REGEX_VERSION}"
+NER = f"pii_ner@{ingest_mask.PII_NER_VERSION}"
+
+
+def _settings(profile: str = "llmaas", **extra) -> Settings:
+    return Settings(
+        deploy_profile=profile,
+        offline=profile == "airgap",
+        service_token=SERVICE_TOKEN,
+        obo_jwt_secret=OBO_SECRET,
+        egress_allowlist=[],
+        allowed_internal_hosts=[],
+        **SETTINGS_03A,
+        **extra,
+    )
+
+
+@pytest.mark.parametrize("profile", PROFILES)
+def test_325_default_is_on_in_both_profiles(profile):
+    assert _settings(profile).ingest_name_masking is True
+
+
+@pytest.mark.parametrize("profile", PROFILES)
+def test_325_env_false_is_read(profile, monkeypatch):
+    monkeypatch.setenv("INGEST_NAME_MASKING", "false")
+    assert _settings(profile).ingest_name_masking is False
+
+
+@pytest.mark.parametrize("value", ["", "maybe", "auto", "pii_regex"])
+def test_325_other_values_fail_loudly(value, monkeypatch):
+    """No silent default: an empty or unknown value stops the start-up."""
+    monkeypatch.setenv("INGEST_NAME_MASKING", value)
+    with pytest.raises(ValidationError):
+        _settings()
+
+
+# --- the one rule: which filter is applied for an asked one ---
+
+
+@pytest.mark.parametrize("asked", [None, "pii_regex", "pii_ner"])
+def test_325_on_applies_what_was_asked(asked):
+    assert ingest_mask.applied_filter(asked, _settings()) == asked
+
+
+@pytest.mark.parametrize(
+    ("asked", "applied"), [(None, None), ("pii_regex", "pii_regex"), ("pii_ner", "pii_regex")]
+)
+def test_325_off_applies_pii_regex_for_pii_ner_only(asked, applied):
+    """Never less than asked: no filter stays none, pii_regex stays pii_regex."""
+    assert ingest_mask.applied_filter(asked, _settings(ingest_name_masking=False)) == applied
+
+
+# --- a document's label follows the setting at its next conversion ---
+
+
+class FakeNer:
+    async def find(self, text, categories):
+        start = text.find("Ayşe Demir")
+        return [] if start == -1 else [Finding("PERSON", start, start + 10, 0.97, "ner", "x")]
+
+
+class NoNer:
+    async def find(self, text, categories):
+        raise AssertionError("name masking is off, the NER was asked")
+
+
+def test_325_off_switches_a_pii_ner_document_without_the_ner(monkeypatch):
+    monkeypatch.setattr(ingest_mask, "ner_client", lambda: NoNer())
+    meta = {"source": "jira:PRSIM", "title": "[PERSON] talebi", "text_filter": NER}
+    out = asyncio.run(ingest_mask.apply_setting(meta, _settings(ingest_name_masking=False)))
+    assert out["text_filter"] == REGEX and out["text_filter_requested"] == "pii_ner"
+    assert out["title"] == "[PERSON] talebi"  # masked at registration, stays masked
+
+
+def test_325_on_again_masks_names_in_the_metadata(monkeypatch):
+    monkeypatch.setattr(ingest_mask, "ner_client", lambda: FakeNer())
+    meta = {
+        "source": "jira:PRSIM",
+        "title": "Ayşe Demir talebi",
+        "text_filter": REGEX,
+        "text_filter_requested": "pii_ner",
+        "text_filter_meta_counts": {"EMAIL_ADDRESS": 1},
+    }
+    out = asyncio.run(ingest_mask.apply_setting(meta, _settings()))
+    assert out["text_filter"] == NER and out["title"] == "[PERSON] talebi"
+    assert out["text_filter_meta_counts"] == {"EMAIL_ADDRESS": 1, "PERSON": 1}
+    assert out["source"] == "jira:PRSIM"
+
+
+@pytest.mark.parametrize("masking", [True, False])
+def test_325_asked_pii_regex_is_never_switched(masking, monkeypatch):
+    monkeypatch.setattr(ingest_mask, "ner_client", lambda: NoNer())
+    meta = {"source": "jira:PRSIM", "title": "t", "text_filter": REGEX}
+    settings = _settings(ingest_name_masking=masking)
+    assert asyncio.run(ingest_mask.apply_setting(meta, settings)) == meta
+
+
+def test_325_requested_key_is_never_masked():
+    assert "text_filter_requested" in ingest_mask.UNMASKED_KEYS
+
+
+# --- the regex mask stays: identifiers are masked, only names pass ---
+
+
+def test_325_pii_regex_masks_identifiers_not_names():
+    text = "Personel Ayşe Demir, iletişim destek@example.test, TCKN 10000000146."
+    masked, found = asyncio.run(ingest_mask.resolve("pii_regex").mask(text))
+    assert "destek@example.test" not in masked and "10000000146" not in masked
+    assert "[EMAIL_ADDRESS]" in masked and "[TR_NATIONAL_ID]" in masked
+    assert "Ayşe Demir" in masked  # the decision: names are not looked for when it is off
+    assert found["EMAIL_ADDRESS"] == 1 and found["TR_NATIONAL_ID"] == 1
+
+
+# --- visible and the same in every service ---
+
+
+def test_325_announce_logs_the_value(caplog):
+    caplog.set_level(logging.INFO, logger="ffcore.knowledge.name_masking")
+    name_masking.announce(_settings(), "api")
+    name_masking.announce(_settings("airgap", ingest_name_masking=False), "sync-worker")
+    records = [r for r in caplog.records if r.name == "ffcore.knowledge.name_masking"]
+    assert [r.levelno for r in records] == [logging.INFO, logging.WARNING]
+    assert "ingest_name_masking=true service=api" in records[0].getMessage()
+    assert "ingest_name_masking=false service=sync-worker" in records[1].getMessage()
+
+
+def test_325_mismatch_names_each_service():
+    assert name_masking.mismatch({"api": "true", "ingest-worker": "true"}) is None
+    detail = name_masking.mismatch({"api": "true", "ingest-worker": "false", "sync-worker": "true"})
+    assert detail == "api=true, ingest-worker=false, sync-worker=true"
+
+
+def test_325_every_service_announces_and_publishes():
+    """The API, both workers (their modules need Redis to import: source text) and ingest-raw."""
+    assert 'name_masking.start(settings(), "api")' in inspect.getsource(main.lifespan)
+    assert "name_masking.warn_if_mismatch(" in inspect.getsource(raw_ingest.ingest_tree)
+    root = Path(main.__file__).parent
+    for worker, role in (
+        ("knowledge/worker.py", "ingest-worker"),
+        ("sources/worker.py", "sync-worker"),
+    ):
+        text = (root / worker).read_text(encoding="utf-8")
+        startup = text[text.index("async def startup(") :]
+        startup = startup[: startup.index("\n\n\n")]
+        assert f'name_masking.start(settings, "{role}")' in startup, worker
+
+
+# --- the setting reaches the three services and is documented ---
+
+
+def test_325_compose_passes_the_setting_with_its_default():
+    compose = yaml.safe_load((REPO / "deploy" / "docker-compose.yml").read_text("utf-8"))
+    assert compose["x-app-env"]["INGEST_NAME_MASKING"] == "${INGEST_NAME_MASKING:-true}"
+    for name in ("backend", "worker", "sync-worker"):
+        env = compose["services"][name].get("environment", {})
+        assert "INGEST_NAME_MASKING" in env, f"{name} does not get the shared value"
+        assert env["INGEST_NAME_MASKING"] == "${INGEST_NAME_MASKING:-true}", name
+
+
+def test_325_env_example_documents_the_setting():
+    text = (REPO / ".env.example").read_text("utf-8")
+    assert "\nINGEST_NAME_MASKING=true\n" in text
