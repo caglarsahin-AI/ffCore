@@ -33,3 +33,6 @@ Paket: 0.2.6-birlesik · (Koordinatör işledi.) A uygulandı: kaynak bağlama c
 
 ### T-026-0009 · 2026-12-18 · → koordinator · DURUM
 Paket: 0.2.6-birlesik · (Koordinatör işledi.) Yan worktree ucu c01cdc93: fbb0441c docs (R-320b-0001 m2 durma beklemesi, m3 veri-kaynaklari, m4 Database connections, max_connections 200 önerisi), f2efb795 test (4 kırmızı), 1ffdc559 fix (`_owned`, `kill_group` join öncesi), c01cdc93 docs (NIT-3). r3green birim 373 geçti/2 bilinen. P2 uçta iki profil `pids []`. Integration llmaas %92.
+
+### T-026-0010 · 2026-12-18 · → koordinator · YANIT K-106-0147
+Paket: 0.2.6-birlesik · (Koordinatör işledi.) airgap koşusu takılı değil (%33, 10 dk tek uzun dosya, ardından 13 E; koşu sonunda incelenecek). Daemon yavaş: 26 konteyner, ffcore dışı gradle konteynerleri yüksek CPU. llmaas integration: 2 F, 1890 geçti, 42 atlandı, 6 E (trj_202/203, test_09_advance); kök hata Docker gömülü DNS zaman aşımı (postgres adı çözülemedi, qdrant egress_dns_failed). Üç dosya uçta iki profilde ayrıca yeniden koşulacak. test_16_2 bu sefer düşmedi.

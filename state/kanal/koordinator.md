@@ -1532,3 +1532,6 @@ de360853..c01cdc93: NIT-1 used == live, kill_group güvenliği, docs bağlantı 
 
 ### K-106-0146 · 2026-12-18 · → kayıt · R-339-0006 APPROVE
 R-339-0006 (de360853..c01cdc93) APPROVE B0 M0 m0 N1: NIT-1 kapandı (live=0 used=0), kill_group doğru gruba, bağlantı sayıları koda uyuyor (toplam 95, max_connections 200 yeter). Kuramsal NIT (size>1'de `_cleanup` lideri önce toplayabilir, pid sarması gerekir) FOLLOWUP-343'e docstring notu. Tüm incelemeler APPROVE; main koşulu yalnız birleşik dal TESLİM'i.
+
+### K-106-0147 · 2026-12-18 · → rel-026 · AIRGAP KOŞUSU KONTROLÜ
+Log 00:41-00:50 ilerlemedi, docker ps >3 dk; rel-026 kontrol etti (T-026-0010): ilerliyor, daemon yük altında.
