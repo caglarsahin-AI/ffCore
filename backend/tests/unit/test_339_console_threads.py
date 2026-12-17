@@ -178,6 +178,7 @@ def pools(monkeypatch):
     FakePool.made = []
     monkeypatch.setattr(ingest, "PersistentPool", FakePool)
     monkeypatch.setattr(ingest, "_pools", {})
+    monkeypatch.setattr(ingest, "_read_at", {})
     return ingest
 
 
@@ -370,6 +371,7 @@ def test_339_parallel_files_with_a_new_value_make_one_process(monkeypatch, tmp_p
     FakePool.made = []
     monkeypatch.setattr(ingest, "PersistentPool", SlowPool)
     monkeypatch.setattr(ingest, "_pools", {})
+    monkeypatch.setattr(ingest, "_read_at", {})
     first = _settings(convert_threads=4)
     ingest._pool_for(first)
     second = installation_settings.applied(first, Threads(6, "console", 4))
@@ -418,6 +420,7 @@ def real_pools(monkeypatch):
         workers.PersistentPool, "_convert", lambda self, worker, path: (worker.limits, worker)
     )
     monkeypatch.setattr(ingest, "_pools", {})
+    monkeypatch.setattr(ingest, "_read_at", {})
     return ingest
 
 
