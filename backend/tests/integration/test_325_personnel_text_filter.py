@@ -106,13 +106,14 @@ def _assert_regex_masked(pg, kb_id):
 # --- sources (API + engine) ---
 
 
+@pytest.mark.parametrize("key", ["prsim", "ik"])  # "ik": only the root says personnel data
 @pytest.mark.parametrize("text_filter", [None, "pii_regex", "pii_ner"])
-def test_325_prsim_source_accepted_and_regex_masked(src_world, pg, monkeypatch, text_filter):
+def test_325_prsim_source_accepted_and_regex_masked(src_world, pg, monkeypatch, text_filter, key):
     w = src_world
     w["settings"].personnel_text_filter = "pii_regex"
     _no_ner(monkeypatch)
     _prsim_root(w)
-    source = create_fs_source(w, key="prsim", root="prsim", text_filter=text_filter)
+    source = create_fs_source(w, key=key, root="prsim", text_filter=text_filter)
     assert source["text_filter"] == text_filter  # the source keeps what was asked
     sync(w, source["id"])
     raw, *_ = drain(w)
@@ -134,12 +135,13 @@ def test_325_prsim_folder_on_the_path_without_a_filter_is_regex_masked(src_world
     _assert_regex_masked(pg, w["kb"])
 
 
+@pytest.mark.parametrize("key", ["prsim", "ik"])
 def test_325_existing_pii_ner_source_switches_at_the_next_silver_run(
-    src_world, pg, monkeypatch, fake_ner
+    src_world, pg, monkeypatch, fake_ner, key
 ):
     w = src_world
     _prsim_root(w)
-    source = create_fs_source(w, key="prsim", root="prsim", text_filter="pii_ner")
+    source = create_fs_source(w, key=key, root="prsim", text_filter="pii_ner")
     sync(w, source["id"])
     drain(w)
     rows, chunks = _texts(pg, w["kb"])
