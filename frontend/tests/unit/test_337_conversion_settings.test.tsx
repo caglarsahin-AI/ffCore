@@ -17,7 +17,7 @@ const conversion = (over: Record<string, unknown> = {}) => ({
   threads: 6,
   cpu_limit_seconds: 4320,
   cpu_limit_source: "computed",
-  docling_timeout_seconds: 300,
+  layout_timeout_seconds: 300,
   timeout_seconds: 600,
   parallel_documents: 1,
   threads_total: 6,
@@ -50,7 +50,7 @@ describe("test_337_conversion_settings", () => {
     const cpu = within(section).getByTestId("conversion-cpu-limit").textContent ?? "";
     expect(cpu).toContain("4320");
     expect(cpu).toContain(en.Installation.conversion.sources.computed);
-    expect(within(section).getByTestId("conversion-docling").textContent).toContain("300");
+    expect(within(section).getByTestId("conversion-layout").textContent).toContain("300");
     const sum = within(section).getByTestId("conversion-total");
     expect(sum.textContent).toBe(en.Installation.conversion.totalValue.replace("{documents}", "1").replace("{threads}", "6").replace("{total}", "6").replace("{cores}", "20"));
     expect(sum.dataset.over).toBe("false");

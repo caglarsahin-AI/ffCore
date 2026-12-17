@@ -57,17 +57,24 @@ def worker_target(path: Path, deadline: float) -> ConversionResult:
     if name == "env":
         return ConversionResult(" ".join(os.environ.get(v, "-") for v in THREAD_VARIABLES), "env")
     if name.startswith("pdf-"):
-        if not process.docling_allowed():
+        if not process.layout_allowed():
             if name == "pdf-fallback-hangs":
                 time.sleep(120)
-            return ConversionResult(FALLBACK_TEXT, "pymupdf4llm@test")
-        process.docling_started()
+            return ConversionResult(FALLBACK_TEXT, "pymupdf-text-layer")
+        process.layout_started("docling")
         if name in ("pdf-docling-hangs", "pdf-fallback-hangs"):
             time.sleep(120)
         if name == "pdf-docling-spins":
             _spin(120)
-        process.docling_finished()
-        if name == "pdf-after-docling-hangs":
+        process.layout_finished()
+        if name.startswith("pdf-markdown-"):
+            # Docling failed at once; pymupdf4llm reads in the same layout time.
+            process.layout_started("pymupdf4llm")
+            if name == "pdf-markdown-hangs":
+                time.sleep(120)
+            process.layout_finished()
+            return ConversionResult("markdown text " * 10, "pymupdf4llm@test")
+        if name == "pdf-after-layout-hangs":
             time.sleep(120)
         return ConversionResult("docling text " * 10, "docling@test")
     if name == "scan-hangs":
@@ -100,9 +107,9 @@ def test_337_an_explicit_cpu_limit_is_used_as_it_is():
 
 
 def test_337_docling_time_must_leave_time_for_the_fallback():
-    with pytest.raises(ValidationError, match="convert_docling_timeout_invalid"):
-        _settings(convert_timeout_seconds=300, convert_docling_timeout_seconds=300)
-    assert _settings().convert_docling_timeout_seconds == 300
+    with pytest.raises(ValidationError, match="convert_layout_timeout_invalid"):
+        _settings(convert_timeout_seconds=300, convert_layout_timeout_seconds=300)
+    assert _settings().convert_layout_timeout_seconds == 300
 
 
 def test_337_start_up_log_names_the_values_and_warns_on_a_low_explicit_limit(caplog):
@@ -112,7 +119,7 @@ def test_337_start_up_log_names_the_values_and_warns_on_a_low_explicit_limit(cap
     ingest.log_convert_settings(_settings(convert_cpu_limit_seconds=3600, convert_threads=6))
     assert "convert_threads=6" in caplog.text
     assert "convert_cpu_limit_seconds=3600 source=explicit" in caplog.text
-    assert "convert_docling_timeout_seconds=300" in caplog.text
+    assert "convert_layout_timeout_seconds=300" in caplog.text
     low = [r for r in caplog.records if r.levelno == logging.WARNING]
     assert len(low) == 1
     assert low[0].getMessage() == (
@@ -151,14 +158,14 @@ def test_337_compose_passes_the_settings_to_backend_and_worker_and_computes_by_d
     for service in ("backend", "worker"):
         env = compose["services"][service]["environment"]
         assert env["CONVERT_THREADS"] == "${CONVERT_THREADS:-4}"
-        assert env["CONVERT_DOCLING_TIMEOUT_SECONDS"] == "${CONVERT_DOCLING_TIMEOUT_SECONDS:-300}"
+        assert env["CONVERT_LAYOUT_TIMEOUT_SECONDS"] == "${CONVERT_LAYOUT_TIMEOUT_SECONDS:-300}"
         assert env["CONVERT_CPU_LIMIT_SECONDS"] == "${CONVERT_CPU_LIMIT_SECONDS:-}"
 
 
 def test_337_env_example_has_no_fixed_cpu_limit():
     lines = (REPO / ".env.example").read_text("utf-8").splitlines()
     assert "CONVERT_THREADS=4" in lines
-    assert "CONVERT_DOCLING_TIMEOUT_SECONDS=300" in lines
+    assert "CONVERT_LAYOUT_TIMEOUT_SECONDS=300" in lines
     assert "CONVERT_CPU_LIMIT_SECONDS=" in lines
     assert "CONVERT_CPU_LIMIT_SECONDS=3600" not in lines
 
@@ -177,12 +184,12 @@ def test_337_ingest_pool_gets_threads_cpu_limit_and_docling_time(tmp_path, monke
 
     monkeypatch.setattr(ingest, "PersistentPool", FakePool)
     monkeypatch.setattr(ingest, "_pools", {})
-    settings = _settings(convert_threads=6, convert_docling_timeout_seconds=200)
+    settings = _settings(convert_threads=6, convert_layout_timeout_seconds=200)
     assert ingest.convert_bounded(tmp_path / "x.pdf", "x.pdf", settings) == "converted"
     assert created["limits"] == Limits(
         settings.convert_memory_limit_mb, math.ceil(600 * 6 * 1.2), threads=6
     )
-    assert created["docling_timeout"] == 200
+    assert created["layout_timeout"] == 200
 
 
 # --- 1: threads in the converter process -------------------------------------------------------
@@ -214,43 +221,58 @@ def test_337_paddle_gets_the_thread_count(monkeypatch):
     assert built["cpu_threads"] == 3
 
 
-# --- 3, 4: Docling's own time and the fallback without Docling --------------------------------
+# --- 3, 4: the layout read's own time, and the text layer after it --------------------------
 
 
-def _pool(timeout=30, docling=2, limits=NO_LIMITS):
-    return PersistentPool(timeout, "w337", TARGET, limits, docling_timeout=docling)
+def _pool(timeout=30, layout=2, limits=NO_LIMITS):
+    return PersistentPool(timeout, "w337", TARGET, limits, layout_timeout=layout)
 
 
-def test_337_docling_past_its_time_is_read_again_without_docling():
-    pool = _pool(timeout=30, docling=2)
+def test_337_docling_past_the_layout_time_is_read_from_the_text_layer():
+    pool = _pool(timeout=30, layout=2)
     try:
         started = time.monotonic()
         result = pool.convert(Path("pdf-docling-hangs"))
         took = time.monotonic() - started
-        assert result.status == CONVERTED and result.method == "pymupdf4llm@test", result
+        assert result.status == CONVERTED and result.method == "pymupdf-text-layer", result
         assert result.text_md == FALLBACK_TEXT
         assert result.warnings[0] == (
-            "docling stopped: convert_docling_timeout after 2 s; read without docling"
+            "layout stopped: convert_layout_timeout in docling after 2 s; read from the text layer"
         )
         assert took < 20
-        # The next file is read with Docling again.
+        # The next file gets its layout read again.
         assert pool.convert(Path("pdf-fine")).method == "docling@test"
     finally:
         pool.close()
 
 
-def test_337_docling_at_the_cpu_limit_is_read_again_without_docling():
-    pool = _pool(timeout=60, docling=50, limits=Limits(cpu_seconds=1))
+def test_337_pymupdf4llm_past_the_layout_time_is_read_from_the_text_layer():
+    pool = _pool(timeout=30, layout=2)
+    try:
+        result = pool.convert(Path("pdf-markdown-hangs"))
+        assert pool.convert(Path("pdf-markdown-fine")).method == "pymupdf4llm@test"
+    finally:
+        pool.close()
+    assert result.status == CONVERTED and result.method == "pymupdf-text-layer", result
+    assert result.warnings[0] == (
+        "layout stopped: convert_layout_timeout in pymupdf4llm after 2 s; read from the text layer"
+    )
+
+
+def test_337_layout_at_the_cpu_limit_is_read_from_the_text_layer():
+    pool = _pool(timeout=60, layout=50, limits=Limits(cpu_seconds=1))
     try:
         result = pool.convert(Path("pdf-docling-spins"))
     finally:
         pool.close()
-    assert result.status == CONVERTED and result.method == "pymupdf4llm@test", result
-    assert result.warnings[0].startswith("docling stopped: convert_cpu_limit")
+    assert result.status == CONVERTED and result.method == "pymupdf-text-layer", result
+    assert result.warnings[0] == (
+        "layout stopped: convert_cpu_limit in docling; read from the text layer"
+    )
 
 
-def test_337_a_fallback_never_takes_the_file_past_its_timeout():
-    pool = _pool(timeout=5, docling=2)
+def test_337_the_text_layer_read_never_takes_the_file_past_its_timeout():
+    pool = _pool(timeout=5, layout=2)
     try:
         started = time.monotonic()
         result = pool.convert(Path("pdf-fallback-hangs"))
@@ -258,23 +280,23 @@ def test_337_a_fallback_never_takes_the_file_past_its_timeout():
     finally:
         pool.close()
     assert result.status == TIMEOUT and result.error_code == "convert_timeout", result
-    assert result.warnings[0].startswith("docling stopped: convert_docling_timeout")
-    # Docling 2 s + the rest of 5 s for the fallback (its new process included), not 5 more.
+    assert result.warnings[0].startswith("layout stopped: convert_layout_timeout in docling")
+    # Layout 2 s + the rest of 5 s for the text layer (its new process included), not 5 more.
     assert took < 5 + 2.5, took
 
 
-def test_337_a_timeout_after_docling_is_a_plain_timeout():
-    pool = _pool(timeout=4, docling=2)
+def test_337_a_timeout_after_the_layout_read_is_a_plain_timeout():
+    pool = _pool(timeout=4, layout=2)
     try:
-        result = pool.convert(Path("pdf-after-docling-hangs"))
+        result = pool.convert(Path("pdf-after-layout-hangs"))
     finally:
         pool.close()
     assert result.status == TIMEOUT and result.error_code == "convert_timeout", result
-    assert not any("docling stopped" in w for w in result.warnings)
+    assert not any("layout stopped" in w for w in result.warnings)
 
 
-def test_337_a_file_that_never_reaches_docling_has_no_fallback():
-    pool = _pool(timeout=3, docling=1)
+def test_337_a_file_that_never_starts_a_layout_read_has_no_second_read():
+    pool = _pool(timeout=3, layout=1)
     try:
         result = pool.convert(Path("scan-hangs"))
     finally:
@@ -282,14 +304,14 @@ def test_337_a_file_that_never_reaches_docling_has_no_fallback():
     assert result.status == TIMEOUT and result.error_code == "convert_timeout", result
 
 
-# --- 4: pdf.py announces Docling only on a text layer, and skips it when told ----------------
+# --- 4: pdf.py announces each layout read, skips it when told or when the PDF is long ---------
 
 
-def _text_pdf(path: Path) -> Path:
+def _text_pdf(path: Path, pages: int = 2) -> Path:
     import fitz
 
     with fitz.open() as doc:
-        for n in range(2):
+        for n in range(pages):
             page = doc.new_page()
             page.insert_text((72, 72), f"Synthetic page {n + 1}: " + "lorem ipsum dolor " * 8)
         doc.save(path)
@@ -306,36 +328,154 @@ def _scanned_pdf(path: Path) -> Path:
     return path
 
 
-def test_337_text_pdf_announces_docling_and_reads_without_it_when_told(tmp_path, monkeypatch):
+def _text_and_picture_pdf(path: Path) -> Path:
+    """A text layer and, below it, a picture of other text (what pymupdf4llm would OCR)."""
+    import fitz
+
+    with fitz.open() as src:
+        shot = src.new_page(width=300, height=120)
+        shot.insert_text((10, 60), "Picture text: invoice 4711", fontsize=14)
+        pix = shot.get_pixmap(dpi=150)
+    with fitz.open() as doc:
+        page = doc.new_page()
+        page.insert_text((72, 72), "Synthetic text layer: " + "lorem ipsum dolor " * 8)
+        page.insert_image(fitz.Rect(72, 300, 372, 420), pixmap=pix)
+        doc.save(path)
+    return path
+
+
+def _report_into(stages):
+    return lambda kind, step=None: stages.append((kind, step))
+
+
+def test_337_text_pdf_announces_its_layout_reads_and_reads_the_text_layer_when_told(
+    tmp_path, monkeypatch
+):
     from ffcore.knowledge.convert import office, pdf
 
     path = _text_pdf(tmp_path / "text.pdf")
     stages = []
-    monkeypatch.setattr(process, "_report", stages.append)
+    monkeypatch.setattr(process, "_report", _report_into(stages))
     monkeypatch.setattr(
         office, "convert_with_docling", lambda p: ConversionResult("docling " * 20, "docling@x")
     )
     assert pdf.convert_pdf(path).method == "docling@x"
-    assert stages == [process.DOCLING_STARTED, process.DOCLING_FINISHED]
+    assert stages == [(process.LAYOUT_STARTED, "docling"), (process.LAYOUT_FINISHED, None)]
     stages.clear()
-    monkeypatch.setattr(process, "_docling", False)
+    monkeypatch.setattr(
+        office, "convert_with_docling", lambda p: ConversionResult("", "docling@x", status=ERROR)
+    )
+    assert pdf.convert_pdf(path).method.startswith("pymupdf4llm@")
+    assert [s for s in stages if s[0] == process.LAYOUT_STARTED] == [
+        (process.LAYOUT_STARTED, "docling"),
+        (process.LAYOUT_STARTED, "pymupdf4llm"),
+    ]
+    stages.clear()
+    monkeypatch.setattr(process, "_layout", False)
     result = pdf.convert_pdf(path)
-    assert result.ok and result.method.startswith("pymupdf4llm@"), result
+    assert result.ok and result.method == "pymupdf-text-layer", result
     assert "Synthetic page 2" in result.text_md
     assert stages == []
 
 
-def test_337_scanned_pdf_never_announces_docling(tmp_path, monkeypatch):
+def test_337_scanned_pdf_never_announces_a_layout_read(tmp_path, monkeypatch):
     from ffcore.knowledge.convert import pdf
 
     path = _scanned_pdf(tmp_path / "scan.pdf")
     stages = []
-    monkeypatch.setattr(process, "_report", stages.append)
+    monkeypatch.setattr(process, "_report", _report_into(stages))
     monkeypatch.setattr(
         pdf, "ocr_pdf", lambda p: ConversionResult("", "ocr", status=ERROR, error_code="x")
     )
     assert pdf.convert_pdf(path).method == "ocr"
     assert stages == []
+
+
+def test_337_a_long_pdf_skips_the_layout_read(tmp_path, monkeypatch):
+    from ffcore.knowledge.convert import pdf
+
+    monkeypatch.setattr(pdf, "LAYOUT_MAX_PAGES", 3)
+    path = _text_pdf(tmp_path / "long.pdf", pages=4)
+    stages = []
+    monkeypatch.setattr(process, "_report", _report_into(stages))
+    result = pdf.convert_pdf(path)
+    assert result.ok and result.method == "pymupdf-text-layer", result
+    assert result.warnings == ["layout skipped: 4 pages > 3"]
+    assert "Synthetic page 4" in result.text_md
+    assert stages == []
+
+
+def test_337_layout_max_pages_is_measured_against_the_layout_time():
+    from ffcore.knowledge.convert import pdf
+
+    # PayCore's slowest pymupdf4llm read (2 CPU, layout model, no OCR): 1.35 s per page.
+    assert pdf.DOCLING_MAX_PAGES < pdf.LAYOUT_MAX_PAGES == 200
+    assert pdf.LAYOUT_MAX_PAGES * 1.35 < _settings().convert_layout_timeout_seconds
+
+
+def test_337_pymupdf4llm_runs_no_ocr_and_keeps_the_text_layer(tmp_path):
+    import pymupdf4llm
+
+    from ffcore.knowledge.convert import pdf
+
+    path = _text_and_picture_pdf(tmp_path / "picture.pdf")
+    text, method = pdf._markdown(path)
+    assert method.startswith("pymupdf4llm@")
+    assert "Synthetic text layer" in text
+    assert "4711" not in text  # the picture is not OCR'd here; scans have their own OCR
+    plain = _text_pdf(tmp_path / "plain.pdf")
+    default = pymupdf4llm.to_markdown(str(plain), page_chunks=True, show_progress=False)
+    ours, _ = pdf._markdown(plain)
+    # On a page with a text layer only, the text is what pymupdf4llm gives with its defaults.
+    assert all(str(c["text"]).strip() in ours for c in default)
+
+
+def test_337_a_2000_page_attachment_gives_content_and_the_next_attachment_starts(
+    tmp_path, monkeypatch
+):
+    import asyncio
+    import uuid
+    from types import SimpleNamespace
+
+    from ffcore.knowledge import ingest, jobs
+
+    _text_pdf(tmp_path / "big.pdf", pages=2100)
+    (tmp_path / "ek.md").write_text("Bu ek kendi başına okunacak kadar uzun bir metin. " * 6, "utf-8")
+    monkeypatch.setattr(jobs, "ATTACHMENTS_S", 120)
+
+    class Rows:
+        def __init__(self):
+            self.rows = []
+
+        async def execute(self, statement):
+            return None
+
+        def add(self, row):
+            self.rows.append(row)
+
+    session = Rows()
+    settings = SimpleNamespace(text_normalize_tr=False, convert_timeout_seconds=600)
+    started = time.monotonic()
+    texts = asyncio.run(
+        ingest._attachment_texts(
+            session,
+            SimpleNamespace(id=uuid.uuid4()),
+            ["big.pdf", "ek.md"],
+            tmp_path,
+            settings,
+            ingest.convert_inline,
+        )
+    )
+    took = time.monotonic() - started
+    big, ek = session.rows
+    assert big.convert_engine == "pymupdf-text-layer", big.gate2_reason
+    assert big.convert_seconds < 60, big.convert_seconds
+    assert ek.gate2_reason != ingest.ATTACHMENT_BUDGET and ek.convert_engine == "markdown"
+    assert took < 120
+    direct = ingest.convert_inline(tmp_path / "big.pdf", "big.pdf", settings)
+    assert direct.ok and "Synthetic page 2100" in direct.text_md
+    assert direct.warnings == ["layout skipped: 2100 pages > 200"]
+    assert texts is not None
 
 
 # --- 6: Installation page ----------------------------------------------------------------------
@@ -348,7 +488,7 @@ def test_337_installation_says_the_converter_settings_and_their_sum():
         "threads": 6,
         "cpu_limit_seconds": 4320,
         "cpu_limit_source": "computed",
-        "docling_timeout_seconds": 300,
+        "layout_timeout_seconds": 300,
         "timeout_seconds": 600,
         "parallel_documents": 1,
         "threads_total": 6,

@@ -37,7 +37,7 @@ function installation(over: Record<string, unknown> = {}) {
       stand_ins: false,
     },
     conversion: {
-      threads: 4, cpu_limit_seconds: 2880, cpu_limit_source: "computed", docling_timeout_seconds: 300, timeout_seconds: 600,
+      threads: 4, cpu_limit_seconds: 2880, cpu_limit_source: "computed", layout_timeout_seconds: 300, timeout_seconds: 600,
       parallel_documents: 1, threads_total: 4, cores: 8, over_cores: false,
     },
     ...over,
