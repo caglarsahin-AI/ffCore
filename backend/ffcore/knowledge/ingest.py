@@ -51,7 +51,7 @@ from ffcore.knowledge.chunking import (
 )
 from ffcore.knowledge.convert import pipeline as convert_pipeline
 from ffcore.knowledge.convert.types import CONVERTED, ERROR, TIMEOUT, ConversionResult
-from ffcore.knowledge.convert.workers import Limits, PersistentPool, PoolClosed
+from ffcore.knowledge.convert.workers import Limits, PersistentPool, PoolClosed, ProcessBudget
 from ffcore.knowledge.embed import Embeddings, get_embedder, token_counter
 from ffcore.knowledge.embed_group import GroupEmbedClient, Later, Outcome, Window, settle
 from ffcore.knowledge.mail_clean import MAIL_METHODS, Cleaned, MailCleaner
@@ -128,10 +128,12 @@ _pools_lock = threading.Lock()
 # file whose value was read before a newer one does not replace the newer pool: no 4-6-4 flip.
 _reads = itertools.count(1)
 _read_at: dict[tuple[int, int, Limits, int, int], int] = {}
-# 320b: how many converter processes a pool of this process may hold: the largest
-# `parallel_documents` a run asked for. A pool grows when all its processes are busy; it never
-# shrinks (each process keeps its loaded models).
+# 320b: how many converter processes this process may hold: the largest `parallel_documents` a
+# run asked for. It is part of the pool key: a larger value makes a new pool that replaces the
+# smaller one; it never shrinks (each process keeps its loaded models).
 _converter_size = 1
+# R-339-0004: the processes alive across the pools, old and new, stay within _converter_size.
+_budget = ProcessBudget(1)
 
 
 def want_converters(width: int) -> None:
@@ -164,16 +166,17 @@ def _pool_for(settings: Settings) -> PersistentPool:
     """This process's converter pool for these values; the one place a pool is made or replaced.
 
     FOLLOWUP-339: the thread count can change between files (the console value), and with it the
-    CPU limit. A pool for other values is taken out and closed: its lock waits for a file it is
-    still converting, so that file finishes with the value it started with, and only one
-    converter process with its models loaded is kept. The dictionary is read and changed under
-    `_pools_lock`; the close waits outside it, so other files are not held (R-339-0001). The new
-    process loads the models again (about a minute, once per change). 320b builds its larger pool
-    on this function.
+    CPU limit. A pool for other values is taken out and closed: a file it is still converting
+    finishes with the value it started with, and its process is stopped then; the idle ones at
+    once. The dictionary is read and changed under `_pools_lock`; the close runs outside it
+    (R-339-0001) and does not wait (R-339-0004). The new pool's processes load the models again
+    (about a minute, once per change) and, with `_budget`, never outnumber `_converter_size`
+    together with the old pool's files in flight. The documents at once (320b) are in the key.
     """
     key = _pool_key(settings)
     timeout, start_timeout, limits, layout_timeout, size = key
     with _pools_lock:
+        _budget.raise_to(size)
         pool = _pools.get(key)
         replaced = []
         newer = [k for k in _pools if _read_at.get(k, 0) > _read_at.get(key, 0)]
@@ -191,6 +194,7 @@ def _pool_for(settings: Settings) -> PersistentPool:
                 start_timeout=start_timeout,
                 layout_timeout=layout_timeout,
                 size=size,
+                budget=_budget,
             )
     for old in replaced:
         log.info("convert_pool_replaced threads=%s", settings.convert_threads)

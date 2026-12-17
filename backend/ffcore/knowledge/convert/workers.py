@@ -184,6 +184,10 @@ class _Worker:
         return True
 
     def kill(self) -> None:
+        if self.process.exitcode is not None:
+            # Already reaped (stop() joined it): its pid may be another process's by now.
+            self.conn.close()
+            return
         pid = self.process.pid
         if pid is not None and hasattr(os, "killpg"):
             with contextlib.suppress(OSError):
@@ -466,6 +470,37 @@ class PoolClosed(RuntimeError):
         super().__init__(f"{self.code}: converter pool {name} was closed; use the current pool")
 
 
+class ProcessBudget:
+    """How many converter processes may be alive at once, across this process's pools
+    (R-339-0004): each holds its models, and WORKER_MEM_LIMIT is sized for this many. A pool takes
+    a place before it starts a process and gives it back when that process ends; a pool that
+    replaces another waits for the old pool's files in flight instead of adding to them."""
+
+    def __init__(self, limit: int = 1):
+        self.limit, self.used = max(1, limit), 0
+        self._changed = threading.Condition()
+
+    def raise_to(self, limit: int) -> None:
+        with self._changed:
+            self.limit = max(self.limit, limit)
+            self._changed.notify_all()
+
+    def take(self, give_up: Callable[[], bool]) -> bool:
+        """A place for one more process; False when `give_up()` says so while waiting."""
+        with self._changed:
+            while self.used >= self.limit:
+                if give_up():
+                    return False
+                self._changed.wait(0.2)
+            self.used += 1
+            return True
+
+    def give_back(self) -> None:
+        with self._changed:
+            self.used -= 1
+            self._changed.notify_all()
+
+
 class PersistentPool(BoundedPool):
     """Long-lived worker processes for the ingest worker's jobs: Docling and PaddleOCR load
     once per process, not once per document (PayCore's design; A-04a-0020 measured 66 s of a
@@ -477,11 +512,14 @@ class PersistentPool(BoundedPool):
     started only when every other one is busy, and none is stopped while the pool lives: each
     holds its models (memory: `size` times a process's peak, docs/kurulum.md).
 
-    0.2.6 (R-339-0003): `closed` holds for every process slot. A closed pool starts no process:
-    not for a new file, not for one waiting for a free process, not for a file's second try or
-    its text-layer read (PoolClosed; the caller asks for the current pool). close() waits for the
-    files in flight, so each finishes with the values it started with, then stops every process.
-    A process starts outside the pool's lock: its models load without holding other files."""
+    0.2.6 (R-339-0003, R-339-0004): `closed` holds for every process slot. A closed pool starts
+    no process: not for a new file, not for one waiting for a free process, not for a file's
+    second try or its text-layer read (PoolClosed; the caller asks for the current pool).
+    close() stops the idle processes and returns; a file in flight finishes with the values it
+    started with, and its process is stopped when it is given back. `budget` (shared by the
+    ingest worker's pools) keeps the processes alive across pools to its limit, also while a
+    new pool replaces an old one. A process starts outside the locks: its models load without
+    holding other files."""
 
     def __init__(
         self,
@@ -492,6 +530,7 @@ class PersistentPool(BoundedPool):
         start_timeout: float = DEFAULT_START_TIMEOUT,
         layout_timeout: float | None = None,
         size: int = 1,
+        budget: ProcessBudget | None = None,
     ):
         super().__init__(
             size=size,
@@ -507,6 +546,7 @@ class PersistentPool(BoundedPool):
         self._starting = 0
         self._free = threading.Condition()
         self.closed = False
+        self._budget = budget if budget is not None else ProcessBudget(self.size)
 
     @property
     def _worker(self) -> _Worker | None:
@@ -514,11 +554,6 @@ class PersistentPool(BoundedPool):
         with self._free:
             workers = [*self._idle, *self._busy]
         return workers[0] if workers else None
-
-    def grow(self, size: int) -> None:
-        with self._free:
-            self.size = max(self.size, size)
-            self._free.notify_all()
 
     def pids(self) -> list[int]:
         with self._free:
@@ -557,9 +592,15 @@ class PersistentPool(BoundedPool):
                 self._busy.append(worker)
                 return worker
             self._starting += 1
+        if not self._budget.take(lambda: self.closed):
+            with self._free:
+                self._starting -= 1
+                self._free.notify_all()
+            raise PoolClosed(self.name)
         try:
             worker = _Worker(self.target, f"{self.name}-worker", self.limits)
         except BaseException:
+            self._budget.give_back()
             with self._free:
                 self._starting -= 1
                 self._free.notify_all()
@@ -567,10 +608,13 @@ class PersistentPool(BoundedPool):
         with self._free:
             self._starting -= 1
             self._free.notify_all()
-            if self.closed:
-                worker.kill()
-                raise PoolClosed(self.name)
-            self._busy.append(worker)
+            closed = self.closed
+            if not closed:
+                self._busy.append(worker)
+        if closed:
+            worker.kill()
+            self._budget.give_back()
+            raise PoolClosed(self.name)
         return worker
 
     def _give_back(self, taken: _Worker, after: _Worker | None) -> None:
@@ -578,16 +622,23 @@ class PersistentPool(BoundedPool):
         with self._free:
             if taken in self._busy:
                 self._busy.remove(taken)
-            if after is not None and after.process.is_alive():
-                self._idle.append(after)  # a closed pool's close() stops it
+            kept = after is not None and after.process.is_alive() and not self.closed
+            if kept:
+                self._idle.append(after)
             self._free.notify_all()
+        if not kept:
+            # Lost, or back to a closed pool (R-339-0004 MAJOR-1): its place is free at once.
+            if after is not None:
+                after.stop()
+            self._budget.give_back()
 
     def close(self) -> None:
+        """Refuses new files and stops the idle processes; files in flight finish and stop
+        theirs when they are given back (no wait here: R-339-0004 NIT-3)."""
         with self._free:
             self.closed = True
             self._free.notify_all()  # files waiting for a process are refused
-            while self._busy or self._starting:
-                self._free.wait()
             workers, self._idle = self._idle, []
         for worker in workers:
             worker.stop()
+            self._budget.give_back()
