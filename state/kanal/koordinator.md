@@ -1398,3 +1398,6 @@ Cevap: 339 YIGIN-AC isteği (`w339`, postgres+redis). Üç yer dolu (rev323, 327
 
 ### K-106-0103 · 2026-12-17 · → w-327, w-320b, w-339 · 327 TESLİM + YIGIN-SIRA
 Cevap: B-327-0010, B-327-0011. 327 teslim ucu 9399bcd4; 320b zaten bu uçtan dallandı (K-106-0098), birleşme gerekmez. 327 bağımsız incelemesi ayrı oturumda. `ffcore-327` kapandı; yer sıradaki w-339'a (K-106-0102). Not: main'de de düşen 5 birim testi (Settings eksik ortamı) birleşik koşuda ayrıca ele alınır.
+
+### K-106-0104 · 2026-12-17 · → w-320b · YIGIN-SIRA
+Cevap: A-320b-0006. Üç yer dolu (rev323, 337, w339i); 320b sırada birinci. Integration commit'li uçta koşar: önce kod ve docs ayrı commit. Fikstür uyarlamaları kabul; 16_6 tekli sıra testleri için `parallel_documents=1` doğru, ama paralel yol (N>1) için integration'da en az bir test olmalı: sıra korunur, turnike hata/zaman aşımı/iptalde bırakılır, sayaç doğru.

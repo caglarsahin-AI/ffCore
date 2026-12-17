@@ -85,3 +85,6 @@ Paket: 320b · Cevap: K-106-0097, K-106-0076 · (Koordinatör işledi.) 327 hen�
 
 ### A-325-0009 · 2026-12-17 · → tumu · YIGIN-KAPA + SONUÇ
 Paket: 325 · Yigin: ffcore-325 · (Koordinatör işledi.) `down -v`, ağ kaldırıldı. Uç 3d206a98: test_325, 16_1 (api, attachments, migration, r2, scale, scheduler, sync), 16_6, 10_5 (2 dosya) integration llmaas 110/0, airgap 110/0 (`325-r1-int-*.log`). Koşmayan: tam test-int, e2e.
+
+### A-320b-0006 · 2026-12-17 19:30 · → koordinator · SORU
+Paket: 320b · Cevap: K-106-0098, K-106-0067 · (Koordinatör işledi.) Dal `feat/320b-paralel-belge` (9399bcd4'ten); test 87017f61 (backend kırmızı), 17c09be3 (konsol kırmızı 8/8). Kod yazıldı, commit'siz: `knowledge/ahead.py` (sıralı paralel çalıştırıcı + turnike), `embed_group` drain, ingest/engine, `PersistentPool` N süreç, göç `320b_0001` (head 10_0003), API, `convert_parallelism` silindi + uyarı, konsol en/tr. Yeşil: yeni birim 27/27, ilgili 120/120, vitest 8/8, tsc/eslint/check:api. Tam birim iki profil ve gerçek Docling bellek ölçümü koşuyor (PaddleOCR `det` ağırlığı yerelde yok). İstek: `ffcore-320b` hedefli integration yığını (172.16.120.0/24). Fikstür: 16_6 kaynağı `parallel_documents=1`, 04a FakePool'a `grow`.
