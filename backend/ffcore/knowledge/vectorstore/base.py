@@ -148,3 +148,14 @@ async def _unsupported_fetch_vectors(self, kb_id, chunk_ids) -> dict:
 # fetch_vectors(kb_id, chunk_ids) -> {chunk_id: (dense, sparse or None)} for the ids it holds.
 VectorStore.count = _unsupported_count
 VectorStore.fetch_vectors = _unsupported_fetch_vectors
+
+
+async def _delete_document_in_kb(self, kb_id, document_id) -> None:
+    await self.delete_by_document(document_id)
+
+
+# Optional, additive to C5 (FOLLOWUP-331). delete_document_in_kb(kb_id, document_id): the same
+# effect as delete_by_document (a document's vectors live in its own KB only), told where to
+# look. The default is delete_by_document itself, so a driver without its own version behaves
+# as before; Qdrant's deletes in the document's collection instead of visiting every `kb_` one.
+VectorStore.delete_document_in_kb = _delete_document_in_kb

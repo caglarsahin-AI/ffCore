@@ -750,7 +750,9 @@ async def delete_document(
     # One removal order for every caller (knowledge/removal.py): the vector store first, a
     # store failure leaves the document as it was (503); then rows, runs, retention, silver.
     try:
-        await removal.remove_vectors(jobs.get_vector_store(settings), [document.id])
+        await removal.remove_vectors(
+            jobs.get_vector_store(settings), [(document.kb_id, document.id)]
+        )
     except VectorStoreError as exc:
         raise _vector_error(exc) from None
     await removal.remove_rows(session, [document.id])

@@ -786,7 +786,7 @@ async def ingest_document(
             # Vector store first: the pgvector driver updates chunks in its own session and would
             # wait forever on rows this transaction already deleted (review r1 MAJOR-2).
             try:
-                await store.delete_by_document(document.id)
+                await store.delete_document_in_kb(document.kb_id, document.id)
             except VectorStoreError as exc:
                 # 04-8 r1: without the gate results, or full gold would index the refused text.
                 log.error("silver document=%s removal failed: %s", document_id, exc)
@@ -946,7 +946,7 @@ async def _chunk_and_publish(
     try:
         await store.ensure_collection(kb.id, settings.embed_dim)
         if store.name == "qdrant":
-            await store.delete_by_document(document_id)
+            await store.delete_document_in_kb(kb.id, document_id)
         await store.upsert(records)
     except VectorStoreError as exc:
         # The rows stay (a retry re-publishes them idempotently); the status says what failed.

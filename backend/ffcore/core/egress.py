@@ -19,8 +19,10 @@ import http.cookiejar
 import ipaddress
 import logging
 import math
+import os
 import socket
 import ssl
+import threading
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -30,6 +32,7 @@ from urllib.parse import urljoin
 import anyio
 import httpcore2
 import httpx2
+from httpcore2._ssl import CA_FILE_CANDIDATES
 
 from ffcore.core.config import Settings
 from ffcore.core.errors import ApiError
@@ -361,6 +364,72 @@ def outbound_ssl_context(settings: Settings) -> ssl.SSLContext:
     return context
 
 
+# FOLLOWUP-331: building the context loads the whole CA bundle (httpcore2 on Linux, ~58 ms of
+# CPU); every client built one, even for http:// targets. The context is now shared per process
+# while its inputs are unchanged. Only the trust is shared: the host rules, DNS and the address
+# check, redirects and the certificate check of each handshake still run per request. The key is
+# the CA file setting and the stat of that file and of the system trust files, so a changed
+# setting (settings reloaded) or a file replaced in place builds a new context; a CA file that is
+# gone fails on stat and the build raises, as before (no stale context stands in for it).
+# httpcore2 writes one thing into the context, per connection: set_alpn_protocols, always
+# ["http/1.1"] on these transports (http2 is never enabled), so sharing it changes nothing.
+# What httpcore2.default_ssl_context reads on Linux: OpenSSL's compiled-in file and directory,
+# then its fallback candidates (a directory's stat changes when a certificate is added to it).
+_SYSTEM_TRUST_FILES: tuple[str, ...] = tuple(
+    dict.fromkeys(
+        path
+        for path in (
+            ssl.get_default_verify_paths().openssl_cafile,
+            ssl.get_default_verify_paths().openssl_capath,
+            *CA_FILE_CANDIDATES,
+        )
+        if path
+    )
+)
+_ssl_contexts: dict[str | None, tuple[tuple, ssl.SSLContext]] = {}
+_ssl_lock = threading.Lock()
+
+
+def _file_state(path: str) -> tuple:
+    stat = os.stat(path)
+    return (path, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+
+
+def _trust_key(ca_file: str | None) -> tuple:
+    system = []
+    for path in _SYSTEM_TRUST_FILES:
+        try:
+            system.append(_file_state(path))
+        except OSError:
+            system.append((path, None))  # not there: the build falls back the same way each time
+    # A configured CA file that cannot be read raises here: never served from the cache.
+    configured = _file_state(ca_file) if ca_file is not None else None
+    return (configured, tuple(system))
+
+
+def shared_outbound_ssl_context(settings: Settings) -> ssl.SSLContext:
+    """The process-wide context for outbound_ssl_context(settings); built again when the CA
+    setting, the CA file or the system trust file changes. Callers must not modify it."""
+    ca_file = settings.outbound_ca_file
+    key = _trust_key(ca_file)
+    cached = _ssl_contexts.get(ca_file)
+    if cached is not None and cached[0] == key:
+        return cached[1]
+    with _ssl_lock:
+        cached = _ssl_contexts.get(ca_file)
+        if cached is not None and cached[0] == key:
+            return cached[1]
+        context = outbound_ssl_context(settings)
+        _ssl_contexts[ca_file] = (key, context)
+        return context
+
+
+def clear_ssl_context_cache() -> None:
+    """Drop the shared contexts (tests; an operator reload needs no call, the key follows)."""
+    with _ssl_lock:
+        _ssl_contexts.clear()
+
+
 class _PinnedTransport(httpx2.AsyncHTTPTransport):
     def __init__(self, backend: _PinnedBackend, ssl_context: ssl.SSLContext) -> None:
         # trust_env=False: an environment proxy would dial the proxy, not the checked address.
@@ -451,7 +520,7 @@ class _EgressTransport(httpx2.AsyncBaseTransport):
         inner: httpcore2.AsyncNetworkBackend,
     ) -> None:
         self._policy = policy
-        ssl_context = outbound_ssl_context(settings)
+        ssl_context = shared_outbound_ssl_context(settings)
         self._direct = _PinnedTransport(_PinnedBackend(policy, resolver, inner), ssl_context)
         self._proxy: _ProxyTransport | None = None
         if settings.egress_proxy_url:

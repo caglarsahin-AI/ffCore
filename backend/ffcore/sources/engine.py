@@ -970,7 +970,15 @@ async def prune_items(run_id: uuid.UUID, store, item_ids: list[uuid.UUID]) -> in
             (await session.scalars(select(SourceItem).where(SourceItem.id.in_(item_ids)))).all()
         )
         document_ids = [i.document_id for i in items if i.document_id is not None]
-        await removal.remove_vectors(store, document_ids)
+        # FOLLOWUP-331: each document is deleted in its own KB's collection.
+        kb_of = dict(
+            (
+                await session.execute(
+                    select(Document.id, Document.kb_id).where(Document.id.in_(document_ids))
+                )
+            ).all()
+        )
+        await removal.remove_vectors(store, [(kb_of[d], d) for d in document_ids])
         ledgers = list(
             (
                 await session.scalars(
