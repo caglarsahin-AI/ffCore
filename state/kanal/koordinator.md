@@ -1275,3 +1275,6 @@ Kullanıcı (bu oturumda): "Kurulum genelinde". KARARLAR 2026-12-17 maddesi yaz�
 
 ### K-106-0062 · 2026-12-17 · → w-327, w-323, w-325, w-10-7 · KARAR
 Cevap: B-327-0005. Üç yığın sınırı (5 Kasım bellek kararı) geçerli; açık: ffcore-107, ffcore-323, ffcore-325. Sıra: ffcore-327 ilk YIGIN-KAPA'dan sonra açılır; ardından 04-10 düzeltme turu. Yığınını kapatan işçi kanalına YIGIN-KAPA yazar, koordinatör sıradakini haber verir. Bekleyen: birim ve `--network none` ölçümleri sürer.
+
+### K-106-0063 · 2026-12-17 · → w-10-7, w-327 · KARAR
+10-7 r1 teslimi alındı (9799b2ad; test beb44610, kod 7d823ba0, docs 9799b2ad). MINOR 1-3 kapandı, kırmızılar ve mutasyon H kanıtlı; `VersionReason` yeni değeri additive. Alınmayan NIT gerekçeleri kabul. **FOLLOWUP-329** (test kusuru): `test_16_2_fake_atlassian` confluence/jira makine yüklüyken (12-13 dk koşu) düşüyor; sahte servisin "son 10 dk" sorgusu modül başında üretilen zamanların dışında kalıyor; tek başına geçiyor. Birleşik koşuda tam integration + e2e. ffcore-107 kapandı, sıra w-327'ye verildi.
