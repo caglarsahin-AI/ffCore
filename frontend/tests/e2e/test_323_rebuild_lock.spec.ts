@@ -26,7 +26,7 @@ test("test_323_rebuild_lock: the button says why it is closed, in both languages
   await expect(page.getByTestId("reindex-button")).toBeEnabled();
   await expect(page.getByTestId("reindex-cancel")).toHaveCount(0);
 
-  await page.route(`**/knowledge-bases/${kb.id}`, async (route) => {
+  await page.route(`**/api/v1/projects/*/knowledge-bases/${kb.id}`, async (route) => {
     const answer = await route.fetch();
     if (route.request().method() !== "GET") return route.fulfill({ response: answer });
     const body = (await answer.json()) as { last_reindex: Record<string, unknown> };
