@@ -270,6 +270,7 @@ def test_326_the_api_path_logs_its_one_document(src_world, pg, caplog):
     load(w, 1)
     (document_id,) = pg.execute("SELECT id FROM documents WHERE kb_id = %s", (w["kb"],)).fetchone()
     config = w["settings"]
+    caplog.clear()  # the lines of the source run before
     with caplog.at_level(logging.INFO, logger="ffcore.knowledge.ingest"):
         asyncio.run(
             ingest.ingest_document(
