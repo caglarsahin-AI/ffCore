@@ -187,6 +187,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/installation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Vector store in use, versions and models
+         * @description Superadmin, or administrator of at least one project. 200 also when a service does not
+         *     answer: its line says so. Nothing can be changed here.
+         */
+        get: operations["get_installation_api_v1_installation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/embed": {
         parameters: {
             query?: never;
@@ -264,6 +285,92 @@ export interface components {
          * @enum {string}
          */
         CheckStatus: "ok" | "failed" | "skipped";
+        /** ComponentVersion */
+        ComponentVersion: {
+            /**
+             * Component
+             * @enum {string}
+             */
+            component: "ffcore" | "postgres" | "pgvector" | "qdrant" | "redis" | "litellm" | "langfuse";
+            /**
+             * Running
+             * @description What the service reports; null when it is unknown.
+             */
+            running: string | null;
+            /**
+             * Tested
+             * @description The version this FFCore release is tested with.
+             */
+            tested: string | null;
+            /**
+             * State
+             * @description same or different from the tested version; unknown: not read, see reason; reported: there is nothing to compare with (FFCore itself).
+             * @enum {string}
+             */
+            state: "same" | "different" | "unknown" | "reported";
+            /**
+             * Reason
+             * @description Why the running version is unknown.
+             */
+            reason: ("not_configured" | "unreachable" | "timeout" | "refused" | "version_not_reported" | "error_status") | null;
+            /**
+             * Status Code
+             * @description The HTTP status of the service's answer; only with reason error_status.
+             */
+            status_code?: number | null;
+        };
+        /**
+         * ConversionSettings
+         * @description FOLLOWUP-337: the converter values of the installation (environment, read only).
+         */
+        ConversionSettings: {
+            /**
+             * Threads
+             * @description CONVERT_THREADS: threads of one converter process.
+             */
+            threads: number;
+            /**
+             * Cpu Limit Seconds
+             * @description CPU seconds one file may use.
+             */
+            cpu_limit_seconds: number;
+            /**
+             * Cpu Limit Source
+             * @description explicit: CONVERT_CPU_LIMIT_SECONDS is set; computed: CONVERT_TIMEOUT_SECONDS x CONVERT_THREADS x 1.2.
+             * @enum {string}
+             */
+            cpu_limit_source: "explicit" | "computed";
+            /**
+             * Layout Timeout Seconds
+             * @description The layout read's time on a text-layer PDF (Docling, pymupdf4llm); past it the PDF's text layer is read.
+             */
+            layout_timeout_seconds: number;
+            /**
+             * Timeout Seconds
+             * @description CONVERT_TIMEOUT_SECONDS: one file's whole time.
+             */
+            timeout_seconds: number;
+            /**
+             * Parallel Documents
+             * @description Documents converted at the same time.
+             */
+            parallel_documents: number;
+            /**
+             * Threads Total
+             * @description parallel_documents x threads.
+             */
+            threads_total: number;
+            /**
+             * Cores
+             * @description CPU cores the backend process sees; information only.
+             */
+            cores: number;
+            /**
+             * Over Cores
+             * @description threads_total is above cores.
+             */
+            over_cores: boolean;
+        };
         /** DocumentAttachmentOut */
         DocumentAttachmentOut: {
             /**
@@ -551,6 +658,33 @@ export interface components {
             rejected_chunks: components["schemas"]["RejectedChunk"][];
             /** Rejected Chunks Total */
             rejected_chunks_total: number;
+        };
+        /** InstallationOut */
+        InstallationOut: {
+            vector_store: components["schemas"]["VectorStoreState"];
+            /** Components */
+            components: components["schemas"]["ComponentVersion"][];
+            models: components["schemas"]["InstalledModels"];
+            conversion: components["schemas"]["ConversionSettings"];
+        };
+        /** InstalledModel */
+        InstalledModel: {
+            /** Name */
+            name: string;
+            /** Revision */
+            revision: string | null;
+        };
+        /** InstalledModels */
+        InstalledModels: {
+            embedding: components["schemas"]["InstalledModel"];
+            rerank: components["schemas"]["InstalledModel"];
+            /** @description null: no NER model is configured. */
+            ner: components["schemas"]["InstalledModel"] | null;
+            /**
+             * Stand Ins
+             * @description FAKE_EMBED=1 (tests only): deterministic stand-ins run, not these models.
+             */
+            stand_ins: boolean;
         };
         /** KnowledgeBaseCreate */
         KnowledgeBaseCreate: {
@@ -1071,6 +1205,27 @@ export interface components {
             /** @description unchanged: same sha256 as the current version, nothing is queued. */
             outcome: components["schemas"]["UploadOutcome"];
             document: components["schemas"]["DocumentOut"];
+        };
+        /**
+         * VectorStoreState
+         * @description The one store of the installation, chosen by VECTOR_BACKEND for every project.
+         */
+        VectorStoreState: {
+            /**
+             * Backend
+             * @enum {string}
+             */
+            backend: "pgvector" | "qdrant";
+            /**
+             * Ok
+             * @description The store answers.
+             */
+            ok: boolean;
+            /**
+             * Code
+             * @description Why not, e.g. vector_store_unavailable.
+             */
+            code: string | null;
         };
     };
     responses: never;
@@ -2218,6 +2373,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description Invalid request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not authenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Role or access mode not sufficient, or cross-origin request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body or parameters failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_installation_api_v1_installation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstallationOut"];
                 };
             };
             /** @description Invalid request. */

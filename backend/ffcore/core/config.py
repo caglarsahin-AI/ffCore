@@ -4,6 +4,7 @@ Profile differences are configuration values, never `if profile` branches (PLAN 
 """
 
 import logging
+import math
 import os
 import ssl
 from datetime import date
@@ -87,6 +88,10 @@ def check_outbound_ca_file(path: str) -> None:
         ) from error
 
 
+# FOLLOWUP-337: the CPU limit leaves the threads a fifth more than the wall-clock timeout.
+CONVERT_CPU_LIMIT_FACTOR = 1.2
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(extra="ignore", hide_input_in_errors=True)
 
@@ -130,6 +135,11 @@ class Settings(BaseSettings):
     # Origins the console is served from (scheme://host[:port]); cookie mutations from any
     # other origin are refused (C6). Empty: only requests without a foreign Origin pass.
     console_origins: CommaList = []
+
+    # --- 10-7 ---
+    # The release this process runs (compose passes FFCORE_VERSION); shown on the Installation
+    # page. Unset: the page says the version is unknown.
+    ffcore_version: str | None = None
 
     # --- 01 ---
     # LiteLLM proxy on the internal network (e.g. http://litellm:4000); its host must be in
@@ -210,10 +220,21 @@ class Settings(BaseSettings):
     convert_worker_start_timeout_seconds: int = Field(default=60, gt=0)
     # Converter process limits (review r1 MAJOR-5). Address space: a worker with Docling and
     # PaddleOCR loaded peaked at 6.6 GB virtual / 2.3 GB resident on the samples (2026-10-29);
-    # the limit leaves room for both models plus a large file. CPU per file: six busy cores for
-    # the whole default timeout; the wall-clock timeout stays the main stop.
+    # the limit leaves room for both models plus a large file.
     convert_memory_limit_mb: int = Field(default=32768, gt=0)
-    convert_cpu_limit_seconds: int = Field(default=3600, gt=0)
+    # FOLLOWUP-337: threads of one converter process (torch, OpenMP/MKL/OpenBLAS, Docling,
+    # onnxruntime for pymupdf4llm's layout model, PaddleOCR), set before the converters are
+    # imported. An explicit number, not the machine's cores (no "auto"): every parallel document
+    # takes this many.
+    convert_threads: int = Field(default=4, gt=0)
+    # CPU seconds per file. Unset: CONVERT_TIMEOUT_SECONDS x CONVERT_THREADS x 1.2, so a file
+    # that keeps its threads busy meets the wall-clock timeout first. An explicit value below
+    # that is used, with a warning at start-up.
+    convert_cpu_limit_seconds: int | None = Field(default=None, gt=0)
+    # FOLLOWUP-337: the layout read of a text-layer PDF (Docling, then pymupdf4llm, together),
+    # from the file's start. Past it (or at the CPU limit or the timeout during that read) the
+    # PDF's text layer is read in a new process, in the rest of CONVERT_TIMEOUT_SECONDS.
+    convert_layout_timeout_seconds: int = Field(default=300, gt=0)
     # One POST /documents request (all its files), checked before the body is parsed: the
     # largest single file Kapı 0 accepts (scope.MAX_BYTES, 500 MiB) plus form overhead.
     upload_max_request_bytes: int = Field(default=516 * 1024 * 1024, gt=0)
@@ -434,11 +455,13 @@ class Settings(BaseSettings):
         "ollama_context_length",
         "model_threads",
         "inference_backend",
+        "ffcore_version",
         "qdrant_url",
         "qdrant_api_key",
         "eval_pass_threshold",
         "eval_judge_model",
         "attachment_min_date",
+        "convert_cpu_limit_seconds",
         "ldap_url",
         "ldap_bind_dn",
         "ldap_bind_password",
@@ -479,6 +502,33 @@ class Settings(BaseSettings):
                 "video_disabled and can be reconverted later with the video preset)"
             )
         return self
+
+    @model_validator(mode="after")
+    def _layout_leaves_time_for_the_text_layer(self) -> "Settings":
+        if self.convert_layout_timeout_seconds >= self.convert_timeout_seconds:
+            raise ValueError(
+                "convert_layout_timeout_invalid: CONVERT_LAYOUT_TIMEOUT_SECONDS must be below "
+                "CONVERT_TIMEOUT_SECONDS, or a PDF whose layout read was stopped has no time left "
+                "for its text layer"
+            )
+        return self
+
+    @property
+    def convert_cpu_limit_computed(self) -> int:
+        """CONVERT_TIMEOUT_SECONDS x CONVERT_THREADS x CONVERT_CPU_LIMIT_FACTOR, rounded up."""
+        return math.ceil(
+            self.convert_timeout_seconds * self.convert_threads * CONVERT_CPU_LIMIT_FACTOR
+        )
+
+    @property
+    def convert_cpu_limit_effective(self) -> int:
+        if self.convert_cpu_limit_seconds is not None:
+            return self.convert_cpu_limit_seconds
+        return self.convert_cpu_limit_computed
+
+    @property
+    def convert_cpu_limit_source(self) -> Literal["explicit", "computed"]:
+        return "computed" if self.convert_cpu_limit_seconds is None else "explicit"
 
     @model_validator(mode="after")
     def _outbound_ca_exists(self) -> "Settings":

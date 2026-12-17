@@ -70,7 +70,7 @@ on the reason:
 | Reason | Codes | Next silver delta |
 |---|---|---|
 | The vector store or the embedding service | `vector_store_error`, `vector_store_unavailable`, `embed_dim_mismatch`, `embedding_failed`, … | takes the item again |
-| The document itself (broken, too slow, too large for the converter, refused by the store) | the converter's code, for example `docling_failed` or `timeout`; `vector_store_rejected` | leaves it; a new version, a full run or `make reconvert` tries it again |
+| The document itself (broken, too slow, too large for the converter, refused by the store) | the converter's code, for example `docling_failed` or `timeout` (an attachment never started: `attachment_budget`); `vector_store_rejected` | leaves it; a new version, a full run or `make reconvert` tries it again |
 | Anything else | `ingest_failed`, `item_timeout` | takes the item again |
 
 Five documents in a row that fail for the first reason end the run as `failed` with that code, so

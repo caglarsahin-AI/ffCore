@@ -36,6 +36,58 @@ if anything.
   2026-10-29, to be checked on the first installation that converts scans with several at
   once. Remove `CONVERT_PARALLELISM` from `.env`.
 
+## 2026-12-17 · FOLLOWUP-337 · Converter threads, a CPU limit that follows them, a layout time for PDFs
+
+- **New:** `CONVERT_THREADS` (4): threads of one converter process (torch, OpenMP/MKL/OpenBLAS,
+  Docling, onnxruntime, PaddleOCR), set before the converters load. An explicit number, not the
+  machine's cores.
+- **Changed:** `CONVERT_CPU_LIMIT_SECONDS` is empty by default and then computed:
+  `CONVERT_TIMEOUT_SECONDS × CONVERT_THREADS × 1.2` (2880). The compose file no longer passes 3600.
+  An explicit value below the computed one is used and warned about at the worker's start
+  (`convert_cpu_limit_below_computed`). Before, a converter using about twenty cores spent 3600 CPU
+  seconds in about three minutes and the file ended `convert_cpu_limit` without content.
+- **New:** `CONVERT_LAYOUT_TIMEOUT_SECONDS` (300), below `CONVERT_TIMEOUT_SECONDS` or the start
+  stops with `convert_layout_timeout_invalid`: the time of a text-layer PDF's layout read, Docling
+  and pymupdf4llm together. Stopped by it, by the CPU limit or by the timeout, the PDF's plain text
+  layer is read in a new process in the rest of the file's time; its warnings start with
+  `layout stopped: <code> in <tool>`. Scanned PDFs do not take this path.
+- **Changed:** a text-layer PDF over 200 pages has no layout read: its text layer is read at once
+  (`layout skipped: <n> pages > 200`). Before, PDFs over 150 pages went to pymupdf4llm, which could
+  take the whole file's time; such files now give text in seconds, without headings and tables.
+- **Changed:** pymupdf4llm no longer OCRs pictures on pages with a text layer (2.4 s and 8.9 CPU
+  seconds per page with a picture, 0.34 s and 1.4 without). Text inside those pictures is not read;
+  scanned PDFs keep their OCR.
+- **Changed:** an attachment not started because its document's 20 minutes of attachments were used
+  up is `attachment_budget`, not `timeout`. Reports and filters that counted those as `timeout`
+  count them apart now.
+- **New:** the Installation page and `GET /api/v1/installation` show the converter values
+  (`conversion`, additive), the documents × threads sum against the cores and a warning above them.
+  Read only.
+- **To do:** delete the old `CONVERT_CPU_LIMIT_SECONDS=3600` line from .env (or leave the key empty),
+  otherwise 3600 stays in effect and the worker warns. Set `CONVERT_THREADS` for the machine: the
+  default 4 fits one document at a time on most servers; PayCore sets `CONVERT_THREADS=6`. If
+  `CONVERT_TIMEOUT_SECONDS` is 300 or less, set `CONVERT_LAYOUT_TIMEOUT_SECONDS` below it. Start the
+  backend and the ingest worker again. No migration. Attachments are converted again with their
+  document: a silver rebuild of the knowledge bases whose attachments ended `convert_cpu_limit` or
+  `timeout` reads them under the new limits. Know before you rebuild: text inside pictures on pages
+  that have a text layer is no longer read (pymupdf4llm without OCR, like Docling); a rebuild drops
+  such text from documents that had it.
+
+## 2026-12-17 · 10-7 · Installation page: the vector store in use, versions and models
+
+- **New:** "System status" is now "Installation" (same address). Below the readiness checks it shows
+  the vector store in use and whether it answers, the running version of FFCore, Postgres, the
+  store, Redis, LiteLLM and Langfuse next to the tested one, and the models. Read only, for
+  administrators. A different version is a warning; `/readyz` has not changed.
+- **New:** `GET /api/v1/installation` (`docs/api.md`).
+- **Changed:** Providers shows the store in use and no longer offers `qdrant` and `pgvector` for a new
+  provider; such a record never had an effect. Existing ones stay, with a note, and can be
+  deactivated. The API still accepts both drivers.
+- **Changed:** the project readiness check `vector_provider` says whether the installation's store
+  answers. It needs no provider record any more.
+- **To do:** nothing with FFCore's own compose file. If you run the backend from another compose file,
+  pass `FFCORE_VERSION` to it; without it the page says the FFCore version is unknown.
+
 ## 2026-12-17 · 326, 327 · Several documents in one embedding request, step times, model threads
 
 - **Faster:** a rebuild or a data source run sends the chunks of several documents in one

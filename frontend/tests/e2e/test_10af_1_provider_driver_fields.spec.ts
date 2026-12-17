@@ -23,7 +23,20 @@ test("test_10af_1_provider_driver_fields: choosing a driver shows its fields, se
   const form = page.getByTestId("provider-form");
   const config = form.getByTestId("provider-config");
 
-  for (const driver of data) {
+  // 10-7: a vector driver is not offered; the store is an installation setting.
+  const isVector = (driver: Driver) => driver.domains.includes("vector");
+  const offered = data.filter((d) => !isVector(d)).map((d) => d.driver);
+  // Polled: the form loads the drivers itself.
+  await expect
+    .poll(() =>
+      form
+        .locator("#provider-driver option:not([disabled])")
+        .evaluateAll((all) => all.map((o) => (o as HTMLOptionElement).value).filter(Boolean)),
+    )
+    .toEqual(offered);
+  expect(data.filter(isVector).map((d) => d.driver).sort()).toEqual(["pgvector", "qdrant"]);
+
+  for (const driver of data.filter((d) => !isVector(d))) {
     await form.locator("#provider-driver").selectOption(driver.driver);
     await expect(config.locator("input")).toHaveCount(driver.fields.length);
     for (const field of driver.fields) {

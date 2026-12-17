@@ -39,7 +39,7 @@
       "guardrails": "Guardrails",
       "channels": "Channels",
       "usage": "Usage",
-      "systemStatus": "System status",
+      "systemStatus": "Installation",
       "projects": "Projects",
       "users": "Users",
       "apiKeys": "API keys",
@@ -172,6 +172,7 @@
     "activate": "Activate",
     "actions": "Actions",
     "deactivateConfirm": "Deactivate {label}? Its models stop being served.",
+    "vectorNoEffect": "No effect: the vector store is an installation setting.",
     "domainNames": {
       "model": "Models",
       "embedding": "Embeddings",
@@ -457,7 +458,7 @@
     "knowledgeBaseKeyTaken": "This knowledge base key is already used in the project.",
     "aclConflict": "Opening documents to every member cannot be combined with roles or users.",
     "requestTooLarge": "The upload is larger than the server accepts. Send fewer or smaller files at once.",
-    "vectorStoreUnavailable": "The vector store cannot be reached. See System status.",
+    "vectorStoreUnavailable": "The vector store cannot be reached. See Installation.",
     "networkError": "The request did not reach the server. Check the connection and try again.",
     "toolKeyTaken": "This tool key is already used in the project.",
     "endpointUrlNotAllowed": "The address may contain only scheme, host, port and path. Put credentials in the identity settings, not in the address.",
@@ -813,6 +814,7 @@
       "noText": "no text found in the file",
       "conversionFailed": "could not be converted to text",
       "conversionTimeout": "conversion took too long",
+      "attachmentBudget": "not started: the document's attachments used up their 20 minutes",
       "nameSecret": "file name looks like a secret (API key or token); rename the file"
     },
     "unknownReason": "reason {code}",
@@ -893,8 +895,9 @@
     "noHitsBody": "Nothing passed the threshold, or you may not read the documents that match."
   },
   "SystemStatus": {
-    "title": "System status",
-    "description": "Whether the installation can serve: models loaded, configuration consistent, vector store reachable.",
+    "title": "Installation",
+    "description": "What this installation runs and whether it can serve: readiness checks, the vector store, versions and models. Read only.",
+    "sectionTitle": "Readiness",
     "overall": {
       "ready": "Ready",
       "warming": "Warming up",
@@ -919,6 +922,66 @@
       "contextConfigurationInvalid": "OLLAMA_CONTEXT_LENGTH is not set or is smaller than the largest model context.",
       "embedDimMismatch": "The vector column dimension does not match EMBED_DIM.",
       "vectorStoreUnavailable": "The vector store cannot be reached."
+    }
+  },
+  "Installation": {
+    "storeTitle": "Vector store in use",
+    "storeOk": "Answers",
+    "storeFailed": "Does not answer",
+    "storeScope": "One store for every project, chosen when FFCore is installed. Provider records do not change it.",
+    "storeChange": "To change it, the operator copies the vectors with make migrate-vectors and then sets VECTOR_BACKEND. Steps: docs/bilgi-tabani.md, \"Moving vectors between drivers\".",
+    "openPage": "Open Installation",
+    "versionsTitle": "Versions",
+    "versionsBody": "Running: what the service reports now. Tested: what this FFCore release is tested with. A different version is a warning; it does not stop FFCore.",
+    "component": "Component",
+    "running": "Running",
+    "tested": "Tested",
+    "state": "State",
+    "unknown": "Unknown",
+    "notCompared": "Not compared",
+    "states": {
+      "same": "As tested",
+      "different": "Different from tested",
+      "unknown": "Unknown",
+      "reported": "Installed"
+    },
+    "reasons": {
+      "not_configured": "Not configured.",
+      "unreachable": "The service cannot be reached.",
+      "timeout": "The service did not answer in time.",
+      "refused": "The outbound policy refused the call (ALLOWED_INTERNAL_HOSTS).",
+      "version_not_reported": "The service answered without a version.",
+      "error_status": "The service answered with an error (HTTP {status})."
+    },
+    "modelsTitle": "Models",
+    "modelNames": {
+      "embedding": "Embedding",
+      "rerank": "Reranking",
+      "ner": "Person name recognition (NER)"
+    },
+    "noNer": "Not configured",
+    "revision": "Revision {revision}",
+    "standIns": "Test stand-ins run instead of the embedding and reranking models (FAKE_EMBED).",
+    "chatModels": "Chat models are registered per project.",
+    "openModels": "Open Models",
+    "conversion": {
+      "title": "Document conversion",
+      "body": "How the ingest worker converts files. Set by the installation's environment (CONVERT_*); nothing can be changed here.",
+      "threads": "Threads per converter process (CONVERT_THREADS)",
+      "cpuLimit": "CPU limit per file (CONVERT_CPU_LIMIT_SECONDS)",
+      "cpuLimitValue": "{seconds} s ({source})",
+      "sources": {
+        "explicit": "set explicitly",
+        "computed": "computed: timeout × threads × 1.2"
+      },
+      "layout": "Layout read of a text-layer PDF, Docling and pymupdf4llm (CONVERT_LAYOUT_TIMEOUT_SECONDS)",
+      "timeout": "Time per file (CONVERT_TIMEOUT_SECONDS)",
+      "seconds": "{seconds} s",
+      "total": "Parallel documents × threads / cores",
+      "totalValue": "{documents} × {threads} = {total} / {cores}",
+      "over": "{total} converter threads for {cores} cores: conversions slow each other down. Lower CONVERT_THREADS.",
+      "coresInfo": "Cores: what the backend container sees on this machine; information only, nothing is chosen from it. The ingest worker's container may be limited differently.",
+      "change": "To change a value, the operator sets it in .env and restarts the backend and the worker. Steps: docs/bilgi-tabani.md, \"Converter limits\"."
     }
   },
   "Tools": {

@@ -70,6 +70,9 @@ PARITY_EXEMPT |= {"/v1/models"}
 # 17-2: the anonymous OIDC start redirects to the identity provider (404 oidc_disabled while
 # OIDC is off); it reads no user data. Its behaviour is test_17_2_oidc_*.
 PARITY_EXEMPT |= {f"{API}/auth/oidc/start"}
+# 10-7: live state of the services, like /readyz: one that is down may fail in two ways in two
+# calls. Parity with fixed settings is test_10_7_read_mode_get_parity.
+PARITY_EXEMPT |= {f"{API}/installation"}
 # 08: single-policy GETs need a stored policy in the world; their list routes stay checked here
 # and the items have test_08_19b_read_mode_get_parity. 04a: knowledge-base GET routes need a KB
 # and a document in the world; their parity is test_04a_read_mode_get_parity. 05a: the single
@@ -149,14 +152,9 @@ def test_03a_11_readiness_three_checks(world, make_user, make_project, client_fa
     assert body["total"] == 5
     assert {c["key"]: c["ok"] for c in body["checks"] if c["key"] in OWN} == {
         "model_provider": False,
-        "vector_provider": False,
+        "vector_provider": True,  # 10-7: the installation's store answers, no provider needed
         "project_admin": False,
     }
-    edit.post(
-        f"{API}/providers",
-        json={"key": f"vec-{uuid.uuid4().hex[:6]}", "label": "pgvector", "driver": "pgvector",
-              "domains": ["vector"], "config": {}, "project_ids": [str(empty)]},
-    )  # fmt: skip
     make_user(memberships={empty: ("admin", "edit")})
     body = edit.get(f"{API}/projects/{empty}/readiness").json()
     checks = {c["key"]: c["ok"] for c in body["checks"] if c["key"] in OWN}

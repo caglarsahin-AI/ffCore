@@ -3,7 +3,7 @@
 Next.js 15 App Router, shadcn/ui (`sidebar-07`, `dashboard-01` blocks), next-intl, next-themes.
 This page covers packages 10a (console skeleton), 10a-binding (connected to the 03a backend:
 sign-in, projects, members), 10a-forms (provider and model forms) and 10b-poc-1 (knowledge bases
-and system status).
+and system status, since 10-7 the Installation page).
 
 ## Screen map
 
@@ -16,11 +16,11 @@ and system status).
 | `/identity` | Identity providers and every group mapping | superadmin | read; connection test (superadmin + edit) (17) |
 | `/projects` | Projects | admin | list; create (superadmin only, 03a) |
 | `/projects/{id}/members` | Project members | admin | list; role, access, remove; add (superadmin: needs the user list) |
-| `/providers` | Providers | superadmin | list; add, edit, connection test, projects, deactivate / activate |
+| `/providers` | Providers | superadmin | the vector store in use (read only, 10-7); list; add, edit, connection test, projects, deactivate / activate |
 | `/models` | Models of the selected project | admin | list; edit, delete; add (superadmin: needs the provider list) |
 | `/knowledge-bases` | Knowledge bases of the selected project | analyst | list; create (admin) |
 | `/knowledge-bases/{id}` | One knowledge base: settings, documents, try search | analyst | edit, delete (admin); upload, delete document, rebuild a layer (analyst+edit); search (read too) |
-| `/system-status` | Readiness of the installation (`/readyz`) | admin | read only |
+| `/system-status` | Installation: readiness (`/readyz`), vector store in use, versions, models (10-7) | admin | read only |
 | `/tools` | Tools (MCP servers) of the selected project | developer | list; register (admin) |
 | `/tools/{id}` | One tool: settings, discovered actions, try an action | developer | edit, delete, discover, action switches, try (admin + edit) |
 | `/mcp-servers` | Published MCP servers of the selected project (05b) | developer | list; publish a server (admin + edit) |
@@ -65,7 +65,7 @@ need a superadmin, because the backend serves them only to superadmins (03a `req
 | Operate | Runs, Approvals, Evaluations | ✓ | ✓ | ✓ |
 | Operate | Alerts | | ✓ | ✓ |
 | Operate | Guardrails, Channels | | ✓ | ✓ |
-| Operate | Usage, System status | | | ✓ |
+| Operate | Usage, Installation | | | ✓ |
 | Administration | Quotas | | ✓ | ✓ |
 | Administration | Projects, API keys, Settings | | | ✓ |
 | Administration | Users, Audit, Data retention | | | superadmin |
@@ -180,11 +180,14 @@ no-hard-coded-colour rule covers components only.
   access: both scores per chunk, the threshold mode and how many chunks it left out, the latency.
 - **Not in this package** (no 04a endpoint yet, FOLLOWUP-86): editing a document's access after
   upload, the ingest report, the list of chunks below the rerank floor, re-convert with a preset,
-  loaded models, memory and queue figures on the system status page, choosing users for access.
+  loaded models, memory and queue figures on the Installation page, choosing users for access.
 
-## System status
+## Installation
 
-The page is rendered on the server behind the console sign-in and reads `/readyz` from the
+The menu item "Installation" (before 10-7: "System status") keeps the address `/system-status`.
+Nothing can be changed on it. First the readiness of the installation, then what is installed.
+
+**Readiness.** This part is rendered on the server behind the console sign-in and reads `/readyz` from the
 backend's internal address (`FFCORE_BACKEND_URL`); the browser has no route to `/readyz`, because
 its detail names model paths (K-10bp-0002). The role is checked on the server before the backend
 is read. It shows the overall state and every check with its code explained and the backend
@@ -192,6 +195,25 @@ detail as it is. While the models warm up the page refreshes every 5 s. A respon
 contract is shown as an error, never as "ready". Without model weights the page says
 `model_missing` and that weights come only from `make models`, which the operator runs. With
 `FAKE_EMBED=1` (tests only) the models check says so.
+
+**What is installed (10-7).** The browser reads `GET /api/v1/installation` on its own, so a slow
+service never holds the page:
+
+- **Vector store in use:** Qdrant or PostgreSQL (pgvector) and whether it answers. One store for
+  every project, chosen by `VECTOR_BACKEND`; changing it is an operator's task
+  (`docs/bilgi-tabani.md`, "Moving vectors between drivers").
+- **Versions:** what FFCore, Postgres, the vector store, Redis, LiteLLM and Langfuse report now, next
+  to the version this FFCore release is tested with. A difference is a warning and does not change
+  readiness. A version that cannot be read is "Unknown" with the reason, never a guess.
+- **Models:** embedding, reranking and NER with their revisions, and a link to the chat models.
+- **Document conversion (FOLLOWUP-337):** `CONVERT_THREADS`, the CPU limit per file and whether it
+  is set or computed, the layout read's time on a text-layer PDF, the time per file, and documents
+  converted at the same time × threads against the cores the backend container sees (the worker's
+  container may be limited differently). Above the cores a warning says to lower `CONVERT_THREADS`;
+  the cores are information, nothing is chosen from them. The values come from the environment
+  (`docs/bilgi-tabani.md`, "Converter limits").
+
+The page shows no address, key or connection string.
 
 ## Tools, agents, runs and approvals (05a, 06a, 07)
 
@@ -352,6 +374,10 @@ OpenAPI service becomes a tool: the tool form no longer offers an OpenAPI kind (
 
 ## Provider and model forms
 
+- **Vector store (10-7).** The store in use stands above the provider list, read only. `qdrant` and
+  `pgvector` are not offered for a new provider, because such a record never decided where vectors
+  go. Existing ones stay in the list with the note "No effect" and can be deactivated; the API still
+  accepts both drivers.
 - **Driver fields.** The provider form asks `GET /provider-drivers` which uses and configuration
   fields a driver has. Labels and hints come from `messages/*.json` (`ProviderFields.<field>`);
   the backend's own English descriptions are not shown. A field without a message shows its raw
@@ -535,7 +561,7 @@ docker compose -p ffcore-mkt --env-file .env.test --profile test --profile e2e -
 | Sign in | ![](images/10a-login-light.png) | ![](images/10a-login-dark.png) |
 | Projects | ![](images/10a-projects-light.png) | ![](images/10a-projects-dark.png) |
 | Members | ![](images/10a-members-light.png) | ![](images/10a-members-dark.png) |
-| Providers | ![](images/10a-providers-light.png) | ![](images/10a-providers-dark.png) |
+| Providers | ![](images/10-7-providers-light.png) | ![](images/10-7-providers-dark.png) |
 | Models | ![](images/10a-models-light.png) | ![](images/10a-models-dark.png) |
 | Provider form | ![](images/10a-provider-form-light.png) | ![](images/10a-provider-form-dark.png) |
 | Model form | ![](images/10a-model-form-light.png) | ![](images/10a-model-form-dark.png) |
@@ -544,7 +570,7 @@ docker compose -p ffcore-mkt --env-file .env.test --profile test --profile e2e -
 | Knowledge bases | ![](images/10bp1-knowledge-bases-light.png) | ![](images/10bp1-knowledge-bases-dark.png) |
 | Knowledge base: documents | ![](images/10bp1-kb-documents-light.png) | ![](images/10bp1-kb-documents-dark.png) |
 | Knowledge base: try search | ![](images/10bp1-kb-search-light.png) | ![](images/10bp1-kb-search-dark.png) |
-| System status | ![](images/10bp1-system-status-light.png) | ![](images/10bp1-system-status-dark.png) |
+| Installation | ![](images/10-7-installation-light.png) | ![](images/10-7-installation-dark.png) |
 | Knowledge base, edit and read mode | ![](images/10bp1-kb-detail-edit.png) | ![](images/10bp1-kb-detail-read.png) |
 | Brand: sign in | ![](images/10mrk-login-light.png) | ![](images/10mrk-login-dark.png) |
 | Brand: sidebar | ![](images/10mrk-projects-light.png) | ![](images/10mrk-projects-dark.png) |
