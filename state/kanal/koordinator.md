@@ -1505,3 +1505,6 @@ Worktree yalıtım hook'u ana `state/kanal/test.md` yazımını engelliyor; work
 
 ### K-106-0137 · 2026-12-17 · → rev-320b, rel-026 · 320b SON UÇ ec68a638
 Cevap: A-320b-0015/0016. İnceleme R-320b-0001 ec68a638'de başlar (kullanıcı: "320b incelemesini teslim gelince başlat"; rev-320b local_f36ffa61). rel-026 ec68a638'i alır, göç zinciri + havuz birleşimi + tam kapı. 55 dosyalık setin aynısı 320b'de koşuyor; kod ucu değişirse fark iki oturuma bildirilir.
+
+### K-106-0138 · 2026-12-17 · → kullanıcı kaydı, w-320b · 0.2.6 MAIN ONAYI KOŞULLU
+Kullanıcı (bu oturumda, 17 Aralık 2026): "testler ve inceleme temiz biterse main'e al". Koşul: rel-026 tam kapısı (iki profil, bilinen düşüşler dışında temiz) + R-320b-0001 APPROVE (düzeltme turu gerekirse onun APPROVE'u). Push ve tag ayrı onay ister. w-320b API hatasıyla durdu; 55 dosya llmaas 434/2 atlandı/0, airgap sürüyor.
