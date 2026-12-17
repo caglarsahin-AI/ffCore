@@ -260,7 +260,7 @@ def test_339_migration_adds_the_table_above_the_branch_head():
         "utf-8"
     )
     assert re.search(r'^revision = "339_0001"', text, re.M)
-    assert re.search(r'^down_revision = "10_0003"', text, re.M)
+    assert re.search(r'^down_revision = "320b_0001"', text, re.M)  # 0.2.6 chain
     assert "def downgrade" in text and 'drop_table("installation_settings")' in text
 
 

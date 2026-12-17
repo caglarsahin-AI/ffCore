@@ -225,7 +225,7 @@ def test_04_10_unread_results_are_removed_and_read_ones_stay(world, pg):
 def test_04_10_migration_round_trip(scratch_db):
     db = scratch_db
     heads = [line for line in db.run("heads").splitlines() if line.strip()]
-    assert len(heads) == 1 and heads[0].startswith("10_0004")
+    assert len(heads) == 1 and heads[0].startswith("339_0001")  # 0.2.6: 320b, 339 above it
     assert "ner_results" in db.tables()
     db.alembic("downgrade", "10_0003")
     assert "ner_results" not in db.tables()
