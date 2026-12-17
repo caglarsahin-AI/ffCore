@@ -127,7 +127,11 @@ def test_04_10_an_api_on_another_model_stops_a_run_whose_texts_are_all_kept(worl
         queued = sync(w, w["source"], layer="silver", mode="full")
         drain(w)
     run = next(r for r in sources_support.runs(w, w["source"]) if r["id"] == queued["id"])
-    assert run["status"] != "completed", run
+    # Every document failed, none updated: a run ends `completed` with its item errors (16).
+    assert run["updated"] == run["added"] == 0, run
+    assert [(e["code"], e["detail"]) for e in run["errors"]] == [
+        ("ingest_failed", "NerUnavailable")
+    ] * 2, run["errors"]
     assert "ner_store_check_failed code=ner_model_mismatch" in caplog.text
     assert silver(pg, w) == first  # nothing written from the kept results
 
