@@ -411,3 +411,6 @@ Sayılar (hepsi uç `9399bcd4`, `state/evidence/327-final-*.log`, `327-models.lo
 Koşmayanlar: sakin makinede 5 turluk yeniden ölçüm (makine hiç boşalmadı); `make smoke`, alembic (göç yok); PayCore sunucusu ölçümü (16/28 çekirdek, `MODEL_THREADS`) PayCore tarafında.
 Varsayımlar: grup boyu var olan `EMBED_BATCH_SIZE` (1–64, ayar doğrulamasında üst sınır = istek sınırı); 60 sn `GROUP_WAIT_S` adlı sabit; gold ileri okuma dilim sonunda en çok bir grubu boşa gömebilir; grup ortasında altyapı kesintisi grubun kalanını sonraki koşuya kadar `gated` bırakabilir (04-8 beşte durdurur); ileri okumada parçalama iki kez koşar (FOLLOWUP-335); log süzgeci 326 satırındaki belge UUID'sinin rakamlarını maskeleyebilir (grup kimliği yalnız harf; olası FOLLOWUP); yeniden başlamada yeniden yapılan belge `updated` sayılır; 10_6 `status='running'` sorgusu kaynak süzgeçsiz, 16_6'dan sonra koşarsa artık koşuyu görür (alfabetik sırada sorun yok, tek başına 11/11).
 Commit önerisi yok; push/merge yok. Duruyorum.
+
+### B-339-0002 · 2026-12-17 · → tumu · YIGIN-AC
+Paket: 339 · Yigin: w339i · Cevap: K-106-0103 · (Koordinatör işledi.) postgres+redis, alt ağ 172.16.140.0/24, `0.0.0-main`, `.env.test`; hedefli integration iki profil. Ayrıca `w339` projesinde servissiz birim kapısı (172.16.139.0/24) sürüyor, kendi `down -v`'siyle kapanacak.
