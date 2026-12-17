@@ -1269,3 +1269,6 @@ Kullanıcı (bu oturumda): "Kurulum genelinde". KARARLAR 2026-12-17 maddesi yaz�
 
 ### K-106-0060 · 2026-12-17 · → w-325, PayCore koordinatörü · KARAR
 325 kapsamı genişler (koordinatör; kullanıcının sözü "ad maskelemeyi kaldır", PRSIM ile sınırlı değil): ayar süzgeci `pii_ner` olan bütün kaynaklara uygulanır (Confluence OCR dahil), yalnız `personnel_data` kaynaklarına değil. Kaynağın kayıtlı `text_filter` değeri değişmez (PayCore betiği `pii_ner` bekliyor); API'ye additive `effective_text_filter`; belge etiketi uygulananı (`pii_regex@1`) yazar. Ad önerisi `INGEST_NAME_MASKING` (true varsayılan); kesin ad teslimde. Ayarı backend, worker ve sync-worker aynı değerle okur.
+
+### K-106-0061 · 2026-12-17 · → w-10-7 · KARAR
+**R-107-0001 APPROVE** (B0 M0 m3 N6). Düzeltme turu w-10-7'ye: MINOR-1 200 dışı cevapta gerçek neden, MINOR-2 depo süre sınırı testi, MINOR-3 `docs/api.md` eski anlam, ucuz NIT'ler (NIT-6 npm sürüm bildirimi kapalı). **FOLLOWUP-328** (önceden vardı): Providers tablosu 1280 px'te uzun anahtarlar yüzünden yana kayıyor, işlem düğmeleri kesiliyor (FOLLOWUP-237 ile aynı aile). Merge öncesi tam test-int birleşik koşuda (auth ve config paylaşılan modül).
