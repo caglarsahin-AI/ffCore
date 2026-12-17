@@ -221,6 +221,30 @@ def test_337_paddle_gets_the_thread_count(monkeypatch):
     assert built["cpu_threads"] == 3
 
 
+def test_337_onnxruntime_sessions_get_the_thread_count(monkeypatch):
+    """pymupdf4llm's layout model runs on onnxruntime, which does not read OMP_NUM_THREADS."""
+    made = []
+
+    class Options:
+        def __init__(self):
+            self.intra_op_num_threads = 0
+
+    class Session:
+        def __init__(self, path, sess_options=None, providers=None):
+            made.append((path, sess_options, providers))
+
+    fake = types.SimpleNamespace(SessionOptions=Options, InferenceSession=Session)
+    monkeypatch.setitem(sys.modules, "onnxruntime", fake)
+    monkeypatch.setattr(process, "_threads", None)
+    process.set_threads(3)
+    fake.InferenceSession("model.onnx", providers=["cpu"])
+    own = Options()
+    own.intra_op_num_threads = 1
+    fake.InferenceSession("ocr.onnx", own)
+    assert made[0][1].intra_op_num_threads == 3 and made[0][2] == ["cpu"]
+    assert made[1][1].intra_op_num_threads == 1  # a session that sized itself keeps its size
+
+
 # --- 3, 4: the layout read's own time, and the text layer after it --------------------------
 
 
