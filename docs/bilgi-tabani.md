@@ -388,7 +388,12 @@ re-embeds everything.
   chunks first and then publishes the documents one by one, in order, as before. A silver run
   converts the documents of a group one after the other, then embeds, then publishes each: its
   counters and the progress on the screen move when a group is done (up to 64 documents), one per
-  document, in order. A group request that fails fails no document: each document of the group
+  document, in order. It goes ahead only after a success: the first document of a run, and each
+  one after a document that failed, is finished alone, so an outage of the store or the embedding
+  service still stops the run after five errors in a row with the rest as it was (04-8). An
+  outage that begins in the middle of a group can leave the rest of that group converted but not
+  published (status `gated`, not searchable); the run stops, and the next run takes them again
+  (their item is not marked done). A group request that fails fails no document: each document of the group
   then asks for its own texts, and only a document whose text breaks the call gets the error
   (`embedding_failed`, as before). Reused vectors (unchanged text, same model) are not asked for.
   One uploaded document still sends its own request.

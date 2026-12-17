@@ -12,6 +12,9 @@ if anything.
   with the real model: see `state/evidence/327-measure.log` (PR note).
 - **Behaviour:** a silver run's counters and its progress on the screen move when a group of
   documents is done, not after each document; a gold run still shows each document as before.
+  A silver run finishes its first document, and each one after a failure, alone; if the store or
+  the embedding service goes down in the middle of a group, the rest of that group can stay
+  converted but unpublished until the next run (the run stops after five errors, as before).
   A failed group request fails only the document whose text breaks it; the others are indexed.
 - **New settings (`.env.example`):** `EMBED_BATCH_SIZE` was there without an entry; it is now
   limited to 64 (the request's limit) and a larger value stops start-up. `INGEST_STEP_TIMING`
