@@ -195,6 +195,14 @@ python -m ffcore.cli ingest-raw --project <p> --kb <kb> --raw-dir <tree, read-on
   with `--layer gold` it is refused (`flag_not_applicable`, exit 2). A reindex requested through
   the API with such a record in scope is refused at the endpoint with 409 `prsim_requires_ner`
   before anything is queued (the API has no M3 flag; the job checks again).
+- Under `INGEST_NAME_MASKING=false` (package 325, [veri-kaynaklari.md](veri-kaynaklari.md)
+  "Person names off for the installation") `--text-filter pii_ner` (the default) is applied as
+  `pii_regex`: no NER is asked, documents record `pii_regex@<version>` with
+  `text_filter_requested: pii_ner`, and the manifest's `text_filter` is the applied one. A PRSIM
+  source is accepted as with `pii_ner`. A record of the same bytes written earlier with
+  `pii_ner` is not `text_filter_mismatch`: it is `unchanged` (or retried) and takes `pii_regex`
+  at its next silver conversion; a silver reindex does not refuse it (`prsim_requires_ner`). The
+  customer-data stop stays.
 - Attachment file names are masked too: in a personnel-data source (PRSIM) the shown name
   (attachment record, silver heading, chunk breadcrumb) is `Ek <n>`; in other sources the name
   goes through the text filter with `_` and `-` read as spaces. The raw file keeps its name.
@@ -630,6 +638,8 @@ same largest needed context is `context_configuration_invalid`, a missing field
 is skipped and names them. **Not yet verified against the pinned ollama 0.12.6 image**
 (ENV-204): written to Ollama's API documentation and tested with a stand-in answer.
 `ingest_queue` reports the jobs waiting in the ingest queue (information only).
+`ingest_name_masking` compares `INGEST_NAME_MASKING` of the backend, the ingest worker and the
+sync worker (325); different values are `ingest_name_masking_mismatch`.
 
 ## Measured
 

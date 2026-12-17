@@ -207,6 +207,12 @@ class Settings(BaseSettings):
     # falls back to regex.
     ner_model: str | None = None
     ner_revision: str | None = None
+    # 325 (KARARLAR 2026-12-17, K-106-0060): false applies `pii_ner` as `pii_regex` at ingest,
+    # in every source: identifiers masked, person names not looked for. The registered filter
+    # stays; documents take the value at their next silver conversion. The backend, the ingest
+    # worker and the sync worker must read the same value (knowledge/name_masking.py).
+    # K-106-0071: off by default; compose requires the value, `.env.example` says `false`.
+    ingest_name_masking: bool = False
     # --- 05a: tools ---
     # A tool result longer than this reaches the model cut, ending in "[truncated: N/M chars]"
     # (C13); the call log says truncated=true.
@@ -371,6 +377,15 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [item.strip().lower() for item in value.split(",") if item.strip()]
         return value
+
+    @field_validator("ingest_name_masking", mode="before")
+    @classmethod
+    def _true_or_false(cls, value: object) -> object:
+        """325 (R-325-0001 NIT-1): `true` or `false` only; pydantic's 1/yes/on/TRUE stop the
+        start, so the value written is the value compared across the three services."""
+        if isinstance(value, bool) or value in ("true", "false"):
+            return value
+        raise ValueError("INGEST_NAME_MASKING must be true or false")
 
     @field_validator("trusted_proxies", mode="before")
     @classmethod

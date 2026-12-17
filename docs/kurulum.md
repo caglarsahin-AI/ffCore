@@ -37,6 +37,7 @@ secret is mandatory: compose stops and names the missing variable. For `llmaas`:
 | `CONSOLE_ORIGINS` | `https://<host>` |
 | `COMPOSE_PATH_SEPARATOR`, `COMPOSE_FILE`, `COMPOSE_PROFILES` | `,` / `compose.yaml,deploy/docker-compose.egress.yml,deploy/docker-compose.tls.yml` / `egress,tls` |
 | `TLS_CERT_DIR` | the certificate directory |
+| `INGEST_NAME_MASKING` | `false` (default) or `true`, mandatory (compose stops without it). **With `false` person names enter the knowledge base unmasked; set `true` where sources carry patient or customer names** ([veri-kaynaklari.md](veri-kaynaklari.md) "Person names off for the installation") |
 | `LOCAL_LOGIN`, `LDAP_*` | optional: directory sign-in for the organisation's users (`docs/kimlik.md`); with a directory `LOCAL_LOGIN=superadmin_only` |
 
 Langfuse's first install keys and admin password (printed once, copy them into `.env`):

@@ -23,6 +23,10 @@ Checks:
                   without REDIS_URL, failed when Redis does not answer (runs cannot start)
   ingest_queue    (04b-2, FOLLOWUP-86) jobs waiting in the ingest queue (arq, Redis); information
                   only, no threshold; skipped without REDIS_URL, failed when Redis does not answer
+  ingest_name_masking
+                  (325) INGEST_NAME_MASKING of this API and of what the ingest and sync workers
+                  published at start-up; different values → ingest_name_masking_mismatch.
+                  Skipped without REDIS_URL, failed when Redis does not answer
 A model's own window is checked without any agent (FOLLOWUP-219); 06a's published agents add
 their budgets, so an install or seed change that would cut one is said here (C13).
 """
@@ -252,6 +256,23 @@ async def _ingest_queue_check(settings: Settings) -> ReadinessCheck:
     return check("ingest_queue", True, detail=f"queued={queued}")
 
 
+async def _name_masking_check(settings: Settings) -> ReadinessCheck:
+    from ffcore.knowledge import name_masking
+
+    if settings.redis_url is None:
+        return ReadinessCheck(
+            name="ingest_name_masking", status="skipped", code=None, detail="REDIS_URL is not set"
+        )
+    try:
+        values = {**await name_masking.published(settings), "api": name_masking.value(settings)}
+    except Exception as exc:  # noqa: BLE001 - reported with its type, never hidden
+        return check("ingest_name_masking", False, "redis_unavailable", type(exc).__name__)
+    detail = name_masking.mismatch(values)
+    return check(
+        "ingest_name_masking", detail is None, name_masking.CODE, name_masking.describe(values)
+    )
+
+
 async def _published_agent_context(db, model, provider) -> list[int]:
     """context_tokens of every published agent version whose model runs on Ollama (06a)."""
     from ffcore.models.agents import Agent, AgentVersion
@@ -354,6 +375,7 @@ async def readyz(settings: Annotated[Settings, Depends(get_settings)]):
         await _llm_slots_check(settings),
         await _ollama_runtime_check(settings),
         await _ingest_queue_check(settings),
+        await _name_masking_check(settings),
     ]
     failed = [c for c in checks if c.status == "failed"]
     if not failed:

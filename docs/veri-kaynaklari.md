@@ -236,7 +236,8 @@ indexed, while the page still is.
 A source may carry a named **text filter** (`text_filter`, FOLLOWUP-263), the same filters as
 `ingest-raw`: `pii_regex` masks e-mail addresses, phone numbers, national ids, IBANs and card
 numbers; `pii_ner` masks those and person names (the name recognition model runs in the backend
-API container; the ingest worker calls it). Silver, chunks and the document metadata (title, breadcrumb, attachment names) are
+API container; the ingest worker calls it) while `INGEST_NAME_MASKING=true`; the default is
+`false`, which applies `pii_ner` as `pii_regex` (below). Silver, chunks and the document metadata (title, breadcrumb, attachment names) are
 masked; the raw layer keeps what the source returned. The default is none.
 
 - A personnel-data source (a PRSIM Jira project or Confluence space, a `prsim…` folder) is read
@@ -244,7 +245,8 @@ masked; the raw layer keeps what the source returned. The default is none.
   with another filter is `422 prsim_requires_ner`. For Jira and Confluence the space is known
   only per item, so the source registers and each personnel-data item is refused in the run
   (`prsim_requires_ner` on the item; nothing reaches silver). Choose `pii_ner` when you register
-  a source that can see a PRSIM project or space.
+  a source that can see a PRSIM project or space. This rule is on the registered filter and
+  holds whatever `INGEST_NAME_MASKING` says (below).
 - The filter is fixed once the source has read anything or while a sync is queued or running
   (`409 text_filter_locked`; the source shows it as `text_filter_locked`): changing it would
   leave the earlier documents under the old filter without saying so. Register a new source for
@@ -258,8 +260,71 @@ masked; the raw layer keeps what the source returned. The default is none.
   (`prsim/<file name>`) becomes the document name and shows in search results, chat sources
   and the item list. Name files in a personnel-data folder without person names.
 - Choosing or clearing it needs the kind's registrar, like a change of what the source reads.
+
+### Person names off for the installation (`INGEST_NAME_MASKING`)
+
+One installation setting (`.env`, package 325, KARARLAR 2026-12-17) says whether `pii_ner` looks
+for person names: `true` or `false`, nothing else (`1`, `yes`, `on`, `TRUE` and the like stop the
+start-up too, so the value written is the value compared). `false` is the default (K-106-0071): the code
+and `.env.example` say `false`. The compose file has no default: an environment file without the
+line, or with an empty value, stops `docker compose up` with `INGEST_NAME_MASKING is not set`, so
+an upgraded installation chooses instead of changing without saying so.
+
+> **Warning.** With `false` person names enter the knowledge base unmasked: silver text, chunks,
+> vectors, titles and breadcrumbs. An installation whose sources carry patient or customer names
+> must set `INGEST_NAME_MASKING=true`.
+
+- `true`: everything above holds as written.
+- `false`: wherever `pii_ner` is asked, in every source (PRSIM, Confluence, network folders) and
+  in `ingest-raw --text-filter pii_ner`, `pii_regex` is applied: e-mail, phone, national id, IBAN
+  and card are masked, person names are not looked for and no name recognition is asked. A
+  source with no filter or with `pii_regex` is not touched.
+- The source's registered `text_filter` does not change (it stays `pii_ner`, locked as before);
+  the source shows the filter applied as `effective_text_filter` (`pii_regex`), and the console's
+  source form says that person names are not masked in this installation. The registration
+  rule above is unchanged: a personnel-data source still registers only with `pii_ner`.
+- A document records what was applied (`metadata.text_filter = "pii_regex@<version>"`) and what
+  was asked (`metadata.text_filter_requested = "pii_ner"`). A reindex does not refuse such a
+  personnel-data record (`prsim_requires_ner` is for the M3 mode, which asked `pii_regex`), and
+  `ingest-raw` does not refuse it as `text_filter_mismatch`.
+- No download again. Documents written earlier with `pii_ner` are converted with `pii_regex` at
+  their next silver conversion (the source's silver run with **All documents**, a knowledge-base
+  rebuild or `make reindex LAYER=silver`); their chunks and vectors are computed again then.
+  **New and changed** converts only what changed. Metadata (title, breadcrumb) masked at
+  registration stays masked.
+- Turned back to `true`: documents already converted keep their names until they are converted
+  again. Run the source's silver run with **All documents** (or a knowledge-base rebuild, or
+  `make reindex LAYER=silver`) right after the restart: **New and changed** leaves them as they
+  are, while the API already shows `effective_text_filter: pii_ner`. That conversion masks names
+  again, in the text and in the metadata registered while it was `false`; `ingest-raw` converts
+  such records again instead of counting them `unchanged`.
+- What stays: the regex mask, the attachment names `Ek <n>` in personnel data, the egress mask
+  (`GUARDRAIL_EGRESS_*`, a separate setting) and the stop on customer data in `ingest-raw`
+  (`customer_data_suspected`).
+- **Same value in three services.** `backend` (`ingest-raw`, the API's
+  `effective_text_filter`) and `worker` (registration and silver conversion of data-source items,
+  uploads, reindex) apply it; `sync-worker` (raw runs) applies nothing but reads and publishes it,
+  so a wrong value there shows. All three must read the same value; FFCore's compose file passes
+  one `INGEST_NAME_MASKING` to all three. Each logs it when it starts (`ingest_name_masking=… service=…`; with `false` a
+  warning with the code `ingest_name_masking_off`, the value and the service, no content) and
+  publishes it in Redis. `/readyz` reports the check `ingest_name_masking`
+  (`api=…, ingest-worker=…, sync-worker=…`); different values fail it with
+  `ingest_name_masking_mismatch` (503), and every ingest job and data-source run logs the same
+  code as an error. A process with `false` while another says `true` would let names in that the
+  installation masks: its work stops before it starts. An ingest job waits a minute and is
+  tried again, five tries in all, then fails with the code `ingest_name_masking_mismatch`: the
+  data-source run, the document or the knowledge base's rebuild shows `failed` with that code,
+  so the source is not left locked by a run that waits. `ingest-raw` stops with the same code at
+  once. The other way (`true` among `false`) masks more than asked and is only logged. Restart
+  the service with the wrong value, then start the failed run, upload or rebuild again.
+- The published values stay in Redis (append-only) and are written only when a service starts.
+  While the services restart with a new value, the first one up may log
+  `ingest_name_masking_mismatch` once against the others' old value (and a `false` job waits
+  until they are up); this passes when all three have started. If Redis loses its data, the check
+  compares only the services started since then until the others restart.
 - Each document records the filter it was written with (`metadata.text_filter`,
-  `<name>@<version>`); a reindex from raw applies the same one.
+  `<name>@<version>`); a reindex from raw applies the same one, with `INGEST_NAME_MASKING`
+  applied at that time.
 
 ## Permissions (ACL)
 

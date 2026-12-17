@@ -50,6 +50,43 @@ if anything.
   `cancelled`, and one that starts rebuilds handles 409 `reindex_running` (wait, or cancel). No
   migration and no new environment key.
 
+## 2026-12-17 · 325 · Person names at ingest can be turned off for the installation (0.2.6)
+
+- **New:** `INGEST_NAME_MASKING` (`true` | `false`, default `false`, K-106-0071). With `false`,
+  `pii_ner` is applied as `pii_regex` in every source and `ingest-raw` run: identifiers are
+  masked, person names are not looked for. A data-boundary decision (KARARLAR 2026-12-17,
+  class D). **Warning:** with `false` person names enter the knowledge base unmasked; an
+  installation whose sources carry patient or customer names sets `true`.
+- **Changed:** the compose file requires the line (`INGEST_NAME_MASKING is not set` stops
+  `docker compose up` when it is missing or empty); `.env.example` says `false`. With `false`
+  each service logs the warning `ingest_name_masking_off` at start-up.
+- **New:** data sources show `effective_text_filter` (additive, OpenAPI 16); the registered
+  `text_filter` does not change. Documents record `text_filter_requested` next to the applied
+  label.
+- **New:** `/readyz` check `ingest_name_masking`; `ingest_name_masking_mismatch` when backend,
+  worker and sync-worker read different values. Each logs its value at start-up.
+- **Changed with `false` only:** `ingest-raw` asks no NER, and neither it
+  (`text_filter_mismatch`) nor a silver reindex (`prsim_requires_ner`) refuses records that asked
+  `pii_ner`. The registration rule for personnel data, the regex mask, `Ek <n>`, the egress mask
+  and the customer-data stop stay.
+- **Changed:** the value is `true` or `false` only (`1`, `yes`, `on`, `TRUE` stop the start-up).
+  A process with `false` while another service says `true` does not ingest: an ingest job waits
+  and is tried again, then fails with the code `ingest_name_masking_mismatch` in the run, the
+  document or the rebuild; `ingest-raw` stops with the same code. The console's source
+  form says when a `pii_ner` source is converted without names masked.
+- **Unchanged:** with `true` nothing changes compared with 0.2.5.
+- **Upgrading:** add the line to the environment file before `up`; without it compose stops.
+  `INGEST_NAME_MASKING=true` keeps the behaviour of 0.2.5 (names masked) and needs nothing else.
+  `false` turns names off: restart backend, worker and sync-worker together (the compose file
+  passes the value to all three; another compose file must pass it to each of them). No raw data is downloaded again:
+  existing documents take the value at their first silver conversion (silver run with
+  **All documents**, rebuild or `make reindex LAYER=silver`), and their chunks and vectors are
+  computed again then; plan that run like a full silver run. Turning `false` back to `true`
+  needs the same **All documents** run (or rebuild) right after the restart: until then documents
+  converted under `false` keep the names, while the API already shows
+  `effective_text_filter: pii_ner`. Details:
+  [veri-kaynaklari.md](veri-kaynaklari.md) "Person names off for the installation".
+
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
 
 - **What:** mail noise is cleaned and the language rule is fairer (04-7); large loads survive an

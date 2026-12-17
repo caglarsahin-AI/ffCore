@@ -15,12 +15,18 @@ model found is kept (04-10, `ner_store`), so the same text is not asked twice.
 
 from collections import Counter
 from dataclasses import dataclass
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from ffcore.guardrails.masking import redact_label
 from ffcore.guardrails.recognizers.regex import recognize
 
+if TYPE_CHECKING:
+    from ffcore.core.config import Settings
+
 TextFilterName = Literal["pii_regex", "pii_ner"]
+# 325: the filter a document's source or ingest asked, kept when another one was applied
+# (`INGEST_NAME_MASKING=false`); the label `text_filter` says what was applied.
+REQUESTED = "text_filter_requested"
 
 # Bump when the categories or recognizers change: the label changes, so does text_hash.
 # 2: a card number beside other digits (FOLLOWUP-316); `pii_ner` holds the same recognizers.
@@ -100,7 +106,9 @@ _FILTERS = {"pii_regex": PiiRegexFilter(), "pii_ner": PiiNerFilter()}
 # `kb_id` is the knowledge base's random UUID: about 1 in 430 has hex groups that read as a
 # Luhn-valid card number, which stopped the ingest and rewrote the id (FOLLOWUP-248);
 # `data_source_id` is one too (R-316-0001 NOTE 2).
-UNMASKED_KEYS = frozenset({"kb_id", "source", "source_item_id", "data_source_id", "text_filter"})
+UNMASKED_KEYS = frozenset(
+    {"kb_id", "source", "source_item_id", "data_source_id", "text_filter", REQUESTED}
+)
 
 
 def refresh_metadata(metadata: dict) -> dict:
@@ -138,6 +146,40 @@ async def mask_metadata(f: TextFilter, metadata: dict) -> tuple[dict, Counter]:
         return value
 
     return {k: (v if k in UNMASKED_KEYS else await one(v)) for k, v in metadata.items()}, counts
+
+
+def applied_filter(asked: str | None, settings: "Settings") -> str | None:
+    """The filter applied for `asked` (325): `pii_ner` is applied as `pii_regex` when
+    `INGEST_NAME_MASKING=false`; anything else as asked. Never less than asked otherwise."""
+    if asked == "pii_ner" and not settings.ingest_name_masking:
+        return "pii_regex"
+    return asked
+
+
+def asked_filter(metadata: dict) -> str | None:
+    label = metadata.get("text_filter")
+    return metadata.get(REQUESTED) or (None if label is None else str(label).split("@", 1)[0])
+
+
+async def apply_setting(metadata: dict, settings: "Settings") -> dict:
+    """A registered document's metadata under today's `INGEST_NAME_MASKING` (325), before it is
+    converted again: the label becomes the applied filter's and the asked one is kept. Back to
+    `pii_ner`, the metadata registered without names masked is masked by it now; to
+    `pii_regex`, metadata masked with names stays masked."""
+    label = metadata.get("text_filter")
+    if label is None:
+        return metadata
+    asked = asked_filter(metadata)
+    applied = resolve(applied_filter(asked, settings))
+    if label == applied.label:
+        return metadata
+    out = {**metadata, REQUESTED: asked, "text_filter": applied.label}
+    if applied.name == "pii_ner" and not str(label).startswith("pii_ner@"):
+        out, found = await mask_metadata(applied, out)
+        counts = Counter(metadata.get("text_filter_meta_counts") or {})
+        counts.update(found)
+        out["text_filter_meta_counts"] = dict(counts)
+    return out
 
 
 def resolve(name: str) -> TextFilter:

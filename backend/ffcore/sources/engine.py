@@ -1447,6 +1447,7 @@ async def _silver_item(item, source, driver, settings, store, embed_client, conv
         metadata,
         {"roles": acl_source.get("roles", ["admin"]), "users": acl_source.get("users", [])},
         text_filter=source.text_filter,
+        settings=settings,
     )
     return await finish(document_id)
 

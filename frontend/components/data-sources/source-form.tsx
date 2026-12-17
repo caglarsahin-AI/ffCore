@@ -309,6 +309,14 @@ export function SourceForm({
     </FieldShell>
   );
 
+  // 325 (R-325-0001 MAJOR-1): a source that asked pii_ner but is converted with pii_regex
+  // (INGEST_NAME_MASKING=false) says so; the locked note follows it.
+  const namesOff = source?.text_filter === "pii_ner" && source.effective_text_filter === "pii_regex" && values.text_filter === "pii_ner";
+  const textFilterHint = () => {
+    const usual = t(`textFilterHints.${values.text_filter || "none"}`);
+    const first = namesOff ? t("textFilterNamesOff") : source?.text_filter_locked ? "" : usual;
+    return [first, source?.text_filter_locked ? t("textFilterLocked") : ""].filter(Boolean).join(" ");
+  };
   return (
     <form
       className="flex flex-col gap-4 rounded-xl border bg-card p-6"
@@ -517,7 +525,7 @@ export function SourceForm({
         <FieldShell
           id="ds-text-filter"
           label={t("text_filter")}
-          hint={source?.text_filter_locked ? t("textFilterLocked") : t(`textFilterHints.${values.text_filter || "none"}`)}
+          hint={textFilterHint()}
           error={errors.text_filter}
         >
           {(a11y) => (

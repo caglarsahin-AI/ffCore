@@ -28,7 +28,7 @@ import yaml
 from sqlalchemy import delete, func, literal, or_, select, tuple_
 
 from ffcore.core import db
-from ffcore.core.config import Settings
+from ffcore.core.config import Settings, get_settings
 from ffcore.knowledge import gates, ingest_mask, jobs, ner_store, raw_staging, scope
 from ffcore.knowledge.chunking import (
     BREADCRUMB_SEPARATOR,
@@ -663,6 +663,8 @@ async def ingest_document(
         # Before the conversion: a document that fails shows its title and breadcrumb as well.
         if (document.meta or {}).get("text_filter"):
             document.meta = ingest_mask.refresh_metadata(document.meta)
+            # 325: the label follows INGEST_NAME_MASKING from this conversion on.
+            document.meta = await ingest_mask.apply_setting(document.meta, settings)
         # A connector's breadcrumb (C6 metadata) wins over the file name (16, 19: D5). It is part
         # of every chunk, so the mail cleaning needs it too.
         breadcrumb = (document.meta or {}).get("breadcrumb") or document.filename
@@ -995,7 +997,9 @@ async def ingest_from_raw(
     indexed. metadata: kb_id, filename, optional source, source_item_id, attachments (names next
     to raw_path), updated_at_source, breadcrumb; acl: roles, users. `text_filter` (19, additive):
     a named filter applied to silver and gold, never to raw; recorded as `<name>@<version>`."""
-    document_id = await register_from_raw(raw_path, metadata, acl, text_filter=text_filter)
+    document_id = await register_from_raw(
+        raw_path, metadata, acl, text_filter=text_filter, settings=settings
+    )
     await ingest_document(
         document_id,
         settings=settings,
@@ -1013,10 +1017,16 @@ async def register_from_raw(
     acl: dict,
     *,
     text_filter: ingest_mask.TextFilterName | None = None,
+    settings: Settings | None = None,
 ) -> uuid.UUID:
     """The first half of `ingest_from_raw`: the document's row, nothing converted yet. A caller
-    that needs the report of the second half calls `ingest_document` itself (04-8)."""
-    label = ingest_mask.resolve(text_filter).label if text_filter is not None else None
+    that needs the report of the second half calls `ingest_document` itself (04-8).
+    `settings` (325, additive; the process's when not given): the filter applied is
+    `ingest_mask.applied_filter(text_filter)`; the asked one is kept when they differ."""
+    applied = ingest_mask.applied_filter(
+        text_filter, settings if settings is not None else get_settings()
+    )
+    label = ingest_mask.resolve(applied).label if applied is not None else None
     path = Path(raw_path)
     async with db.session_scope() as session:
         kb = await session.get(KnowledgeBase, uuid.UUID(str(metadata["kb_id"])))
@@ -1039,9 +1049,11 @@ async def register_from_raw(
             # Silver frontmatter, documents.breadcrumb and search results read these fields:
             # masked before they are stored, like the body (r1 MAJOR-2).
             document.meta, meta_counts = await ingest_mask.mask_metadata(
-                ingest_mask.resolve(text_filter), document.meta
+                ingest_mask.resolve(applied), document.meta
             )
             document.meta["text_filter"] = label
+            if applied != text_filter:
+                document.meta[ingest_mask.REQUESTED] = text_filter
             document.meta["text_filter_meta_counts"] = dict(meta_counts)
         if metadata.get("updated_at_source") is not None:
             # The column orders search results (FOLLOWUP-101); the metadata copy stays as given.
@@ -1170,6 +1182,9 @@ async def check_reindex_silver(
         meta = meta or {}
         label = str(meta.get("text_filter") or "")
         personnel_data = raw_staging.personnel_data(str(meta.get("source") or ""), filename)
+        # 325: a record that asked pii_ner and was converted with pii_regex (INGEST_NAME_MASKING
+        # false) is not the M3 mode: it is converted with what the setting applies now.
+        asked_ner = ingest_mask.asked_filter(meta) == "pii_ner"
         if personnel_data and not label:
             # rv022 R-022-8: a personnel-data record without a filter label would be reconverted
             # with names unmasked; no flag opens that (the M3 mode is pii_regex, labelled).
@@ -1178,7 +1193,7 @@ async def check_reindex_silver(
                 f"{filename} is personnel data written without a text filter; ingest it again "
                 "with pii_ner",
             )
-        if label.startswith("pii_regex@") and personnel_data:
+        if label.startswith("pii_regex@") and personnel_data and not asked_ner:
             if not accept_personnel_data:
                 raise ReindexRefused(
                     "prsim_requires_ner",

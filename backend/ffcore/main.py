@@ -44,6 +44,10 @@ async def lifespan(app: FastAPI):
 
     # 02: one log configuration, secrets scrubbed, third-party HTTP loggers quiet (FOLLOWUP-49).
     configure_logging(settings())
+    # 325: INGEST_NAME_MASKING said and published; the workers must have the same value.
+    from ffcore.knowledge import name_masking
+
+    await name_masking.start(settings(), "api")
     # 08 tam 1b: GUARDRAIL_EGRESS_NER=true without a NER model or its weights stops the start-up.
     from ffcore.guardrails.settings import (
         check_egress_ner,
