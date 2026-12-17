@@ -183,15 +183,21 @@ class _Worker:
         self.ready = True
         return True
 
+    def kill_group(self) -> None:
+        """SIGKILL to the process group (setsid in `_worker_main`), children a converter started
+        included. Only before the leader is reaped: alive or a zombie, its pid is still its own
+        (R-339-0005 MINOR-1)."""
+        pid = self.process.pid
+        if pid is not None and hasattr(os, "killpg"):
+            with contextlib.suppress(OSError):
+                os.killpg(pid, getattr(signal, "SIGKILL", signal.SIGTERM))
+
     def kill(self) -> None:
         if self.process.exitcode is not None:
             # Already reaped (stop() joined it): its pid may be another process's by now.
             self.conn.close()
             return
-        pid = self.process.pid
-        if pid is not None and hasattr(os, "killpg"):
-            with contextlib.suppress(OSError):
-                os.killpg(pid, getattr(signal, "SIGKILL", signal.SIGTERM))
+        self.kill_group()
         with contextlib.suppress(Exception):
             self.process.kill()
         self.process.join(10)
@@ -276,7 +282,9 @@ class BoundedPool:
             # Both tries share the file's time, the layout time too (R-337-0001 MAJOR-1).
             left = max(self.timeout - (time.monotonic() - started), 1.0)
             first = result
-            result, crowded, worker, step = self._one(worker, path, left, layout_from=started)
+            result, crowded, worker, step = self._owned(
+                worker, lambda w: self._one(w, path, left, layout_from=started)
+            )
             if step is not None and result.error_code in LAYOUT_STOPS and self.layout_timeout:
                 earlier = [f"first try: {w}" for w in first.warnings]
                 return self._text_layer(path, result, step, started, earlier)
@@ -332,7 +340,9 @@ class BoundedPool:
         worker = self._spawn()
         # Its start has its own limit and its own code (R-337-0001 MINOR-3), within the file's time.
         try:
-            ready = worker.wait_ready(min(self.start_timeout, max(left(), 0.0)))
+            ready = self._owned(
+                worker, lambda w: w.wait_ready(min(self.start_timeout, max(left(), 0.0)))
+            )
         except (EOFError, OSError) as exc:
             result = self._died(worker, path, exc)
             return replace(result, warnings=[*notes, *result.warnings]), None
@@ -342,7 +352,9 @@ class BoundedPool:
                 return replace(result, warnings=[*notes, *result.warnings]), None
             worker.kill()
             return timed_out(), None
-        result, crowded, worker, _ = self._one(worker, path, left(), layout=False)
+        result, crowded, worker, _ = self._owned(
+            worker, lambda w: self._one(w, path, left(), layout=False)
+        )
         result = replace(result, warnings=[*notes, *result.warnings])
         if crowded:
             self._replaced(worker, result)
@@ -352,6 +364,19 @@ class BoundedPool:
     def _spawn(self) -> _Worker:
         """A new process for a file's second try or its text-layer read."""
         return _Worker(self.target, f"{self.name}-worker", self.limits)
+
+    @staticmethod
+    def _owned(worker: _Worker, step):
+        """`step(worker)` for a process `_spawn` started: it is in no list of the pool, so an
+        error other than the pipe's (EOFError, OSError: the caller's `_died`) stops it here
+        instead of leaving it alive outside the budget (R-339-0005 NIT-1)."""
+        try:
+            return step(worker)
+        except (EOFError, OSError):
+            raise
+        except BaseException:
+            worker.kill()
+            raise
 
     def _replaced(self, worker: _Worker | None, result: ConversionResult) -> None:
         log.warning(
@@ -427,6 +452,7 @@ class BoundedPool:
 
     def _died(self, worker: _Worker, path: Path, exc: BaseException) -> ConversionResult:
         """A worker whose pipe closed: killed by its CPU limit, or dead for another reason."""
+        worker.kill_group()  # before join reaps the leader (R-339-0005 MINOR-1)
         worker.process.join(5)
         exitcode = worker.process.exitcode
         worker.kill()
