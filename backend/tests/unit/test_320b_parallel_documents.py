@@ -262,14 +262,15 @@ def test_320b_a_document_that_ends_badly_opens_the_turn_for_the_next(ending):
 
 def test_320b_waiting_for_the_turn_is_not_part_of_the_item_time(monkeypatch):
     """A document that waits for a slow one before it does not run out of its own time."""
-    monkeypatch.setattr(jobs, "ITEM_TIMEOUT_S", 0.3)
+    monkeypatch.setattr(jobs, "ITEM_TIMEOUT_S", 1.0)
     decided: list[int] = []
 
     async def call(n):
         async def first_half():
-            await asyncio.sleep(0.25 if n == 0 else 0.05)
+            await asyncio.sleep(0.8 if n == 0 else 0.05)
             await ahead.my_turn()
-            await asyncio.sleep(0.05)
+            # Waited ~0.8 s and ~1.1 s: counted, the later ones would be over their 1 s.
+            await asyncio.sleep(0.05 if n == 0 else 0.3)
             decided.append(n)
             return n
 
@@ -280,7 +281,7 @@ def test_320b_waiting_for_the_turn_is_not_part_of_the_item_time(monkeypatch):
     assert [outcome.error for _, outcome in got] == [None, None, None]
     assert decided == [0, 1, 2]
     # The time an outcome counts is its own work, not its wait: the second half gets the rest.
-    assert all(outcome.seconds < 0.3 for _, outcome in got)
+    assert all(outcome.seconds < 0.9 for _, outcome in got)
 
 
 # --- the window's second halves --------------------------------------------------------------
@@ -375,6 +376,38 @@ def test_320b_the_converter_pool_grows_to_the_width_and_converts_side_by_side(tm
     assert pool.pids() == []
 
 
+def test_320b_a_converter_killed_for_memory_fails_its_file_loudly_and_only_it(tmp_path):
+    """K-106-0069: a process the kernel kills (memory) fails its document with a code; nothing
+    is tried again in silence, nothing skipped, and the files beside it are converted."""
+    from ffcore.knowledge.convert.types import ERROR
+
+    names = {"a.txt": "0.3", "dies.txt": "die", "b.txt": "0.3"}
+    paths = []
+    for name, text in names.items():
+        path = tmp_path / name
+        path.write_text(text)
+        paths.append(path)
+    pool = PersistentPool(timeout=60, name="p320bk", target=TARGET, start_timeout=120)
+    pool.grow(3)
+    results: dict = {}
+    try:
+        threads = [
+            threading.Thread(target=lambda p=p: results.__setitem__(p.name, pool.convert(p)))
+            for p in paths
+        ]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        assert results["a.txt"].status == results["b.txt"].status == CONVERTED
+        died = results["dies.txt"]
+        assert (died.status, died.error_code) == (ERROR, "worker_died")
+        assert len(pool.pids()) == 2  # the dead one is gone; a new one starts when needed
+        assert pool.convert(paths[0]).status == CONVERTED
+    finally:
+        pool.close()
+
+
 def test_320b_a_pool_of_one_converts_one_file_at_a_time(tmp_path):
     files = []
     for n in range(2):
@@ -458,3 +491,20 @@ def test_320b_a_convert_parallelism_left_in_the_environment_is_named_at_start(mo
     with caplog.at_level(logging.WARNING, logger="ffcore.config"):
         config.warn_removed_settings()
     assert not caplog.records
+
+
+def test_320b_the_worker_memory_default_holds_three_converters():
+    """K-106-0069: the compose default is the measured formula for the default 3 (docs/kurulum.md):
+    1.2 x (0.3 GB + N x 4.5 GB), one converter process with Docling and PaddleOCR per document."""
+    from pathlib import Path
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[3]
+    compose = yaml.safe_load((root / "deploy" / "docker-compose.yml").read_text(encoding="utf-8"))
+    limit = compose["services"]["worker"]["mem_limit"]
+    gigabytes = float(limit.removeprefix("${WORKER_MEM_LIMIT:-").removesuffix("g}"))
+    need = 1.2 * (0.3 + ahead.DEFAULT_PARALLEL_DOCUMENTS * 4.5)
+    assert need <= gigabytes < need + 1
+    example = (root / ".env.example").read_text(encoding="utf-8")
+    assert f"WORKER_MEM_LIMIT={int(gigabytes)}g" in example

@@ -75,7 +75,8 @@ class Driver:
 
 @pytest.fixture
 def world(monkeypatch):
-    source = DataSource(id=uuid.uuid4(), kb_id=uuid.uuid4())
+    # One at a time (320b): these tests state the order of one slice's items one by one.
+    source = DataSource(id=uuid.uuid4(), kb_id=uuid.uuid4(), parallel_documents=1)
     run = SyncRun(
         id=uuid.uuid4(),
         data_source_id=source.id,

@@ -118,6 +118,6 @@ describe("test_320b_parallel_documents", () => {
     }
     expect(T.form.parallelDocumentsHint).not.toBe(M.form.parallelDocumentsHint);
     expect(M.form.parallelDocumentsHint).toMatch(/memory/);
-    expect(T.form.parallelDocumentsHint).toMatch(/bellek/);
+    expect(T.form.parallelDocumentsHint).toMatch(/belle[kğ]/);
   });
 });
