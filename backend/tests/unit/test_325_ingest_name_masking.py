@@ -396,6 +396,7 @@ def test_325_names_tries_is_arqs_own_limit(worker):
 def test_325_ingest_document_fails_with_the_code_on_the_last_try(worker, monkeypatch):
     ctx = _last_try(worker, monkeypatch)
     document = SimpleNamespace(
+        id=uuid.uuid4(),
         status="queued",
         error=None,
         gate1_status=None,
