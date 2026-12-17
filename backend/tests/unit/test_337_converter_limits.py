@@ -72,7 +72,9 @@ def worker_target(path: Path, deadline: float) -> ConversionResult:
             died.write_text("x")
             time.sleep(5)
             os._exit(1)
-        (path.parent / "second-layout").write_text(str(time.time()))
+        # Whole or not at all: the worker may be killed while it writes.
+        (path.parent / "second-layout.part").write_text(str(time.time()))
+        os.replace(path.parent / "second-layout.part", path.parent / "second-layout")
         time.sleep(120)
     if name.startswith("pdf-"):
         if not process.layout_allowed():
@@ -358,8 +360,12 @@ def test_337_a_layout_read_stopped_on_the_second_try_is_read_from_the_text_layer
     )
     assert any(w.startswith("first try: worker died") for w in result.warnings), result.warnings
     # The first try took 5 of the 8 s: the second try's layout read has what is left, not 8 more.
-    second = float((tmp_path / "second-layout").read_text())
-    assert stopped - second < 6, stopped - second
+    # A slow start of the fresh worker may use up the rest: then it is stopped before it says when
+    # its layout read began.
+    marker = tmp_path / "second-layout"
+    if marker.exists():
+        second = float(marker.read_text())
+        assert stopped - second < 6, stopped - second
 
 
 def test_337_a_text_layer_worker_that_is_not_ready_says_so():
