@@ -24,7 +24,13 @@ def configure(app, app_settings):
 
     def apply(**over):
         hosts = ["127.0.0.1", "qdrant", "litellm", "langfuse-web"]
-        settings = app_settings.model_copy(update={"allowed_internal_hosts": hosts, **over})
+        # Only what a test names is configured; the container's own environment does not decide.
+        unset = {"litellm_url": None, "redis_url": None}
+        if "langfuse_host" not in over:  # all three or none (02)
+            unset |= dict.fromkeys(("langfuse_host", "langfuse_public_key", "langfuse_secret_key"))
+        settings = app_settings.model_copy(
+            update={"allowed_internal_hosts": hosts, **unset, **over}
+        )
         app.dependency_overrides[get_settings] = lambda: settings
         return settings
 
@@ -93,6 +99,23 @@ def test_10_7_redis_and_gateway_versions(superadmin, configure):
     assert (row["running"], row["state"]) == (installation.TESTED_VERSIONS["redis"], "same")
 
 
+@pytest.mark.parametrize(
+    ("component", "field", "url"),
+    [
+        ("litellm", "litellm_url", "http://litellm:4000"),
+        ("langfuse", "langfuse_host", "http://langfuse-web:3000"),
+    ],
+)
+def test_10_7_http_services_report_the_tested_version(superadmin, configure, component, field, url):
+    from tests.integration.conftest import _reachable
+
+    if not _reachable(url):
+        pytest.skip(f"{component} is not in this stack")
+    configure(**{field: url})
+    row = _rows(superadmin.get(URL).json())[component]
+    assert (row["running"], row["state"]) == (installation.TESTED_VERSIONS[component], "same"), row
+
+
 def test_10_7_a_different_version_is_a_warning_not_a_failure(superadmin, configure, monkeypatch):
     configure(vector_backend="pgvector")
     monkeypatch.setitem(installation.TESTED_VERSIONS, "postgres", "15")
@@ -124,6 +147,17 @@ def test_10_7_who_may_read_it(make_user, make_project, client_factory, configure
         "SELECT count(*) FROM audit_events WHERE action = 'get_installation' AND outcome = 'denied'"
     ).fetchone()[0]
     assert denied >= 5
+
+
+def test_10_7_read_mode_get_parity(make_user, client_factory, configure):
+    configure(vector_backend="pgvector")
+    answers = []
+    for access in ("read", "edit"):
+        _, email = make_user(superadmin=access)
+        response = client_factory(email).get(URL)
+        answers.append((response.status_code, response.content))
+    assert answers[0] == answers[1]
+    assert answers[0][0] == 200
 
 
 def test_10_7_service_and_impersonation_are_refused(
