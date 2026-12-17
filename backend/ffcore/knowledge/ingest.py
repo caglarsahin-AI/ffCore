@@ -13,6 +13,7 @@ import asyncio
 import atexit
 import functools
 import hashlib
+import itertools
 import logging
 import re
 import threading
@@ -39,7 +40,7 @@ from ffcore.knowledge.chunking import (
 )
 from ffcore.knowledge.convert import pipeline as convert_pipeline
 from ffcore.knowledge.convert.types import CONVERTED, ERROR, TIMEOUT, ConversionResult
-from ffcore.knowledge.convert.workers import Limits, PersistentPool
+from ffcore.knowledge.convert.workers import Limits, PersistentPool, PoolClosed
 from ffcore.knowledge.embed import Embeddings, get_embedder, token_counter
 from ffcore.knowledge.mail_clean import MAIL_METHODS, Cleaned, MailCleaner
 from ffcore.knowledge.normalize import clean_markdown, normalizer_config_id, storable
@@ -111,6 +112,10 @@ _pools: dict[tuple[int, int, Limits, int], PersistentPool] = {}
 # R-339-0001: files converted in parallel threads (320b) read and replace `_pools` one at a time;
 # without it two threads with a new value each make a process and one is left an orphan.
 _pools_lock = threading.Lock()
+# R-339-0002: when each pool key's values were last read (file_settings), in reading order. A
+# file whose value was read before a newer one does not replace the newer pool: no 4-6-4 flip.
+_reads = itertools.count(1)
+_read_at: dict[tuple[int, int, Limits, int], int] = {}
 
 
 def close_pools() -> None:
@@ -137,18 +142,16 @@ def _pool_for(settings: Settings) -> PersistentPool:
     process loads the models again (about a minute, once per change). 320b builds its larger pool
     on this function.
     """
-    timeout = settings.convert_timeout_seconds
-    start_timeout = settings.convert_worker_start_timeout_seconds
-    limits = Limits(
-        settings.convert_memory_limit_mb,
-        settings.convert_cpu_limit_effective,
-        threads=settings.convert_threads,
-    )
-    layout_timeout = settings.convert_layout_timeout_seconds
-    key = (timeout, start_timeout, limits, layout_timeout)
+    key = _pool_key(settings)
+    timeout, start_timeout, limits, layout_timeout = key
     with _pools_lock:
         pool = _pools.get(key)
         replaced = []
+        newer = [k for k in _pools if _read_at.get(k, 0) > _read_at.get(key, 0)]
+        if pool is None and newer:
+            # Read before the value in use now: the newer value wins, this file converts with it.
+            log.info("convert_pool_kept threads=%s newer=%s", limits.threads, newer[0][2].threads)
+            return _pools[newer[0]]
         if pool is None:
             replaced = [_pools.pop(k) for k in [k for k in _pools if k != key]]
             pool = _pools[key] = PersistentPool(
@@ -165,8 +168,35 @@ def _pool_for(settings: Settings) -> PersistentPool:
     return pool
 
 
+def _pool_key(settings: Settings) -> tuple[int, int, Limits, int]:
+    limits = Limits(
+        settings.convert_memory_limit_mb,
+        settings.convert_cpu_limit_effective,
+        threads=settings.convert_threads,
+    )
+    return (
+        settings.convert_timeout_seconds,
+        settings.convert_worker_start_timeout_seconds,
+        limits,
+        settings.convert_layout_timeout_seconds,
+    )
+
+
+def _note_read(settings: Settings) -> None:
+    with _pools_lock:
+        _read_at[_pool_key(settings)] = next(_reads)
+
+
 def convert_bounded(path: Path, filename: str, settings: Settings) -> ConversionResult:
-    """Convert in this process's long-lived worker (timeout kill, models loaded once)."""
+    """Convert in this process's long-lived worker (timeout kill, models loaded once).
+
+    A pool another file's newer value closed between `_pool_for` and `convert` refuses
+    (PoolClosed): the current pool is asked for once more. Closed again, the file fails with
+    convert_pool_closed; no endless retry (R-339-0002)."""
+    try:
+        return _pool_for(settings).convert(path)
+    except PoolClosed:
+        log.info("convert_pool_closed retry=1 threads=%s", settings.convert_threads)
     return _pool_for(settings).convert(path)
 
 
@@ -190,7 +220,9 @@ async def file_settings(session, settings: Settings, convert: Converter) -> Sett
         log.error("convert_threads_unreadable error=%s", type(exc).__name__)
         raise
     log.info("convert_threads value=%s source=%s", threads.value, threads.source)
-    return installation_settings.applied(settings, threads)
+    used = installation_settings.applied(settings, threads)
+    _note_read(used)
+    return used
 
 
 def log_convert_settings(settings: Settings) -> None:
