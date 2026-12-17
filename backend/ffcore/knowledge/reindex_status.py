@@ -8,11 +8,12 @@ that is still at work does not hide a newer one.
 FOLLOWUP-323: the record is also the lock of its knowledge base. While it is queued or running and
 not abandoned, a new request is refused (`reindex_running`); the check and the new record are one
 transaction under the row lock. Other knowledge bases rebuild meanwhile. Abandoned is measured as a
-data source run's (R-323-0001 MAJOR-1, `sources.scheduler`): a rebuild whose slice waits in the
-ingest queue (`waiting`; a queued one waits too) lives as long as arq keeps its message; one at work
-until arq has stopped its slice for sure. A job whose record was overtaken stops (`superseded`, a
-warning), so two rebuilds do not work on one knowledge base. A cancel ends a waiting rebuild, and an
-abandoned one, at once; one at work stops after its current document (`cancel_requested`).
+data source run's (R-323-0001 MAJOR-1): a rebuild whose slice waits in the ingest queue (`waiting`;
+a queued one, and one whose worker shut down, wait too) lives as long as arq keeps its message
+(`jobs.WAITING_ABANDON_AFTER`); one at work until arq has stopped its slice for sure. A job whose
+record was overtaken stops (`superseded`, a warning), so two rebuilds do not work on one knowledge
+base. A cancel ends a waiting rebuild, and an abandoned one, at once; one at work stops after its
+current document (`cancel_requested`).
 """
 
 import asyncio
@@ -27,7 +28,6 @@ from sqlalchemy.exc import SQLAlchemyError
 from ffcore.core import db
 from ffcore.knowledge import ingest, jobs
 from ffcore.models.knowledge import KnowledgeBase
-from ffcore.sources.scheduler import WAITING_ABANDON_AFTER
 
 log = logging.getLogger("ffcore.knowledge.reindex_status")
 
@@ -35,8 +35,8 @@ PROGRESS_S = 5  # the counters are written at most this often
 # A slice at work writes between documents. arq stops it after the job timeout at the latest and
 # `stopped()` then writes `failed`; without a write this long past that, its worker is gone.
 RUNNING_ABANDON_AFTER = timedelta(seconds=jobs.INGEST_JOB_TIMEOUT_S + 600)
-# A waiting slice lives as long as arq keeps its message in the queue: `WAITING_ABANDON_AFTER`,
-# the data source runs' constant (imported above).
+# A waiting slice lives as long as arq keeps its message in the queue, as a data source run's.
+WAITING_ABANDON_AFTER = jobs.WAITING_ABANDON_AFTER
 ACTIVE = ("queued", "running")
 
 
@@ -240,12 +240,17 @@ class Tracker:
 
     async def stopped(self, exc: BaseException) -> None:
         """The job ends with an error. A worker that shuts down is no error: arq runs the job
-        again. The error itself is raised by the caller, also when this cannot be written."""
+        again, so the slice waits in the queue as one whose rest was put back (R-323-0002). The
+        error itself is raised by the caller, also when this cannot be written."""
         code = getattr(exc, "code", None) or type(exc).__name__
         if isinstance(exc, SQLAlchemyError):
             code = "database_error"  # its own `code` is a page of SQLAlchemy's manual
         if isinstance(exc, asyncio.CancelledError):
             if time.monotonic() - self.began < jobs.INGEST_JOB_TIMEOUT_S - 5:
+                try:
+                    await self.waits()
+                except Exception:
+                    log.exception("reindex_status_not_written kb=%s", self.kb_id)
                 return
             code = "run_timeout"
         if (report := getattr(exc, "report", None)) is not None:

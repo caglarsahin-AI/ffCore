@@ -18,6 +18,7 @@ from sqlalchemy import and_, func, or_, select
 
 from ffcore.core import db
 from ffcore.core.config import Settings, get_settings
+from ffcore.knowledge import jobs
 from ffcore.models.sources import DataSource, SyncRun
 from ffcore.sources import engine, schedule
 from ffcore.sources.base import SourceError
@@ -27,9 +28,8 @@ log = logging.getLogger("ffcore.sources.scheduler")
 # A first full sync of a large space takes hours (plan/16); the job may run this long.
 JOB_TIMEOUT_S = 12 * 3600
 ABANDON_AFTER = timedelta(seconds=JOB_TIMEOUT_S + 3600)
-# A run that waits between two slices is alive as long as its message: arq keeps one for 24 hours
-# in the queue and then drops it (16-6 r1).
-WAITING_ABANDON_AFTER = timedelta(hours=25)
+# A run that waits between two slices is alive as long as its message in the ingest queue.
+WAITING_ABANDON_AFTER = jobs.WAITING_ABANDON_AFTER
 SCHEDULE_ACTOR = "system:schedule"
 SIGN_IN_REFUSED = "source_auth_failed"
 

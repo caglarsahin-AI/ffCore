@@ -853,7 +853,8 @@
       "locked": "Bu bilgi tabanında bir yeniden üretim sırada ya da sürüyor. Bitmesini bekleyin ya da iptal edin.",
       "cancel": "Yeniden üretimi iptal et",
       "cancelRequested": "İptal istendi: yeniden üretim, üzerinde çalıştığı belge bitince durur.",
-      "stale": "10 dakikadır hareket yok. Worker uzun bir belgeyle ya da başka bir işle meşgul olabilir veya durmuş olabilir.",
+      "stale": "10 dakikadır hareket yok. Yeniden üretim, ingest kuyruğunu yüklemeler ve veri kaynaklarıyla paylaşır: büyük olasılıkla kuyrukta sırasını bekliyor ya da uzun bir belge üzerinde çalışıyor. Bitene kadar yerini korur.",
+      "abandoned": "Çok uzun süredir hareket yok: yeniden üretim durmuş sayılıyor. Yeniden üret düğmesi yeniden açık; bu kaydı kapatmak için iptal edin.",
       "scope": "Belgeler",
       "scopes": {
         "silverFull": "Tüm belgeler",

@@ -853,7 +853,8 @@
       "locked": "A rebuild of this knowledge base is queued or running. Wait for it to finish or cancel it.",
       "cancel": "Cancel rebuild",
       "cancelRequested": "Cancel requested: the rebuild stops after the document at work.",
-      "stale": "No activity for 10 minutes. The worker may be busy with a long document or another job, or it may have stopped.",
+      "stale": "No activity for 10 minutes. The rebuild is likely waiting for its turn in the ingest queue, which it shares with uploads and data sources, or working on a long document. It keeps its place until it ends.",
+      "abandoned": "No sign of life for too long: the rebuild is taken as stopped. Rebuild is open again; cancel this one to close its record.",
       "scope": "Documents",
       "scopes": {
         "silverFull": "All documents",
