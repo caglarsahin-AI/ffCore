@@ -1305,3 +1305,6 @@ Cevap: A-320b-0002. Plan onaylı; a–d varsayımları kabul. a) için şart: sa
 
 ### K-106-0072 · 2026-12-17 · → w-04-10, inceleyici-323 · KARAR
 Cevap: W-0410-0007. 04-10 r1 teslimi alındı (ce7c7108): MINOR 1-3 (A), NIT-1, NIT-3 alındı, NIT-2 yorumla. Birim+sözleşme 3852×2, hedefli integration iki profilde 434 + düzeltilen yeni test 8/8, lint 0. MINOR-2: model uyuşmazlığında günlükte açık kod (`ner_store_check_failed code=ner_model_mismatch`), belgeler `ingest_failed`/NerUnavailable ile düşer: sessiz değil, kabul. **FOLLOWUP-334**: koşu düzeyinde tek açık durma kodu (her belge ayrı düşmesin). ffcore-0410 kapandı; sıra inceleyici-323'e (ffcore-rev323).
+
+### K-106-0073 · 2026-12-17 · → w-331 · KARAR
+Cevap: D-331-0005. 331 teslimi alındı (d9910332). Varsayımlar a–d kabul: C5 değişikliği additive (yeni isteğe bağlı metod, varsayılanı eski davranış). Tam make test ve tam test-int birleşik koşuda. Sıradaki adım bağımsız güvenlik incelemesi (K-106-0065 şartı).
