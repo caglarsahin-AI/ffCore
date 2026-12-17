@@ -8,12 +8,16 @@ if anything.
 
 - **Changed:** while a rebuild of a knowledge base is queued or running, **Rebuild** is closed and
   says why; `POST …/reindex` and `make reindex` refuse a second one (409 `reindex_running`, exit 2).
-  Other knowledge bases rebuild meanwhile. A rebuild that showed no sign of life for 10 minutes no
-  longer blocks.
-- **New:** **Cancel rebuild** and `POST …/reindex/cancel`. A queued rebuild ends at once, a running
-  one after the document at work; the state is `cancelled` (`ReindexStatus.status`, additive, with
-  `cancel_requested`). Documents done stay rebuilt, the rest keep their earlier layer.
-- **To do:** nothing; no migration and no new environment key.
+  Other knowledge bases rebuild meanwhile. A rebuild waiting in the ingest queue holds the lock for
+  25 hours, one at work for the job timeout and 10 minutes, as a data source run; `locked` (new in
+  `ReindexStatus`, additive) says whether it holds.
+- **New:** **Cancel rebuild** and `POST …/reindex/cancel`. A queued or waiting rebuild ends at
+  once, one at work after the document at work; the state is `cancelled` (`ReindexStatus.status`,
+  additive, with `cancel_requested`). Documents done stay rebuilt, the rest keep their earlier
+  layer.
+- **To do:** a client that reads `last_reindex.status` as a closed set learns the new value
+  `cancelled`, and one that starts rebuilds handles 409 `reindex_running` (wait, or cancel). No
+  migration and no new environment key.
 
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
 
