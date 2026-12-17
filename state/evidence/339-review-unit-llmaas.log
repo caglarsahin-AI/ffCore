@@ -1,0 +1,31 @@
+.............................F.......................................... [ 85%]
+............                                                             [100%]
+=================================== FAILURES ===================================
+_____________ test_337_worker_start_up_logs_the_converter_settings _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fdfc5e336b0>
+
+    def test_337_worker_start_up_logs_the_converter_settings(monkeypatch):
+>       from ffcore.knowledge import ingest, worker
+
+tests/unit/test_337_converter_limits.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ffcore/knowledge/worker.py:191: in <module>
+    class WorkerSettings:
+ffcore/knowledge/worker.py:198: in WorkerSettings
+    redis_settings = _redis_settings()
+                     ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _redis_settings():
+        from arq.connections import RedisSettings
+    
+        url = get_settings().redis_url
+        if url is None:
+>           raise RuntimeError("REDIS_URL is not set; the ingest worker needs Redis")
+E           RuntimeError: REDIS_URL is not set; the ingest worker needs Redis
+
+ffcore/knowledge/worker.py:161: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_337_converter_limits.py::test_337_worker_start_up_logs_the_converter_settings
+1 failed, 83 passed, 6 deselected in 37.86s

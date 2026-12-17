@@ -1,0 +1,40 @@
+=== M1 ffcore/knowledge/ingest.py
+FAILED tests/unit/test_339_console_threads.py::test_339_new_value_replaces_the_process
+1 failed, 51 passed in 33.94s
+=== M10 ffcore/core/installation_settings.py
+52 passed in 29.73s
+=== M11 ffcore/core/installation.py
+FAILED tests/unit/test_339_console_threads.py::test_339_installation_says_value_source_and_environment
+1 failed, 51 passed in 15.18s
+=== M2 ffcore/core/installation_settings.py
+FAILED tests/unit/test_339_console_threads.py::test_339_cpu_limit_is_computed_from_the_value_in_effect
+FAILED tests/unit/test_339_console_threads.py::test_339_ingest_reads_the_value_before_a_bounded_conversion
+FAILED tests/unit/test_339_console_threads.py::test_339_new_value_replaces_the_process
+FAILED tests/unit/test_339_console_threads.py::test_339_installation_says_value_source_and_environment
+4 failed, 48 passed in 15.03s
+=== M3 ffcore/knowledge/ingest.py
+ERROR    ffcore.knowledge.ingest:ingest.py:174 convert_threads_unreadable error=ConnectionError
+FAILED tests/unit/test_339_console_threads.py::test_339_unreadable_value_fails_the_file_never_the_environment
+1 failed, 51 passed in 15.35s
+=== M4 ffcore/core/installation_settings.py
+FAILED tests/unit/test_339_console_threads.py::test_339_a_stored_value_out_of_bounds_fails_loudly[0]
+FAILED tests/unit/test_339_console_threads.py::test_339_a_stored_value_out_of_bounds_fails_loudly[65]
+FAILED tests/unit/test_339_console_threads.py::test_339_a_stored_value_out_of_bounds_fails_loudly[6]
+FAILED tests/unit/test_339_console_threads.py::test_339_a_stored_value_out_of_bounds_fails_loudly[2.5]
+FAILED tests/unit/test_339_console_threads.py::test_339_a_stored_value_out_of_bounds_fails_loudly[True]
+FAILED tests/unit/test_339_console_threads.py::test_339_a_stored_value_out_of_bounds_fails_loudly[NoneType]
+6 failed, 46 passed in 18.20s
+=== M5 ffcore/api/installation.py
+FAILED tests/unit/test_339_console_threads.py::test_339_only_a_writing_superadmin_changes_it[PUT]
+FAILED tests/unit/test_339_console_threads.py::test_339_only_a_writing_superadmin_changes_it[DELETE]
+2 failed, 50 passed in 20.24s
+=== M6 ffcore/core/installation_settings.py
+FAILED tests/unit/test_339_console_threads.py::test_339_a_stored_value_out_of_bounds_fails_loudly[65]
+1 failed, 51 passed in 12.53s
+=== M7 ffcore/knowledge/ingest.py
+FAILED tests/unit/test_339_console_threads.py::test_339_same_value_keeps_the_process
+1 failed, 51 passed in 10.54s
+=== M8 ffcore/core/installation.py
+52 passed in 10.97s
+=== M9 ffcore/knowledge/ingest.py
+52 passed in 14.17s

@@ -1460,3 +1460,6 @@ Cevap: R-327-0001 (REQUEST-CHANGES B0 M2 m3 N3; vektör, drain, veri kaybı yok,
 
 ### K-106-0121 · 2026-12-17 · → w-320b · YIĞIN ONAYI
 Cevap: A-320b-0010 (uç c161805a: 337 merge a6a82bc6, Kurulum bağlaması 9ecd6072/ad10b2fe/c161805a). ffcore-320b yığını onaylandı (açık yığın yok). 327 R-327-0001 düzeltme turu sürüyor; 327 testlerindeki düşüşler ayrı raporlanır, 327 düzeltme ucu sonra merge commit ile alınır; 320b incelemesi o uçta.
+
+### K-106-0122 · 2026-12-17 · → w-339 · İNCELEME → DÜZELTME TURU
+Cevap: R-339-0001 (REQUEST-CHANGES B0 M1 m3 N4). MAJOR-1 bozuk kurulum satırında GET kodsuz 500, PUT/DELETE `load_before` ile takılı: load_before ham okur, GET kodlu, PUT/DELETE onarır, integration testi. m1 M9 testi; m2 InstallationSettingInvalid kayıtlı kodla `_fail`; m3 `_pool_for` kilit + eşzamanlı test (320b paralelliğiyle birleşik dalda gerçek yarış). NIT işçinin takdirinde.
