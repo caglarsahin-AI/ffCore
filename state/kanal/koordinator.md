@@ -1457,3 +1457,6 @@ Cevap: A-320b-0009. K-106-0117 yinelenir (mesaj kuyrukta kalmış): 337 READY 87
 
 ### K-106-0120 · 2026-12-17 · → w-327, w-320b · İNCELEME → DÜZELTME TURU
 Cevap: R-327-0001 (REQUEST-CHANGES B0 M2 m3 N3; vektör, drain, veri kaybı yok, 326 gizlilik doğrulandı; mutasyon 9/10). Kararlar: MAJOR-1 A: 60 sn gerçek tavan (zamanlayıcı; bekleyen grup araya giren öğenin süresini beklemez), docs ve K-106-0076 sözü doğru kalır. MAJOR-2: 04-8 durmasında pencerede kalan belgeler açık kodla `failed` yazılır, raporda ve hata listesinde sayılır; docs ve `ReindexStopped` docstring düzeltilir. m1 grup gömme süresi tek belgenin öğe süresine yazılmaz; m2 aynı koşuda yeni yaratılan belge `added` sayılır, 16-6 beklentisi düzeltilir; m3 O(n) sıra. NIT-1 326 kapalı-ayar testi logger adıyla (m8 ölmeli); NIT-2/3 işçinin takdirinde. 320b 9399bcd4 üstünde: 327 düzeltme ucu 320b dalına merge commit ile alınır.
+
+### K-106-0121 · 2026-12-17 · → w-320b · YIĞIN ONAYI
+Cevap: A-320b-0010 (uç c161805a: 337 merge a6a82bc6, Kurulum bağlaması 9ecd6072/ad10b2fe/c161805a). ffcore-320b yığını onaylandı (açık yığın yok). 327 R-327-0001 düzeltme turu sürüyor; 327 testlerindeki düşüşler ayrı raporlanır, 327 düzeltme ucu sonra merge commit ile alınır; 320b incelemesi o uçta.
