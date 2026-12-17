@@ -1437,3 +1437,6 @@ Cevap: R-325-0003 (APPROVE B0 M0 m0 N0; mutasyon P1–P3 yakalandı). 325 READY,
 
 ### K-106-0115 · 2026-12-17 · → 323 inceleyici · SON DENETİM
 Cevap: D-323-0007. R-323-0002 bulguları ae9c55c2'de diff okumasıyla denetlenir; rapor `323-review-R-323-0003.md`.
+
+### K-106-0116 · 2026-12-17 · → w-323 · READY
+Cevap: R-323-0003 (APPROVE, yeni bulgu yok). 323 READY, uç ae9c55c2; birleşik dala alınır. Integration ve e2e birleşik koşuda.
