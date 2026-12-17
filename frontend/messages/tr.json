@@ -971,7 +971,8 @@
       "threadsEnvironment": "ortam değeri (CONVERT_THREADS): {value}",
       "threadsSources": {
         "console": "konsolda ayarlı",
-        "environment": "ortamdan"
+        "environment": "ortamdan",
+        "invalid": "kayıtlı değer reddedildi"
       },
       "edit": "Yeni iş parçacığı sayısı",
       "save": "Kaydet",
@@ -994,7 +995,8 @@
       "totalValue": "{documents} × {threads} = {total} / {cores}",
       "over": "{cores} çekirdek için {total} dönüştürücü iş parçacığı: dönüştürmeler birbirini yavaşlatır. İş parçacığı sayısını düşürün.",
       "coresInfo": "Çekirdek: backend konteynerinin bu makinede gördüğü sayı; yalnız bilgi, hiçbir değer buna göre seçilmez. Ingest worker konteyneri farklı sınırlanmış olabilir.",
-      "change": "İş parçacığı sayısını burada yalnız yazma yetkili süper yönetici değiştirir. Diğer değerleri operatör .env dosyasında ayarlar, backend ve worker'ı yeniden başlatır. Adımlar: docs/bilgi-tabani.md, \"Dönüştürücü sınırları\"."
+      "change": "İş parçacığı sayısını burada yalnız yazma yetkili süper yönetici değiştirir. Diğer değerleri operatör .env dosyasında ayarlar, backend ve worker'ı yeniden başlatır. Adımlar: docs/bilgi-tabani.md, \"Dönüştürücü sınırları\".",
+      "invalid": "Kayıtlı iş parçacığı sayısı {stored} reddedildi ({code}): yazma yetkili süper yönetici burada bir değer kaydedene ya da ortam değerine dönene kadar her dosya düşer."
     }
   },
   "Tools": {

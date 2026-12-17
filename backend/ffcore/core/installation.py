@@ -35,7 +35,7 @@ from ffcore.core.installation_schemas import (
     VectorStoreState,
     VersionReason,
 )
-from ffcore.core.installation_settings import CONVERT_THREADS_MAX, Threads, applied
+from ffcore.core.installation_settings import CONVERT_THREADS_MAX, INVALID, Threads, applied
 
 log = logging.getLogger("ffcore.installation")
 
@@ -256,6 +256,8 @@ def conversion_out(
     return ConversionSettings(
         threads=settings.convert_threads,
         threads_source=threads.source,
+        threads_stored=threads.stored,
+        threads_error=INVALID if threads.source == "invalid" else None,
         threads_environment=threads.environment,
         threads_max=CONVERT_THREADS_MAX,
         cpu_limit_seconds=settings.convert_cpu_limit_effective,

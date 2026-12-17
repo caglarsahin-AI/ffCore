@@ -971,7 +971,8 @@
       "threadsEnvironment": "environment value (CONVERT_THREADS): {value}",
       "threadsSources": {
         "console": "set in the console",
-        "environment": "from the environment"
+        "environment": "from the environment",
+        "invalid": "stored value refused"
       },
       "edit": "New thread count",
       "save": "Save",
@@ -994,7 +995,8 @@
       "totalValue": "{documents} × {threads} = {total} / {cores}",
       "over": "{total} converter threads for {cores} cores: conversions slow each other down. Lower the thread count.",
       "coresInfo": "Cores: what the backend container sees on this machine; information only, nothing is chosen from it. The ingest worker's container may be limited differently.",
-      "change": "Only a superadmin with write access changes the thread count here. The other values are set by the operator in .env, with a restart of the backend and the worker. Steps: docs/bilgi-tabani.md, \"Converter limits\"."
+      "change": "Only a superadmin with write access changes the thread count here. The other values are set by the operator in .env, with a restart of the backend and the worker. Steps: docs/bilgi-tabani.md, \"Converter limits\".",
+      "invalid": "The stored thread count {stored} is refused ({code}): every file fails until a superadmin with write access saves a value here or returns to the environment's value."
     }
   },
   "Tools": {

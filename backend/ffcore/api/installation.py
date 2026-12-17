@@ -31,14 +31,16 @@ THREADS = "/installation/conversion/threads"
 )
 async def get_installation(actor: Reader, settings: SettingsDep, session: SessionDep):
     """Superadmin, or administrator of at least one project. 200 also when a service does not
-    answer: its line says so. Only the converter's thread count can be changed (PUT below)."""
-    threads = await installation_settings.convert_threads(session, settings)
+    answer: its line says so. Only the converter's thread count can be changed (PUT below). A
+    stored value the worker refuses is said in the conversion section (source `invalid`, code
+    installation_setting_invalid), never a failed page: the writer repairs it here."""
+    threads = await installation_settings.convert_threads_shown(session, settings)
     return await read_installation(settings, threads)
 
 
 async def _threads_before(session, settings, **_):
-    threads = await installation_settings.convert_threads(session, settings)
-    return installation_settings.out(threads)
+    """Unvalidated (R-339-0001): PUT and DELETE also overwrite or remove an invalid row."""
+    return await installation_settings.stored_raw(session, settings)
 
 
 @router.put(

@@ -15,6 +15,7 @@ import functools
 import hashlib
 import logging
 import re
+import threading
 import time
 import uuid
 from collections import Counter
@@ -107,14 +108,19 @@ Converter = Callable[[Path, str, Settings], ConversionResult]
 
 
 _pools: dict[tuple[int, int, Limits, int], PersistentPool] = {}
+# R-339-0001: files converted in parallel threads (320b) read and replace `_pools` one at a time;
+# without it two threads with a new value each make a process and one is left an orphan.
+_pools_lock = threading.Lock()
 
 
 def close_pools() -> None:
     """Stop the long-lived converter processes (registered at exit: they are not daemons, so
     an exiting interpreter would otherwise wait for them forever)."""
-    for pool in list(_pools.values()):
+    with _pools_lock:
+        pools = list(_pools.values())
+        _pools.clear()
+    for pool in pools:
         pool.close()
-    _pools.clear()
 
 
 atexit.register(close_pools)
@@ -124,10 +130,12 @@ def _pool_for(settings: Settings) -> PersistentPool:
     """This process's converter pool for these values; the one place a pool is made or replaced.
 
     FOLLOWUP-339: the thread count can change between files (the console value), and with it the
-    CPU limit. A pool for other values is closed first: its lock waits for a file it is still
-    converting, so that file finishes with the value it started with, and only one converter
-    process with its models loaded is kept. The new process loads the models again (about a
-    minute, once per change). 320b builds its larger pool on this function.
+    CPU limit. A pool for other values is taken out and closed: its lock waits for a file it is
+    still converting, so that file finishes with the value it started with, and only one
+    converter process with its models loaded is kept. The dictionary is read and changed under
+    `_pools_lock`; the close waits outside it, so other files are not held (R-339-0001). The new
+    process loads the models again (about a minute, once per change). 320b builds its larger pool
+    on this function.
     """
     timeout = settings.convert_timeout_seconds
     start_timeout = settings.convert_worker_start_timeout_seconds
@@ -138,19 +146,22 @@ def _pool_for(settings: Settings) -> PersistentPool:
     )
     layout_timeout = settings.convert_layout_timeout_seconds
     key = (timeout, start_timeout, limits, layout_timeout)
-    pool = _pools.get(key)
-    if pool is None:
-        for old in [k for k in _pools if k != key]:
-            log.info("convert_pool_replaced threads=%s", settings.convert_threads)
-            _pools.pop(old).close()
-        pool = _pools[key] = PersistentPool(
-            timeout=timeout,
-            name="ingest",
-            target=convert_pipeline.CONVERT_TARGET,
-            limits=limits,
-            start_timeout=start_timeout,
-            layout_timeout=layout_timeout,
-        )
+    with _pools_lock:
+        pool = _pools.get(key)
+        replaced = []
+        if pool is None:
+            replaced = [_pools.pop(k) for k in [k for k in _pools if k != key]]
+            pool = _pools[key] = PersistentPool(
+                timeout=timeout,
+                name="ingest",
+                target=convert_pipeline.CONVERT_TARGET,
+                limits=limits,
+                start_timeout=start_timeout,
+                layout_timeout=layout_timeout,
+            )
+    for old in replaced:
+        log.info("convert_pool_replaced threads=%s", settings.convert_threads)
+        old.close()
     return pool
 
 
@@ -165,11 +176,16 @@ async def file_settings(session, settings: Settings, convert: Converter) -> Sett
 
     Only the bounded converter has a thread count to set; convert_inline and test converters run
     in this process and read nothing. A value that cannot be read fails the file loudly: the
-    environment's value is not used instead, it is not what the administrator chose."""
+    environment's value is not used instead, it is not what the administrator chose. An invalid
+    stored value (installation_setting_invalid) is logged with its reason; the callers record
+    it on the document or attachment. A database that does not answer is raised as it is."""
     if convert is not convert_bounded:
         return settings
     try:
         threads = await installation_settings.convert_threads(session, settings)
+    except installation_settings.InstallationSettingInvalid as exc:
+        log.error("%s", exc)
+        raise
     except Exception as exc:
         log.error("convert_threads_unreadable error=%s", type(exc).__name__)
         raise
@@ -246,6 +262,7 @@ def _raw_name(filename: str) -> str:
 
 # An attachment not started because its document's attachments used up jobs.ATTACHMENTS_S.
 ATTACHMENT_BUDGET = "attachment_budget"
+INSTALLATION_SETTING_INVALID = installation_settings.INVALID
 
 # A run stops after this many documents in a row that failed because of the vector store or the
 # embedding service: the next ones would only fail the same way (BUG-299).
@@ -627,7 +644,14 @@ async def _attachment_texts(
             attachment.gate2_status, attachment.gate2_reason = "skipped", ATTACHMENT_BUDGET
             log.error("attachment document=%s n=%d code=%s", document.id, n, ATTACHMENT_BUDGET)
             continue
-        used = await file_settings(session, settings, convert)
+        try:
+            used = await file_settings(session, settings, convert)
+        except installation_settings.InstallationSettingInvalid:
+            attachment.gate2_status, attachment.gate2_reason = (
+                "skipped",
+                INSTALLATION_SETTING_INVALID,
+            )
+            continue
         # In a thread: the job limit, a cancel and the worker's shutdown are heard meanwhile.
         result = await asyncio.to_thread(convert, path, name, used)
         attachment.convert_engine = result.method
@@ -743,7 +767,15 @@ async def ingest_document(
         raw = Path(document.raw_path)
         document.status, document.error = "converting", None
         started = time.monotonic()
-        used = await file_settings(session, settings, convert)
+        try:
+            used = await file_settings(session, settings, convert)
+        except installation_settings.InstallationSettingInvalid as exc:
+            # A configuration error, the same for every file: not the document's fault.
+            report = _fail(
+                document, "failed", INSTALLATION_SETTING_INVALID, str(exc), infrastructure=True
+            )
+            await session.commit()
+            return report
         result = await asyncio.to_thread(convert, raw, document.filename, used)
         document.convert_engine = result.method
         document.convert_seconds = round(time.monotonic() - started, 3)

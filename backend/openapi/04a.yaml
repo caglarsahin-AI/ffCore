@@ -1093,7 +1093,11 @@ paths:
       description: 'Superadmin, or administrator of at least one project. 200 also when a service does
         not
 
-        answer: its line says so. Only the converter''s thread count can be changed (PUT below).'
+        answer: its line says so. Only the converter''s thread count can be changed (PUT below). A
+
+        stored value the worker refuses is said in the conversion section (source `invalid`, code
+
+        installation_setting_invalid), never a failed page: the writer repairs it here.'
       operationId: get_installation_api_v1_installation_get
       responses:
         '200':
@@ -1450,14 +1454,31 @@ components:
         threads:
           type: integer
           title: Threads
-          description: Threads of one converter process in effect for the next file.
+          description: Threads of one converter process in effect for the next file; with threads_source
+            `invalid`, the environment's value, for reference only.
         threads_source:
           type: string
           enum:
           - console
           - environment
+          - invalid
           title: Threads Source
-          description: 'console: saved on the Installation page; environment: CONVERT_THREADS.'
+          description: 'console: saved on the Installation page; environment: CONVERT_THREADS; invalid:
+            the stored value is refused and every file fails until it is saved again or the environment''s
+            value is restored (R-339-0001).'
+        threads_stored:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Threads Stored
+          description: 'With `invalid`: the stored value as JSON text.'
+        threads_error:
+          anyOf:
+          - type: string
+            const: installation_setting_invalid
+          - type: 'null'
+          title: Threads Error
+          description: 'With `invalid`: the code the files fail with.'
         threads_environment:
           type: integer
           title: Threads Environment

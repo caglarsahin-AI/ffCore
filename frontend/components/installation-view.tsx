@@ -168,6 +168,11 @@ function ConversionSection({ conversion }: { conversion: ConversionSettings }) {
           </dd>
         </div>
       </dl>
+      {conversion.threads_source === "invalid" && (
+        <p className="text-sm font-medium text-destructive" role="alert" data-testid="conversion-invalid">
+          {t("invalid", { stored: conversion.threads_stored ?? "", code: conversion.threads_error ?? "" })}
+        </p>
+      )}
       {conversion.over_cores && (
         <p className="text-sm font-medium text-destructive" role="alert" data-testid="conversion-over">
           {t("over", { total: conversion.threads_total, cores: conversion.cores })}
@@ -238,7 +243,7 @@ function ThreadsEditor({ conversion }: { conversion: ConversionSettings }) {
         <Button type="submit" disabled={!valid || pending}>
           {t("save")}
         </Button>
-        {conversion.threads_source === "console" && (
+        {conversion.threads_source !== "environment" && (
           <Button type="button" variant="outline" disabled={pending} onClick={() => void run(() => reset.mutateAsync())}>
             {t("reset")}
           </Button>

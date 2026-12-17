@@ -197,7 +197,9 @@ export interface paths {
         /**
          * Vector store in use, versions and models
          * @description Superadmin, or administrator of at least one project. 200 also when a service does not
-         *     answer: its line says so. Only the converter's thread count can be changed (PUT below).
+         *     answer: its line says so. Only the converter's thread count can be changed (PUT below). A
+         *     stored value the worker refuses is said in the conversion section (source `invalid`, code
+         *     installation_setting_invalid), never a failed page: the writer repairs it here.
          */
         get: operations["get_installation_api_v1_installation_get"];
         put?: never;
@@ -355,15 +357,25 @@ export interface components {
         ConversionSettings: {
             /**
              * Threads
-             * @description Threads of one converter process in effect for the next file.
+             * @description Threads of one converter process in effect for the next file; with threads_source `invalid`, the environment's value, for reference only.
              */
             threads: number;
             /**
              * Threads Source
-             * @description console: saved on the Installation page; environment: CONVERT_THREADS.
+             * @description console: saved on the Installation page; environment: CONVERT_THREADS; invalid: the stored value is refused and every file fails until it is saved again or the environment's value is restored (R-339-0001).
              * @enum {string}
              */
-            threads_source: "console" | "environment";
+            threads_source: "console" | "environment" | "invalid";
+            /**
+             * Threads Stored
+             * @description With `invalid`: the stored value as JSON text.
+             */
+            threads_stored?: string | null;
+            /**
+             * Threads Error
+             * @description With `invalid`: the code the files fail with.
+             */
+            threads_error?: "installation_setting_invalid" | null;
             /**
              * Threads Environment
              * @description CONVERT_THREADS, what counts without a console value.

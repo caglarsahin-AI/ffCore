@@ -57,10 +57,19 @@ class ConversionSettings(BaseModel):
     only, from the environment."""
 
     threads: int = Field(
-        description="Threads of one converter process in effect for the next file."
+        description="Threads of one converter process in effect for the next file; with "
+        "threads_source `invalid`, the environment's value, for reference only."
     )
-    threads_source: Literal["console", "environment"] = Field(
-        description="console: saved on the Installation page; environment: CONVERT_THREADS."
+    threads_source: Literal["console", "environment", "invalid"] = Field(
+        description="console: saved on the Installation page; environment: CONVERT_THREADS; "
+        "invalid: the stored value is refused and every file fails until it is saved again or "
+        "the environment's value is restored (R-339-0001)."
+    )
+    threads_stored: str | None = Field(
+        default=None, description="With `invalid`: the stored value as JSON text."
+    )
+    threads_error: Literal["installation_setting_invalid"] | None = Field(
+        default=None, description="With `invalid`: the code the files fail with."
     )
     threads_environment: int = Field(
         description="CONVERT_THREADS, what counts without a console value."

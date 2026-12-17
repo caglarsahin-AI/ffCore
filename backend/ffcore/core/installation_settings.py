@@ -8,9 +8,12 @@ finishes with the value it started with. The CPU limit is not stored: unless
 CONVERT_CPU_LIMIT_SECONDS is set it is computed from the value in effect (Settings, 337's rule).
 
 A stored value that is not a whole number within 1..CONVERT_THREADS_MAX (a row changed by hand)
-is an error, never a reason to fall back to the environment.
+is an error, never a reason to fall back to the environment: every file fails with
+installation_setting_invalid. The Installation page stays up and says it (source `invalid`), and
+the console's PUT and DELETE overwrite or remove such a row (R-339-0001).
 """
 
+import json
 from dataclasses import dataclass
 from typing import Literal
 
@@ -31,6 +34,9 @@ EDITABLE = frozenset({CONVERT_THREADS})
 CONVERT_THREADS_MAX = 64
 
 Source = Literal["console", "environment"]
+# `invalid`: only on the Installation page, for a stored value the worker refuses.
+Shown = Literal["console", "environment", "invalid"]
+INVALID = "installation_setting_invalid"
 
 
 class InstallationSettingInvalid(ValueError):
@@ -40,8 +46,10 @@ class InstallationSettingInvalid(ValueError):
 @dataclass(frozen=True)
 class Threads:
     value: int
-    source: Source
+    source: Shown
     environment: int
+    # The stored value as JSON text, when it is invalid.
+    stored: str | None = None
 
 
 class ConvertThreadsIn(BaseModel):
@@ -69,9 +77,10 @@ def _valid(value) -> int:
         or not 1 <= value <= CONVERT_THREADS_MAX
     ):
         raise InstallationSettingInvalid(
-            f"installation_setting_invalid: {CONVERT_THREADS} is {value!r}, not a whole number "
-            f"within 1..{CONVERT_THREADS_MAX}; save it again on the Installation page or delete "
-            "the row to use CONVERT_THREADS"
+            f"{INVALID}: {CONVERT_THREADS} is {value!r}, not a whole number within "
+            f"1..{CONVERT_THREADS_MAX}; every file fails until a superadmin with write access "
+            "saves a value or returns to the environment's value on the Installation page "
+            "(PUT or DELETE /api/v1/installation/conversion/threads)"
         )
     return value
 
@@ -83,6 +92,27 @@ async def convert_threads(session: AsyncSession, settings: Settings) -> Threads:
     if row is None:
         return Threads(environment, "environment", environment)
     return Threads(_valid(row.value), "console", environment)
+
+
+async def convert_threads_shown(session: AsyncSession, settings: Settings) -> Threads:
+    """For the Installation page: an invalid stored value is said (source `invalid`, the stored
+    value, the environment's for reference), so the page stays up and the value can be repaired."""
+    try:
+        return await convert_threads(session, settings)
+    except InstallationSettingInvalid:
+        row = await session.get(InstallationSetting, CONVERT_THREADS)
+        environment = settings.convert_threads
+        return Threads(environment, "invalid", environment, stored=json.dumps(row.value))
+
+
+async def stored_raw(session: AsyncSession, settings: Settings) -> dict:
+    """The audit's before state of a change: the row as stored, unvalidated, so a change can
+    overwrite or remove a value the worker refuses; the old value stays visible in the audit."""
+    environment = settings.convert_threads
+    row = await session.get(InstallationSetting, CONVERT_THREADS)
+    if row is None:
+        return {"threads": environment, "source": "environment", "environment": environment}
+    return {"threads": row.value, "source": "console", "environment": environment}
 
 
 def applied(settings: Settings, threads: Threads) -> Settings:
