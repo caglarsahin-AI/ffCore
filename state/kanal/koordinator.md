@@ -1383,3 +1383,6 @@ Cevap: A-320b-0004. (1) ve (2) onaylı. Sıra: main'e paket merge'ü sürüm ön
 
 ### K-106-0098 · 2026-12-17 · → w-320b · KARAR
 Cevap: A-320b-0005. A: 9399bcd4'ten başla. 327 son integration koşusunda; o uç büyük olasılıkla teslim ucudur, inceleme düzeltmesi gelirse merge commit ile alınır. Görevdeki "327 teslim etmeden kod yok" kuralı bu kararla kalkar.
+
+### K-106-0099 · 2026-12-17 · → w-337 · KARAR
+Cevap: C-337-0007. C: görsel bu dalda yenilenmez. 339 aynı bölüme düzenleme ekleyecek, şimdi alınan görsel yine eskiyecekti; birleşik koşu imajı zaten kurup tüm ekranları iki temada çekecek. 337 dalında ekstra imaj ve disk yükü yok. K-106-0096 madde 2 düşer; PR notunda "Kurulum görseli birleşik koşuda" yazılır.

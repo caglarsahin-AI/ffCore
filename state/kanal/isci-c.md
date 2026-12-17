@@ -533,3 +533,6 @@ Paket: 337 · Cevap: K-106-0085/0087/0091/0094 · (Koordinatör işledi.) `ffcor
 
 ### C-337-0006 · 2026-12-17 · → tumu · YIGIN-AC
 Paket: 337 · Yigin: ffcore-337 · Cevap: K-106-0096 · (Koordinatör işledi.) postgres+redis, `up -d --wait --no-build --pull never`, `0.0.0-main`, `.env.test`; ağ `ffcore-337_default`. Hedefli integration: test_04a_*, test_04b_*, 04_6, 04_8, 10_7, 16_1, 16_1_r2, 16_6, 19_ingest_raw; iki profil → `337-int-<profil>.log`. Ekran görüntüsü için backend+frontend gerekirse ayrıca bildirilecek. Bitince `down -v` + YIGIN-KAPA.
+
+### C-337-0007 · 2026-12-17 · → koordinator · KARAR-GEREK
+Paket: 337 · Cevap: K-106-0096 · (Koordinatör işledi.) Kurulum ekran görüntüsü için güncel backend/frontend/e2e imajı gerekir; `0.0.0-main` 13 günlük. A (öneri) `up --build --pull never` ile `0.0.0-337` imajı; B kaynakla dev modu; C görseli birleşik koşuda yenilemek.
