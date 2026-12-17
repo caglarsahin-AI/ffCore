@@ -93,7 +93,7 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | 04-9 | MERGED | koordinatör | feat/04-9-icerik-kaybi | K-106-0007 |
 | 316 | MERGED | koordinatör | feat/316-kart-maskesi | K-106-0044 |
 | 318 (319 ile) | MERGED | koordinatör | feat/318-gomme | K-106-0044 |
-| 04-10 | CLAIMED | w-04-10 oturumu | feat/04-10-ner-saklama | K-106-0050 |
+| 04-10 | DELIVERED (r1 ce7c7108, R-0410-0001 APPROVE) | w-04-10 oturumu | feat/04-10-ner-saklama | K-106-0072 |
 | 10-7 | DELIVERED (r1 9799b2ad, R-107-0001 APPROVE) | w-10-7 oturumu | feat/10-7-kurulum-sayfasi | K-106-0063 |
 | 323 | DELIVERED (bd00e5dd) | w-323 oturumu (isci-d) | feat/323-rebuild-kilidi | K-106-0064 |
 | 325 | DELIVERED (4e3db8e7), varsayılan kapalı turu | w-325 oturumu (isci-a) | feat/325-ad-maskesi-ayari | K-106-0071 |
