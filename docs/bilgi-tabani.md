@@ -554,10 +554,14 @@ the order of the documents: the one counted after a failed document is finished 
 it ran beside it. When five errors in a row stop the run, every document in flight first ends
 its conversion: one waiting for its gold is `failed` with `run_stopped`, one that ended is counted
 as it ended, and none after them is begun. A stop therefore waits for the slowest document in
-flight (measured: 0.8 s for a slowest of 0.8 s; at most `ITEM_TIMEOUT_S`). A document in flight
-keeps its database connection while it converts and its gold takes another: the ingest worker
-opens up to 2 × 8 + 4 = 20 connections (other processes keep SQLAlchemy's 15); Postgres needs
-them within its `max_connections` (100 by default).
+flight (measured: 0.8 s for a slowest of 0.8 s). That wait is not bounded by `ITEM_TIMEOUT_S`: a
+document's wait for the ones begun before it is not part of its time, so in theory the chain of
+documents in flight can take up to `parallel_documents` × `ITEM_TIMEOUT_S`. In practice the long
+part, the conversion, runs before that wait, and a stop waits about as long as the slowest
+conversion in flight (R-320b-0001). A document in flight keeps its database connection while it
+converts and its gold takes another: the ingest worker opens up to 2 × 8 + 4 = 20 connections
+(other processes keep SQLAlchemy's 15); Postgres needs them within its `max_connections`
+(docs/kurulum.md, "Database connections").
 
 ## Embedding and search
 

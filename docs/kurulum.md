@@ -145,6 +145,26 @@ days cannot be detached or dropped, not even through the owner's functions it ma
 reads and writes rows only; audit partitions go through the owner's functions (migration
 12_0001); migrations and `tools` keep the owner.
 
+### Database connections
+
+Under load each process opens up to this many connections to the `postgres` service at once:
+
+| Process | Connections |
+|---|---|
+| `worker` (ingest, 320b: 2 per document in flight, up to 8) | 20 |
+| `backend`, `sync-worker`, `agent-worker`, `agent-worker-bg`, `channel-listener` | 15 each (SQLAlchemy's 5 + 10) |
+| `litellm` (its own database on the same server), `mcp-sql` (`agent_demo`), `migrate`, `tools` | their own pools; `migrate` and `tools` only while they run |
+
+That is 95 for the FFCore processes alone, above or near Postgres's default `max_connections` of
+100 once LiteLLM is added; a server over its limit refuses new connections with `too many
+clients`. The peaks rarely meet (the ingest worker needs about 2 per document at once, 6 with the
+default 3), but set the limit with room above the sum, for example 200:
+
+```bash
+docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "ALTER SYSTEM SET max_connections = 200"'
+docker compose restart postgres
+```
+
 ## Backup
 
 ```bash

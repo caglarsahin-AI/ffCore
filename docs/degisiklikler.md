@@ -64,7 +64,9 @@ if anything.
   instead of reused (the vectors are the same). A cancel, the end of a slice and the
   five-errors-in-a-row stop start no further document and finish the ones begun: on that stop a
   document waiting for its gold is `failed` with `run_stopped` (327), so a stop waits for the
-  slowest document in flight. The ingest worker opens up to 20 database connections (was 15).
+  slowest document in flight (in practice its conversion; in theory up to `parallel_documents` ×
+  `ITEM_TIMEOUT_S`, docs/bilgi-tabani.md). The ingest worker opens up to 20 database connections
+  (was 15); docs/kurulum.md, "Database connections", sums them up for `max_connections`.
 - **API (additive):** `parallel_documents` on `DataSourceOut`, `DataSourceCreate` (default 3)
   and `DataSourceUpdate`; outside 1..8 is 422. It changes also on a source that has read.
   Console: the data source form and page. The Installation page's `conversion.parallel_documents`

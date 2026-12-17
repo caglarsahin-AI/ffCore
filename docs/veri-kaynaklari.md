@@ -58,8 +58,10 @@ same corpus ends with the same document states, chunks, vectors and copy decisio
 finished converting first). Only the split between `reused` and `embedded` can differ: a chunk's
 vector is taken over from another document only once that one is written, so with several at once
 a few chunks are embedded instead of reused; the vectors are the same. A cancel, the end of a
-slice or the five-in-a-row stop starts no further document; those already begun are finished (on a
-stop they are not counted and the next run does them again). Each document converting needs its
+slice or the five-in-a-row stop starts no further document; those already begun end their
+conversion and are counted as they end. On the five-in-a-row stop, one still waiting for its
+embedding group is `failed` with `run_stopped` instead, and the next silver delta takes it again
+(the table below; docs/bilgi-tabani.md, "Several documents at once"). Each document converting needs its
 own converter process with its models: the worker's memory grows with the largest value of the
 installation's sources (docs/kurulum.md, "Ingest worker memory"). The first run that asks for more
 documents at once than any before replaces the worker's converter processes with that many, after
