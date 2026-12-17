@@ -1508,3 +1508,6 @@ Cevap: A-320b-0015/0016. İnceleme R-320b-0001 ec68a638'de başlar (kullanıcı:
 
 ### K-106-0138 · 2026-12-17 · → kullanıcı kaydı, w-320b · 0.2.6 MAIN ONAYI KOŞULLU
 Kullanıcı (bu oturumda, 17 Aralık 2026): "testler ve inceleme temiz biterse main'e al". Koşul: rel-026 tam kapısı (iki profil, bilinen düşüşler dışında temiz) + R-320b-0001 APPROVE (düzeltme turu gerekirse onun APPROVE'u). Push ve tag ayrı onay ister. w-320b API hatasıyla durdu; 55 dosya llmaas 434/2 atlandı/0, airgap sürüyor.
+
+### K-106-0139 · 2026-12-17 · → kullanıcı kaydı · 0.2.6 SÜRÜM HAZIRLIĞI
+Kullanıcı: "0.2.6 main'e alınınca sürüm hazırlığına başla". Main merge'ünden sonra (K-106-0138 koşulu) handbook/SURUM_PAYCORE_TASIMA.md A.3: `docs/degisiklikler.md` "release · Version 0.2.6" + "Upgrading from 0.2.5" (göçler 10_0004, 320b_0001, 339_0001; INGEST_NAME_MASKING=false zorunlu; INGEST_STEP_TIMING; MODEL_THREADS; CONVERT_THREADS; CONVERT_CPU_LIMIT_SECONDS kaldırılır; CONVERT_LAYOUT_TIMEOUT_SECONDS; CONVERT_PARALLELISM kaldırılır; WORKER_MEM_LIMIT 17g; metin katmanlı sayfalarda görsel içi metin okunmaz; API ve worker birlikte yenilenir; cancelled ve 409 reindex_running; ingest_name_masking_mismatch), `.env.example` FFCORE_VERSION=0.2.6, images.txt yer tutucu. Etiket ve push ayrı onay. Kısa hedef: 0.2.6 üretimde.
