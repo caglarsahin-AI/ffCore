@@ -403,7 +403,7 @@ openapi/04a.yaml`; contract test `test_04a_20_*`). Lists are `{"data": [...]}`. 
 | `POST /{kb_id}/test-query` | analyst, also in read mode | the same search, logged with `source=playground` |
 | `POST /internal/embed` | service account only | for the ingest worker; 403 `service_account_required` for anybody else |
 | `POST /api/v1/internal/guardrails/ner` | service account only | the workers' Turkish NER (08 full 1b): spans, category, score and evidence, never values; 503 `ner_not_configured` / `ner_label_unknown` / `ner_offsets_unavailable` / `model_missing` |
-| `GET /readyz` | none | 200 ready; 503 `warming`, `warmup_failed`, `model_missing`, `embed_dim_mismatch`, `context_configuration_invalid` (also from Ollama's `/api/ps`, 04b-2), `ollama_ps_unexpected`, `ollama_unreachable`, `vector_store_unavailable`, `redis_unavailable` (`llm_slots`, `ingest_queue`); with `GUARDRAIL_EGRESS_NER=true` also the NER load codes `ner_not_configured` and `ner_label_unknown` |
+| `GET /readyz` | none | 200 ready; 503 `warming`, `warmup_failed`, `model_missing`, `embed_dim_mismatch`, `context_configuration_invalid` (also from Ollama's `/api/ps`, 04b-2), `ollama_ps_unexpected`, `ollama_unreachable`, `vector_store_unavailable`, `redis_unavailable` (`llm_slots`, `ingest_queue`, `ingest_name_masking`), `ingest_name_masking_mismatch` (325); with `GUARDRAIL_EGRESS_NER=true` also the NER load codes `ner_not_configured` and `ner_label_unknown` |
 
 Document ACL: `acl_roles` and `acl_users`. A manual upload without either gets `["analyst"]`
 (shown in the response). An empty ACL (open to every member of the project, C15) is only set on
