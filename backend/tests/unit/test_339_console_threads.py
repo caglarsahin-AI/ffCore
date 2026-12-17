@@ -388,3 +388,123 @@ def test_339_parallel_files_with_a_new_value_make_one_process(monkeypatch, tmp_p
     assert old.closed
     assert len(new) == 1, f"{len(new)} processes for one value: the others are orphans"
     assert list(ingest._pools.values()) == new and not new[0].closed
+
+
+# --- R-339-0002 MINOR-1: a closed pool starts nothing, the value read last wins ----------------
+
+
+class FakeWorker:
+    """Stands in for the converter process: started and stopped, nothing loaded."""
+
+    started: list["FakeWorker"] = []
+
+    def __init__(self, target, name, limits):
+        self.limits, self.stopped = limits, False
+        FakeWorker.started.append(self)
+
+    def stop(self):
+        self.stopped = True
+
+
+@pytest.fixture
+def real_pools(monkeypatch):
+    """The real PersistentPool and _pool_for; only the process is a stand-in."""
+    from ffcore.knowledge import ingest
+    from ffcore.knowledge.convert import workers
+
+    FakeWorker.started = []
+    monkeypatch.setattr(workers, "_Worker", FakeWorker)
+    monkeypatch.setattr(
+        workers.PersistentPool, "_convert", lambda self, worker, path: (worker.limits, worker)
+    )
+    monkeypatch.setattr(ingest, "_pools", {})
+    return ingest
+
+
+def _orphans(ingest):
+    """Processes not stopped whose pool is no longer the one _pool_for hands out."""
+    live = {id(pool._worker) for pool in ingest._pools.values()}
+    return [w for w in FakeWorker.started if not w.stopped and id(w) not in live]
+
+
+def _read(ingest, value):
+    """What the worker does before a file: the value read (None: the environment's 4)."""
+    return asyncio.run(
+        ingest.file_settings(Session(value), _settings(convert_threads=4), ingest.convert_bounded)
+    )
+
+
+def test_339_a_closed_pool_refuses_with_a_code_and_starts_no_process(real_pools, tmp_path):
+    from ffcore.knowledge.convert import workers
+
+    pool = real_pools._pool_for(_settings(convert_threads=4))
+    pool.convert(tmp_path / "a.pdf")
+    pool.close()
+    with pytest.raises(workers.PoolClosed) as caught:
+        pool.convert(tmp_path / "b.pdf")
+    assert caught.value.code == "convert_pool_closed"
+    assert len(FakeWorker.started) == 1 and FakeWorker.started[0].stopped
+
+
+def test_339_a_pool_closed_meanwhile_is_tried_once_more_with_the_current_one(monkeypatch, tmp_path):
+    from ffcore.knowledge import ingest
+    from ffcore.knowledge.convert import workers
+
+    class Closed:
+        def convert(self, path):
+            raise workers.PoolClosed("ingest")
+
+    class Open:
+        def convert(self, path):
+            return "converted"
+
+    handed = [Closed(), Open()]
+    monkeypatch.setattr(ingest, "_pool_for", lambda settings: handed.pop(0))
+    assert ingest.convert_bounded(tmp_path / "a.pdf", "a.pdf", _settings()) == "converted"
+
+    handed[:] = [Closed(), Closed(), Open()]
+    with pytest.raises(workers.PoolClosed):
+        ingest.convert_bounded(tmp_path / "a.pdf", "a.pdf", _settings())
+    assert len(handed) == 1, "tried more than twice"
+
+
+def test_339_a_value_read_earlier_does_not_replace_a_newer_one(real_pools, tmp_path):
+    older = _read(real_pools, None)  # 4, read before the value 6 was saved
+    newer = _read(real_pools, 6)
+    six = real_pools._pool_for(newer)
+    assert real_pools._pool_for(older) is six and not six.closed
+    assert real_pools.convert_bounded(tmp_path / "a.pdf", "a.pdf", older).threads == 6
+    again = _read(real_pools, None)  # the console value removed: 4 is now the newest read
+    four = real_pools._pool_for(again)
+    assert four is not six and six.closed
+    assert list(real_pools._pools.values()) == [four]
+
+
+def test_339_files_in_parallel_around_a_change_neither_flip_nor_leave_orphans(real_pools, tmp_path):
+    """The reviewer's probe (R-339-0002): B holds the pool for 6 while A, which read 4 before the
+    save, comes to convert; B converts after A. No 4-6-4 flip, no process left behind."""
+    import threading
+    import time
+
+    older, newer = _read(real_pools, None), _read(real_pools, 6)
+    held = threading.Barrier(2)
+    used = {}
+
+    def a():
+        held.wait()
+        used["a"] = real_pools.convert_bounded(tmp_path / "a.pdf", "a.pdf", older).threads
+
+    def b():
+        pool = real_pools._pool_for(newer)
+        held.wait()
+        time.sleep(0.1)  # A runs meanwhile
+        used["b"] = pool.convert(tmp_path / "b.pdf").threads
+
+    workers = [threading.Thread(target=a), threading.Thread(target=b)]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join()
+    assert used == {"a": 6, "b": 6}
+    assert [w.limits.threads for w in FakeWorker.started] == [6]
+    assert _orphans(real_pools) == []
