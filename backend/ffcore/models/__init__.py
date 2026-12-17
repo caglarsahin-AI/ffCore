@@ -8,6 +8,7 @@ from ffcore.models.channels import ChannelBinding, ChannelIdentity, ChannelRow, 
 from ffcore.models.eval import EvalRun, EvalSuite  # 09
 from ffcore.models.guardrails import GuardrailEventRow, GuardrailPolicy, PiiPolicy  # 08
 from ffcore.models.identity import Project, ProjectMember, User  # 03a
+from ffcore.models.installation import InstallationSetting  # FOLLOWUP-339
 from ffcore.models.keys import ApiKey  # 03c
 from ffcore.models.knowledge import (  # 04a
     Attachment,
@@ -56,6 +57,7 @@ __all__ = [
     "FewShot",
     "GuardrailEventRow",
     "GuardrailPolicy",
+    "InstallationSetting",
     "KbQuery",
     "KnowledgeBase",
     "McpServer",

@@ -1168,7 +1168,11 @@ paths:
       description: 'Superadmin, or administrator of at least one project. 200 also when a service does
         not
 
-        answer: its line says so. Nothing can be changed here.'
+        answer: its line says so. Only the converter''s thread count can be changed (PUT below). A
+
+        stored value the worker refuses is said in the conversion section (source `invalid`, code
+
+        installation_setting_invalid), never a failed page: the writer repairs it here.'
       operationId: get_installation_api_v1_installation_get
       responses:
         '200':
@@ -1177,6 +1181,119 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InstallationOut'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/v1/installation/conversion/threads:
+    put:
+      tags:
+      - installation
+      summary: Set the converter's thread count for the installation
+      description: 'Superadmin with write access. The value wins over CONVERT_THREADS from the next file
+        the
+
+        ingest worker converts; a file being converted finishes with its value. A sum of parallel
+
+        documents x threads above the cores is saved too: the page warns, nothing is refused.'
+      operationId: put_convert_threads_api_v1_installation_conversion_threads_put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConvertThreadsIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConvertThreadsOut'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+    delete:
+      tags:
+      - installation
+      summary: Return the converter's thread count to the environment's value
+      description: 'Superadmin with write access. Removes the console value; CONVERT_THREADS counts from
+        the
+
+        next file. Without a console value nothing changes and the answer says so.'
+      operationId: delete_convert_threads_api_v1_installation_conversion_threads_delete
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConvertThreadsOut'
         '400':
           description: Invalid request.
           content:
@@ -1412,7 +1529,39 @@ components:
         threads:
           type: integer
           title: Threads
-          description: 'CONVERT_THREADS: threads of one converter process.'
+          description: Threads of one converter process in effect for the next file; with threads_source
+            `invalid`, the environment's value, for reference only.
+        threads_source:
+          type: string
+          enum:
+          - console
+          - environment
+          - invalid
+          title: Threads Source
+          description: 'console: saved on the Installation page; environment: CONVERT_THREADS; invalid:
+            the stored value is refused and every file fails until it is saved again or the environment''s
+            value is restored (R-339-0001).'
+        threads_stored:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Threads Stored
+          description: 'With `invalid`: the stored value as JSON text.'
+        threads_error:
+          anyOf:
+          - type: string
+            const: installation_setting_invalid
+          - type: 'null'
+          title: Threads Error
+          description: 'With `invalid`: the code the files fail with.'
+        threads_environment:
+          type: integer
+          title: Threads Environment
+          description: CONVERT_THREADS, what counts without a console value.
+        threads_max:
+          type: integer
+          title: Threads Max
+          description: The largest value the console accepts.
         cpu_limit_seconds:
           type: integer
           title: Cpu Limit Seconds
@@ -1424,7 +1573,7 @@ components:
           - computed
           title: Cpu Limit Source
           description: 'explicit: CONVERT_CPU_LIMIT_SECONDS is set; computed: CONVERT_TIMEOUT_SECONDS
-            x CONVERT_THREADS x 1.2.'
+            x threads x 1.2.'
         layout_timeout_seconds:
           type: integer
           title: Layout Timeout Seconds
@@ -1453,6 +1602,9 @@ components:
       type: object
       required:
       - threads
+      - threads_source
+      - threads_environment
+      - threads_max
       - cpu_limit_seconds
       - cpu_limit_source
       - layout_timeout_seconds
@@ -1462,7 +1614,47 @@ components:
       - cores
       - over_cores
       title: ConversionSettings
-      description: 'FOLLOWUP-337: the converter values of the installation (environment, read only).'
+      description: 'FOLLOWUP-337: the converter values of the installation. FOLLOWUP-339: the thread count
+
+        may be set in the console (a value saved there wins over CONVERT_THREADS); the rest is read
+
+        only, from the environment.'
+    ConvertThreadsIn:
+      properties:
+        threads:
+          type: integer
+          maximum: 64.0
+          minimum: 1.0
+          title: Threads
+          description: Threads of one converter process, 1..64.
+      additionalProperties: false
+      type: object
+      required:
+      - threads
+      title: ConvertThreadsIn
+    ConvertThreadsOut:
+      properties:
+        threads:
+          type: integer
+          title: Threads
+          description: The value in effect for the next file.
+        source:
+          type: string
+          enum:
+          - console
+          - environment
+          title: Source
+          description: 'console: saved on the Installation page; environment: CONVERT_THREADS.'
+        environment:
+          type: integer
+          title: Environment
+          description: CONVERT_THREADS, what counts without a console value.
+      type: object
+      required:
+      - threads
+      - source
+      - environment
+      title: ConvertThreadsOut
     DocumentAttachmentOut:
       properties:
         name:

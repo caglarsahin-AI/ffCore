@@ -452,6 +452,16 @@ class BoundedPool:
         )
 
 
+class PoolClosed(RuntimeError):
+    """convert() on a pool that was closed meanwhile (R-339-0002): no process is started for it,
+    the caller asks for the current pool instead."""
+
+    code = "convert_pool_closed"
+
+    def __init__(self, name: str) -> None:
+        super().__init__(f"{self.code}: converter pool {name} was closed; use the current pool")
+
+
 class PersistentPool(BoundedPool):
     """One long-lived worker process for the ingest worker's jobs: Docling and PaddleOCR load
     once per process, not once per document (PayCore's design; A-04a-0020 measured 66 s of a
@@ -478,9 +488,13 @@ class PersistentPool(BoundedPool):
         )
         self._worker: _Worker | None = None
         self._lock = threading.Lock()
+        self.closed = False
 
     def convert(self, path: Path) -> ConversionResult:
         with self._lock:
+            if self.closed:
+                # A new process here would belong to no one: nobody closes it again.
+                raise PoolClosed(self.name)
             if self._worker is None:
                 self._worker = _Worker(self.target, f"{self.name}-worker", self.limits)
             result, self._worker = self._convert(self._worker, path)
@@ -488,6 +502,7 @@ class PersistentPool(BoundedPool):
 
     def close(self) -> None:
         with self._lock:
+            self.closed = True
             if self._worker is not None:
                 self._worker.stop()
                 self._worker = None
