@@ -65,6 +65,30 @@ describe("test_323_rebuild_lock", () => {
     expect(screen.getByTestId("reindex-button").hasAttribute("disabled")).toBe(true);
   });
 
+  // R-323-0002 NIT-2: hours in the queue are usual; while the API says the lock holds, the note
+  // speaks of the queue, not of a worker that may have stopped.
+  it("says that a quiet rebuild that holds the lock waits for its turn", () => {
+    form({ status: "running", updated_at: ago(30) });
+    const note = screen.getByTestId("reindex-stale").textContent ?? "";
+    expect(note).toMatch(/waiting for its turn in the ingest queue/);
+    expect(note).not.toMatch(/stopped/);
+    expect(screen.queryByTestId("reindex-abandoned")).toBeNull();
+  });
+
+  it("says that a rebuild the API gave up on is taken as stopped", () => {
+    form({ status: "running", updated_at: ago(90), locked: false });
+    expect(screen.getByTestId("reindex-abandoned").textContent).toMatch(/taken as stopped/);
+    expect(screen.queryByTestId("reindex-stale")).toBeNull();
+  });
+
+  it("writes both notes in Turkish too", () => {
+    form({ status: "running", updated_at: ago(30) }, { locale: "tr" });
+    expect(screen.getByTestId("reindex-stale").textContent).toMatch(/kuyrukta sırasını bekliyor/);
+    cleanup();
+    form({ status: "running", updated_at: ago(90), locked: false }, { locale: "tr" });
+    expect(screen.getByTestId("reindex-abandoned").textContent).toMatch(/durmuş sayılıyor/);
+  });
+
   it("cancels the open rebuild", async () => {
     const calls = stubApi({ [`POST ${P}/knowledge-bases/kb1/reindex/cancel`]: status({ cancel_requested: true }) });
     form({ status: "running" });
