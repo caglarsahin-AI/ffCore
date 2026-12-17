@@ -359,6 +359,16 @@
       "model": "claude-opus-5-5",
       "durum": "AKTIF",
       "not": "review-331; R-331-0001, rapor state/evidence/331-review-R-331-0001.md"
+    },
+    "local_10833c0d-23c1-4b74-831a-5d1f58a4444e": {
+      "rol": "isci-c",
+      "paket": "337",
+      "pr": "337",
+      "lease": "ffcore-isci-c-337",
+      "acildi": "2026-12-17",
+      "model": "claude-opus-5-5",
+      "durum": "AKTIF",
+      "not": "w-337; 10-7 ucundan, kanal isci-c.md (koordinatör işler)"
     }
   }
 }
