@@ -60,3 +60,21 @@ def test_327_a_group_gives_each_chunk_the_vector_of_its_own_request():
         assert set(s) == set(s2)
         assert s2 == pytest.approx(s, abs=1e-4)
         assert c == c2
+
+
+def test_327_model_threads_do_not_change_the_vectors():
+    """K-106-0066: MODEL_THREADS changes how the work is split, not the result."""
+    import torch
+
+    embedder = BgeM3Embedder(SETTINGS.embed_model, SETTINGS.embed_dim)
+    texts = [t for record in documents(6) for t in record]
+    before = torch.get_num_threads()
+    try:
+        default = embedder.encode(texts)
+        torch.set_num_threads(1 if before != 1 else 2)
+        other = embedder.encode(texts)
+    finally:
+        torch.set_num_threads(before)
+    for d, d2, s, s2 in zip(default.dense, other.dense, default.sparse, other.sparse, strict=True):
+        assert cosine(d, d2) >= 0.9999
+        assert set(s) == set(s2) and s2 == pytest.approx(s, abs=1e-4)
