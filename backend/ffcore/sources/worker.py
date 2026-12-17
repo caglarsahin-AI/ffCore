@@ -10,19 +10,21 @@ import uuid
 
 from ffcore.core.config import get_settings
 from ffcore.core.logging import configure_logging
-from ffcore.knowledge import ingest_mask
+from ffcore.knowledge import name_masking
 from ffcore.knowledge.jobs import ArqQueue, get_vector_store
 from ffcore.sources import engine, scheduler
 
 
 async def startup(ctx) -> None:
-    configure_logging(get_settings())
-    ingest_mask.announce_personnel_filter(get_settings())  # 325
+    settings = get_settings()
+    configure_logging(settings)
+    await name_masking.start(settings, "sync-worker")  # 325
 
 
 async def sync_raw_job(ctx, run_id: str) -> dict:
     await engine.wait_for_run(ctx, uuid.UUID(run_id))
     settings = get_settings()
+    await name_masking.warn_if_mismatch(settings, "sync-worker")  # 325
     return await engine.run_raw(
         uuid.UUID(run_id),
         settings=settings,

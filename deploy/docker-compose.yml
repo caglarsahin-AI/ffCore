@@ -105,8 +105,8 @@ x-app-env: &app-env
   GUARDRAIL_EGRESS_NER: ${GUARDRAIL_EGRESS_NER:?GUARDRAIL_EGRESS_NER is not set}
   NER_MODEL: ${NER_MODEL:-}
   NER_REVISION: ${NER_REVISION:-}
-  # 325: the text filter of personnel-data sources (.env.example, docs/veri-kaynaklari.md).
-  PERSONNEL_TEXT_FILTER: ${PERSONNEL_TEXT_FILTER:-pii_ner}
+  # 325: one value for backend, worker and sync-worker (.env.example, docs/veri-kaynaklari.md).
+  INGEST_NAME_MASKING: ${INGEST_NAME_MASKING:-true}
   PII_TOKEN_TTL_S: ${PII_TOKEN_TTL_S:-1800}
   LITELLM_URL: ${LITELLM_URL:-}
   LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY is not set}

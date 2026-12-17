@@ -1434,6 +1434,17 @@ components:
             - pii_ner
           - type: 'null'
           title: Text Filter
+        effective_text_filter:
+          anyOf:
+          - type: string
+            enum:
+            - pii_regex
+            - pii_ner
+          - type: 'null'
+          title: Effective Text Filter
+          description: 'The filter applied at ingest: `text_filter`, except `pii_ner` is applied as `pii_regex`
+            while the installation''s INGEST_NAME_MASKING is false (person names are not looked for).
+            Documents take it at their next silver run.'
         text_filter_locked:
           type: boolean
           title: Text Filter Locked

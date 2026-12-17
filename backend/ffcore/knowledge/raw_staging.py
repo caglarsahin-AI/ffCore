@@ -75,21 +75,15 @@ def is_prsim(source: str) -> bool:
     return _is_prsim(_norm(source))
 
 
-def _personnel_ok(accept: bool, text_filter: str | None, personnel_text_filter: str) -> bool:
-    return accept or text_filter == "pii_ner" or personnel_text_filter == "pii_regex"
-
-
 def check_sources(
     sources: Iterable[str],
     *,
     accept_personnel_data: bool = False,
     text_filter: str | None = None,
-    personnel_text_filter: str = "pii_ner",
 ) -> list[str]:
     """The explicit source list; PRSIM refused unless names are masked (`text_filter` pii_ner,
-    08 tam 1b) or `accept_personnel_data` (KARARLAR karar 5 and its M3 exception), or the
-    installation takes personnel data with `pii_regex` (`personnel_text_filter`, 325)."""
-    personnel_ok = _personnel_ok(accept_personnel_data, text_filter, personnel_text_filter)
+    08 tam 1b) or `accept_personnel_data` (KARARLAR karar 5 and its M3 exception)."""
+    personnel_ok = accept_personnel_data or text_filter == "pii_ner"
     chosen = [_norm(s) for s in sources if _norm(s)]
     if not chosen:
         raise StagingError("sources_required", "name the sources to ingest (--sources)")
@@ -154,19 +148,13 @@ def iter_staged(
     limit: int | None = None,
     accept_personnel_data: bool = False,
     text_filter: str | None = None,
-    personnel_text_filter: str = "pii_ner",
 ) -> Iterator[StagedItem | Rejected]:
     """Documents under `raw_dir` in path order, with every refusal on the way. `limit` counts
     accepted documents only (the first small slice, plan/19 madde 3)."""
     selected = set(
-        check_sources(
-            sources,
-            accept_personnel_data=accept_personnel_data,
-            text_filter=text_filter,
-            personnel_text_filter=personnel_text_filter,
-        )
+        check_sources(sources, accept_personnel_data=accept_personnel_data, text_filter=text_filter)
     )
-    personnel_ok = _personnel_ok(accept_personnel_data, text_filter, personnel_text_filter)
+    personnel_ok = accept_personnel_data or text_filter == "pii_ner"
     base = Path(os.path.realpath(raw_dir))
     if not base.is_dir():
         raise StagingError("raw_dir_missing", f"{raw_dir} is not a directory")

@@ -43,7 +43,7 @@ from sqlalchemy import func, select
 
 from ffcore.core import db
 from ffcore.core.config import Settings, get_settings
-from ffcore.knowledge import ingest, ingest_mask, raw_staging
+from ffcore.knowledge import ingest, ingest_mask, name_masking, raw_staging
 from ffcore.knowledge.jobs import get_vector_store
 from ffcore.models.identity import Project
 from ffcore.models.knowledge import Chunk, Document, KnowledgeBase
@@ -285,16 +285,15 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-async def check_ner(sources: list[str], *, personnel_needs_ner: bool = True) -> None:
+async def check_ner(sources: list[str]) -> None:
     """`pii_ner` needs the API's NER before the first file: a tree is never half name-masked.
-    With a PRSIM source the refusal keeps its name (`prsim_requires_ner`, karar 5), unless the
-    installation takes personnel data with `pii_regex` (325)."""
+    With a PRSIM source the refusal keeps its name (`prsim_requires_ner`, karar 5)."""
     from ffcore.guardrails.recognizers.ner import NerConfigError, NerUnavailable
 
     try:
         await ingest_mask.ner_client().find("NER readiness check.", ["PERSON"])
     except (NerConfigError, NerUnavailable) as exc:
-        prsim = personnel_needs_ner and any(raw_staging.is_prsim(s) for s in sources)
+        prsim = any(raw_staging.is_prsim(s) for s in sources)
         code = "prsim_requires_ner" if prsim else "ner_unavailable"
         raise RawIngestError(code, f"pii_ner needs the API's NER: {exc}") from None
 
@@ -314,15 +313,14 @@ async def ingest_tree(
     text_filter: str = TEXT_FILTER,
 ) -> RawIngestReport:
     # before any database or model work
-    # The run's settings; the process's when a caller gives none (a check that stops early).
+    # 325: the filter applied for the asked one (INGEST_NAME_MASKING); the settings of the run,
+    # the process's when a caller gives none (a check that stops early).
     installation = settings if settings is not None else get_settings()
-    ingest_mask.announce_personnel_filter(installation)
-    personnel_text_filter = installation.personnel_text_filter
+    applied = ingest_mask.applied_filter(text_filter, installation)
+    name_masking.announce(installation, "ingest-raw")
+    await name_masking.warn_if_mismatch(installation, "ingest-raw")
     raw_staging.check_sources(
-        sources,
-        accept_personnel_data=accept_personnel_data,
-        text_filter=text_filter,
-        personnel_text_filter=personnel_text_filter,
+        sources, accept_personnel_data=accept_personnel_data, text_filter=text_filter
     )
     if not acl_roles:
         raise RawIngestError("acl_required", "name the roles that may read these documents")
@@ -331,28 +329,28 @@ async def ingest_tree(
             "ingest-raw accept_personnel_data is the M3 measurement mode (pii_regex, names not "
             "masked); a new PRSIM ingest uses pii_ner without the flag (08 tam 1b)"
         )
-    # 325: under `pii_regex` a PRSIM source needs no NER; any other source still does.
-    regex_personnel = personnel_text_filter == "pii_regex"
-    if text_filter == "pii_ner" and not (
-        regex_personnel and all(raw_staging.is_prsim(s) for s in sources)
-    ):
-        await check_ner(sources, personnel_needs_ner=not regex_personnel)
+    if applied == "pii_ner":
+        await check_ner(sources)
     kb = await _kb(project_key, kb_key)
     store = get_vector_store(settings)
     client = embed_client or ingest.HttpEmbedClient(settings)
     report = RawIngestReport(
         stage="full" if limit is None else "stage0-pipeline-evidence",
         ingested_at=datetime.now(UTC).isoformat(timespec="seconds"),
-        text_filter=text_filter,
+        text_filter=applied,  # the manifest says what was applied
     )
-    label = ingest_mask.resolve(text_filter).label
+    label = ingest_mask.resolve(applied).label
+    # A record fits this run when it asked the same filter and carries either label that filter
+    # can have (pii_ner applied as pii_regex while INGEST_NAME_MASKING is false, 325).
+    fitting = {label, ingest_mask.resolve(text_filter).label}
+    if text_filter == "pii_ner":
+        fitting.add(ingest_mask.resolve("pii_regex").label)
     entries = raw_staging.iter_staged(
         raw_dir,
         sources,
         limit=limit,
         accept_personnel_data=accept_personnel_data,
         text_filter=text_filter,
-        personnel_text_filter=personnel_text_filter,
     )
     for entry in entries:
         if isinstance(entry, raw_staging.Rejected):
@@ -374,13 +372,11 @@ async def ingest_tree(
         report.files.append((entry.relpath, sha256, raw_staging.source_of(entry)))
         existed = await _current(kb.id, entry.relpath)
         same_bytes = existed is not None and existed.sha256 == sha256
-        # 325: under `pii_regex` a personnel-data record is converted with it, whatever label it
-        # carries; one written earlier takes it at its next conversion (ingest_document).
-        switches = entry.personnel_data and regex_personnel
-        entry_filter = (
-            ingest_mask.personnel_filter(text_filter, installation) if switches else text_filter
-        )
-        if same_bytes and not switches and (existed.meta or {}).get("text_filter") != label:
+        existed_meta = (existed.meta or {}) if existed is not None else {}
+        if same_bytes and (
+            existed_meta.get("text_filter") not in fitting
+            or ingest_mask.asked_filter(existed_meta) != text_filter
+        ):
             # r1 MAJOR-3: a record written under another filter is never processed again by
             # this run (a PRSIM `pii_regex` record is never retried by `pii_ner`), nor counted
             # as unchanged under this run's label. Refused and counted; the manifest shows the
@@ -388,7 +384,9 @@ async def ingest_tree(
             report.text_filter_mismatch += 1
             log.warning("ingest-raw rejected path=%s code=text_filter_mismatch", entry.relpath)
             continue
-        if same_bytes and existed.status in DONE:
+        # Names to mask again (the setting back on): converted now, not left as unchanged.
+        names_due = applied == "pii_ner" and existed_meta.get("text_filter") != label
+        if same_bytes and existed.status in DONE and not names_due:
             report.outcomes["unchanged"] += 1
             continue
         metadata = raw_staging.metadata_for(entry, kb_id=str(kb.id))
@@ -415,7 +413,7 @@ async def ingest_tree(
                     store=store,
                     embed_client=client,
                     convert=convert,
-                    text_filter=entry_filter,
+                    text_filter=text_filter,
                 )
         except Exception as exc:  # one file must not stop the tree; counted and logged by code
             report.statuses["failed"] += 1

@@ -150,8 +150,7 @@ def _validate(
     text_filter: str | None = None,
 ):
     """The driver for (kind, deployment), the validated configuration and credentials.
-    A personnel-data folder needs the pii_ner text filter (FOLLOWUP-263, karar 5), unless the
-    installation takes personnel data with `pii_regex` (PERSONNEL_TEXT_FILTER, 325)."""
+    A personnel-data folder needs the pii_ner text filter (FOLLOWUP-263, karar 5)."""
     try:
         driver = registry.driver_for(kind, deployment, settings)
     except SourceError as exc:
@@ -161,9 +160,7 @@ def _validate(
             root = paths.check_root(str(config.get("root", "")))
         except SourceError as exc:
             raise _source_error(exc) from None
-        if not ingest_mask.personnel_allowed(text_filter, settings) and raw_staging.personnel_data(
-            f"fs:{root}", f"{root}/x"
-        ):
+        if text_filter != "pii_ner" and raw_staging.personnel_data(f"fs:{root}", f"{root}/x"):
             raise invalid(
                 "prsim_requires_ner",
                 "This folder holds personnel data; it is indexed only with the pii_ner "
@@ -272,6 +269,7 @@ async def _out(session, source: DataSource, settings: Settings) -> DataSourceOut
         prune_max_ratio=source.prune_max_ratio,
         effective_prune_max_ratio=source.prune_max_ratio or settings.prune_max_ratio,
         text_filter=source.text_filter,
+        effective_text_filter=ingest_mask.applied_filter(source.text_filter, settings),
         text_filter_locked=await _text_filter_locked(session, source, active is not None),
         status=source.status,
         last_sync_at=source.last_sync_at,

@@ -15,7 +15,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from ffcore.core import db
 from ffcore.core.config import get_settings
 from ffcore.core.logging import configure_logging
-from ffcore.knowledge import ingest, ingest_mask, jobs, reindex_status
+from ffcore.knowledge import ingest, jobs, name_masking, reindex_status
 from ffcore.knowledge.jobs import get_vector_store
 from ffcore.models.knowledge import Document
 
@@ -32,7 +32,7 @@ async def startup(ctx) -> None:
 
     settings = get_settings()
     configure_logging(settings)  # 02 r1: the same scrubbed logging as the API process
-    ingest_mask.announce_personnel_filter(settings)  # 325
+    await name_masking.start(settings, "ingest-worker")  # 325
     if not settings.fake_embed:
         hf_path(settings.embed_model)
     for gap in missing(settings.embed_model, settings.rerank_model):
@@ -43,6 +43,7 @@ async def ingest_document_job(ctx, document_id: str) -> dict:
     from arq import Retry
 
     settings = get_settings()
+    await name_masking.warn_if_mismatch(settings, "ingest-worker")  # 325
     async with db.session_scope() as session:
         exists = await session.get(Document, uuid.UUID(document_id))
     if exists is None:
@@ -70,6 +71,7 @@ async def reindex_job(
     """Rebuilds a knowledge base's layer in slices (16-6): after `jobs.SLICE_S` the rest goes to
     the end of the queue as a new job. `progress` is what the slices before this one did."""
     settings = get_settings()
+    await name_masking.warn_if_mismatch(settings, "ingest-worker")  # 325
     first = progress is None
     progress = progress or {"id": ctx["job_id"], "slice": 0, "position": None}
     tracker = reindex_status.Tracker(
@@ -173,6 +175,7 @@ async def source_layer_job(ctx, run_id: str) -> dict:
     try:
         await engine.wait_for_run(ctx, uuid.UUID(run_id))
         settings = get_settings()
+        await name_masking.warn_if_mismatch(settings, "ingest-worker")  # 325
         return await engine.run_layer(
             uuid.UUID(run_id),
             settings=settings,

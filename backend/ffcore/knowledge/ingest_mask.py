@@ -12,7 +12,6 @@ ingest-raw CLI, never in the API process that holds the model); a regex finding 
 over an overlapping name. NER unreachable fails the text, it is never written unmasked.
 """
 
-import logging
 from collections import Counter
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
@@ -24,7 +23,9 @@ if TYPE_CHECKING:
     from ffcore.core.config import Settings
 
 TextFilterName = Literal["pii_regex", "pii_ner"]
-log = logging.getLogger("ffcore.knowledge.ingest_mask")
+# 325: the filter a document's source or ingest asked, kept when another one was applied
+# (`INGEST_NAME_MASKING=false`); the label `text_filter` says what was applied.
+REQUESTED = "text_filter_requested"
 
 # Bump when the categories or recognizers change: the label changes, so does text_hash.
 # 2: a card number beside other digits (FOLLOWUP-316); `pii_ner` holds the same recognizers.
@@ -98,7 +99,9 @@ _FILTERS = {"pii_regex": PiiRegexFilter(), "pii_ner": PiiNerFilter()}
 # `kb_id` is the knowledge base's random UUID: about 1 in 430 has hex groups that read as a
 # Luhn-valid card number, which stopped the ingest and rewrote the id (FOLLOWUP-248);
 # `data_source_id` is one too (R-316-0001 NOTE 2).
-UNMASKED_KEYS = frozenset({"kb_id", "source", "source_item_id", "data_source_id", "text_filter"})
+UNMASKED_KEYS = frozenset(
+    {"kb_id", "source", "source_item_id", "data_source_id", "text_filter", REQUESTED}
+)
 
 
 def refresh_metadata(metadata: dict) -> dict:
@@ -138,31 +141,38 @@ async def mask_metadata(f: TextFilter, metadata: dict) -> tuple[dict, Counter]:
     return {k: (v if k in UNMASKED_KEYS else await one(v)) for k, v in metadata.items()}, counts
 
 
-def personnel_filter(requested: str | None, settings: "Settings") -> str | None:
-    """The filter a personnel-data record gets (325, KARARLAR 2026-12-17): with
-    `PERSONNEL_TEXT_FILTER=pii_regex` always `pii_regex`, whatever the source or the document
-    asked (none included: personnel data is never indexed unmasked); with the default `pii_ner`
-    the requested one, which the callers refuse unless it is `pii_ner` (karar 5) or the M3
-    mode. The one rule; sources, the engine, ingest-raw, reindex and silver ask it."""
-    if settings.personnel_text_filter == "pii_regex":
+def applied_filter(asked: str | None, settings: "Settings") -> str | None:
+    """The filter applied for `asked` (325): `pii_ner` is applied as `pii_regex` when
+    `INGEST_NAME_MASKING=false`; anything else as asked. Never less than asked otherwise."""
+    if asked == "pii_ner" and not settings.ingest_name_masking:
         return "pii_regex"
-    return requested
+    return asked
 
 
-def personnel_allowed(requested: str | None, settings: "Settings") -> bool:
-    """Whether personnel data may be read under `requested` (else `prsim_requires_ner`)."""
-    return requested == "pii_ner" or settings.personnel_text_filter == "pii_regex"
+def asked_filter(metadata: dict) -> str | None:
+    label = metadata.get("text_filter")
+    return metadata.get(REQUESTED) or (None if label is None else str(label).split("@", 1)[0])
 
 
-def announce_personnel_filter(settings: "Settings") -> None:
-    """Every process that ingests says the setting at start-up (fail-loud, never silent)."""
-    if settings.personnel_text_filter == "pii_regex":
-        log.warning(
-            "personnel_text_filter=pii_regex (PERSONNEL_TEXT_FILTER): personnel-data sources "
-            "are masked without name recognition; identifiers are masked, names are not"
-        )
-    else:
-        log.info("personnel_text_filter=pii_ner (PERSONNEL_TEXT_FILTER): names masked too")
+async def apply_setting(metadata: dict, settings: "Settings") -> dict:
+    """A registered document's metadata under today's `INGEST_NAME_MASKING` (325), before it is
+    converted again: the label becomes the applied filter's and the asked one is kept. Back to
+    `pii_ner`, the metadata registered without names masked is masked by it now; to
+    `pii_regex`, metadata masked with names stays masked."""
+    label = metadata.get("text_filter")
+    if label is None:
+        return metadata
+    asked = asked_filter(metadata)
+    applied = resolve(applied_filter(asked, settings))
+    if label == applied.label:
+        return metadata
+    out = {**metadata, REQUESTED: asked, "text_filter": applied.label}
+    if applied.name == "pii_ner" and not str(label).startswith("pii_ner@"):
+        out, found = await mask_metadata(applied, out)
+        counts = Counter(metadata.get("text_filter_meta_counts") or {})
+        counts.update(found)
+        out["text_filter_meta_counts"] = dict(counts)
+    return out
 
 
 def resolve(name: str) -> TextFilter:

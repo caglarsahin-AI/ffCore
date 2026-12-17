@@ -1,0 +1,98 @@
+"""`INGEST_NAME_MASKING` (325, KARARLAR 2026-12-17, K-106-0060): the same value in every service.
+
+The backend (metadata of an upload, `ingest-raw`, the sources API's `effective_text_filter`), the
+ingest worker (silver) and the sync worker (registration of a source item) each apply the
+setting, so they must read the same value. Each says it at start-up (a warning when names are not
+masked) and publishes it in one Redis hash, `service -> true|false`. `/readyz` and the start of
+every ingest job compare the hash with their own value: a difference is
+`ingest_name_masking_mismatch`, logged as an error and a failed readiness check, never silent.
+"""
+
+import logging
+
+from ffcore.core.config import Settings
+
+KEY = "ffcore:ingest_name_masking"
+CODE = "ingest_name_masking_mismatch"
+log = logging.getLogger("ffcore.knowledge.name_masking")
+
+
+def value(settings: Settings) -> str:
+    return "true" if settings.ingest_name_masking else "false"
+
+
+def announce(settings: Settings, service: str) -> None:
+    if settings.ingest_name_masking:
+        log.info("ingest_name_masking=true service=%s: pii_ner masks person names", service)
+    else:
+        log.warning(
+            "ingest_name_masking=false service=%s: pii_ner is applied as pii_regex (identifiers "
+            "masked, person names not looked for); INGEST_NAME_MASKING",
+            service,
+        )
+
+
+def mismatch(values: dict[str, str]) -> str | None:
+    """`service=value, ...` when the services differ, else None."""
+    if len(set(values.values())) <= 1:
+        return None
+    return describe(values)
+
+
+def describe(values: dict[str, str]) -> str:
+    return ", ".join(f"{k}={v}" for k, v in sorted(values.items()))
+
+
+def _client(settings: Settings):
+    import redis.asyncio as aioredis
+
+    return aioredis.from_url(
+        settings.redis_url.get_secret_value(), socket_connect_timeout=5, socket_timeout=5
+    )
+
+
+async def publish(settings: Settings, service: str) -> None:
+    client = _client(settings)
+    try:
+        await client.hset(KEY, service, value(settings))
+    finally:
+        await client.aclose()
+
+
+async def published(settings: Settings) -> dict[str, str]:
+    client = _client(settings)
+    try:
+        raw = await client.hgetall(KEY)
+    finally:
+        await client.aclose()
+    return {k.decode(): v.decode() for k, v in raw.items()}
+
+
+async def warn_if_mismatch(settings: Settings, service: str) -> str | None:
+    """The published values with this process's own; logged with the code when they differ."""
+    if settings.redis_url is None:
+        return None
+    try:
+        values = {**await published(settings), service: value(settings)}
+    except Exception as exc:  # noqa: BLE001 - said with its type; the job itself goes on
+        log.error("%s check failed service=%s error=%s", CODE, service, type(exc).__name__)
+        return None
+    detail = mismatch(values)
+    if detail is not None:
+        log.error("%s service=%s: %s (set the same value in all three)", CODE, service, detail)
+    return detail
+
+
+async def start(settings: Settings, service: str) -> None:
+    """At start-up: say the value, publish it, compare with the others."""
+    announce(settings, service)
+    if settings.redis_url is None:
+        return
+    try:
+        await publish(settings, service)
+    except Exception as exc:  # noqa: BLE001 - said with its type; readiness reports Redis
+        log.error(
+            "ingest_name_masking_unpublished service=%s error=%s", service, type(exc).__name__
+        )
+        return
+    await warn_if_mismatch(settings, service)

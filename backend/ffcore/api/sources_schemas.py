@@ -119,6 +119,12 @@ class DataSourceOut(BaseModel):
     prune_max_ratio: float | None
     effective_prune_max_ratio: float
     text_filter: TextFilterName | None
+    effective_text_filter: TextFilterName | None = Field(
+        default=None,
+        description="The filter applied at ingest: `text_filter`, except `pii_ner` is applied as "
+        "`pii_regex` while the installation's INGEST_NAME_MASKING is false (person names are "
+        "not looked for). Documents take it at their next silver run.",
+    )
     text_filter_locked: bool = Field(
         description="The text filter can no longer change (409 text_filter_locked): the source "
         "has read an item, has synced, or has a queued or running sync."
