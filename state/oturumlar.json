@@ -269,6 +269,26 @@
       "model": "claude-opus-5-5",
       "durum": "AKTIF",
       "not": "w-323 oturumu (FOLLOWUP-323); kanal state/kanal/isci-d.md"
+    },
+    "local_ec859b62-522c-4d47-b984-a210185765a5": {
+      "rol": "isci-a",
+      "paket": "325",
+      "pr": "325",
+      "lease": "ffcore-isci-a-325",
+      "acildi": "2026-12-17",
+      "model": "claude-opus-5-5",
+      "durum": "AKTIF",
+      "not": "w-325 oturumu (FOLLOWUP-325); kanal state/kanal/isci-a.md"
+    },
+    "local_12e63512-8f2e-4557-9c2e-5b1464a972b1": {
+      "rol": "isci-b",
+      "paket": "327",
+      "pr": "327",
+      "lease": "ffcore-isci-b-327",
+      "acildi": "2026-12-17",
+      "model": "claude-opus-5-5",
+      "durum": "AKTIF",
+      "not": "w-327 oturumu (FOLLOWUP-326+327); kanal state/kanal/isci-b.md"
     }
   }
 }
