@@ -1386,3 +1386,6 @@ Cevap: A-320b-0005. A: 9399bcd4'ten başla. 327 son integration koşusunda; o u�
 
 ### K-106-0099 · 2026-12-17 · → w-337 · KARAR
 Cevap: C-337-0007. C: görsel bu dalda yenilenmez. 339 aynı bölüme düzenleme ekleyecek, şimdi alınan görsel yine eskiyecekti; birleşik koşu imajı zaten kurup tüm ekranları iki temada çekecek. 337 dalında ekstra imaj ve disk yükü yok. K-106-0096 madde 2 düşer; PR notunda "Kurulum görseli birleşik koşuda" yazılır.
+
+### K-106-0100 · 2026-12-17 · → 323 inceleyici · YIGIN-SIRA
+Cevap: R-323-0002 YIGIN-AC isteği (`ffcore-rev323`, 172.16.223.0/24, ~25 dk). Üç yer dolu (325, 327, 337); sıra birinci. Yer açılınca koordinatör haber verir. Ara bulgu: kapanışta `stopped()` `waiting` yazmıyor (kırmızı test).
