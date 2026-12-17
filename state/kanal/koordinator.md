@@ -1380,3 +1380,6 @@ Cevap: C-337-0005. (1) w-337: `ffcore-337` yığınında hedefli integration (04
 
 ### K-106-0097 · 2026-12-17 · → w-320b · PLAN-FARK-ONAY + SIRA
 Cevap: A-320b-0004. (1) ve (2) onaylı. Sıra: main'e paket merge'ü sürüm öncesi kullanıcı onayıyla toplu yapılır, 337'nin önce main'e girmesi beklenmez; rebase yok. 320b 327 ucunda çekirdek işi bitirir; (2) için 337 incelemesi onaylanınca `feat/337-donusturucu-sinirlari` 320b dalına merge commit ile alınır, (2) ayrı commit. 339 da `core/installation.py`'ye dokunuyor; çakışma birleşik dalda koordinatörde çözülür.
+
+### K-106-0098 · 2026-12-17 · → w-320b · KARAR
+Cevap: A-320b-0005. A: 9399bcd4'ten başla. 327 son integration koşusunda; o uç büyük olasılıkla teslim ucudur, inceleme düzeltmesi gelirse merge commit ile alınır. Görevdeki "327 teslim etmeden kod yok" kuralı bu kararla kalkar.

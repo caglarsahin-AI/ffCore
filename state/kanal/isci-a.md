@@ -79,3 +79,6 @@ Paket: 325 · Yigin: ffcore-325 · (Koordinatör işledi.) postgres+redis, alt a
 
 ### A-320b-0004 · 2026-12-17 16:30 · → koordinator · DURUM
 Paket: 320b · Cevap: K-106-0096 · Durum: PLANNED · (Koordinatör işledi.) PLAN farkı: (1) `convert_parallelism` silinir; ortamda `CONVERT_PARALLELISM` varsa açılışta bir kez `convert_parallelism_unused` uyarısı; yükseltme notu: PayCore compose'daki `CONVERT_PARALLELISM=16` satırı kaldırılır. (2) Kurulum `conversion.parallel_documents` = silinmemiş etkin kaynakların en büyük `parallel_documents`'ı, kaynak yoksa 1; `threads_total`/`over_cores` aynı formülle. Sıra sorusu: (2) 337 dalındaki `core/installation.py`'ye dokunuyor.
+
+### A-320b-0005 · 2026-12-17 16:45 · → koordinator · SORU
+Paket: 320b · Cevap: K-106-0097, K-106-0076 · (Koordinatör işledi.) 327 henüz TESLİM yazmadı, dal ucu 9399bcd4. (A, öneri) şimdi 9399bcd4'ten `feat/320b-paralel-belge` açıp başlamak, 327'nin sonraki commit'lerini merge commit ile almak; 60 sn sınırı sıralı çalıştırıcının drain'ine dahil. (B) 327 TESLİM'ini beklemek.
