@@ -959,7 +959,7 @@
     },
     "noNer": "Not configured",
     "revision": "Revision {revision}",
-    "standIns": "FAKE_EMBED=1: test stand-ins run instead of the embedding and reranking models.",
+    "standIns": "Test stand-ins run instead of the embedding and reranking models (FAKE_EMBED).",
     "chatModels": "Chat models are registered per project.",
     "openModels": "Open Models"
   },

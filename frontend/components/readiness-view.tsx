@@ -76,7 +76,7 @@ export function ReadinessView({ readiness }: { readiness: Readiness }) {
                     </span>
                   )}
                 </TableCell>
-                <TableCell className="align-top font-mono text-sm whitespace-normal break-all" data-testid="check-detail">
+                <TableCell className="align-top font-mono text-sm whitespace-normal [overflow-wrap:anywhere]" data-testid="check-detail">
                   {check.detail}
                 </TableCell>
               </TableRow>

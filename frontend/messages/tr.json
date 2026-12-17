@@ -959,7 +959,7 @@
     },
     "noNer": "Tanımlı değil",
     "revision": "Revizyon {revision}",
-    "standIns": "FAKE_EMBED=1: embedding ve yeniden sıralama modelleri yerine test modelleri çalışıyor.",
+    "standIns": "Embedding ve yeniden sıralama modelleri yerine test modelleri çalışıyor (FAKE_EMBED).",
     "chatModels": "Sohbet modelleri proje bazında kaydedilir.",
     "openModels": "Modeller sayfasını aç"
   },
