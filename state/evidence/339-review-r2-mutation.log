@@ -1,0 +1,31 @@
+=== R1 ffcore/knowledge/ingest.py
+FAILED tests/unit/test_339_console_threads.py::test_339_both_conversions_get_the_settings_read_for_the_file
+1 failed, 63 passed in 17.22s
+=== R2 ffcore/knowledge/ingest.py
+FAILED tests/unit/test_339_console_threads.py::test_339_parallel_files_with_a_new_value_make_one_process
+1 failed, 63 passed in 21.94s
+=== R3 ffcore/api/installation.py
+FAILED tests/unit/test_339_console_threads.py::test_339_audit_before_reads_the_raw_value[0-before0]
+FAILED tests/unit/test_339_console_threads.py::test_339_audit_before_reads_the_raw_value[6-before1]
+FAILED tests/unit/test_339_console_threads.py::test_339_audit_before_reads_the_raw_value[None-before2]
+3 failed, 61 passed in 17.97s
+=== R4 ffcore/core/installation_settings.py
+FAILED tests/unit/test_339_console_threads.py::test_339_page_says_an_invalid_stored_value_instead_of_failing[0-0]
+FAILED tests/unit/test_339_console_threads.py::test_339_page_says_an_invalid_stored_value_instead_of_failing[65-65]
+FAILED tests/unit/test_339_console_threads.py::test_339_page_says_an_invalid_stored_value_instead_of_failing[6-"6"]
+3 failed, 61 passed in 18.95s
+=== R5 ffcore/knowledge/ingest.py
+64 passed in 18.12s
+=== R6 ffcore/knowledge/ingest.py
+ERROR    ffcore.knowledge.ingest:ingest.py:187 convert_threads_unreadable error=InstallationSettingInvalid
+FAILED tests/unit/test_339_console_threads.py::test_339_invalid_value_logs_its_own_code
+1 failed, 63 passed in 14.89s
+=== R7 ffcore/core/installation.py
+FAILED tests/unit/test_339_console_threads.py::test_339_page_says_an_invalid_stored_value_instead_of_failing[0-0]
+FAILED tests/unit/test_339_console_threads.py::test_339_page_says_an_invalid_stored_value_instead_of_failing[65-65]
+FAILED tests/unit/test_339_console_threads.py::test_339_page_says_an_invalid_stored_value_instead_of_failing[6-"6"]
+3 failed, 61 passed in 15.64s
+=== R8 ffcore/knowledge/ingest.py
+FAILED tests/unit/test_339_console_threads.py::test_339_new_value_replaces_the_process
+FAILED tests/unit/test_339_console_threads.py::test_339_parallel_files_with_a_new_value_make_one_process
+2 failed, 62 passed in 16.86s

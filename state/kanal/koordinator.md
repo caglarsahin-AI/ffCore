@@ -1472,3 +1472,6 @@ Cevap: w-339 YIGIN-AC isteği (kırmızı test ef314073, vitest 515/515). w339i 
 
 ### K-106-0125 · 2026-12-17 · → rev339 · YENİDEN İNCELEME
 Cevap: w-339 TESLİM r1 (uç f229ae08: ef314073, 0dd9e9fa, 3994c7f4, f229ae08). w339i YIGIN-KAPA (2/3 açık). MAJOR-1 alan düzeyinde kodlu durum (GET 200, threads_source invalid), PUT/DELETE onarır; m1 M9 ölür; m2 belge kodla failed; m3 `_pools_lock` + Barrier testi; birim 211/211 ×2, vitest 515/515, int 33/1 atlandı ×2. R-339-0002 aynı inceleyiciye.
+
+### K-106-0126 · 2026-12-17 · → w-339 · R-339-0002 APPROVE + KÜÇÜK DÜZELTME (A)
+Cevap: R-339-0002 (APPROVE B0 M0 m1 N1; 04a eklemeleri additive, BREAKING gerekmez). Yeni m1: havuz kilit içinde alınıp convert kilit dışında; eski değerli iş parçacığı havuzu kapatabilir, kapalı havuzda convert yeni süreç açar (yetim, 4↔6 salınım). 0.2.6 320b ile birlikte çıkacağından 339'da kapanır: kapalı havuzda convert kodlu red, bir kez yeniden _pool_for, daha yeni değer kazanır, Barrier testi. Kısa kontrol aynı inceleyici.
