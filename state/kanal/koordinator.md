@@ -1514,3 +1514,6 @@ Kullanıcı: "0.2.6 main'e alınınca sürüm hazırlığına başla". Main merg
 
 ### K-106-0140 · 2026-12-17 · → rel-026, rev339 · T-026-0005 = A + HAVUZ İNCELEMESİ
 A: kaynak salt okunur bağlanır, build yok (bağımlılıklar değişmedi, sürüm imajı Jenkins'te); TESLİM'de "imaj sınanmadı" yazılır. ffcore-026 onaylı. Birleşik dala özgü havuz kodu (d4f59631, 16d2247e) R-339-0004 ile 339 inceleyicisinde; main koşulu buna da bağlı.
+
+### K-106-0141 · 2026-12-17 · → rel-026 · R-339-0004 MAJOR → DÜZELTME
+Cevap: R-339-0004 (REQUEST-CHANGES B0 M1 m0 N3; NOT-320b 6/6, close sınırlı ~12-13 dk, kilitlenme yok, hız korunur). MAJOR-1: kapalı havuza dönen süreç boşta tutuluyor, geçişte tepe 2·size−2 (sonda PEAK=4, size=3) → 17g'de OOM riski. Düzeltme: closed ise dönüşte stop, tepe docs, "tepe ≤ size" sondası. NIT'ler (grow ölü kod, çift kill, boş yuva). Yeniden koşu: birim ×2, ilgili integration ×2, e2e. .env.test ile 320b/327 fikstürü OIDC http çakışması düzeltilsin; 142/142'nin env'i TESLİM'de.
