@@ -4,7 +4,7 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
-## 2026-12-17 · 326, 327 · Several documents in one embedding request, and step times in the log
+## 2026-12-17 · 326, 327 · Several documents in one embedding request, step times, model threads
 
 - **Faster:** a rebuild or a data source run sends the chunks of several documents in one
   embedding request, up to `EMBED_BATCH_SIZE` texts (default 64); a ticket record of about three
@@ -20,6 +20,11 @@ if anything.
   limited to 64 (the request's limit) and a larger value stops start-up. `INGEST_STEP_TIMING`
   (default `false`) logs one line per document with the time of each step and one per embedding
   group, ids and numbers only.
+- **New setting `MODEL_THREADS`** (K-106-0066): torch threads of the API process for the
+  embedding model, the reranker and NER; empty (default) keeps torch's own number, as before. The
+  number in effect is logged at start-up. The vectors do not depend on it.
+- **Compose:** `EMBED_BATCH_SIZE`, `INGEST_STEP_TIMING` and `MODEL_THREADS` are passed to the
+  application containers; an installation with its own compose file adds them there.
 - **Upgrading:** nothing to do; no migration. Turn `INGEST_STEP_TIMING` on for the load whose
   times you want, then off.
 

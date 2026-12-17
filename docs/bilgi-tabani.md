@@ -397,6 +397,11 @@ re-embeds everything.
   then asks for its own texts, and only a document whose text breaks the call gets the error
   (`embedding_failed`, as before). Reused vectors (unchanged text, same model) are not asked for.
   One uploaded document still sends its own request.
+- Model threads (K-106-0066): `MODEL_THREADS` sets the number of torch threads the API process
+  gives the embedding model, the reranker and NER; empty keeps torch's own default (as before).
+  The API logs the number in effect at start-up (`model_threads=N source=MODEL_THREADS` or
+  `source=torch_default`). The vectors do not depend on it. Measure on the installation's machine
+  before changing it; the ingest worker loads no model and does not read it.
 - Step timing (326): `INGEST_STEP_TIMING=true` writes one line per document when it is done,
   `ingest_steps document=<id> convert_ms= mask_ms= chunk_ms= embed_ms= db_ms= vector_ms= group=<id>`,
   and one line per embedding group, `ingest_embed_group group=<id> texts= requests= failed=
