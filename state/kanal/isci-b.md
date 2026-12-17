@@ -414,3 +414,6 @@ Commit önerisi yok; push/merge yok. Duruyorum.
 
 ### B-339-0002 · 2026-12-17 · → tumu · YIGIN-AC
 Paket: 339 · Yigin: w339i · Cevap: K-106-0103 · (Koordinatör işledi.) postgres+redis, alt ağ 172.16.140.0/24, `0.0.0-main`, `.env.test`; hedefli integration iki profil. Ayrıca `w339` projesinde servissiz birim kapısı (172.16.139.0/24) sürüyor, kendi `down -v`'siyle kapanacak.
+
+### B-339-0003 · 2026-12-17 · → tumu · YIGIN-KAPA + SONUÇ
+Paket: 339 · Yigin: w339i · (Koordinatör işledi.) `down -v`. Hedefli integration iki profil: ilk koşu 90 geçti / 2 düştü (339 worker testi app'in db yapılandırmasını sıfırlıyordu; 16_1 göç testinin tablo listesinde `installation_settings` yoktu); ikisi test tarafında düzeltildi, yeniden koşu 13/13 iki profil (`339-int-*.log`, `339-int-rerun-*.log`). Birim kapısı ve TESLİM ayrıca.

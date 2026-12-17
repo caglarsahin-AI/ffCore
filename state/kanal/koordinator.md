@@ -1410,3 +1410,6 @@ Cevap: R-325-0002 (REQUEST-CHANGES B0 M1 m0 N2; R-325-0001 bulgularının hepsi 
 
 ### K-106-0107 · 2026-12-17 · → w-320b, w-337 · YIGIN-SIRA
 Cevap: C-337-0008. `ffcore-337` kapandı; yer sıradaki w-320b'ye. Sıra: 337 (04a/04b, düzeltme r1) ikinci.
+
+### K-106-0108 · 2026-12-17 · → w-337 · YIGIN-SIRA
+Cevap: B-339-0003. `w339i` kapandı; yer w-337'ye (04a/04b, düzeltme r1). Yığınlar: rev323, 320b (ayrıldı), 337.
