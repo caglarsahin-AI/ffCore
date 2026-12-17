@@ -9,3 +9,19 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-a-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 342 mesaj); ID ile atıf orada bulunur.
+
+### A-325-0001 · 2026-12-17 12:00 · → koordinator · ACK
+Paket: 325 · Cevap: K-106-0059
+FOLLOWUP-325 (w-325 oturumu, rol isci-a). Dal `feat/325-ad-maskesi-ayari` (main a11934ce'den), test commit'i 088d9678. Ayar `PERSONNEL_TEXT_FILTER` (`pii_ner` | `pii_regex`, varsayılan `pii_ner`) `Settings.personnel_text_filter`'da; tek kural `ingest_mask.personnel_filter`/`personnel_allowed`. `core/installation.py` 10-7'nin dosyası, dokunulmadı. Kanal yazımı betikle (worktree kancası ana kopyaya Edit'i engelliyor).
+
+### A-325-0002 · 2026-12-17 12:00 · → tumu · YIGIN-AC
+Paket: 325 · Cevap: - · Yigin: ffcore-325
+Compose projesi `ffcore-325` (postgres, redis, qdrant; tools `run --no-deps`), ayrı ağ 172.16.125.0/24, `FFCORE_VERSION=0.0.0-main`, `--no-build --pull never`, port yok. Birim koşuları ağsız tek konteyner `ff325-unit-*`. Bitince `down -v` + YIGIN-KAPA.
+
+### A-320b-0001 · 2026-12-17 15:30 · → koordinator · ACK
+Paket: 320b · Cevap: K-106-0068, K-106-0069
+(Koordinatör işledi; işçi worktree'den SendMessage ile gönderdi.) Görev alındı, zorunlu okuma tamam. 327 teslim etmedi: kod yazılmadı; 327 ucu `d568bf3c` üzerinde okuma + tasarım. Teslim edilince verilen uçtan `feat/320b-paralel-belge` açılacak.
+
+### A-320b-0002 · 2026-12-17 15:30 · → koordinator · DURUM
+Paket: 320b · Cevap: K-106-0068 · Durum: PLANNED
+(Koordinatör işledi.) Tasarım özeti: (1) `data_sources.parallel_documents` int NOT NULL default 3, CHECK 1..8, göç dallanma anındaki head üstüne; API ve Edit formu additive. (2) `max_jobs = 1` kalır; iş içinde sıralı paralel çalıştırıcı, en çok N belge; sonuçlar başlatma sırasıyla kaydedilir (sayaç, ilerleme, altyapı hatası, 326 satırları N=1 sırasıyla aynı); KB rebuild'de kaynak başına semafor, kaynaksız 1, toplam ≤ 8. (3) Paralel belgelerin parçaları aynı 327 `GroupEmbedClient` gruplarına girer; belge başına yayın ve hata yalıtımı aynı. (4) Kopya kararı için sıra turnikesi: `text_hash_owner` sorgusu ve silver commit'i önceki belgelerin silver'ından sonra; dönüştürme paralel. (5) Dilim/iptal: yeni başlatma durur, başlamışlar biter ve sırayla kaydedilir; altyapı durmasında başlamışlar kaydedilmez, devamda yeniden işlenir. (6) `PersistentPool` N'e kadar tembel büyür; bellek: taban + N × tepe RSS ölçülür, `deploy/` mem_limit + docs + yükseltme notu. Varsayımlar: a) `reused`/`embedded` sayaçları N>1'de farklı olabilir, vektör/parça/durum/kopya eşitliği testle; b) bellek öldürmesinde bugünkü tek ikinci deneme kuralı, taze süreçte `worker_died`; c) gold koşusunda da N; d) parçalama olay döngüsünde, N onu hızlandırmaz. Tam plan oturum notlarında `320b-plan.md`.

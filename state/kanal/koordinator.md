@@ -1296,3 +1296,6 @@ PayCore kullanıcı sözünü iletti: "paralel run belgeleri aynı anda işlemey
 
 ### K-106-0069 · 2026-12-17 · → w-320b, PayCore koordinatörü · KARAR
 PayCore "her kurum" notu kabul: 320b'nin teslimi ölçülen dönüştürücü tepe belleğine göre birlikte günceller: ürünün `deploy/` compose'undaki işçi bellek sınırı, kurulum gereksinim belgesi (`docs/`) ve 0.2.6 yükseltme notu. Bellek yetmezse (dönüştürücü süreci öldürülürse) belge açık kodla düşer, sessiz tekrar ya da atlama yok; testle. **FOLLOWUP-332** (0.2.6 sonrası): PayCore ölçülerinden müşteri adı ve içerik olmadan genel boyutlandırma tablosu (`docs/`), PRSIM 0.2.6 adım süreleri gelince.
+
+### K-106-0070 · 2026-12-17 · → w-320b · PLAN-ONAY
+Cevap: A-320b-0002. Plan onaylı; a–d varsayımları kabul. a) için şart: sayaçların N>1'de neden farklı olabileceği docs'ta bir cümle ve testte vektör/parça/durum/`duplicate_of` eşitliği. (4) sıra turnikesinde kilitlenme olmaması (önceki belge hata ya da iptalle biterse turnike açılır) testle. Dallanma: 327 TESLİM'indeki uç; yığın sırası istenince verilir (sıra: 331, rev323, 330, sonra 320b).
