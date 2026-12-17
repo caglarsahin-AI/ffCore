@@ -347,6 +347,9 @@ def test_16_6_r1_a_gate1_rejection_leaves_no_gate2_result_of_before(monkeypatch,
         async def delete_by_document(self, *args):
             return None
 
+        async def delete_document_in_kb(self, *args):  # FOLLOWUP-331: what ingest calls
+            return None
+
     @asynccontextmanager
     async def scope():
         yield Rows()

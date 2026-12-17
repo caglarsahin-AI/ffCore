@@ -240,5 +240,16 @@ class QdrantStore(VectorStore):
                     "POST", f"/collections/{item['name']}/points/delete?wait=true", {"filter": flt}
                 )
 
+    async def delete_document_in_kb(self, kb_id: UUID, document_id: UUID) -> None:
+        """FOLLOWUP-331: the document's collection only. A collection that does not exist holds
+        nothing to delete (404), as delete_by_document never listed it."""
+        flt = {"must": [{"key": "document_id", "match": {"value": str(document_id)}}]}
+        await self._call(
+            "POST",
+            f"/collections/{collection_name(kb_id)}/points/delete?wait=true",
+            {"filter": flt},
+            ok=(200, 404),
+        )
+
     async def drop_collection(self, kb_id: UUID) -> None:
         await self._call("DELETE", f"/collections/{collection_name(kb_id)}", ok=(200, 404))

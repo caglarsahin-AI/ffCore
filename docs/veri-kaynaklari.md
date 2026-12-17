@@ -442,7 +442,8 @@ against a real Confluence 6.x.
 **Corporate CA (https).** Outbound calls trust the image's system trust store only; the
 environment's `SSL_CERT_FILE` is not read. A Data Center host whose certificate a corporate CA
 signed fails the TLS check until the CA bundle is given with `OUTBOUND_CA_FILE` (FOLLOWUP-260).
-The bundle is added to the system store, not used instead of it. Every service that takes the
+The bundle is added to the system store, not used instead of it. A replaced file is read again
+at the next call, without a restart (FOLLOWUP-331). Every service that takes the
 shared app environment (`x-app-env` in `deploy/docker-compose.yml`) reads the setting and needs
 the mount: mount it read-only into each one listed below, then set
 `OUTBOUND_CA_FILE=/etc/ffcore/corp-ca.pem`:

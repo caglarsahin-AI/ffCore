@@ -21,10 +21,13 @@ from ffcore.knowledge.vectorstore.base import VectorStore
 from ffcore.models.knowledge import Attachment, Chunk, Document
 
 
-async def remove_vectors(store: VectorStore, document_ids: Iterable[uuid.UUID]) -> None:
-    """Raises VectorStoreError on the first document the store cannot remove."""
-    for document_id in document_ids:
-        await store.delete_by_document(document_id)
+async def remove_vectors(
+    store: VectorStore, documents: Iterable[tuple[uuid.UUID, uuid.UUID]]
+) -> None:
+    """`documents`: (kb_id, document_id) pairs, so the store deletes in the document's KB only
+    (FOLLOWUP-331). Raises VectorStoreError on the first document the store cannot remove."""
+    for kb_id, document_id in documents:
+        await store.delete_document_in_kb(kb_id, document_id)
 
 
 async def remove_rows(session, document_ids: list[uuid.UUID]) -> None:
