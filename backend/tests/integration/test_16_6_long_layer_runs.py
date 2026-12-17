@@ -325,8 +325,8 @@ def test_16_6_the_job_limit_ends_the_run_with_a_code(src_world, pg, monkeypatch,
 @pytest.mark.parametrize("wait", ["default", 0])
 def test_16_6_a_worker_restart_goes_on_with_the_same_run(src_world, pg, monkeypatch, wait):
     """arq runs a job again that its own shutdown cancelled: it takes the run where it stood.
-    327: an item waiting for its group then is done again, counted once (`updated`: its document
-    was registered before the restart)."""
+    327: an item waiting for its group then is done again, counted once, as `added`: its document
+    was made in this run (R-327-0001 MINOR-2), though registered before the restart."""
     w = src_world
     if wait == 0:
         monkeypatch.setattr(embed_group, "GROUP_WAIT_S", 0)
@@ -339,7 +339,7 @@ def test_16_6_a_worker_restart_goes_on_with_the_same_run(src_world, pg, monkeypa
     slices(w)
     run = silver(w, source)
     assert (run["status"], run["listed"]) == ("completed", 5)
-    assert (run["added"], run["updated"]) == ((5, 0) if wait == 0 else (4, 1))
+    assert (run["added"], run["updated"]) == (5, 0)
     found = documents(pg, w["kb"])
     assert len(found) == 5 and {status for *_, status, _ in found} == {"indexed"}
 
