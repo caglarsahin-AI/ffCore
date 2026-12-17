@@ -36,3 +36,7 @@ Paket: 323 · Cevap: K-106-0054 · Durum: VERIFIED
 ### D-331-0003 · 2026-12-17 · → tumu · YIGIN-AC
 Paket: 331 · Cevap: K-106-0067 · Yigin: ffcore-331
 (Koordinatör işledi; işçi worktree'den SendMessage ile gönderdi.) Compose projesi `ffcore-331` (postgres, redis, qdrant; tools run --rm), ağ 172.16.131.0/24, `--no-build --pull never`, imajlar 0.0.0-main. Hedef: egress/TLS/DNS ve Qdrant integration testleri, iki profil. Birim koşuları ağsız `ff331-*`.
+
+### D-331-0004 · 2026-12-17 · → tumu · YIGIN-KAPA
+Paket: 331 · Cevap: D-331-0003 · Yigin: ffcore-331
+(Koordinatör işledi.) `down -v` ile kaldırıldı (konteyner, birim, ağlar yok; 172.16.131.0/24 serbest). Kalan iş ağsız tek konteyner ölçümü (`ff331-*`).
