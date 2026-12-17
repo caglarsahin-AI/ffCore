@@ -246,7 +246,9 @@ class FakeRedis:
 def test_325_guard_stops_a_false_process_when_another_masks_names(caplog):
     redis = FakeRedis(api="true", **{"sync-worker": "true"})
     with pytest.raises(name_masking.NamesWouldEnter) as raised:
-        asyncio.run(name_masking.guard(_settings(ingest_name_masking=False), "ingest-worker", redis))
+        asyncio.run(
+            name_masking.guard(_settings(ingest_name_masking=False), "ingest-worker", redis)
+        )
     assert raised.value.code == "ingest_name_masking_mismatch"
     assert "ingest-worker=false" in str(raised.value) and "api=true" in str(raised.value)
     assert any(name_masking.CODE in r.getMessage() for r in caplog.records)
@@ -257,13 +259,20 @@ def test_325_guard_only_logs_the_other_way(caplog):
     redis = FakeRedis(api="false")
     asyncio.run(name_masking.guard(_settings(ingest_name_masking=True), "ingest-worker", redis))
     errors = [r for r in caplog.records if r.levelno == logging.ERROR]
-    assert any("ingest-worker=true" in r.getMessage() and name_masking.CODE in r.getMessage() for r in errors)
+    assert any(
+        "ingest-worker=true" in r.getMessage() and name_masking.CODE in r.getMessage()
+        for r in errors
+    )
 
 
 @pytest.mark.parametrize("own", [True, False])
 def test_325_guard_is_quiet_when_all_agree(own, caplog):
     value = "true" if own else "false"
-    asyncio.run(name_masking.guard(_settings(ingest_name_masking=own), "ingest-worker", FakeRedis(api=value)))
+    asyncio.run(
+        name_masking.guard(
+            _settings(ingest_name_masking=own), "ingest-worker", FakeRedis(api=value)
+        )
+    )
     assert not [r for r in caplog.records if r.levelno >= logging.ERROR]
 
 

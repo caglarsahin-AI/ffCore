@@ -299,7 +299,9 @@ def test_325_ingest_raw_existing_pii_ner_record_then_reindex_and_back(
     assert status == "indexed" and meta["text_filter"] == NER and NAME not in meta["title"]
     _, chunks = _texts(pg, kb["id"])
     assert NAME not in chunks and EMAIL not in chunks
-    again = _run(settings, pg, world, kb["key"], tree, sources=["jira:PRSIM"], text_filter="pii_ner")
+    again = _run(
+        settings, pg, world, kb["key"], tree, sources=["jira:PRSIM"], text_filter="pii_ner"
+    )
     assert again.outcomes == {"unchanged": 1}, again.lines()
 
     _reindex(settings, kb)
