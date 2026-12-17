@@ -279,10 +279,18 @@ environment), next to the environment's value.
 - *Upper bound 64:* one converter process converts one file; past 64 threads the libraries gain
   nothing on one document and only contend. Above the cores the page warns, before and after saving,
   and saves anyway.
-- *Fail-loud:* when the value cannot be read (database) or a stored value is outside 1..64, the file
-  fails (`convert_threads_unreadable`, `installation_setting_invalid`); the environment's value is
-  never used in its place. Each file's log line `convert_threads value=… source=…` says what it ran
-  with; the start-up line `convert_settings` names the environment's values.
+- *Fail-loud:* the environment's value is never used in place of the console's.
+  - A stored value that is not a whole number within 1..64 (a row changed by hand): the document
+    ends `failed` with the code `installation_setting_invalid` (not the document's fault, the next
+    run takes it again); an attachment is skipped with the same reason; the log line starts with the
+    code and names the stored value. The Installation page stays up: its conversion section says
+    "stored value refused" with the value and the code, and a superadmin with write access repairs
+    it there, by saving a value or with "Return to the environment value" (the audit shows the old,
+    refused value).
+  - When the database does not answer, the file fails as before (log `convert_threads_unreadable`
+    with the error's type); the job is not recorded on the document.
+  - Each file's log line `convert_threads value=… source=…` says what it ran with; the start-up line
+    `convert_settings` names the environment's values.
 
 **Long PDFs have no layout read.** Over `LAYOUT_MAX_PAGES` (200, in `convert/pdf.py`) a text-layer
 PDF goes straight to its text layer, with the warning `layout skipped: <n> pages > 200`. The slowest

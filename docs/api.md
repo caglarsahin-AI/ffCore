@@ -414,6 +414,8 @@ openapi/04a.yaml`; contract test `test_04a_20_*`). Lists are `{"data": [...]}`. 
 | `DELETE /api/v1/installation/conversion/threads` (FOLLOWUP-339) | superadmin with write access | removes the console value: `CONVERT_THREADS` counts from the next file. Answer as for `PUT`, `source: environment`; without a console value nothing changes. Audit `reset_convert_threads` |
 | `GET /readyz` | none | 200 ready; 503 `warming`, `warmup_failed`, `model_missing`, `embed_dim_mismatch`, `context_configuration_invalid` (also from Ollama's `/api/ps`, 04b-2), `ollama_ps_unexpected`, `ollama_unreachable`, `vector_store_unavailable`, `redis_unavailable` (`llm_slots`, `ingest_queue`); with `GUARDRAIL_EGRESS_NER=true` also the NER load codes `ner_not_configured` and `ner_label_unknown` |
 
+A stored value outside 1..64 (a row changed by hand) does not fail `GET /api/v1/installation`: `conversion.threads_source` is `invalid`, `threads_stored` holds the stored value as JSON text and `threads_error` the code `installation_setting_invalid` that every file fails with; `threads` is the environment's value, for reference. `PUT` and `DELETE` overwrite or remove such a row; their audit's old value is the stored one, unchecked.
+
 Document ACL: `acl_roles` and `acl_users`. A manual upload without either gets `["analyst"]`
 (shown in the response). An empty ACL (open to every member of the project, C15) is only set on
 purpose with `acl_open=true`. A search sees documents whose ACL is empty, or names the caller's

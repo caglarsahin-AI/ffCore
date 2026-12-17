@@ -24,10 +24,13 @@ if anything.
   (`CONVERT_TIMEOUT_SECONDS × threads × 1.2`).
 - **Warning, not refusal:** documents converted at the same time × threads above the cores is
   saved and the page warns, before saving and after. The cores are information.
-- **Fail-loud:** the worker reads the value before every file (one database read). If it cannot be
-  read, or a stored value is not a whole number within 1..64 (a row changed by hand,
-  `installation_setting_invalid`), the file fails and the log says `convert_threads_unreadable`;
-  the environment's value is not used instead.
+- **Fail-loud:** the worker reads the value before every file (one database read); the
+  environment's value is never used instead.
+  - A stored value that is not a whole number within 1..64 (a row changed by hand): the document
+    ends `failed` with the code `installation_setting_invalid`, an attachment is skipped with it.
+    The Installation page stays up and says it (`conversion.threads_source: invalid`, with
+    `threads_stored` and `threads_error`, additive); `PUT` and `DELETE` repair the row.
+  - A database that does not answer fails the file; the log says `convert_threads_unreadable`.
 - **To do:** run the migration (`alembic upgrade heads`, new table `installation_settings`, no
   rows). Nothing changes until somebody saves a value. Downgrade drops the table and with it a
   saved value; `CONVERT_THREADS` counts again.
