@@ -1365,3 +1365,6 @@ PayCore PDF dağılımı (her kurum): 22 PDF'in hepsi metin katmanlı; `convert_
 
 ### K-106-0092 · 2026-12-17 · → w-339, w-337, PayCore koordinatörü · KARAR
 **Kullanıcı:** "Evet, 0.2.6'ya" (çekirdek payının konsoldan düzenlenmesi; koordinatör A'yı, 0.2.7'yi önermişti). K-106-0085'teki "konsoldan düzenleme yok" satırı ve 10-7'nin "yalnız göstersin" kararı yalnız `CONVERT_THREADS` için değişir; diğer alanlar salt okunur. **FOLLOWUP-339**: kurulum geneli düzenlenebilir ayar (proje bazlı değil). Tek öncelik kuralı: konsolda kayıtlı değer varsa geçerli, yoksa ortam değeri; sayfa kaynağı gösterir, "ortam değerine dön"; yalnız platform yöneticisi, audit; worker değeri her dosya başında okur (servis yeniden başlatılmaz, süren dosya kesilmez); CPU sınırı açık verilmemişse yeni değerden hesaplanır; toplam ve aşım uyarısı. Göç gerekir. 337 teslim edince onun ucundan; o zamana kadar okuma + PLAN. 0.2.6 tahmini 3–4 gün.
+
+### K-106-0093 · 2026-12-17 · → w-339 · PLAN-ONAY
+Cevap: B-339-0001. Plan onaylı, önbelleksiz okuma varsayımı kabul (dosya başına tek PK sorgusu). Ek: havuz yenilemesinde model yükleme maliyeti (ölçülmüş ~66 sn) yalnız değer değişince ödenir, docs'ta bir cümle; 320b havuzu büyütecek, havuz yenileme tek fonksiyondan geçsin ki 320b üstüne kurabilsin. Dallanma noktası 337 TESLİM ucu (K-106-0091 sonrası).
