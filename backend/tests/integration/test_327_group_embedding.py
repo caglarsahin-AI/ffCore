@@ -22,6 +22,7 @@ from tests.integration.sources_support import (
     create_fs_source,
     document_text,
     drain,
+    runs,
     sources_url,
     sync,
     write_tree,
@@ -36,13 +37,19 @@ class Requests:
 
     def __init__(self, monkeypatch):
         self.sizes: list[int] = []
+        self.texts: list[list[str]] = []
         self.poison: str | None = None
+        # The service is away from this request on (an outage mid-run).
+        self.down_after: int | None = None
         real = ingest.LocalEmbedClient.embed
 
         async def embed(client, texts):
             self.sizes.append(len(texts))
+            self.texts.append(list(texts))
             if self.poison and any(self.poison in t for t in texts):
                 raise RuntimeError("internal embed failed: 500")
+            if self.down_after is not None and len(self.sizes) > self.down_after:
+                raise RuntimeError("internal embed failed: 503")
             return await real(client, texts)
 
         monkeypatch.setattr(ingest.LocalEmbedClient, "embed", embed)
@@ -227,6 +234,71 @@ def test_327_a_skipped_document_between_does_not_stop_the_group(src_world, pg, r
     assert found.pop(next(n for n in found if n.endswith("b05.md")))[0] == "skipped"
     assert set(found.values()) == {("indexed", "")}
     assert len(requests.sizes) < COUNT - 1
+
+
+# --- R-327-0001 ----------------------------------------------------------------------------------
+
+
+def test_327_an_outage_mid_group_stops_a_rebuild_with_none_half_done(src_world, pg, requests):
+    """MAJOR-2: the first document goes alone, the next nine wait for their group; the embedding
+    service goes away. Five fail in a row and the rebuild stops (04-8); the four still waiting are
+    `failed` with `run_stopped`, in the report and its errors: none is left `gated` unsaid."""
+    w = src_world
+    load(w)
+    drop_vectors(pg, w)  # else every vector is reused and nothing is asked
+    requests.sizes.clear()
+    requests.down_after = 1
+    with pytest.raises(ingest.ReindexStopped) as stopped:
+        rebuild(w, "silver")
+    report = stopped.value.report
+    assert (report.documents, report.failed) == (COUNT, COUNT - 1)
+    codes = sorted(report.errors.values())
+    assert codes == ["embedding_failed"] * 5 + ["run_stopped"] * 4
+    found = states(pg, w["kb"])
+    assert sorted(found.values()) == sorted(
+        [("indexed", "")] + [("failed", "embedding_failed")] * 5 + [("failed", "run_stopped")] * 4
+    )
+
+
+def test_327_an_outage_mid_group_stops_a_source_run_with_every_item_named(src_world, pg, requests):
+    w = src_world
+    requests.down_after = 1
+    source, (_, silver) = load(w)
+    assert silver == {"status": "failed", "error": "embedding_failed"}
+    run = next(r for r in runs(w, source["id"]) if r["layer"] == "silver")
+    assert (run["listed"], run["added"]) == (COUNT, 1)
+    # The items' errors; the run's own (no item) names why it stopped, as in 04-8.
+    codes = sorted(e["code"] for e in run["errors"] if e["external_id"] is not None)
+    assert codes == ["embedding_failed"] * 5 + ["run_stopped"] * 4
+    found = states(pg, w["kb"])
+    assert "gated" not in {status for status, _ in found.values()}
+    assert sorted(found.values()).count(("failed", "run_stopped")) == 4
+
+
+def test_327_a_big_document_is_not_embedded_in_the_time_of_the_one_before(src_world, pg, requests):
+    """MINOR-1: gold embeds ahead within the first document's own time. A document whose texts do
+    not fit what is left of the group is not taken ahead: it is embedded in its own group."""
+    w = src_world
+    files = {f"b{n:02d}.md": document_text(f"Belge {n}", f"isaret{n}x") for n in range(3)}
+    files["b01.md"] = "\n\n".join(document_text(f"Bolum {n}", f"buyuk{n}x") for n in range(12))
+    write_tree(w["root"], files)
+    source = create_fs_source(w, schedule={"kind": "manual"})
+    sync(w, source["id"])
+    drain(w)
+    drop_vectors(pg, w)
+    requests.sizes.clear()
+    requests.texts.clear()
+    w["settings"] = w["settings"].model_copy(update={"embed_batch_size": 4})
+    report = rebuild(w, "gold")
+    assert (report.documents, report.failed) == (3, 0)
+
+    def big(texts):
+        return [("buyuk" in t) for t in texts]
+
+    # The small document before it goes alone, never with the big one's texts.
+    assert not any(big(requests.texts[0])), requests.sizes
+    assert [texts for texts in requests.texts if len(set(big(texts))) > 1] == []
+    assert max(requests.sizes) <= 4
 
 
 # --- 326: the step timing log --------------------------------------------------------------------

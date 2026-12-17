@@ -99,13 +99,15 @@ if anything.
   chunks sent three before. The vectors are the same (same model and weights). Measured locally
   with the real model: see `state/evidence/327-measure.log` (PR note).
 - **Behaviour:** a silver run's counters and its progress on the screen move when a group of
-  documents is done, not after each document: a document can become searchable up to 60 seconds
-  later during a silver run. A gold run still shows each document as before. A job cut while a
-  group waits (time limit, worker restart) does those documents again next time (at most a
-  minute of work; a document registered before is then counted as updated, not added).
-  A silver run finishes its first document, and each one after a failure, alone; if the store or
-  the embedding service goes down in the middle of a group, the rest of that group can stay
-  converted but unpublished until the next run (the run stops after five errors, as before).
+  documents is done, not after each document: during a silver run a document can become
+  searchable up to 60 seconds later (silver sırasında bir belgenin aranabilir olması en çok 60 sn
+  gecikebilir). A gold run still shows each document as before. A job cut while a group waits
+  (time limit, worker restart) does those documents again next time (at most a minute of waiting
+  documents; a document made in that run is still counted as added). A silver run finishes its
+  first document, and each one after a failure, alone; if the store or the embedding service goes
+  down in the middle of a group, the run stops after five errors in a row as before, and the
+  documents of that group still waiting are `failed` with the new code `run_stopped`, listed in
+  the run's errors and taken again by the next run.
   A failed group request fails only the document whose text breaks it; the others are indexed.
 - **New settings (`.env.example`):** `EMBED_BATCH_SIZE` was there without an entry; it is now
   limited to 64 (the request's limit) and a larger value stops start-up. `INGEST_STEP_TIMING`

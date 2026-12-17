@@ -307,12 +307,14 @@ def test_326_the_setting_is_off_by_default():
 
 def test_326_off_measures_nothing(settings, caplog):
     assert step_timing.start(settings, uuid.uuid4()) is None
-    with caplog.at_level(logging.INFO), step_timing.active(None), step_timing.step("convert"):
-        assert step_timing.current() is None
-    step_timing.emit(None)
-    step_timing.emit_group(
-        settings, "g", texts=1, requests=1, failed=0, embed_ms=1, prepare_ms=1, documents=[]
-    )
+    # The logger by name: its INFO lines are seen only so (R-327-0001 NIT-1).
+    with caplog.at_level(logging.INFO, logger="ffcore.knowledge.ingest"):
+        with step_timing.active(None), step_timing.step("convert"):
+            assert step_timing.current() is None
+        step_timing.emit(None)
+        step_timing.emit_group(
+            settings, "g", texts=1, requests=1, failed=0, embed_ms=1, prepare_ms=1, documents=[]
+        )
     assert caplog.records == []
 
 
@@ -441,3 +443,145 @@ def test_327_window_sends_its_group_when_the_oldest_has_waited_long_enough(setti
     # a alone (the first item); b waits; when d comes b has waited 0.3 s: b, c and d go; e last.
     assert recorded == list("abcde")
     assert [len(r) for r in client.requests] == [1, 3, 1]
+
+
+# --- R-327-0001 ------------------------------------------------------------------------------
+
+
+def test_327_a_waiting_group_is_sent_while_a_slow_item_runs(settings, monkeypatch):
+    """MAJOR-1: GROUP_WAIT_S is a timer. The waiting items are finished when it runs out, also
+    while the next item is still in its first half (a slow conversion), not after it."""
+    monkeypatch.setattr(embed_group, "GROUP_WAIT_S", 0.2)
+    group = embed_group.GroupEmbedClient(Recording(), settings)
+    recorded, finished, began = [], {}, {}
+
+    async def record(key, outcome):
+        recorded.append((key, outcome.error is None))
+
+    def item(key, seconds=0.0):
+        async def first():
+            if seconds:
+                await asyncio.sleep(seconds)
+
+            async def finish():
+                finished[key] = asyncio.get_running_loop().time()
+                return await group.embed([f"text {key}"])
+
+            began[key] = asyncio.get_running_loop().time()
+            return embed_group.Later(uuid.uuid4(), [f"text {key}"], finish)
+
+        return first
+
+    window = embed_group.Window(group, record)
+
+    async def go():
+        await window.run("a", item("a"), 10)  # the first item: alone
+        await window.run("b", item("b"), 10)  # waits for its group
+        await window.run("c", item("c", 1.0), 10)  # a slow first half
+        await window.drain()
+
+    run(go())
+    assert recorded == [("a", True), ("b", True), ("c", True)]
+    assert finished["b"] - began["b"] < 0.6, finished["b"] - began["b"]
+
+
+def test_327_an_item_whose_first_half_fails_is_recorded_by_run(settings):
+    group = embed_group.GroupEmbedClient(Recording(), settings)
+    recorded = []
+
+    async def record(key, outcome):
+        recorded.append((key, type(outcome.error).__name__ if outcome.error else outcome.result))
+
+    async def breaks():
+        raise ValueError("a sentence of the document")
+
+    window = embed_group.Window(group, record)
+
+    async def go():
+        await window.run("a", lambda: _later(group, "a"), 10)
+        await window.run("b", lambda: _later(group, "b"), 10)
+        await window.run("c", breaks, 10)
+        await window.drain()
+
+    run(go())
+    assert recorded == [("a", "done a"), ("b", "done b"), ("c", "ValueError")]
+
+
+class Stop(Exception):
+    pass
+
+
+def test_327_the_items_left_when_the_run_stops_are_given_up_aloud(settings):
+    """MAJOR-2: when `record` stops the run (04-8), the items still waiting in the window are not
+    left half done in silence: each is handed to `abandon`, in order, then the error goes on."""
+    group = embed_group.GroupEmbedClient(Recording(), settings)
+    recorded, abandoned = [], []
+
+    async def record(key, outcome):
+        recorded.append(key)
+        if key == "c":
+            raise Stop()
+
+    async def abandon(key, later):
+        abandoned.append((key, later.document_id))
+
+    window = embed_group.Window(group, record, abandon)
+    ids = {}
+
+    async def go():
+        for key in "abcde":
+            outcome = await embed_group.settle(lambda k=key: _later(group, k), 10)
+            ids[key] = outcome.result.document_id
+            await window.put(key, outcome)
+        await window.drain()
+
+    with pytest.raises(Stop):
+        run(go())
+    assert recorded == ["a", "b", "c"]
+    assert abandoned == [("d", ids["d"]), ("e", ids["e"])]
+
+
+def test_327_a_stop_while_an_item_runs_gives_that_item_up_too(settings, monkeypatch):
+    """The timer finishes the waiting items while the next one runs; when that stops the run, the
+    running item ends its first half as it would have and is given up as well."""
+    monkeypatch.setattr(embed_group, "GROUP_WAIT_S", 0.1)
+    group = embed_group.GroupEmbedClient(Recording(), settings)
+    recorded, abandoned = [], []
+
+    async def record(key, outcome):
+        recorded.append(key)
+        if key == "b":
+            raise Stop()
+
+    async def abandon(key, later):
+        abandoned.append(key)
+
+    async def slow():
+        await asyncio.sleep(0.5)
+        return await _later(group, "c")
+
+    window = embed_group.Window(group, record, abandon)
+
+    async def go():
+        await window.run("a", lambda: _later(group, "a"), 10)
+        await window.run("b", lambda: _later(group, "b"), 10)
+        await window.run("c", slow, 10)
+
+    with pytest.raises(Stop):
+        run(go())
+    assert (recorded, abandoned) == (["a", "b"], ["c"])
+
+
+def test_327_a_document_too_big_for_what_is_left_is_not_taken_ahead(settings):
+    """MINOR-1: the gold run embeds ahead within the first document's own time; a document whose
+    texts do not fit what is left of the group waits for its own group (an empty group takes any
+    document: its own texts are its own time)."""
+    group = embed_group.GroupEmbedClient(
+        Recording(), settings.model_copy(update={"embed_batch_size": 4})
+    )
+    assert group.fits(texts_of(1, 9))
+    group.add(uuid.uuid4(), texts_of(1, 1))
+    assert group.fits(texts_of(2, 3))
+    assert not group.fits(texts_of(2, 4))
+    # A text the group holds already takes no room.
+    assert group.fits(texts_of(1, 1) + texts_of(2, 3))

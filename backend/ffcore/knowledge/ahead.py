@@ -13,6 +13,12 @@ decision (`text_hash_owner`) depends on what the documents before were decided, 
 waits for its turn there (`my_turn`) until every item started before it has ended its first half,
 however it ended (error, its time limit, a cancel): the decision is the one of one at a time, and
 an item that ends badly never blocks the ones after it. That wait is not part of the item's time.
+
+327 (R-327-0002): while the reader waits for the next outcome, `due` may say when something else
+is due (the embedding group's GROUP_WAIT_S); `on_due` then runs at that time, whichever of the
+items in flight is running. A reader that stops on an error takes the items in flight with
+`rest()`, in their order, to give each its end (a document waiting for its gold is given up, one
+that ended is recorded): none is left half done unsaid.
 """
 
 import asyncio
@@ -107,9 +113,13 @@ class Ahead[T]:
         call: Callable[[T], Awaitable[Any]],
         *,
         lane: Callable[[T], Lane] = lambda _: ONE,
+        due: Callable[[], float | None] | None = None,
+        on_due: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         self._items = list(items)
         self._call = call
+        self._due = due
+        self._on_due = on_due
         self._lanes = [_bounded(lane(item)) for item in self._items]
         self.width = max((n for _, n in self._lanes), default=1)
         self._turnstile = Turnstile()
@@ -127,6 +137,22 @@ class Ahead[T]:
         """Items not started yet."""
         return len(self._items) - self._next
 
+    @property
+    def started(self) -> int:
+        """Items started, given back or not."""
+        return self._next
+
+    async def rest(self) -> list[tuple[T, Any]]:
+        """The items begun and not given back, in their order, each once it has ended: its result,
+        or the error it raised. After it the iteration has nothing more to give."""
+        pending = list(self._pending)
+        self._pending.clear()
+        results = await asyncio.gather(*(task for _, task in pending), return_exceptions=True)
+        return [
+            (self._items[index], result)
+            for (index, _), result in zip(pending, results, strict=True)
+        ]
+
     async def __aenter__(self) -> "Ahead[T]":
         return self
 
@@ -141,6 +167,26 @@ class Ahead[T]:
         # The begun items end (an error stops the run; a document is not left half written).
         await asyncio.gather(*tasks, return_exceptions=True)
 
+    async def feed(
+        self,
+        give: Callable[[T, Any], Awaitable[None]],
+        after: Callable[[T], Awaitable[None]] | None = None,
+        stopped: Callable[[T, Any], Awaitable[None]] | None = None,
+    ) -> None:
+        """`give` each outcome in order, `after` after it. An error of either stops: the items in
+        flight end, and `stopped` gets each of them in order (an ended task's result, or its
+        error) before the error goes on."""
+        try:
+            async for item, outcome in self:
+                await give(item, outcome)
+                if after is not None:
+                    await after(item)
+        except Exception:
+            for item, outcome in await self.rest():
+                if stopped is not None:
+                    await stopped(item, outcome)
+            raise
+
     def __aiter__(self) -> AsyncIterator[tuple[T, Any]]:
         return self._iterate()
 
@@ -151,13 +197,23 @@ class Ahead[T]:
                 return
             index, head = self._pending[0]
             while not head.done():
+                when = self._when()
+                if when is not None and when <= time.monotonic():
+                    await self._on_due()  # _when(): it is given
+                    continue
+                timeout = None if when is None else when - time.monotonic()
                 running = {task for _, task in self._pending if not task.done()}
-                await asyncio.wait(running, return_when=asyncio.FIRST_COMPLETED)
+                await asyncio.wait(running, timeout=timeout, return_when=asyncio.FIRST_COMPLETED)
                 self._start()
             self._pending.popleft()
             yield self._items[index], head.result()
             # Counted when the reader asks for the next one: with 1, nothing starts before.
             self.consumed += 1
+
+    def _when(self) -> float | None:
+        if self._due is None or self._on_due is None:
+            return None
+        return self._due()
 
     def _start(self) -> None:
         while not self.stopped and self._next < len(self._items):

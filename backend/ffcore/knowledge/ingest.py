@@ -11,6 +11,7 @@ The worker never loads the embedding model: it asks the API (`POST /internal/emb
 
 import asyncio
 import atexit
+import contextlib
 import functools
 import hashlib
 import logging
@@ -40,7 +41,7 @@ from ffcore.knowledge.convert import pipeline as convert_pipeline
 from ffcore.knowledge.convert.types import CONVERTED, ERROR, TIMEOUT, ConversionResult
 from ffcore.knowledge.convert.workers import Limits, PersistentPool
 from ffcore.knowledge.embed import Embeddings, get_embedder, token_counter
-from ffcore.knowledge.embed_group import GroupEmbedClient, Later, Window, settle
+from ffcore.knowledge.embed_group import GroupEmbedClient, Later, Outcome, Window, settle
 from ffcore.knowledge.mail_clean import MAIL_METHODS, Cleaned, MailCleaner
 from ffcore.knowledge.normalize import clean_markdown, normalizer_config_id, storable
 from ffcore.knowledge.store import NewChunk, PgKnowledgeStore, sparse_to_json, text_hash
@@ -235,6 +236,20 @@ ATTACHMENT_BUDGET = "attachment_budget"
 # A run stops after this many documents in a row that failed because of the vector store or the
 # embedding service: the next ones would only fail the same way (BUG-299).
 MAX_INFRASTRUCTURE_ERRORS = 5
+
+# 327 (R-327-0001 MAJOR-2): a document whose silver was made but whose gold was still waiting for
+# its embedding group when those errors stopped the run. It is `failed` with this code, counted,
+# and taken again by the next run.
+RUN_STOPPED = "run_stopped"
+
+
+async def stopped_before_gold(document_id: uuid.UUID) -> None:
+    """The row of a document the run gave up before its gold."""
+    await _set_status(
+        document_id,
+        "failed",
+        f"{RUN_STOPPED}: {MAX_INFRASTRUCTURE_ERRORS} errors in a row stopped the run before gold",
+    )
 
 
 class EmbeddingFailed(RuntimeError):
@@ -1243,7 +1258,9 @@ class ReindexReport:
 
 class ReindexStopped(Exception):
     """A rebuild ended after `MAX_INFRASTRUCTURE_ERRORS` documents in a row failed because of the
-    vector store or the embedding service (04-8); the rest is untouched. `report`: its slice."""
+    vector store or the embedding service (04-8). The documents not begun are untouched; those
+    begun and still waiting for their embedding group are `failed` with `RUN_STOPPED`, in the
+    report's errors (327). `report`: its slice."""
 
     def __init__(self, code: str, report: ReindexReport) -> None:
         super().__init__(f"{code}: {MAX_INFRASTRUCTURE_ERRORS} documents in a row")
@@ -1420,7 +1437,10 @@ async def reindex_gold(
             group = groups.pop(document_id, None)
             if group is None:
                 # 327: the texts of this document and the next ones in one group call; the
-                # documents are then published one by one, in order, as before.
+                # documents are then published one by one, in order, as before. All of it is
+                # within this document's time: a next document whose texts do not fit what is
+                # left of the group waits for its own (R-327-0001 MINOR-1), so at most one
+                # request is another's.
                 group = GroupEmbedClient(embed_client, settings)
                 for next_id in ids[order[document_id] :]:
                     if group.full():
@@ -1429,6 +1449,8 @@ async def reindex_gold(
                         continue
                     began = time.monotonic()
                     texts = await gold_texts(next_id, settings=settings, model=group.model)
+                    if not group.fits(texts):
+                        break
                     group.add(next_id, texts, time.monotonic() - began)
                     groups[next_id] = group
                 groups.pop(document_id, None)
@@ -1488,11 +1510,14 @@ async def _reindex_slice(
     a row raise `ReindexStopped`; the position carries their number to the next slice.
 
     327: `one` may give a `Later` (silver done, gold waits for the `group` call): the documents
-    are then counted when their gold is done, still in the order of the rows.
+    are then counted when their gold is done, still in the order of the rows. When the errors in
+    a row stop the run, those still waiting are `failed` with `RUN_STOPPED` and counted.
 
     320b: `lanes` gives each document its source and that source's `parallel_documents`; that
     many of them run at once (`ahead.Ahead`), counted in the order of the rows. A document not in
-    it is alone. When the slice is over no more are started; the ones begun are counted first."""
+    it is alone. When the slice is over no more are started; the ones begun are counted first.
+    When the errors in a row stop the run, the documents in flight end and are counted too: one
+    waiting for its gold as `RUN_STOPPED`, one that ended as it ended (R-327-0002)."""
     report, end = ReindexReport(), None if slice_s is None else time.monotonic() + slice_s
     in_a_row = int((position or "").split("|")[3]) if (position or "").count("|") == 3 else 0
 
@@ -1526,24 +1551,55 @@ async def _reindex_slice(
         if on_progress is not None:
             await on_progress(report)
 
+    async def abandon(row, later) -> None:
+        document_id = row[0]
+        report.documents += 1
+        report.failed += 1
+        report.errors[document_id] = RUN_STOPPED
+        await stopped_before_gold(document_id)
+        log.error("reindex document=%s code=%s", document_id, RUN_STOPPED)
+        if on_progress is not None:
+            await on_progress(report)
+
+    async def recorded(row, outcome) -> None:
+        await record(row[0], outcome)
+
+    async def stopped(row, outcome) -> None:
+        """A document in flight when the run stopped, without a window: recorded as it ended."""
+        if isinstance(outcome, Outcome):
+            with contextlib.suppress(Exception):
+                await record(row[0], outcome)
+
     lanes = lanes or {}
 
     async def started(row) -> Any:
         return await settle(lambda: one(row[0]), jobs.ITEM_TIMEOUT_S)
 
-    runner = ahead.Ahead(rows, started, lane=lambda row: lanes.get(row[0], ahead.ONE))
+    window = Window(group, recorded, abandon) if group is not None else None
+
+    def lane(row) -> ahead.Lane:
+        return lanes.get(row[0], ahead.ONE)
+
+    runner = (
+        window.runner(rows, started, lane=lane)
+        if window is not None
+        else ahead.Ahead(rows, started, lane=lane)
+    )
     want_converters(runner.width)
-    window = Window(group, record, width=runner.width) if group is not None else None
     last = None
+
+    async def after(row) -> None:
+        nonlocal last
+        last = row
+        if end is not None and runner.remaining and time.monotonic() >= end:
+            runner.stop()
+
     async with runner:
-        async for (document_id, created_at), outcome in runner:
-            if window is not None:
-                await window.put(document_id, outcome)
-            else:
-                await record(document_id, outcome)
-            last = (document_id, created_at)
-            if end is not None and runner.remaining and time.monotonic() >= end:
-                runner.stop()
+        if window is not None:
+            window.width = runner.width
+            await window.take(runner, after)
+        else:
+            await runner.feed(recorded, after, stopped)
     if window is not None:
         await window.drain()
     if runner.stopped and last is not None:

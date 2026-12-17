@@ -478,15 +478,20 @@ still finds it in its environment logs `convert_parallelism_unused` once at star
   chunks first and then publishes the documents one by one, in order, as before. A silver run
   converts the documents of a group one after the other, then embeds, then publishes each: its
   counters and the progress on the screen move when a group is done (up to 64 documents, and at
-  the latest one minute after the group's first document waits), one per document, in order. If
-  the job is cut meanwhile (its time limit, a worker restart), the documents waiting for their
-  group are not done: the run goes on with them the next time, at most a minute of work again,
-  nothing lost. It goes ahead only after a success: the first document of a run, and each
-  one after a document that failed, is finished alone, so an outage of the store or the embedding
-  service still stops the run after five errors in a row with the rest as it was (04-8). An
-  outage that begins in the middle of a group can leave the rest of that group converted but not
-  published (status `gated`, not searchable); the run stops, and the next run takes them again
-  (their item is not marked done). A group request that fails fails no document: each document of the group
+  the latest one minute after the group's first document waits: a timer, also while the next
+  document is still converting), one per document, in order. If the job is cut meanwhile (its
+  time limit, a worker restart), the documents waiting for their group are not done: the run goes
+  on with them the next time, at most a minute of waiting documents again, nothing lost; a
+  document made in that run still counts as added. It goes ahead only after a success: the first
+  document of a run, and each one after a document that failed, is finished alone, so an outage
+  of the store or the embedding service still stops the run after five errors in a row (04-8):
+  the documents not begun stay as they were, and those of an outage that began in the middle of a
+  group, converted and waiting for it, are `failed` with `run_stopped`, listed in the run's
+  errors, and taken again by the next run (their item is not marked done). The group call
+  itself is not counted in any document's own time limit; each of its requests has the embedding
+  client's own time limit. A gold run embeds ahead within the time of the group's first
+  document, so it takes ahead only the documents whose texts fit what is left of the group (a
+  large document waits for a group of its own). A group request that fails fails no document: each document of the group
   then asks for its own texts, and only a document whose text breaks the call gets the error
   (`embedding_failed`, as before). Reused vectors (unchanged text, same model) are not asked for.
   One uploaded document still sends its own request.
