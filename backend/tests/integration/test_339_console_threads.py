@@ -162,3 +162,98 @@ def test_339_worker_reads_the_saved_value_for_the_next_file(writer, environment,
     writer.put(THREADS, json={"threads": 6})
     threads, cpu = asyncio.run(read())
     assert threads == 6 and cpu == environment.convert_timeout_seconds * 6 * 1.2
+
+
+# --- R-339-0001: a stored value changed by hand ------------------------------------------------
+
+
+def _break(pg, raw: str) -> None:
+    pg.execute(
+        "INSERT INTO installation_settings (key, value, updated_by) VALUES"
+        " ('convert_threads', %s::jsonb, 'sql') ON CONFLICT (key) DO UPDATE SET value = %s::jsonb",
+        (raw, raw),
+    )
+
+
+@pytest.mark.parametrize("raw", ["0", "65", '"6"'])
+def test_339_page_stays_up_and_says_the_invalid_value(writer, environment, clean, pg, raw):
+    _break(pg, raw)
+    conversion = _conversion(writer)
+    assert conversion["threads_source"] == "invalid"
+    assert conversion["threads_error"] == "installation_setting_invalid"
+    assert conversion["threads_stored"] == raw
+    assert conversion["threads_environment"] == 4
+
+
+@pytest.mark.parametrize(("raw", "before"), [("0", 0), ("65", 65), ('"6"', "6")])
+def test_339_put_repairs_an_invalid_value(writer, environment, clean, pg, raw, before):
+    _break(pg, raw)
+    saved = writer.put(THREADS, json={"threads": 6})
+    assert saved.status_code == 200, saved.text
+    assert _conversion(writer)["threads_source"] == "console"
+    audited = pg.execute(
+        "SELECT outcome, before, after FROM audit_events WHERE action = 'set_convert_threads'"
+        " ORDER BY ts DESC LIMIT 1"
+    ).fetchone()
+    assert audited[0] == "success"
+    assert audited[1] == {"threads": before, "source": "console", "environment": 4}
+    assert audited[2]["threads"] == 6
+
+
+def test_339_delete_repairs_an_invalid_value(writer, environment, clean, pg):
+    _break(pg, "0")
+    reset = writer.delete(THREADS)
+    assert reset.status_code == 200, reset.text
+    assert reset.json() == {"threads": 4, "source": "environment", "environment": 4}
+    assert pg.execute("SELECT count(*) FROM installation_settings").fetchone()[0] == 0
+    audited = pg.execute(
+        "SELECT outcome, before FROM audit_events WHERE action = 'reset_convert_threads'"
+        " ORDER BY ts DESC LIMIT 1"
+    ).fetchone()
+    assert audited == ("success", {"threads": 0, "source": "console", "environment": 4})
+
+
+def test_339_invalid_value_fails_the_document_with_its_code(
+    writer, environment, clean, pg, make_project, tmp_path
+):
+    """MINOR-2: the document ends `failed` with the code, committed; not left as it was."""
+    from ffcore.core import db
+    from ffcore.knowledge import ingest
+    from ffcore.knowledge.vectorstore.pgvector import PgVectorStore
+    from tests.integration.test_04a_ingest import make_kb
+
+    settings = environment.model_copy(
+        update={"fake_embed": True, "knowledge_storage_dir": str(tmp_path / "storage")}
+    )
+    kb_id = make_kb(pg, make_project())
+
+    async def go():
+        async with db.session_scope() as session:
+            document, _ = await ingest.register_upload(
+                session,
+                kb_id,
+                filename="a.md",
+                data=b"# Madde\n\nMetin.",
+                acl_roles=["analyst"],
+                acl_users=[],
+                created_by="test",
+                settings=settings,
+            )
+            await session.commit()
+            document_id = document.id
+        _break(pg, "0")
+        return await ingest.ingest_document(
+            document_id,
+            settings=settings,
+            store=PgVectorStore(),
+            embed_client=ingest.LocalEmbedClient(settings, None),
+            convert=ingest.convert_bounded,
+        )
+
+    report = asyncio.run(go())
+    assert report.status == "failed"
+    assert report.failure.code == "installation_setting_invalid"
+    status, error = pg.execute(
+        "SELECT status, error FROM documents WHERE id = %s", (report.document_id,)
+    ).fetchone()
+    assert status == "failed" and error.startswith("installation_setting_invalid: ")

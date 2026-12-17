@@ -261,3 +261,130 @@ def test_339_migration_adds_the_table_above_the_branch_head():
     assert re.search(r'^revision = "339_0001"', text, re.M)
     assert re.search(r'^down_revision = "10_0003"', text, re.M)
     assert "def downgrade" in text and 'drop_table("installation_settings")' in text
+
+
+# --- R-339-0001: a stored value changed by hand ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("stored", "shown"), [(0, "0"), (CONVERT_THREADS_MAX + 1, "65"), ("6", '"6"')]
+)
+def test_339_page_says_an_invalid_stored_value_instead_of_failing(stored, shown):
+    """MAJOR-1: the Installation page stays up; the section says the stored value is refused."""
+    settings = _settings(convert_threads=4)
+    threads = asyncio.run(installation_settings.convert_threads_shown(Session(stored), settings))
+    assert threads == Threads(value=4, source="invalid", environment=4, stored=shown)
+    body = installation.conversion_out(settings, cores=8, threads=threads).model_dump()
+    assert (body["threads_source"], body["threads_stored"]) == ("invalid", shown)
+    assert body["threads_error"] == "installation_setting_invalid"
+
+
+def test_339_page_with_a_valid_value_has_no_error():
+    settings = _settings(convert_threads=4)
+    threads = asyncio.run(installation_settings.convert_threads_shown(Session(6), settings))
+    assert threads == Threads(value=6, source="console", environment=4)
+    body = installation.conversion_out(settings, cores=8, threads=threads).model_dump()
+    assert body["threads_stored"] is None and body["threads_error"] is None
+
+
+@pytest.mark.parametrize(
+    ("stored", "before"),
+    [
+        (0, {"threads": 0, "source": "console", "environment": 4}),
+        ("6", {"threads": "6", "source": "console", "environment": 4}),
+        (None, {"threads": 4, "source": "environment", "environment": 4}),
+    ],
+)
+def test_339_audit_before_reads_the_raw_value(stored, before):
+    """MAJOR-1: PUT and DELETE load their before state unvalidated, so they can repair a row."""
+    from ffcore.api import installation as api
+
+    settings = _settings(convert_threads=4)
+    assert asyncio.run(api._threads_before(session=Session(stored), settings=settings)) == before
+
+
+def test_339_invalid_value_message_names_a_working_recovery():
+    with pytest.raises(installation_settings.InstallationSettingInvalid) as caught:
+        asyncio.run(installation_settings.convert_threads(Session(0), _settings()))
+    message = str(caught.value)
+    assert message.startswith("installation_setting_invalid: ")
+    assert "Installation page" in message and "/installation/conversion/threads" in message
+    assert "delete the row" not in message
+
+
+def test_339_invalid_value_logs_its_own_code(caplog):
+    """NIT-2: an invalid value is not an unreadable one; the log says which, with the reason."""
+    from ffcore.knowledge import ingest
+
+    with (
+        caplog.at_level(logging.ERROR, logger="ffcore.knowledge"),
+        pytest.raises(installation_settings.InstallationSettingInvalid),
+    ):
+        asyncio.run(ingest.file_settings(Session(0), _settings(), ingest.convert_bounded))
+    messages = [r.getMessage() for r in caplog.records]
+    assert any(m.startswith("installation_setting_invalid") and "is 0" in m for m in messages)
+    assert not any("convert_threads_unreadable" in m for m in messages)
+
+
+def test_339_both_conversions_get_the_settings_read_for_the_file():
+    """MINOR-1 (mutant M9): what file_settings returned is what the converter gets."""
+    source = (BACKEND / "ffcore" / "knowledge" / "ingest.py").read_text("utf-8")
+    calls = re.findall(r"await asyncio\.to_thread\(\s*convert,\s*\w+,\s*[\w.]+,\s*(\w+)\)", source)
+    assert calls == ["used", "used"]
+
+
+def test_339_invalid_value_fails_the_attachment_with_its_code():
+    """MINOR-2: an attachment is skipped with the code, the way a failed conversion is."""
+    source = (BACKEND / "ffcore" / "knowledge" / "ingest.py").read_text("utf-8")
+    assert re.search(
+        r"except installation_settings\.InstallationSettingInvalid:\s*\n\s*attachment\.gate2_status,"
+        r" attachment\.gate2_reason = \"skipped\", INSTALLATION_SETTING_INVALID",
+        source,
+    )
+
+
+# --- R-339-0001 MINOR-3: one pool, also when files run in parallel ----------------------------
+
+
+class SlowPool(FakePool):
+    """Slow to make and to close, so threads meet inside _pool_for."""
+
+    def __init__(self, **kwargs):
+        import time
+
+        time.sleep(0.05)
+        super().__init__(**kwargs)
+
+    def close(self):
+        import time
+
+        time.sleep(0.2)
+        super().close()
+
+
+def test_339_parallel_files_with_a_new_value_make_one_process(monkeypatch, tmp_path):
+    import threading
+
+    from ffcore.knowledge import ingest
+
+    FakePool.made = []
+    monkeypatch.setattr(ingest, "PersistentPool", SlowPool)
+    monkeypatch.setattr(ingest, "_pools", {})
+    first = _settings(convert_threads=4)
+    ingest._pool_for(first)
+    second = installation_settings.applied(first, Threads(6, "console", 4))
+    start = threading.Barrier(4)
+
+    def one():
+        start.wait()
+        ingest._pool_for(second)
+
+    workers = [threading.Thread(target=one) for _ in range(4)]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join()
+    old, *new = FakePool.made
+    assert old.closed
+    assert len(new) == 1, f"{len(new)} processes for one value: the others are orphans"
+    assert list(ingest._pools.values()) == new and not new[0].closed

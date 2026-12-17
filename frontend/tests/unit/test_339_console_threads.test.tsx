@@ -151,6 +151,36 @@ describe("test_339_console_threads", () => {
     expect(section.textContent).not.toContain(c.change);
   });
 
+  // R-339-0001 MAJOR-1: a row changed by hand keeps the page up and stays repairable here.
+  const invalid = () => installation({ threads_source: "invalid", threads_stored: "0", threads_error: "installation_setting_invalid" });
+
+  it("says an invalid stored value and its code to every reader", async () => {
+    stubApi({ [GET]: invalid() });
+    renderGov("admin", "read", <InstallationView />);
+    const alert = await screen.findByTestId("conversion-invalid");
+    expect(alert.getAttribute("role")).toBe("alert");
+    expect(alert.textContent).toBe(c.invalid.replace("{stored}", "0").replace("{code}", "installation_setting_invalid"));
+    expect(screen.getByTestId("conversion-threads-source").dataset.source).toBe("invalid");
+    expect(screen.getByTestId("conversion-threads-source").textContent).toContain(c.threadsSources.invalid);
+    expect(screen.getByTestId("installation-store")).toBeTruthy();
+  });
+
+  it("lets a writing superadmin repair an invalid value either way", async () => {
+    let fixed = false;
+    const calls = stubApi({
+      [GET]: () => (fixed ? installation() : invalid()),
+      [DELETE]: () => {
+        fixed = true;
+        return { threads: 4, source: "environment", environment: 4 };
+      },
+    });
+    writer();
+    expect(await screen.findByRole("button", { name: c.save })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: c.reset }));
+    await waitFor(() => expect(calls.some((call) => call.method === "DELETE")).toBe(true));
+    await waitFor(() => expect(screen.queryByTestId("conversion-invalid")).toBeNull());
+  });
+
   it("is written in Turkish too", async () => {
     stubApi({ [GET]: installation({ threads_source: "console", threads: 6 }) });
     renderGov("admin", "edit", <InstallationView />, { superadmin: true, locale: "tr" });
