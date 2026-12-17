@@ -21,6 +21,8 @@ from typing import Any, Protocol
 from ffcore.core.config import Settings
 
 MAX_TOKENS = 8192
+# Texts in one `POST /internal/embed` request (EmbedRequest); EMBED_BATCH_SIZE may not exceed it.
+EMBED_REQUEST_TEXTS = 64
 # Padded tokens in one call into the model: 64 texts of 512 tokens, as one request had before.
 BATCH_TOKENS = 32_768
 # A message or question that only looks up stored texts is searched by its start: a pasted long
