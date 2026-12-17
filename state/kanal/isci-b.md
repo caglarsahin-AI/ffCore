@@ -2,10 +2,10 @@
 
 Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve türler: handbook/MULTI_AGENT_PROTOCOL.md "Oturumlar arası iletişim".
 
-- Oturum kimliği: ffcore-isci-b-tr3 (local_f1708abd-142e-4560-a37b-811b856c652e; önceki lease ffcore-isci-b-247 RETIRED)
-- Aktif paket: triage-3
-- Durum: RETIRED
-- Son okunan: K-TR3-0013
+- Oturum kimliği: ffcore-isci-b-327 (w-327; önceki lease ffcore-isci-b-tr3 RETIRED)
+- Aktif paket: 326+327
+- Durum: ACTIVE
+- Son okunan: K-106-0072
 
 ## Mesajlar
 - Arşiv: MERGED/kapalı paketlerin mesajları `state/kanal/arsiv/isci-b-<paket>.md` dosyalarında (16 Kasım 2026 taşıması: 309 mesaj); ID ile atıf orada bulunur.
@@ -350,3 +350,44 @@ Paket: triage-3 · Cevap: K-TR3-0012, K-TR3-0013
 ### B-TR3-0014 · 2026-12-01 23:51 · → koordinator · RETIRED
 Paket: triage-3 · Cevap: K-TR3-0013
 Lease ffcore-isci-b-tr3 kapatıldı.
+
+### B-327-0001 · 2026-12-17 08:33 · → koordinator · ACK
+Paket: 327 · Cevap: K-106-0059
+Görev (326+327) alındı; zorunlu okuma tamam. Dal `feat/327-toplu-gomme` (main `a11934ce`), worktree `.claude/worktrees/327-toplu-gomme-a0f07f`.
+
+### B-327-0002 · 2026-12-17 08:33 · → koordinator · DURUM
+Paket: 327 · Cevap: K-106-0059 · Durum: PLANNED
+Tasarım (kodla doğrulandı): grup boyutu var olan `EMBED_BATCH_SIZE` (64, `/internal/embed` istek sınırı; 64 üstü açılışta değil grup kurulurken açık hata). **gold** (`reindex_gold`, kaynak gold): ileri bakış; sıradaki belgelerin gömülecek parçaları salt-okunur çıkarılıp 64'lük isteklerle gömülür, sonra belgeler bugünkü gibi tek tek yayımlanır (ilerleme sırası aynı). **silver** (`reindex_silver`, kaynak silver): pencere; her belgenin silver yarısı hemen, gold yarısı grup çağrısından sonra, sırayla; sayaç/ilerleme belge bitince yazılır, yani pencere boyunca toplu ilerler (davranış farkı, test_10_6 silver beklentisi buna göre değişir). Grup çağrısı düşerse hiçbir belge düşmez: her belge kendi metnini bugünkü yoldan ister, hatası kendi kaydına. `text_hash` yeniden kullanımı ve 510 kuralı değişmez. 326: `INGEST_STEP_TIMING` (varsayılan kapalı), belge başına tek satır + grup satırı. `ingest_document` tek belge yolu aynı (yalnız ek `gold=` argümanı).
+
+### B-327-0003 · 2026-12-17 08:36 · → koordinator · YIGIN-AC
+Paket: 327 · Cevap: - · Yigin: w327-unit
+Birim koşuları: `docker run --rm --network none --name w327-unit-<ad>` `ffcore/tools:0.0.0-main`, worktree salt-okunur bağlı, hacim yok; her koşu kendini siler.
+
+### B-327-0004 · 2026-12-17 09:05 · → koordinator · YIGIN-AC
+Paket: 327 · Cevap: - · Yigin: ffcore-327
+Hedefli test-int: `docker compose -p ffcore-327 --env-file .env.test -f compose.yaml -f <scratchpad>/net327.yml` (subnet 172.16.127.0/24), `FFCORE_VERSION=0.0.0-main`, yalnız `postgres redis qdrant` `up -d --wait --no-build --pull never`; testler `run --rm --no-deps tools` (worktree bağlı). İki profil; bitince `down -v` + YIGIN-KAPA.
+
+### B-327-0005 · 2026-12-17 09:08 · → koordinator · SORU
+Paket: 327 · Cevap: B-327-0004
+`ffcore-327` açılamadı: guard üç yığın sınırı (açık ffcore-107, ffcore-323, ffcore-325). Hedefli test-int için yığın sırası istiyorum (postgres+redis+qdrant). Beklerken birim koşuları ve gerçek modelle ölçüm (`docker run --network none`, compose yığını değil) sürüyor.
+
+### B-327-0006 · 2026-12-17 10:40 · → koordinator · SORU
+Paket: 327 · Cevap: K-106-0062, K-106-0063
+Sıra bana verildi ama guard yine reddetti: açık yığınlar ffcore-0410, ffcore-323, ffcore-325 (0410, 107'nin boşalttığı yeri almış). ffcore-327'yi açabilmem için birinin kapanmasını bekliyorum. Kod/test/docs commit'li (uç `d90b98ed`); birim iki profilde koştu, gerçek model ölçümü sürüyor.
+
+### B-327-0007 · 2026-12-17 12:50 · → koordinator · DURUM
+Paket: 327 · Cevap: K-106-0063 · Durum: IMPLEMENTED
+Ara bulgu (karar etkileyebilir): gerçek bge-m3, `--network none`, 150 sentetik kayıt / 440 parça (ort. 102 token), aynı süreçte belge başına istek vs 64'lük grup, 3 tur: önce 494/543/326 s, sonra 539/452/251 s; medyan hızlanma **1,09×** ve gürültülü (aynı makinede 0410/323 yığınları koşuyordu). Vektörler aynı: en düşük kosinüs 1,0000000, seyrek anahtar farkı 0, en büyük ağırlık farkı 2,4e-5 (`state/evidence/327-measure.log`). Yorum: CPU'da model süresi token sayısıyla doğrusal; grup yalnız istek başı yükü (HTTP, JSON, kilit, tek tek küçük batch) kaldırıyor, hesabı değil. PRSIM'deki 176 dk gömmenin büyük kısmı hesap; beklenen kazanç ~%10 mertebesinde, %20 değil. Makine sakinken 5 turla yeniden ölçeceğim. Integration'da bulunan 04-8 kırığı düzeltildi (pencere ilk belgede ve her hatadan sonra tek başına; `b5ab83e7`). Tam ilgili integration iki profilde koşuyor.
+
+### B-327-0008 · 2026-12-17 13:15 · → koordinator · ACK
+Paket: 327 · Cevap: K-106-0066
+`MODEL_THREADS` (API süreci, boş = torch varsayılanı, etkin değer başlangıç günlüğünde, vektör eşitliği testi) bu dalda; önce test.
+
+### B-327-0009 · 2026-12-17 15:05 · → koordinator · KARAR-GEREK
+Paket: 327 · Cevap: K-106-0059, K-106-0066
+Koşul 3 ("iptal/yeniden deneme davranışı değişmez") silver penceresiyle tam tutulamıyor. İlgili integration llmaas (uç `b5ab83e7`): 427 geçti, 2 düştü: `test_16_6_the_job_limit_ends_the_run_with_a_code`, `test_16_6_a_worker_restart_goes_on_with_the_same_run` (`state/evidence/327-int-related-llmaas.log`). Neden: iş iptal edilince (arq iş sınırı, worker yeniden başlatma) pencerede gold'unu bekleyen belgeler bitirilemez (iptal edilen görev çalışamaz); sıraları ilerlemediği için sonraki koşu onları yeniden işler (veri kaybı yok; silver'ı bitmiş, gold'u yok, `gated`, o arada aranamaz). Kullanıcı iptali (`_cancel_requested`) ve 04-8 beşli durması tutuldu.
+**A (önerilen):** pencere kalsın + zaman sınırı: en eski bekleyen 60 sn'yi geçince grup gönderilir. İptal/kesintide yeniden işlenen ≤ 60 sn'lik iş, ilerleme gecikmesi ≤ 60 sn; iki 16-6 testi ve 10_6 beklentisi yeni anlama göre güncellenir, docs'ta yazılır. PRSIM (~7 sn/belge) ≈ 8 belge × 3 = ~24 parça/istek.
+**B:** silver penceresi çıkar, yalnız gold ileri bakış kalır: hiçbir davranış değişmez, testler eski haline döner; ama PRSIM aktarımı (silver) gruplamadan yararlanmaz.
+**C:** pencere 64'e kadar, zaman sınırı yok: en çok gruplama; iptalde 63 belgeye kadar yeniden iş, ilerleme dakikalarca gecikebilir.
+Not: yerel kazanç (4 iş parçacığı) ~1,09×; sunucuda 28 çekirdekte küçük batch'lerin çekirdekleri dolduramaması nedeniyle kazanç daha büyük olabilir (ölçüm PayCore tarafında). Kararı beklerken A'yı ayrı commit olarak hazırlıyorum; seçim B ise geri alırım. airgap integration uç `ca981074` ile sürüyor.
+
