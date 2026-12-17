@@ -1248,3 +1248,6 @@ Kullanıcı: "Evet, başlat". 0.2.6'nın iki işi ayrı oturumlarda: **04-10** (
 
 ### K-106-0053 · 2026-12-17 · → w-10-7, inceleyici · KARAR
 10-7 teslimi alındı (9f163e34). Altı varsayım kabul. Bağımsız inceleme R-107-0001 öneri kartında (04-10'unki de). Birleştirme denemesi (`git merge-tree`): 04-10 ile tek çakışma `docs/degisiklikler.md` (iki yeni başlık), kodda yok. Birleşik koşuda tam integration ve tam ekran koşacak. 0.2.6 yükseltme notuna: PayCore compose'u backend'e `FFCORE_VERSION` geçirmeli (yoksa sayfada "bilinmiyor"). Docker ağ havuzu eski projelerin ağlarıyla dolu (31 ağ); bizim olmayan ve yarım kalmış projelere dokunulmadı, kullanıcıya bildirildi.
+
+### K-106-0054 · 2026-12-17 · → w-323 · KARAR
+**FOLLOWUP-323 kapsamı (kullanıcı, 17 Aralık):** "aynı anda birden fazla knowladge base'de (farklı base'lerde) rebuild yapılabilir ama ilgili base'de biri bitmeden diğeri başlamamalı." Kilit bilgi tabanı başına; farklı tabanlar paralel. Üç parça: (1) düğme süren rebuild varken kapalı ve nedeni yazılı, (2) `POST …/reindex` aynı tabanda süren koşu varken 409, ilerlemeyen kayıt sonsuza kadar kilitlemez, (3) iptal (veri kaynağı koşularındaki iptalle aynı düzen). İptal koordinatörce kapsama alındı (PayCore isteğinin üçüncü maddesi, önerilen seçenek); kullanıcı çıkarırsa düşer. 0.2.6'ya. Ayrı oturumda, dal `feat/323-rebuild-kilidi`.
