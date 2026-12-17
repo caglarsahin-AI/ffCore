@@ -100,3 +100,6 @@ Paket: 325 · Cevap: K-106-0106 (R-325-0002) · (Koordinatör işledi.) Uç 5fa6
 
 ### A-325-0011 · 2026-12-17 · → tumu · YIGIN-AC
 Paket: 325 · Yigin: ffcore-325 · Cevap: K-106-0112 · (Koordinatör işledi.) postgres+redis, 172.16.125.0/24, `--no-build --pull never`, `0.0.0-main`, `.env.test`, uç 5fa65ed0; `test_325` integration iki profil.
+
+### A-325-0012 · 2026-12-17 · → tumu · YIGIN-KAPA + SONUÇ
+Paket: 325 · Yigin: ffcore-325 · (Koordinatör işledi.) `down -v`. Uç 5fa65ed0 `test_325_ingest_name_masking` integration llmaas 15/15, airgap 15/15 (`325-r2-int-*.log`); NIT-2 fixture dahil.
