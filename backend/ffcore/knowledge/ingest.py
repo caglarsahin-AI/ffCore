@@ -31,7 +31,15 @@ from sqlalchemy import delete, func, literal, or_, select, tuple_
 
 from ffcore.core import db, installation_settings
 from ffcore.core.config import CONVERT_CPU_LIMIT_FACTOR, Settings, get_settings
-from ffcore.knowledge import gates, ingest_mask, jobs, ner_store, raw_staging, scope
+from ffcore.knowledge import (
+    gates,
+    ingest_mask,
+    jobs,
+    ner_store,
+    raw_staging,
+    scope,
+    step_timing,
+)
 from ffcore.knowledge.chunking import (
     BREADCRUMB_SEPARATOR,
     ChunkingError,
@@ -43,6 +51,7 @@ from ffcore.knowledge.convert import pipeline as convert_pipeline
 from ffcore.knowledge.convert.types import CONVERTED, ERROR, TIMEOUT, ConversionResult
 from ffcore.knowledge.convert.workers import Limits, PersistentPool, PoolClosed
 from ffcore.knowledge.embed import Embeddings, get_embedder, token_counter
+from ffcore.knowledge.embed_group import GroupEmbedClient, Later, Window, settle
 from ffcore.knowledge.mail_clean import MAIL_METHODS, Cleaned, MailCleaner
 from ffcore.knowledge.normalize import clean_markdown, normalizer_config_id, storable
 from ffcore.knowledge.store import NewChunk, PgKnowledgeStore, sparse_to_json, text_hash
@@ -300,6 +309,20 @@ INSTALLATION_SETTING_INVALID = installation_settings.INVALID
 # A run stops after this many documents in a row that failed because of the vector store or the
 # embedding service: the next ones would only fail the same way (BUG-299).
 MAX_INFRASTRUCTURE_ERRORS = 5
+
+# 327 (R-327-0001 MAJOR-2): a document whose silver was made but whose gold was still waiting for
+# its embedding group when those errors stopped the run. It is `failed` with this code, counted,
+# and taken again by the next run.
+RUN_STOPPED = "run_stopped"
+
+
+async def stopped_before_gold(document_id: uuid.UUID) -> None:
+    """The row of a document the run gave up before its gold."""
+    await _set_status(
+        document_id,
+        "failed",
+        f"{RUN_STOPPED}: {MAX_INFRASTRUCTURE_ERRORS} errors in a row stopped the run before gold",
+    )
 
 
 class EmbeddingFailed(RuntimeError):
@@ -687,7 +710,8 @@ async def _attachment_texts(
             )
             continue
         # In a thread: the job limit, a cancel and the worker's shutdown are heard meanwhile.
-        result = await asyncio.to_thread(convert, path, name, used)
+        with step_timing.step("convert"):
+            result = await asyncio.to_thread(convert, path, name, used)
         attachment.convert_engine = result.method
         attachment.convert_seconds = round(time.monotonic() - started, 3)
         if result.status != CONVERTED:
@@ -739,7 +763,8 @@ class _CountingFilter:
         self.counts: Counter = Counter()
 
     async def __call__(self, text: str) -> str:
-        masked, found = await self.filter.mask(text)
+        with step_timing.step("mask"):
+            masked, found = await self.filter.mask(text)
         self.counts.update(found)
         return masked
 
@@ -780,9 +805,42 @@ async def ingest_document(
     embed_client: EmbedClient,
     convert: Converter = convert_bounded,
     attachments: list[str] | None = None,
-) -> IngestReport:
+    gold: bool = True,
+) -> IngestReport | None:
     """raw → silver → gold for one document. `attachments`: file names next to the raw file, in
-    order; None (a reindex, a queued job) takes the ones the document already has (04-6)."""
+    order; None (a reindex, a queued job) takes the ones the document already has (04-6).
+    `gold=False` (327, additive): None when silver is done and gold is still to be made, by the
+    caller (`ingest_in_group`); a report when the document ended before gold."""
+    own = None if step_timing.current() else step_timing.start(settings, document_id)
+    try:
+        with step_timing.active(own):
+            report = await _to_silver(
+                document_id,
+                settings=settings,
+                store=store,
+                embed_client=embed_client,
+                convert=convert,
+                attachments=attachments,
+            )
+            if report is not None or not gold:
+                return report
+            return await _gold(
+                document_id, settings=settings, store=store, embed_client=embed_client
+            )
+    finally:
+        step_timing.emit(own)
+
+
+async def _to_silver(
+    document_id: uuid.UUID,
+    *,
+    settings: Settings,
+    store: VectorStore,
+    embed_client: EmbedClient,
+    convert: Converter,
+    attachments: list[str] | None,
+) -> IngestReport | None:
+    """raw → silver; None when the document goes on to gold."""
     async with db.session_scope() as session:
         document = await session.get(Document, document_id, with_for_update=True)
         kb = await session.get(KnowledgeBase, document.kb_id)
@@ -812,7 +870,8 @@ async def ingest_document(
             )
             await session.commit()
             return report
-        result = await asyncio.to_thread(convert, raw, document.filename, used)
+        with step_timing.step("convert"):
+            result = await asyncio.to_thread(convert, raw, document.filename, used)
         document.convert_engine = result.method
         document.convert_seconds = round(time.monotonic() - started, 3)
         document.page_count = result.page_count
@@ -953,7 +1012,7 @@ async def ingest_document(
             await session.commit()
             return IngestReport(document_id, "skipped")
         await session.commit()
-    return await _gold(document_id, settings=settings, store=store, embed_client=embed_client)
+    return None
 
 
 def _chunks_for(
@@ -996,9 +1055,83 @@ def _chunks_for(
 
 async def _embed(client: EmbedClient, texts: list[str]) -> Embeddings:
     try:
-        return await client.embed(texts)
+        with step_timing.step("embed"):
+            return await client.embed(texts)
     except Exception as exc:
         raise EmbeddingFailed(type(exc).__name__) from exc
+
+
+async def gold_texts(document_id: uuid.UUID, *, settings: Settings, model: str) -> list[str]:
+    """327: the texts gold will embed for this document, read only: its searchable chunks whose
+    text has no reusable vector, as `_chunk_and_publish` finds them. A document whose chunks
+    cannot be made gives none here: its own gold run then fails it with the reason (logged)."""
+    try:
+        async with db.session_scope() as session:
+            document = await session.get(Document, document_id)
+            kb = await session.get(KnowledgeBase, document.kb_id)
+            chunks = _chunks_for(
+                kb, document, read_silver(Path(document.silver_path)), token_counter(settings)
+            )
+            indexable = [c for c in chunks if c.chunk_status != "skipped"]
+            reusable = await PgKnowledgeStore(session).reusable_embeddings(
+                kb.id, [c.text_hash for c in indexable], model
+            )
+    except Exception as exc:
+        log.info("embed_group document=%s not_ahead error=%s", document_id, type(exc).__name__)
+        return []
+    return [c.text for c in indexable if c.text_hash not in reusable]
+
+
+async def ingest_in_group(
+    document_id: uuid.UUID,
+    *,
+    settings: Settings,
+    store: VectorStore,
+    group: GroupEmbedClient,
+    convert: Converter = convert_bounded,
+    attachments: list[str] | None = None,
+    then: Callable[[IngestReport], Awaitable] | None = None,
+):
+    """327: `ingest_document` in two halves. Silver now; when the document goes on to gold, a
+    `Later` with the texts gold will embed, whose `finish` makes gold with the group's vectors.
+    `then` takes the document's report (default: `IngestReport.checked`) and gives the result."""
+
+    async def done(report: IngestReport):
+        return await then(report) if then is not None else report.checked()
+
+    steps = step_timing.start(settings, document_id)
+    try:
+        with step_timing.active(steps):
+            report = await ingest_document(
+                document_id,
+                settings=settings,
+                store=store,
+                embed_client=group,
+                convert=convert,
+                attachments=attachments,
+                gold=False,
+            )
+    except BaseException:
+        step_timing.emit(steps)
+        raise
+    if report is not None:
+        step_timing.emit(steps)
+        return await done(report)
+    began = time.monotonic()
+    texts = await gold_texts(document_id, settings=settings, model=group.model)
+    prepared = time.monotonic() - began
+
+    async def finish():
+        try:
+            with step_timing.active(steps):
+                report = await _gold(
+                    document_id, settings=settings, store=store, embed_client=group
+                )
+        finally:
+            step_timing.emit(steps, group.id)
+        return await done(report)
+
+    return Later(document_id, texts, finish, prepared)
 
 
 async def _gold(
@@ -1024,9 +1157,10 @@ async def _chunk_and_publish(
         kb = await session.get(KnowledgeBase, document.kb_id)
         document.status = "chunking"
         try:
-            new_chunks = _chunks_for(
-                kb, document, read_silver(Path(document.silver_path)), token_counter(settings)
-            )
+            with step_timing.step("chunk"):
+                new_chunks = _chunks_for(
+                    kb, document, read_silver(Path(document.silver_path)), token_counter(settings)
+                )
         except ChunkingError as exc:
             # Fail loud (review r1 MAJOR-4): no chunk over the limit, no silent cut.
             await session.rollback()
@@ -1039,7 +1173,8 @@ async def _chunk_and_publish(
         reusable = await store_.reusable_embeddings(
             kb.id, [c.text_hash for c in indexable], embed_client.model
         )
-        rows = await store_.replace_chunks(document, new_chunks, embed_client.model)
+        with step_timing.step("db"):
+            rows = await store_.replace_chunks(document, new_chunks, embed_client.model)
         document.status = "embedding"
         todo = [r for r in rows if r.chunk_status != "skipped" and r.text_hash not in reusable]
         vectors: dict[uuid.UUID, tuple[list[float], dict[int, float]]] = {}
@@ -1090,16 +1225,18 @@ async def _chunk_and_publish(
                     rec = records[i]
                     records[i] = VectorRecord(**{**rec.__dict__, "sparse": sparse})
                     by_id[rec.chunk_id].sparse = sparse_to_json(sparse)
-        await session.flush()
         reused = sum(1 for row in rows if row.chunk_status != "skipped" and row.id not in vectors)
         # Not searchable yet: search reads only `indexed` documents (review r1 MAJOR-3).
         document.status = "embedding"
-        await session.commit()
+        with step_timing.step("db"):
+            await session.flush()
+            await session.commit()
     try:
-        await store.ensure_collection(kb.id, settings.embed_dim)
-        if store.name == "qdrant":
-            await store.delete_document_in_kb(kb.id, document_id)
-        await store.upsert(records)
+        with step_timing.step("vector"):
+            await store.ensure_collection(kb.id, settings.embed_dim)
+            if store.name == "qdrant":
+                await store.delete_document_in_kb(kb.id, document_id)
+            await store.upsert(records)
     except VectorStoreError as exc:
         # The rows stay (a retry re-publishes them idempotently); the status says what failed.
         await _set_status(document_id, "failed", f"{exc.code}: vector publication failed")
@@ -1119,6 +1256,11 @@ async def _chunk_and_publish(
 
 
 async def _set_status(document_id: uuid.UUID, status: str, error: str | None) -> None:
+    with step_timing.step("db"):
+        await _write_status(document_id, status, error)
+
+
+async def _write_status(document_id: uuid.UUID, status: str, error: str | None) -> None:
     async with db.session_scope() as session:
         document = await session.get(Document, document_id, with_for_update=True)
         document.status, document.error = status, error
@@ -1232,7 +1374,9 @@ class ReindexReport:
 
 class ReindexStopped(Exception):
     """A rebuild ended after `MAX_INFRASTRUCTURE_ERRORS` documents in a row failed because of the
-    vector store or the embedding service (04-8); the rest is untouched. `report`: its slice."""
+    vector store or the embedding service (04-8). The documents not begun are untouched; those
+    begun and still waiting for their embedding group are `failed` with `RUN_STOPPED`, in the
+    report's errors (327). `report`: its slice."""
 
     def __init__(self, code: str, report: ReindexReport) -> None:
         super().__init__(f"{code}: {MAX_INFRASTRUCTURE_ERRORS} documents in a row")
@@ -1401,9 +1545,36 @@ async def reindex_gold(
         if document_ids is not None:
             statement = statement.where(Document.id.in_(document_ids))
         rows = (await session.execute(_after(statement, position))).all()
+    order = [row[0] for row in rows]
+    place = {document_id: n for n, document_id in enumerate(order)}
+    group, ahead = GroupEmbedClient(embed_client, settings), set()
 
     async def one(document_id: uuid.UUID) -> IngestReport:
-        report = await _gold(document_id, settings=settings, store=store, embed_client=embed_client)
+        if document_id not in ahead:
+            # 327: the texts of this document and the next ones in one group call; the documents
+            # are then published one by one, in order, as before. All of it is within this
+            # document's time: a next document whose texts do not fit what is left of the group
+            # waits for its own (R-327-0001 MINOR-1), so at most one request is another's.
+            group.clear()
+            ahead.clear()
+            for next_id in order[place[document_id] :]:
+                if group.full():
+                    break
+                began = time.monotonic()
+                texts = await gold_texts(next_id, settings=settings, model=group.model)
+                if not group.fits(texts):
+                    break
+                group.add(next_id, texts, time.monotonic() - began)
+                ahead.add(next_id)
+            await group.flush()
+        steps = step_timing.start(settings, document_id)
+        try:
+            with step_timing.active(steps):
+                report = await _gold(
+                    document_id, settings=settings, store=store, embed_client=group
+                )
+        finally:
+            step_timing.emit(steps, group.id)
         return report.checked()
 
     # `failed`: the next full gold rebuild takes the document again.
@@ -1438,6 +1609,7 @@ async def _reindex_slice(
     slice_s: float | None,
     given_up: str = "timeout",
     on_progress: Callable[[ReindexReport], Awaitable[None]] | None = None,
+    group: GroupEmbedClient | None = None,
 ) -> ReindexReport:
     """16-6: `one` for each (id, created_at) row until `slice_s` is over (None: all of them), at
     least once. `report.position` then says where the next call goes on. A document that takes
@@ -1445,18 +1617,21 @@ async def _reindex_slice(
 
     04-8: an unexpected error of one document is `failed` on it and the rest goes on; when that
     cannot be written, the database is away and the error ends the job. Infrastructure errors in
-    a row raise `ReindexStopped`; the position carries their number to the next slice."""
+    a row raise `ReindexStopped`; the position carries their number to the next slice.
+
+    327: `one` may give a `Later` (silver done, gold waits for the `group` call): the documents
+    are then counted when their gold is done, still in the order of the rows. When the errors in
+    a row stop the run, those still waiting are `failed` with `RUN_STOPPED` and counted."""
     report, end = ReindexReport(), None if slice_s is None else time.monotonic() + slice_s
     in_a_row = int((position or "").split("|")[3]) if (position or "").count("|") == 3 else 0
-    for n, (document_id, created_at) in enumerate(rows, 1):
+
+    async def record(document_id: uuid.UUID, outcome) -> None:
+        nonlocal in_a_row
         report.documents += 1
-        limit = asyncio.timeout(jobs.ITEM_TIMEOUT_S)
-        try:
-            async with limit:
-                result = await one(document_id)
-        except Exception as exc:
+        result, exc = outcome.result, outcome.error
+        if exc is not None:
             report.failed += 1
-            if isinstance(exc, TimeoutError) and limit.expired():
+            if outcome.expired:
                 report.timeouts.append(document_id)
                 error = f"item_timeout: not finished in {jobs.ITEM_TIMEOUT_S} s"
                 await _set_status(document_id, given_up, error)
@@ -1479,12 +1654,33 @@ async def _reindex_slice(
             report.embedded += result.embedded
         if on_progress is not None:
             await on_progress(report)
+
+    async def abandon(document_id: uuid.UUID, later) -> None:
+        report.documents += 1
+        report.failed += 1
+        report.errors[document_id] = RUN_STOPPED
+        await stopped_before_gold(document_id)
+        log.error("reindex document=%s code=%s", document_id, RUN_STOPPED)
+        if on_progress is not None:
+            await on_progress(report)
+
+    window = Window(group, record, abandon) if group is not None else None
+    for n, (document_id, created_at) in enumerate(rows, 1):
+        call = lambda document_id=document_id: one(document_id)  # noqa: E731
+        if window is not None:
+            await window.run(document_id, call, jobs.ITEM_TIMEOUT_S)
+        else:
+            await record(document_id, await settle(call, jobs.ITEM_TIMEOUT_S))
         if end is not None and n < len(rows) and time.monotonic() >= end:
+            if window is not None:
+                await window.drain()
             until = position.split("|")[0] if position else rows[-1][1].isoformat()
             report.position = f"{until}|{created_at.isoformat()}|{document_id}"
             if in_a_row:
                 report.position += f"|{in_a_row}"
-            break
+            return report
+    if window is not None:
+        await window.drain()
     return report
 
 
@@ -1521,16 +1717,19 @@ async def reindex_silver(
         found = (await session.execute(scope.add_columns(Document.created_at))).all()
         rows = [(row[0], row[-1]) for row in found]
 
-    async def one(document_id: uuid.UUID) -> IngestReport:
-        report = await ingest_document(
-            document_id, settings=settings, store=store, embed_client=embed_client, convert=convert
+    group = GroupEmbedClient(embed_client, settings)
+
+    async def one(document_id: uuid.UUID):
+        return await ingest_in_group(
+            document_id, settings=settings, store=store, group=group, convert=convert
         )
-        return report.checked()
 
     # `timeout`: `make reconvert PRESET=timeout` takes the document again.
     with ner_store.counting() as counts:
         try:
-            return await _reindex_slice(rows, one, position, slice_s, "timeout", on_progress)
+            return await _reindex_slice(
+                rows, one, position, slice_s, "timeout", on_progress, group=group
+            )
         finally:
             log.info("silver_ner kb=%s stored=%d asked=%d", kb_id, counts.stored, counts.asked)
 

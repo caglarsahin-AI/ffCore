@@ -532,6 +532,45 @@ re-embeds everything.
   The whole chunk is read (up to the model's 8192 tokens; `chunks.embed_max_tokens`). Vectors from
   before 0.2.5 hold the first 512 tokens; those of longer chunks are made again by a full gold or
   silver reindex.
+- Embedding groups (327): a request holds at most `EMBED_BATCH_SIZE` texts (default 64, also the
+  most `POST /internal/embed` takes; a larger value stops start-up). A gold or silver rebuild and
+  a data source's silver or gold run put the chunks of several documents into one request, so
+  records of two or three chunks no longer send two or three texts at a time. A text gets the
+  same vector either way (same model, same weights; only its neighbours in the model's batch
+  change: dense cosine ≥ 0.9999, the same sparse tokens). A gold run embeds the next documents'
+  chunks first and then publishes the documents one by one, in order, as before. A silver run
+  converts the documents of a group one after the other, then embeds, then publishes each: its
+  counters and the progress on the screen move when a group is done (up to 64 documents, and at
+  the latest one minute after the group's first document waits: a timer, also while the next
+  document is still converting), one per document, in order. If the job is cut meanwhile (its
+  time limit, a worker restart), the documents waiting for their group are not done: the run goes
+  on with them the next time, at most a minute of waiting documents again, nothing lost; a
+  document made in that run still counts as added. It goes ahead only after a success: the first
+  document of a run, and each one after a document that failed, is finished alone, so an outage
+  of the store or the embedding service still stops the run after five errors in a row (04-8):
+  the documents not begun stay as they were, and those of an outage that began in the middle of a
+  group, converted and waiting for it, are `failed` with `run_stopped`, listed in the run's
+  errors, and taken again by the next run (their item is not marked done). The group call
+  itself is not counted in any document's own time limit; each of its requests has the embedding
+  client's own time limit. A gold run embeds ahead within the time of the group's first
+  document, so it takes ahead only the documents whose texts fit what is left of the group (a
+  large document waits for a group of its own). A group request that fails fails no document: each document of the group
+  then asks for its own texts, and only a document whose text breaks the call gets the error
+  (`embedding_failed`, as before). Reused vectors (unchanged text, same model) are not asked for.
+  One uploaded document still sends its own request.
+- Model threads (K-106-0066): `MODEL_THREADS` sets the number of torch threads the API process
+  gives the embedding model, the reranker and NER; empty keeps torch's own default (as before).
+  The API logs the number in effect at start-up (`model_threads=N source=MODEL_THREADS` or
+  `source=torch_default`). The vectors do not depend on it. Measure on the installation's machine
+  before changing it; the ingest worker loads no model and does not read it.
+- Step timing (326): `INGEST_STEP_TIMING=true` writes one line per document when it is done,
+  `ingest_steps document=<id> convert_ms= mask_ms= chunk_ms= embed_ms= db_ms= vector_ms= group=<id>`,
+  and one line per embedding group, `ingest_embed_group group=<id> texts= requests= failed=
+  embed_ms= prepare_ms= documents=<ids>`. A group's time is not divided among its documents:
+  `embed_ms` of a document is its own requests only (usually 0 in a group), `group=` names the
+  line with the group's time, and `prepare_ms` is what finding the group's texts took (reading
+  silver and chunking ahead). Ids and numbers only, never a name or text; the log scrubber may
+  mask digits of an id that look like a card number. Off by default, and off measures nothing.
 - Vector store: `VECTOR_BACKEND=pgvector` (default, `chunks.embedding` + HNSW) or `qdrant`
   (dense + sparse; compose profile `qdrant`, `QDRANT_URL`, and `qdrant` in
   `ALLOWED_INTERNAL_HOSTS`). No automatic choice and no fallback between them.

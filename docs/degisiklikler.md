@@ -182,6 +182,35 @@ if anything.
   error codes are the same.
 - **Nothing to do** when upgrading.
 
+## 2026-12-17 · 326, 327 · Several documents in one embedding request, step times, model threads
+
+- **Faster:** a rebuild or a data source run sends the chunks of several documents in one
+  embedding request, up to `EMBED_BATCH_SIZE` texts (default 64); a ticket record of about three
+  chunks sent three before. The vectors are the same (same model and weights). Measured locally
+  with the real model: see `state/evidence/327-measure.log` (PR note).
+- **Behaviour:** a silver run's counters and its progress on the screen move when a group of
+  documents is done, not after each document: during a silver run a document can become
+  searchable up to 60 seconds later (silver sırasında bir belgenin aranabilir olması en çok 60 sn
+  gecikebilir). A gold run still shows each document as before. A job cut while a group waits
+  (time limit, worker restart) does those documents again next time (at most a minute of waiting
+  documents; a document made in that run is still counted as added). A silver run finishes its
+  first document, and each one after a failure, alone; if the store or the embedding service goes
+  down in the middle of a group, the run stops after five errors in a row as before, and the
+  documents of that group still waiting are `failed` with the new code `run_stopped`, listed in
+  the run's errors and taken again by the next run.
+  A failed group request fails only the document whose text breaks it; the others are indexed.
+- **New settings (`.env.example`):** `EMBED_BATCH_SIZE` was there without an entry; it is now
+  limited to 64 (the request's limit) and a larger value stops start-up. `INGEST_STEP_TIMING`
+  (default `false`) logs one line per document with the time of each step and one per embedding
+  group, ids and numbers only.
+- **New setting `MODEL_THREADS`** (K-106-0066): torch threads of the API process for the
+  embedding model, the reranker and NER; empty (default) keeps torch's own number, as before. The
+  number in effect is logged at start-up. The vectors do not depend on it.
+- **Compose:** `EMBED_BATCH_SIZE`, `INGEST_STEP_TIMING` and `MODEL_THREADS` are passed to the
+  application containers; an installation with its own compose file adds them there.
+- **Upgrading:** nothing to do; no migration. Turn `INGEST_STEP_TIMING` on for the load whose
+  times you want, then off.
+
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
 
 - **What:** mail noise is cleaned and the language rule is fairer (04-7); large loads survive an
