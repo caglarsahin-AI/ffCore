@@ -150,3 +150,20 @@ def test_325_every_ingesting_process_announces_it():
         startup = text[text.index("async def startup(") :]
         startup = startup[: startup.index("\n\n\n")]
         assert "announce_personnel_filter(" in startup, worker
+
+
+# --- the setting reaches the containers and is documented ---
+
+REPO = Path(__file__).resolve().parents[3]
+
+
+def test_325_compose_passes_the_setting_with_its_default():
+    import yaml
+
+    compose = yaml.safe_load((REPO / "deploy" / "docker-compose.yml").read_text("utf-8"))
+    assert compose["x-app-env"]["PERSONNEL_TEXT_FILTER"] == "${PERSONNEL_TEXT_FILTER:-pii_ner}"
+
+
+def test_325_env_example_documents_the_setting():
+    text = (REPO / ".env.example").read_text("utf-8")
+    assert "\nPERSONNEL_TEXT_FILTER=pii_ner\n" in text
