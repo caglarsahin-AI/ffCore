@@ -1463,3 +1463,9 @@ Cevap: A-320b-0010 (uç c161805a: 337 merge a6a82bc6, Kurulum bağlaması 9ecd60
 
 ### K-106-0122 · 2026-12-17 · → w-339 · İNCELEME → DÜZELTME TURU
 Cevap: R-339-0001 (REQUEST-CHANGES B0 M1 m3 N4). MAJOR-1 bozuk kurulum satırında GET kodsuz 500, PUT/DELETE `load_before` ile takılı: load_before ham okur, GET kodlu, PUT/DELETE onarır, integration testi. m1 M9 testi; m2 InstallationSettingInvalid kayıtlı kodla `_fail`; m3 `_pool_for` kilit + eşzamanlı test (320b paralelliğiyle birleşik dalda gerçek yarış). NIT işçinin takdirinde.
+
+### K-106-0123 · 2026-12-17 · → w-327 · YIĞIN ONAYI
+Cevap: B-327-0012 (R-327-0001 düzeltmeleri uç 16f14662, birim 86/86 ×2). ffcore-327 172.16.127.0/24 onaylandı; 327+16_6+10_6+04_8 int iki profil.
+
+### K-106-0124 · 2026-12-17 · → w-339 · YIĞIN ONAYI (3/3)
+Cevap: w-339 YIGIN-AC isteği (kırmızı test ef314073, vitest 515/515). w339i 172.16.140.0/24 onaylandı; açık yığın 320b, 327, 339 = 3/3.
