@@ -11,6 +11,8 @@ PDF converters mark pages with `<!-- page: N -->`; the marker sets the chunk's p
 removed from the text.
 """
 
+import bisect
+import itertools
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -181,19 +183,77 @@ def _split_word(word: str, max_tokens: int, count) -> list[str]:
 
 
 def _split_words(text: str, max_tokens: int, count=approx_tokens) -> list[str]:
-    if count(text) <= max_tokens:
+    """Words packed greedily: a chunk takes words while the count of the joined words stays within
+    the limit. FOLLOWUP-330: the end of each chunk is searched instead of counting the gathered
+    text again for every word, which grew with the square of the chunk. The chunks are the same
+    as long as appending a word never lowers the count: true for `approx_tokens`, and for bge-m3,
+    whose words are cut apart at the spaces (tests/models/test_330_chunk_split_models.py).
+    `_split_word` cuts a word by character prefixes, a different assumption that bge-m3 does not
+    always keep (a longer prefix can count fewer tokens); 330 leaves it as it was."""
+    total = count(text)
+    if total <= max_tokens:
         return [text]
+    words = text.split()
+    pieces: list[str] = []
+    for word, alone in zip(words, _count_each(count, words), strict=True):
+        pieces += [word] if alone <= max_tokens else _split_word(word, max_tokens, count)
+    # ends[n]: the length of the first n pieces joined, plus one.
+    ends = [0, *itertools.accumulate(len(piece) + 1 for piece in pieces)]
     out: list[str] = []
-    current: list[str] = []
-    for word in text.split():
-        for piece in _split_word(word, max_tokens, count):
-            if current and count(" ".join([*current, piece])) > max_tokens:
-                out.append(" ".join(current))
-                current = []
-            current.append(piece)
-    if current:
-        out.append(" ".join(current))
+    # Where the search starts, never where it ends: the share of the text the limit takes, then
+    # the length of the chunk before. A wrong guess costs counts, not chunks: the end is decided
+    # by `fits` alone.
+    start, chars = 0, ends[-1] * max_tokens // total
+    while start < len(pieces):
+        end = _last_fitting(pieces, ends, start, chars, max_tokens, count)
+        out.append(" ".join(pieces[start : end + 1]))
+        chars, start = ends[end + 1] - ends[start] - 1, end + 1
     return out
+
+
+def _count_each(count, texts: list[str]) -> list[int]:
+    """`count` of each text. A counter with `many` (the tokenizer, 330) counts a list in one call,
+    with the same numbers: the tokenizer's cost is mostly per call, and a split counts every word
+    by itself."""
+    many = getattr(count, "many", None)
+    return many(texts) if many is not None else [count(text) for text in texts]
+
+
+def _last_fitting(
+    pieces: list[str], ends: list[int], start: int, chars: int, max_tokens: int, count
+) -> int:
+    """The last index `end` such that pieces[start : end + 1] joined stays within the limit.
+    The first probe is the longest run of at most `chars` characters (a probe in characters
+    cannot overshoot far into long cut words); from there doubling steps back or on, then
+    halving. `good` is known to fit and `bad` known not to (len(pieces): past the end). The first
+    piece fits by itself: `_split_word` made it so, and the old loop never counted it alone."""
+
+    def fits(end: int) -> bool:
+        return count(" ".join(pieces[start : end + 1])) <= max_tokens
+
+    good, bad = start, len(pieces)
+    probe, step = min(bisect.bisect_right(ends, ends[start] + chars + 1) - 2, bad - 1), 1
+    if probe > good and not fits(probe):
+        bad = probe
+        while bad - step > good:
+            if fits(bad - step):
+                good = bad - step
+                break
+            bad, step = bad - step, step * 2
+    else:
+        good = max(good, probe)
+        while good + step < bad:
+            if not fits(good + step):
+                bad = good + step
+                break
+            good, step = good + step, step * 2
+    while bad - good > 1:
+        middle = (good + bad) // 2
+        if fits(middle):
+            good = middle
+        else:
+            bad = middle
+    return good
 
 
 def _split_paragraph(text: str, max_tokens: int, count=approx_tokens) -> list[str]:
@@ -411,6 +471,25 @@ def chunk_markdown(body: str, *, breadcrumb: str, settings: ChunkSettings) -> li
                 )
             )
     return chunks
+
+
+class ChunkMemo:
+    """The chunks of one document's texts while that document is processed (FOLLOWUP-330): the
+    mail cleaning asks for the chunks of the same text several times, and a text under the same
+    breadcrumb is cut once. One memo per document and settings, never kept beyond it; a text that
+    cannot be cut keeps nothing and fails again on the next call."""
+
+    def __init__(self, settings: ChunkSettings) -> None:
+        self.settings = settings
+        self._done: dict[tuple[str, str], tuple[TextChunk, ...]] = {}
+
+    def chunks(self, body: str, breadcrumb: str) -> list[TextChunk]:
+        key = (breadcrumb, body)
+        if key not in self._done:
+            self._done[key] = tuple(
+                chunk_markdown(body, breadcrumb=breadcrumb, settings=self.settings)
+            )
+        return list(self._done[key])
 
 
 def _fit(crumb: str, body: str, settings: ChunkSettings) -> list[str]:

@@ -87,6 +87,18 @@ if anything.
   `effective_text_filter: pii_ner`. Details:
   [veri-kaynaklari.md](veri-kaynaklari.md) "Person names off for the installation".
 
+## 2026-12-17 · 330 · Long texts are chunked faster, with the same chunks
+
+- **Changed:** a text without sentence ends (a log, an export, a page of codes) was chunked word by
+  word, counting the whole gathered text again for every word: 100 KB took about 40 seconds. The
+  end of each chunk is now searched, and the words are counted in batches; the same 129 KB text
+  takes under 2 seconds instead of about 14 (measured on the development machine with the bge-m3
+  tokenizer). A mail with quotes is no longer cut again for every question the mail cleaning asks
+  about it: each text is cut once while its document is processed.
+- **The chunks are the same,** byte for byte, as before this change; tests compare both ways on
+  prose, tables, logs, mail threads, multilingual text, long words and invisible characters, with
+  the real tokenizer too. No reindex is needed, and nothing is to be done.
+
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
 
 - **What:** mail noise is cleaned and the language rule is fairer (04-7); large loads survive an
