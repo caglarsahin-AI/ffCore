@@ -399,6 +399,11 @@
       "rol": "test",
       "paket": "0.2.6-birlesik",
       "ad": "0.2.6 birlesik dal"
+    },
+    "local_f36ffa61-ddce-4fb8-b744-c9e74cba4046": {
+      "rol": "inceleyici",
+      "paket": "320b",
+      "ad": "320b inceleme"
     }
   }
 }
