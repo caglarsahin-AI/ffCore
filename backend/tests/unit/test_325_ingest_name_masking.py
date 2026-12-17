@@ -2,7 +2,8 @@
 kalkabilir", K-106-0060): one installation setting, `INGEST_NAME_MASKING`, decides whether the
 `pii_ner` text filter looks for person names at ingest.
 
-`true` (the default) keeps today's behaviour. `false`: wherever `pii_ner` is asked (a source's
+`false` is the default (K-106-0071: on only where patient or customer names are ingested); `true`
+masks names with the NER model. `false`: wherever `pii_ner` is asked (a source's
 `text_filter`, `ingest-raw --text-filter`), `pii_regex` is applied; identifiers are still masked.
 The asked filter is kept (`text_filter_requested`), the label says what was applied. The backend,
 the ingest worker and the sync worker must read the same value: each logs it at start-up and
@@ -45,7 +46,15 @@ def _settings(profile: str = "llmaas", **extra) -> Settings:
 
 
 @pytest.mark.parametrize("profile", PROFILES)
-def test_325_default_is_on_in_both_profiles(profile):
+def test_325_default_is_off_in_both_profiles(profile, monkeypatch):
+    """K-106-0071: names are not masked unless the installation says `true`."""
+    monkeypatch.delenv("INGEST_NAME_MASKING", raising=False)
+    assert _settings(profile).ingest_name_masking is False
+
+
+@pytest.mark.parametrize("profile", PROFILES)
+def test_325_env_true_is_read(profile, monkeypatch):
+    monkeypatch.setenv("INGEST_NAME_MASKING", "true")
     assert _settings(profile).ingest_name_masking is True
 
 
@@ -68,7 +77,7 @@ def test_325_other_values_fail_loudly(value, monkeypatch):
 
 @pytest.mark.parametrize("asked", [None, "pii_regex", "pii_ner"])
 def test_325_on_applies_what_was_asked(asked):
-    assert ingest_mask.applied_filter(asked, _settings()) == asked
+    assert ingest_mask.applied_filter(asked, _settings(ingest_name_masking=True)) == asked
 
 
 @pytest.mark.parametrize(
@@ -110,7 +119,7 @@ def test_325_on_again_masks_names_in_the_metadata(monkeypatch):
         "text_filter_requested": "pii_ner",
         "text_filter_meta_counts": {"EMAIL_ADDRESS": 1},
     }
-    out = asyncio.run(ingest_mask.apply_setting(meta, _settings()))
+    out = asyncio.run(ingest_mask.apply_setting(meta, _settings(ingest_name_masking=True)))
     assert out["text_filter"] == NER and out["title"] == "[PERSON] talebi"
     assert out["text_filter_meta_counts"] == {"EMAIL_ADDRESS": 1, "PERSON": 1}
     assert out["source"] == "jira:PRSIM"
@@ -145,12 +154,24 @@ def test_325_pii_regex_masks_identifiers_not_names():
 
 def test_325_announce_logs_the_value(caplog):
     caplog.set_level(logging.INFO, logger="ffcore.knowledge.name_masking")
-    name_masking.announce(_settings(), "api")
+    name_masking.announce(_settings(ingest_name_masking=True), "api")
     name_masking.announce(_settings("airgap", ingest_name_masking=False), "sync-worker")
     records = [r for r in caplog.records if r.name == "ffcore.knowledge.name_masking"]
     assert [r.levelno for r in records] == [logging.INFO, logging.WARNING]
     assert "ingest_name_masking=true service=api" in records[0].getMessage()
     assert "ingest_name_masking=false service=sync-worker" in records[1].getMessage()
+
+
+def test_325_off_warns_with_its_code_and_value_only(caplog):
+    """K-106-0071: with `false` the start-up says so with a code and the value, nothing more."""
+    caplog.set_level(logging.INFO, logger="ffcore.knowledge.name_masking")
+    name_masking.announce(_settings(ingest_name_masking=False), "ingest-worker")
+    (record,) = [r for r in caplog.records if r.name == "ffcore.knowledge.name_masking"]
+    assert record.levelno == logging.WARNING
+    assert record.getMessage().startswith(
+        f"{name_masking.OFF_CODE} ingest_name_masking=false service=ingest-worker"
+    )
+    assert name_masking.OFF_CODE == "ingest_name_masking_off"
 
 
 def test_325_mismatch_names_each_service():
@@ -177,15 +198,29 @@ def test_325_every_service_announces_and_publishes():
 # --- the setting reaches the three services and is documented ---
 
 
-def test_325_compose_passes_the_setting_with_its_default():
+REQUIRED = "${INGEST_NAME_MASKING:?INGEST_NAME_MASKING is not set}"
+
+
+def test_325_compose_requires_the_setting():
+    """K-106-0071: compose has no default; an environment file without the line stops `up`,
+    so an installation upgraded from `true` never turns names off without saying so."""
     compose = yaml.safe_load((REPO / "deploy" / "docker-compose.yml").read_text("utf-8"))
-    assert compose["x-app-env"]["INGEST_NAME_MASKING"] == "${INGEST_NAME_MASKING:-true}"
+    assert compose["x-app-env"]["INGEST_NAME_MASKING"] == REQUIRED
     for name in ("backend", "worker", "sync-worker"):
         env = compose["services"][name].get("environment", {})
         assert "INGEST_NAME_MASKING" in env, f"{name} does not get the shared value"
-        assert env["INGEST_NAME_MASKING"] == "${INGEST_NAME_MASKING:-true}", name
+        assert env["INGEST_NAME_MASKING"] == REQUIRED, name
 
 
-def test_325_env_example_documents_the_setting():
+def test_325_env_example_says_false_and_warns():
     text = (REPO / ".env.example").read_text("utf-8")
+    assert "\nINGEST_NAME_MASKING=false\n" in text
+    block = text[: text.index("\nINGEST_NAME_MASKING=false\n")]
+    block = block[block.rindex("\n\n") :]
+    assert "WARNING" in block and "patient" in block and "customer" in block
+
+
+def test_325_test_stacks_say_true():
+    """The existing integration and e2e tests expect names masked: the test stack says so."""
+    text = (REPO / ".env.test").read_text("utf-8")
     assert "\nINGEST_NAME_MASKING=true\n" in text

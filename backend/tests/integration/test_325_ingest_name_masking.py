@@ -11,7 +11,8 @@
 - The three services publish their value; `/readyz` says `ingest_name_masking_mismatch` when
   they differ.
 
-With the default (`true`) the 263, 08t, 19 and 16 tests run unchanged.
+With `true` (the test stacks say it in .env.test; the product default is `false`, K-106-0071) the
+263, 08t, 19 and 16 tests run unchanged.
 """
 
 import asyncio

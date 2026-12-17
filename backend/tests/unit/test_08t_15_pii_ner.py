@@ -10,6 +10,7 @@ import asyncio
 
 import pytest
 
+from ffcore.core.config import get_settings
 from ffcore.guardrails.findings import Finding
 from ffcore.guardrails.recognizers import ner
 from ffcore.knowledge import ingest, ingest_mask, raw_ingest, raw_staging
@@ -120,6 +121,9 @@ def test_08t_15e_ingest_raw_checks_ner_before_any_work(monkeypatch, tmp_path, so
         raise AssertionError("database opened before the NER check")
 
     monkeypatch.setattr(raw_ingest, "_kb", no_db)
+    # 325 (K-106-0071): names are masked only with INGEST_NAME_MASKING=true; this test needs them.
+    masking = get_settings().model_copy(update={"ingest_name_masking": True})
+    monkeypatch.setattr(raw_ingest, "get_settings", lambda: masking)
     with pytest.raises(raw_ingest.RawIngestError) as raised:
         asyncio.run(
             raw_ingest.ingest_tree(
