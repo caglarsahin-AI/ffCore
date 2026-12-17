@@ -3,7 +3,14 @@
 One JSON record in `knowledge_bases.last_reindex`: ids, counts, times and an error code, never
 content or a name. The API and the CLI write `queued`; the worker writes the rest. Only the
 latest request is kept: a job writes to the record that carries its own id, so an older rebuild
-that is still at work does not hide a newer one. The record is for people; nothing else reads it.
+that is still at work does not hide a newer one.
+
+FOLLOWUP-323: the record is also the lock of its knowledge base. While it is queued or running and
+shows a sign of life within `STALE_S`, a new request is refused (`reindex_running`); the check and
+the new record are one transaction under the row lock. Other knowledge bases rebuild meanwhile. A
+job whose record was overtaken stops (`superseded`), so two rebuilds do not work on one knowledge
+base. A cancel ends a queued rebuild, and one without a sign of life, at once; a running one stops
+after its current document (`cancel_requested`), as a data source run does.
 """
 
 import asyncio
@@ -22,6 +29,32 @@ from ffcore.models.knowledge import KnowledgeBase
 log = logging.getLogger("ffcore.knowledge.reindex_status")
 
 PROGRESS_S = 5  # the counters are written at most this often
+# No sign of life for this long: the record no longer holds the lock (the console's
+# `REINDEX_STALE_MS`, frontend/lib/knowledge.ts, is the same measure).
+STALE_S = 600
+ACTIVE = ("queued", "running")
+
+
+class ReindexRunning(ingest.ReindexRefused):
+    def __init__(self) -> None:
+        super().__init__(
+            "reindex_running",
+            "A rebuild of this knowledge base is queued or running; wait for it or cancel it.",
+        )
+
+
+class ReindexNotRunning(ingest.ReindexRefused):
+    def __init__(self) -> None:
+        super().__init__("reindex_not_running", "No rebuild of this knowledge base is open.")
+
+
+class ReindexStop(Exception):
+    """The job leaves its rebuild: `cancelled` (asked for) or `superseded` (a newer request took
+    the record over). Raised between two documents only."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
 
 
 def _now() -> str:
@@ -44,6 +77,37 @@ def _record(job_id, layer, full, preset, documents, requested_at: str) -> dict:
         "finished_at": None,
         "error": None,
     }
+
+
+def _stale(record: dict, now: datetime) -> bool:
+    return (now - datetime.fromisoformat(record["updated_at"])).total_seconds() >= STALE_S
+
+
+def holds_lock(record: dict | None, now: datetime) -> bool:
+    """A queued or running rebuild with a sign of life within `STALE_S`."""
+    return record is not None and record["status"] in ACTIVE and not _stale(record, now)
+
+
+async def claim(session, kb_id: uuid.UUID) -> None:
+    """Before a rebuild is queued, in the transaction that then writes its record (`queued`):
+    the row lock makes a second request wait for the first and then see its record."""
+    if holds_lock(await _locked(session, kb_id), datetime.now(UTC)):
+        raise ReindexRunning()
+
+
+async def cancel(session, kb_id: uuid.UUID) -> dict:
+    """The API's cancel, in the caller's transaction. Returns the record as it now is."""
+    record = await _locked(session, kb_id)
+    if record is None or record["status"] not in ACTIVE:
+        raise ReindexNotRunning()
+    now = _now()
+    if record["status"] == "queued" or _stale(record, datetime.now(UTC)):
+        # Nobody works on it: a queued job finds the record cancelled when it starts.
+        record = {**record, "status": "cancelled", "finished_at": now, "updated_at": now}
+    else:
+        record = {**record, "cancel_requested": True}
+    await _store(session, kb_id, record)
+    return record
 
 
 async def _locked(session, kb_id: uuid.UUID) -> dict | None:
@@ -80,6 +144,7 @@ class Tracker:
         self.kb_id, self.job_id, self.base = kb_id, job_id, (done, failed)
         self.counts = {"done": done, "failed": failed}
         self.began = self.written = time.monotonic()
+        self.stop: str | None = None
 
     async def start(self, layer: str, full: bool, preset: str | None, enqueued: datetime) -> None:
         """The first slice. The record may still be the one of an earlier rebuild, when the API
@@ -93,12 +158,20 @@ class Tracker:
             ):
                 at = enqueued.isoformat()
                 record = _record(self.job_id, layer, full, preset, documents, at)
-            if record["job_id"] == self.job_id:
-                now = _now()
-                changes = {"status": "running", "started_at": now, "updated_at": now}
-                counts = {"documents": documents, **self.counts}
-                await _store(session, self.kb_id, {**record, **changes, **counts})
-                await session.commit()
+            if record["job_id"] != self.job_id:
+                raise ReindexStop("superseded")  # FOLLOWUP-323: a newer request took over
+            if record["status"] == "cancelled":
+                raise ReindexStop("cancelled")
+            now = _now()
+            changes = {"status": "running", "started_at": now, "updated_at": now}
+            counts = {"documents": documents, **self.counts}
+            await _store(session, self.kb_id, {**record, **changes, **counts})
+            await session.commit()
+
+    async def resume(self) -> None:
+        """A later slice (16-6), before its work: it is also a sign of life."""
+        await self.write()
+        self.check()
 
     def _count(self, report) -> None:
         self.counts = {
@@ -110,15 +183,30 @@ class Tracker:
         self._count(report)
         if time.monotonic() - self.written >= PROGRESS_S:
             await self.write()
+            self.check()
+
+    def check(self) -> None:
+        """Between two documents: leave the rebuild when it was cancelled or overtaken."""
+        if self.stop is not None:
+            raise ReindexStop(self.stop)
 
     async def write(self, **changes) -> None:
         async with db.session_scope() as session:
             record = await _locked(session, self.kb_id)
-            if record is not None and record["job_id"] == self.job_id:
+            if record is None or record["job_id"] != self.job_id:
+                self.stop = "superseded"
+            else:
+                if record.get("cancel_requested") or record["status"] == "cancelled":
+                    self.stop = "cancelled"
+                    if record["status"] == "cancelled":
+                        changes.pop("status", None)  # cancelled at once: it stays so
                 record = {**record, **self.counts, **changes, "updated_at": _now()}
                 await _store(session, self.kb_id, record)
                 await session.commit()
         self.written = time.monotonic()
+
+    async def cancelled(self) -> None:
+        await self.write(status="cancelled", finished_at=_now())
 
     async def completed(self) -> None:
         await self.write(status="completed", finished_at=_now())

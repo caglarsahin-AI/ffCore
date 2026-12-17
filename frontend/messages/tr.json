@@ -598,6 +598,8 @@
     "kbDeleted": "Kaynağın bilgi tabanı silindi.",
     "scheduleInvalid": "Zamanlama geçerli değil (saatlik 0-59 arası dakika; günlük, haftalık ve aylık SS:DD saat; haftalık bir gün; aylık 1-28 arası bir gün ister).",
     "prsimRequiresNer": "Bu klasör personel verisi içeriyor; isim maskeleme (NER) açılmadan indekslenmez.",
+    "reindexRunning": "Bu bilgi tabanının bir yeniden üretimi zaten sırada ya da sürüyor.",
+    "reindexNotRunning": "Bu bilgi tabanında açık bir yeniden üretim yok.",
     "fsSourceSuperadminOnly": "Ağ klasörünü yalnız kurulum süper yöneticisi kaydedebilir ya da okuduğunu değiştirebilir.",
     "knowledgeBaseHasSources": "Bu bilgi tabanını etkin bir veri kaynağı besliyor; önce kaynağı duraklatın ya da silin.",
     "queueUnavailable": "Senkron kuyruğuna ulaşılamıyor; biraz sonra yeniden deneyin.",
@@ -845,8 +847,12 @@
         "completed": "Tamamlandı",
         "completedWithFailures": "{count, plural, one {Bitti, # belge başarısız} other {Bitti, # belge başarısız}}",
         "finished": "Bitti",
-        "failed": "Bitmeden durdu"
+        "failed": "Bitmeden durdu",
+        "cancelled": "İptal edildi"
       },
+      "locked": "Bu bilgi tabanında bir yeniden üretim sırada ya da sürüyor. Bitmesini bekleyin ya da iptal edin.",
+      "cancel": "Yeniden üretimi iptal et",
+      "cancelRequested": "İptal istendi: yeniden üretim, üzerinde çalıştığı belge bitince durur.",
       "stale": "10 dakikadır hareket yok. Worker uzun bir belgeyle ya da başka bir işle meşgul olabilir veya durmuş olabilir.",
       "scope": "Belgeler",
       "scopes": {

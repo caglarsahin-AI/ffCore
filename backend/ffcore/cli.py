@@ -112,20 +112,23 @@ async def enqueue_reindex(
         raise ingest.ReindexRefused(
             "flag_not_applicable", "--accept-personnel-data applies to --layer silver only"
         )
-    if layer == "silver":
-        # r2 NOTE-5: the job checks too (the API road); here the operator gets the code and exit 2
-        # before anything is queued.
-        personnel = await ingest.check_reindex_silver(
-            kb_id, full=full, accept_personnel_data=accept_personnel_data, preset=preset
-        )
-        if accept_personnel_data:
-            await _audit_m3_reindex(kb_id, full, personnel)
-    documents = await ingest.reindex_document_count(kb_id, layer, full, preset)
-    args = [str(kb_id), layer, full, accept_personnel_data]
-    if preset is not None:
-        args.append(preset)
-    job_id = await get_queue(get_settings()).enqueue("reindex_job", *args)
     async with db.session_scope() as session:
+        # FOLLOWUP-323: the API's rule, one rebuild at a time per knowledge base (exit 2,
+        # `reindex_running`); the row lock stays until the record of this one is committed.
+        await reindex_status.claim(session, kb_id)
+        if layer == "silver":
+            # r2 NOTE-5: the job checks too (the API road); here the operator gets the code and
+            # exit 2 before anything is queued.
+            personnel = await ingest.check_reindex_silver(
+                kb_id, full=full, accept_personnel_data=accept_personnel_data, preset=preset
+            )
+            if accept_personnel_data:
+                await _audit_m3_reindex(kb_id, full, personnel)
+        documents = await ingest.reindex_document_count(kb_id, layer, full, preset)
+        args = [str(kb_id), layer, full, accept_personnel_data]
+        if preset is not None:
+            args.append(preset)
+        job_id = await get_queue(get_settings()).enqueue("reindex_job", *args)
         # 10-5: the console shows this rebuild too.
         await reindex_status.queued(session, kb_id, job_id, layer, full, preset, documents)
         await session.commit()

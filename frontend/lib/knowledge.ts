@@ -158,6 +158,12 @@ export function reindexStale(status: Pick<Reindex, "updated_at">, now: Date): bo
   return now.getTime() - new Date(status.updated_at).getTime() >= REINDEX_STALE_MS;
 }
 
+// FOLLOWUP-323: one rebuild at a time per knowledge base. An open rebuild with a sign of life
+// holds the lock; the API measures it the same way (`reindex_status.STALE_S`).
+export function reindexLocked(status: Pick<Reindex, "status" | "updated_at"> | null | undefined, now: Date): boolean {
+  return !!status && reindexActive(status) && !reindexStale(status, now);
+}
+
 // Which documents a rebuild takes: the selections of `_silver_scope` and `_gold_scope` (ingest.py).
 export function reindexScope({ layer, full, preset }: Pick<Reindex, "layer" | "full" | "preset">) {
   if (preset) return "preset";

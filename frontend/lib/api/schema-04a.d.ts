@@ -138,8 +138,35 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reindex Knowledge Base */
+        /**
+         * Reindex Knowledge Base
+         * @description One rebuild at a time per knowledge base (FOLLOWUP-323): while one is queued or running
+         *     and shows a sign of life, 409 `reindex_running`; other knowledge bases rebuild meanwhile.
+         */
         post: operations["reindex_knowledge_base_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/knowledge-bases/{kb_id}/reindex/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Reindex
+         * @description FOLLOWUP-323, as a data source run's cancel: a queued rebuild, or one without a sign of
+         *     life, is cancelled at once; a running one stops after its current document
+         *     (`cancel_requested`). The documents done are rebuilt, the rest keep their earlier layer.
+         *     409 `reindex_not_running` when no rebuild is open.
+         */
+        post: operations["cancel_reindex_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -814,10 +841,16 @@ export interface components {
             preset: string | null;
             /**
              * Status
-             * @description completed: every document had its turn; `failed` counts the ones that did not succeed. failed: the rebuild itself stopped, `error` is the code.
+             * @description completed: every document had its turn; `failed` counts the ones that did not succeed. failed: the rebuild itself stopped, `error` is the code. cancelled (FOLLOWUP-323): stopped on request; the documents done are rebuilt, the rest keep their earlier layer.
              * @enum {string}
              */
-            status: "queued" | "running" | "completed" | "failed";
+            status: "queued" | "running" | "completed" | "failed" | "cancelled";
+            /**
+             * Cancel Requested
+             * @description A cancel was asked (FOLLOWUP-323); the rebuild stops after its current document.
+             * @default false
+             */
+            cancel_requested: boolean;
             /**
              * Documents
              * @description Documents in scope. Project admin only.
@@ -2053,6 +2086,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReindexAccepted"];
+                };
+            };
+            /** @description Invalid request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not authenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Role or access mode not sufficient, or cross-origin request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body or parameters failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancel_reindex_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                kb_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReindexStatus"];
                 };
             };
             /** @description Invalid request. */

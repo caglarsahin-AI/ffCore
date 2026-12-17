@@ -34,6 +34,11 @@ export function ReindexStatusView({ status }: { status: ReindexStatus }) {
       <p role="status" className={trouble ? "font-medium text-destructive" : "font-medium"}>
         {t(`states.${state}`, { count: failed ?? 0 })}
       </p>
+      {reindexActive(status) && status.cancel_requested && (
+        <p className="text-sm" data-testid="reindex-cancel-requested">
+          {t("cancelRequested")}
+        </p>
+      )}
       {reindexActive(status) && reindexStale(status, now) && (
         <p className="text-sm" data-testid="reindex-stale">
           {t("stale")}

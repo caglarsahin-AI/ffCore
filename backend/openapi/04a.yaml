@@ -864,6 +864,9 @@ paths:
       tags:
       - knowledge-bases
       summary: Reindex Knowledge Base
+      description: 'One rebuild at a time per knowledge base (FOLLOWUP-323): while one is queued or running
+
+        and shows a sign of life, 409 `reindex_running`; other knowledge bases rebuild meanwhile.'
       operationId: reindex_knowledge_base_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_post
       parameters:
       - name: project_id
@@ -893,6 +896,78 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReindexAccepted'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/v1/projects/{project_id}/knowledge-bases/{kb_id}/reindex/cancel:
+    post:
+      tags:
+      - knowledge-bases
+      summary: Cancel Reindex
+      description: 'FOLLOWUP-323, as a data source run''s cancel: a queued rebuild, or one without a sign
+        of
+
+        life, is cancelled at once; a running one stops after its current document
+
+        (`cancel_requested`). The documents done are rebuilt, the rest keep their earlier layer.
+
+        409 `reindex_not_running` when no rebuild is open.'
+      operationId: cancel_reindex_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_cancel_post
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: kb_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Kb Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReindexStatus'
         '400':
           description: Invalid request.
           content:
@@ -2127,9 +2202,16 @@ components:
           - running
           - completed
           - failed
+          - cancelled
           title: Status
           description: 'completed: every document had its turn; `failed` counts the ones that did not
-            succeed. failed: the rebuild itself stopped, `error` is the code.'
+            succeed. failed: the rebuild itself stopped, `error` is the code. cancelled (FOLLOWUP-323):
+            stopped on request; the documents done are rebuilt, the rest keep their earlier layer.'
+        cancel_requested:
+          type: boolean
+          title: Cancel Requested
+          description: A cancel was asked (FOLLOWUP-323); the rebuild stops after its current document.
+          default: false
         documents:
           anyOf:
           - type: integer
