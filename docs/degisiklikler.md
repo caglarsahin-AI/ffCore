@@ -8,9 +8,11 @@ if anything.
 
 - **Changed:** while a rebuild of a knowledge base is queued or running, **Rebuild** is closed and
   says why; `POST …/reindex` and `make reindex` refuse a second one (409 `reindex_running`, exit 2).
-  Other knowledge bases rebuild meanwhile. A rebuild waiting in the ingest queue holds the lock for
-  25 hours, one at work for the job timeout and 10 minutes, as a data source run; `locked` (new in
-  `ReindexStatus`, additive) says whether it holds.
+  Other knowledge bases rebuild meanwhile. A rebuild waiting in the ingest queue (also after its
+  worker shut down) holds the lock for 25 hours, one at work for the job timeout and 10 minutes, as
+  a data source run; `locked` (new in `ReindexStatus`, additive) says whether it holds. The
+  console's 10 minute note speaks of the queue while the lock holds, and says the rebuild is taken
+  as stopped once it does not.
 - **New:** **Cancel rebuild** and `POST …/reindex/cancel`. A queued or waiting rebuild ends at
   once, one at work after the document at work; the state is `cancelled` (`ReindexStatus.status`,
   additive, with `cancel_requested`). Documents done stay rebuilt, the rest keep their earlier

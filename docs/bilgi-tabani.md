@@ -51,9 +51,10 @@ again when it starts), `done` the number processed, `failed` the ones that did n
 the document list or the ingest report to see which. The state is:
 
 - `queued`: waits for the worker, which does one ingest job at a time.
-- `running`: the counters move after each document, at most every 5 seconds. The console says so
-  when nothing moved for 10 minutes: one long document can take up to 50 minutes, or the worker
-  has stopped (check its log).
+- `running`: the counters move after each document, at most every 5 seconds. When nothing moved
+  for 10 minutes the console says that the rebuild likely waits for its turn in the ingest queue
+  or works on a long document (up to 50 minutes). Once the API no longer counts it as holding the
+  lock (below), the console says it is taken as stopped; check the worker log.
 - `completed`: every document had its turn. With `failed` above 0 the console does not say
   "Completed" but how many failed.
 - `failed`: the rebuild itself stopped; `error` is the code. Documents done until then stay done.
@@ -74,8 +75,9 @@ record keeps the lock until it counts as abandoned (below); **Cancel rebuild** e
 same ingest queue: their slices, a data source's and uploads take turns, so a rebuild may wait for
 hours without moving. Abandoned is measured as for a data source run:
 
-- a rebuild nobody works on (`queued`, or its next slice waits in the queue) holds the lock for
-  25 hours, as long as the queue keeps its job;
+- a rebuild nobody works on (`queued`, its next slice waits in the queue, or its worker shut down
+  and the queue gives the slice to the next worker) holds the lock for 25 hours, as long as the
+  queue keeps its job;
 - a slice at work holds it for the job timeout (one hour, after which the worker stops the slice
   and the state becomes `failed`) and 10 minutes more; past that its worker is gone.
 
@@ -83,6 +85,8 @@ An abandoned record no longer holds the lock: a new request takes its place, and
 if it ever runs, stops before its first document (`reindex_superseded`, a warning in the worker
 log with both job ids). **Cancel rebuild** (`POST …/reindex/cancel`) ends a rebuild without waiting
 for that. The 10 minute note of the console is information only; it does not open **Rebuild**.
+A worker that is killed without a shutdown (out of memory, `kill -9`) writes nothing: its slice
+counts as at work and the lock is given up after the job timeout and 10 minutes.
 
 The counts cover every document of the knowledge base, also the ones a reader may not open:
 `documents`, `done` and `failed` are `null` for everyone but the project admin, and the console
