@@ -13,6 +13,7 @@ before, so the error lands on the document whose text causes it (ARCH-06: none i
 """
 
 import asyncio
+import contextlib
 import logging
 import time
 import uuid
@@ -27,7 +28,8 @@ from ffcore.knowledge.embed import Embeddings
 log = logging.getLogger("ffcore.knowledge.ingest")
 
 # K-106-0076: a silver group is sent at the latest when its oldest item has waited this long, so
-# the progress lags, and a cut job does again, at most this much work. A constant, not a setting:
+# the progress lags, and a cut job does again, at most this much work. A timer: it runs out also
+# while the next item is in its first half (R-327-0001 MAJOR-1). A constant, not a setting:
 # nothing has been measured that a setting would choose by.
 GROUP_WAIT_S = 60
 
@@ -64,6 +66,14 @@ class GroupEmbedClient:
 
     def full(self) -> bool:
         return len(self._waiting) >= self.size or len(self.documents) >= self.size
+
+    def fits(self, texts: list[str]) -> bool:
+        """Whether one more document's texts fit what is left of the group. An empty group takes
+        any document: its own texts are its own time (R-327-0001 MINOR-1)."""
+        if not self.documents:
+            return True
+        new = {t for t in texts if t not in self._vectors and t not in self._waiting}
+        return len(self._waiting) + len(new) <= self.size and len(self.documents) < self.size
 
     async def flush(self) -> None:
         """Embed the waiting texts, `size` a request. Never raises for a failed request: its
@@ -159,19 +169,27 @@ async def settle(call: Callable[[], Awaitable[Any]], budget: float) -> Outcome:
 
 class Window:
     """The items of a run whose second half waits for the group call, in their order. `record`
-    gets every item's outcome in the order the items came, whichever half ended it; an error it
-    raises ends the run (the items still waiting stay as a stopped item does: not done).
+    gets every item's outcome in the order the items came, whichever half ended it. An error it
+    raises ends the run: each item still waiting then goes to `abandon` (key, its `Later`) before
+    the error goes on, so none is left half done unsaid (R-327-0001 MAJOR-2).
 
     The window goes ahead only after a success: the first item, and every item after one that
     failed, is finished alone. A run whose store or embedding service is down then stops after
-    its five errors in a row (04-8) with the rest as it was, instead of leaving a group of
-    documents converted but not published (not searchable until the next run). And it waits at
-    most GROUP_WAIT_S for its group: a job cut meanwhile (job limit, worker restart) cannot
-    finish the waiting items, and the next run does them again."""
+    its five errors in a row (04-8) with as few documents begun as before. And a group waits at
+    most GROUP_WAIT_S, a timer that also runs while the next item does (`run`): a job cut
+    meanwhile (job limit, worker restart) cannot finish the waiting items, the next run does them
+    again. The group call itself is not part of any item's time: each of its requests has the
+    client's own time limit."""
 
-    def __init__(self, group: GroupEmbedClient, record: Callable[[Any, Outcome], Awaitable[None]]):
+    def __init__(
+        self,
+        group: GroupEmbedClient,
+        record: Callable[[Any, Outcome], Awaitable[None]],
+        abandon: Callable[[Any, Later], Awaitable[None]] | None = None,
+    ):
         self.group = group
         self._record = record
+        self._abandon = abandon
         self._waiting: list[tuple[Any, Later, float]] = []
         self._careful = True
         self._since = 0.0
@@ -179,6 +197,45 @@ class Window:
     async def _recorded(self, key: Any, outcome: Outcome) -> None:
         self._careful = outcome.error is not None
         await self._record(key, outcome)
+
+    async def _given_up(self, key: Any, later: Later) -> None:
+        if self._abandon is not None:
+            await self._abandon(key, later)
+
+    async def _stopped_after(self, key: Any, outcome: Outcome) -> None:
+        """An item that ended its first half while the waiting ones stopped the run: given up if
+        it waits for its gold, else recorded as it ended. Its record may raise the stop again
+        once more (its error counted first): the run is stopping already."""
+        if isinstance(outcome.result, Later):
+            await self._given_up(key, outcome.result)
+            return
+        with contextlib.suppress(Exception):
+            await self._record(key, outcome)
+
+    async def run(self, key: Any, call: Callable[[], Awaitable[Any]], budget: float) -> None:
+        """One item: `call` within `budget` (as `settle`), then `put`. While it runs, a group whose
+        oldest item has waited GROUP_WAIT_S is sent and its items finished, in order, before this
+        one is recorded. When that stops the run, this item still ends its first half (as it did
+        when the window was drained after it) and is then given up as well."""
+        task = asyncio.ensure_future(settle(call, budget))
+        try:
+            while self._waiting and not task.done():
+                left = self._since + GROUP_WAIT_S - time.monotonic()
+                if left > 0:
+                    await asyncio.wait({task}, timeout=left)
+                    continue
+                try:
+                    await self.drain()
+                except Exception:
+                    await self._stopped_after(key, await task)
+                    raise
+            outcome = await task
+        finally:
+            if not task.done():  # the job was cut meanwhile
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
+        await self.put(key, outcome)
 
     async def put(self, key: Any, outcome: Outcome) -> None:
         if isinstance(outcome.result, Later):
@@ -191,7 +248,11 @@ class Window:
             if self._careful or waited or self.group.full():
                 await self.drain()
             return
-        await self.drain()
+        try:
+            await self.drain()
+        except Exception:
+            await self._stopped_after(key, outcome)
+            raise
         await self._recorded(key, outcome)
 
     async def drain(self) -> None:
@@ -203,9 +264,14 @@ class Window:
         waiting, self._waiting = self._waiting, []
         await self.group.flush()
         try:
-            for key, later, used in waiting:
+            for n, (key, later, used) in enumerate(waiting):
                 outcome = await settle(later.finish, max(jobs.ITEM_TIMEOUT_S - used, 0.001))
                 outcome.seconds += used
-                await self._recorded(key, outcome)
+                try:
+                    await self._recorded(key, outcome)
+                except Exception:
+                    for rest_key, rest, _ in waiting[n + 1 :]:
+                        await self._given_up(rest_key, rest)
+                    raise
         finally:
             self.group.clear()

@@ -186,6 +186,20 @@ def _raw_name(filename: str) -> str:
 # embedding service: the next ones would only fail the same way (BUG-299).
 MAX_INFRASTRUCTURE_ERRORS = 5
 
+# 327 (R-327-0001 MAJOR-2): a document whose silver was made but whose gold was still waiting for
+# its embedding group when those errors stopped the run. It is `failed` with this code, counted,
+# and taken again by the next run.
+RUN_STOPPED = "run_stopped"
+
+
+async def stopped_before_gold(document_id: uuid.UUID) -> None:
+    """The row of a document the run gave up before its gold."""
+    await _set_status(
+        document_id,
+        "failed",
+        f"{RUN_STOPPED}: {MAX_INFRASTRUCTURE_ERRORS} errors in a row stopped the run before gold",
+    )
+
 
 class EmbeddingFailed(RuntimeError):
     """The embedding call failed; its message is the type of the error, which is the cause."""
@@ -1190,7 +1204,9 @@ class ReindexReport:
 
 class ReindexStopped(Exception):
     """A rebuild ended after `MAX_INFRASTRUCTURE_ERRORS` documents in a row failed because of the
-    vector store or the embedding service (04-8); the rest is untouched. `report`: its slice."""
+    vector store or the embedding service (04-8). The documents not begun are untouched; those
+    begun and still waiting for their embedding group are `failed` with `RUN_STOPPED`, in the
+    report's errors (327). `report`: its slice."""
 
     def __init__(self, code: str, report: ReindexReport) -> None:
         super().__init__(f"{code}: {MAX_INFRASTRUCTURE_ERRORS} documents in a row")
@@ -1357,19 +1373,24 @@ async def reindex_gold(
             statement = statement.where(Document.id.in_(document_ids))
         rows = (await session.execute(_after(statement, position))).all()
     order = [row[0] for row in rows]
+    place = {document_id: n for n, document_id in enumerate(order)}
     group, ahead = GroupEmbedClient(embed_client, settings), set()
 
     async def one(document_id: uuid.UUID) -> IngestReport:
         if document_id not in ahead:
             # 327: the texts of this document and the next ones in one group call; the documents
-            # are then published one by one, in order, as before.
+            # are then published one by one, in order, as before. All of it is within this
+            # document's time: a next document whose texts do not fit what is left of the group
+            # waits for its own (R-327-0001 MINOR-1), so at most one request is another's.
             group.clear()
             ahead.clear()
-            for next_id in order[order.index(document_id) :]:
+            for next_id in order[place[document_id] :]:
                 if group.full():
                     break
                 began = time.monotonic()
                 texts = await gold_texts(next_id, settings=settings, model=group.model)
+                if not group.fits(texts):
+                    break
                 group.add(next_id, texts, time.monotonic() - began)
                 ahead.add(next_id)
             await group.flush()
@@ -1426,7 +1447,8 @@ async def _reindex_slice(
     a row raise `ReindexStopped`; the position carries their number to the next slice.
 
     327: `one` may give a `Later` (silver done, gold waits for the `group` call): the documents
-    are then counted when their gold is done, still in the order of the rows."""
+    are then counted when their gold is done, still in the order of the rows. When the errors in
+    a row stop the run, those still waiting are `failed` with `RUN_STOPPED` and counted."""
     report, end = ReindexReport(), None if slice_s is None else time.monotonic() + slice_s
     in_a_row = int((position or "").split("|")[3]) if (position or "").count("|") == 3 else 0
 
@@ -1460,15 +1482,22 @@ async def _reindex_slice(
         if on_progress is not None:
             await on_progress(report)
 
-    window = Window(group, record) if group is not None else None
+    async def abandon(document_id: uuid.UUID, later) -> None:
+        report.documents += 1
+        report.failed += 1
+        report.errors[document_id] = RUN_STOPPED
+        await stopped_before_gold(document_id)
+        log.error("reindex document=%s code=%s", document_id, RUN_STOPPED)
+        if on_progress is not None:
+            await on_progress(report)
+
+    window = Window(group, record, abandon) if group is not None else None
     for n, (document_id, created_at) in enumerate(rows, 1):
-        outcome = await settle(
-            lambda document_id=document_id: one(document_id), jobs.ITEM_TIMEOUT_S
-        )
+        call = lambda document_id=document_id: one(document_id)  # noqa: E731
         if window is not None:
-            await window.put(document_id, outcome)
+            await window.run(document_id, call, jobs.ITEM_TIMEOUT_S)
         else:
-            await record(document_id, outcome)
+            await record(document_id, await settle(call, jobs.ITEM_TIMEOUT_S))
         if end is not None and n < len(rows) and time.monotonic() >= end:
             if window is not None:
                 await window.drain()
