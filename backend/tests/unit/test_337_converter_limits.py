@@ -516,6 +516,8 @@ def test_337_installation_says_the_converter_settings_and_their_sum():
         "threads": 6,
         # FOLLOWUP-339: no console value here, so the environment's.
         "threads_source": "environment",
+        "threads_stored": None,
+        "threads_error": None,
         "threads_environment": 6,
         "threads_max": 64,
         "cpu_limit_seconds": 4320,

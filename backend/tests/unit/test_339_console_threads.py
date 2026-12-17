@@ -337,8 +337,8 @@ def test_339_invalid_value_fails_the_attachment_with_its_code():
     """MINOR-2: an attachment is skipped with the code, the way a failed conversion is."""
     source = (BACKEND / "ffcore" / "knowledge" / "ingest.py").read_text("utf-8")
     assert re.search(
-        r"except installation_settings\.InstallationSettingInvalid:\s*\n\s*attachment\.gate2_status,"
-        r" attachment\.gate2_reason = \"skipped\", INSTALLATION_SETTING_INVALID",
+        r"except installation_settings\.InstallationSettingInvalid:\s*attachment\.gate2_status,"
+        r"\s*attachment\.gate2_reason\s*=\s*\(?\s*\"skipped\",\s*INSTALLATION_SETTING_INVALID",
         source,
     )
 
