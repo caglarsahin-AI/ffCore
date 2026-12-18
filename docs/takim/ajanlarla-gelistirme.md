@@ -335,7 +335,7 @@ Bir değişiklik main'e girene kadar beş kapıdan geçer.
 
 ```mermaid
 flowchart LR
-    A[İşçi kapısı<br/>lint, test ×2 profil,<br/>test-int, alembic, smoke] --> B[Koordinatör doğrulaması<br/>SHA, commit/dosya listesi,<br/>state yok, merge-tree]
+    A[İşçi kapısı<br/>lint, test, test-int,<br/>airgap seti, smoke] --> B[Koordinatör doğrulaması<br/>SHA, commit/dosya listesi,<br/>state yok, merge-tree]
     B --> C[İnceleyici turu<br/>BLOCKER/MAJOR/MINOR/NOTE<br/>kendi yığını + probe]
     C -- DEGISIKLIK --> D[DUZELT] --> A
     C -- ONAY --> E[merge --no-ff<br/>onaylı SHA]
@@ -345,7 +345,7 @@ flowchart LR
 
 ### 5.1 İşçi kapısı
 
-İşçi kendi yığınında şunları koşar: build/config, `make lint`, `make test` iki profilde (`DEPLOY_PROFILE=llmaas` ve `airgap`), `make test-int`, Alembic gidiş-dönüş (`upgrade → downgrade -1 → upgrade`, tek head), seed idempotency ve `make smoke`. Sonuçlar PR notunun komut tablosuna yazılır.
+İşçi kendi yığınında şunları koşar: build/config, `make lint`, `make test`, `make test-int` (Alembic tek head ve gidiş-dönüş bunun içindedir), profile bağlı koda dokunuyorsa `make test-int SET=airgap`, seed idempotency ve `make smoke`. Sonuçlar PR notunun komut tablosuna yazılır.
 
 ### 5.2 Koordinatör doğrulaması
 

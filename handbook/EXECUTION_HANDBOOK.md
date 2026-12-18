@@ -59,7 +59,7 @@ Plan kaynak okunmadan yazılmaz. 1 günden kısa paketlerde plan 8 satıra inebi
 3. Lint (`make lint`)
 4. Tam unit (`make test`)
 5. Sözleşme testleri (CONTRACTS.md'deki donmuş ID'ler için `tests/contract/`)
-6. Profil matrisi: aynı testler `DEPLOY_PROFILE=llmaas` ve `airgap` ile
+6. Profil matrisi: llmaas tam, airgap `make test-int SET=airgap` (ENVIRONMENT_AND_COMMANDS "Profil matrisi")
 7. Entegrasyon: compose ayakta, gerçek Postgres/Redis; model çağrıları `FAKE_LLM=1` ile sahte, pakete göre gerçek Ollama
 8. Uçtan uca: `make smoke`; M3 sonrası 13'ün sınav seti
 9. NFR: zaman aşımı, bellek, CPU'da süre (brief'teki ölçülebilir sınırlar)
@@ -113,4 +113,4 @@ Uygulayanın açıklaması kanıt değildir; gözden geçiren diff'i ve test ç�
 
 ## 8. Dalga kapanışı
 
-Dalga kapısı paket kapılarından geniştir: temiz checkout, tam test, Alembic tek head, `make smoke`, iki profil, docs güncel, açık blocker yok, kilometre taşı tanımı (PLAN 8) sağlandıysa kullanıcıya rapor. Ayrıca **iç tutarlılık denetimi** (FELSEFE DOC-19): PLAN.md sürüm ve geçmişi, brief ↔ CONTRACTS ↔ KARARLAR çapraz referansları, TERMINOLOGY'ye aykırı terim, "X yasak" deyip X kullanan yer; bulgular `DRIFT-` kaydı. Kapı kanıtı olmadan sonraki dalga READY olmaz.
+Dalga kapısı paket kapılarından geniştir: temiz checkout, tam kapı (KARARLAR "Tam kapı düzeni"), `make smoke`, docs güncel, açık blocker yok, kilometre taşı tanımı (PLAN 8) sağlandıysa kullanıcıya rapor. Ayrıca **iç tutarlılık denetimi** (FELSEFE DOC-19): PLAN.md sürüm ve geçmişi, brief ↔ CONTRACTS ↔ KARARLAR çapraz referansları, TERMINOLOGY'ye aykırı terim, "X yasak" deyip X kullanan yer; bulgular `DRIFT-` kaydı. Kapı kanıtı olmadan sonraki dalga READY olmaz.

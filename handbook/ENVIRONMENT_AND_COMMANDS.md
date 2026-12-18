@@ -32,6 +32,7 @@ Agent `.env` oluşturmaz, kopyalamaz veya okumaz; gerekiyorsa kullanıcı doldur
 make lint      # ruff check + ruff format --check + npm run lint
 make test      # pytest backend/tests/unit backend/tests/contract + vitest
 make test-int  # pytest backend/tests/integration (compose ayakta)
+make test-int SET=airgap  # yalnız profile bağlı dosyalar, airgap değerleriyle
 make smoke     # /healthz, /readyz, Ollama /api/tags, OLLAMA_CONTEXT_LENGTH doğrulaması
 make e2e       # Playwright, iki tema
 make eval      # 13'ün sınav seti (M3 sonrası)
@@ -41,7 +42,7 @@ alembic heads  # tek head bekler
 # backend/openapi/*.yaml değiştiyse önce `npm run gen:api` (üretilen schema-*.d.ts aynı commit'te; PROSES-184)
 ```
 
-Profil matrisi: `DEPLOY_PROFILE=airgap make test` ve `DEPLOY_PROFILE=llmaas make test` ikisi de koşar.
+Profil matrisi: `make test` bir kez (llmaas), `make test-int` llmaas'ta tam, ardından `make test-int SET=airgap`. Set, beklentisi `deploy_profile` ya da `guardrail_egress_enabled` değerine göre değişen dosyalardır ve içerikten bulunur; `OFFLINE` davranışını testler kendileri kurar. Profile göre değişen yeni bir beklenti bu iki ifadeden biriyle yazılır, yoksa sete girmez.
 
 ### Paralel yığınlar (işçi, inceleyici, main kapısı)
 

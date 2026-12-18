@@ -24,7 +24,7 @@ Kurumsal yapay zekâ platformu: model dışındaki her şey (kapı, bilgi taban�
 - Değişiklik sınıfı PR başlığında `[A]`-`[D]` (handbook/CHANGE_CONTROL.md); C ve D kullanıcı onayı.
 - Secret yazma, `.env` doldurma, dış sisteme bağlanma, üretim erişimi yok (handbook/SECURITY_AND_PERMISSIONS.md).
 - Hasta ve kişi düzeyi kurum verisi platforma girmez; belge dışarı çıkmaz. PayCore LLM (`C:\ai_paycore\paycoreLLM`) canlı test yeri ve tüketicidir (PLAN 2d): `.env`, `data/**`, `eval/results/**` okunmaz; sunucuya bağlanılmaz; PayCore kodu kopyalanmaz, uzantıda kalır ya da C14 ile terfi eder.
-- Profil farkı `if profile` dalı değil yapılandırma değeri; testler iki profille koşar.
+- Profil farkı `if profile` dalı değil yapılandırma değeri; testler llmaas'ta tam, airgap'ta profile bağlı setle (`make test-int SET=airgap`) koşar.
 - Fail-loud: sessiz fallback, kırpma, atlama yok; her red kayıtlı ve gerekçeli.
 - UI metni yalnızca `frontend/messages/{en,tr}.json` (kaynak `en`, `tr` çeviri); kodda sabit metin yok; her ekran açık ve koyu temada.
 - Terimler handbook/TERMINOLOGY.md'deki gibi; PayCore müşteridir, ürün FF ailesinindir.
