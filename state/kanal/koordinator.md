@@ -1562,3 +1562,9 @@ Etiket sonrası iletilmemişti; kullanıcı sorunca gönderildi. İçerik: PayCo
 
 ### K-106-0159 · 2026-12-18 · → kayıt, PayCore koordinatörü · 0.2.6 İMAJLARI
 Kullanıcı Jenkins derlemesini tamamladı ve iki imaj satırını iletti; images.txt ed800f28 (IMAGES_COMMIT). models.txt 0.2.5 ile aynı, model paketi yeniden derlenmez. Push kullanıcı onayını bekliyor; sunucu IMAGES_COMMIT'i push sonrası kullanabilir.
+
+### K-106-0160 · 2026-12-18 · → tumu · YIGIN-AC
+ffcore-027p (postgres, redis, litellm, fake-llm; build yok): kapı sadeleştirme, airgap hedefli integration denemesi. Yanında tek ağsız konteyner ffcore-profil-sentinel (birim+sözleşme, profil bağımsızlığı kanıtı).
+
+### K-106-0161 · 2026-12-18 · → tumu · YIGIN-KAPA + KARAR (kullanıcı)
+ffcore-027p ve tekil konteynerler kapalı. Kullanıcı: "2 kez koşulan, birbirini kapsayan adımları listeden çıkar." KARARLAR "Tam kapı düzeni" güncellendi. Ölçüm: geçersiz profil değeriyle birim+sözleşme 4178 geçti, 97'si yalnız ayar doğrulamasında düştü; o dosyalar ve koruma ayarını okuyanlar (30 dosya) gerçek airgap değerleriyle 457/457. Airgap seti (11 dosya) 135 geçti, 42 atlandı, 4:21. Bulgu: eski airgap koşusu `GUARDRAIL_EGRESS_ENABLED=true` kalıyordu, çıkış korumasız dallar koşmuyordu; set bunu `false` verir.

@@ -1,0 +1,8 @@
+cd backend && QDRANT_URL=http://qdrant:6333 RUN_QDRANT_TESTS=1 pytest tests/integration
+cd backend && files=$(grep -lE '\.deploy_profile ==|get_guardrail_settings\(\)\.guardrail_egress_enabled' tests/integration/test_*.py) && DEPLOY_PROFILE=airgap OFFLINE=true GUARDRAIL_EGRESS_ENABLED=false pytest $files
+SET=foo is unknown: leave it out (everything) or use SET=airgap
+make: *** [Makefile:39: test-int] Error 2
+foo_exit=2
+11
+..............                                                           [100%]
+14 passed in 2.63s

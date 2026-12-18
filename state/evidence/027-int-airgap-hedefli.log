@@ -1,0 +1,35 @@
+===== int airgap targeted HEAD=04c77457 12:49:07
+..............................s.........s............................... [ 40%]
+.................................................................sssssss [ 81%]
+sssssssssssssssssssssssssssssssss                                        [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/integration/test_06b_direct.py:174: NOT_RUN: GUARDRAIL_EGRESS_ENABLED=false in this environment
+SKIPPED [1] tests/integration/test_06b_direct.py:354: NOT_RUN: GUARDRAIL_EGRESS_ENABLED=false in this environment
+SKIPPED [1] tests/integration/test_15_3_slack.py:223: Slack is llmaas only
+SKIPPED [7] tests/integration/test_15_3_slack.py:245: Slack is llmaas only
+SKIPPED [1] tests/integration/test_15_3_slack.py:273: Slack is llmaas only
+SKIPPED [1] tests/integration/test_15_3_slack.py:284: Slack is llmaas only
+SKIPPED [1] tests/integration/test_15_3_slack.py:293: Slack is llmaas only
+SKIPPED [1] tests/integration/test_15_3_slack.py:328: Slack is llmaas only
+SKIPPED [1] tests/integration/test_15_3_slack.py:347: Slack is llmaas only
+SKIPPED [5] tests/integration/test_15_3_slack.py:355: Slack is llmaas only
+SKIPPED [1] tests/integration/test_15_3_slack.py:387: Slack is llmaas only
+SKIPPED [1] tests/integration/test_15_3_slack.py:452: Slack is llmaas only
+SKIPPED [1] tests/integration/test_15_3_slack.py:470: Slack is llmaas only
+SKIPPED [1] tests/integration/test_15_3_slack.py:483: Slack is llmaas only
+SKIPPED [1] tests/integration/test_15_3_slack.py:537: Slack is llmaas only
+SKIPPED [1] tests/integration/test_15_3_teams.py:270: Teams is llmaas only
+SKIPPED [5] tests/integration/test_15_3_teams.py:288: Teams is llmaas only
+SKIPPED [1] tests/integration/test_15_3_teams.py:315: Teams is llmaas only
+SKIPPED [1] tests/integration/test_15_3_teams.py:328: Teams is llmaas only
+SKIPPED [1] tests/integration/test_15_3_teams.py:340: Teams is llmaas only
+SKIPPED [1] tests/integration/test_15_3_teams.py:353: Teams is llmaas only
+SKIPPED [1] tests/integration/test_15_3_teams.py:376: Teams is llmaas only
+SKIPPED [1] tests/integration/test_15_3_teams.py:406: Teams is llmaas only
+SKIPPED [1] tests/integration/test_15_3_teams.py:417: Teams is llmaas only
+SKIPPED [1] tests/integration/test_15_3_teams.py:426: Teams is llmaas only
+SKIPPED [1] tests/integration/test_15_3_teams.py:486: Teams is llmaas only
+SKIPPED [1] tests/integration/test_15_3_teams.py:505: Teams is llmaas only
+SKIPPED [1] tests/integration/test_15_3_teams.py:520: Teams is llmaas only
+135 passed, 42 skipped in 261.84s (0:04:21)
+exit=0 12:53:42
