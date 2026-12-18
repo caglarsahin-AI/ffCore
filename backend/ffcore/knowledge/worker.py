@@ -206,6 +206,7 @@ async def _reindex_part(
             embed_client=client,
             accept_personnel_data=accept_personnel_data,
             preset=preset,
+            unfinished=list(tracker.unfinished),
             **slicing,
         )
     done = {

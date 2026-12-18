@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any, BinaryIO, Protocol
 
 import yaml
-from sqlalchemy import delete, func, literal, or_, select, tuple_, update
+from sqlalchemy import and_, delete, func, literal, or_, select, tuple_, update
 
 from ffcore.core import db, installation_settings
 from ffcore.core.config import CONVERT_CPU_LIMIT_FACTOR, Settings, get_settings
@@ -1588,7 +1588,10 @@ def _silver_scope(
     full: bool,
     preset: str | None = None,
     document_ids: list[uuid.UUID] | None = None,
+    unfinished: Sequence[uuid.UUID] = (),
 ):
+    """`unfinished` (347): the documents this rebuild paused before. A slice that is run again
+    takes the half done ones among them also when the preset no longer selects them."""
     statement = select(Document.id, Document.filename, Document.meta).where(
         Document.kb_id == kb_id, Document.deleted_at.is_(None)
     )
@@ -1597,7 +1600,15 @@ def _silver_scope(
         statement = statement.where(Document.id.in_(document_ids))
     if preset is not None:
         # A preset selects by the problem, whatever the status (an mhtml page may be indexed).
-        return statement.where(_preset_condition(parse_preset(preset)))
+        chosen = _preset_condition(parse_preset(preset))
+        if unfinished:
+            left = and_(
+                Document.id.in_(unfinished),
+                Document.status.in_(HALF_DONE),
+                Document.silver_path.is_not(None),
+            )
+            chosen = or_(chosen, left)
+        return statement.where(chosen)
     if not full:
         # The last three: a worker that died left the document between two states (04-8 r1). The
         # ingest worker does one job at a time; `ingest-raw` beside it waits for the row lock.
@@ -1607,10 +1618,17 @@ def _silver_scope(
 
 
 async def reindex_document_count(
-    kb_id: uuid.UUID, layer: str, full: bool, preset: str | None = None
+    kb_id: uuid.UUID,
+    layer: str,
+    full: bool,
+    preset: str | None = None,
+    unfinished: Sequence[uuid.UUID] = (),
 ) -> int:
     """10-5: how many documents a rebuild of the knowledge base takes, by its own selection."""
-    scope_ = _gold_scope(kb_id, full) if layer == "gold" else _silver_scope(kb_id, full, preset)
+    if layer == "gold":
+        scope_ = _gold_scope(kb_id, full)
+    else:
+        scope_ = _silver_scope(kb_id, full, preset, unfinished=unfinished)
     async with db.session_scope() as session:
         return await session.scalar(select(func.count()).select_from(scope_.subquery()))
 
@@ -1965,12 +1983,14 @@ async def reindex_silver(
     position: str | None = None,
     slice_s: float | None = None,
     on_progress: Callable[[ReindexReport], Awaitable[None]] | None = None,
+    unfinished: Sequence[uuid.UUID] = (),
 ) -> ReindexReport:
     """`make reindex LAYER=silver`: reconvert from raw (never the source); then gold. Refused
     as a whole when an M3 personnel-data record is in scope without the flag (r2 NOTE-5).
     With a preset (`make reconvert`) only the documents that problem hit are reconverted.
     `document_ids` (16, additive) narrows the run to a data source's documents. `slice_s` and
-    `position`: see `_reindex_slice` (16-6); the first slice checks the whole scope."""
+    `position`: see `_reindex_slice` (16-6); the first slice checks the whole scope.
+    `unfinished`: see `_silver_scope` (347)."""
     if position is None:
         await check_reindex_silver(
             kb_id,
@@ -1980,7 +2000,7 @@ async def reindex_silver(
             document_ids=document_ids,
         )
     async with db.session_scope() as session:
-        scope = _after(_silver_scope(kb_id, full, preset, document_ids), position)
+        scope = _after(_silver_scope(kb_id, full, preset, document_ids, unfinished), position)
         found = (await session.execute(scope.add_columns(Document.created_at))).all()
         rows = [(row[0], row[-1]) for row in found]
     # 347: one that is whole by now (an upload, a slice cut after it) needs nothing more.
@@ -1998,7 +2018,7 @@ async def reindex_silver(
             store=store,
             group=group,
             convert=convert,
-            resume=document_id in carried,
+            resume=document_id in carried or document_id in unfinished,
         )
 
     # `timeout`: `make reconvert PRESET=timeout` takes the document again.

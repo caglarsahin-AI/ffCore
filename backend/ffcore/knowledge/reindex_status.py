@@ -107,11 +107,14 @@ def public(record: dict, admin: bool) -> dict:
     return out
 
 
+def _carried(record: dict) -> list[uuid.UUID]:
+    return [uuid.UUID(c) for c in record.get("carried", ())]
+
+
 async def _give_up(session, record: dict) -> dict:
     """347: the rebuild of this record does not go on. The documents it carried and did not finish
     are `failed` with `run_stopped`, and counted."""
-    carried = [uuid.UUID(c) for c in record.get("carried", ())]
-    marked = len(await ingest.give_up_carried(session, carried))
+    marked = len(await ingest.give_up_carried(session, _carried(record)))
     counts = {name: record[name] + marked for name in ("done", "failed")}
     return {**record, **counts, "carried": []}
 
@@ -178,13 +181,19 @@ class Tracker:
         self.stop: str | None = None
         self.overtaken_by: str | None = None  # the job whose record took this one's place
         self.carried: list[str] = []  # 347: what this slice carries to the next one
+        # 347: what the record says was paused, also by a run of this same slice that was cut.
+        self.unfinished: list[uuid.UUID] = []
 
     async def start(self, layer: str, full: bool, preset: str | None, enqueued: datetime) -> None:
         """The first slice. The record may still be the one of an earlier rebuild, when the API
         has not committed this request yet; a later request is left alone."""
-        documents = await ingest.reindex_document_count(self.kb_id, layer, full, preset)
         async with db.session_scope() as session:
             record = await _locked(session, self.kb_id)
+            if record is not None and record["job_id"] == self.job_id:
+                self.unfinished = _carried(record)
+            documents = await ingest.reindex_document_count(
+                self.kb_id, layer, full, preset, self.unfinished
+            )
             if record is None or (
                 record["job_id"] != self.job_id
                 and datetime.fromisoformat(record["requested_at"]) < enqueued
@@ -244,6 +253,7 @@ class Tracker:
                 record = {**record, **self.counts, **changes, "updated_at": _now()}
                 # More than is carried now: the finished ones among them are never touched.
                 record["carried"] = sorted({*record.get("carried", ()), *self.carried})
+                self.unfinished = _carried(record)
                 if record["status"] == "completed":
                     record["carried"] = []
                 elif changes.get("finished_at"):

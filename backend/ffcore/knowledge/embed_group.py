@@ -52,21 +52,27 @@ class SliceClock:
     """The time of one slice (or one upload job), so that it ends before the worker's job limit.
 
     `progressed`: the slice got somewhere that stays (a document counted, its silver written, a
-    request answered). Until then a request is made whatever the time is: each slice goes on by
-    one step at least, and a service that is away fails its document instead of pausing it for
-    ever."""
+    request answered). A slice that did not may still ask once after `embed_until`, for one
+    document's own texts (`late`): either the answer is the step forward, or the document fails
+    and is counted. So each slice goes on by one step at least, a service that is away never
+    pauses a document for ever, and the slice ends in time also when every request fails
+    (R-347-0001 MAJOR-1): the last group request, then at most one more."""
 
     embed_until: float
     until: float
     progressed: bool = False
+    late: bool = False  # the one request after `embed_until` was made
 
     @classmethod
     def start(cls) -> "SliceClock":
         now = time.monotonic()
         return cls(now + jobs.EMBED_STOP_S, now + jobs.SLICE_S + jobs.ITEM_TIMEOUT_S)
 
+    def in_time(self) -> bool:
+        return time.monotonic() < self.embed_until
+
     def may_embed(self) -> bool:
-        return not self.progressed or time.monotonic() < self.embed_until
+        return self.in_time() or not (self.progressed or self.late)
 
     def budget(self, seconds: float) -> float:
         """`seconds`, or what is left of the slice's whole time when that is less."""
@@ -138,8 +144,8 @@ class GroupEmbedClient:
         self._waiting.clear()
         began = time.perf_counter()
         for start in range(0, len(texts), self.size):
-            if not self.may_embed():
-                break  # 347: the documents whose texts are left are paused
+            if self.clock is not None and not self.clock.in_time():
+                break  # 347: the documents whose texts are left are paused, or ask alone
             part = texts[start : start + self.size]
             requests += 1
             try:
@@ -178,9 +184,13 @@ class GroupEmbedClient:
         self.id = _group_id()
 
     async def _ask(self, texts: list[str]) -> Embeddings:
-        result = await self.client.embed(texts)
-        if self.clock is not None:
-            self.clock.progressed = True
+        if self.clock is None:
+            return await self.client.embed(texts)
+        self.clock.late = self.clock.late or not self.clock.in_time()
+        # No request outlasts the slice, whatever limit the client has of its own.
+        async with asyncio.timeout(self.clock.budget(jobs.INGEST_JOB_TIMEOUT_S)):
+            result = await self.client.embed(texts)
+        self.clock.progressed = True
         return result
 
     async def embed(self, texts: list[str]) -> Embeddings:
