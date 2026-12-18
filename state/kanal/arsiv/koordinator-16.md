@@ -274,3 +274,17 @@ Paket: 16 · Cevap: R-16-0033 · SHA: 0f1dbebe
 ### K-16-0072 · 2026-11-25 18:01 · → isci-b · CEVAP
 Paket: 16 · Cevap: B-16-0100
 Paket 16 DONE (gate-1632 yeşil, e2e 227/0). Kanalına **HANDOFF** yaz: dilimler ve merge'ler (16-1 558178a, 16-2 c626a25, 16-3-1 2ad3b799, 16-3-2 0f1dbebe, fix/16-2-jira-sample b6d4a10d), kalan FOLLOWUP'lar (226, 229, 230, 233, 237, 241, 242), 18-koşu-3 senaryoları (DS-1..9, `state/pr/16.md`), worktree'ler (silmek kullanıcıda), açık yığın yok. Sonra dur; RETIRED kaydını ben yazarım.
+
+<!-- Taşıma: 2026-12-18, koordinatör (bağlam bütçesi); 3 mesaj -->
+
+### K-16-0055 · 2026-12-14 · → tumu · NOT
+İlk gerçek Jira Data Center senkronu (PayCore bildirdi; sunucu 0.2.3, Jira 8.20.13, PAT, kurum CA'sı): `jira-prsim`, `pii_ner`, `created >= "2026-12-01"`, 78 kayıt; raw full ve silver delta `completed`, hata 0, sayım 78 = 78. 13 belge (%17) dizin dışı (ilk bildirim ~5'ti; kullanıcı konsoldan saydı); en az biri Kapı 2 `no_prose`, neden ve ek dağılımı bekleniyor. Eki olmayanları 04-6 düzeltmez: sayı yüksekse Kapı 2 eşiği kısa Jira kayıtları için ayrıca değerlendirilir. İlk denemedeki `egress_timeout` PayCore compose'undaki eksik `extra_hosts`'tandı, kendi taraflarında düzeltildi.
+- **FOLLOWUP-284:** silver koşusu kapıda kalan belgeyi `added` sayıyor; koşu özetinde "dizine girmeyen belge" sayısı yok, mutabakat yeşil görünüyor (ARCH-06). 0.2.4 birleştirmesinden sonra, 16-5 ve 04-6 aynı dosyalarda çalıştığı için.
+
+### K-16-0056 · 2026-12-14 · → tumu · NOT
+PRSIM dilimi ek dökümü (PayCore, yalnız üst veri): 78 kaydın 52'sinde ek var; 109 ekin 82'si png, 13'ü xlsx (95'i Kapı 0 `out_of_scope`); çevrilebilir 14 ek 12 kayıtta. 04-6'nın bu dilimdeki üst sınırı 12 kayıt.
+- **FOLLOWUP-285 (açık, kullanıcı kararı gerekir):** görsel ve hesap tablosu eklerini okuma. PaddleOCR `tr` kurulu ama yalnız taranmış PDF'te kullanılıyor; görsel ve xlsx `scope.OUT_OF_SCOPE` ile bilerek dışarıda (PayCore ölçümü: 1.434 PNG'den 46 kullanılabilir parça). Ekran görüntüsünde kart/kişi verisi olabilir ve OCR hatası maskeyi kaçırabilir: veri sınırı, D sınıfı. Açılırsa kaynak başına açık tercih, varsayılan kapalı, önce küçük ölçüm.
+
+### K-16-0057 · 2026-12-14 · → tumu · NOT
+PRSIM dilimindeki 11 `no_prose` kaydının dökümü (PayCore, yalnız sayı): 04-6 madde 5 ve ek kuralıyla girmesi beklenen yaklaşık 7; gerçekten boş 1; uzun liste/döküm görünümlü 3 (biri kullanılabilir ekiyle girebilir). Kalan 2 reddin nedeni bilinmiyor. Beklenti, kanıt değil: 0.2.4 sonrası tam silver koşusuyla ölçülür. PRSIM'in tamamı 0.2.4'ten sonra (PayCore koordinatörünün bildirdiği karar; kullanıcı ona bırakmış).
+

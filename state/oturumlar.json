@@ -189,8 +189,18 @@
       "lease": "ffcore-koordinator-20261129",
       "acildi": "2026-11-29T21:33",
       "model": "claude-opus-5-5",
-      "durum": "AKTIF",
+      "durum": "RETIRED",
+      "kapandi": "2026-12-18",
+      "devir": "state/devir-fable-koordinator.md (K-106-0177 HANDOFF, K-106-0178 RETIRED)",
       "not": "dalga 10 koordinatörü; devir state/HANDOFF-koordinator-dalga9.md"
+    },
+    "local_4391906e-194e-4755-9995-7e793905a590": {
+      "rol": "koordinator",
+      "lease": "ffcore-koordinator-20261218",
+      "acildi": "2026-12-18",
+      "model": "claude-fable-5-2",
+      "durum": "AKTIF",
+      "not": "bakım koordinatörü; devir state/devir-fable-koordinator.md; session_id 33ef9c41-66af-45c0-8544-533ee4a551bb; kaydı kullanıcı onayıyla (B) oturum kendi yazdı"
     },
     "local_a176f250-e911-42b1-85d0-f60e2b32ca3f": {
       "rol": "isci-b",
@@ -393,12 +403,16 @@
     "local_6addaeaa-8f79-48e5-bbf6-11a601622864": {
       "rol": "inceleyici",
       "paket": "339",
-      "ad": "339 inceleme"
+      "ad": "339 inceleme",
+      "durum": "RETIRED",
+      "kapandi": "2026-12-18"
     },
     "local_44434f90-bb24-481d-9340-8a52c1fe8577": {
       "rol": "test",
       "paket": "0.2.6-birlesik",
-      "ad": "0.2.6 birlesik dal"
+      "ad": "0.2.6 birlesik dal",
+      "durum": "RETIRED",
+      "kapandi": "2026-12-18"
     },
     "local_f36ffa61-ddce-4fb8-b744-c9e74cba4046": {
       "rol": "inceleyici",
@@ -408,12 +422,16 @@
     "local_4fd75bee-791e-4803-bfae-5dd4f8268069": {
       "rol": "isci-a",
       "paket": "347+346",
-      "ad": "0.2.7 · 347 rebuild süresi + 346 Postgres"
+      "ad": "0.2.7 · 347 rebuild süresi + 346 Postgres",
+      "durum": "RETIRED",
+      "kapandi": "2026-12-18"
     },
     "local_c24563d0-8f25-47a1-a00a-4a023464b803": {
       "rol": "inceleyici",
       "paket": "347+346",
-      "ad": "0.2.7 · 347+346 bağımsız inceleme"
+      "ad": "0.2.7 · 347+346 bağımsız inceleme",
+      "durum": "RETIRED",
+      "kapandi": "2026-12-18"
     }
   }
 }

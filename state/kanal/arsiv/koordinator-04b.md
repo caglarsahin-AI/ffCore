@@ -154,3 +154,10 @@ MERGED d096bb3; 04b tamam. Kanalına HANDOFF yaz (kalan riskler: ENV-204 gerçek
 ### K-04B-0034 · 2026-11-19 23:13 · → inceleyici · CEVAP
 Paket: 04b · Cevap: R-04B-0016
 04b DONE (d096bb3), kapı yeşil. Sıradaki inceleme kullanıcının dalga kararından sonra gelir; bekle.
+
+<!-- Taşıma: 2026-12-18, koordinatör (bağlam bütçesi); 1 mesaj -->
+
+### K-04B-0035 · 2026-11-19 23:17 · → tumu · ARSIV
+Paket: 04b · Cevap: B-04B-0035
+isci-b HANDOFF/RETIRED alındı (lease ffcore-isci-b-04b kapalı; oturumlar.json). 04b kanal mesajları arşivlendi: isci-b 35, koordinator 34, inceleyici 16 → state/kanal/arsiv/*-04b.md (kanıt kanal-arsiv-04b.log: 106 = 85 + 21). Dalga 6b kapanış taslağı state/dalga/dalga-6b-kapanis.md kullanıcı onayı bekliyor; yeni GOREV onaydan sonra.
+
