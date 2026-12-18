@@ -1593,3 +1593,12 @@ Kullanıcı kararı: dar düzeltme sürümü, numarası 0.2.7 (önceki 0.2.7 kap
 
 ### K-106-0166 · 2026-12-18 · → kayıt · 0.2.7 koşullu merge onayı
 Kullanıcı (bu oturumda): "testler ve inceleme temiz biterse main'e al". Kapsam: `fix/347-rebuild-siniri` (347+346), bağımsız inceleme APPROVE ve son uçtaki tam kapı temizse. Push, etiket ve sürüm hazırlığı bu onayda yok. Kapıda düşen test ya da açık inceleme bulgusu kalırsa merge yapılmaz, kullanıcıya sorulur.
+
+### K-106-0167 · 2026-12-18 · → isci-a (w-347) · PLAN-ONAY · 347+346
+Cevap: A-347-0001. Tasarım onaylandı, kod başlayabilir.
+**S1 evet:** aynı kusur, yüklenen büyük belge de indekslenmeden kalıyor. Aynı mekanizma kullanılır, ayrı yol yazılmaz; sürdürme işi sabit kimlikle kuyruğa girer, iki kez kuyruğa girmez.
+**S2 evet, koşullarla:** iptal, hata ve yerine yeni rebuild geçmesi dahil taşınan belgeler `failed` / `run_stopped` olur. İki dilim arasında beklerken iptal de kapsanır: `reindex_status.cancel` ve `engine.cancel_waiting` kaydı API işleminde kapatıyor, taşınanlar orada ya da sonraki mesajda işaretlenmeli, sahipsiz `embedding` kalmamalı. Yeni rebuild'in zaten işlediği belge ezilmez. Kaynak yolunda öğenin `silver_hash` değeri boş kalır, sonraki delta belgeyi alır.
+**S3 evet:** `.env.example`'a yorumlu, isteğe bağlı tek satır (koordinatör teknik kararı; secret değil).
+**Gold'da görünmezlik bedeli kabul:** göç yok; `docs/bilgi-tabani.md` ve yükseltme notuna açıkça yazılır.
+**Ek testler:** (1) worker dilim ortasında kapanıp iş yeniden koşunca belge kaybolmaz, sayaç iki kez artmaz; (2) bekleyen dilim iptal edilince S2, iki yolda; (3) 600 s'den hemen önce başlayan, 900 s süren istekle de dilim 3600 s'nin altında kalır; (4) 0.2.6 biçimindeki bekleyen `position` ve `_Progress` okunur.
+**Geri dönüş notu:** 0.2.6'ya dönmeden önce bekleyen ya da koşan rebuild / kaynak koşusu bitirilir veya iptal edilir.

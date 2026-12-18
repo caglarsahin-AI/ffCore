@@ -115,3 +115,43 @@ Paket: 320b · (Koordinatör işledi.) Uç ec68a638: 327 merge a681f9e2, d17f49d
 
 ### A-320b-0018 · 2026-12-17 · → koordinator · TESLİM (son) + YIGIN-KAPA
 Paket: 320b · (Koordinatör işledi.) 327'nin 55 dosyalık seti ec68a638'de: llmaas 434 geçti/2 atlandı/0 (38 dk), airgap 434/2/0 (60 dk); `320b-int3-set55-*.log`. ffcore-320b `down -v`. Uç ec68a638. R-327-0002 merge kapısı (MINOR-1) karşılandı.
+
+### A-347-0001 · 2026-12-18 · → koordinator · ACK + PLAN (onay bekler, kod yok)
+Paket: 347+346 · Cevap: K-106-0165 · Dal `fix/347-rebuild-siniri`, worktree `.worktrees/fix/347-rebuild-siniri` (main c0679a13'ten).
+
+**Kaynaktan bulgular**
+- Silver: `Window.drain` → `group.flush` hiçbir sürede sayılmıyor (K-106-0163 doğru). Grup isteği düşerse belge kendi metinlerini `finish` içinde ister; o yol da aynı durma kuralına girmeli.
+- Gold farklı bozuk: `reindex_gold.one` gömmeyi belgenin 3000 s'si içinde yapıyor, iş sınırına dayanmıyor; ama yaklaşık 7.000 parçadan büyük belge her koşuda `item_timeout` olur. `filling` kilidinde bekleme de süreye sayıldığı için art arda üç büyük belgenin üçüncüsü haksız yere zaman aşımına düşebilir.
+- `_chunk_and_publish` bütün vektörleri tek işlemde, en sonda yazıyor: kesilen iş hepsini kaybediyor.
+- `reusable_embeddings` aynı KB'de hash + model + `embed_max_tokens` ile, belge durumuna bakmadan okuyor ve `replace_chunks`'tan önce çağrılıyor. Yani yarım belgenin commit edilmiş vektörleri sonraki dilimde bulunur; silinip yeniden yazılırken değerler bellekte. Göç gerekmiyor. Arama (`search.py`, `pgvector.py`) yalnız `status='indexed'` okuyor.
+- Dönüştürme 3000 s sürebildiğinden "silver'ı baştan yap" uzun dönüşen belgede sonsuz döngü üretir; sonraki dilim yalnız gold'u sürdürmeli.
+
+**Tasarım**
+1. Dilim saati (`embed_group.py`, süreler `jobs.py`'de sabit): gömme en geç iş başından 600 s sonra yeni istek başlatmaz (`EMBED_STOP_S = 2 × SLICE_S`). Grup isteği de belgenin tek başına istediği metinler de aynı saate bakar. Süre geçince `EmbeddingPaused` doğar.
+2. `_chunk_and_publish` bunu yakalar: eldeki ve yeniden kullanılan vektörlerle satırları yazar, durum `embedding`, commit, vektör deposuna yayın yok. Belge hata sayılmaz, sayaçlara girmez.
+3. Duran belge **taşınanlar** listesine girer ve koşu yeni belge almaz. Konum ilerler; sonraki dilim önce taşınanları yalnız gold'dan sürdürür, sonra konumdan devam eder. KB yolunda liste opak `position` metnine, kaynak yolunda `_Progress` JSON'una eklenir. Böylece uçuştaki öbür belgeler ne kaybolur ne yeniden dönüştürülür. Liste en çok 2 × paralel − 1 belgedir.
+4. Taşınan belge arada başka bir işle değiştiyse (yeni sürüm, zaten `indexed`) yalnız gold'a güvenilmez, silver'dan yapılır.
+5. İlerleme kuralı: bir dilim ancak (a) bir belge sayıldıysa, (b) bir belgenin silver'ı bittiyse ya da (c) en az bir gömme isteği başarılı olduysa durabilir. Hiçbiri yoksa istek süreye bakmadan yapılır; servis ölüyse belge `embedding_failed` olur, beş hata kuralı işler. Aynı yerde dönüp durma böyle engellenir.
+6. İkinci yarının bütçesi `min(ITEM_TIMEOUT_S − kullanılan, 3300 s − dilimde geçen)`. En kötü durumda 3000 s dönüştürme + 300 s dilim; 600 s'den sonra yeni gömme isteği yok.
+7. Gold'da kilit beklemesi belgenin süresinden düşülür.
+8. Dilimsiz çağrı (`slice_s=None`: CLI, kuyruksuz koşu) bugünkü gibi durmadan biter.
+
+**Bedel:** 9.000 parçalık belge yaklaşık 7 dilimde biter, her dilimde yeniden parçalanır ve arada yüklemelere sıra gelir. Gold rebuild'inde yarım belge o dilimler boyunca aramada görünmez (bugün `indexed` kalırdı); bunu önlemek göç ister, önermiyorum, belgeye yazarım.
+
+**Karar istediğim üç nokta**
+- S1 Tek belge yolu (`ingest_document_job`): evet, aynı sınır onu da keser. İşlem geri alınır, arq yeniden denemez, belge `gated` kalır. Aynı mekanizmayla kendini kuyruğa koyup sürdürebilir. Önerim: kapsama girsin; girmezse FOLLOWUP.
+- S2 İptal: taşınan belge varken iptal edilen ya da hatayla biten koşuda yarım belgeler `failed` / `run_stopped` olsun (R-327-0001 MAJOR-2 ile aynı kural). Alternatif: `gated`/`embedding` kalır, işaretsiz silver yine alır. Önerim ilki.
+- S3 346: `POSTGRES_MAX_CONNECTIONS` (varsayılan 200), compose'ta `command: ["postgres", "-c", "max_connections=${POSTGRES_MAX_CONNECTIONS:-200}"]`. `.env.example`'a yorumlu, isteğe bağlı bir satır gerekir; izin istiyorum. Yükseltmede postgres konteyneri bir kez yeniden oluşur, nota yazılır.
+
+**Dosyalar:** `knowledge/{embed_group,ingest,jobs}.py`, `sources/engine.py`, `knowledge/worker.py` (iptal, S1), `deploy/docker-compose.yml`, `.env.example` (S3 izniyle), `docs/{degisiklikler,bilgi-tabani,veri-kaynaklari,kurulum}.md`. API, OpenAPI ve göç yok. 0.2.6'dan kalan bekleyen dilim 0.2.7'de okunur; tersi (0.2.7 dilimi 0.2.6'da) okunamaz, geri dönüş notuna yazılır.
+
+**Testler (önce kırmızı)**
+- Birim `test_347_slice_clock.py`: 6 × 3.500 parça 3 paralelde iş sınırına varmadan durur ve taşınanlar bildirilir; 9.000 parçalık tek belge dilimlerle biter; grup isteği düşünce tek başına istek de durur; ilerlemesiz dilim duramaz; ölü servis döngüye girmez; taşınan listesi sınırı; konum ve `_Progress` gidiş-dönüş, eski biçim okunur; kilit beklemesi süreye sayılmaz; `slice_s=None` durmaz.
+- Integration `test_347_long_embedding.py` (KB ve kaynak × silver ve gold): belge dilimler sonunda `indexed`, parça ve vektör sayısı tek seferde yapılanla aynı, her metin bir kez gömülür, arada aramada görünmez, dönüştürücü belge başına bir kez çalışır, N=1 ile N=3 aynı sonuç, iptalde S2, arada yeni sürüm yüklenirse yenisi geçerli; S1 onaylanırsa tek belge yolu.
+- Birim `test_346_postgres_connections.py`: compose varsayılanı ve ayarlanabilirliği.
+- Yeşil kalacak: 04_8, 10_5, 10_6, 16_6, 319, 320b, 323, 325, 326, 327 birim ve integration dosyaları, llmaas. Yığın `ffcore-347`.
+
+**Felsefe soruları**
+1. ARCH-07: büyük belgesi olan her kurumun rebuild'ini etkiler. Kalıcı karmaşıklık: bir saat, bir istisna, bir taşınanlar listesi; yeni ayar yok (S3 hariç).
+2. ARCH-09: arq iş süresini ve kuyruğu verir, işin ortasından sürdürmeyi vermez; var olan dilim düzeni ve Postgres'teki vektör yeniden kullanımı kullanılıyor.
+3. ARCH-06/10: sessiz atlama yok; duran belge `embedding_paused` günlük satırıyla (kimlik, yazılan / kalan parça) ve `embedding` durumuyla görünür. Süreler açık sabit, "auto" yok.
