@@ -35,6 +35,23 @@ class FakeNer:
         return out
 
 
+@pytest.fixture(autouse=True)
+def no_kept_results(monkeypatch):
+    """These tests are about the model's answer: the 04-10 store (Postgres) must not answer for
+    it. A unit run that reaches a database (the tools container on a stack's network) would
+    otherwise read rows kept by an earlier test and never ask the fake (0.2.6 gate)."""
+    from ffcore.knowledge import ner_store
+
+    async def missing(row_key):
+        return None
+
+    async def not_kept(row_key, findings):
+        return None
+
+    monkeypatch.setattr(ner_store, "_read", missing)
+    monkeypatch.setattr(ner_store, "_write", not_kept)
+
+
 @pytest.fixture
 def fake_ner(monkeypatch):
     client = FakeNer(names=["Ayşe Demir", "Demir ayse.demir"])
