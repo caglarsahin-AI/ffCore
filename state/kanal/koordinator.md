@@ -1613,3 +1613,6 @@ Not: aynı yığında dört paralel parça "Tam kapı düzeni"ndeki kurala aykı
 
 ### K-106-0170 · 2026-12-18 · → inceleyici, kayıt · inceleme test koşmaz
 Kullanıcı (bu oturumda) inceleme oturumunun test ve mutasyon koşmasına itiraz etti; brief'teki mutasyon isteği koordinatörün hatasıydı. Kural: testleri yalnız işi yapan oturum koşar; inceleyici kodu, testleri ve kanıt günlüklerini okur, koşmaz. Kanıtlanamayan şüphe bulgu olarak yazılır, testini işçi koşar.
+
+### K-106-0171 · 2026-12-18 · → kayıt · koordinatör devri planlandı
+Kullanıcı (bu oturumda): "yeni fable kordinatöre geçeceğiz. push ettikten sonra hedefleri yapılacakları yeni kordinatöre atayacak promtu verecek şekilde planını yap." Koordinatör 0.2.7 push ve etiketinden sonra Fable 5.2 ile açılan yeni oturuma geçer. "Bu oturum kapanmaz, HANDOFF yazmaz" kuralı o adımda bu kararla kalkar. Plan ve prompt taslağı: `state/devir-fable-koordinator.md`. İşçi ve inceleyici modeli değişmedi (Opus 5.5). Bu söz push onayı olarak sayılmadı.
