@@ -4,6 +4,47 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-18 · release · Version 0.2.7 (346, 347)
+
+- **What:** a rebuild or a data source's silver run no longer ends with `run_timeout` when large
+  documents are embedded (347, an error of 0.2.6), and the compose file sets Postgres's connection
+  limit (346).
+- **Upgrading from 0.2.6:** no Alembic revision and no mandatory change of the environment file.
+  Set `FFCORE_VERSION=0.2.7`, check out tag `0.2.7`, rebuild the two FFCore images and record
+  their ids in `deploy/offline/images.txt`.
+- **Postgres restarts once:** its command line changed, so `up` makes the container again (the
+  data stays in its volume). `max_connections` is 200 from now on; the command line wins over a
+  value set earlier with `ALTER SYSTEM`, so an installation that needs more sets
+  `POSTGRES_MAX_CONNECTIONS` before `up`. A compose file of your own adds the `command` line of the
+  `postgres` service itself.
+- **Then:** start a rebuild that ended with `run_timeout` again, with **All documents**; without it
+  the documents that were not reached keep their old text. Texts already embedded are not embedded
+  again.
+- **Search during a rebuild:** a very large document (from about 1,400 chunks at 0.43 s a chunk)
+  is embedded over several slices and is not found until it is whole, also in a gold rebuild.
+- **Going back to 0.2.6:** first let a running or waiting rebuild and data source run finish, or
+  cancel it: 0.2.6 cannot read where a slice of 0.2.7 stopped. **To 0.2.5:** with a compose file of
+  your own, give `CONVERT_CPU_LIMIT_SECONDS` a number (3600 was its default): 0.2.5 does not start
+  with an empty value. The product's own 0.2.5 compose file is not affected.
+
+## 2026-12-18 · 347 · A slice of a rebuild no longer meets the worker's job limit
+
+- **What:** the embedding of a silver document's group was in no time limit. Three large documents
+  in flight, or one of about 7,500 chunks, kept a slice at work past the worker's hour; the whole
+  rebuild ended as `run_timeout` and the vectors of that group were lost, so it stopped at the same
+  place again. A gold run gave such a document up as `item_timeout` every time, and an upload of
+  that size stayed `gated`.
+- **Now:** no embedding request starts after ten minutes of a slice; what is left goes on in the
+  next slice, from the silver text and the vectors there are (docs/bilgi-tabani.md, "Embedding
+  longer than a slice"). Cancelled or ended in between, such a document is `failed` with
+  `run_stopped`, never half done without a sign.
+- **Log:** `embedding_paused document=<id> stored= left=`.
+
+## 2026-12-18 · 346 · Postgres's connection limit is a setting
+
+- **What:** `POSTGRES_MAX_CONNECTIONS` (optional, default 200) replaces the `ALTER SYSTEM` step of
+  docs/kurulum.md, "Database connections".
+
 ## 2026-12-18 · release · Version 0.2.6 (04-10, 10-7, 320b, 323, 325, 326, 327, 330, 331, 337, 339)
 
 - **What:** a data source converts several documents at once, 3 by default (320b); several
@@ -42,7 +83,7 @@ if anything.
   `reindex_running` (323). During a silver run a document can become searchable up to 60 seconds
   later (327).
 - **Known:** four end-to-end accessibility checks fail on wide tables that scroll sideways (the
-  table box cannot be focused with the keyboard; from 0.2.4, fixed in 0.2.7). The end-to-end
+  table box cannot be focused with the keyboard; from 0.2.4, fixed in 0.2.8). The end-to-end
   tests ran on the source over a `0.0.0-main` image; the release image itself was not tested
   locally.
 

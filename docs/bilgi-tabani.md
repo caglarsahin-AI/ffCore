@@ -16,7 +16,8 @@ over from the PayCore deployment); changing one is a decision, not a tuning knob
 `make reindex PROJECT=<key> KB=<key> LAYER=silver|gold [FULL=1]` (tools container) queues the
 job; the worker log shows `reused=N embedded=M`. A long rebuild works in slices of about five
 minutes and lets waiting uploads in between; documents uploaded after it started are not part of it
-(they are new already). A document that takes longer than 50 minutes is given up with the error
+(they are new already). A document whose embedding does not fit a slice goes on in the next one
+(347, "Embedding longer than a slice"). A document that takes longer than 50 minutes is given up with the error
 `item_timeout` and the rest goes on: after a silver rebuild its status is `timeout`
 (`make reconvert … PRESET=timeout` tries it again), after a gold rebuild `failed` (the next gold
 rebuild with `FULL=1` does). It is not found by search until then.
@@ -590,13 +591,27 @@ converts and its gold takes another: the ingest worker opens up to 2 × 8 + 4 = 
   the documents not begun stay as they were, and those of an outage that began in the middle of a
   group, converted and waiting for it, are `failed` with `run_stopped`, listed in the run's
   errors, and taken again by the next run (their item is not marked done). The group call
-  itself is not counted in any document's own time limit; each of its requests has the embedding
-  client's own time limit. A gold run embeds ahead within the time of the group's first
+  itself is not counted in any document's own time limit, but in the slice's (next point); each of
+  its requests has the embedding client's own time limit (15 minutes). A gold run embeds ahead within the time of the group's first
   document, so it takes ahead only the documents whose texts fit what is left of the group (a
   large document waits for a group of its own). A group request that fails fails no document: each document of the group
   then asks for its own texts, and only a document whose text breaks the call gets the error
   (`embedding_failed`, as before). Reused vectors (unchanged text, same model) are not asked for.
   One uploaded document still sends its own request.
+- Embedding longer than a slice (347): no embedding request starts after the first ten minutes of
+  a slice. A document that still needs vectors then keeps the ones it has in `chunks`, is neither
+  counted nor an error, and goes on in the next slice from its silver: it is not converted again
+  and no text is embedded twice. Documents in flight beside it do the same, and no new one is
+  started, so at most twice the source's `parallel_documents` less one go on this way. Every slice
+  gets at least one step further (a document counted, a silver text written or a request
+  answered). An uploaded document of that size goes on in further jobs at the end of the queue.
+  The worker log has a line for each stop, `embedding_paused document=<id> stored= left=`.
+  **Until such a document is whole, search does not find it**, also in a gold rebuild, where it
+  was found before: a document of 9,000 chunks at 0.43 s a chunk takes about seven slices, and
+  uploads take their turn in between. When the run ends without finishing it (cancel, an error,
+  a newer rebuild in its place), it is `failed` with `run_stopped`; a silver rebuild without
+  **All documents**, or the source's next silver run, finishes it with the vectors it has. In the
+  end its vectors from earlier slices count as `reused`.
 - Model threads (K-106-0066): `MODEL_THREADS` sets the number of torch threads the API process
   gives the embedding model, the reranker and NER; empty keeps torch's own default (as before).
   The API logs the number in effect at start-up (`model_threads=N source=MODEL_THREADS` or
