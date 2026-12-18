@@ -51,9 +51,11 @@ class Client:
     def __init__(self, time, cost=None, broken=lambda request: False):
         self.time, self.cost, self.broken = time, cost, broken
         self.requests: list[list[str]] = []
+        self.starts: list[float] = []
 
     async def embed(self, texts):
         self.requests.append(list(texts))
+        self.starts.append(self.time.now)
         await asyncio.sleep(0)
         self.time.now += A_TEXT_S * len(texts) if self.cost is None else self.cost
         if self.broken(len(self.requests)):
@@ -82,6 +84,7 @@ class Rebuild:
         self.stored: dict = {row[0]: set() for row in self.rows}
         self.converted, self.done = Counter(), []
         self.seconds: list[float] = []
+        self.began: list[float] = []
         self.carried: list[int] = []
         self.failed = 0
 
@@ -114,6 +117,7 @@ class Rebuild:
             return Later(document_id, missing, finish, fresh=not resumed)
 
         began = self.time.now
+        self.began.append(began)
         try:
             return await ingest._reindex_slice(
                 carried + rest,
@@ -225,12 +229,9 @@ def test_347_a_slice_cannot_stop_before_it_got_anywhere(clock_time, settings):
     assert client.requests == [["first"]]
 
 
-def test_347_a_dead_service_does_not_go_round_for_ever(clock_time, statuses, settings):
-    """Every request takes its 900 s and fails: five documents in a row end the rebuild (04-8),
-    over several slices, each under the job limit."""
-    client = Client(clock_time, cost=900, broken=lambda request: True)
-    work = Rebuild(clock_time, client, [10] * 8, 3, settings)
-
+def dead(time, cost):
+    """A service that fails every request after `cost` seconds (900: it hangs)."""
+    client = Client(time, cost=cost, broken=lambda request: True)
     real = client.embed
 
     async def embed(texts):
@@ -240,6 +241,57 @@ def test_347_a_dead_service_does_not_go_round_for_ever(clock_time, statuses, set
             raise ingest.EmbeddingFailed("RuntimeError") from exc
 
     client.embed = embed
+    return client
+
+
+@pytest.mark.parametrize("width", [1, 3])
+@pytest.mark.parametrize("cost", [900, 600, 60])
+@pytest.mark.parametrize("chunks", [[256, 10, 10], [9000, 10, 10], [640] * 8])
+def test_347_a_dead_service_never_takes_a_slice_past_the_job_limit(
+    clock_time, statuses, settings, chunks, cost, width
+):
+    """R-347-0001 MAJOR-1: a carried document of several requests. A slice that got nowhere may
+    ask once after its embedding time, not once a request of the group or a carried document."""
+    client = dead(clock_time, cost)
+    work = Rebuild(clock_time, client, chunks, width, settings)
+    if len(chunks) >= 5:
+        with pytest.raises(ingest.ReindexStopped) as stopped:
+            asyncio.run(work.run(limit=40))
+        assert stopped.value.code == "embedding_failed"  # 04-8
+    else:
+        assert asyncio.run(work.run(limit=40)) == work.failed == len(chunks)
+    assert {s for _, s, _ in statuses} <= {"failed"}
+    assert max(work.seconds) <= jobs.EMBED_STOP_S + 2 * 900 < jobs.INGEST_JOB_TIMEOUT_S
+    for began, seconds in zip(work.began, work.seconds, strict=True):
+        late = [s for s in client.starts if began + jobs.EMBED_STOP_S <= s < began + seconds]
+        assert len(late) <= 1
+
+
+def test_347_a_request_ends_with_the_slice(settings):
+    """Whatever limit the embedding client has: no request outlasts the slice's whole time."""
+
+    class Hangs:
+        model = "fake"
+
+        async def embed(self, texts):
+            await asyncio.sleep(30)
+
+    async def go():
+        now = embed_group.time.monotonic()
+        group = GroupEmbedClient(Hangs(), settings, SliceClock(now + 5, now + 0.05))
+        group.add(uuid.uuid4(), ["a"])
+        await group.flush()
+        with pytest.raises(TimeoutError):
+            await group.embed(["a"])
+
+    asyncio.run(asyncio.wait_for(go(), 5))
+
+
+def test_347_a_dead_service_does_not_go_round_for_ever(clock_time, statuses, settings):
+    """Every request takes its 900 s and fails: five documents in a row end the rebuild (04-8),
+    over several slices, each under the job limit."""
+    client = dead(clock_time, 900)
+    work = Rebuild(clock_time, client, [10] * 8, 3, settings)
     with pytest.raises(ingest.ReindexStopped) as stopped:
         asyncio.run(work.run(limit=20))
     assert stopped.value.code == "embedding_failed"
@@ -263,8 +315,8 @@ def test_347_a_document_that_got_no_vector_is_seen_without_its_chunks(clock_time
     group.add(first, [f"a{n}" for n in range(64)])
     group.add(second, ["b"])
     group.add(empty, [])
-    clock_time.now += jobs.EMBED_STOP_S
-    asyncio.run(group.flush())  # one request: the slice had got nowhere
+    clock_time.now += jobs.EMBED_STOP_S - 1
+    asyncio.run(group.flush())  # the first request begins in time, the second would not
     assert [group.untouched(d) for d in (first, second, empty)] == [False, True, False]
 
 

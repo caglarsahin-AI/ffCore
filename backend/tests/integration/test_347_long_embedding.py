@@ -378,6 +378,18 @@ def test_347_a_cancelled_waiting_rebuild_leaves_no_half_document(w, pg, monkeypa
     assert set(states(pg, w["kb"]).values()) == {("indexed", "")}
 
 
+def test_347_a_cancel_leaves_alone_what_another_job_finished(w, pg, monkeypatch):
+    """The record names the documents that were carried; one may be whole by now."""
+    loaded(w, monkeypatch)
+    forget(w, pg)
+    work = RebuildJobs(w, "silver")
+    until_half_done(pg, w, work.step)
+    pg.execute("UPDATE documents SET status = 'indexed' WHERE kb_id = %s", (w["kb"],))
+    answer = w["admin"].post(work.url("/reindex/cancel")).json()
+    assert (answer["status"], answer["failed"]) == ("cancelled", 0)
+    assert set(states(pg, w["kb"]).values()) == {("indexed", "")}
+
+
 def test_347_a_rebuild_that_takes_over_marks_what_the_old_one_left(w, pg, monkeypatch):
     """The waiting rebuild's message was lost for a day: a new request takes its place. What the
     new one does is not written over by the old one's late message."""
@@ -451,6 +463,36 @@ def test_347_a_gold_rebuild_cut_after_a_pause_finds_the_document_again(w, pg, mo
     work.rest()
     assert work.record["status"] == "completed"
     assert set(states(pg, w["kb"]).values()) == {("indexed", "")}
+
+
+@pytest.mark.parametrize("uploaded", [False, True])
+def test_347_a_preset_rebuild_cut_after_a_pause_finds_the_document_again(
+    w, pg, monkeypatch, uploaded
+):
+    """R-347-0001 MINOR-1: the preset selects by the problem, and the paused document has it no
+    more. A new version that waits for its own job meanwhile (`uploaded`) is left to that job."""
+    loaded(w, monkeypatch)
+    forget(w, pg)
+    pg.execute(
+        "UPDATE documents SET status = 'timeout' WHERE kb_id = %s AND filename LIKE '%%b.md'",
+        (w["kb"],),
+    )
+    work = RebuildJobs(w, "silver")
+    (job,) = work.redis.jobs
+    work.redis.jobs[0] = (*job[:3], (w["kb"], "silver", True, False, "timeout"))
+    cut_after_the_pause(w, monkeypatch, lambda: work.work(work.redis.jobs[0]))
+    assert large_status(pg, w) in HALF
+    if uploaded:
+        pg.execute(
+            "UPDATE documents SET status = 'pending' WHERE kb_id = %s AND filename LIKE '%%b.md'",
+            (w["kb"],),
+        )
+    work.rest()
+    record = work.record
+    assert (record["status"], record["failed"]) == ("completed", 0)
+    assert record["documents"] == record["done"] == (0 if uploaded else 1)
+    assert large_status(pg, w) == ("pending" if uploaded else "indexed")
+    assert sum(w["converted"].values()) == 1  # its silver is not made again
 
 
 @pytest.mark.parametrize("mode", ["delta", "full"])
