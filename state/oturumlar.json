@@ -409,6 +409,11 @@
       "rol": "isci-a",
       "paket": "347+346",
       "ad": "0.2.7 · 347 rebuild süresi + 346 Postgres"
+    },
+    "local_c24563d0-8f25-47a1-a00a-4a023464b803": {
+      "rol": "inceleyici",
+      "paket": "347+346",
+      "ad": "0.2.7 · 347+346 bağımsız inceleme"
     }
   }
 }
