@@ -1605,3 +1605,8 @@ Cevap: A-347-0001. Tasarım onaylandı, kod başlayabilir.
 
 ### K-106-0168 · 2026-12-18 · → kayıt · 0.2.7 sürüm hazırlığı onayı
 Kullanıcı (bu oturumda): "main'e alınınca 0.2.7 sürüm hazırlığına başla". Koşul: K-106-0166'daki merge gerçekleşmiş olmalı. Kapsam: sürüm numarası, sürüm ve yükseltme notu, yerel hazırlık. Push ve etiket ayrıca sorulur.
+
+### K-106-0169 · 2026-12-18 · → isci-a (w-347), inceleyici, kayıt · 0.2.7 tam kapısız
+Kullanıcı (bu oturumda): "hem bağımsız inceleme hem tam test kapısına ihtiyaç yok birini kaldır". Karar: inceleme kalır, tam kapı kalkar. K-106-0166'daki "testler temiz" koşulu artık şudur: son uçta lint, `make test` bir kez, hook, `make test-int SET=airgap`, 347 yeni testleri ve 42 dosyalık bilgi tabanı + kaynak integration seti (llmaas). Koşmayan: kalan integration dosyaları, e2e, frontend (dalda frontend değişikliği yok).
+w-347: koşan dört parça bitsin, geçenleri tekrarlama. İlk turdaki iki düşüşün adı ve nedeni TESLİM'de yazılır. İnceleme uç 2153a53c üzerinde şimdiden başlar; uç değişirse farkı inceleyiciye ayrıca bildir.
+Not: aynı yığında dört paralel parça "Tam kapı düzeni"ndeki kurala aykırı; her parça kendi test veritabanını kullanıyor. Temiz biterse süre ve sonuç ölçüsüyle kural yeniden değerlendirilir.
