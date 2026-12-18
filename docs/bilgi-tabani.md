@@ -95,7 +95,8 @@ then says that it does not show them. The record holds no names and no content.
 
 **Which documents a rebuild takes.** Silver: the failed, timed-out and waiting ones and
 those a stopped worker left unfinished (`gated`, `chunking`, `embedding`), with `FULL=1` every
-document. Gold: the indexed ones, with `FULL=1` every document that has silver
+document. Gold: the indexed ones and those that wait for the rest of their
+vectors (`embedding`), with `FULL=1` every document that has silver
 text, also after a failure, except a failed document whose silver text is of an older version or
 was refused by the gates (04-8). The answer of `POST …/reindex` gives this number.
 
