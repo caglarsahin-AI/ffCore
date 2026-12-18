@@ -27,8 +27,17 @@ test-samples:
 # `?=`: Compose passes QDRANT_URL to tools as an empty value, which `?=` leaves empty (FOLLOWUP-84).
 QDRANT_URL := $(or $(QDRANT_URL),http://qdrant:6333)
 RUN_QDRANT_TESTS := $(or $(RUN_QDRANT_TESTS),1)
+# SET=airgap: only the files whose expectations depend on the profile, with the airgap values
+# (KARARLAR "Tam kapı düzeni"). The files are found by what they read, so a new one joins by itself.
+PROFILE_READS := \.deploy_profile ==|get_guardrail_settings\(\)\.guardrail_egress_enabled
 test-int:
+ifeq ($(SET),airgap)
+	cd backend && files=$$(grep -lE '$(PROFILE_READS)' tests/integration/test_*.py) && DEPLOY_PROFILE=airgap OFFLINE=true GUARDRAIL_EGRESS_ENABLED=false pytest $$files
+else ifeq ($(SET),)
 	cd backend && QDRANT_URL=$(QDRANT_URL) RUN_QDRANT_TESTS=$(RUN_QDRANT_TESTS) pytest tests/integration
+else
+	@echo "SET=$(SET) is unknown: leave it out (everything) or use SET=airgap" >&2; exit 2
+endif
 
 # 04a: real model weights (bge-m3, reranker, Docling, PaddleOCR); required for VERIFIED (S4).
 test-models:
