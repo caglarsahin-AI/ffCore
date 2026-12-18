@@ -454,9 +454,7 @@ def test_347_a_gold_rebuild_cut_after_a_pause_finds_the_document_again(w, pg, mo
 
 
 @pytest.mark.parametrize("mode", ["delta", "full"])
-def test_347_a_source_gold_run_cut_after_a_pause_finds_the_document_again(
-    w, pg, monkeypatch, mode
-):
+def test_347_a_source_gold_run_cut_after_a_pause_finds_the_document_again(w, pg, monkeypatch, mode):
     source = loaded(w, monkeypatch)
     forget(w, pg)
     sync(w, source["id"], layer="gold", mode=mode)
