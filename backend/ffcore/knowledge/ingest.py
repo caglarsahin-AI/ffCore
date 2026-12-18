@@ -1671,8 +1671,12 @@ def _gold_scope(kb_id: uuid.UUID, full: bool):
         Document.kb_id == kb_id,
         Document.deleted_at.is_(None),
         Document.silver_path.is_not(None),
+        # 347: `embedding` in a delta too. A document paused in a slice whose worker then stopped
+        # is in no position yet; the same slice, run again, has to find it.
         Document.status.in_(
-            ("indexed",) if not full else ("indexed", "embedding", "chunking", "failed")
+            ("indexed", "embedding")
+            if not full
+            else ("indexed", "embedding", "chunking", "failed")
         ),
         # 04-8: failed before its gates, so the silver file is of an older version.
         or_(Document.status != "failed", Document.gate1_status.is_not(None)),
