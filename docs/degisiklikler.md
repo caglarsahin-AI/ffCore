@@ -4,6 +4,48 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-18 · release · Version 0.2.6 (04-10, 10-7, 320b, 323, 325, 326, 327, 330, 331, 337, 339)
+
+- **What:** a data source converts several documents at once, 3 by default (320b); several
+  documents go to the embedding model in one request and step times can be logged (326, 327);
+  the converter has thread, CPU and layout limits (337), and its thread count is set on the
+  Installation page (339), which replaces System status and shows the store, versions and models
+  (10-7); one rebuild at a time per knowledge base, and it can be cancelled (323); person names at
+  ingest can be turned off for the installation (325); a silver rebuild does not look for names
+  twice (04-10); long texts are chunked faster (330); outbound calls build their TLS trust once
+  (331). The entries below give the detail.
+- **Upgrading from 0.2.5:** three Alembic revisions (`10_0004`, `320b_0001`, `339_0001`; two new
+  tables and one column with a default, the migrate service runs them). Set
+  `FFCORE_VERSION=0.2.6`, check out tag `0.2.6`, rebuild the two FFCore images and record their ids
+  in `deploy/offline/images.txt`. A compose file of your own passes `FFCORE_VERSION` to the backend
+  (10-7).
+- **Environment file, before `up`:**
+  - add `INGEST_NAME_MASKING=false` (or `true` to keep the names masked as in 0.2.5); without the
+    line compose stops (325);
+  - new and optional: `INGEST_STEP_TIMING`, `MODEL_THREADS`, `CONVERT_THREADS` (default 4;
+    PayCore 6), `CONVERT_LAYOUT_TIMEOUT_SECONDS` (default 300);
+  - remove `CONVERT_CPU_LIMIT_SECONDS=3600` (empty follows the threads) and `CONVERT_PARALLELISM`
+    (never read; it logs `convert_parallelism_unused`);
+  - `WORKER_MEM_LIMIT` is 17g for the default 3 documents at once (was 6g). Where the machine has
+    less, set each source to 1 (6g) or 2 (12g) after the migration instead.
+- **Database:** the ingest worker opens up to 20 connections (was 15); the FFCore processes
+  together reach about 95. Raise Postgres's `max_connections` to 200 (docs/kurulum.md,
+  "Database connections").
+- **Start everything together:** upgrade while no data source run and no rebuild is going, and
+  replace the API, the ingest worker and the sync worker at the same time.
+- **Then, once:** a silver rebuild of the knowledge bases with **All documents**. It fills the
+  stored name results (the next runs are shorter), applies `INGEST_NAME_MASKING` and reads
+  attachments again under the new converter limits. Text inside pictures on pages that have a
+  text layer is no longer read (337). Changing a source's number of documents at once, or the
+  thread count, loads the converter models again once (about a minute per process).
+- **Clients:** a rebuild can end `cancelled`, and starting a second one gets 409
+  `reindex_running` (323). During a silver run a document can become searchable up to 60 seconds
+  later (327).
+- **Known:** four end-to-end accessibility checks fail on wide tables that scroll sideways (the
+  table box cannot be focused with the keyboard; from 0.2.4, fixed in 0.2.7). The end-to-end
+  tests ran on the source over a `0.0.0-main` image; the release image itself was not tested
+  locally.
+
 ## 2026-12-17 · 04-10 · A silver rebuild does not look for names twice
 
 - **What:** the person names the NER model finds at ingest (`pii_ner`) are kept in Postgres as
