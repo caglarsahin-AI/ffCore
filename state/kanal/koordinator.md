@@ -1553,3 +1553,6 @@ Kullanıcı: axe düzeltmesi "0.2.7'ye kalsın". rel-026'ya düzeltmeyi durdurma
 
 ### K-106-0156 · 2026-12-18 · → kayıt · FOLLOWUP-345 DALI
 rel-026 iptalden önce üç commit atmıştı (e8835039 test, 6ef5caab fix ui/table.tsx + Ui.table en/tr, vitest 551/551; 85fe7130 docs). Main'e alınmadı (main d65c6ab2'yi aldı). 0.2.7 için `feat/345-tablo-erisilebilirlik` 85fe7130'da korundu; 0.2.7'de e2e B ve 10c1_6/10c2_6 iki temada, degisiklikler satırı 0.2.6 girdisinin üstüne yeniden. Yığınlar ffcore-026 ve ffcore-026pre kapalı.
+
+### K-106-0157 · 2026-12-18 · → kayıt · 0.2.6 ETİKET VE PUSH
+Kullanıcı: "Evet, push et". Etiket 0.2.6 (annotated) → 8736dd50. main 1f39aa81..744336a8 ve etiket paycore (Bitbucket) ve origin (GitHub) push edildi, ls-remote ile doğrulandı. Sıradaki: kullanıcı Jenkins DWH.PaycoreLLM.FFCoreBuilder.Test FFCORE_REF=0.2.6 FFCORE_VERSION=0.2.6; imaj satırları gelince images.txt + push (onayla). 10 dk cron kaldırıldı.
