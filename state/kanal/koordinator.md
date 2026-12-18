@@ -1547,3 +1547,6 @@ e2e B: 253 geçti, 4 düştü (10c1_6 compare ×2, 10c2_6 retention ×2), hepsi 
 
 ### K-106-0154 · 2026-12-18 · → rel-026 · TESLİM CEVABI
 Axe düzeltmesi birleşik dalda (ortak ui/table.tsx kabı scroll-table.tsx kalıbıyla; kırmızı vitest; e2e B tamamı yeniden). ffcore-026pre_* volume'leri rel-026'nın (026-pre320b-lint.log), adıyla silinir. Tam unit yeniden yok (f9033b1f yalnız test). 339 koyu ekran görüntüsü yenilenecek. Main koşulu (K-106-0138): axe düzeltmesi sonrası e2e temiz.
+
+### K-106-0155 · 2026-12-18 · → rel-026, kayıt · 0.2.6 MAIN + SÜRÜM HAZIRLIĞI
+Kullanıcı: axe düzeltmesi "0.2.7'ye kalsın". rel-026'ya düzeltmeyi durdurma bildirildi; dalda kalan kırmızı test e8835039 main'e alınmadı (0.2.7 başlangıcı). K-106-0138 koşulu sağlandı (bilinen düşüşler kullanıcı kararıyla kabul): main merge 9f1ab440 (--no-ff d65c6ab2). K-106-0139 sürüm hazırlığı: 3f00e7dc docs release girdisi, 8736dd50 .env.example 0.2.6 + images.txt yer tutucu. FOLLOWUP-345 (0.2.7): ortak ui/table.tsx kaydırma kabı odaklanabilir bölge (scroll-table.tsx kalıbı), e2e 10c1_6/10c2_6 axe; 339 koyu ekran görüntüsü kayması; e2e026.sh PIPESTATUS. Etiket ve push kullanıcı onayı bekliyor.
