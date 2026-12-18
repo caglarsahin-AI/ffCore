@@ -1,21 +1,21 @@
-===== e2e HEAD=f9033b1fc6533948cb5d29974e172bc644e41ca8 07:03:59
-== NER weights copy (no network) 07:04:02
+===== e2e HEAD=f9033b1fc6533948cb5d29974e172bc644e41ca8 08:45:32
+== NER weights copy (no network) 08:45:33
 models--akdeniz27--bert-base-turkish-cased-ner
-== A. stack FAKE_EMBED=0 07:04:19
+== A. stack FAKE_EMBED=0 08:45:56
  Container ffcore-026-sync-worker-1  Healthy
  Container ffcore-026-mcp-sql-1  Healthy
  Container ffcore-026-mcp-search-1  Healthy
-== A. seed prompts + superadmin 07:05:51
-2026-12-18 04:06:20,605 WARNING langfuse Prompt 'platform_rules-label:production' not found during refresh, evicting from cache.
+== A. seed prompts + superadmin 08:47:02
+2026-12-18 05:47:28,170 WARNING langfuse Prompt 'platform_rules-label:production' not found during refresh, evicting from cache.
 prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
 prompts already present: -
-superadmin created: a52f8714-e179-4e5f-9d8a-6075f1d3b937
-== A. @model-missing 07:06:43
+superadmin created: 40034134-691a-48b3-836f-7ebca2fed6ec
+== A. @model-missing 08:47:49
  Volume "ffcore-026_e2e_node_modules"  Creating
  Volume "ffcore-026_e2e_node_modules"  Created
- Container ffcore-026-postgres-1  Running
- Container ffcore-026-redis-1  Running
  Container ffcore-026-fake-oidc-1  Running
+ Container ffcore-026-redis-1  Running
+ Container ffcore-026-postgres-1  Running
  Container ffcore-026-litellm-1  Running
  Container ffcore-026-migrate-1  Created
  Container ffcore-026-backend-1  Running
@@ -25,11 +25,440 @@ superadmin created: a52f8714-e179-4e5f-9d8a-6075f1d3b937
  Container ffcore-026-postgres-1  Healthy
  Container ffcore-026-migrate-1  Starting
  Container ffcore-026-migrate-1  Started
- Container ffcore-026-migrate-1  Waiting
  Container ffcore-026-postgres-1  Waiting
  Container ffcore-026-redis-1  Waiting
  Container ffcore-026-litellm-1  Waiting
+ Container ffcore-026-migrate-1  Waiting
  Container ffcore-026-redis-1  Healthy
  Container ffcore-026-litellm-1  Healthy
  Container ffcore-026-postgres-1  Healthy
  Container ffcore-026-migrate-1  Exited
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/test_10bp1_10_readiness.spec.ts:10:5 › test_10bp1_10_readiness: @model-missing without weights the page says why and how to fix it (1.7s)
+
+  1 passed (1.8m)
+e2eA_exit=0
+== B. FAKE_EMBED=1 + NER 08:50:25
+ Container ffcore-026-litellm-1  Healthy
+ Container ffcore-026-mcp-sql-1  Healthy
+ Container ffcore-026-mcp-search-1  Healthy
+== B. main run (grep-invert @model-missing, fake upstream) 08:51:30
+ Container ffcore-026-fake-oidc-1  Running
+ Container ffcore-026-postgres-1  Running
+ Container ffcore-026-redis-1  Running
+ Container ffcore-026-litellm-1  Running
+ Container ffcore-026-migrate-1  Created
+ Container ffcore-026-backend-1  Running
+ Container ffcore-026-postgres-1  Waiting
+ Container ffcore-026-postgres-1  Waiting
+ Container ffcore-026-postgres-1  Healthy
+ Container ffcore-026-postgres-1  Healthy
+ Container ffcore-026-migrate-1  Starting
+ Container ffcore-026-migrate-1  Started
+ Container ffcore-026-redis-1  Waiting
+ Container ffcore-026-litellm-1  Waiting
+ Container ffcore-026-migrate-1  Waiting
+ Container ffcore-026-postgres-1  Waiting
+ Container ffcore-026-redis-1  Healthy
+ Container ffcore-026-postgres-1  Healthy
+ Container ffcore-026-litellm-1  Healthy
+ Container ffcore-026-migrate-1  Exited
+
+Running 257 tests using 1 worker
+
+  ✓    1 [chromium] › tests/e2e/test_04_6_attachments.spec.ts:22:9 › test_04_6_attachments: light 1280 (3.4s)
+  ✓    2 [chromium] › tests/e2e/test_04_6_attachments.spec.ts:22:9 › test_04_6_attachments: light 390 (2.4s)
+  ✓    3 [chromium] › tests/e2e/test_04_6_attachments.spec.ts:22:9 › test_04_6_attachments: dark 1280 (3.2s)
+  ✓    4 [chromium] › tests/e2e/test_04_6_attachments.spec.ts:22:9 › test_04_6_attachments: dark 390 (3.3s)
+  ✓    5 [chromium] › tests/e2e/test_10_5_documents_and_rebuild.spec.ts:16:5 › test_10_5_documents_in_pages: 21 documents, both page sizes, a delete on the last page (7.1s)
+  ✓    6 [chromium] › tests/e2e/test_10_5_documents_and_rebuild.spec.ts:44:5 › test_10_5_rebuild_status: stays after a reload, in both languages and themes (16.4s)
+  ✓    7 [chromium] › tests/e2e/test_10_6_source_progress.spec.ts:17:9 › test_10_6_running_source: light 1280 (2.3s)
+  ✓    8 [chromium] › tests/e2e/test_10_6_source_progress.spec.ts:17:9 › test_10_6_running_source: light 390 (1.8s)
+  ✓    9 [chromium] › tests/e2e/test_10_6_source_progress.spec.ts:17:9 › test_10_6_running_source: dark 1280 (2.1s)
+  ✓   10 [chromium] › tests/e2e/test_10_6_source_progress.spec.ts:17:9 › test_10_6_running_source: dark 390 (2.0s)
+  ✓   11 [chromium] › tests/e2e/test_10_7_installation.spec.ts:16:9 › test_10_7_installation: page en light (2.2s)
+  ✓   12 [chromium] › tests/e2e/test_10_7_installation.spec.ts:16:9 › test_10_7_installation: page en dark (2.1s)
+  ✓   13 [chromium] › tests/e2e/test_10_7_installation.spec.ts:16:9 › test_10_7_installation: page tr light (2.1s)
+  ✓   14 [chromium] › tests/e2e/test_10_7_installation.spec.ts:16:9 › test_10_7_installation: page tr dark (2.0s)
+  ✓   15 [chromium] › tests/e2e/test_10_7_installation.spec.ts:42:7 › test_10_7_installation: providers show the store in use light (2.1s)
+  ✓   16 [chromium] › tests/e2e/test_10_7_installation.spec.ts:42:7 › test_10_7_installation: providers show the store in use dark (2.5s)
+  ✓   17 [chromium] › tests/e2e/test_10a_1_theme_switch.spec.ts:8:5 › test_10a_1_theme_switch: system, light, dark; kept after reload; no flash (1.9s)
+  ✓   18 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: login light (745ms)
+  ✓   19 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: login dark (758ms)
+  ✓   20 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: projects light (1.7s)
+  ✓   21 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: projects dark (1.9s)
+  ✓   22 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: members light (1.9s)
+  ✓   23 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: members dark (2.1s)
+  ✓   24 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: providers light (2.3s)
+  ✓   25 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: providers dark (2.0s)
+  ✓   26 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: models light (2.5s)
+  ✓   27 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: models dark (2.3s)
+  ✓   28 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: coming-soon light (2.0s)
+  ✓   29 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: coming-soon dark (1.5s)
+  ✓   30 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: theme-preview light (673ms)
+  ✓   31 [chromium] › tests/e2e/test_10a_2_screens_both_themes.spec.ts:9:9 › test_10a_2_screens_both_themes: theme-preview dark (688ms)
+  ✓   32 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: login light (1.1s)
+  ✓   33 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: login dark (1.2s)
+  ✓   34 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: projects light (2.3s)
+  ✓   35 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: projects dark (2.3s)
+  ✓   36 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: members light (2.2s)
+  ✓   37 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: members dark (2.3s)
+  ✓   38 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: providers light (2.2s)
+  ✓   39 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: providers dark (2.2s)
+  ✓   40 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: models light (2.1s)
+  ✓   41 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: models dark (2.2s)
+  ✓   42 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: coming-soon light (2.1s)
+  ✓   43 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: coming-soon dark (2.3s)
+  ✓   44 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: theme-preview light (1.4s)
+  ✓   45 [chromium] › tests/e2e/test_10a_4_axe_contrast.spec.ts:9:9 › test_10a_4_axe_contrast: theme-preview dark (1.2s)
+  ✓   46 [chromium] › tests/e2e/test_10a_8_locale_switch.spec.ts:10:5 › test_10a_8_locale_switch: English by default (899ms)
+  ✓   47 [chromium] › tests/e2e/test_10a_8_locale_switch.spec.ts:16:5 › test_10a_8_locale_switch: Turkish from the cookie (929ms)
+  ✓   48 [chromium] › tests/e2e/test_10a_8_locale_switch.spec.ts:23:5 › test_10a_8_locale_switch: switcher changes the language and keeps it (1.4s)
+  ✓   49 [chromium] › tests/e2e/test_10ab_1_login.spec.ts:7:5 › test_10ab_1_login: real sign-in opens the console with role and access (997ms)
+  ✓   50 [chromium] › tests/e2e/test_10ab_1_login.spec.ts:17:5 › test_10ab_1_login: wrong password shows invalid credentials and sets no session (639ms)
+  ✓   51 [chromium] › tests/e2e/test_10ab_2_project_create.spec.ts:7:5 › test_10ab_2_project_create: superadmin creates a project and sees it listed (1.7s)
+  ✓   52 [chromium] › tests/e2e/test_10ab_2_project_create.spec.ts:25:5 › test_10ab_2_project_create: a used key is refused by the backend (3.8s)
+  ✓   53 [chromium] › tests/e2e/test_10ab_2_project_create.spec.ts:36:5 › test_10ab_2_project_create: a project admin who is not a superadmin gets no create button (1.6s)
+  ✓   54 [chromium] › tests/e2e/test_10ab_3_members.spec.ts:7:5 › test_10ab_3_members: add an analyst, switch to read, remove (2.0s)
+  ✓   55 [chromium] › tests/e2e/test_10ab_3_members.spec.ts:30:5 › test_10ab_3_members: reserved roles are not offered (1.2s)
+  ✓   56 [chromium] › tests/e2e/test_10ab_4_read_only.spec.ts:8:5 › test_10ab_4_read_only: admin+read sees every 10a screen with no active change control (3.0s)
+  ✓   57 [chromium] › tests/e2e/test_10ab_4_read_only.spec.ts:29:5 › test_10ab_4_read_only: the API itself refuses a change from the read-only session (1.1s)
+  ✓   58 [chromium] › tests/e2e/test_10ab_4_read_only.spec.ts:43:5 › test_10ab_4_read_only: write access follows the project, not the highest membership (1.6s)
+  ✓   59 [chromium] › tests/e2e/test_10ab_5_forbidden_message.spec.ts:9:5 › test_10ab_5_forbidden_message: stale page shows the API's read-only refusal (1.8s)
+  ✓   60 [chromium] › tests/e2e/test_10ab_6_role_screens.spec.ts:6:5 › test_10ab_6_role_screens: analyst sees no admin menu and gets no-access by URL (1.8s)
+  ✓   61 [chromium] › tests/e2e/test_10ab_6_role_screens.spec.ts:19:5 › test_10ab_6_role_screens: a project admin does not see tenant screens (1.4s)
+  ✓   62 [chromium] › tests/e2e/test_10ab_7_session_boundary.spec.ts:8:5 › test_10ab_7_session_boundary: no cookie goes to sign-in (454ms)
+  ✓   63 [chromium] › tests/e2e/test_10ab_7_session_boundary.spec.ts:13:5 › test_10ab_7_session_boundary: a user without projects gets its own page (840ms)
+  ✓   64 [chromium] › tests/e2e/test_10ab_7_session_boundary.spec.ts:20:5 › test_10ab_7_session_boundary: sign-out revokes the token on the backend (1.5s)
+  ✓   65 [chromium] › tests/e2e/test_10ab_8_query_failures.spec.ts:14:5 › test_10ab_8_query_failures: user list failure is shown, not an empty picker (1.5s)
+  ✓   66 [chromium] › tests/e2e/test_10ab_8_query_failures.spec.ts:26:5 › test_10ab_8_query_failures: project list failure is shown in the selector (1.2s)
+  ✓   67 [chromium] › tests/e2e/test_10ab_8_query_failures.spec.ts:38:5 › test_10ab_8_query_failures: sign-in never follows next to another origin (1.3s)
+  ✓   68 [chromium] › tests/e2e/test_10ab_8_query_failures.spec.ts:45:5 › test_10ab_8_query_failures: 401 on a list goes to sign-in and back (1.6s)
+  ✓   69 [chromium] › tests/e2e/test_10af_1_provider_driver_fields.spec.ts:11:5 › test_10af_1_provider_driver_fields: every live driver field has a label in both languages (10ms)
+  ✓   70 [chromium] › tests/e2e/test_10af_1_provider_driver_fields.spec.ts:18:5 › test_10af_1_provider_driver_fields: choosing a driver shows its fields, secrets as password inputs (1.6s)
+  ✓   71 [chromium] › tests/e2e/test_10af_10_model_edit_delete.spec.ts:8:5 › test_10af_10_model_edit_delete: a model is edited, then deleted from the console and from LiteLLM (2.6s)
+  ✓   72 [chromium] › tests/e2e/test_10af_10_model_edit_delete.spec.ts:36:5 › test_10af_10_model_edit_delete: a Responses API model is marked as not in the gateway and stays editable (1.6s)
+  ✓   73 [chromium] › tests/e2e/test_10af_11_forms_read_only.spec.ts:8:5 › test_10af_11_forms_read_only: a read-only superadmin cannot open any provider or model form (1.3s)
+  ✓   74 [chromium] › tests/e2e/test_10af_11_forms_read_only.spec.ts:26:5 › test_10af_11_forms_read_only: a project admin edits models but cannot add one (needs the provider list) (1.6s)
+  ✓   75 [chromium] › tests/e2e/test_10af_12_forms_both_themes.spec.ts:12:7 › test_10af_12_forms_both_themes: provider form light (2.3s)
+  ✓   76 [chromium] › tests/e2e/test_10af_12_forms_both_themes.spec.ts:33:7 › test_10af_12_forms_both_themes: model form light (2.4s)
+  ✓   77 [chromium] › tests/e2e/test_10af_12_forms_both_themes.spec.ts:12:7 › test_10af_12_forms_both_themes: provider form dark (2.3s)
+  ✓   78 [chromium] › tests/e2e/test_10af_12_forms_both_themes.spec.ts:33:7 › test_10af_12_forms_both_themes: model form dark (2.3s)
+  ✓   79 [chromium] › tests/e2e/test_10af_16_project_switch.spec.ts:25:5 › test_10af_16_project_switch: switching from an edit project to a read-only one closes the open form (1.3s)
+  ✓   80 [chromium] › tests/e2e/test_10af_16_project_switch.spec.ts:44:5 › test_10af_16_project_switch: switching between two edit projects also starts from a closed form (1.3s)
+  ✓   81 [chromium] › tests/e2e/test_10af_2_provider_create.spec.ts:11:5 › test_10af_2_provider_create: superadmin adds a provider with a key and assigns it to a project (2.1s)
+  ✓   82 [chromium] › tests/e2e/test_10af_2_provider_create.spec.ts:58:5 › test_10af_2_provider_create: a used key is refused on the key field (1.5s)
+  ✓   83 [chromium] › tests/e2e/test_10af_3_provider_test.spec.ts:12:5 › test_10af_3_provider_test: an unsaved configuration is tested, and a failed test does not block saving (1.9s)
+  ✓   84 [chromium] › tests/e2e/test_10af_3_provider_test.spec.ts:41:5 › test_10af_3_provider_test: a driver without a connection test says so instead of offering one (1.5s)
+  ✓   85 [chromium] › tests/e2e/test_10af_3_provider_test.spec.ts:51:5 › test_10af_3_provider_test: the edit form tests the stored configuration (1.4s)
+  ✓   86 [chromium] › tests/e2e/test_10af_4_provider_edit_keeps_secret.spec.ts:8:5 › test_10af_4_provider_edit_keeps_secret: an empty secret field keeps the stored key (2.4s)
+  ✓   87 [chromium] › tests/e2e/test_10af_5_provider_projects.spec.ts:8:5 › test_10af_5_provider_projects: projects cannot be left empty, and the assignment is replaced (3.5s)
+  ✓   88 [chromium] › tests/e2e/test_10af_6_provider_in_use.spec.ts:8:5 › test_10af_6_provider_in_use: deactivating a provider a model uses is refused with a clear message (1.5s)
+  ✓   89 [chromium] › tests/e2e/test_10af_6_provider_in_use.spec.ts:25:5 › test_10af_6_provider_in_use: an unused provider is deactivated and activated again (1.6s)
+  ✓   90 [chromium] › tests/e2e/test_10af_7_model_create_reconciled.spec.ts:8:5 › test_10af_7_model_create_reconciled: a model added in the console is served by LiteLLM (1.7s)
+  ✓   91 [chromium] › tests/e2e/test_10af_8_model_catalog_fill.spec.ts:16:5 › test_10af_8_model_catalog_fill: a catalog model fills the form, an unknown one says so (1.7s)
+  ✓   92 [chromium] › tests/e2e/test_10af_9_model_embedding_probe.spec.ts:8:5 › test_10af_9_model_embedding_probe: an embedding model that cannot be measured is refused with a clear message (1.6s)
+  ✓   93 [chromium] › tests/e2e/test_10bp1_1_kb_create_edit.spec.ts:8:5 › test_10bp1_1_kb_create_edit: an empty project guides the analyst, then an admin creates and edits a knowledge base (2.4s)
+  ✓   94 [chromium] › tests/e2e/test_10bp1_10_readiness.spec.ts:28:5 › test_10bp1_10_readiness: with stand-in models the page is ready and names FAKE_EMBED (1.4s)
+  ✓   95 [chromium] › tests/e2e/test_10bp1_11_screens_themes_axe.spec.ts:55:9 › test_10bp1_11_screens_themes_axe: knowledge-bases light (2.3s)
+  ✓   96 [chromium] › tests/e2e/test_10bp1_11_screens_themes_axe.spec.ts:55:9 › test_10bp1_11_screens_themes_axe: knowledge-bases dark (2.3s)
+  ✓   97 [chromium] › tests/e2e/test_10bp1_11_screens_themes_axe.spec.ts:55:9 › test_10bp1_11_screens_themes_axe: kb-documents light (2.3s)
+  ✓   98 [chromium] › tests/e2e/test_10bp1_11_screens_themes_axe.spec.ts:55:9 › test_10bp1_11_screens_themes_axe: kb-documents dark (2.3s)
+  ✓   99 [chromium] › tests/e2e/test_10bp1_11_screens_themes_axe.spec.ts:55:9 › test_10bp1_11_screens_themes_axe: kb-search light (2.4s)
+  ✓  100 [chromium] › tests/e2e/test_10bp1_11_screens_themes_axe.spec.ts:55:9 › test_10bp1_11_screens_themes_axe: kb-search dark (2.4s)
+  ✓  101 [chromium] › tests/e2e/test_10bp1_11_screens_themes_axe.spec.ts:55:9 › test_10bp1_11_screens_themes_axe: system-status light (2.3s)
+  ✓  102 [chromium] › tests/e2e/test_10bp1_11_screens_themes_axe.spec.ts:55:9 › test_10bp1_11_screens_themes_axe: system-status dark (2.3s)
+  ✓  103 [chromium] › tests/e2e/test_10bp1_12_query_failures.spec.ts:7:5 › test_10bp1_12_query_failures: a failed knowledge base read is an error, never an empty screen (1.4s)
+  ✓  104 [chromium] › tests/e2e/test_10bp1_18_kb_counts_follow_upload.spec.ts:10:5 › test_10bp1_18_kb_counts_follow_upload: the summary and the list show the chunks once a document is indexed (6.2s)
+  ✓  105 [chromium] › tests/e2e/test_10bp1_19_read_only_fields.spec.ts:14:5 › test_10bp1_19_read_only_fields: admin+read cannot change any upload or rebuild field (1.4s)
+  ✓  106 [chromium] › tests/e2e/test_10bp1_19_read_only_fields.spec.ts:33:5 › test_10bp1_19_read_only_fields: with edit access the same fields work (1.1s)
+  ✓  107 [chromium] › tests/e2e/test_10bp1_2_upload_indexed.spec.ts:10:5 › test_10bp1_2_upload_indexed: a 13a contract uploaded in the console reaches gold with every gate shown (8.3s)
+  ✓  108 [chromium] › tests/e2e/test_10bp1_3_reupload_duplicate.spec.ts:10:5 › test_10bp1_3_reupload_duplicate: same file again is unchanged; same text under another name links to the original (9.0s)
+  ✓  109 [chromium] › tests/e2e/test_10bp1_4_gate_reject.spec.ts:10:5 › test_10bp1_4_gate_reject: a rejected and a failed file stay in the list with their reason and code (3.8s)
+  ✓  110 [chromium] › tests/e2e/test_10bp1_5_search_panel.spec.ts:8:5 › test_10bp1_5_search_panel: try search shows both scores, the threshold in force and what it left out (5.7s)
+  ✓  111 [chromium] › tests/e2e/test_10bp1_6_acl_upload.spec.ts:8:5 › test_10bp1_6_acl_upload: a document uploaded for admins only is invisible to the analyst (6.6s)
+  ✓  112 [chromium] › tests/e2e/test_10bp1_7_delete_reindex.spec.ts:8:5 › test_10bp1_7_delete_reindex: deleting a document and rebuilding a layer (5.9s)
+  ✓  113 [chromium] › tests/e2e/test_10bp1_8_read_only.spec.ts:27:5 › test_10bp1_8_read_only: admin+read sees the same knowledge bases and documents with no active change control (6.2s)
+  ✓  114 [chromium] › tests/e2e/test_10bp1_9_roles.spec.ts:8:5 › test_10bp1_9_roles: the analyst uploads but cannot change knowledge bases, and has no system status (1.4s)
+  ✓  115 [chromium] › tests/e2e/test_10bp2_1_tool_crud_and_errors.spec.ts:8:5 › test_10bp2_1_tool_crud_and_errors: an admin registers, edits and deletes a tool; backend field errors land on their field (2.5s)
+  ✓  116 [chromium] › tests/e2e/test_10bp2_10_read_only.spec.ts:10:5 › test_10bp2_10_read_only: admin+read gets the four screens with every change control and field disabled (7.1s)
+  ✓  117 [chromium] › tests/e2e/test_10bp2_11_roles.spec.ts:8:5 › test_10bp2_11_roles: an analyst has agents, runs and approvals but no tools menu, and gets no-access by URL (1.6s)
+  ✓  118 [chromium] › tests/e2e/test_10bp2_11_roles.spec.ts:25:5 › test_10bp2_11_roles: a project admin sees the tools menu and can register (1.3s)
+  ✓  119 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: tools light (2.2s)
+  ✓  120 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: tools dark (2.2s)
+  ✓  121 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: tool-detail light (2.4s)
+  ✓  122 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: tool-detail dark (2.3s)
+  ✓  123 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: agents light (2.1s)
+  ✓  124 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: agents dark (2.1s)
+  ✓  125 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: agent-wizard-tools light (2.6s)
+  ✓  126 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: agent-wizard-tools dark (2.4s)
+  ✓  127 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: runs light (2.2s)
+  ✓  128 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: runs dark (2.2s)
+  ✓  129 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: run-detail light (2.2s)
+  ✓  130 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: run-detail dark (2.4s)
+  ✓  131 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: approvals light (2.2s)
+  ✓  132 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: approvals dark (2.1s)
+  ✓  133 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: approval-detail light (2.4s)
+  ✓  134 [chromium] › tests/e2e/test_10bp2_12_screens_themes_axe.spec.ts:57:9 › test_10bp2_12_screens_themes_axe: approval-detail dark (2.4s)
+  ✓  135 [chromium] › tests/e2e/test_10bp2_13_query_failures.spec.ts:9:5 › test_10bp2_13_query_failures: a missing record or a failed list is an error, never an empty screen (5.5s)
+  ✓  136 [chromium] › tests/e2e/test_10bp2_2_discover_actions_invoke.spec.ts:8:5 › test_10bp2_2_discover_actions_invoke: discovery lists the actions off and needing approval; an admin switches one on and tries it (2.9s)
+  ✓  137 [chromium] › tests/e2e/test_10bp2_3_agent_wizard_lifecycle.spec.ts:11:5 › test_10bp2_3_agent_wizard_lifecycle: create, a placeholder without a variable is refused, save, publish, new draft, roll back (6.9s)
+  ✓  138 [chromium] › tests/e2e/test_10bp2_4_contract_assistant_cited.spec.ts:16:5 › test_10bp2_4_contract_assistant_cited: an analyst builds the contract assistant and gets an answer with sources (5.9s)
+  ✓  139 [chromium] › tests/e2e/test_10bp2_5_inline_approval.spec.ts:18:5 › test_10bp2_5_inline_approval: approve continues the run and calls the tool; reject continues without it (4.9s)
+  ✓  140 [chromium] › tests/e2e/test_10bp2_7_runs_list_detail.spec.ts:8:5 › test_10bp2_7_runs_list_detail: a run is listed under its filters and its detail shows the stored events (2.2s)
+  ✓  141 [chromium] › tests/e2e/test_10bp2_8_run_feedback.spec.ts:8:5 › test_10bp2_8_run_feedback: an expert votes on a completed run; the run moves from pending to given feedback (2.4s)
+  ✓  142 [chromium] › tests/e2e/test_10bp2_9_approvals_queue.spec.ts:8:5 › test_10bp2_9_approvals_queue: the queue opens on waiting approvals and says so when there are none (1.1s)
+  ✓  143 [chromium] › tests/e2e/test_10bp2_9_approvals_queue.spec.ts:19:5 › test_10bp2_9_approvals_queue: a waiting approval is listed and counted, read access cannot decide, approve once, a second decision is 409 (4.1s)
+  ✓  144 [chromium] › tests/e2e/test_10c1_1_suite_run_stream.spec.ts:9:5 › test_10c1_1_suite_run_stream: analyst builds a suite, adds an item, runs the exam and reads it (12.5s)
+  ✓  145 [chromium] › tests/e2e/test_10c1_2_not_run_visible.spec.ts:11:5 › test_10c1_2_not_run_visible: approval_required and complete=false are shown as written (12.2s)
+  ✓  146 [chromium] › tests/e2e/test_10c1_3_compare.spec.ts:10:5 › test_10c1_3_compare: two completed exams compare; a mismatched pair shows eval_runs_not_comparable (29.5s)
+  ✓  147 [chromium] › tests/e2e/test_10c1_4_publish_gate.spec.ts:10:5 › test_10c1_4_publish_gate: reasons readable, force admin-only with a reason, exam link on the version (14.6s)
+  ✓  148 [chromium] › tests/e2e/test_10c1_5_read_only.spec.ts:46:7 › test_10c1_5_read_only: suites in edit and read mode (4.5s)
+  ✓  149 [chromium] › tests/e2e/test_10c1_5_read_only.spec.ts:46:7 › test_10c1_5_read_only: suite in edit and read mode (4.5s)
+  ✓  150 [chromium] › tests/e2e/test_10c1_5_read_only.spec.ts:46:7 › test_10c1_5_read_only: exam in edit and read mode (4.2s)
+  ✓  151 [chromium] › tests/e2e/test_10c1_5_read_only.spec.ts:46:7 › test_10c1_5_read_only: compare in edit and read mode (4.2s)
+  ✓  152 [chromium] › tests/e2e/test_10c1_5_read_only.spec.ts:46:7 › test_10c1_5_read_only: versions in edit and read mode (4.3s)
+  ✓  153 [chromium] › tests/e2e/test_10c1_5_read_only.spec.ts:46:7 › test_10c1_5_read_only: from-run in edit and read mode (4.3s)
+  ✓  154 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: suites light (2.2s)
+  ✓  155 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: suites dark (2.2s)
+  ✓  156 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: suite-new light (2.3s)
+  ✓  157 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: suite-new dark (2.3s)
+  ✓  158 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: suite light (2.5s)
+  ✓  159 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: suite dark (2.2s)
+  ✓  160 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: exam light (2.2s)
+  ✓  161 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: exam dark (2.2s)
+  ✘  162 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: compare light (2.5s)
+  ✘  163 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: compare dark (2.7s)
+  ✓  164 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: gate light (2.4s)
+  ✓  165 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: gate dark (2.4s)
+  ✓  166 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: from-run light (2.4s)
+  ✓  167 [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: from-run dark (2.3s)
+reconnecting after 6744 ms
+stream lost after 46722 ms, 6 stream requests
+  ✓  168 [chromium] › tests/e2e/test_10c1_7_stream_stall.spec.ts:30:5 › test_10c1_7_stream_stall: a silent stream reads with GET within STALL_MS, ends in lost, GET shows the real status (53.7s)
+  ✓  169 [chromium] › tests/e2e/test_10c1_7_stream_stall.spec.ts:73:5 › test_10c1_7_stream_stall: a stream that comes back ends the reconnecting phase (12.4s)
+  ✓  170 [chromium] › tests/e2e/test_10c2_1_api_keys.spec.ts:9:5 › test_10c2_1_api_keys: create, show once, revoke (1.9s)
+  ✓  171 [chromium] › tests/e2e/test_10c2_2_quota_alert.spec.ts:12:5 › test_10c2_2_quota_alert: warn quota, real calls, alert, ack, badge (4.0s)
+  ✓  172 [chromium] › tests/e2e/test_10c2_3_retention.spec.ts:9:5 › test_10c2_3_retention: project admin is refused the screen (903ms)
+  ✓  173 [chromium] › tests/e2e/test_10c2_3_retention.spec.ts:16:5 › test_10c2_3_retention: dry run, cancelled run, confirmed run (1.8s)
+  ✓  174 [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:29:5 › test_10c2_6_read_only: every 10a-10c screen has its change controls disabled in read mode (17.0s)
+  ✓  175 [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: overview light edit and read, axe (4.6s)
+  ✓  176 [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: overview dark edit and read, axe (4.5s)
+  ✓  177 [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: usage light edit and read, axe (4.2s)
+  ✓  178 [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: usage dark edit and read, axe (5.2s)
+  ✓  179 [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: api-keys light edit and read, axe (3.6s)
+  ✓  180 [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: api-keys dark edit and read, axe (3.5s)
+  ✓  181 [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: quotas light edit and read, axe (3.4s)
+  ✓  182 [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: quotas dark edit and read, axe (3.4s)
+  ✓  183 [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: alerts light edit and read, axe (3.5s)
+  ✓  184 [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: alerts dark edit and read, axe (3.6s)
+  ✘  185 [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: retention light edit and read, axe (3.2s)
+  ✘  186 [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: retention dark edit and read, axe (3.4s)
+  ✓  187 [chromium] › tests/e2e/test_10c3_1_publish_add_tool.spec.ts:22:5 › test_10c3_1_publish_add_tool: sample spec to published server to tool (6.4s)
+  ✓  188 [chromium] › tests/e2e/test_10c3_2_path_invalid.spec.ts:11:5 › test_10c3_2_path_invalid: an unsafe document path is refused with its message (1.7s)
+  ✓  189 [chromium] › tests/e2e/test_10c3_3_monitoring.spec.ts:23:5 › test_10c3_3_monitoring: ok and error calls with their codes (1.8s)
+  ✓  190 [chromium] › tests/e2e/test_10c3_4_read_only_roles.spec.ts:14:5 › test_10c3_4_read_only: list and server page have every change disabled in read mode (3.1s)
+  ✓  191 [chromium] › tests/e2e/test_10c3_4_read_only_roles.spec.ts:37:5 › test_10c3_4_roles: an analyst does not get the MCP servers screen (1.3s)
+  ✓  192 [chromium] › tests/e2e/test_10c3_4_read_only_roles.spec.ts:47:7 › test_10c3_4_screens: server page light edit and read (2.1s)
+  ✓  193 [chromium] › tests/e2e/test_10c3_4_read_only_roles.spec.ts:47:7 › test_10c3_4_screens: server page dark edit and read (2.1s)
+  ✓  194 [chromium] › tests/e2e/test_10c3_5_screens_themes_axe.spec.ts:19:7 › test_10c3_5_axe: MCP screens light (5.1s)
+  ✓  195 [chromium] › tests/e2e/test_10c3_5_screens_themes_axe.spec.ts:19:7 › test_10c3_5_axe: MCP screens dark (5.1s)
+  ✓  196 [chromium] › tests/e2e/test_10mrk_1_favicon_icons.spec.ts:5:5 › test_10mrk_1_favicon_icons: favicon, icon and apple icon are linked and served at their size (666ms)
+  ✓  197 [chromium] › tests/e2e/test_10mrk_2_manifest.spec.ts:6:5 › test_10mrk_2_manifest: web manifest is linked, takes name and description from messages, serves 192 and 512 icons (520ms)
+  ✓  198 [chromium] › tests/e2e/test_10mrk_3_sidebar_logo.spec.ts:10:7 › test_10mrk_3_sidebar_logo: logo in the sidebar, open and collapsed (en) (1.3s)
+  ✓  199 [chromium] › tests/e2e/test_10mrk_3_sidebar_logo.spec.ts:10:7 › test_10mrk_3_sidebar_logo: logo in the sidebar, open and collapsed (tr) (1.4s)
+  ✓  200 [chromium] › tests/e2e/test_10mrk_4_login_brand.spec.ts:12:7 › test_10mrk_4_login_brand: badge, product name and subtitle on sign-in (en) (391ms)
+  ✓  201 [chromium] › tests/e2e/test_10mrk_4_login_brand.spec.ts:12:7 › test_10mrk_4_login_brand: badge, product name and subtitle on sign-in (tr) (388ms)
+  ✓  202 [chromium] › tests/e2e/test_10mrk_5_both_themes.spec.ts:13:9 › test_10mrk_5_both_themes: login light (1.3s)
+  ✓  203 [chromium] › tests/e2e/test_10mrk_5_both_themes.spec.ts:13:9 › test_10mrk_5_both_themes: login dark (1.3s)
+  ✓  204 [chromium] › tests/e2e/test_10mrk_5_both_themes.spec.ts:13:9 › test_10mrk_5_both_themes: projects light (2.3s)
+  ✓  205 [chromium] › tests/e2e/test_10mrk_5_both_themes.spec.ts:13:9 › test_10mrk_5_both_themes: projects dark (2.5s)
+  ✓  206 [chromium] › tests/e2e/test_11_1_ask_and_source_card.spec.ts:10:5 › test_11_1_ask_and_source_card: ask in /chat, open the cited passage, find the conversation again (6.0s)
+  ✓  207 [chromium] › tests/e2e/test_11_2_unpublished_hidden.spec.ts:10:5 › test_11_2_unpublished_hidden: a draft agent is not listed and its URL is not available (1.4s)
+  ✓  208 [chromium] › tests/e2e/test_11_2_unpublished_hidden.spec.ts:26:5 › test_11_2_no_project: /chat without a selected project asks for one (1.3s)
+  ✓  209 [chromium] › tests/e2e/test_11_3_read_only.spec.ts:9:5 › test_11_3_read_only: a read-only member asks, sees the answer and deletes the conversation (2.5s)
+  ✓  210 [chromium] › tests/e2e/test_11_4_screens_themes_axe.spec.ts:24:9 › test_11_4_screens_themes_axe: light desktop (3.7s)
+  ✓  211 [chromium] › tests/e2e/test_11_4_screens_themes_axe.spec.ts:24:9 › test_11_4_screens_themes_axe: light mobile (4.7s)
+  ✓  212 [chromium] › tests/e2e/test_11_4_screens_themes_axe.spec.ts:24:9 › test_11_4_screens_themes_axe: dark desktop (3.5s)
+  ✓  213 [chromium] › tests/e2e/test_11_4_screens_themes_axe.spec.ts:24:9 › test_11_4_screens_themes_axe: dark mobile (4.3s)
+  ✓  214 [chromium] › tests/e2e/test_11_5_chat_approval.spec.ts:33:5 › test_11_5_chat_approval: a read member sees who approves and the answer arrives after someone else decides (4.9s)
+  ✓  215 [chromium] › tests/e2e/test_11_5_chat_approval.spec.ts:59:5 › test_11_6_inline_approval: an analyst with edit access approves in the chat and the run goes on (2.9s)
+  ✓  216 [chromium] › tests/e2e/test_11_7_chat_ask_vote.spec.ts:12:5 › test_11_7_ask_user: a read member answers the agent's question and the run goes on (2.9s)
+test_11_8 run_id=32bcd73d-4d04-4b1e-9e8b-13ced80aa855
+  ✓  217 [chromium] › tests/e2e/test_11_7_chat_ask_vote.spec.ts:32:5 › test_11_8_feedback: the vote is stored as the user's (score_sent) and shown again; read access cannot vote (4.0s)
+  ✓  218 [chromium] › tests/e2e/test_11_9_portal.spec.ts:22:7 › test_11_9_portal: light (4.2s)
+  ✓  219 [chromium] › tests/e2e/test_11_9_portal.spec.ts:22:7 › test_11_9_portal: dark (3.6s)
+  ✓  220 [chromium] › tests/e2e/test_14_1_memory.spec.ts:18:5 › test_14_1_used_note_and_forget: the next run has no memory block (8.9s)
+  ✓  221 [chromium] › tests/e2e/test_14_1_memory.spec.ts:42:5 › test_14_1_delete_on_the_memory_page: the next run has no memory block (3.2s)
+  ✓  222 [chromium] › tests/e2e/test_14_1_memory.spec.ts:61:5 › test_14_1_opt_out: no memory is used while the member has it off (2.6s)
+  ✓  223 [chromium] › tests/e2e/test_14_1_memory.spec.ts:81:5 › test_14_1_admin_sees_numbers_not_text (5.0s)
+  ✓  224 [chromium] › tests/e2e/test_14_2_screens_themes.spec.ts:31:9 › test_14_2_screens_themes: light desktop (5.8s)
+  ✓  225 [chromium] › tests/e2e/test_14_2_screens_themes.spec.ts:31:9 › test_14_2_screens_themes: light mobile (3.6s)
+  ✓  226 [chromium] › tests/e2e/test_14_2_screens_themes.spec.ts:31:9 › test_14_2_screens_themes: dark desktop (6.0s)
+  ✓  227 [chromium] › tests/e2e/test_14_2_screens_themes.spec.ts:31:9 › test_14_2_screens_themes: dark mobile (3.5s)
+  ✓  228 [chromium] › tests/e2e/test_15_1_widget.spec.ts:45:5 › test_15_1_widget: the widget answers like the chat, inside its origins only (7.0s)
+  ✓  229 [chromium] › tests/e2e/test_15_1_widget.spec.ts:120:5 › test_15_1_widget_frame_refusals: framing is fail-closed (4.1s)
+  ✓  230 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:49:5 › test_16_3_2_1: register, test, sync, items, groups, mapping, KB source column (7.3s)
+  ✓  231 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: light desktop (7.6s)
+  ✓  232 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: light mobile (6.7s)
+  ✓  233 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: dark desktop (8.3s)
+  ✓  234 [chromium] › tests/e2e/test_16_3_2_data_sources.spec.ts:110:9 › test_16_3_2_2_screens: dark mobile (6.7s)
+  ✓  235 [chromium] › tests/e2e/test_16_4_atlassian_basic.spec.ts:25:9 › test_16_4_password_sign_in: light 1280 (4.7s)
+  ✓  236 [chromium] › tests/e2e/test_16_4_atlassian_basic.spec.ts:25:9 › test_16_4_password_sign_in: light 390 (4.2s)
+  ✓  237 [chromium] › tests/e2e/test_16_4_atlassian_basic.spec.ts:25:9 › test_16_4_password_sign_in: dark 1280 (4.7s)
+  ✓  238 [chromium] › tests/e2e/test_16_4_atlassian_basic.spec.ts:25:9 › test_16_4_password_sign_in: dark 390 (4.2s)
+  ✓  239 [chromium] › tests/e2e/test_17_1_oidc_sign_in.spec.ts:10:5 › test_17_1_oidc_sign_in_chat_only: the organisation button signs in, the console redirects to the chat (1.0s)
+  ✓  240 [chromium] › tests/e2e/test_17_1_oidc_sign_in.spec.ts:26:5 › test_17_2_callback_errors: the provider's refusal and a broken address sign nobody in (823ms)
+  ✓  241 [chromium] › tests/e2e/test_17_3_users_import.spec.ts:9:5 › test_17_3_import_then_forced_password (4.2s)
+  ✓  242 [chromium] › tests/e2e/test_17_4_users_link.spec.ts:9:5 › test_17_4_users_link_unlink_toggle (1.9s)
+  ✓  243 [chromium] › tests/e2e/test_17_4_users_link.spec.ts:40:5 › test_17_4_users_read_only_superadmin (1.0s)
+  ✓  244 [chromium] › tests/e2e/test_17_5_mappings_providers.spec.ts:9:5 › test_17_5_project_admin_mappings (1.5s)
+  ✓  245 [chromium] › tests/e2e/test_17_5_mappings_providers.spec.ts:32:5 › test_17_5_identity_screen (1.2s)
+  ✓  246 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: light desktop (7.4s)
+  ✓  247 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: light mobile (6.6s)
+  ✓  248 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: dark desktop (7.3s)
+  ✓  249 [chromium] › tests/e2e/test_17_6_screens_themes_axe.spec.ts:23:9 › test_17_6_screens_themes_axe: dark mobile (6.7s)
+  ✓  250 [chromium] › tests/e2e/test_18_17_keyboard_states.spec.ts:46:5 › test_18_17_22_phone_mapping_table_scrolls_by_keyboard (1.1s)
+  ✓  251 [chromium] › tests/e2e/test_18_17_keyboard_states.spec.ts:62:5 › test_18_17_28_failed_reads_are_errors_with_their_code (1.7s)
+  ✓  252 [chromium] › tests/e2e/test_18_17_keyboard_states.spec.ts:85:7 › test_18_17_30_keyboard_sign_in_and_focus_ring: light (813ms)
+  ✓  253 [chromium] › tests/e2e/test_18_17_keyboard_states.spec.ts:85:7 › test_18_17_30_keyboard_sign_in_and_focus_ring: dark (830ms)
+  ✓  254 [chromium] › tests/e2e/test_323_rebuild_lock.spec.ts:14:5 › test_323_rebuild_lock: the button says why it is closed, in both languages and themes (18.8s)
+  ✓  255 [chromium] › tests/e2e/test_339_console_threads.spec.ts:19:7 › test_339_console_threads: set and reset light (2.4s)
+  ✓  256 [chromium] › tests/e2e/test_339_console_threads.spec.ts:19:7 › test_339_console_threads: set and reset dark (2.4s)
+  ✓  257 [chromium] › tests/e2e/test_339_console_threads.spec.ts:43:5 › test_339_console_threads: a read-only superadmin only reads (1.2s)
+
+
+  1) [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: compare light 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "scrollable-region-focusable: section:nth-child(5) > .overflow-x-auto.relative[data-slot=\"table-container\"]",
+    + ]
+
+      59 |       await saveScreenshot(page, `10c1-${screen.name}-${theme}.png`);
+      60 |       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    > 61 |       expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
+         |                                                                                                     ^
+      62 |     });
+      63 |   }
+      64 | }
+        at /work/frontend/tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:61:101
+
+    Error Context: test-results/test_10c1_6_screens_themes-5d281-ns-themes-axe-compare-light-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/test_10c1_6_screens_themes-5d281-ns-themes-axe-compare-light-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/test_10c1_6_screens_themes-5d281-ns-themes-axe-compare-light-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: compare dark 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "scrollable-region-focusable: section:nth-child(5) > .overflow-x-auto.relative[data-slot=\"table-container\"]",
+    + ]
+
+      59 |       await saveScreenshot(page, `10c1-${screen.name}-${theme}.png`);
+      60 |       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    > 61 |       expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
+         |                                                                                                     ^
+      62 |     });
+      63 |   }
+      64 | }
+        at /work/frontend/tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:61:101
+
+    Error Context: test-results/test_10c1_6_screens_themes-c293c-ens-themes-axe-compare-dark-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/test_10c1_6_screens_themes-c293c-ens-themes-axe-compare-dark-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/test_10c1_6_screens_themes-c293c-ens-themes-axe-compare-dark-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: retention light edit and read, axe 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "scrollable-region-focusable: section:nth-child(4) > .overflow-x-auto[data-slot=\"table-container\"]",
+    + ]
+
+      62 |         if (mode === "edit") {
+      63 |           const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    > 64 |           expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
+         |                                                                                                         ^
+      65 |         }
+      66 |       }
+      67 |     });
+        at /work/frontend/tests/e2e/test_10c2_6_read_only_screens.spec.ts:64:105
+
+    Error Context: test-results/test_10c2_6_read_only_scre-64c4c-ion-light-edit-and-read-axe-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/test_10c2_6_read_only_scre-64c4c-ion-light-edit-and-read-axe-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/test_10c2_6_read_only_scre-64c4c-ion-light-edit-and-read-axe-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: retention dark edit and read, axe 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "scrollable-region-focusable: section:nth-child(4) > .overflow-x-auto[data-slot=\"table-container\"]",
+    + ]
+
+      62 |         if (mode === "edit") {
+      63 |           const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    > 64 |           expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
+         |                                                                                                         ^
+      65 |         }
+      66 |       }
+      67 |     });
+        at /work/frontend/tests/e2e/test_10c2_6_read_only_screens.spec.ts:64:105
+
+    Error Context: test-results/test_10c2_6_read_only_scre-575ee-tion-dark-edit-and-read-axe-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/test_10c2_6_read_only_scre-575ee-tion-dark-edit-and-read-axe-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/test_10c2_6_read_only_scre-575ee-tion-dark-edit-and-read-axe-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: compare light 
+    [chromium] › tests/e2e/test_10c1_6_screens_themes_axe.spec.ts:53:9 › test_10c1_6_screens_themes_axe: compare dark 
+    [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: retention light edit and read, axe 
+    [chromium] › tests/e2e/test_10c2_6_read_only_screens.spec.ts:52:9 › test_10c2_6_screens: retention dark edit and read, axe 
+  253 passed (18.7m)
+e2eB_exit=0
+done 09:13:59

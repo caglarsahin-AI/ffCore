@@ -1,0 +1,15 @@
+===== YIGIN-KAPA 09:14:24
+ Volume ffcore-026_langfuse_postgres_data  Removed
+ Volume ffcore-026_postgres_data  Removed
+ Volume ffcore-026_langfuse_clickhouse_logs  Removed
+ Volume ffcore-026_knowledge_storage  Removed
+ Volume ffcore-026_model_cache  Removed
+-- left:
+ffcore-026pre_knowledge_storage
+ffcore-026pre_langfuse_clickhouse_data
+ffcore-026pre_langfuse_clickhouse_logs
+ffcore-026pre_langfuse_minio_data
+ffcore-026pre_langfuse_postgres_data
+ffcore-026pre_model_cache
+ffcore-026pre_postgres_data
+ffcore-026pre_redis_data

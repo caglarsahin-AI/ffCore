@@ -1544,3 +1544,6 @@ e2e Created'da kaldı; rel-026 doğruladı (T-026-0013). Gradle konteynerleri ye
 
 ### K-106-0152..0153 · 2026-12-18 · → rel-026 · E2E AXE DÜŞÜŞLERİ
 e2e B: 253 geçti, 4 düştü (10c1_6 compare ×2, 10c2_6 retention ×2), hepsi axe `scrollable-region-focusable`; retries 0. rel-026 ilerleme filtresi ✘ satırlarını kaçırmıştı, düzeltildi. Koordinatör tahmini: 0.2.6 frontend bu ekranlara dokunmuyor; 2026-11-29 tam e2e geçti; b4df2d32 (0.2.4, SidebarInset min-w-0) sonrası geniş tablo kaydırma kabı odaklanamıyor → hata 0.2.4'ten beri prod'da. Karar (koordinatör, küçük frontend düzeltmesi): doğrulanırsa 0.2.6'ya girer; ortak kaydırma kabına tabIndex/role/aria-label (metin messages'tan), önce kırmızı vitest, 10c1_6+10c2_6 iki temada yeniden.
+
+### K-106-0154 · 2026-12-18 · → rel-026 · TESLİM CEVABI
+Axe düzeltmesi birleşik dalda (ortak ui/table.tsx kabı scroll-table.tsx kalıbıyla; kırmızı vitest; e2e B tamamı yeniden). ffcore-026pre_* volume'leri rel-026'nın (026-pre320b-lint.log), adıyla silinir. Tam unit yeniden yok (f9033b1f yalnız test). 339 koyu ekran görüntüsü yenilenecek. Main koşulu (K-106-0138): axe düzeltmesi sonrası e2e temiz.

@@ -1,7 +1,7 @@
-===== alembic round trip airgap HEAD=c01cdc93 06:36:23
+===== alembic round trip airgap HEAD=f9033b1f 08:45:04
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
-339_0001 (04b, 03a, 05b, 05a, 09, 06a, 07, 15, 11, 04a, 03b, 06b, 16, 03c, 08, 12, 14, 17) (head)
+339_0001 (05a, 15, 07, 14, 06a, 05b, 04b, 03c, 06b, 16, 09, 12, 03b, 08, 17, 11, 03a, 04a) (head)
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 339_0001 (head)

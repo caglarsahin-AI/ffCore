@@ -1,7 +1,7 @@
-===== alembic round trip llmaas HEAD=c01cdc93 06:35:59
+===== alembic round trip llmaas HEAD=f9033b1f 08:44:28
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
-339_0001 (04b, 06b, 14, 15, 05b, 12, 03c, 17, 05a, 16, 09, 06a, 03b, 07, 11, 08, 04a, 03a) (head)
+339_0001 (06a, 04a, 07, 17, 11, 04b, 15, 16, 05a, 08, 12, 09, 05b, 03a, 06b, 03b, 14, 03c) (head)
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 339_0001 (head)

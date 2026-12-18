@@ -1,0 +1,44 @@
+== screenshots: Installation (10-7, 337, 320b, 339), two themes 09:10:39
+ Container ffcore-026-redis-1  Running
+ Container ffcore-026-fake-oidc-1  Running
+ Container ffcore-026-postgres-1  Running
+ Container ffcore-026-litellm-1  Running
+ Container ffcore-026-migrate-1  Created
+ Container ffcore-026-backend-1  Running
+ Container ffcore-026-postgres-1  Waiting
+ Container ffcore-026-postgres-1  Waiting
+ Container ffcore-026-postgres-1  Healthy
+ Container ffcore-026-postgres-1  Healthy
+ Container ffcore-026-migrate-1  Starting
+ Container ffcore-026-migrate-1  Started
+ Container ffcore-026-litellm-1  Waiting
+ Container ffcore-026-migrate-1  Waiting
+ Container ffcore-026-postgres-1  Waiting
+ Container ffcore-026-redis-1  Waiting
+ Container ffcore-026-postgres-1  Healthy
+ Container ffcore-026-redis-1  Healthy
+ Container ffcore-026-litellm-1  Healthy
+ Container ffcore-026-migrate-1  Exited
+
+Running 9 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/test_10_7_installation.spec.ts:16:9 › test_10_7_installation: page en light (3.2s)
+  ✓  2 [chromium] › tests/e2e/test_10_7_installation.spec.ts:16:9 › test_10_7_installation: page en dark (2.6s)
+  ✓  3 [chromium] › tests/e2e/test_10_7_installation.spec.ts:16:9 › test_10_7_installation: page tr light (2.5s)
+  ✓  4 [chromium] › tests/e2e/test_10_7_installation.spec.ts:16:9 › test_10_7_installation: page tr dark (2.9s)
+  ✓  5 [chromium] › tests/e2e/test_10_7_installation.spec.ts:42:7 › test_10_7_installation: providers show the store in use light (4.7s)
+  ✓  6 [chromium] › tests/e2e/test_10_7_installation.spec.ts:42:7 › test_10_7_installation: providers show the store in use dark (4.5s)
+  ✓  7 [chromium] › tests/e2e/test_339_console_threads.spec.ts:19:7 › test_339_console_threads: set and reset light (2.9s)
+  ✓  8 [chromium] › tests/e2e/test_339_console_threads.spec.ts:19:7 › test_339_console_threads: set and reset dark (3.4s)
+  ✓  9 [chromium] › tests/e2e/test_339_console_threads.spec.ts:43:5 › test_339_console_threads: a read-only superadmin only reads (1.5s)
+
+  9 passed (2.7m)
+shots_exit=0
+ M docs/images/10-7-installation-dark.png
+ M docs/images/10-7-installation-light.png
+ M docs/images/10-7-providers-dark.png
+ M docs/images/10-7-providers-light.png
+?? docs/images/10-7-installation-tr-dark.png
+?? docs/images/10-7-installation-tr-light.png
+?? docs/images/339-console-threads-dark.png
+?? docs/images/339-console-threads-light.png
