@@ -1,0 +1,4 @@
+ Volume ffcore-026_langfuse_clickhouse_data  Removed
+ Volume ffcore-026_langfuse_postgres_data  Removed
+ Volume ffcore-026_postgres_data  Removed
+ Volume ffcore-026_langfuse_minio_data  Removed

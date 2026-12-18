@@ -1,0 +1,12 @@
+===== integration pipe llmaas HEAD=c01cdc93 01:59:41
+..............s...........s............................................. [ 64%]
+.......................................                                  [100%]
+=============================== warnings summary ===============================
+tests/integration/test_320b_parallel_documents.py: 6 warnings
+tests/integration/test_325_ingest_name_masking.py: 10 warnings
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+109 passed, 2 skipped, 16 warnings in 304.55s (0:05:04)
+int_pipe_llmaas_exit=0

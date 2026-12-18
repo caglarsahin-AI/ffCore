@@ -1,0 +1,15 @@
+===== integration dns airgap HEAD=c01cdc93 02:14:55
+........................................................................ [ 73%]
+..........................                                               [100%]
+=============================== warnings summary ===============================
+tests/integration/test_17_r2.py::test_17_r2_moved_base_refuses_and_changes_nothing
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/integration/test_17_r2.py::test_17_r2_moved_base_refuses_and_changes_nothing
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+98 passed, 2 warnings in 229.48s (0:03:49)
+int_dns_airgap_exit=0

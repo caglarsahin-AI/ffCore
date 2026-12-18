@@ -39,3 +39,6 @@ Paket: 0.2.6-birlesik · (Koordinatör işledi.) airgap koşusu takılı değil 
 
 ### T-026-0011 · 2026-12-18 · → koordinator · ENGEL
 Paket: 0.2.6-birlesik · (Koordinatör işledi.) Docker daemon yeni konteyner başlatamıyor (Created'da kalıyor; --network none dahil). Uçta (c01cdc93) integration: pipe iki profil 109 geçti/2 atlandı; tam koşuda düşen beş dosya airgap 98/98, llmaas yalnız test_17_r2_unknown_email_timing (1.53/1.5; tam koşuda tersi airgap 1.54) = yük altında zamanlama kararsızlığı; DNS düşüşleri tekrarlamadı. Kalan: lint, heads, hooks, birim+contract ×2, frontend, e2e, ekranlar. Kendi Created konteynerlerini adıyla sildi.
+
+### T-026-0012 · 2026-12-18 · → koordinator · DURUM
+Paket: 0.2.6-birlesik · (Koordinatör işledi.) Docker yeniden başladı (K-106-0149). Yığın c01cdc93'te down -v + up --no-build --pull never ile temiz; worker döngüsü model_cache'te bge-m3 yok (integration etkilenmez, e2e kendi FAKE_EMBED/NER kopyasıyla). alembic uçta iki profil gidiş-dönüş exit 0, tek head 339_0001; lint exit 0. Sırada hooks, birim+contract ×2, frontend, e2e A/B, ekranlar, TESLİM.

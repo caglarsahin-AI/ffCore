@@ -1,0 +1,92 @@
+===== integration dns llmaas HEAD=c01cdc93 02:05:22
+........................................................................ [ 73%]
+..F.......................                                               [100%]
+=================================== FAILURES ===================================
+_______________________ test_17_r2_unknown_email_timing ________________________
+
+configure = <function configure.<locals>.apply at 0x7efdb453c7c0>
+make_user = <function make_user.<locals>.make at 0x7efdb453f100>
+client_factory = <function client_factory.<locals>.make at 0x7efdb453eac0>
+
+    def test_17_r2_unknown_email_timing(configure, make_user, client_factory):
+        configure(ldap=False)
+        _, known = make_user()
+        client = client_factory()
+    
+        def median(email):
+            samples = []
+            for _ in range(8):
+                started = time.perf_counter()
+                response = login(client, email, "wrong-password-0000")
+                samples.append(time.perf_counter() - started)
+                assert response.status_code == 401
+            return statistics.median(samples)
+    
+        login(client, known, "warm-up-0000000")
+        unknown = median(f"nobody-{uuid.uuid4().hex[:8]}@example.test")
+        existing = median(known)
+>       assert max(unknown, existing) / min(unknown, existing) < 1.5, (unknown, existing)
+E       AssertionError: (0.1999996500017005, 0.30633940000552684)
+E       assert (0.30633940000552684 / 0.1999996500017005) < 1.5
+E        +  where 0.30633940000552684 = max(0.1999996500017005, 0.30633940000552684)
+E        +  and   0.1999996500017005 = min(0.1999996500017005, 0.30633940000552684)
+
+tests/integration/test_17_r2.py:208: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 23:08:05,119 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 23:08:05,120 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-17 23:08:05,266 ERROR ffcore.readiness warmup failed: ModelMissing
+2026-12-17 23:08:05,490 INFO ffcore.litellm_reconcile litellm_reconciled created=0 updated=0 deleted=0 problems=0
+2026-12-17 23:08:05,521 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=251
+2026-12-17 23:08:05,693 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=167
+2026-12-17 23:08:05,860 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=160
+2026-12-17 23:08:06,093 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=227
+2026-12-17 23:08:06,388 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=287
+2026-12-17 23:08:06,662 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=269
+2026-12-17 23:08:06,870 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=203
+2026-12-17 23:08:07,064 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=190
+2026-12-17 23:08:07,248 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=181
+2026-12-17 23:08:07,444 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=192
+2026-12-17 23:08:07,742 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=292
+2026-12-17 23:08:08,068 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=307
+2026-12-17 23:08:08,364 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=287
+2026-12-17 23:08:08,676 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=303
+2026-12-17 23:08:08,993 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=313
+2026-12-17 23:08:09,294 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=294
+2026-12-17 23:08:09,702 INFO ffcore.access access method=POST path=/api/v1/auth/login status=401 ms=403
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+ERROR    ffcore.readiness:readiness.py:77 warmup failed: ModelMissing
+INFO     ffcore.litellm_reconcile:litellm_reconcile.py:408 litellm_reconciled created=0 updated=0 deleted=0 problems=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=251
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=167
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=160
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=227
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=287
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=269
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=203
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=190
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=181
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=192
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=292
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=307
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=287
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=303
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=313
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=294
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=401 ms=403
+=============================== warnings summary ===============================
+tests/integration/test_17_r2.py::test_17_r2_moved_base_refuses_and_changes_nothing
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/integration/test_17_r2.py::test_17_r2_moved_base_refuses_and_changes_nothing
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_17_r2.py::test_17_r2_unknown_email_timing - Ass...
+1 failed, 97 passed, 2 warnings in 221.43s (0:03:41)
+int_dns_llmaas_exit=1

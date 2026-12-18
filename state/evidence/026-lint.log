@@ -1,9 +1,8 @@
-===== lint 22:35:29
- Network ffcore-026u_default  Creating
- Network ffcore-026u_default  Error
-failed to create network ffcore-026u_default: Error response from daemon: could not find an available, non-overlapping IPv4 address pool among the defaults to assign to the network
-lint_exit=1
-===== alembic heads 22:35:50
- Network ffcore-026u_default  Creating
- Network ffcore-026u_default  Error
-failed to create network ffcore-026u_default: Error response from daemon: could not find an available, non-overlapping IPv4 address pool among the defaults to assign to the network
+===== lint 06:36:54
+ruff check backend scripts data/samples/scripts services tests/deploy
+All checks passed!
+ruff format --check backend scripts data/samples/scripts services tests/deploy
+811 files already formatted
+lint_exit=0
+===== alembic heads 06:37:08
+339_0001 (04b, 15, 11, 06a, 16, 03c, 17, 05a, 03a, 03b, 06b, 09, 08, 12, 14, 04a, 05b, 07) (head)
