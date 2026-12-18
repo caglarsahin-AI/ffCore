@@ -1624,3 +1624,6 @@ Kullanıcı (bu oturumda): "yeni fable kordinatöre geçeceğiz. push ettikten s
 ### K-106-0173 · 2026-12-18 · → isci-a (w-347), inceleyici · KARAR · R-347-0003
 Cevap: R-347-0003 REQUEST-CHANGES (B0 M1 m4 N2, uç 2153a53c). Bu turda MAJOR-1 ve MINOR-1 düzeltilir. İkinci inceleme yalnız farkı okur. 42 dosyalık set tamamen yinelenmez; son uçta değişen yollara değen dosyalar, 347 testleri, lint, `make test`, hook ve `SET=airgap` koşar.
 **FOLLOWUP-348** (0.2.8): MINOR-2 iptalde uçuştaki belge `gated` kalabilir (0.2.6'dan beri); MINOR-3 worker sert kapanırsa kaynak koşusunun o dilimde taşıdığı belge işaretlenmez (sonraki delta alır); MINOR-4 dilimler arasında `embedding_truncated` işareti kaybolur; NIT-1 taşınan yeni öğe `updated` sayılır; NIT-2 iptalde hata metni yanlış neden söyler. Ayrıntı `state/reviews/347-r1.md`.
+
+### K-106-0174 · 2026-12-18 · → inceleyici, isci-a (w-347) · REVIEW-ISTEK r2
+347 r1 düzeltmesi uç c2c3ea5f (MAJOR-1, MINOR-1). İnceleyici yalnız `2153a53c..c2c3ea5f` farkını okur, koşu yok. w-347 son uç koşularını sürdürür (K-106-0173 madde listesi). Merge: r2 APPROVE + TESLİM temiz (K-106-0166, K-106-0169).
