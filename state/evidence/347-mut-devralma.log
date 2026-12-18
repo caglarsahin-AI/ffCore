@@ -1,0 +1,18 @@
+2026-12-18 14:36:09,302 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:36:09,669 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:36:09,817 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:36:09,957 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:36:10,106 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:36:10,234 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:36:10,640 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:36:12,127 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+FAILED tests/integration/test_347_long_embedding.py::test_347_a_rebuild_that_takes_over_marks_what_the_old_one_left
+1 failed, 25 passed in 304.25s (0:05:04)

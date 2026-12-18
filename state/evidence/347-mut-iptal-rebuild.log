@@ -1,0 +1,11 @@
+>       assert answer["status"] == "cancelled" and answer["failed"] >= 1
+2026-12-18 14:30:52,262 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:30:52,371 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:30:52,551 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:30:57,660 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+FAILED tests/integration/test_347_long_embedding.py::test_347_a_cancelled_waiting_rebuild_leaves_no_half_document
+1 failed, 25 passed in 300.26s (0:05:00)

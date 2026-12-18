@@ -1,0 +1,323 @@
+..............................................F..............            [100%]
+=================================== FAILURES ===================================
+_____________ test_16_6_the_job_limit_ends_the_run_with_a_code[0] ______________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****..._t1/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_16_6_the_job_limit_ends_t1/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_5ad703f31348) at 0x7f7f507d7a10>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7f5032a450>
+wait = 0
+
+    @pytest.mark.parametrize("wait", ["default", 0])
+    def test_16_6_the_job_limit_ends_the_run_with_a_code(src_world, pg, monkeypatch, wait):
+        """327 (K-106-0076): a silver item whose gold waits for its embedding group is not done when
+        the job is cut; the next run does it again. Only the items waiting then are done again: at
+        most embed_group.GROUP_WAIT_S of work (with 0 the window waits for nothing, as before 327)."""
+        w = src_world
+        if wait == 0:
+            monkeypatch.setattr(embed_group, "GROUP_WAIT_S", 0)
+        source = raw_only(w)
+        interrupted(w, monkeypatch, "b2.md", job_limit=0)
+        run = silver(w, source)
+        # b0 goes alone (the first item), b1 was waiting for its group when b2 was cut.
+        done = 2 if wait == 0 else 1
+        assert (run["status"], run["error"], run["listed"]) == ("failed", "run_timeout", done)
+        assert run["ended_at"] is not None
+        seen = recording_items(monkeypatch)
+        sync(w, source["id"], layer="silver", mode="delta")
+        slices(w)
+>       assert seen == NAMES[done:]
+E       AssertionError: assert ['b0.md', 'b1....md', 'b4.md'] == ['b2.md', 'b3.md', 'b4.md']
+E         
+E         At index 0 diff: 'b0.md' != 'b2.md'
+E         Left contains 2 more items, first extra item: 'b3.md'
+E         Use -v to get more diff
+
+tests/integration/test_16_6_long_layer_runs.py:320: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-18 14:54:01,295 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:54:01,295 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:54:01,617 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=235
+2026-12-18 14:54:01,626 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:54:01,627 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:54:02,083 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=227
+2026-12-18 14:54:02,088 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:54:02,097 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:54:02,460 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=201
+2026-12-18 14:54:02,464 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:54:02,464 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:54:02,956 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=255
+2026-12-18 14:54:03,127 INFO ffcore.access access method=POST path=/api/v1/projects/757fa3ff-9f57-465b-82bd-aa223ae046df/knowledge-bases status=201 ms=165
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=235
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=227
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=201
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=255
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/757fa3ff-9f57-465b-82bd-aa223ae046df/knowledge-bases status=201 ms=165
+----------------------------- Captured stderr call -----------------------------
+2026-12-18 14:54:04,628 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:54:04,907 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:54:04,936 INFO ffcore.access access method=POST path=/api/v1/projects/757fa3ff-9f57-465b-82bd-aa223ae046df/data-sources status=201 ms=1800
+2026-12-18 14:54:05,124 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:54:05,167 INFO ffcore.access access method=POST path=/api/v1/projects/757fa3ff-9f57-465b-82bd-aa223ae046df/data-sources/f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0/sync status=202 ms=227
+2026-12-18 14:54:05,455 INFO ffcore.sources source_raw source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=b34d331a-fb51-4204-8ecb-16f22a486498 status=completed listed=5 added=5 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-18 14:54:05,480 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:54:05,719 WARNING ffcore.knowledge.ingest embed_group_failed group=aaogkidipbdo texts=1 error=TimeoutError; each document asks alone
+2026-12-18 14:54:05,764 ERROR ffcore.sources source_silver_failed source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 item=020ffee7-2873-45d6-83ff-6866d1ba200b
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 192, in _ask
+    result = await self.client.embed(texts)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 95, in embed
+    return await asyncio.to_thread(self._embedder.encode, texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1148, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 201, in embed
+    result = await self._ask(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 191, in _ask
+    async with asyncio.timeout(self.clock.budget(jobs.INGEST_JOB_TIMEOUT_S)):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 245, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1223, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1239, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1297, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1152, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: TimeoutError
+2026-12-18 14:54:05,825 WARNING ffcore.knowledge.ingest embed_group_failed group=enbohlgeebid texts=1 error=TimeoutError; each document asks alone
+2026-12-18 14:54:05,869 ERROR ffcore.sources source_silver_failed source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 item=3f10185c-6018-48f5-baa0-c5ccb5920a35
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 192, in _ask
+    result = await self.client.embed(texts)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 95, in embed
+    return await asyncio.to_thread(self._embedder.encode, texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1148, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 201, in embed
+    result = await self._ask(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 191, in _ask
+    async with asyncio.timeout(self.clock.budget(jobs.INGEST_JOB_TIMEOUT_S)):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 245, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1223, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1239, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1297, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1152, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: TimeoutError
+2026-12-18 14:54:05,893 INFO ffcore.sources silver_ner source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=de572bdf-8815-4377-ad61-227830b0cd21 stored=0 asked=0
+2026-12-18 14:54:05,893 ERROR ffcore.sources source_layer_timeout source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=de572bdf-8815-4377-ad61-227830b0cd21
+2026-12-18 14:54:05,986 INFO ffcore.access access method=GET path=/api/v1/projects/757fa3ff-9f57-465b-82bd-aa223ae046df/data-sources/f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0/runs status=200 ms=62
+2026-12-18 14:54:06,086 INFO ffcore.access access method=POST path=/api/v1/projects/757fa3ff-9f57-465b-82bd-aa223ae046df/data-sources/f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0/sync status=202 ms=97
+2026-12-18 14:54:06,257 INFO ffcore.knowledge.ingest gold document=9667c630-7440-4c79-a0cd-28bb5c7f2fac reused=0 embedded=1
+2026-12-18 14:54:06,267 INFO ffcore.sources silver_ner source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 stored=0 asked=0
+2026-12-18 14:54:06,275 INFO ffcore.sources source_layer_slice source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 listed=1
+2026-12-18 14:54:06,385 INFO ffcore.knowledge.ingest gold document=4460a349-70a1-4e34-9ccc-54f13b34ab4f reused=0 embedded=1
+2026-12-18 14:54:06,397 INFO ffcore.sources silver_ner source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 stored=0 asked=0
+2026-12-18 14:54:06,405 INFO ffcore.sources source_layer_slice source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 listed=2
+2026-12-18 14:54:06,559 INFO ffcore.knowledge.ingest gold document=cc33148c-def8-414a-99ae-62a1f0284f3d reused=0 embedded=1
+2026-12-18 14:54:06,569 INFO ffcore.sources silver_ner source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 stored=0 asked=0
+2026-12-18 14:54:06,578 INFO ffcore.sources source_layer_slice source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 listed=3
+2026-12-18 14:54:06,713 INFO ffcore.knowledge.ingest gold document=5696eaac-d86e-430a-83e6-1d75f6c9898c reused=0 embedded=1
+2026-12-18 14:54:06,721 INFO ffcore.sources silver_ner source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 stored=0 asked=0
+2026-12-18 14:54:06,731 INFO ffcore.sources source_layer_slice source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 listed=4
+2026-12-18 14:54:06,859 INFO ffcore.knowledge.ingest gold document=49986668-3653-48a2-9137-548d39975bdc reused=0 embedded=1
+2026-12-18 14:54:06,867 INFO ffcore.sources silver_ner source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 stored=0 asked=0
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/757fa3ff-9f57-465b-82bd-aa223ae046df/data-sources status=201 ms=1800
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/757fa3ff-9f57-465b-82bd-aa223ae046df/data-sources/f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0/sync status=202 ms=227
+INFO     ffcore.sources:engine.py:534 source_raw source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=b34d331a-fb51-4204-8ecb-16f22a486498 status=completed listed=5 added=5 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.knowledge.ingest:embed_group.py:156 embed_group_failed group=aaogkidipbdo texts=1 error=TimeoutError; each document asks alone
+ERROR    ffcore.sources:engine.py:1443 source_silver_failed source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 item=020ffee7-2873-45d6-83ff-6866d1ba200b
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 192, in _ask
+    result = await self.client.embed(texts)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 95, in embed
+    return await asyncio.to_thread(self._embedder.encode, texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1148, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 201, in embed
+    result = await self._ask(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 191, in _ask
+    async with asyncio.timeout(self.clock.budget(jobs.INGEST_JOB_TIMEOUT_S)):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 245, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1223, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1239, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1297, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1152, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: TimeoutError
+WARNING  ffcore.knowledge.ingest:embed_group.py:156 embed_group_failed group=enbohlgeebid texts=1 error=TimeoutError; each document asks alone
+ERROR    ffcore.sources:engine.py:1443 source_silver_failed source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 item=3f10185c-6018-48f5-baa0-c5ccb5920a35
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 192, in _ask
+    result = await self.client.embed(texts)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 95, in embed
+    return await asyncio.to_thread(self._embedder.encode, texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/threads.py", line 25, in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1148, in _embed
+    return await client.embed(texts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 201, in embed
+    result = await self._ask(missing)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 191, in _ask
+    async with asyncio.timeout(self.clock.budget(jobs.INGEST_JOB_TIMEOUT_S)):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/work/backend/ffcore/knowledge/embed_group.py", line 245, in settle
+    result = await call()
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1223, in finish
+    report = await _gold(
+             ^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1239, in _gold
+    return await _chunk_and_publish(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1297, in _chunk_and_publish
+    result = await _embed(embed_client, [r.text for r in batch])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/backend/ffcore/knowledge/ingest.py", line 1152, in _embed
+    raise EmbeddingFailed(type(exc).__name__) from exc
+ffcore.knowledge.ingest.EmbeddingFailed: TimeoutError
+INFO     ffcore.sources:engine.py:1317 silver_ner source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=de572bdf-8815-4377-ad61-227830b0cd21 stored=0 asked=0
+ERROR    ffcore.sources:engine.py:1327 source_layer_timeout source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=de572bdf-8815-4377-ad61-227830b0cd21
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/757fa3ff-9f57-465b-82bd-aa223ae046df/data-sources/f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0/runs status=200 ms=62
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/757fa3ff-9f57-465b-82bd-aa223ae046df/data-sources/f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0/sync status=202 ms=97
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=9667c630-7440-4c79-a0cd-28bb5c7f2fac reused=0 embedded=1
+INFO     ffcore.sources:engine.py:1317 silver_ner source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 listed=1
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=4460a349-70a1-4e34-9ccc-54f13b34ab4f reused=0 embedded=1
+INFO     ffcore.sources:engine.py:1317 silver_ner source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 listed=2
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=cc33148c-def8-414a-99ae-62a1f0284f3d reused=0 embedded=1
+INFO     ffcore.sources:engine.py:1317 silver_ner source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 listed=3
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=5696eaac-d86e-430a-83e6-1d75f6c9898c reused=0 embedded=1
+INFO     ffcore.sources:engine.py:1317 silver_ner source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 listed=4
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=49986668-3653-48a2-9137-548d39975bdc reused=0 embedded=1
+INFO     ffcore.sources:engine.py:1317 silver_ner source=f9a216d8-6750-4bbe-bdcb-efd46f5d1ab0 run=e01f4c17-4e12-465e-8b7a-221bc631de41 stored=0 asked=0
+=============================== warnings summary ===============================
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_16_6_long_layer_runs.py::test_16_5_r1_a_later_error_does_not_hide_the_refused_sign_in
+tests/integration/test_16_6_long_layer_runs.py::test_16_5_r1_a_later_error_does_not_hide_the_refused_sign_in
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_16_6_long_layer_runs.py::test_16_6_the_job_limit_ends_the_run_with_a_code[0]
+1 failed, 60 passed, 8 warnings in 503.14s (0:08:23)

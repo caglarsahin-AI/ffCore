@@ -1,0 +1,482 @@
+F..F.                                                                    [100%]
+=================================== FAILURES ===================================
+___________________ test_i1_preset_rebuild_cut_after_a_pause ___________________
+
+w = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...ft0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_i1_preset_rebuild_cut_aft0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_bd396f95c4cd) at 0x7f2b910a9ac0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2b56ebf230>
+
+    def test_i1_preset_rebuild_cut_after_a_pause(w, pg, monkeypatch):
+        loaded(w, monkeypatch)
+        forget(w, pg)
+        pg.execute("UPDATE documents SET status='timeout' WHERE kb_id=%s AND filename LIKE '%%b.md'",
+                   (w["kb"],))
+        work = RebuildJobs(w, "silver")
+        (job,) = work.redis.jobs
+        work.redis.jobs[0] = (*job[:3], (w["kb"], "silver", True, False, "timeout"))
+        large_first(pg, w)
+        cut_after_the_pause(w, monkeypatch, lambda: work.work(work.redis.jobs[0]))
+        print("AFTER CUT", states(pg, w["kb"]))
+        work.rest()
+        print("END", work.record["status"], work.record["done"], work.record["failed"],
+              states(pg, w["kb"]))
+>       assert large_status(pg, w) not in HALF
+E       AssertionError: assert 'gated' not in ('gated', 'chunking', 'embedding')
+E        +  where 'gated' = large_status(<psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_bd396f95c4cd) at 0x7f2b910a9ac0>, {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...ft0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_i1_preset_rebuild_cut_aft0/sources/paylasim'), ...})
+
+tests/integration/test_r347_probe_int.py:30: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-18 14:31:54,483 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:31:54,483 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:31:55,318 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=328
+2026-12-18 14:31:55,322 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:31:55,323 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:31:55,662 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=230
+2026-12-18 14:31:55,667 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:31:55,667 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:31:56,074 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=286
+2026-12-18 14:31:56,080 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:31:56,080 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:31:56,245 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:31:56,506 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=306
+2026-12-18 14:31:57,022 INFO ffcore.access access method=POST path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/knowledge-bases status=201 ms=511
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=328
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=230
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=286
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=306
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/knowledge-bases status=201 ms=511
+----------------------------- Captured stdout call -----------------------------
+AFTER CUT {'paylasim/a.md': ('indexed', ''), 'paylasim/b.md': ('gated', ''), 'paylasim/c.md': ('indexed', '')}
+END completed 0 0 {'paylasim/a.md': ('indexed', ''), 'paylasim/b.md': ('gated', ''), 'paylasim/c.md': ('indexed', '')}
+----------------------------- Captured stderr call -----------------------------
+2026-12-18 14:31:57,845 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:31:57,957 INFO ffcore.access access method=POST path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/data-sources status=201 ms=924
+2026-12-18 14:31:58,078 INFO ffcore.access access method=PUT path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/data-sources/8486b788-bb6d-42c3-bb5c-f3d7f3b64259/acl-mappings status=200 ms=117
+2026-12-18 14:31:58,164 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:31:58,211 INFO ffcore.access access method=POST path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/data-sources/8486b788-bb6d-42c3-bb5c-f3d7f3b64259/sync status=202 ms=128
+2026-12-18 14:31:58,433 INFO ffcore.sources source_raw source=8486b788-bb6d-42c3-bb5c-f3d7f3b64259 run=95d79cb0-bb29-45e9-bbd7-b867d4b0cc19 status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-18 14:31:58,653 INFO ffcore.knowledge.ingest gold document=6bf39679-cdc3-482c-956f-04409af2cc1d reused=0 embedded=1
+2026-12-18 14:31:58,900 INFO ffcore.knowledge.ingest gold document=0a2a523e-ca3d-4dd5-986b-06cb6df83490 reused=0 embedded=12
+2026-12-18 14:31:59,003 INFO ffcore.knowledge.ingest gold document=2366d807-ac20-4247-9629-4eb7a2fe2556 reused=0 embedded=1
+2026-12-18 14:31:59,012 INFO ffcore.sources silver_ner source=8486b788-bb6d-42c3-bb5c-f3d7f3b64259 run=dab2bbe8-4295-45b7-8b40-fb7a4124171a stored=0 asked=0
+2026-12-18 14:31:59,167 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:31:59,236 INFO ffcore.access access method=POST path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/knowledge-bases/1b203f17-fe84-4faf-9536-afcb7cbec57d/reindex status=202 ms=186
+2026-12-18 14:31:59,277 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:31:59,543 INFO ffcore.knowledge.ingest silver_ner kb=1b203f17-fe84-4faf-9536-afcb7cbec57d stored=0 asked=0
+2026-12-18 14:31:59,582 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:31:59,624 INFO ffcore.knowledge.ingest silver_ner kb=1b203f17-fe84-4faf-9536-afcb7cbec57d stored=0 asked=0
+2026-12-18 14:31:59,751 INFO ffcore.access access method=GET path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/knowledge-bases/1b203f17-fe84-4faf-9536-afcb7cbec57d status=200 ms=100
+2026-12-18 14:31:59,867 INFO ffcore.access access method=GET path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/knowledge-bases/1b203f17-fe84-4faf-9536-afcb7cbec57d status=200 ms=110
+2026-12-18 14:31:59,994 INFO ffcore.access access method=GET path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/knowledge-bases/1b203f17-fe84-4faf-9536-afcb7cbec57d status=200 ms=117
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/data-sources status=201 ms=924
+INFO     ffcore.access:logging.py:263 access method=PUT path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/data-sources/8486b788-bb6d-42c3-bb5c-f3d7f3b64259/acl-mappings status=200 ms=117
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/data-sources/8486b788-bb6d-42c3-bb5c-f3d7f3b64259/sync status=202 ms=128
+INFO     ffcore.sources:engine.py:534 source_raw source=8486b788-bb6d-42c3-bb5c-f3d7f3b64259 run=95d79cb0-bb29-45e9-bbd7-b867d4b0cc19 status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=6bf39679-cdc3-482c-956f-04409af2cc1d reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=0a2a523e-ca3d-4dd5-986b-06cb6df83490 reused=0 embedded=12
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=2366d807-ac20-4247-9629-4eb7a2fe2556 reused=0 embedded=1
+INFO     ffcore.sources:engine.py:1317 silver_ner source=8486b788-bb6d-42c3-bb5c-f3d7f3b64259 run=dab2bbe8-4295-45b7-8b40-fb7a4124171a stored=0 asked=0
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/knowledge-bases/1b203f17-fe84-4faf-9536-afcb7cbec57d/reindex status=202 ms=186
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+INFO     ffcore.knowledge.ingest:ingest.py:2024 silver_ner kb=1b203f17-fe84-4faf-9536-afcb7cbec57d stored=0 asked=0
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+INFO     ffcore.knowledge.ingest:ingest.py:2024 silver_ner kb=1b203f17-fe84-4faf-9536-afcb7cbec57d stored=0 asked=0
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/knowledge-bases/1b203f17-fe84-4faf-9536-afcb7cbec57d status=200 ms=100
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/knowledge-bases/1b203f17-fe84-4faf-9536-afcb7cbec57d status=200 ms=110
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/cf7d4266-1787-45be-907e-01f53e43913e/knowledge-bases/1b203f17-fe84-4faf-9536-afcb7cbec57d status=200 ms=117
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-18 14:32:00,036 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:02,467 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:02,917 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:483 litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+__________________ test_i3_truncated_flag_survives_the_pause ___________________
+
+w = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...ve0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_i3_truncated_flag_survive0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_bd396f95c4cd) at 0x7f2b1c5df740>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2b1c68aff0>
+
+    def test_i3_truncated_flag_survives_the_pause(w, pg, monkeypatch):
+        real = ingest.LocalEmbedClient.embed
+    
+        async def embed(self, texts):
+            out = await real(self, texts)
+            return type(out)(out.dense, out.sparse, [True] * len(texts))
+    
+        monkeypatch.setattr(ingest.LocalEmbedClient, "embed", embed)
+        source_with(w)
+        slices(w, convert=converter(w), slice_s=600)
+        rows = pg.execute("SELECT c.chunk_status, count(*) FROM chunks c JOIN documents d ON"
+                          " d.id=c.document_id WHERE c.kb_id=%s AND d.filename LIKE '%%b.md'"
+                          " GROUP BY 1", (w["kb"],)).fetchall()
+        print("FLAGS", rows)
+>       assert dict(rows).get("ok", 0) == 0
+E       AssertionError: assert 10 == 0
+E        +  where 10 = <built-in method get of dict object at 0x7f2b1b287900>('ok', 0)
+E        +    where <built-in method get of dict object at 0x7f2b1b287900> = {'flagged': 2, 'ok': 10}.get
+E        +      where {'flagged': 2, 'ok': 10} = dict([('flagged', 2), ('ok', 10)])
+
+tests/integration/test_r347_probe_int.py:68: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-18 14:32:13,961 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:13,961 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:14,299 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=225
+2026-12-18 14:32:14,302 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:14,303 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:14,645 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=197
+2026-12-18 14:32:14,651 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:14,651 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:15,011 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=205
+2026-12-18 14:32:15,020 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:15,021 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:15,779 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=500
+2026-12-18 14:32:16,029 INFO ffcore.access access method=POST path=/api/v1/projects/72def506-86a1-4a50-8974-2a55e8f420ea/knowledge-bases status=201 ms=246
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=225
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=197
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=205
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=500
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/72def506-86a1-4a50-8974-2a55e8f420ea/knowledge-bases status=201 ms=246
+----------------------------- Captured stdout call -----------------------------
+FLAGS [('flagged', 2), ('ok', 10)]
+----------------------------- Captured stderr call -----------------------------
+2026-12-18 14:32:16,241 INFO ffcore.access access method=POST path=/api/v1/projects/72def506-86a1-4a50-8974-2a55e8f420ea/data-sources status=201 ms=201
+2026-12-18 14:32:16,484 INFO ffcore.access access method=PUT path=/api/v1/projects/72def506-86a1-4a50-8974-2a55e8f420ea/data-sources/751f2b39-e7ff-4322-8bf2-89910d78d605/acl-mappings status=200 ms=238
+2026-12-18 14:32:16,787 INFO ffcore.access access method=POST path=/api/v1/projects/72def506-86a1-4a50-8974-2a55e8f420ea/data-sources/751f2b39-e7ff-4322-8bf2-89910d78d605/sync status=202 ms=285
+2026-12-18 14:32:17,432 INFO ffcore.sources source_raw source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=3252c60b-6b8e-4d34-9564-aef91da18a1d status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-18 14:32:17,857 INFO ffcore.sources silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+2026-12-18 14:32:17,907 INFO ffcore.sources source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=0
+2026-12-18 14:32:18,026 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:18,119 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:18,339 INFO ffcore.knowledge.ingest gold document=3b4ff36c-915a-4372-9250-c93498b7a367 reused=0 embedded=1
+2026-12-18 14:32:18,446 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:18,665 INFO ffcore.sources silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+2026-12-18 14:32:18,694 INFO ffcore.sources source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=1
+2026-12-18 14:32:19,110 INFO ffcore.knowledge.ingest embedding_paused document=87ebec68-bc6a-45d3-995b-627325637059 stored=2 left=10
+2026-12-18 14:32:19,118 INFO ffcore.sources silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+2026-12-18 14:32:19,157 INFO ffcore.sources source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=1
+2026-12-18 14:32:19,352 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:19,664 INFO ffcore.knowledge.ingest embedding_paused document=87ebec68-bc6a-45d3-995b-627325637059 stored=2 left=8
+2026-12-18 14:32:19,669 INFO ffcore.sources silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+2026-12-18 14:32:19,693 INFO ffcore.sources source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=1
+2026-12-18 14:32:19,879 INFO ffcore.knowledge.ingest embedding_paused document=87ebec68-bc6a-45d3-995b-627325637059 stored=2 left=6
+2026-12-18 14:32:19,883 INFO ffcore.sources silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+2026-12-18 14:32:19,894 INFO ffcore.sources source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=1
+2026-12-18 14:32:20,110 INFO ffcore.knowledge.ingest embedding_paused document=87ebec68-bc6a-45d3-995b-627325637059 stored=2 left=4
+2026-12-18 14:32:20,116 INFO ffcore.sources silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+2026-12-18 14:32:20,127 INFO ffcore.sources source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=1
+2026-12-18 14:32:20,403 INFO ffcore.knowledge.ingest embedding_paused document=87ebec68-bc6a-45d3-995b-627325637059 stored=2 left=2
+2026-12-18 14:32:20,409 INFO ffcore.sources silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+2026-12-18 14:32:20,443 INFO ffcore.sources source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=1
+2026-12-18 14:32:20,743 INFO ffcore.knowledge.ingest gold document=87ebec68-bc6a-45d3-995b-627325637059 reused=10 embedded=2
+2026-12-18 14:32:20,860 INFO ffcore.sources silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+2026-12-18 14:32:20,871 INFO ffcore.sources source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=2
+2026-12-18 14:32:21,030 INFO ffcore.knowledge.ingest gold document=428fe2d1-aad0-4567-a90c-ce58fdf50185 reused=0 embedded=1
+2026-12-18 14:32:21,042 INFO ffcore.sources silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/72def506-86a1-4a50-8974-2a55e8f420ea/data-sources status=201 ms=201
+INFO     ffcore.access:logging.py:263 access method=PUT path=/api/v1/projects/72def506-86a1-4a50-8974-2a55e8f420ea/data-sources/751f2b39-e7ff-4322-8bf2-89910d78d605/acl-mappings status=200 ms=238
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/72def506-86a1-4a50-8974-2a55e8f420ea/data-sources/751f2b39-e7ff-4322-8bf2-89910d78d605/sync status=202 ms=285
+INFO     ffcore.sources:engine.py:534 source_raw source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=3252c60b-6b8e-4d34-9564-aef91da18a1d status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.sources:engine.py:1317 silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=0
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=3b4ff36c-915a-4372-9250-c93498b7a367 reused=0 embedded=1
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.sources:engine.py:1317 silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=1
+INFO     ffcore.knowledge.ingest:ingest.py:1324 embedding_paused document=87ebec68-bc6a-45d3-995b-627325637059 stored=2 left=10
+INFO     ffcore.sources:engine.py:1317 silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=1
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.knowledge.ingest:ingest.py:1324 embedding_paused document=87ebec68-bc6a-45d3-995b-627325637059 stored=2 left=8
+INFO     ffcore.sources:engine.py:1317 silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=1
+INFO     ffcore.knowledge.ingest:ingest.py:1324 embedding_paused document=87ebec68-bc6a-45d3-995b-627325637059 stored=2 left=6
+INFO     ffcore.sources:engine.py:1317 silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=1
+INFO     ffcore.knowledge.ingest:ingest.py:1324 embedding_paused document=87ebec68-bc6a-45d3-995b-627325637059 stored=2 left=4
+INFO     ffcore.sources:engine.py:1317 silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=1
+INFO     ffcore.knowledge.ingest:ingest.py:1324 embedding_paused document=87ebec68-bc6a-45d3-995b-627325637059 stored=2 left=2
+INFO     ffcore.sources:engine.py:1317 silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=1
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=87ebec68-bc6a-45d3-995b-627325637059 reused=10 embedded=2
+INFO     ffcore.sources:engine.py:1317 silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 listed=2
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=428fe2d1-aad0-4567-a90c-ce58fdf50185 reused=0 embedded=1
+INFO     ffcore.sources:engine.py:1317 silver_ner source=751f2b39-e7ff-4322-8bf2-89910d78d605 run=b0437188-0dbb-4dd4-b5f4-114ef63a2db4 stored=0 asked=0
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-18 14:32:21,876 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:23,331 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:26,641 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=EgressRequestFailed: egress_dns_failed
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:483 litellm_reconcile_failed attempts=3 error=EgressRequestFailed: egress_dns_failed
+==================================== PASSES ====================================
+_____________ test_i2_cancel_a_rebuild_with_documents_in_flight[1] _____________
+---------------------------- Captured stderr setup -----------------------------
+2026-12-18 14:32:03,169 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:03,170 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:03,502 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=242
+2026-12-18 14:32:03,506 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:03,507 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:04,003 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=307
+2026-12-18 14:32:04,006 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:04,007 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:04,494 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=351
+2026-12-18 14:32:04,498 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:04,498 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:04,873 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:04,991 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=304
+2026-12-18 14:32:05,121 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:05,127 INFO ffcore.access access method=POST path=/api/v1/projects/05d7b018-c71e-4ae0-bc4d-6a9c54099798/knowledge-bases status=201 ms=131
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=242
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=307
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=351
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=304
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/05d7b018-c71e-4ae0-bc4d-6a9c54099798/knowledge-bases status=201 ms=131
+----------------------------- Captured stdout call -----------------------------
+END {'status': 'cancelled', 'done': 1, 'failed': 0, 'finished': False} cancelled {'paylasim/a.md': ('indexed', ''), 'paylasim/b.md': ('indexed', ''), 'paylasim/c.md': ('indexed', '')}
+----------------------------- Captured stderr call -----------------------------
+2026-12-18 14:32:05,286 INFO ffcore.access access method=POST path=/api/v1/projects/05d7b018-c71e-4ae0-bc4d-6a9c54099798/data-sources status=201 ms=152
+2026-12-18 14:32:05,369 INFO ffcore.access access method=PUT path=/api/v1/projects/05d7b018-c71e-4ae0-bc4d-6a9c54099798/data-sources/29557802-1f89-440b-a1e3-56bf846871d3/acl-mappings status=200 ms=77
+2026-12-18 14:32:05,493 INFO ffcore.access access method=POST path=/api/v1/projects/05d7b018-c71e-4ae0-bc4d-6a9c54099798/data-sources/29557802-1f89-440b-a1e3-56bf846871d3/sync status=202 ms=121
+2026-12-18 14:32:05,701 INFO ffcore.sources source_raw source=29557802-1f89-440b-a1e3-56bf846871d3 run=25049bd2-0bcf-4d3d-97bd-6708b7f4c29f status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-18 14:32:05,941 INFO ffcore.knowledge.ingest gold document=41dfa3ac-6000-473b-910e-58c18cb35aa3 reused=0 embedded=1
+2026-12-18 14:32:06,019 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:06,194 INFO ffcore.knowledge.ingest gold document=c03c51fd-2138-4d2a-8884-8688454fb3ca reused=0 embedded=12
+2026-12-18 14:32:06,312 INFO ffcore.knowledge.ingest gold document=0211d1e8-b276-48cc-befc-7bf905e73f45 reused=0 embedded=1
+2026-12-18 14:32:06,320 INFO ffcore.sources silver_ner source=29557802-1f89-440b-a1e3-56bf846871d3 run=8a4947b7-8498-4e3c-9eb1-f21801d58ecd stored=0 asked=0
+2026-12-18 14:32:06,438 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:06,481 INFO ffcore.access access method=POST path=/api/v1/projects/05d7b018-c71e-4ae0-bc4d-6a9c54099798/knowledge-bases/c7f*****-****-***4-816f-306212059922/reindex status=202 ms=122
+2026-12-18 14:32:06,500 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:32:06,640 INFO ffcore.knowledge.ingest gold document=41dfa3ac-6000-473b-910e-58c18cb35aa3 reused=0 embedded=1
+2026-12-18 14:32:06,648 INFO ffcore.knowledge.ingest silver_ner kb=c7f*****-****-***4-816f-306212059922 stored=0 asked=0
+2026-12-18 14:32:06,655 INFO ffcore.knowledge.worker reindex_cancelled kb=c7f*****-****-***4-816f-306212059922 job=job-1
+2026-12-18 14:32:06,728 INFO ffcore.access access method=GET path=/api/v1/projects/05d7b018-c71e-4ae0-bc4d-6a9c54099798/knowledge-bases/c7f*****-****-***4-816f-306212059922 status=200 ms=63
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/05d7b018-c71e-4ae0-bc4d-6a9c54099798/data-sources status=201 ms=152
+INFO     ffcore.access:logging.py:263 access method=PUT path=/api/v1/projects/05d7b018-c71e-4ae0-bc4d-6a9c54099798/data-sources/29557802-1f89-440b-a1e3-56bf846871d3/acl-mappings status=200 ms=77
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/05d7b018-c71e-4ae0-bc4d-6a9c54099798/data-sources/29557802-1f89-440b-a1e3-56bf846871d3/sync status=202 ms=121
+INFO     ffcore.sources:engine.py:534 source_raw source=29557802-1f89-440b-a1e3-56bf846871d3 run=25049bd2-0bcf-4d3d-97bd-6708b7f4c29f status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=41dfa3ac-6000-473b-910e-58c18cb35aa3 reused=0 embedded=1
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=c03c51fd-2138-4d2a-8884-8688454fb3ca reused=0 embedded=12
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=0211d1e8-b276-48cc-befc-7bf905e73f45 reused=0 embedded=1
+INFO     ffcore.sources:engine.py:1317 silver_ner source=29557802-1f89-440b-a1e3-56bf846871d3 run=8a4947b7-8498-4e3c-9eb1-f21801d58ecd stored=0 asked=0
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/05d7b018-c71e-4ae0-bc4d-6a9c54099798/knowledge-bases/c7f*****-****-***4-816f-306212059922/reindex status=202 ms=122
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=41dfa3ac-6000-473b-910e-58c18cb35aa3 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:2024 silver_ner kb=c7f*****-****-***4-816f-306212059922 stored=0 asked=0
+INFO     ffcore.knowledge.worker:worker.py:168 reindex_cancelled kb=c7f*****-****-***4-816f-306212059922 job=job-1
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/05d7b018-c71e-4ae0-bc4d-6a9c54099798/knowledge-bases/c7f*****-****-***4-816f-306212059922 status=200 ms=63
+_____________ test_i2_cancel_a_rebuild_with_documents_in_flight[3] _____________
+---------------------------- Captured stderr setup -----------------------------
+2026-12-18 14:32:10,149 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:10,150 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:10,468 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=180
+2026-12-18 14:32:10,471 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:10,472 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:10,710 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=145
+2026-12-18 14:32:10,713 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:10,713 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:10,934 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=136
+2026-12-18 14:32:10,937 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:10,938 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:11,138 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=114
+2026-12-18 14:32:11,247 INFO ffcore.access access method=POST path=/api/v1/projects/00238fcd-e1c5-45e2-ab51-ccf2ab00ec67/knowledge-bases status=201 ms=103
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=180
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=145
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=136
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=114
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/00238fcd-e1c5-45e2-ab51-ccf2ab00ec67/knowledge-bases status=201 ms=103
+----------------------------- Captured stdout call -----------------------------
+END {'status': 'cancelled', 'done': 3, 'failed': 2, 'finished': False} cancelled {'paylasim/a.md': ('failed', 'run_stopped'), 'paylasim/b.md': ('indexed', ''), 'paylasim/c.md': ('failed', 'run_stopped')}
+----------------------------- Captured stderr call -----------------------------
+2026-12-18 14:32:11,355 INFO ffcore.access access method=POST path=/api/v1/projects/00238fcd-e1c5-45e2-ab51-ccf2ab00ec67/data-sources status=201 ms=100
+2026-12-18 14:32:11,436 INFO ffcore.access access method=PUT path=/api/v1/projects/00238fcd-e1c5-45e2-ab51-ccf2ab00ec67/data-sources/e7c66133-cbab-4783-9fa0-4ace5c33cb79/acl-mappings status=200 ms=77
+2026-12-18 14:32:11,508 INFO ffcore.access access method=POST path=/api/v1/projects/00238fcd-e1c5-45e2-ab51-ccf2ab00ec67/data-sources/e7c66133-cbab-4783-9fa0-4ace5c33cb79/sync status=202 ms=68
+2026-12-18 14:32:11,624 INFO ffcore.sources source_raw source=e7c66133-cbab-4783-9fa0-4ace5c33cb79 run=929441c1-5351-481b-8d98-29518362f53a status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-18 14:32:12,067 INFO ffcore.knowledge.ingest gold document=5f177759-b088-4177-93ba-5b07527459b1 reused=0 embedded=1
+2026-12-18 14:32:12,148 INFO ffcore.knowledge.ingest gold document=e071c044-056c-4670-9a2d-041b81b955d4 reused=0 embedded=12
+2026-12-18 14:32:12,189 INFO ffcore.knowledge.ingest gold document=bad20219-358c-4669-92b3-60871c0cc5bf reused=0 embedded=1
+2026-12-18 14:32:12,196 INFO ffcore.sources silver_ner source=e7c66133-cbab-4783-9fa0-4ace5c33cb79 run=60d1fc29-316d-401e-a3fe-e6afd17fa1d8 stored=0 asked=0
+2026-12-18 14:32:12,310 INFO ffcore.access access method=POST path=/api/v1/projects/00238fcd-e1c5-45e2-ab51-ccf2ab00ec67/knowledge-bases/b06cfc89-075a-4b87-9bf7-500c314ebc2a/reindex status=202 ms=86
+2026-12-18 14:32:12,323 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:32:12,510 INFO ffcore.knowledge.ingest gold document=e071c044-056c-4670-9a2d-041b81b955d4 reused=0 embedded=12
+2026-12-18 14:32:12,523 ERROR ffcore.knowledge.ingest reindex document=5f177759-b088-4177-93ba-5b07527459b1 code=run_stopped
+2026-12-18 14:32:12,529 ERROR ffcore.knowledge.ingest reindex document=bad20219-358c-4669-92b3-60871c0cc5bf code=run_stopped
+2026-12-18 14:32:12,535 INFO ffcore.knowledge.ingest silver_ner kb=b06cfc89-075a-4b87-9bf7-500c314ebc2a stored=0 asked=0
+2026-12-18 14:32:12,541 INFO ffcore.knowledge.worker reindex_cancelled kb=b06cfc89-075a-4b87-9bf7-500c314ebc2a job=job-1
+2026-12-18 14:32:12,587 INFO ffcore.access access method=GET path=/api/v1/projects/00238fcd-e1c5-45e2-ab51-ccf2ab00ec67/knowledge-bases/b06cfc89-075a-4b87-9bf7-500c314ebc2a status=200 ms=42
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/00238fcd-e1c5-45e2-ab51-ccf2ab00ec67/data-sources status=201 ms=100
+INFO     ffcore.access:logging.py:263 access method=PUT path=/api/v1/projects/00238fcd-e1c5-45e2-ab51-ccf2ab00ec67/data-sources/e7c66133-cbab-4783-9fa0-4ace5c33cb79/acl-mappings status=200 ms=77
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/00238fcd-e1c5-45e2-ab51-ccf2ab00ec67/data-sources/e7c66133-cbab-4783-9fa0-4ace5c33cb79/sync status=202 ms=68
+INFO     ffcore.sources:engine.py:534 source_raw source=e7c66133-cbab-4783-9fa0-4ace5c33cb79 run=929441c1-5351-481b-8d98-29518362f53a status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=5f177759-b088-4177-93ba-5b07527459b1 reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=e071c044-056c-4670-9a2d-041b81b955d4 reused=0 embedded=12
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=bad20219-358c-4669-92b3-60871c0cc5bf reused=0 embedded=1
+INFO     ffcore.sources:engine.py:1317 silver_ner source=e7c66133-cbab-4783-9fa0-4ace5c33cb79 run=60d1fc29-316d-401e-a3fe-e6afd17fa1d8 stored=0 asked=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/00238fcd-e1c5-45e2-ab51-ccf2ab00ec67/knowledge-bases/b06cfc89-075a-4b87-9bf7-500c314ebc2a/reindex status=202 ms=86
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=e071c044-056c-4670-9a2d-041b81b955d4 reused=0 embedded=12
+ERROR    ffcore.knowledge.ingest:ingest.py:1898 reindex document=5f177759-b088-4177-93ba-5b07527459b1 code=run_stopped
+ERROR    ffcore.knowledge.ingest:ingest.py:1898 reindex document=bad20219-358c-4669-92b3-60871c0cc5bf code=run_stopped
+INFO     ffcore.knowledge.ingest:ingest.py:2024 silver_ner kb=b06cfc89-075a-4b87-9bf7-500c314ebc2a stored=0 asked=0
+INFO     ffcore.knowledge.worker:worker.py:168 reindex_cancelled kb=b06cfc89-075a-4b87-9bf7-500c314ebc2a job=job-1
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/00238fcd-e1c5-45e2-ab51-ccf2ab00ec67/knowledge-bases/b06cfc89-075a-4b87-9bf7-500c314ebc2a status=200 ms=42
+__________________ test_i4_an_acl_change_between_slices_holds __________________
+---------------------------- Captured stderr setup -----------------------------
+2026-12-18 14:32:28,210 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:28,211 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:28,418 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=112
+2026-12-18 14:32:28,421 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:28,421 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:28,592 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=94
+2026-12-18 14:32:28,594 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:28,595 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:28,784 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=110
+2026-12-18 14:32:28,787 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:32:28,787 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:32:28,947 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=90
+2026-12-18 14:32:29,017 INFO ffcore.access access method=POST path=/api/v1/projects/31403b0a-632b-417a-8d64-d479488a274f/knowledge-bases status=201 ms=67
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=112
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=94
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=110
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=90
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/31403b0a-632b-417a-8d64-d479488a274f/knowledge-bases status=201 ms=67
+----------------------------- Captured stderr call -----------------------------
+2026-12-18 14:32:29,087 INFO ffcore.access access method=POST path=/api/v1/projects/31403b0a-632b-417a-8d64-d479488a274f/data-sources status=201 ms=66
+2026-12-18 14:32:29,134 INFO ffcore.access access method=PUT path=/api/v1/projects/31403b0a-632b-417a-8d64-d479488a274f/data-sources/a70965c5-1f86-4388-bca4-028521edf8d3/acl-mappings status=200 ms=43
+2026-12-18 14:32:29,194 INFO ffcore.access access method=POST path=/api/v1/projects/31403b0a-632b-417a-8d64-d479488a274f/data-sources/a70965c5-1f86-4388-bca4-028521edf8d3/sync status=202 ms=57
+2026-12-18 14:32:29,291 INFO ffcore.sources source_raw source=a70965c5-1f86-4388-bca4-028521edf8d3 run=4c327928-fa44-44db-803f-2d5fb74bf819 status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-18 14:32:29,390 INFO ffcore.sources silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+2026-12-18 14:32:29,397 INFO ffcore.sources source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=0
+2026-12-18 14:32:29,485 INFO ffcore.knowledge.ingest gold document=317bd2c8-a002-4d0b-a11f-2f9d51fe9349 reused=0 embedded=1
+2026-12-18 14:32:29,577 INFO ffcore.sources silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+2026-12-18 14:32:29,584 INFO ffcore.sources source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=1
+2026-12-18 14:32:29,688 INFO ffcore.knowledge.ingest embedding_paused document=493b6a6a-044d-42a3-b330-f3b36900f665 stored=2 left=10
+2026-12-18 14:32:29,691 INFO ffcore.sources silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+2026-12-18 14:32:29,697 INFO ffcore.sources source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=1
+2026-12-18 14:32:29,813 INFO ffcore.knowledge.ingest embedding_paused document=493b6a6a-044d-42a3-b330-f3b36900f665 stored=2 left=8
+2026-12-18 14:32:29,816 INFO ffcore.sources silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+2026-12-18 14:32:29,822 INFO ffcore.sources source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=1
+2026-12-18 14:32:29,930 INFO ffcore.knowledge.ingest embedding_paused document=493b6a6a-044d-42a3-b330-f3b36900f665 stored=2 left=6
+2026-12-18 14:32:29,933 INFO ffcore.sources silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+2026-12-18 14:32:29,939 INFO ffcore.sources source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=1
+2026-12-18 14:32:30,051 INFO ffcore.knowledge.ingest embedding_paused document=493b6a6a-044d-42a3-b330-f3b36900f665 stored=2 left=4
+2026-12-18 14:32:30,054 INFO ffcore.sources silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+2026-12-18 14:32:30,061 INFO ffcore.sources source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=1
+2026-12-18 14:32:30,164 INFO ffcore.knowledge.ingest embedding_paused document=493b6a6a-044d-42a3-b330-f3b36900f665 stored=2 left=2
+2026-12-18 14:32:30,168 INFO ffcore.sources silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+2026-12-18 14:32:30,179 INFO ffcore.sources source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=1
+2026-12-18 14:32:30,314 INFO ffcore.knowledge.ingest gold document=493b6a6a-044d-42a3-b330-f3b36900f665 reused=10 embedded=2
+2026-12-18 14:32:30,359 INFO ffcore.sources silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+2026-12-18 14:32:30,365 INFO ffcore.sources source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=2
+2026-12-18 14:32:30,446 INFO ffcore.knowledge.ingest gold document=5e70d600-c252-40bc-ba1b-89ce53f4f75f reused=0 embedded=1
+2026-12-18 14:32:30,454 INFO ffcore.sources silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+2026-12-18 14:32:30,541 INFO ffcore.access access method=POST path=/api/v1/projects/31403b0a-632b-417a-8d64-d479488a274f/knowledge-bases/e65d149a-54ca-439a-849d-60c7ca13cb43/search status=200 ms=72
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/31403b0a-632b-417a-8d64-d479488a274f/data-sources status=201 ms=66
+INFO     ffcore.access:logging.py:263 access method=PUT path=/api/v1/projects/31403b0a-632b-417a-8d64-d479488a274f/data-sources/a70965c5-1f86-4388-bca4-028521edf8d3/acl-mappings status=200 ms=43
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/31403b0a-632b-417a-8d64-d479488a274f/data-sources/a70965c5-1f86-4388-bca4-028521edf8d3/sync status=202 ms=57
+INFO     ffcore.sources:engine.py:534 source_raw source=a70965c5-1f86-4388-bca4-028521edf8d3 run=4c327928-fa44-44db-803f-2d5fb74bf819 status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.sources:engine.py:1317 silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=0
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=317bd2c8-a002-4d0b-a11f-2f9d51fe9349 reused=0 embedded=1
+INFO     ffcore.sources:engine.py:1317 silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=1
+INFO     ffcore.knowledge.ingest:ingest.py:1324 embedding_paused document=493b6a6a-044d-42a3-b330-f3b36900f665 stored=2 left=10
+INFO     ffcore.sources:engine.py:1317 silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=1
+INFO     ffcore.knowledge.ingest:ingest.py:1324 embedding_paused document=493b6a6a-044d-42a3-b330-f3b36900f665 stored=2 left=8
+INFO     ffcore.sources:engine.py:1317 silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=1
+INFO     ffcore.knowledge.ingest:ingest.py:1324 embedding_paused document=493b6a6a-044d-42a3-b330-f3b36900f665 stored=2 left=6
+INFO     ffcore.sources:engine.py:1317 silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=1
+INFO     ffcore.knowledge.ingest:ingest.py:1324 embedding_paused document=493b6a6a-044d-42a3-b330-f3b36900f665 stored=2 left=4
+INFO     ffcore.sources:engine.py:1317 silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=1
+INFO     ffcore.knowledge.ingest:ingest.py:1324 embedding_paused document=493b6a6a-044d-42a3-b330-f3b36900f665 stored=2 left=2
+INFO     ffcore.sources:engine.py:1317 silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=1
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=493b6a6a-044d-42a3-b330-f3b36900f665 reused=10 embedded=2
+INFO     ffcore.sources:engine.py:1317 silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+INFO     ffcore.sources:engine.py:1347 source_layer_slice source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 listed=2
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=5e70d600-c252-40bc-ba1b-89ce53f4f75f reused=0 embedded=1
+INFO     ffcore.sources:engine.py:1317 silver_ner source=a70965c5-1f86-4388-bca4-028521edf8d3 run=e483be0b-b6cf-420a-82d7-a239a9812fd1 stored=0 asked=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/31403b0a-632b-417a-8d64-d479488a274f/knowledge-bases/e65d149a-54ca-439a-849d-60c7ca13cb43/search status=200 ms=72
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-18 14:32:32,517 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:32,695 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+2026-12-18 14:32:32,876 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+---------------------------- Captured log teardown -----------------------------
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=EgressRequestFailed: egress_dns_failed
+=========================== short test summary info ============================
+PASSED tests/integration/test_r347_probe_int.py::test_i2_cancel_a_rebuild_with_documents_in_flight[1]
+PASSED tests/integration/test_r347_probe_int.py::test_i2_cancel_a_rebuild_with_documents_in_flight[3]
+PASSED tests/integration/test_r347_probe_int.py::test_i4_an_acl_change_between_slices_holds
+FAILED tests/integration/test_r347_probe_int.py::test_i1_preset_rebuild_cut_after_a_pause
+FAILED tests/integration/test_r347_probe_int.py::test_i3_truncated_flag_survives_the_pause
+2 failed, 3 passed in 67.55s (0:01:07)

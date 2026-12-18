@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+_____________ ERROR collecting tests/unit/test_347_slice_clock.py ______________
+ImportError while importing test module '/work/backend/tests/unit/test_347_slice_clock.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_347_slice_clock.py:22: in <module>
+    from ffcore.knowledge.embed_group import EmbeddingPaused, GroupEmbedClient, Later, SliceClock
+E   ImportError: cannot import name 'EmbeddingPaused' from 'ffcore.knowledge.embed_group' (/work/backend/ffcore/knowledge/embed_group.py)
+=========================== short test summary info ============================
+ERROR tests/unit/test_347_slice_clock.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 4.60s

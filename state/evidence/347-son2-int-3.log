@@ -1,0 +1,18 @@
+.......................                                                  [100%]
+=============================== warnings summary ===============================
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+tests/integration/test_320b_parallel_documents.py::test_320b_installation_shows_the_widest_active_source
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+tests/integration/test_04a_worker.py::test_04a_upload_job_runs_in_worker
+tests/integration/test_04a_worker.py::test_04a_job_for_missing_row_retries_then_fails_loud
+  /opt/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+23 passed, 8 warnings in 187.71s (0:03:07)

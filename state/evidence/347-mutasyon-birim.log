@@ -1,0 +1,49 @@
+== sinirsiz exit 1
+        """The group's request failed: the document asks alone, and that stops too."""
+FAILED tests/unit/test_347_slice_clock.py::test_347_large_documents_in_flight_stay_under_the_job_limit[3]
+FAILED tests/unit/test_347_slice_clock.py::test_347_large_documents_in_flight_stay_under_the_job_limit[1]
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_document_of_more_than_an_hour_is_finished[3]
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_document_of_more_than_an_hour_is_finished[1]
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_request_begun_just_before_the_stop_may_take_its_own_limit
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_long_conversion_leaves_the_embedding_to_the_next_slice
+FAILED tests/unit/test_347_slice_clock.py::test_347_texts_asked_alone_stop_at_the_same_time
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_slice_cannot_stop_before_it_got_anywhere
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_dead_service_does_not_go_round_for_ever
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_document_that_got_no_vector_is_seen_without_its_chunks
+10 failed, 6 passed in 2.22s
+== ilerlemesiz-durur exit 1
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_slice_cannot_stop_before_it_got_anywhere
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_dead_service_does_not_go_round_for_ever
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_document_that_got_no_vector_is_seen_without_its_chunks
+3 failed, 13 passed in 3.14s
+== tek-basina-durmaz exit 1
+FAILED tests/unit/test_347_slice_clock.py::test_347_large_documents_in_flight_stay_under_the_job_limit[3]
+FAILED tests/unit/test_347_slice_clock.py::test_347_large_documents_in_flight_stay_under_the_job_limit[1]
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_document_of_more_than_an_hour_is_finished[3]
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_document_of_more_than_an_hour_is_finished[1]
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_request_begun_just_before_the_stop_may_take_its_own_limit
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_slice_cannot_stop_before_it_got_anywhere
+6 failed, 10 passed in 3.80s
+== taze-sayilmaz exit 1
+        """The group's request failed: the document asks alone, and that stops too."""
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_long_conversion_leaves_the_embedding_to_the_next_slice
+FAILED tests/unit/test_347_slice_clock.py::test_347_texts_asked_alone_stop_at_the_same_time
+2 failed, 14 passed in 3.20s
+== kayit-ilerleme-degil exit 1
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_wait_for_the_group_before_is_not_the_document_s_time
+1 failed, 15 passed in 2.12s
+== durunca-yeni-belge exit 1
+FAILED tests/unit/test_347_slice_clock.py::test_347_large_documents_in_flight_stay_under_the_job_limit[3]
+FAILED tests/unit/test_347_slice_clock.py::test_347_large_documents_in_flight_stay_under_the_job_limit[1]
+2 failed, 14 passed in 2.52s
+== konum-tasimaz exit 1
+FAILED tests/unit/test_347_slice_clock.py::test_347_large_documents_in_flight_stay_under_the_job_limit[3]
+FAILED tests/unit/test_347_slice_clock.py::test_347_large_documents_in_flight_stay_under_the_job_limit[1]
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_document_of_more_than_an_hour_is_finished[3]
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_document_of_more_than_an_hour_is_finished[1]
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_long_conversion_leaves_the_embedding_to_the_next_slice
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_dead_service_does_not_go_round_for_ever
+6 failed, 10 passed in 3.13s
+== kilit-sayilir exit 1
+FAILED tests/unit/test_347_slice_clock.py::test_347_a_wait_for_the_group_before_is_not_the_document_s_time
+1 failed, 15 passed in 2.50s

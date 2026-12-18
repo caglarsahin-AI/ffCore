@@ -1,0 +1,924 @@
+FF.FF.FFF........................F                                       [100%]
+=================================== FAILURES ===================================
+_________ test_p1_hung_service_with_a_carried_large_document[256-900] __________
+
+clock_time = <tests.unit.test_347_slice_clock.Time object at 0x7f6fb25ee060>
+statuses = [(UUID('20ad2349-b3f2-44aa-91f6-96f0bcc0371d'), 'failed', 'embedding_failed'), (UUID('2dc4aece-02c2-4a29-9ee4-cb8618c514c7'), 'failed', 'embedding_failed')]
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+cost = 900, chunks = 256
+
+    @pytest.mark.parametrize("cost", [900, 600, 60])
+    @pytest.mark.parametrize("chunks", [256, 640, 9000])
+    def test_p1_hung_service_with_a_carried_large_document(clock_time, statuses, settings, cost, chunks):
+        client = dead(clock_time, cost)
+        work = Rebuild(clock_time, client, [chunks, 10, 10], 1, settings)
+        try:
+>           asyncio.run(work.run(limit=5))
+
+tests/unit/test_r347_probe.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.test_347_slice_clock.Rebuild object at 0x7f6fb1f829c0>
+limit = 5
+
+    async def run(self, limit=100):
+        position, documents = None, 0
+        for _ in range(limit):
+            report = await self.slice(position)
+            documents += report.documents
+            self.failed += report.failed
+            position = report.position
+            if position is None:
+                return documents
+            self.carried.append(len(ingest.read_position(position).carried))
+>       raise AssertionError(f"no end after {limit} slices")
+E       AssertionError: no end after 5 slices
+
+tests/unit/test_347_slice_clock.py:141: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ojopklfaapol texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ighafoljbfaa texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ighafoljbfaa texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ighafoljbfaa texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ighafoljbfaa texts=64 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=20ad2349-b3f2-44aa-91f6-96f0bcc0371d code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hnhaahplanak texts=10 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dilflemkfblj texts=10 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=2dc4aece-02c2-4a29-9ee4-cb8618c514c7 code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=didfplfdmkbp texts=10 error=EmbeddingFailed; each document asks alone
+_________ test_p1_hung_service_with_a_carried_large_document[256-600] __________
+
+clock_time = <tests.unit.test_347_slice_clock.Time object at 0x7f6fb1f82ed0>
+statuses = [(UUID('a0ab7d17-aae5-46e9-9001-ea999325cd72'), 'failed', 'embedding_failed'), (UUID('5ab0f65b-c13a-4942-96ad-237d7d4453b7'), 'failed', 'embedding_failed')]
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+cost = 600, chunks = 256
+
+    @pytest.mark.parametrize("cost", [900, 600, 60])
+    @pytest.mark.parametrize("chunks", [256, 640, 9000])
+    def test_p1_hung_service_with_a_carried_large_document(clock_time, statuses, settings, cost, chunks):
+        client = dead(clock_time, cost)
+        work = Rebuild(clock_time, client, [chunks, 10, 10], 1, settings)
+        try:
+>           asyncio.run(work.run(limit=5))
+
+tests/unit/test_r347_probe.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.test_347_slice_clock.Rebuild object at 0x7f6fb1f934a0>
+limit = 5
+
+    async def run(self, limit=100):
+        position, documents = None, 0
+        for _ in range(limit):
+            report = await self.slice(position)
+            documents += report.documents
+            self.failed += report.failed
+            position = report.position
+            if position is None:
+                return documents
+            self.carried.append(len(ingest.read_position(position).carried))
+>       raise AssertionError(f"no end after {limit} slices")
+E       AssertionError: no end after 5 slices
+
+tests/unit/test_347_slice_clock.py:141: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=meaaoicklijd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nmebgomhalge texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nmebgomhalge texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nmebgomhalge texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nmebgomhalge texts=64 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=a0ab7d17-aae5-46e9-9001-ea999325cd72 code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=idaipfpnfnma texts=10 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hpbaflkppjkj texts=10 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=5ab0f65b-c13a-4942-96ad-237d7d4453b7 code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dlfalgoijjjp texts=10 error=EmbeddingFailed; each document asks alone
+_________ test_p1_hung_service_with_a_carried_large_document[640-900] __________
+
+clock_time = <tests.unit.test_347_slice_clock.Time object at 0x7f6fb1fcb440>
+statuses = [(UUID('2f63adfd-4e31-4750-9075-90118087f9bf'), 'failed', 'embedding_failed'), (UUID('a228e6d8-fef4-4038-9083-d6ec99ed0a64'), 'failed', 'embedding_failed')]
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+cost = 900, chunks = 640
+
+    @pytest.mark.parametrize("cost", [900, 600, 60])
+    @pytest.mark.parametrize("chunks", [256, 640, 9000])
+    def test_p1_hung_service_with_a_carried_large_document(clock_time, statuses, settings, cost, chunks):
+        client = dead(clock_time, cost)
+        work = Rebuild(clock_time, client, [chunks, 10, 10], 1, settings)
+        try:
+>           asyncio.run(work.run(limit=5))
+
+tests/unit/test_r347_probe.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.test_347_slice_clock.Rebuild object at 0x7f6fb1f82cc0>
+limit = 5
+
+    async def run(self, limit=100):
+        position, documents = None, 0
+        for _ in range(limit):
+            report = await self.slice(position)
+            documents += report.documents
+            self.failed += report.failed
+            position = report.position
+            if position is None:
+                return documents
+            self.carried.append(len(ingest.read_position(position).carried))
+>       raise AssertionError(f"no end after {limit} slices")
+E       AssertionError: no end after 5 slices
+
+tests/unit/test_347_slice_clock.py:141: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=lgdlnhonoljj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nlohfcnpkgde texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nlohfcnpkgde texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nlohfcnpkgde texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nlohfcnpkgde texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nlohfcnpkgde texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nlohfcnpkgde texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nlohfcnpkgde texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nlohfcnpkgde texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nlohfcnpkgde texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nlohfcnpkgde texts=64 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=2f63adfd-4e31-4750-9075-90118087f9bf code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=aniabkgomolc texts=10 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=cfdgcgdhpgii texts=10 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=a228e6d8-fef4-4038-9083-d6ec99ed0a64 code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=oheeoaocjbhb texts=10 error=EmbeddingFailed; each document asks alone
+_________ test_p1_hung_service_with_a_carried_large_document[640-600] __________
+
+clock_time = <tests.unit.test_347_slice_clock.Time object at 0x7f6fb1f93da0>
+statuses = [(UUID('ccc3112f-a851-469c-9e87-66516e6eb0a5'), 'failed', 'embedding_failed'), (UUID('da589b24-4ce9-4e05-bc50-f181eadfefca'), 'failed', 'embedding_failed')]
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+cost = 600, chunks = 640
+
+    @pytest.mark.parametrize("cost", [900, 600, 60])
+    @pytest.mark.parametrize("chunks", [256, 640, 9000])
+    def test_p1_hung_service_with_a_carried_large_document(clock_time, statuses, settings, cost, chunks):
+        client = dead(clock_time, cost)
+        work = Rebuild(clock_time, client, [chunks, 10, 10], 1, settings)
+        try:
+>           asyncio.run(work.run(limit=5))
+
+tests/unit/test_r347_probe.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.test_347_slice_clock.Rebuild object at 0x7f6fb1f90ec0>
+limit = 5
+
+    async def run(self, limit=100):
+        position, documents = None, 0
+        for _ in range(limit):
+            report = await self.slice(position)
+            documents += report.documents
+            self.failed += report.failed
+            position = report.position
+            if position is None:
+                return documents
+            self.carried.append(len(ingest.read_position(position).carried))
+>       raise AssertionError(f"no end after {limit} slices")
+E       AssertionError: no end after 5 slices
+
+tests/unit/test_347_slice_clock.py:141: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jeenkfabadfc texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ibpepibplmcg texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ibpepibplmcg texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ibpepibplmcg texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ibpepibplmcg texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ibpepibplmcg texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ibpepibplmcg texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ibpepibplmcg texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ibpepibplmcg texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ibpepibplmcg texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ibpepibplmcg texts=64 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=ccc3112f-a851-469c-9e87-66516e6eb0a5 code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ikahdkcaalhi texts=10 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=leajfmggiiaa texts=10 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=da589b24-4ce9-4e05-bc50-f181eadfefca code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hgebchkblija texts=10 error=EmbeddingFailed; each document asks alone
+_________ test_p1_hung_service_with_a_carried_large_document[9000-900] _________
+
+clock_time = <tests.unit.test_347_slice_clock.Time object at 0x7f6fb1fe6ed0>
+statuses = [(UUID('b4629d1c-721d-4b7f-879d-24c9c3d8047d'), 'failed', 'embedding_failed'), (UUID('7a1f4fc6-5af3-463e-b68b-5dfff8ae9628'), 'failed', 'embedding_failed')]
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+cost = 900, chunks = 9000
+
+    @pytest.mark.parametrize("cost", [900, 600, 60])
+    @pytest.mark.parametrize("chunks", [256, 640, 9000])
+    def test_p1_hung_service_with_a_carried_large_document(clock_time, statuses, settings, cost, chunks):
+        client = dead(clock_time, cost)
+        work = Rebuild(clock_time, client, [chunks, 10, 10], 1, settings)
+        try:
+>           asyncio.run(work.run(limit=5))
+
+tests/unit/test_r347_probe.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.test_347_slice_clock.Rebuild object at 0x7f6fb1ff7f50>
+limit = 5
+
+    async def run(self, limit=100):
+        position, documents = None, 0
+        for _ in range(limit):
+            report = await self.slice(position)
+            documents += report.documents
+            self.failed += report.failed
+            position = report.position
+            if position is None:
+                return documents
+            self.carried.append(len(ingest.read_position(position).carried))
+>       raise AssertionError(f"no end after {limit} slices")
+E       AssertionError: no end after 5 slices
+
+tests/unit/test_347_slice_clock.py:141: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=homjijoobpeg texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=kjegengpdmpn texts=40 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=b4629d1c-721d-4b7f-879d-24c9c3d8047d code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=palpifjjdjgl texts=10 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=pbanmjffppgk texts=10 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=7a1f4fc6-5af3-463e-b68b-5dfff8ae9628 code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hnbfldcbdbof texts=10 error=EmbeddingFailed; each document asks alone
+_________ test_p1_hung_service_with_a_carried_large_document[9000-600] _________
+
+clock_time = <tests.unit.test_347_slice_clock.Time object at 0x7f6fb6807ad0>
+statuses = [(UUID('4036b5a0-2cdf-4f3f-aba9-f5740f1dc138'), 'failed', 'embedding_failed'), (UUID('f97d7ffe-b806-4eaa-84ce-bd601189137a'), 'failed', 'embedding_failed')]
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+cost = 600, chunks = 9000
+
+    @pytest.mark.parametrize("cost", [900, 600, 60])
+    @pytest.mark.parametrize("chunks", [256, 640, 9000])
+    def test_p1_hung_service_with_a_carried_large_document(clock_time, statuses, settings, cost, chunks):
+        client = dead(clock_time, cost)
+        work = Rebuild(clock_time, client, [chunks, 10, 10], 1, settings)
+        try:
+>           asyncio.run(work.run(limit=5))
+
+tests/unit/test_r347_probe.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.test_347_slice_clock.Rebuild object at 0x7f6fb6804aa0>
+limit = 5
+
+    async def run(self, limit=100):
+        position, documents = None, 0
+        for _ in range(limit):
+            report = await self.slice(position)
+            documents += report.documents
+            self.failed += report.failed
+            position = report.position
+            if position is None:
+                return documents
+            self.carried.append(len(ingest.read_position(position).carried))
+>       raise AssertionError(f"no end after {limit} slices")
+E       AssertionError: no end after 5 slices
+
+tests/unit/test_347_slice_clock.py:141: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dafiocmacona texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=dcicdbonicbd texts=40 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=4036b5a0-2cdf-4f3f-aba9-f5740f1dc138 code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jpfeoiemdfbf texts=10 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=chbaodpjopgk texts=10 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=f97d7ffe-b806-4eaa-84ce-bd601189137a code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ilcdlpdhcmca texts=10 error=EmbeddingFailed; each document asks alone
+_________ test_p1_hung_service_with_a_carried_large_document[9000-60] __________
+
+clock_time = <tests.unit.test_347_slice_clock.Time object at 0x7f6fb1cdcb00>
+statuses = [(UUID('d8da2f83-3766-4a26-8d14-f71e8d41b0c4'), 'failed', 'embedding_failed'), (UUID('06f93cee-87b2-49da-aa61-d777144f4407'), 'failed', 'embedding_failed'), (UUID('676560bb-231a-4fa8-a677-bcea85bef085'), 'failed', 'embedding_failed')]
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+cost = 60, chunks = 9000
+
+    @pytest.mark.parametrize("cost", [900, 600, 60])
+    @pytest.mark.parametrize("chunks", [256, 640, 9000])
+    def test_p1_hung_service_with_a_carried_large_document(clock_time, statuses, settings, cost, chunks):
+        client = dead(clock_time, cost)
+        work = Rebuild(clock_time, client, [chunks, 10, 10], 1, settings)
+        try:
+            asyncio.run(work.run(limit=5))
+        except ingest.ReindexStopped:
+            pass
+        print("SLICES", cost, chunks, work.seconds, len(client.requests))
+>       assert max(work.seconds) < jobs.INGEST_JOB_TIMEOUT_S
+E       assert 8520.0 < 3600
+E        +  where 8520.0 = max([600.0, 8520.0, 240.0])
+E        +    where [600.0, 8520.0, 240.0] = <tests.unit.test_347_slice_clock.Rebuild object at 0x7f6fb1cdd2e0>.seconds
+E        +  and   3600 = jobs.INGEST_JOB_TIMEOUT_S
+
+tests/unit/test_r347_probe.py:37: AssertionError
+----------------------------- Captured stdout call -----------------------------
+SLICES 60 9000 [600.0, 8520.0, 240.0] 156
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=oepmoaaipmjp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=oepmoaaipmjp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=oepmoaaipmjp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=oepmoaaipmjp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=oepmoaaipmjp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=oepmoaaipmjp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=oepmoaaipmjp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=oepmoaaipmjp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=oepmoaaipmjp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=oepmoaaipmjp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=jilligdnhphj texts=40 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=d8da2f83-3766-4a26-8d14-f71e8d41b0c4 code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hmldabdcdgap texts=10 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=06f93cee-87b2-49da-aa61-d777144f4407 code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=djabjebiacmo texts=10 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=676560bb-231a-4fa8-a677-bcea85bef085 code=embedding_failed error=EmbeddingFailed
+___________________ test_p3_cancel_with_documents_in_flight ____________________
+
+settings = Settings(deploy_profile='llmaas', inference_backend=None, offline=False, database_url=None, service_token=SecretStr('*...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    def test_p3_cancel_with_documents_in_flight(settings):
+        """A reader that raises again from `abandon`'s on_progress: is every item in flight ended?"""
+        ended = []
+        group = GroupEmbedClient(SimpleNamespace(model="m"), settings)
+    
+        async def record(key, outcome):
+            raise RuntimeError("cancelled")
+    
+        async def abandon(key, later):
+            ended.append(key)
+            raise RuntimeError("cancelled")  # tracker.progress -> write -> check
+    
+        window = Window(group, record, abandon, width=3)
+    
+        async def call(key):
+            if key == 0:
+                return embed_group.Outcome(result=None)
+            await asyncio.sleep(0.01 * key)
+            return embed_group.Outcome(result=Later(uuid.uuid4(), ["t"], embed_group._nothing))
+    
+        async def go():
+            runner = window.runner([0, 1, 2], call, lane=lambda _: ("s", 3))
+            with pytest.raises(RuntimeError):
+                async with runner:
+                    await window.take(runner)
+    
+        asyncio.run(go())
+>       assert ended == [1, 2]
+E       assert [1] == [1, 2]
+E         
+E         Right contains one more item: 2
+E         Use -v to get more diff
+
+tests/unit/test_r347_probe.py:84: AssertionError
+==================================== PASSES ====================================
+__________ test_p1_hung_service_with_a_carried_large_document[256-60] __________
+----------------------------- Captured stdout call -----------------------------
+SLICES 60 256 [300.0, 240.0] 9
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=iiegeeaocafh texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=iiegeeaocafh texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=iiegeeaocafh texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=iiegeeaocafh texts=64 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=f74948dc-d823-4480-a234-e1310b97732c code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=pjfdogdinnif texts=10 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=98f23d75-846f-45b9-a422-7ee9af9d4fa3 code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=cobbogneednf texts=10 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=284697b7-d2e1-47a9-bf68-82c5582dcc03 code=embedding_failed error=EmbeddingFailed
+__________ test_p1_hung_service_with_a_carried_large_document[640-60] __________
+----------------------------- Captured stdout call -----------------------------
+SLICES 60 640 [600.0, 660.0, 240.0] 25
+------------------------------ Captured log call -------------------------------
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nbdpkljjlkdp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nbdpkljjlkdp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nbdpkljjlkdp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nbdpkljjlkdp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nbdpkljjlkdp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nbdpkljjlkdp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nbdpkljjlkdp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nbdpkljjlkdp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nbdpkljjlkdp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nbdpkljjlkdp texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hgadfhgekepl texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hgadfhgekepl texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hgadfhgekepl texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hgadfhgekepl texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hgadfhgekepl texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hgadfhgekepl texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hgadfhgekepl texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hgadfhgekepl texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hgadfhgekepl texts=64 error=EmbeddingFailed; each document asks alone
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=hgadfhgekepl texts=64 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=e802fcdf-21f4-4032-99ba-1f8e45e8b1cf code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=ieioonmblleh texts=10 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=13dd436d-bcf3-45e0-b0f8-37e0147f1b8f code=embedding_failed error=EmbeddingFailed
+WARNING  ffcore.knowledge.ingest:embed_group.py:150 embed_group_failed group=nlbelcdalhai texts=10 error=EmbeddingFailed; each document asks alone
+ERROR    ffcore.knowledge.ingest:ingest.py:1877 reindex document=0ba92d9a-677e-4b5e-9b4b-48105e833303 code=embedding_failed error=EmbeddingFailed
+=========================== short test summary info ============================
+PASSED tests/unit/test_r347_probe.py::test_p1_hung_service_with_a_carried_large_document[256-60]
+PASSED tests/unit/test_r347_probe.py::test_p1_hung_service_with_a_carried_large_document[640-60]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[0-1]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[0-3]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[1-1]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[1-3]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[2-1]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[2-3]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[3-1]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[3-3]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[4-1]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[4-3]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[5-1]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[5-3]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[6-1]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[6-3]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[7-1]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[7-3]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[8-1]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[8-3]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[9-1]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[9-3]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[10-1]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[10-3]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[11-1]
+PASSED tests/unit/test_r347_probe.py::test_p2_random_rebuilds_same_result[11-3]
+FAILED tests/unit/test_r347_probe.py::test_p1_hung_service_with_a_carried_large_document[256-900]
+FAILED tests/unit/test_r347_probe.py::test_p1_hung_service_with_a_carried_large_document[256-600]
+FAILED tests/unit/test_r347_probe.py::test_p1_hung_service_with_a_carried_large_document[640-900]
+FAILED tests/unit/test_r347_probe.py::test_p1_hung_service_with_a_carried_large_document[640-600]
+FAILED tests/unit/test_r347_probe.py::test_p1_hung_service_with_a_carried_large_document[9000-900]
+FAILED tests/unit/test_r347_probe.py::test_p1_hung_service_with_a_carried_large_document[9000-600]
+FAILED tests/unit/test_r347_probe.py::test_p1_hung_service_with_a_carried_large_document[9000-60]
+FAILED tests/unit/test_r347_probe.py::test_p3_cancel_with_documents_in_flight
+8 failed, 26 passed in 16.73s

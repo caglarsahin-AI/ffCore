@@ -465,3 +465,7 @@ Rapor `state/reviews/347-r2.md`; yalnız fark okundu, hiçbir şey koşulmadı.
 - MAJOR-1 ve MINOR-1 kapandı. En kötü embedding süresi silver ve gold'da 2.400 s (paralel 1 ve 3), yüklemede 1.500 s; sonsuz duraklama yok.
 - **MINOR (0.2.6'dan beri, okumayla):** `PRESET` rebuild'i duraklamadan önce, embedding sürerken kesilirse belge yine `gated` kalabilir. FOLLOWUP-348'e eklenmesi önerilir, merge'i bekletmez.
 - Süren `347-son-*` koşularının sonucu bu onayın içinde değil.
+
+### R-347-0005 · 2026-12-18 18:03 · → koordinator · REVIEW-SONUC
+Paket: 347 · Cevap: R-347-0004 · SHA: da478b49b58062a03dadecd98299254c11eafa41 · Sonuc: ONAY · Bulgu: B0 M0 m1 N0
+r2 eki: `c2c3ea5f..da478b49` farkı davranışı değiştirmiyor, onay bu uca taşındı. Koşu yok. MINOR r2'deki ile aynı.

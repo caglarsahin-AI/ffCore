@@ -1,0 +1,197 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_347_a_preset_rebuild_cut_after_a_pause_finds_the_document_again[False] __
+
+w = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...t_0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_347_a_preset_rebuild_cut_0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e0aa7e0419c3) at 0x7f77d51f45f0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7798367470>
+uploaded = False
+
+    @pytest.mark.parametrize("uploaded", [False, True])
+    def test_347_a_preset_rebuild_cut_after_a_pause_finds_the_document_again(
+        w, pg, monkeypatch, uploaded
+    ):
+        """R-347-0001 MINOR-1: the preset selects by the problem, and the paused document has it no
+        more. A new version that waits for its own job meanwhile (`uploaded`) is left to that job."""
+        loaded(w, monkeypatch)
+        forget(w, pg)
+        pg.execute(
+            "UPDATE documents SET status = 'timeout' WHERE kb_id = %s AND filename LIKE '%%b.md'",
+            (w["kb"],),
+        )
+        work = RebuildJobs(w, "silver")
+        (job,) = work.redis.jobs
+        work.redis.jobs[0] = (*job[:3], (w["kb"], "silver", True, False, "timeout"))
+        cut_after_the_pause(w, monkeypatch, lambda: work.work(work.redis.jobs[0]))
+        assert large_status(pg, w) in HALF
+        if uploaded:
+            pg.execute(
+                "UPDATE documents SET status = 'pending' WHERE kb_id = %s AND filename LIKE '%%b.md'",
+                (w["kb"],),
+            )
+        work.rest()
+        record = work.record
+        assert (record["status"], record["failed"]) == ("completed", 0)
+>       assert record["documents"] == record["done"] == (0 if uploaded else 1)
+E       assert 0 == 1
+
+tests/integration/test_347_long_embedding.py:493: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-18 14:44:20,465 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:44:20,466 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:44:21,180 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=199
+2026-12-18 14:44:21,184 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:44:21,184 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:44:21,399 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=128
+2026-12-18 14:44:21,401 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:44:21,402 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:44:21,569 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=94
+2026-12-18 14:44:21,571 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:44:21,571 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:44:21,741 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=90
+2026-12-18 14:44:22,013 INFO ffcore.access access method=POST path=/api/v1/projects/3e320fb2-33ad-45aa-bcd7-ed5f8ba066ac/knowledge-bases status=201 ms=269
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=199
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=128
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=94
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=90
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3e320fb2-33ad-45aa-bcd7-ed5f8ba066ac/knowledge-bases status=201 ms=269
+----------------------------- Captured stderr call -----------------------------
+2026-12-18 14:44:22,400 INFO ffcore.access access method=POST path=/api/v1/projects/3e320fb2-33ad-45aa-bcd7-ed5f8ba066ac/data-sources status=201 ms=382
+2026-12-18 14:44:22,455 INFO ffcore.access access method=PUT path=/api/v1/projects/3e320fb2-33ad-45aa-bcd7-ed5f8ba066ac/data-sources/30a0e35f-4426-44e1-942d-d617ccc0292f/acl-mappings status=200 ms=52
+2026-12-18 14:44:22,524 INFO ffcore.access access method=POST path=/api/v1/projects/3e320fb2-33ad-45aa-bcd7-ed5f8ba066ac/data-sources/30a0e35f-4426-44e1-942d-d617ccc0292f/sync status=202 ms=65
+2026-12-18 14:44:22,657 INFO ffcore.sources source_raw source=30a0e35f-4426-44e1-942d-d617ccc0292f run=39a84262-14af-4317-b47e-35ddf39073ef status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-18 14:44:22,780 INFO ffcore.knowledge.ingest gold document=3c2ae6cb-fb06-4730-bc15-77c8c2aa422c reused=0 embedded=1
+2026-12-18 14:44:22,914 INFO ffcore.knowledge.ingest gold document=9d6c5af9-befe-4e10-ad46-17a9d8427c4f reused=0 embedded=12
+2026-12-18 14:44:22,976 INFO ffcore.knowledge.ingest gold document=ec12c2fe-b85b-4c26-8c1d-06d6e7d04325 reused=0 embedded=1
+2026-12-18 14:44:22,982 INFO ffcore.sources silver_ner source=30a0e35f-4426-44e1-942d-d617ccc0292f run=9a92f976-7425-4c4c-b002-fb9576461f73 stored=0 asked=0
+2026-12-18 14:44:23,077 INFO ffcore.access access method=POST path=/api/v1/projects/3e320fb2-33ad-45aa-bcd7-ed5f8ba066ac/knowledge-bases/d3361f80-b0da-44cc-b112-172ddc71d129/reindex status=202 ms=73
+2026-12-18 14:44:23,093 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:44:23,169 INFO ffcore.knowledge.ingest silver_ner kb=d3361f80-b0da-44cc-b112-172ddc71d129 stored=0 asked=0
+2026-12-18 14:44:23,191 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:44:23,213 INFO ffcore.knowledge.ingest silver_ner kb=d3361f80-b0da-44cc-b112-172ddc71d129 stored=0 asked=0
+2026-12-18 14:44:23,266 INFO ffcore.access access method=GET path=/api/v1/projects/3e320fb2-33ad-45aa-bcd7-ed5f8ba066ac/knowledge-bases/d3361f80-b0da-44cc-b112-172ddc71d129 status=200 ms=44
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3e320fb2-33ad-45aa-bcd7-ed5f8ba066ac/data-sources status=201 ms=382
+INFO     ffcore.access:logging.py:263 access method=PUT path=/api/v1/projects/3e320fb2-33ad-45aa-bcd7-ed5f8ba066ac/data-sources/30a0e35f-4426-44e1-942d-d617ccc0292f/acl-mappings status=200 ms=52
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3e320fb2-33ad-45aa-bcd7-ed5f8ba066ac/data-sources/30a0e35f-4426-44e1-942d-d617ccc0292f/sync status=202 ms=65
+INFO     ffcore.sources:engine.py:534 source_raw source=30a0e35f-4426-44e1-942d-d617ccc0292f run=39a84262-14af-4317-b47e-35ddf39073ef status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=3c2ae6cb-fb06-4730-bc15-77c8c2aa422c reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=9d6c5af9-befe-4e10-ad46-17a9d8427c4f reused=0 embedded=12
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=ec12c2fe-b85b-4c26-8c1d-06d6e7d04325 reused=0 embedded=1
+INFO     ffcore.sources:engine.py:1317 silver_ner source=30a0e35f-4426-44e1-942d-d617ccc0292f run=9a92f976-7425-4c4c-b002-fb9576461f73 stored=0 asked=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/3e320fb2-33ad-45aa-bcd7-ed5f8ba066ac/knowledge-bases/d3361f80-b0da-44cc-b112-172ddc71d129/reindex status=202 ms=73
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+INFO     ffcore.knowledge.ingest:ingest.py:2022 silver_ner kb=d3361f80-b0da-44cc-b112-172ddc71d129 stored=0 asked=0
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+INFO     ffcore.knowledge.ingest:ingest.py:2022 silver_ner kb=d3361f80-b0da-44cc-b112-172ddc71d129 stored=0 asked=0
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/3e320fb2-33ad-45aa-bcd7-ed5f8ba066ac/knowledge-bases/d3361f80-b0da-44cc-b112-172ddc71d129 status=200 ms=44
+__ test_347_a_preset_rebuild_cut_after_a_pause_finds_the_document_again[True] __
+
+w = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...t_1/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_347_a_preset_rebuild_cut_1/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_e0aa7e0419c3) at 0x7f779838c050>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f77607ec380>
+uploaded = True
+
+    @pytest.mark.parametrize("uploaded", [False, True])
+    def test_347_a_preset_rebuild_cut_after_a_pause_finds_the_document_again(
+        w, pg, monkeypatch, uploaded
+    ):
+        """R-347-0001 MINOR-1: the preset selects by the problem, and the paused document has it no
+        more. A new version that waits for its own job meanwhile (`uploaded`) is left to that job."""
+        loaded(w, monkeypatch)
+        forget(w, pg)
+        pg.execute(
+            "UPDATE documents SET status = 'timeout' WHERE kb_id = %s AND filename LIKE '%%b.md'",
+            (w["kb"],),
+        )
+        work = RebuildJobs(w, "silver")
+        (job,) = work.redis.jobs
+        work.redis.jobs[0] = (*job[:3], (w["kb"], "silver", True, False, "timeout"))
+        cut_after_the_pause(w, monkeypatch, lambda: work.work(work.redis.jobs[0]))
+        assert large_status(pg, w) in HALF
+        if uploaded:
+            pg.execute(
+                "UPDATE documents SET status = 'pending' WHERE kb_id = %s AND filename LIKE '%%b.md'",
+                (w["kb"],),
+            )
+        work.rest()
+        record = work.record
+        assert (record["status"], record["failed"]) == ("completed", 0)
+        assert record["documents"] == record["done"] == (0 if uploaded else 1)
+        assert large_status(pg, w) == ("pending" if uploaded else "indexed")
+>       assert w["converted"]["b.md"] == 1  # its silver is not made again
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 == 1
+
+tests/integration/test_347_long_embedding.py:495: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-18 14:44:29,801 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:44:29,801 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:44:29,974 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=105
+2026-12-18 14:44:29,977 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:44:29,977 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:44:30,135 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=94
+2026-12-18 14:44:30,138 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:44:30,138 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:44:30,305 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=94
+2026-12-18 14:44:30,307 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:44:30,307 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:44:30,467 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=90
+2026-12-18 14:44:30,535 INFO ffcore.access access method=POST path=/api/v1/projects/74c557c2-260e-48dd-bc03-33a1036b9128/knowledge-bases status=201 ms=65
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=105
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=94
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=94
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=90
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/74c557c2-260e-48dd-bc03-33a1036b9128/knowledge-bases status=201 ms=65
+----------------------------- Captured stderr call -----------------------------
+2026-12-18 14:44:30,609 INFO ffcore.access access method=POST path=/api/v1/projects/74c557c2-260e-48dd-bc03-33a1036b9128/data-sources status=201 ms=68
+2026-12-18 14:44:30,683 INFO ffcore.access access method=PUT path=/api/v1/projects/74c557c2-260e-48dd-bc03-33a1036b9128/data-sources/c57266a2-a7c0-492b-b921-538027fa72ec/acl-mappings status=200 ms=68
+2026-12-18 14:44:30,766 INFO ffcore.access access method=POST path=/api/v1/projects/74c557c2-260e-48dd-bc03-33a1036b9128/data-sources/c57266a2-a7c0-492b-b921-538027fa72ec/sync status=202 ms=79
+2026-12-18 14:44:30,863 INFO ffcore.sources source_raw source=c57266a2-a7c0-492b-b921-538027fa72ec run=cc40a13f-d921-4b8e-8dee-486ca9dfd348 status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-18 14:44:30,980 INFO ffcore.knowledge.ingest gold document=30b0b7ef-8d47-4dc7-b57d-89e1e9d0548d reused=0 embedded=1
+2026-12-18 14:44:31,128 INFO ffcore.knowledge.ingest gold document=137fe32e-7b02-42ba-ad8c-1dedfcb76933 reused=0 embedded=12
+2026-12-18 14:44:31,209 INFO ffcore.knowledge.ingest gold document=72c83394-31d7-4a6d-8bf8-1d84237d3c41 reused=0 embedded=1
+2026-12-18 14:44:31,218 INFO ffcore.sources silver_ner source=c57266a2-a7c0-492b-b921-538027fa72ec run=63a2d40a-c456-4ebb-8a48-8aa6483a36a5 stored=0 asked=0
+2026-12-18 14:44:31,312 INFO ffcore.access access method=POST path=/api/v1/projects/74c557c2-260e-48dd-bc03-33a1036b9128/knowledge-bases/047dbc51-a2ef-431b-94cc-fc94bc0259d1/reindex status=202 ms=69
+2026-12-18 14:44:31,327 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:44:31,402 INFO ffcore.knowledge.ingest silver_ner kb=047dbc51-a2ef-431b-94cc-fc94bc0259d1 stored=0 asked=0
+2026-12-18 14:44:31,426 ERROR ffcore.knowledge.name_masking ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+2026-12-18 14:44:31,447 INFO ffcore.knowledge.ingest silver_ner kb=047dbc51-a2ef-431b-94cc-fc94bc0259d1 stored=0 asked=0
+2026-12-18 14:44:31,507 INFO ffcore.access access method=GET path=/api/v1/projects/74c557c2-260e-48dd-bc03-33a1036b9128/knowledge-bases/047dbc51-a2ef-431b-94cc-fc94bc0259d1 status=200 ms=49
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/74c557c2-260e-48dd-bc03-33a1036b9128/data-sources status=201 ms=68
+INFO     ffcore.access:logging.py:263 access method=PUT path=/api/v1/projects/74c557c2-260e-48dd-bc03-33a1036b9128/data-sources/c57266a2-a7c0-492b-b921-538027fa72ec/acl-mappings status=200 ms=68
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/74c557c2-260e-48dd-bc03-33a1036b9128/data-sources/c57266a2-a7c0-492b-b921-538027fa72ec/sync status=202 ms=79
+INFO     ffcore.sources:engine.py:534 source_raw source=c57266a2-a7c0-492b-b921-538027fa72ec run=cc40a13f-d921-4b8e-8dee-486ca9dfd348 status=completed listed=3 added=3 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=30b0b7ef-8d47-4dc7-b57d-89e1e9d0548d reused=0 embedded=1
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=137fe32e-7b02-42ba-ad8c-1dedfcb76933 reused=0 embedded=12
+INFO     ffcore.knowledge.ingest:ingest.py:1379 gold document=72c83394-31d7-4a6d-8bf8-1d84237d3c41 reused=0 embedded=1
+INFO     ffcore.sources:engine.py:1317 silver_ner source=c57266a2-a7c0-492b-b921-538027fa72ec run=63a2d40a-c456-4ebb-8a48-8aa6483a36a5 stored=0 asked=0
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/74c557c2-260e-48dd-bc03-33a1036b9128/knowledge-bases/047dbc51-a2ef-431b-94cc-fc94bc0259d1/reindex status=202 ms=69
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+INFO     ffcore.knowledge.ingest:ingest.py:2022 silver_ner kb=047dbc51-a2ef-431b-94cc-fc94bc0259d1 stored=0 asked=0
+ERROR    ffcore.knowledge.name_masking:name_masking.py:98 ingest_name_masking_mismatch check failed service=ingest-worker error=AttributeError
+INFO     ffcore.knowledge.ingest:ingest.py:2022 silver_ner kb=047dbc51-a2ef-431b-94cc-fc94bc0259d1 stored=0 asked=0
+INFO     ffcore.access:logging.py:263 access method=GET path=/api/v1/projects/74c557c2-260e-48dd-bc03-33a1036b9128/knowledge-bases/047dbc51-a2ef-431b-94cc-fc94bc0259d1 status=200 ms=49
+=========================== short test summary info ============================
+FAILED tests/integration/test_347_long_embedding.py::test_347_a_preset_rebuild_cut_after_a_pause_finds_the_document_again[False]
+FAILED tests/integration/test_347_long_embedding.py::test_347_a_preset_rebuild_cut_after_a_pause_finds_the_document_again[True]
+2 failed, 1 passed in 42.34s

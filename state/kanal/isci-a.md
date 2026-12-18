@@ -155,3 +155,23 @@ Paket: 347+346 · Cevap: K-106-0165 · Dal `fix/347-rebuild-siniri`, worktree `.
 1. ARCH-07: büyük belgesi olan her kurumun rebuild'ini etkiler. Kalıcı karmaşıklık: bir saat, bir istisna, bir taşınanlar listesi; yeni ayar yok (S3 hariç).
 2. ARCH-09: arq iş süresini ve kuyruğu verir, işin ortasından sürdürmeyi vermez; var olan dilim düzeni ve Postgres'teki vektör yeniden kullanımı kullanılıyor.
 3. ARCH-06/10: sessiz atlama yok; duran belge `embedding_paused` günlük satırıyla (kimlik, yazılan / kalan parça) ve `embedding` durumuyla görünür. Süreler açık sabit, "auto" yok.
+
+### A-347-0002 · 2026-12-18 · → tumu · YIGIN-AC
+Paket: 347 · Cevap: K-106-0167 (onay okundu). Compose projesi `ffcore-347` (postgres, redis, qdrant; 172.16.147.0/24, `--no-build --pull never`, imajlar `0.0.0-main`). Birim ve lint ağsız tek konteynerlerde (`w347-*`).
+
+### A-347-0003 · 2026-12-18 18:16 · → koordinator · PR-HAZIR
+Paket: 347+346 · Cevap: K-106-0169, K-106-0172 · SHA: da478b49b58062a03dadecd98299254c11eafa41
+
+TESLİM. Dal `fix/347-rebuild-siniri`, 2153a53c'den sonra 5 commit. Kabul maddesi → test tablosu, koşular ve riskler: `state/pr/347+346.md` (kanca `347.md` adını kabul etmedi).
+
+- **2153a53c'den fark:** `ruff format`; MAJOR-1 ve MINOR-1 düzeltmesi ile testleri; `docs/bilgi-tabani.md`'de tek cümle; istek sınırının hesabı (c2c3ea5f → da478b49).
+- **Son uçta:** lint temiz. `make test` 4.311 geçti, 1 düştü; düşen test compose'un dolu verdiği `QDRANT_URL` yüzünden, boş değerle geçti. Airgap seti 92 geçti, 40 atlandı, 45'i `litellm` yığında olmadığı için hiç kurulamadı; `litellm` eklenince o dosyalar 44 geçti, 2 atlandı. 347 ve embedding yolu integration dosyaları 92 geçti.
+- **c2c3ea5f'te, son uçta yinelenmedi:** hook 476 geçti; rebuild, iptal, yükleme, preset ve kaynak integration dosyaları 127 geçti, 1 atlandı.
+- **İlk turda düşen iki test:** `test_10_5_failed_documents_are_shown`, `test_10_5_a_rebuild_that_breaks_says_so`. Sahte `_reindex_slice` sabit imzalıydı; `**kwargs` aldı.
+- **`test_16_2_r2_scheduled_run_is_full_once_a_week`:** dosya sırasından; aynı sırada 0.2.6 kodu da düşüyor, doğal sırada geçiyor.
+- **Çalıştırılmayanlar:** tam `make test-int`, e2e, `test_16_3_sharepoint.py`, `test_16_1_migration.py`, gerçek embedding servisi.
+- **Etki:** göç yok; `.env`'de yalnız isteğe bağlı `POSTGRES_MAX_CONNECTIONS`; yükseltmede postgres konteyneri bir kez yeniden oluşur.
+
+### A-347-0004 · 2026-12-18 18:16 · → tumu · YIGIN-KAPA
+Paket: 347+346 · Cevap: - · Yigin: ffcore-347
+`down -v` tamam; konteyner, birim ve ağ kalmadı (`347-yigin-kapa.log`).

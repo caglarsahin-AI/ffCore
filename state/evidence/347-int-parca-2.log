@@ -1,0 +1,104 @@
+........................................................................ [ 54%]
+.................s........................................F..            [100%]
+=================================== FAILURES ===================================
+________________ test_16_2_r2_scheduled_run_is_full_once_a_week ________________
+
+src_world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...s_0/sources'), 'root': PosixPath('/tmp/pytest-of-root/pytest-0/test_16_2_r2_scheduled_run_is_0/sources/paylasim'), ...}
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_d2c023983673) at 0x7fd60e63ef30>
+
+    def test_16_2_r2_scheduled_run_is_full_once_a_week(src_world, pg):
+        w = src_world
+        write_tree(w["root"], {"a.md": "# A\n\nmetin"})
+        source = create_fs_source(w, schedule={"kind": "daily", "at": "02:00"})
+        sync(w, source["id"], mode="full")
+        drain(w)
+        now = datetime.now(UTC).replace(hour=2, minute=0, second=30, microsecond=0)
+    
+        def last_full_ended(days):
+            pg.execute(
+                "UPDATE sync_runs SET started_at = %s, ended_at = %s WHERE data_source_id = %s",
+                (now - timedelta(days=days), now - timedelta(days=days), source["id"]),
+            )
+    
+        def scheduled_mode():
+            result, queue = _tick(w, now)
+            assert len(result["started"]) == 1, result
+            (_, run_id) = queue.jobs[0]
+            mode = pg.execute("SELECT mode FROM sync_runs WHERE id = %s", (run_id,)).fetchone()[0]
+            pg.execute("DELETE FROM sync_runs WHERE id = %s", (uuid.UUID(run_id),))  # never ran
+            return mode
+    
+        last_full_ended(8)
+>       assert scheduled_mode() == "full"
+               ^^^^^^^^^^^^^^^^
+
+tests/integration/test_16_2_r2.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scheduled_mode():
+        result, queue = _tick(w, now)
+>       assert len(result["started"]) == 1, result
+E       AssertionError: {'abandoned': 0, 'started': ['014cd3ac-0db8-4ea6-a515-49e4f1f56230', '2cb1f495-646a-4acb-88ad-6467b7c9a606', 'e7441a3d...6acf9937-0259-4959-82e7-238cc33c5057', 'b0651c95-d318-4520-9b01-011a970f0dc5', 'feba545b-a13f-4f01-9f07-b9f1173312c2']}
+E       assert 4 == 1
+E        +  where 4 = len(['014cd3ac-0db8-4ea6-a515-49e4f1f56230', '2cb1f495-646a-4acb-88ad-6467b7c9a606', 'e7441a3d-3b3d-4054-ac29-265be1c14847', '868f55c5-0c52-4e33-9e9b-5fb58cff1631'])
+
+tests/integration/test_16_2_r2.py:93: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-18 14:23:01,044 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:23:01,045 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:23:01,251 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=127
+2026-12-18 14:23:01,254 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:23:01,254 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:23:01,446 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=112
+2026-12-18 14:23:01,449 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:23:01,450 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:23:01,623 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=111
+2026-12-18 14:23:01,626 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-18 14:23:01,627 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-18 14:23:01,788 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=93
+2026-12-18 14:23:01,856 INFO ffcore.access access method=POST path=/api/v1/projects/acc38298-37ea-4fce-b8c4-0ca8bef1d31b/knowledge-bases status=201 ms=63
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=127
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=112
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=111
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=93
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/acc38298-37ea-4fce-b8c4-0ca8bef1d31b/knowledge-bases status=201 ms=63
+----------------------------- Captured stderr call -----------------------------
+2026-12-18 14:23:01,943 INFO ffcore.access access method=POST path=/api/v1/projects/acc38298-37ea-4fce-b8c4-0ca8bef1d31b/data-sources status=201 ms=82
+2026-12-18 14:23:02,044 INFO ffcore.access access method=POST path=/api/v1/projects/acc38298-37ea-4fce-b8c4-0ca8bef1d31b/data-sources/9476994a-fd40-44ce-aae0-e6a2cfb5e932/sync status=202 ms=96
+2026-12-18 14:23:02,142 INFO ffcore.sources source_raw source=9476994a-fd40-44ce-aae0-e6a2cfb5e932 run=b5aebd84-ddee-4137-82df-106e36fba909 status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+2026-12-18 14:23:02,233 INFO ffcore.sources silver_ner source=9476994a-fd40-44ce-aae0-e6a2cfb5e932 run=cc0af2fa-20e5-4793-958e-d6f575394522 stored=0 asked=0
+2026-12-18 14:23:02,315 WARNING ffcore.sources.scheduler source_schedule_stopped reason=source_auth_failed sources=0ca29a36-8948-4ecb-a568-ac6a0db43212,2c467731-0b4f-4462-84ff-dc5ad2c6546a,6acf9937-0259-4959-82e7-238cc33c5057,b0651c95-d318-4520-9b01-011a970f0dc5,feba545b-a13f-4f01-9f07-b9f1173312c2
+2026-12-18 14:23:02,315 INFO ffcore.sources.scheduler source_tick abandoned=0 started=4
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/acc38298-37ea-4fce-b8c4-0ca8bef1d31b/data-sources status=201 ms=82
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/acc38298-37ea-4fce-b8c4-0ca8bef1d31b/data-sources/9476994a-fd40-44ce-aae0-e6a2cfb5e932/sync status=202 ms=96
+INFO     ffcore.sources:engine.py:534 source_raw source=9476994a-fd40-44ce-aae0-e6a2cfb5e932 run=b5aebd84-ddee-4137-82df-106e36fba909 status=completed listed=1 added=1 updated=0 unchanged=0 deleted=0 skipped=0 errors=0 prune=none
+INFO     ffcore.sources:engine.py:1317 silver_ner source=9476994a-fd40-44ce-aae0-e6a2cfb5e932 run=cc0af2fa-20e5-4793-958e-d6f575394522 stored=0 asked=0
+WARNING  ffcore.sources.scheduler:scheduler.py:199 source_schedule_stopped reason=source_auth_failed sources=0ca29a36-8948-4ecb-a568-ac6a0db43212,2c467731-0b4f-4462-84ff-dc5ad2c6546a,6acf9937-0259-4959-82e7-238cc33c5057,b0651c95-d318-4520-9b01-011a970f0dc5,feba545b-a13f-4f01-9f07-b9f1173312c2
+INFO     ffcore.sources.scheduler:scheduler.py:203 source_tick abandoned=0 started=4
+=============================== warnings summary ===============================
+tests/integration/test_16_1_api.py: 21 warnings
+tests/integration/test_16_5_minutes_schedule.py: 119 warnings
+tests/integration/test_16_2_r2.py: 2 warnings
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+tests/integration/test_04a_worker.py::test_04a_upload_job_runs_in_worker
+tests/integration/test_04a_worker.py::test_04a_job_for_missing_row_retries_then_fails_loud
+  /opt/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_16_2_r2.py::test_16_2_r2_scheduled_run_is_full_once_a_week
+SKIPPED [1] tests/integration/test_04a_ingest.py:281: NOT_RUN: needs RUN_MODEL_TESTS=1
+1 failed, 131 passed, 1 skipped, 144 warnings in 820.00s (0:13:40)

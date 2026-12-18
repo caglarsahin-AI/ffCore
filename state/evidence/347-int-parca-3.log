@@ -1,0 +1,17 @@
+........................................................................ [ 54%]
+........ss..................................................             [100%]
+=============================== warnings summary ===============================
+tests/integration/test_16_6_long_layer_runs.py: 2 warnings
+tests/integration/test_320b_parallel_documents.py: 6 warnings
+tests/integration/test_04_10_ner_store.py: 9 warnings
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+tests/integration/test_16_3_2_acl_groups.py::test_16_3_2_acl_groups_lists_every_reported_group_with_counts
+  sys:1: SAWarning: SELECT statement has a cartesian product between FROM element(s) "source_items" and FROM element "g".  Apply join condition(s) between each element to resolve.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/integration/test_10_7_installation.py:166: litellm is not in this stack
+SKIPPED [1] tests/integration/test_10_7_installation.py:166: langfuse is not in this stack
+130 passed, 2 skipped, 18 warnings in 963.63s (0:16:03)
