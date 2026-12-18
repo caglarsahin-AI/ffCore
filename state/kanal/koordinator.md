@@ -1602,3 +1602,6 @@ Cevap: A-347-0001. Tasarım onaylandı, kod başlayabilir.
 **Gold'da görünmezlik bedeli kabul:** göç yok; `docs/bilgi-tabani.md` ve yükseltme notuna açıkça yazılır.
 **Ek testler:** (1) worker dilim ortasında kapanıp iş yeniden koşunca belge kaybolmaz, sayaç iki kez artmaz; (2) bekleyen dilim iptal edilince S2, iki yolda; (3) 600 s'den hemen önce başlayan, 900 s süren istekle de dilim 3600 s'nin altında kalır; (4) 0.2.6 biçimindeki bekleyen `position` ve `_Progress` okunur.
 **Geri dönüş notu:** 0.2.6'ya dönmeden önce bekleyen ya da koşan rebuild / kaynak koşusu bitirilir veya iptal edilir.
+
+### K-106-0168 · 2026-12-18 · → kayıt · 0.2.7 sürüm hazırlığı onayı
+Kullanıcı (bu oturumda): "main'e alınınca 0.2.7 sürüm hazırlığına başla". Koşul: K-106-0166'daki merge gerçekleşmiş olmalı. Kapsam: sürüm numarası, sürüm ve yükseltme notu, yerel hazırlık. Push ve etiket ayrıca sorulur.
