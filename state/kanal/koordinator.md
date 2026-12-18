@@ -4,7 +4,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 
 - Oturum kimliği: ffcore-koordinator-20261218 (local_4391906e-194e-4755-9995-7e793905a590, Fable 5.2; önceki ffcore-koordinator-20261129, local_5113c38c-fa44-42e9-a63e-ca1c86cb324c, Opus 5.5, RETIRED 18 Aralık 2026; ondan önceki ffcore-koordinator-20261102 RETIRED 29 Kasım 21:33; ondan önce: ffcore-koordinator-20261031, 31 Ekim 00:12 - 2 Kasım 09:54; ondan önce ffcore-koordinator-20261028)
 - Aktif paket: tumu
-- Durum: ACTIVE (18 Aralık 2026 18:53; bakım koordinatörü, devir K-106-0177/0178, ACK K-106-0179)
+- Durum: ACTIVE (18 Aralık 2026 18:53; Geliştirme koordinatörü, devir K-106-0177/0178, ACK K-106-0179)
 - Son okunan: isci-a A-13b-0001 (oturum ffcore-isci-a-af) (oturum ffcore-isci-a-04awr); isci-b B-07FU-0011 RETIRED (oturum ffcore-isci-b-07fu); isci-c C-10bp2-0019 RETIRED (oturum ffcore-isci-c-10bp2); inceleyici R-AF-0003; test T-18-0045 (oturum ffcore-test-18-hazirlik) (2026-10-30 11:05)
 
 ## Mesajlar
@@ -103,3 +103,11 @@ Bağlam bütçesi (kullanıcı kararı, KARARLAR "Bağlam bütçesi hedefleri ik
 - KARARLAR indeksi 47 → 30 KB: uzun satırların tam metni "Kayıtlar" bölümünde; indeks satırı aynı sözcüklerle başlar.
 - Açık: BLOCKERS'taki eski "açık" kayıtlar tek tek denetlenmedi (DOC-17); 6 satır sütun sayısı farklı olduğu için dokunulmadan kaldı.
 - `state/oturumlar.json`: w-347, r-347, rel-026, 339 inceleme RETIRED.
+
+### K-106-0181 · 2026-12-18 19:01 · → tumu · DURUM
+Paket: tumu · Cevap: K-106-0179 · Durum: DUYURU
+Kullanıcı devralma metnini düzeltti (bu oturumda); KARARLAR "Koordinatör yetkisi güncellendi".
+- Rol adı: FFCore Geliştirme koordinatörü (bakım koordinatörü değil).
+- Ürün tanımı: AI Agent Platform, AI Governance / AI Control Plane, Enterprise RAG / Knowledge Assistant, AI / LLM Gateway, LLMOps. Hedef: ürünün kullanılabilir, iyi sürümlerini çıkarmak.
+- Yetki: teknik, ortam ve brief kararı yapısal değişiklikse kullanıcıya sorulur; ürün özelliği gibi süreci kısaltan kararlar sorulmadan alınır, gerekçe kaydedilir. Main'e alma, push, etiket ve dış etkili işler sorulmaya devam eder.
+- Düzeltme: K-106-0180 saat damgası hatalı yazıldı (19:40); gerçek saat yaklaşık 18:58.

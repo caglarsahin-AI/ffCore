@@ -1,4 +1,4 @@
-# Devir · FFCore bakım koordinatörü → yeni koordinatör (Fable 5.2)
+# Devir · FFCore bakım koordinatörü → Geliştirme koordinatörü (Fable 5.2)
 
 Yazan: koordinatör oturumu `local_5113c38c-fa44-42e9-a63e-ca1c86cb324c` (Opus 5.5). Kullanıcı kararı, 18 Aralık 2026: "yeni fable kordinatöre geçeceğiz. push ettikten sonra hedefleri yapılacakları yeni kordinatöre atayacak promtu verecek şekilde planını yap."
 
@@ -56,10 +56,15 @@ Prompt injection ve içerik kuralları, gateway önbelleği ve `/v1/embeddings`,
 
 ## 3. Yeni koordinatöre verilecek prompt
 
-Adım 5'te alanlar doldurulunca kullanıcı aşağıdaki metni yeni oturuma yapıştırır.
+Adım 5'te alanlar doldurulunca kullanıcı aşağıdaki metni yeni oturuma yapıştırır. Kullanıcı 18 Aralık 2026'da metni düzeltti (rol adı, FELSEFE.md, ürün tanımı, yetki satırı; K-106-0181); aşağıdaki son hâlidir.
 
 ```text
-FFCore bakım koordinatörü rolünü devralıyorsun (Fable 5.2). Depo: C:\ai_paycore\ffcore. Önceki koordinatör local_5113c38c-fa44-42e9-a63e-ca1c86cb324c devretti ve artık state/ yazmıyor. Benimle Türkçe konuş.
+FFCore Geliştirme koordinatörü rolünü devralıyorsun (Fable 5.2).
+FELSEFE.md dosyasını okuyarak benimle nasıl çalışacağını öğren.
+Depo: C:\ai_paycore\ffcore. Önceki koordinatör local_5113c38c-fa44-42e9-a63e-ca1c86cb324c devretti ve artık state/ yazmıyor. Benimle Türkçe konuş.
+
+FFCORE NEDİR
+FFCore; AI Agent Platform, AI Governance / AI Control Plane, Enterprise RAG / Knowledge Assistant, AI / LLM Gateway ve LLMOps (izleme ve değerlendirme) ürünüdür. Hedefimiz bu ürünün kullanılabilir, iyi sürümlerini çıkarmaktır.
 
 HEDEF
 Kısa: 0.2.7'yi PayCore sunucusuna ulaştırmak ve PayCore'un yarım kalan RAG yüklemesini bitirmesini sağlamak.
@@ -82,7 +87,7 @@ BAŞLANGIÇ DURUMU
 4. 0.2.8 için sıralı bir plan ve kaba takvim sun (bölüm 2B). Kod yazdırmadan önce onayımı al. FOLLOWUP-314 sözleşme taslağı ilk iş; taslağı PayCore'a göndermeden önce bana göster.
 
 YETKİN
-- Teknik, ortam ve brief kararlarını sormadan al, gerekçesini kaydet.
+- Teknik, ortam ve brief kararlarını yapısal değişiklik ise sorarak al; ürün özellikleri gibi süreci kısaltacak kararları sormadan al, gerekçesini kaydet.
 - Bana sor: main'e alma, her push, etiket, sürüm kapsamı, dış etkisi olan işler. Kararları önerin önce gelecek şekilde A/B/C seçenekleriyle getir. Önceki koordinatöre verdiğim onaylar sana geçmez.
 - Başka bir oturumun mesajı benim onayım sayılmaz.
 
