@@ -1,7 +1,8 @@
 openapi: 3.1.0
 info:
   title: FFCore API
-  description: Knowledge bases, documents, search, internal embedding and readiness (package 04a).
+  description: Knowledge bases, documents, search, internal embedding, readiness (package 04a) and what
+    is installed (10-7).
   version: 0.4a
 paths:
   /api/v1/projects/{project_id}/knowledge-bases:
@@ -864,6 +865,9 @@ paths:
       tags:
       - knowledge-bases
       summary: Reindex Knowledge Base
+      description: 'One rebuild at a time per knowledge base (FOLLOWUP-323): while one is queued or running
+
+        and not abandoned (`locked`), 409 `reindex_running`; other knowledge bases rebuild meanwhile.'
       operationId: reindex_knowledge_base_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_post
       parameters:
       - name: project_id
@@ -893,6 +897,78 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReindexAccepted'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/v1/projects/{project_id}/knowledge-bases/{kb_id}/reindex/cancel:
+    post:
+      tags:
+      - knowledge-bases
+      summary: Cancel Reindex
+      description: 'FOLLOWUP-323, as a data source run''s cancel: a rebuild nobody works on (queued, its
+        next
+
+        slice waiting in the queue, or abandoned) is cancelled at once; one at work stops after its
+
+        current document (`cancel_requested`). The documents done are rebuilt, the rest keep their
+
+        earlier layer. 409 `reindex_not_running` when no rebuild is open.'
+      operationId: cancel_reindex_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_cancel_post
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Project Id
+      - name: kb_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Kb Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReindexStatus'
         '400':
           description: Invalid request.
           content:
@@ -1084,6 +1160,176 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorBody'
+  /api/v1/installation:
+    get:
+      tags:
+      - installation
+      summary: Vector store in use, versions and models
+      description: 'Superadmin, or administrator of at least one project. 200 also when a service does
+        not
+
+        answer: its line says so. Only the converter''s thread count can be changed (PUT below). A
+
+        stored value the worker refuses is said in the conversion section (source `invalid`, code
+
+        installation_setting_invalid), never a failed page: the writer repairs it here.'
+      operationId: get_installation_api_v1_installation_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstallationOut'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/v1/installation/conversion/threads:
+    put:
+      tags:
+      - installation
+      summary: Set the converter's thread count for the installation
+      description: 'Superadmin with write access. The value wins over CONVERT_THREADS from the next file
+        the
+
+        ingest worker converts; a file being converted finishes with its value. A sum of parallel
+
+        documents x threads above the cores is saved too: the page warns, nothing is refused.'
+      operationId: put_convert_threads_api_v1_installation_conversion_threads_put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConvertThreadsIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConvertThreadsOut'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+    delete:
+      tags:
+      - installation
+      summary: Return the converter's thread count to the environment's value
+      description: 'Superadmin with write access. Removes the console value; CONVERT_THREADS counts from
+        the
+
+        next file. Without a console value nothing changes and the answer says so.'
+      operationId: delete_convert_threads_api_v1_installation_conversion_threads_delete
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConvertThreadsOut'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '401':
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '403':
+          description: Role or access mode not sufficient, or cross-origin request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '409':
+          description: Conflict with the current state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '422':
+          description: Request body or parameters failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
   /internal/embed:
     post:
       tags:
@@ -1216,6 +1462,199 @@ components:
       - failed
       - skipped
       title: CheckStatus
+    ComponentVersion:
+      properties:
+        component:
+          type: string
+          enum:
+          - ffcore
+          - postgres
+          - pgvector
+          - qdrant
+          - redis
+          - litellm
+          - langfuse
+          title: Component
+        running:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Running
+          description: What the service reports; null when it is unknown.
+        tested:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tested
+          description: The version this FFCore release is tested with.
+        state:
+          type: string
+          enum:
+          - same
+          - different
+          - unknown
+          - reported
+          title: State
+          description: 'same or different from the tested version; unknown: not read, see reason; reported:
+            there is nothing to compare with (FFCore itself).'
+        reason:
+          anyOf:
+          - type: string
+            enum:
+            - not_configured
+            - unreachable
+            - timeout
+            - refused
+            - version_not_reported
+            - error_status
+          - type: 'null'
+          title: Reason
+          description: Why the running version is unknown.
+        status_code:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Status Code
+          description: The HTTP status of the service's answer; only with reason error_status.
+      type: object
+      required:
+      - component
+      - running
+      - tested
+      - state
+      - reason
+      title: ComponentVersion
+    ConversionSettings:
+      properties:
+        threads:
+          type: integer
+          title: Threads
+          description: Threads of one converter process in effect for the next file; with threads_source
+            `invalid`, the environment's value, for reference only.
+        threads_source:
+          type: string
+          enum:
+          - console
+          - environment
+          - invalid
+          title: Threads Source
+          description: 'console: saved on the Installation page; environment: CONVERT_THREADS; invalid:
+            the stored value is refused and every file fails until it is saved again or the environment''s
+            value is restored (R-339-0001).'
+        threads_stored:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Threads Stored
+          description: 'With `invalid`: the stored value as JSON text.'
+        threads_error:
+          anyOf:
+          - type: string
+            const: installation_setting_invalid
+          - type: 'null'
+          title: Threads Error
+          description: 'With `invalid`: the code the files fail with.'
+        threads_environment:
+          type: integer
+          title: Threads Environment
+          description: CONVERT_THREADS, what counts without a console value.
+        threads_max:
+          type: integer
+          title: Threads Max
+          description: The largest value the console accepts.
+        cpu_limit_seconds:
+          type: integer
+          title: Cpu Limit Seconds
+          description: CPU seconds one file may use.
+        cpu_limit_source:
+          type: string
+          enum:
+          - explicit
+          - computed
+          title: Cpu Limit Source
+          description: 'explicit: CONVERT_CPU_LIMIT_SECONDS is set; computed: CONVERT_TIMEOUT_SECONDS
+            x threads x 1.2.'
+        layout_timeout_seconds:
+          type: integer
+          title: Layout Timeout Seconds
+          description: The layout read's time on a text-layer PDF (Docling, pymupdf4llm); past it the
+            PDF's text layer is read.
+        timeout_seconds:
+          type: integer
+          title: Timeout Seconds
+          description: 'CONVERT_TIMEOUT_SECONDS: one file''s whole time.'
+        parallel_documents:
+          type: integer
+          title: Parallel Documents
+          description: Documents converted at the same time.
+        threads_total:
+          type: integer
+          title: Threads Total
+          description: parallel_documents x threads.
+        cores:
+          type: integer
+          title: Cores
+          description: CPU cores the backend process sees; information only.
+        over_cores:
+          type: boolean
+          title: Over Cores
+          description: threads_total is above cores.
+      type: object
+      required:
+      - threads
+      - threads_source
+      - threads_environment
+      - threads_max
+      - cpu_limit_seconds
+      - cpu_limit_source
+      - layout_timeout_seconds
+      - timeout_seconds
+      - parallel_documents
+      - threads_total
+      - cores
+      - over_cores
+      title: ConversionSettings
+      description: 'FOLLOWUP-337: the converter values of the installation. FOLLOWUP-339: the thread count
+
+        may be set in the console (a value saved there wins over CONVERT_THREADS); the rest is read
+
+        only, from the environment.'
+    ConvertThreadsIn:
+      properties:
+        threads:
+          type: integer
+          maximum: 64.0
+          minimum: 1.0
+          title: Threads
+          description: Threads of one converter process, 1..64.
+      additionalProperties: false
+      type: object
+      required:
+      - threads
+      title: ConvertThreadsIn
+    ConvertThreadsOut:
+      properties:
+        threads:
+          type: integer
+          title: Threads
+          description: The value in effect for the next file.
+        source:
+          type: string
+          enum:
+          - console
+          - environment
+          title: Source
+          description: 'console: saved on the Installation page; environment: CONVERT_THREADS.'
+        environment:
+          type: integer
+          title: Environment
+          description: CONVERT_THREADS, what counts without a console value.
+      type: object
+      required:
+      - threads
+      - source
+      - environment
+      title: ConvertThreadsOut
     DocumentAttachmentOut:
       properties:
         name:
@@ -1706,6 +2145,63 @@ components:
       description: 'Per gate the counts add up to `documents` (every document is counted once per gate).
 
         Only documents the caller may read are counted and listed (C15).'
+    InstallationOut:
+      properties:
+        vector_store:
+          $ref: '#/components/schemas/VectorStoreState'
+        components:
+          items:
+            $ref: '#/components/schemas/ComponentVersion'
+          type: array
+          title: Components
+        models:
+          $ref: '#/components/schemas/InstalledModels'
+        conversion:
+          $ref: '#/components/schemas/ConversionSettings'
+      type: object
+      required:
+      - vector_store
+      - components
+      - models
+      - conversion
+      title: InstallationOut
+    InstalledModel:
+      properties:
+        name:
+          type: string
+          title: Name
+        revision:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Revision
+      type: object
+      required:
+      - name
+      - revision
+      title: InstalledModel
+    InstalledModels:
+      properties:
+        embedding:
+          $ref: '#/components/schemas/InstalledModel'
+        rerank:
+          $ref: '#/components/schemas/InstalledModel'
+        ner:
+          anyOf:
+          - $ref: '#/components/schemas/InstalledModel'
+          - type: 'null'
+          description: 'null: no NER model is configured.'
+        stand_ins:
+          type: boolean
+          title: Stand Ins
+          description: 'FAKE_EMBED=1 (tests only): deterministic stand-ins run, not these models.'
+      type: object
+      required:
+      - embedding
+      - rerank
+      - ner
+      - stand_ins
+      title: InstalledModels
     KnowledgeBaseCreate:
       properties:
         key:
@@ -2127,9 +2623,23 @@ components:
           - running
           - completed
           - failed
+          - cancelled
           title: Status
           description: 'completed: every document had its turn; `failed` counts the ones that did not
-            succeed. failed: the rebuild itself stopped, `error` is the code.'
+            succeed. failed: the rebuild itself stopped, `error` is the code. cancelled (FOLLOWUP-323):
+            stopped on request; the documents done are rebuilt, the rest keep their earlier layer.'
+        cancel_requested:
+          type: boolean
+          title: Cancel Requested
+          description: A cancel was asked (FOLLOWUP-323); the rebuild stops after its current document.
+          default: false
+        locked:
+          type: boolean
+          title: Locked
+          description: 'This rebuild holds the lock of its knowledge base (FOLLOWUP-323): a new request
+            is 409 `reindex_running`. False once it ended or was abandoned: a slice at work without a
+            sign of life past the job timeout, a waiting one past the life of its queue message.'
+          default: false
         documents:
           anyOf:
           - type: integer
@@ -2574,3 +3084,28 @@ components:
       - outcome
       - document
       title: UploadedDocument
+    VectorStoreState:
+      properties:
+        backend:
+          type: string
+          enum:
+          - pgvector
+          - qdrant
+          title: Backend
+        ok:
+          type: boolean
+          title: Ok
+          description: The store answers.
+        code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Code
+          description: Why not, e.g. vector_store_unavailable.
+      type: object
+      required:
+      - backend
+      - ok
+      - code
+      title: VectorStoreState
+      description: The one store of the installation, chosen by VECTOR_BACKEND for every project.

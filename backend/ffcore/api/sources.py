@@ -59,7 +59,7 @@ from ffcore.core.config import Settings, get_settings
 from ffcore.core.egress import refuse_platform_target
 from ffcore.core.errors import ApiError
 from ffcore.core.secrets import decrypt_json, encrypt_json
-from ffcore.knowledge import jobs, raw_staging
+from ffcore.knowledge import ingest_mask, jobs, raw_staging
 from ffcore.models.identity import ProjectMember
 from ffcore.models.knowledge import Document, KnowledgeBase
 from ffcore.models.sources import (
@@ -269,7 +269,9 @@ async def _out(session, source: DataSource, settings: Settings) -> DataSourceOut
         prune_max_ratio=source.prune_max_ratio,
         effective_prune_max_ratio=source.prune_max_ratio or settings.prune_max_ratio,
         text_filter=source.text_filter,
+        effective_text_filter=ingest_mask.applied_filter(source.text_filter, settings),
         text_filter_locked=await _text_filter_locked(session, source, active is not None),
+        parallel_documents=source.parallel_documents,
         status=source.status,
         last_sync_at=source.last_sync_at,
         last_error=source.last_error,
@@ -357,6 +359,7 @@ async def create_source(
         sync_mode=body.sync_mode.value,
         prune_max_ratio=body.prune_max_ratio,
         text_filter=body.text_filter,
+        parallel_documents=body.parallel_documents,
         status="active",
         created_by=actor.actor_id,
     )
@@ -427,6 +430,9 @@ async def update_source(
         source.prune_max_ratio = body.prune_max_ratio
     if body.status is not None:
         source.status = body.status.value
+    if body.parallel_documents is not None:
+        # 320b: how a run works, not what it wrote: it changes also on a source that has read.
+        source.parallel_documents = body.parallel_documents
     return await _out(session, source, settings)
 
 

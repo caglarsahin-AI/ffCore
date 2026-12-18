@@ -43,7 +43,8 @@ synchronization is still to come; no restore has been tried there.
 | `HF_HUB_OFFLINE` | `1` | the consumer's own services read it and the preflight requires it; FFCore's services have it fixed in compose |
 | `GUARDRAIL_EGRESS_ENABLED` | `true` | never `false` on this server |
 | `GUARDRAIL_EGRESS_NER` | `true` | start with `false`; `true` once the NER measurement passes (runbook §5). PayCore: P95 144 ms for 1,000 characters, one run, 32 threads; the limit is 300 ms |
-| `NER_MODEL` | `akdeniz27/bert-base-turkish-cased-ner` | needed from the start: `pii_ner` ingestion uses it whatever `GUARDRAIL_EGRESS_NER` says |
+| `NER_MODEL` | `akdeniz27/bert-base-turkish-cased-ner` | needed from the start: `pii_ner` ingestion uses it with `INGEST_NAME_MASKING=true`, whatever `GUARDRAIL_EGRESS_NER` says |
+| `INGEST_NAME_MASKING` | `true` or `false`, set explicitly | mandatory, compose stops without it; `false` lets person names (PRSIM included) into the knowledge base unmasked, `true` keeps 0.2.5's masking ([veri-kaynaklari.md](veri-kaynaklari.md) "Person names off for the installation") |
 | `NER_REVISION` | `99995f7d2be4b3a28c74f0d36ee97f8c04ee0571` | the commit in `deploy/offline/models.txt` |
 | `OLLAMA_CONTEXT_LENGTH` | `32768` | same as the consumer's Ollama |
 | `LLM_CALL_TIMEOUT_S` | `600` | CPU inference |

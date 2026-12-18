@@ -34,7 +34,11 @@ C3_EXCEPTIONS = {
     # `deleted_at` nor `created_by` applies; settings and opt-outs are rows edited in place.
     "memories": "user-owned items, hard delete on the owner's request (14)",
     "memory_settings": "settings row per project or agent (14)",
+    "installation_settings": "settings row per key for the installation (FOLLOWUP-339)",
     "memory_opt_outs": "link: project member who turned memory off (14)",
+    # 04-10: results of the NER model for a text only its keyed hash names; no project, document
+    # or person can be read from a row, so there is nothing to scope it by.
+    "ner_results": "computed results, installation-wide, no owner (04-10)",
 }
 
 # Child tables take the project through their parent (CONTRACTS C3): the column named here is a

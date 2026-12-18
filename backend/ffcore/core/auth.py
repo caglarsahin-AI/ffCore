@@ -467,12 +467,16 @@ class Grant:
 class RoleRequirement:
     """FastAPI dependency: the caller holds at least `min_role`; with `write=True` also `edit`.
 
-    `scope="project"` reads `project_id` from the path; `scope="tenant"` needs a superadmin.
+    `scope="project"` reads `project_id` from the path; `scope="tenant"` needs a superadmin;
+    `scope="anywhere"` (10-7) takes the highest role over the caller's projects, as the console
+    menu does.
     A denial is written to the audit trail (detached) before the 403. The `write` attribute is
     what the CI scan looks for on every mutation route (brief 03 acceptance).
     """
 
-    def __init__(self, min_role: str, *, write: bool, scope: Literal["project", "tenant"]):
+    def __init__(
+        self, min_role: str, *, write: bool, scope: Literal["project", "tenant", "anywhere"]
+    ):
         if min_role not in ROLE_ORDER:
             raise ValueError(f"unknown role {min_role!r}")
         self.min_role = min_role
@@ -488,7 +492,10 @@ async def authorize(
     request: Request, actor: Actor, project_id: str | None, need: RoleRequirement
 ) -> Actor:
     """The check behind RoleRequirement, for routes whose project comes from elsewhere (query)."""
-    grant, code = await _grant(actor, project_id)
+    if need.scope == "anywhere":
+        grant, code = await _highest_grant(actor)
+    else:
+        grant, code = await _grant(actor, project_id)
     if grant is not None and code is None:
         if ROLE_ORDER.index(grant.role) < ROLE_ORDER.index(need.min_role):
             code = "insufficient_role"
@@ -523,6 +530,11 @@ def require_role(min_role: str, *, write: bool = False) -> RoleRequirement:
 def require_superadmin(*, write: bool = False) -> RoleRequirement:
     """Tenant-level check (users, providers, catalog, unscoped audit)."""
     return RoleRequirement("admin", write=write, scope="tenant")
+
+
+def require_role_anywhere(min_role: str) -> RoleRequirement:
+    """Installation-level reads (10-7): the role in at least one project, or a superadmin."""
+    return RoleRequirement(min_role, write=False, scope="anywhere")
 
 
 # Internal reasons for "this project does not exist for you"; both answer 404 project_not_found.
@@ -576,6 +588,36 @@ async def _grant(actor: Actor, project_id: str | None) -> tuple[Grant | None, st
     if member is None:
         return None, "not_member"
     return Grant(member.role, member.access, False), None
+
+
+async def _highest_grant(actor: Actor) -> tuple[Grant | None, str | None]:
+    """A superadmin, or the membership with the highest role (GET /auth/me's rule)."""
+    from sqlalchemy import select
+
+    from ffcore.core import db
+    from ffcore.models.identity import Project, ProjectMember, User
+
+    grant, code = await _grant(actor, None)
+    if grant is not None or code != "insufficient_role" or actor.actor_type != "user":
+        return grant, code
+    async with db.session_scope() as session:
+        members = (
+            await session.scalars(
+                select(ProjectMember)
+                .join(Project, Project.id == ProjectMember.project_id)
+                .join(User, User.id == ProjectMember.user_id)
+                .where(
+                    ProjectMember.user_id == uuid.UUID(actor.actor_id),
+                    Project.deleted_at.is_(None),
+                    User.deleted_at.is_(None),
+                    User.is_active,
+                )
+            )
+        ).all()
+    if not members:
+        return None, "insufficient_role"
+    top = max(members, key=lambda m: ROLE_ORDER.index(m.role))
+    return Grant(top.role, top.access, False), None
 
 
 async def project_grant(actor: Actor, project_id: str) -> tuple[Grant | None, str | None]:

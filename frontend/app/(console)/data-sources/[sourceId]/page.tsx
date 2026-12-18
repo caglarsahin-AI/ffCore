@@ -144,6 +144,14 @@ function Loaded({ projectId, source }: { projectId: string; source: DataSource }
           <Fact label={t("scheduleLabel")} value={t(`schedule.${source.schedule.kind as "manual"}`, scheduleValues(source.schedule))} />
           <Fact label={t("syncMode")} value={t(`syncModes.${source.sync_mode}`)} />
           <Fact label={t("pruneLimit")} value={<span className="font-mono">{source.effective_prune_max_ratio}</span>} />
+          <Fact
+            label={t("parallelDocuments")}
+            value={
+              <span className="font-mono" data-testid="data-source-parallel-documents">
+                {source.parallel_documents}
+              </span>
+            }
+          />
           <Fact label={t("lastSync")} value={when(source.last_sync_at)} />
           <Fact label={t("items")} value={<span className="font-mono">{format.number(source.items)}</span>} />
           <Fact label={t("credentials")} value={source.secret ? t("credentialsStored") : t("none")} />

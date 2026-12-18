@@ -9,7 +9,7 @@ from ffcore.api.upload_limit import UploadSizeLimit
 from ffcore.channels.resolver import widget_session_resolver
 from ffcore.core.audit import ensure_audit_partitions
 from ffcore.core.auth import register_credential_resolver
-from ffcore.core.config import get_settings
+from ffcore.core.config import get_settings, warn_removed_settings
 from ffcore.core.errors import install_error_handlers
 from ffcore.core.logging import AccessLogMiddleware, configure_logging
 from ffcore.core.proxies import TrustedProxyHeaders
@@ -17,7 +17,7 @@ from ffcore.core.readiness import router as readiness_router
 from ffcore.core.readiness import warmup
 from ffcore.core.session import session_resolver
 from ffcore.core.tracing import init_tracing, shutdown_tracing
-from ffcore.knowledge.embed import probe_dimension
+from ffcore.knowledge.embed import apply_model_threads, probe_dimension
 from ffcore.services import catalog_events
 from ffcore.services.keys import api_key_resolver
 from ffcore.services.litellm_reconcile import background_scheduler
@@ -44,6 +44,13 @@ async def lifespan(app: FastAPI):
 
     # 02: one log configuration, secrets scrubbed, third-party HTTP loggers quiet (FOLLOWUP-49).
     configure_logging(settings())
+    warn_removed_settings()
+    # K-106-0066: before any model loads; the number in effect goes to the log.
+    apply_model_threads(settings())
+    # 325: INGEST_NAME_MASKING said and published; the workers must have the same value.
+    from ffcore.knowledge import name_masking
+
+    await name_masking.start(settings(), "api")
     # 08 tam 1b: GUARDRAIL_EGRESS_NER=true without a NER model or its weights stops the start-up.
     from ffcore.guardrails.settings import (
         check_egress_ner,

@@ -49,7 +49,8 @@ from sqlalchemy.exc import IntegrityError
 from ffcore.core import db
 from ffcore.core.config import Settings
 from ffcore.core.secrets import decrypt_json
-from ffcore.knowledge import ingest, jobs, raw_staging, removal
+from ffcore.knowledge import ingest, jobs, ner_store, raw_staging, removal
+from ffcore.knowledge.embed_group import GroupEmbedClient, Window, settle
 from ffcore.knowledge.jobs import JobQueue
 from ffcore.knowledge.normalize import storable
 from ffcore.knowledge.vectorstore.base import VectorStore, VectorStoreError
@@ -970,7 +971,15 @@ async def prune_items(run_id: uuid.UUID, store, item_ids: list[uuid.UUID]) -> in
             (await session.scalars(select(SourceItem).where(SourceItem.id.in_(item_ids)))).all()
         )
         document_ids = [i.document_id for i in items if i.document_id is not None]
-        await removal.remove_vectors(store, document_ids)
+        # FOLLOWUP-331: each document is deleted in its own KB's collection.
+        kb_of = dict(
+            (
+                await session.execute(
+                    select(Document.id, Document.kb_id).where(Document.id.in_(document_ids))
+                )
+            ).all()
+        )
+        await removal.remove_vectors(store, [(kb_of[d], d) for d in document_ids])
         ledgers = list(
             (
                 await session.scalars(
@@ -1237,9 +1246,25 @@ async def run_layer(
         if run.layer == "gold":
             more = await _gold(run, source, stats, settings, store, embed_client, progress, slice_s)
         else:
-            more = await _silver(
-                run, source, stats, settings, store, embed_client, convert, progress, slice_s
-            )
+            with ner_store.counting() as found:
+                try:
+                    more = await _silver(
+                        run,
+                        source,
+                        stats,
+                        settings,
+                        store,
+                        embed_client,
+                        convert,
+                        progress,
+                        slice_s,
+                    )
+                finally:
+                    # Of this slice: texts whose names were kept, and texts the model was asked.
+                    log.info(
+                        "silver_ner source=%s run=%s stored=%d asked=%d",
+                        source.id, run.id, found.stored, found.asked,
+                    )  # fmt: skip
     except _Cancelled:
         return await _end_layer(run, stats, progress, "cancelled")
     except asyncio.CancelledError:
@@ -1311,55 +1336,100 @@ async def _silver(
 ) -> bool:
     """Works until `slice_s` is over, at least one item; True when items are left. `progress` and
     `stats` change together, after each item: whatever stops the run finds both right. Several
-    infrastructure errors in a row end the run (04-8)."""
+    infrastructure errors in a row end the run (04-8). 327: an item's gold waits for the group
+    call of the items after it (`Window`); the item is counted when its gold is done, in order.
+    When the errors in a row stop the run, the items still waiting are errors `run_stopped`, their
+    documents `failed`, and the items stay open for the next run."""
     driver = make_driver(source, settings)
     end = None if slice_s is None else time.monotonic() + slice_s
+    shown = _Shown(run.id)
+
+    async def record(item: SourceItem, outcome) -> None:
+        exc = outcome.error
+        if exc is not None:
+            code, infrastructure = ingest.failure(exc)
+            if isinstance(exc, SourceError):
+                code = exc.code
+            elif outcome.expired:
+                code = "item_timeout"
+            if not isinstance(exc, SourceError | ingest.DocumentFailed):
+                log.error(
+                    "source_silver_failed source=%s item=%s",
+                    source.id, item.id, exc_info=(type(exc), exc, exc.__traceback__),
+                )  # fmt: skip
+            stats.error(item.external_id, code, _detail(exc))
+            progress.in_a_row += infrastructure
+        else:
+            infrastructure, progress.in_a_row = False, 0
+            if outcome.result:
+                stats.added += 1
+            else:
+                stats.updated += 1
+        stats.listed += 1
+        progress.after = item.external_id
+        await shown(stats)
+        if infrastructure and progress.in_a_row >= ingest.MAX_INFRASTRUCTURE_ERRORS:
+            raise SourceError(code, f"{progress.in_a_row} documents in a row")
+
+    async def abandon(item: SourceItem, later) -> None:
+        await ingest.stopped_before_gold(later.document_id)
+        stats.error(
+            item.external_id,
+            ingest.RUN_STOPPED,
+            f"{ingest.MAX_INFRASTRUCTURE_ERRORS} errors in a row stopped the run before gold",
+        )
+        stats.listed += 1
+
+    # 320b: up to the source's parallel_documents items at once, counted in their order.
+    lane = (source.id, source.parallel_documents)
+    window = Window(GroupEmbedClient(embed_client, settings), record, abandon)
+
+    async def started(item: SourceItem):
+        return await settle(
+            lambda: _silver_item(
+                item, source, driver, settings, store, window.group, convert, run.started_at
+            ),
+            jobs.ITEM_TIMEOUT_S,
+        )
+
     try:
         if run.mode == "full" and progress.after is None:
             await _open_items(source.id)
         items = await _silver_items(source.id, run.mode == "full", progress.after)
-        shown = _Shown(run.id)
         if progress.after is None:
             await shown.start(stats, len(items))
-        for n, item in enumerate(items, 1):
-            if n > 1 and await _cancel_requested(run.id):
-                raise _Cancelled()
-            limit = asyncio.timeout(jobs.ITEM_TIMEOUT_S)
-            try:
-                async with limit:
-                    created = await _silver_item(
-                        item, source, driver, settings, store, embed_client, convert
-                    )
-            except Exception as exc:
-                code, infrastructure = ingest.failure(exc)
-                if isinstance(exc, SourceError):
-                    code = exc.code
-                elif isinstance(exc, TimeoutError) and limit.expired():
-                    code = "item_timeout"
-                if not isinstance(exc, SourceError | ingest.DocumentFailed):
-                    log.exception("source_silver_failed source=%s item=%s", source.id, item.id)
-                stats.error(item.external_id, code, _detail(exc))
-                progress.in_a_row += infrastructure
-            else:
-                infrastructure, progress.in_a_row = False, 0
-                if created:
-                    stats.added += 1
-                else:
-                    stats.updated += 1
-            stats.listed += 1
-            progress.after = item.external_id
-            await shown(stats)
-            if infrastructure and progress.in_a_row >= ingest.MAX_INFRASTRUCTURE_ERRORS:
-                raise SourceError(code, f"{progress.in_a_row} documents in a row")
-            if end is not None and n < len(items) and time.monotonic() >= end:
-                return True
-        return False
+        runner = window.runner(items, started, lane=lambda _: lane)
+        ingest.want_converters(runner.width)
+        window.width = runner.width
+        cancelled = False
+
+        async def after(_item: SourceItem) -> None:
+            nonlocal cancelled
+            if runner.stopped or not runner.remaining:
+                return
+            if await _cancel_requested(run.id):
+                # The items already begun are finished, then the run stops.
+                cancelled = True
+                runner.stop()
+            elif end is not None and time.monotonic() >= end:
+                runner.stop()
+
+        async with runner:
+            await window.take(runner, after)
+        await window.drain()
+        if cancelled:
+            raise _Cancelled()
+        return runner.stopped
     finally:
         await driver.aclose()
 
 
-async def _silver_item(item, source, driver, settings, store, embed_client, convert) -> bool:
-    """One item into silver and gold; True when it is new. A document that ended `failed` or
+async def _silver_item(
+    item, source, driver, settings, store, embed_client, convert, since: datetime | None = None
+) -> bool:
+    """One item into silver and gold; True when it is new: it had no document, or its document
+    was made in this run (`since`, the run's start; R-327-0001 MINOR-2: a run cut and taken up
+    again finds the document it registered before). A document that ended `failed` or
     `timeout` is raised (04-8). The item is done when the document is, or failed by its own fault:
     a schedule does not convert a broken file again every few minutes. Whatever else stops it
     leaves the item open for the next delta, also in a full run over an item that was done."""
@@ -1385,8 +1455,27 @@ async def _silver_item(item, source, driver, settings, store, embed_client, conv
     acl_source = item.acl_source or {}
     names = list(acl_source.get("attachments", []))
 
-    async def finish(document_id: uuid.UUID) -> bool:
+    async def done(report: ingest.IngestReport) -> bool:
+        if report.failure is None or not report.failure.infrastructure:
+            await _mark_silver(item, document_id, done=True)
+        report.checked()
+        return item.document_id is None or await _made_since(document_id, since)
+
+    async def finish(found: uuid.UUID):
+        nonlocal document_id
+        document_id = found
         await _mark_silver(item, document_id, done=False)
+        if isinstance(embed_client, GroupEmbedClient):
+            # 327: a `Later` whose gold is made after the group call (the silver run's window).
+            return await ingest.ingest_in_group(
+                document_id,
+                settings=settings,
+                store=store,
+                group=embed_client,
+                convert=convert,
+                attachments=names,
+                then=done,
+            )
         report = await ingest.ingest_document(
             document_id,
             settings=settings,
@@ -1395,10 +1484,9 @@ async def _silver_item(item, source, driver, settings, store, embed_client, conv
             convert=convert,
             attachments=names,
         )
-        if report.failure is None or not report.failure.infrastructure:
-            await _mark_silver(item, document_id, done=True)
-        report.checked()
-        return item.document_id is None
+        return await done(report)
+
+    document_id: uuid.UUID | None = None
 
     if item.document_id is not None:
         async with db.session_scope() as session:
@@ -1431,8 +1519,18 @@ async def _silver_item(item, source, driver, settings, store, embed_client, conv
         metadata,
         {"roles": acl_source.get("roles", ["admin"]), "users": acl_source.get("users", [])},
         text_filter=source.text_filter,
+        settings=settings,
     )
     return await finish(document_id)
+
+
+async def _made_since(document_id: uuid.UUID, since: datetime | None) -> bool:
+    """The document is a first version made at or after `since`."""
+    if since is None:
+        return False
+    async with db.session_scope() as session:
+        document = await session.get(Document, document_id)
+    return document.version == 1 and document.created_at >= since
 
 
 async def _mark_silver(item: SourceItem, document_id: uuid.UUID, *, done: bool) -> None:

@@ -226,7 +226,9 @@ def test_10_5_the_counters_go_on_over_the_slices(world, filled, work, monkeypatc
 
 
 def test_10_5_failed_documents_are_shown(world, filled, work, monkeypatch):
-    async def slice_(rows, one, position, slice_s, given_up="timeout", on_progress=None):
+    async def slice_(
+        rows, one, position, slice_s, given_up="timeout", on_progress=None, lanes=None
+    ):
         report = ingest.ReindexReport(documents=3, failed=2)
         await on_progress(report)
         return report
@@ -238,7 +240,9 @@ def test_10_5_failed_documents_are_shown(world, filled, work, monkeypatch):
 
 
 def test_10_5_a_rebuild_that_breaks_says_so(world, filled, work, monkeypatch):
-    async def breaks(rows, one, position, slice_s, given_up="timeout", on_progress=None):
+    async def breaks(
+        rows, one, position, slice_s, given_up="timeout", on_progress=None, lanes=None
+    ):
         # The stop of 04-8: an error with a code leaves the slice, with the slice's last counts.
         report = ingest.ReindexReport(documents=1)
         await on_progress(report)
@@ -267,9 +271,18 @@ def test_10_5_r1_a_database_error_has_a_readable_code(world, filled, work, monke
     assert state(world, filled)["error"] == "database_error"
 
 
-def test_10_5_an_older_rebuild_does_not_write_over_a_newer_one(world, filled, work):
+def test_10_5_an_older_rebuild_does_not_write_over_a_newer_one(world, filled, work, pg):
     old = rebuild(world, filled)
     enqueued = datetime.now(UTC)
+    # FOLLOWUP-323: a newer request passes only when the older one was abandoned (its message
+    # dropped from the queue).
+    abandoned = reindex_status.WAITING_ABANDON_AFTER + timedelta(seconds=1)
+    stale = (datetime.now(UTC) - abandoned).isoformat()
+    pg.execute(
+        "UPDATE knowledge_bases SET last_reindex = jsonb_set(last_reindex, '{updated_at}',"
+        " to_jsonb(%s::text)) WHERE id = %s",
+        (stale, filled["id"]),
+    )
     new = rebuild(world, filled, full=False)
     work(filled, old, enqueued=enqueued - timedelta(seconds=1))
     assert (state(world, filled)["job_id"], state(world, filled)["status"]) == (new, "queued")
@@ -322,7 +335,7 @@ def test_10_5_migration_round_trip(scratch_db):
         ).fetchone()
 
     heads = [line for line in db.run("heads").splitlines() if line.strip()]
-    assert len(heads) == 1 and heads[0].startswith("10_0003")
+    assert len(heads) == 1 and heads[0].startswith("339_0001")
     assert tuple(column()) == ("jsonb", "YES")
     db.alembic("downgrade", "16_0003")
     assert column() is None

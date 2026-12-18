@@ -26,7 +26,8 @@ NAMES = ("a.md", "b.md", "c.md")
 def filled(src_world):
     w = src_world
     write_tree(w["root"], {name: document_text(name) for name in NAMES})
-    w["source"] = create_fs_source(w)["id"]
+    # 320b: these runs are watched document by document; several at once is test_320b_*.
+    w["source"] = create_fs_source(w, parallel_documents=1)["id"]
     return w
 
 
@@ -44,8 +45,9 @@ def latest(w, layer):
     return next(r for r in runs(w, w["source"]) if r["layer"] == layer)
 
 
-def watch(monkeypatch, pg, name):
-    """What the run row says each time the engine function `name` starts on an item."""
+def watch(monkeypatch, pg, name, source):
+    """What the source's running run row says each time the engine function `name` starts on an
+    item. Only this source's: a run another test left running in the same database is not it."""
     monkeypatch.setattr(engine, "PROGRESS_EVERY_S", 0)
     seen, real = [], getattr(engine, name)
 
@@ -53,7 +55,8 @@ def watch(monkeypatch, pg, name):
         seen.append(
             pg.execute(
                 "SELECT total, listed, jsonb_array_length(errors) FROM sync_runs"
-                " WHERE status = 'running'"
+                " WHERE status = 'running' AND data_source_id = %s",
+                (source,),
             ).fetchone()
         )
         return await real(*args, **kwargs)
@@ -64,11 +67,14 @@ def watch(monkeypatch, pg, name):
 
 def test_10_6_a_run_shows_its_total_and_its_counters_while_it_works(filled, pg, monkeypatch):
     w = filled
-    raw = watch(monkeypatch, pg, "_raw_item")
-    silver = watch(monkeypatch, pg, "_silver_item")
+    raw = watch(monkeypatch, pg, "_raw_item", w["source"])
+    silver = watch(monkeypatch, pg, "_silver_item", w["source"])
     sync(w, w["source"])
     drain(w)
-    assert raw == silver == [(3, 0, 0), (3, 1, 0), (3, 2, 0)]
+    assert raw == [(3, 0, 0), (3, 1, 0), (3, 2, 0)]
+    # 327: silver finishes the first document alone, then the next ones after their group's
+    # embedding call: the counters move when the group is done, still one per document.
+    assert silver == [(3, 0, 0), (3, 1, 0), (3, 1, 0)]
     assert [(latest(w, x)["total"], latest(w, x)["listed"]) for x in ("raw", "silver")] == [
         (3, 3),
         (3, 3),
@@ -113,7 +119,9 @@ def test_10_6_a_gold_run_shows_its_documents(filled, pg, monkeypatch):
     async def watched(*args, **kwargs):
         seen.append(
             pg.execute(
-                "SELECT total, listed, updated FROM sync_runs WHERE status = 'running'"
+                "SELECT total, listed, updated FROM sync_runs"
+                " WHERE status = 'running' AND data_source_id = %s",
+                (w["source"],),
             ).fetchone()
         )
         return await real(*args, **kwargs)
@@ -271,7 +279,7 @@ def test_10_6_migration_round_trip(scratch_db):
         ).fetchone()
 
     heads = [line for line in db.run("heads").splitlines() if line.strip()]
-    assert len(heads) == 1 and heads[0].startswith("10_0003")
+    assert len(heads) == 1 and heads[0].startswith("339_0001")
     assert column() == ("integer", "YES")
     db.alembic("downgrade", "10_0001")
     assert column() is None

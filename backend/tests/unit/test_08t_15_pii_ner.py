@@ -10,6 +10,7 @@ import asyncio
 
 import pytest
 
+from ffcore.core.config import get_settings
 from ffcore.guardrails.findings import Finding
 from ffcore.guardrails.recognizers import ner
 from ffcore.knowledge import ingest, ingest_mask, raw_ingest, raw_staging
@@ -32,6 +33,23 @@ class FakeNer:
             if start != -1:
                 out.append(Finding("PERSON", start, start + len(name), 0.97, "ner", name))
         return out
+
+
+@pytest.fixture(autouse=True)
+def no_kept_results(monkeypatch):
+    """These tests are about the model's answer: the 04-10 store (Postgres) must not answer for
+    it. A unit run that reaches a database (the tools container on a stack's network) would
+    otherwise read rows kept by an earlier test and never ask the fake (0.2.6 gate)."""
+    from ffcore.knowledge import ner_store
+
+    async def missing(row_key):
+        return None
+
+    async def not_kept(row_key, findings):
+        return None
+
+    monkeypatch.setattr(ner_store, "_read", missing)
+    monkeypatch.setattr(ner_store, "_write", not_kept)
 
 
 @pytest.fixture
@@ -120,6 +138,9 @@ def test_08t_15e_ingest_raw_checks_ner_before_any_work(monkeypatch, tmp_path, so
         raise AssertionError("database opened before the NER check")
 
     monkeypatch.setattr(raw_ingest, "_kb", no_db)
+    # 325 (K-106-0071): names are masked only with INGEST_NAME_MASKING=true; this test needs them.
+    masking = get_settings().model_copy(update={"ingest_name_masking": True})
+    monkeypatch.setattr(raw_ingest, "get_settings", lambda: masking)
     with pytest.raises(raw_ingest.RawIngestError) as raised:
         asyncio.run(
             raw_ingest.ingest_tree(

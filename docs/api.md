@@ -160,6 +160,8 @@ deleting your own superadmin account, or a change that would leave none, is 409
 | Project update, members, models | project `admin` |
 | Audit with `project_id` | that project's `admin` |
 | Model catalog | any signed-in user |
+| `GET /installation` (10-7) | superadmin, or `admin` of at least one project; no service account, API key or on-behalf-of call |
+| `PUT`, `DELETE /installation/conversion/threads` (FOLLOWUP-339) | superadmin with write access |
 
 A service calling on behalf of a user (`X-On-Behalf-Of`) is bounded by the token's project for
 the whole call: the project list, memberships and `GET /auth/me` show only that project, only the
@@ -188,8 +190,9 @@ even after the project is deleted: it is part of every LiteLLM model name
 `"<project_key>.<model_key>"` (CONTRACTS C1). Projects, users and models are soft deleted.
 
 `GET /projects/{id}/readiness` returns `{passed, total, checks[]}` with three checks: an active
-model provider is assigned, an active vector provider is assigned, the project has an active
-admin member. (03c adds limits and alert rules.)
+model provider is assigned, the installation's vector store answers (key `vector_provider`; before
+10-7 it looked for an assigned vector provider), the project has an active admin member. (03c adds
+limits and alert rules.)
 
 ### Providers
 
@@ -197,6 +200,9 @@ Providers are tenant level and always assigned to at least one project. Drivers 
 (which are required and which are secret) are listed by `GET /provider-drivers`:
 `ollama, vllm, anthropic, openai, azure_openai, bedrock, openai_compatible, local_flagembedding,
 pgvector, qdrant, local_fs`.
+
+A `pgvector` or `qdrant` provider has no effect: `VECTOR_BACKEND` chooses the store for the whole
+installation. Both stay valid driver values; the console no longer offers them (10-7).
 
 The configuration is stored encrypted with `FERNET_KEY`; a value that does not decrypt is an
 error, never an empty configuration. Secret fields are returned and audited as `"***"`; sending
@@ -328,7 +334,8 @@ optional `project_id` for a project override; outside the class's min/max: 422
 (the removal record, append-only). The daily job (03:00 UTC, background worker) only counts while
 `RETENTION_DRY_RUN=true` (the default). One pass at a time; per class the count is recorded, then
 rows are removed in batches (`RETENTION_BATCH`) and what was removed is recorded; a failing class
-is recorded `partial` and the other classes go on.
+is recorded `partial` and the other classes go on. The same job removes kept NER results nobody
+read for 90 days (04-10); they are no data class and go also in a dry run.
 
 | Class | Default (min-max) days | What expires |
 |---|---|---|
@@ -372,8 +379,8 @@ outbound client.
 
 ### Readiness
 
-`GET /api/v1/projects/{project_id}/readiness` has five checks: model provider, vector provider,
-project admin, `limits` (an active quota), `alert_rules` (an active rule of the project or the
+`GET /api/v1/projects/{project_id}/readiness` has five checks: model provider, the installation's vector store answers
+(`vector_provider`, 10-7), project admin, `limits` (an active quota), `alert_rules` (an active rule of the project or the
 installation).
 
 ### Migrations
@@ -396,14 +403,20 @@ openapi/04a.yaml`; contract test `test_04a_20_*`). Lists are `{"data": [...]}`. 
 | `GET /{kb_id}/documents`, `GET …/{document_id}` | analyst | status, the three gate decisions with reasons, converter and seconds, `updated_at_source` |
 | `PATCH …/{document_id}` | analyst + edit | `{updated_at_source}`: the source date (ISO 8601, `null` clears it); takes effect in search at once. `{acl_roles, acl_users, acl_open}` (04b, **admin only**: analyst gets 403 `insufficient_role`): replaces the document ACL and reaches the vector store before the answer (503 `vector_store_unavailable` leaves it as it was); an empty ACL only with `acl_open: true` (422 `acl_empty`; with a list 422 `acl_conflict`). Audited as `update_document`, readable to the caller or 404 |
 | `DELETE …/{document_id}` | analyst + edit | the document leaves search at once; its silver and `.raw.md` files are removed, raw stays on disk (FOLLOWUP-133) |
-| `POST /{kb_id}/reindex` | analyst + edit | `{layer: silver or gold, full, preset?}`; gold never reads raw or the source; silver with a personnel-data record written with `pii_regex` (the M3 mode) in scope is 409 `prsim_requires_ner`, nothing queued (the job checks again; the API has no M3 flag). `preset` (04b, silver only, else 422 `preset_requires_silver`): `encoding`, `timeout`, `mhtml`, `video` (04b-2: Kapı 0 `video_disabled`) or `engine:<convert_engine>`; `documents` is the number it selects |
+| `POST /{kb_id}/reindex` | analyst + edit | `{layer: silver or gold, full, preset?}`; gold never reads raw or the source; silver with a personnel-data record written with `pii_regex` (the M3 mode) in scope is 409 `prsim_requires_ner`, nothing queued (the job checks again; the API has no M3 flag). `preset` (04b, silver only, else 422 `preset_requires_silver`): `encoding`, `timeout`, `mhtml`, `video` (04b-2: Kapı 0 `video_disabled`) or `engine:<convert_engine>`; `documents` is the number it selects. FOLLOWUP-323: 409 `reindex_running` while a rebuild of the same knowledge base holds the lock (`ReindexStatus.locked`: queued or running and not abandoned; waiting in the queue 25 hours, at work the job timeout and 10 minutes) |
+| `POST /{kb_id}/reindex/cancel` | analyst + edit | FOLLOWUP-323: cancels the open rebuild, answers `ReindexStatus`. Queued, its next slice waiting in the queue, or abandoned: `cancelled` at once; at work: `cancel_requested` and it stops after the document at work. 409 `reindex_not_running` when none is open |
 | `GET /{kb_id}/ingest-report` | analyst, also in read mode | 04b: source × gate × status × reason counts, rejected documents and skipped chunks with reasons (`limit`, 1-1000, default 100); only documents the caller may read |
 | `GET /{kb_id}/query-stats` | analyst, also in read mode | 04b-2: `days` (1-365, default 30); queries, zero-result ratio, best rerank/embedding score percentiles and the share below the thresholds in force, the threshold-table row; information only |
 | `POST /{kb_id}/search` | analyst, also in read mode | `{query, top_k?, filters{document_ids, metadata}, hybrid?}`; a metadata value is equality, a list (04b-2) any of its values (exact match; an empty list is 422); 409 `normalizer_config_mismatch` while an indexed document is in another normalizer form than `TEXT_NORMALIZE_TR` gives (the message names the fix, `make reindex LAYER=silver FULL=1`); header `X-Run-Id` is stored in `kb_queries.run_id` |
 | `POST /{kb_id}/test-query` | analyst, also in read mode | the same search, logged with `source=playground` |
 | `POST /internal/embed` | service account only | for the ingest worker; 403 `service_account_required` for anybody else |
 | `POST /api/v1/internal/guardrails/ner` | service account only | the workers' Turkish NER (08 full 1b): spans, category, score and evidence, never values; 503 `ner_not_configured` / `ner_label_unknown` / `ner_offsets_unavailable` / `model_missing` |
-| `GET /readyz` | none | 200 ready; 503 `warming`, `warmup_failed`, `model_missing`, `embed_dim_mismatch`, `context_configuration_invalid` (also from Ollama's `/api/ps`, 04b-2), `ollama_ps_unexpected`, `ollama_unreachable`, `vector_store_unavailable`, `redis_unavailable` (`llm_slots`, `ingest_queue`); with `GUARDRAIL_EGRESS_NER=true` also the NER load codes `ner_not_configured` and `ner_label_unknown` |
+| `GET /api/v1/installation` (10-7) | superadmin, or admin of at least one project | `vector_store` `{backend, ok, code}`; `components[]` `{component, running, tested, state, reason}` for FFCore, Postgres, the store in use, Redis, LiteLLM and Langfuse (`state`: `same`, `different`, `unknown`, `reported`; `reason` only with `unknown`: `not_configured`, `unreachable`, `timeout`, `refused`, `version_not_reported`, `error_status` with the answer's HTTP status in `status_code`); `models` (embedding, rerank, NER); `conversion` (FOLLOWUP-337) `{threads, cpu_limit_seconds, cpu_limit_source: explicit or computed, layout_timeout_seconds, timeout_seconds, parallel_documents, threads_total, cores, over_cores}` (`parallel_documents`: the largest of the active, undeleted data sources, 1 without any; 320b), with FOLLOWUP-339 `threads_source` (`console` or `environment`), `threads_environment`, `threads_max`; `threads` and the CPU limit are the values in effect. Always 200: a service that does not answer within 3 s costs its own line. No address, key or path |
+| `PUT /api/v1/installation/conversion/threads` (FOLLOWUP-339) | superadmin with write access | `{threads}`, a whole number 1..64, else 422; saved for the whole installation, wins over `CONVERT_THREADS` from the next file the ingest worker converts. Answer `{threads, source, environment}`. A sum above the cores is saved (the page warns). Audit `set_convert_threads`, old and new value |
+| `DELETE /api/v1/installation/conversion/threads` (FOLLOWUP-339) | superadmin with write access | removes the console value: `CONVERT_THREADS` counts from the next file. Answer as for `PUT`, `source: environment`; without a console value nothing changes. Audit `reset_convert_threads` |
+| `GET /readyz` | none | 200 ready; 503 `warming`, `warmup_failed`, `model_missing`, `embed_dim_mismatch`, `context_configuration_invalid` (also from Ollama's `/api/ps`, 04b-2), `ollama_ps_unexpected`, `ollama_unreachable`, `vector_store_unavailable`, `redis_unavailable` (`llm_slots`, `ingest_queue`, `ingest_name_masking`), `ingest_name_masking_mismatch` (325); with `GUARDRAIL_EGRESS_NER=true` also the NER load codes `ner_not_configured` and `ner_label_unknown` |
+
+A stored value outside 1..64 (a row changed by hand) does not fail `GET /api/v1/installation`: `conversion.threads_source` is `invalid`, `threads_stored` holds the stored value as JSON text and `threads_error` the code `installation_setting_invalid` that every file fails with; `threads` is the environment's value, for reference. `PUT` and `DELETE` overwrite or remove such a row; their audit's old value is the stored one, unchecked.
 
 Document ACL: `acl_roles` and `acl_users`. A manual upload without either gets `["analyst"]`
 (shown in the response). An empty ACL (open to every member of the project, C15) is only set on

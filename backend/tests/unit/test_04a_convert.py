@@ -304,6 +304,9 @@ def test_04awr_5_ingest_pool_uses_start_timeout_setting(tmp_path, monkeypatch, s
         def convert(self, path):
             return "converted"
 
+        def grow(self, size):  # 320b: sized from the data sources' parallel_documents
+            pass
+
     monkeypatch.setattr(ingest, "PersistentPool", FakePool)
     monkeypatch.setattr(ingest, "_pools", {})
     # Explicit values (unit conftest), not the process environment (R-04AWR-0001 MINOR-1).

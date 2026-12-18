@@ -37,7 +37,40 @@ secret is mandatory: compose stops and names the missing variable. For `llmaas`:
 | `CONSOLE_ORIGINS` | `https://<host>` |
 | `COMPOSE_PATH_SEPARATOR`, `COMPOSE_FILE`, `COMPOSE_PROFILES` | `,` / `compose.yaml,deploy/docker-compose.egress.yml,deploy/docker-compose.tls.yml` / `egress,tls` |
 | `TLS_CERT_DIR` | the certificate directory |
+| `INGEST_NAME_MASKING` | `false` (default) or `true`, mandatory (compose stops without it). **With `false` person names enter the knowledge base unmasked; set `true` where sources carry patient or customer names** ([veri-kaynaklari.md](veri-kaynaklari.md) "Person names off for the installation") |
 | `LOCAL_LOGIN`, `LDAP_*` | optional: directory sign-in for the organisation's users (`docs/kimlik.md`); with a directory `LOCAL_LOGIN=superadmin_only` |
+
+### Ingest worker memory (`WORKER_MEM_LIMIT`, 320b)
+
+A data source converts up to its `parallel_documents` documents at once (default 3,
+docs/veri-kaynaklari.md), each in its own converter process that keeps Docling and PaddleOCR
+loaded. The ingest worker's memory therefore grows with the largest value among the
+installation's sources:
+
+`WORKER_MEM_LIMIT` ≈ 1.2 × (0.3 GB + N × 4.5 GB)
+
+4.5 GB is one converter process with both models: Docling peaked at 2.8 GB resident (2026-12-17,
+real weights, no network, `state/evidence/320b-mem-speed.log`; three processes side by side peaked
+at 2.0 to 2.2 GB each), PaddleOCR at 1.7 GB (2026-10-29; not measured again with several at
+once); 0.3 GB is the worker's own process; 1.2 is the 20 % headroom of docs/donanim.md.
+
+| Largest `parallel_documents` of the installation's sources | `WORKER_MEM_LIMIT` |
+|---|---|
+| 1 | 6g |
+| 2 | 12g |
+| 3 (default) | 17g |
+| 4 | 22g |
+| 8 | 44g |
+
+N is also the most converter processes alive at once when the processes are replaced: a new
+thread count from the console, or a source with a larger value, closes the running ones after their
+files, and a file of the new value waits for a place instead of adding a process (R-339-0004). Each
+new process loads its models again once (about a minute).
+
+The compose default is 17g, for the default 3. A limit that is too small does not lose documents
+in silence: the kernel kills a converter process, its document fails with `worker_died`, the
+others go on. On a machine where the memory is not there, lower the sources' value (the console's
+data source form) or raise the limit and take it from another container.
 
 Langfuse's first install keys and admin password (printed once, copy them into `.env`):
 
@@ -111,6 +144,26 @@ then put `APP_DB_USER=ffcore_app` and the same password into `.env` and `docker 
 days cannot be detached or dropped, not even through the owner's functions it may call. The role
 reads and writes rows only; audit partitions go through the owner's functions (migration
 12_0001); migrations and `tools` keep the owner.
+
+### Database connections
+
+Under load each process opens up to this many connections to the `postgres` service at once:
+
+| Process | Connections |
+|---|---|
+| `worker` (ingest, 320b: 2 per document in flight, up to 8) | 20 |
+| `backend`, `sync-worker`, `agent-worker`, `agent-worker-bg`, `channel-listener` | 15 each (SQLAlchemy's 5 + 10) |
+| `litellm` (its own database on the same server), `mcp-sql` (`agent_demo`), `migrate`, `tools` | their own pools; `migrate` and `tools` only while they run |
+
+That is 95 for the FFCore processes alone, above or near Postgres's default `max_connections` of
+100 once LiteLLM is added; a server over its limit refuses new connections with `too many
+clients`. The peaks rarely meet (the ingest worker needs about 2 per document at once, 6 with the
+default 3), but set the limit with room above the sum, for example 200:
+
+```bash
+docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "ALTER SYSTEM SET max_connections = 200"'
+docker compose restart postgres
+```
 
 ## Backup
 

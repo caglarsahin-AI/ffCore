@@ -13,7 +13,9 @@ import { useReportError } from "@/components/use-report-error";
 import { WriteGate } from "@/components/write-gate";
 import { ApiError } from "@/lib/api/client";
 import {
+  DEFAULT_PARALLEL_DOCUMENTS,
   DEFAULT_PRUNE_MAX_RATIO,
+  MAX_PARALLEL_DOCUMENTS,
   INTERNET_KINDS,
   SOURCE_KINDS,
   useCreateDataSource,
@@ -34,7 +36,7 @@ type ScheduleKind = (typeof SCHEDULE_KINDS)[number];
 // Settings entered one value per line.
 type ListKey = "include_globs" | "exclude_globs" | "space_keys" | "site_ids" | "drive_names" | "folder_paths";
 type Deployment = "server" | "cloud";
-type Field = "key" | "name" | "kb_id" | "config" | "secret" | "schedule" | "every" | "minute" | "day" | "at" | "prune_max_ratio" | "text_filter";
+type Field = "key" | "name" | "kb_id" | "config" | "secret" | "schedule" | "every" | "minute" | "day" | "at" | "prune_max_ratio" | "text_filter" | "parallel_documents";
 // FOLLOWUP-263: the named text filter (19); "" is none.
 type TextFilter = "" | "pii_regex" | "pii_ner";
 type Errors = Partial<Record<Field, string>>;
@@ -107,6 +109,7 @@ type Values = {
   sync_mode: "full" | "delta";
   prune_max_ratio: string; // empty: the installation default
   text_filter: TextFilter;
+  parallel_documents: string; // 320b: 1..8
 };
 
 // Stored credentials come back masked ({"<field>": "***"}): their field names tell the method.
@@ -141,6 +144,7 @@ function initial(source?: DataSource): Values {
     sync_mode: source?.sync_mode ?? "delta",
     prune_max_ratio: source?.prune_max_ratio == null ? "" : String(source.prune_max_ratio),
     text_filter: (source?.text_filter ?? "") as TextFilter,
+    parallel_documents: String(source?.parallel_documents ?? DEFAULT_PARALLEL_DOCUMENTS),
   };
 }
 
@@ -245,6 +249,7 @@ export function SourceForm({
     name: z.string().trim().min(1, t("nameRequired")).max(200),
     kb_id: z.string().min(1, t("kbRequired")),
     prune_max_ratio: z.union([z.literal(""), z.coerce.number().gt(0, t("ratioInvalid")).lte(1, t("ratioInvalid"))]),
+    parallel_documents: z.string().regex(/^[1-8]$/, t("parallelDocumentsInvalid")),
   });
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -263,6 +268,8 @@ export function SourceForm({
       schedule: scheduleBody(values),
       sync_mode: values.sync_mode,
       prune_max_ratio: values.prune_max_ratio === "" ? null : Number(values.prune_max_ratio),
+      // 320b: how a run works, not what it read: it changes also on a source that has read.
+      parallel_documents: Number(values.parallel_documents),
     };
     try {
       const saved = source
@@ -309,6 +316,14 @@ export function SourceForm({
     </FieldShell>
   );
 
+  // 325 (R-325-0001 MAJOR-1): a source that asked pii_ner but is converted with pii_regex
+  // (INGEST_NAME_MASKING=false) says so; the locked note follows it.
+  const namesOff = source?.text_filter === "pii_ner" && source.effective_text_filter === "pii_regex" && values.text_filter === "pii_ner";
+  const textFilterHint = () => {
+    const usual = t(`textFilterHints.${values.text_filter || "none"}`);
+    const first = namesOff ? t("textFilterNamesOff") : source?.text_filter_locked ? "" : usual;
+    return [first, source?.text_filter_locked ? t("textFilterLocked") : ""].filter(Boolean).join(" ");
+  };
   return (
     <form
       className="flex flex-col gap-4 rounded-xl border bg-card p-6"
@@ -514,10 +529,25 @@ export function SourceForm({
           placeholder={String(DEFAULT_PRUNE_MAX_RATIO)}
           onChange={(prune_max_ratio) => set({ prune_max_ratio })}
         />
+        <FieldShell id="ds-parallel-documents" label={t("parallel_documents")} hint={t("parallelDocumentsHint")} error={errors.parallel_documents}>
+          {(a11y) => (
+            <Input
+              {...a11y}
+              name="ds-parallel-documents"
+              type="number"
+              min={1}
+              max={MAX_PARALLEL_DOCUMENTS}
+              step={1}
+              autoComplete="off"
+              value={values.parallel_documents}
+              onChange={(e) => set({ parallel_documents: e.target.value })}
+            />
+          )}
+        </FieldShell>
         <FieldShell
           id="ds-text-filter"
           label={t("text_filter")}
-          hint={source?.text_filter_locked ? t("textFilterLocked") : t(`textFilterHints.${values.text_filter || "none"}`)}
+          hint={textFilterHint()}
           error={errors.text_filter}
         >
           {(a11y) => (

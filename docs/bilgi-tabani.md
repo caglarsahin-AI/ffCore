@@ -51,18 +51,44 @@ again when it starts), `done` the number processed, `failed` the ones that did n
 the document list or the ingest report to see which. The state is:
 
 - `queued`: waits for the worker, which does one ingest job at a time.
-- `running`: the counters move after each document, at most every 5 seconds. The console says so
-  when nothing moved for 10 minutes: one long document can take up to 50 minutes, or the worker
-  has stopped (check its log).
+- `running`: the counters move after each document, at most every 5 seconds. When nothing moved
+  for 10 minutes the console says that the rebuild likely waits for its turn in the ingest queue
+  or works on a long document (up to 50 minutes). Once the API no longer counts it as holding the
+  lock (below), the console says it is taken as stopped; check the worker log.
 - `completed`: every document had its turn. With `failed` above 0 the console does not say
   "Completed" but how many failed.
 - `failed`: the rebuild itself stopped; `error` is the code. Documents done until then stay done.
+- `cancelled` (FOLLOWUP-323): stopped on request. A rebuild nobody works on ends at once: a
+  queued one, and one whose next slice waits in the queue. One at work sets `cancel_requested`
+  and stops after the document at work, before it queues another slice. The
+  documents done are rebuilt, the rest keep their earlier layer and stay searchable; nothing is
+  half done. To finish the work, start the same rebuild again.
 
 When the database is away at the moment a rebuild ends, its end cannot be written and the state
-stays `running`; the console then shows the 10 minute note. The worker log has the reason.
+stays `running`; the console then shows the 10 minute note. The worker log has the reason. Such a
+record keeps the lock until it counts as abandoned (below); **Cancel rebuild** ends it before.
 
-A newer request takes the place of an older one in this record; the older job still runs to its
-end. The counts cover every document of the knowledge base, also the ones a reader may not open:
+**One rebuild at a time per knowledge base (FOLLOWUP-323).** While a rebuild is `queued` or
+`running` and not abandoned, a new one of the same knowledge base is refused with 409
+`reindex_running` (API and `make reindex`, exit 2) and the console closes **Rebuild** and says why;
+`ReindexStatus.locked` says whether the lock holds. Other knowledge bases rebuild meanwhile, on the
+same ingest queue: their slices, a data source's and uploads take turns, so a rebuild may wait for
+hours without moving. Abandoned is measured as for a data source run:
+
+- a rebuild nobody works on (`queued`, its next slice waits in the queue, or its worker shut down
+  and the queue gives the slice to the next worker) holds the lock for 25 hours, as long as the
+  queue keeps its job;
+- a slice at work holds it for the job timeout (one hour, after which the worker stops the slice
+  and the state becomes `failed`) and 10 minutes more; past that its worker is gone.
+
+An abandoned record no longer holds the lock: a new request takes its place, and the older job,
+if it ever runs, stops before its first document (`reindex_superseded`, a warning in the worker
+log with both job ids). **Cancel rebuild** (`POST …/reindex/cancel`) ends a rebuild without waiting
+for that. The 10 minute note of the console is information only; it does not open **Rebuild**.
+A worker that is killed without a shutdown (out of memory, `kill -9`) writes nothing: its slice
+counts as at work and the lock is given up after the job timeout and 10 minutes.
+
+The counts cover every document of the knowledge base, also the ones a reader may not open:
 `documents`, `done` and `failed` are `null` for everyone but the project admin, and the console
 then says that it does not show them. The record holds no names and no content.
 
@@ -79,8 +105,8 @@ answer has every document. `total` counts only the documents the caller may read
 A silver rebuild converts a document's attachments again with it, in the order of its first ingest
 (04-6). An attachment whose raw file is gone is recorded as `file_missing` and the rest goes on; a
 full raw run of its data source brings the file back. The attachments of one document share 20
-minutes of conversion: those not started by then are recorded as `timeout`, and the document is
-indexed without them.
+minutes of conversion: those not started by then are recorded as `attachment_budget` (before
+0.2.6: `timeout`), and the document is indexed without them.
 
 Deleting a document (or its knowledge base) removes its silver file and `.raw.md` at once; raw
 stays on disk (it is the only copy of what the source gave, D3) and is removed by the operator's
@@ -123,6 +149,22 @@ python -m ffcore.cli ingest-raw --project <p> --kb <kb> --raw-dir <tree, read-on
   cannot be turned off: the only other choice is `--text-filter pii_regex` (below). The NER is checked before the first file:
   unreachable or not configured stops the run (`ner_unavailable`; with a PRSIM source
   `prsim_requires_ner`, before the database), a tree is never half name-masked.
+- What the NER finds is kept in Postgres (04-10, table `ner_results`), for data sources and
+  `ingest-raw` alike: a silver rebuild of unchanged text does not ask the model again. A row
+  holds category, offsets and score under a keyed hash (HMAC with a key derived from
+  `SECRET_KEY`); no text, name, document or project. The hash covers the model, `NER_REVISION`,
+  the category list, the window settings and the `transformers`, `tokenizers` and `torch`
+  versions, so a change of any of them asks again. Each silver run and rebuild asks the model once
+  before it uses a kept result: an API on another model (`ner_model_mismatch`, logged as
+  `ner_store_check_failed`) fails the run's documents even when every text is kept. The regex
+  identifiers and the rule that joins both are worked out on every run. A row that does not fit
+  the text is logged (`ner_store_record_broken`) and asked again; when the table cannot be read or
+  written the model answers and the document goes on. A failed NER is never kept.
+- Each slice of a silver run logs `silver_ner ... stored=<n> asked=<n>`: texts taken from the table
+  and texts the model was asked. Rows nobody read for 90 days go with the daily pass (03:00 UTC,
+  `ner_store_purged rows=<n>`), also while `RETENTION_DRY_RUN=true`. The rows of a deleted
+  document stay too until then: nothing in them leads to the document without `SECRET_KEY`.
+  Emptying the table is safe and, like changing `SECRET_KEY`, only costs the time of asking again.
 - `pii_ner` is the default in every profile, airgap included: without the NER weights (or an
   API that answers NER) a default `ingest-raw` stops with `ner_unavailable` whatever the source.
   `GUARDRAIL_EGRESS_NER=false` (airgap) is about egress, not ingest.
@@ -153,6 +195,14 @@ python -m ffcore.cli ingest-raw --project <p> --kb <kb> --raw-dir <tree, read-on
   with `--layer gold` it is refused (`flag_not_applicable`, exit 2). A reindex requested through
   the API with such a record in scope is refused at the endpoint with 409 `prsim_requires_ner`
   before anything is queued (the API has no M3 flag; the job checks again).
+- Under `INGEST_NAME_MASKING=false` (package 325, [veri-kaynaklari.md](veri-kaynaklari.md)
+  "Person names off for the installation") `--text-filter pii_ner` (the default) is applied as
+  `pii_regex`: no NER is asked, documents record `pii_regex@<version>` with
+  `text_filter_requested: pii_ner`, and the manifest's `text_filter` is the applied one. A PRSIM
+  source is accepted as with `pii_ner`. A record of the same bytes written earlier with
+  `pii_ner` is not `text_filter_mismatch`: it is `unchanged` (or retried) and takes `pii_regex`
+  at its next silver conversion; a silver reindex does not refuse it (`prsim_requires_ner`). The
+  customer-data stop stays.
 - Attachment file names are masked too: in a personnel-data source (PRSIM) the shown name
   (attachment record, silver heading, chunk breadcrumb) is `Ek <n>`; in other sources the name
   goes through the text filter with `_` and `-` read as spaces. The raw file keeps its name.
@@ -188,7 +238,7 @@ fails with `encoding_undecodable` instead of entering the index with broken lett
 
 | Format | Tool |
 |---|---|
-| PDF with a text layer | Docling, then pymupdf4llm, then the PyMuPDF text layer (never OCR); over 150 pages Docling is skipped |
+| PDF with a text layer | layout read (Docling, then pymupdf4llm), then the PyMuPDF text layer (never OCR); over 150 pages Docling is skipped, over 200 the layout read (see "Converter limits") |
 | scanned PDF (text layer under 120 characters) | PaddleOCR `tr`, at most `OCR_PDF_MAX_PAGES` (200) pages, truncation stated |
 | DOCX, PPTX, HTML | Docling |
 | Markdown (`.md`, `.markdown`) | as written (decoded, not fenced), engine `markdown`; no Docling and no weights (04b-2, FOLLOWUP-87) |
@@ -217,8 +267,9 @@ Limits, each a recorded refusal with a code (the file's content is never in the 
 | draw.io diagram payload inflated | 64 MiB | `diagram_too_large` |
 | PDF pages, page size rendered at 150 dpi | 5 000, 40 M pixels | `pdf_too_many_pages`, `pdf_page_too_large` |
 | Converter process address space (not its real memory) | `CONVERT_MEMORY_LIMIT_MB` (32768) | `convert_memory_limit` |
-| Converter CPU per file | `CONVERT_CPU_LIMIT_SECONDS` (3600) | `convert_cpu_limit` |
-| Worker container memory | `WORKER_MEM_LIMIT` (6g) | `worker_died` |
+| Converter CPU per file | `CONVERT_CPU_LIMIT_SECONDS` (empty: computed, see below) | `convert_cpu_limit` |
+| Layout read of a text-layer PDF (Docling and pymupdf4llm together) | `CONVERT_LAYOUT_TIMEOUT_SECONDS` (300) | `convert_layout_timeout`, then the text layer |
+| Worker container memory (one converter process per document converted at once; docs/kurulum.md) | `WORKER_MEM_LIMIT` (17g) | `worker_died` |
 
 One worker process converts many files, and the address space belongs to the process (04-9). With
 Docling and PaddleOCR loaded it is several times the real memory (measured: 10 to 11 GB for 2 to
@@ -231,6 +282,112 @@ try stays. What fails there is the file's own failure. The worker log says
 `convert_worker_replaced` (`after=full` when the file itself was fine); after every file
 it means that the limit is too low for the models. An attachment that could not be converted has the code as its
 `gate2` reason.
+
+### Converter limits
+
+Three settings of the installation (FOLLOWUP-337, 0.2.6), read by the ingest worker and shown on
+the console's Installation page; they are changed in the environment file and take effect when the
+backend and the worker start again. The thread count is the exception (FOLLOWUP-339): it can also be
+set on the Installation page, see "Thread count from the console" below.
+
+- **`CONVERT_THREADS` (4).** Threads of one converter process: torch, OpenMP, MKL, OpenBLAS,
+  numexpr, Docling (`DOCLING_NUM_THREADS`), onnxruntime (pymupdf4llm's layout model, which reads
+  none of the variables: every session that did not choose its size gets this number) and PaddleOCR
+  (`cpu_threads`). The worker sets them before it imports a converter, so they hold from its first
+  file. Measured on pymupdf4llm (40 synthetic pages, 7 cores): 1, 2 and 4 threads used 1.0, 2.4
+  and 4.8 cores, unset 4.1 to 4.2 whatever OpenMP was told. An explicit number: FFCore does not pick
+  it from the machine's cores. Documents converted at
+  the same time × this number should stay within the cores; the Installation page shows the sum and
+  warns above it; its documents at once are the largest `parallel_documents` of the active data
+  sources (1 without any, 320b). The cores there are what the backend container
+  sees (`sched_getaffinity`); the ingest worker's container may be limited differently.
+- **`CONVERT_CPU_LIMIT_SECONDS` (empty).** CPU seconds one process may use for a file: a second
+  try or the text-layer read below runs in a new process with the same limit. Empty, it is
+  `CONVERT_TIMEOUT_SECONDS × CONVERT_THREADS × 1.2` (2880 with the defaults), so a file that keeps
+  its threads busy meets the wall-clock timeout first. CPU seconds add up over every thread: a fixed
+  3600 ran out after about three minutes on a converter that used twenty cores. An explicit value
+  is used as it is; below the computed one the worker logs at start-up
+  `convert_cpu_limit_below_computed explicit=… computed=… timeout=… threads=… factor=1.2`. The start-up
+  line `convert_settings` names every value in effect and whether the limit is `explicit` or
+  `computed`.
+- **`CONVERT_LAYOUT_TIMEOUT_SECONDS` (300).** The layout read of a PDF with a text layer: Docling
+  (up to 150 pages) and then, when Docling gives nothing usable, pymupdf4llm, both in this one time,
+  counted from the file's start. It must be below `CONVERT_TIMEOUT_SECONDS`, or the backend and the
+  worker do not start (`convert_layout_timeout_invalid`).
+
+**Thread count from the console (FOLLOWUP-339).** One rule: a value saved on the Installation
+page wins for the whole installation (no project has its own); without one `CONVERT_THREADS`
+counts. The page shows the value in effect and where it comes from (from the console or from the
+environment), next to the environment's value.
+- *Who:* a superadmin with write access saves a value (1 to 64) or removes it ("Return to the
+  environment value"). A read-only superadmin and project administrators see the value and its
+  source and change nothing (403). Each save and each return is an audit event
+  (`set_convert_threads` / `reset_convert_threads`) with the old and the new value and their source.
+- *When:* the ingest worker reads the value before every file it converts; no restart. A file being
+  converted finishes with its value. When the value differs from the running converters', those
+  processes are closed after their files (an idle one at once) and new ones are started with the
+  new value; each loads its models again once (about a minute). The new ones wait for places, so
+  no more processes are alive than documents converted at once (docs/kurulum.md, "Ingest worker
+  memory"). With the same value nothing is reloaded.
+  Files converted at the same time around a change (several documents in parallel) use the value
+  read last: a file that read the old value before the change converts with the new one, so the
+  process is not replaced back and forth. A file whose converter process was closed meanwhile asks
+  for the current one once more; closed again, the document fails with `convert_pool_closed` (a
+  conversion error like any other, in its row and the run's errors).
+- *CPU limit:* unless `CONVERT_CPU_LIMIT_SECONDS` is set, it is computed from the value in effect.
+- *Upper bound 64:* one converter process converts one file; past 64 threads the libraries gain
+  nothing on one document and only contend. Above the cores the page warns, before and after saving,
+  and saves anyway.
+- *Fail-loud:* the environment's value is never used in place of the console's.
+  - A stored value that is not a whole number within 1..64 (a row changed by hand): the document
+    ends `failed` with the code `installation_setting_invalid` (not the document's fault, the next
+    run takes it again); an attachment is skipped with the same reason; the log line starts with the
+    code and names the stored value. The Installation page stays up: its conversion section says
+    "stored value refused" with the value and the code, and a superadmin with write access repairs
+    it there, by saving a value or with "Return to the environment value" (the audit shows the old,
+    refused value).
+  - When the database does not answer, the file fails as before (log `convert_threads_unreadable`
+    with the error's type); the job is not recorded on the document.
+  - Each file's log line `convert_threads value=… source=…` says what it ran with; the start-up line
+    `convert_settings` names the environment's values.
+
+**Long PDFs have no layout read.** Over `LAYOUT_MAX_PAGES` (200, in `convert/pdf.py`) a text-layer
+PDF goes straight to its text layer, with the warning `layout skipped: <n> pages > 200`. The slowest
+pymupdf4llm read measured took 1.35 s per page (PayCore, 2 CPU): 200 pages fit 300 s, a longer PDF
+would use its layout time and be stopped anyway, and its document's other attachments would wait
+for nothing. The text layer reads 2 to 5 ms per page (a 2 100-page PDF in seconds).
+
+**Text layer after a stopped layout read.** When the layout read is stopped, by its time
+(`convert_layout_timeout`), by the CPU limit (`convert_cpu_limit`) or by the file's timeout
+(`convert_timeout`), whichever tool was reading, the worker process is killed and the PDF's text
+layer is read in a new process. When that text is too thin (under 40 characters), the PDF is OCR'd
+as before, in the same remaining time. The file's time with the defaults:
+
+| Step | Time |
+|---|---|
+| Layout read (Docling, then pymupdf4llm) | at most 300 s from the file's start |
+| Text layer, new process included | the rest of 600 s, at least 300 s (measured 2 to 5 ms per page) |
+| OCR when the text layer is too thin | what the text layer left of the same rest |
+
+The file never takes longer than `CONVERT_TIMEOUT_SECONDS` in all; when the second read does not
+finish either, the file is `timeout`. The result says what happened in its warnings, first line
+`layout stopped: <code> in <docling or pymupdf4llm>[ after <n> s]; read from the text layer`, its
+engine is `pymupdf-text-layer` (or the OCR engine), and the worker logs `convert_layout_stopped`.
+Headings and tables are missing from such a text; after raising `CONVERT_LAYOUT_TIMEOUT_SECONDS`, a
+reconversion (`preset=engine:pymupdf-text-layer`) reads them again. A scanned PDF never starts a
+layout read, so it has no second read: it is OCR'd as before, and a stop there is the file's code.
+When a worker that converted files before dies or hits its memory limit, the file is tried once
+more in a fresh one, in the same time and the same layout time; a layout read stopped there is also
+read from the text layer, and the earlier try's warnings follow the first line as `first try: …`.
+When the text layer's new process does not start, the file says so with that process's own code
+(`convert_worker_start_timeout` or `worker_died`), after the `layout stopped` line.
+Office files keep Docling for their whole time.
+
+**pymupdf4llm runs without OCR.** By default it OCRs pictures on pages that have a text layer. On a
+synthetic PDF with a picture on each page that took 2.4 s and 8.9 CPU seconds per page instead of
+0.34 s and 1.4 (measured 2026-12-17); on pages with only a text layer the output is the same. Text
+inside such pictures is not read (Docling does not read it either, `do_ocr` off); scanned PDFs keep
+their own OCR.
 
 ## Quality gates
 
@@ -371,6 +528,41 @@ itself; nothing is cut. A breadcrumb taking more than half of the limit fails th
 whose text and embedding model are unchanged takes its vector over; a new embedding model
 re-embeds everything.
 
+### Several documents at once (320b)
+
+A data source's silver and gold runs, and a knowledge base rebuild, work on several documents at
+the same time: as many as the document's data source says (`parallel_documents`, 1 to 8, default
+3; docs/veri-kaynaklari.md); a document without a source (an upload, `ingest-raw`) goes alone. The
+conversion, the masking calls and the waits for the database and the store overlap; the documents
+are still counted in their order. Whether a document is a copy (`text_hash`, `duplicate_of`) is
+decided in that order too: a document waits for the ones begun before it, whatever way they end,
+and that wait is not part of its `ITEM_TIMEOUT_S`. With 1 and with 3 a corpus ends the same
+(states, chunks, vectors, copies); only `reused` and `embedded` can split differently (a vector is
+taken over from another document only once that one is written). Chunking runs in the worker's
+event loop and does not get faster.
+
+The converter pool of the ingest worker holds up to that many processes: one more starts only
+when every other one is busy, and none stops while the worker runs (each keeps its models). A
+process that dies (memory) fails its file with `worker_died` (or `convert_memory_limit`); the
+files beside it go on, and nothing is tried again in silence beyond the one fresh-process try
+described above. The removed setting `CONVERT_PARALLELISM` was never read; a worker or API that
+still finds it in its environment logs `convert_parallelism_unused` once at start.
+
+With the embedding group of 327: the group is still sent at the latest `GROUP_WAIT_S` after its
+first document was put, whichever document in flight is running then. "After a failure" is in
+the order of the documents: the one counted after a failed document is finished alone, even when
+it ran beside it. When five errors in a row stop the run, every document in flight first ends
+its conversion: one waiting for its gold is `failed` with `run_stopped`, one that ended is counted
+as it ended, and none after them is begun. A stop therefore waits for the slowest document in
+flight (measured: 0.8 s for a slowest of 0.8 s). That wait is not bounded by `ITEM_TIMEOUT_S`: a
+document's wait for the ones begun before it is not part of its time, so in theory the chain of
+documents in flight can take up to `parallel_documents` × `ITEM_TIMEOUT_S`. In practice the long
+part, the conversion, runs before that wait, and a stop waits about as long as the slowest
+conversion in flight (R-320b-0001). A document in flight keeps its database connection while it
+converts and its gold takes another: the ingest worker opens up to 2 × 8 + 4 = 20 connections
+(other processes keep SQLAlchemy's 15); Postgres needs them within its `max_connections`
+(docs/kurulum.md, "Database connections").
+
 ## Embedding and search
 
 - Embedding: `EMBED_MODEL` (`BAAI/bge-m3`, dense 1024 + sparse) in the API process only, one
@@ -379,6 +571,45 @@ re-embeds everything.
   The whole chunk is read (up to the model's 8192 tokens; `chunks.embed_max_tokens`). Vectors from
   before 0.2.5 hold the first 512 tokens; those of longer chunks are made again by a full gold or
   silver reindex.
+- Embedding groups (327): a request holds at most `EMBED_BATCH_SIZE` texts (default 64, also the
+  most `POST /internal/embed` takes; a larger value stops start-up). A gold or silver rebuild and
+  a data source's silver or gold run put the chunks of several documents into one request, so
+  records of two or three chunks no longer send two or three texts at a time. A text gets the
+  same vector either way (same model, same weights; only its neighbours in the model's batch
+  change: dense cosine ≥ 0.9999, the same sparse tokens). A gold run embeds the next documents'
+  chunks first and then publishes the documents one by one, in order, as before. A silver run
+  converts the documents of a group one after the other, then embeds, then publishes each: its
+  counters and the progress on the screen move when a group is done (up to 64 documents, and at
+  the latest one minute after the group's first document waits: a timer, also while the next
+  document is still converting), one per document, in order. If the job is cut meanwhile (its
+  time limit, a worker restart), the documents waiting for their group are not done: the run goes
+  on with them the next time, at most a minute of waiting documents again, nothing lost; a
+  document made in that run still counts as added. It goes ahead only after a success: the first
+  document of a run, and each one after a document that failed, is finished alone, so an outage
+  of the store or the embedding service still stops the run after five errors in a row (04-8):
+  the documents not begun stay as they were, and those of an outage that began in the middle of a
+  group, converted and waiting for it, are `failed` with `run_stopped`, listed in the run's
+  errors, and taken again by the next run (their item is not marked done). The group call
+  itself is not counted in any document's own time limit; each of its requests has the embedding
+  client's own time limit. A gold run embeds ahead within the time of the group's first
+  document, so it takes ahead only the documents whose texts fit what is left of the group (a
+  large document waits for a group of its own). A group request that fails fails no document: each document of the group
+  then asks for its own texts, and only a document whose text breaks the call gets the error
+  (`embedding_failed`, as before). Reused vectors (unchanged text, same model) are not asked for.
+  One uploaded document still sends its own request.
+- Model threads (K-106-0066): `MODEL_THREADS` sets the number of torch threads the API process
+  gives the embedding model, the reranker and NER; empty keeps torch's own default (as before).
+  The API logs the number in effect at start-up (`model_threads=N source=MODEL_THREADS` or
+  `source=torch_default`). The vectors do not depend on it. Measure on the installation's machine
+  before changing it; the ingest worker loads no model and does not read it.
+- Step timing (326): `INGEST_STEP_TIMING=true` writes one line per document when it is done,
+  `ingest_steps document=<id> convert_ms= mask_ms= chunk_ms= embed_ms= db_ms= vector_ms= group=<id>`,
+  and one line per embedding group, `ingest_embed_group group=<id> texts= requests= failed=
+  embed_ms= prepare_ms= documents=<ids>`. A group's time is not divided among its documents:
+  `embed_ms` of a document is its own requests only (usually 0 in a group), `group=` names the
+  line with the group's time, and `prepare_ms` is what finding the group's texts took (reading
+  silver and chunking ahead). Ids and numbers only, never a name or text; the log scrubber may
+  mask digits of an id that look like a card number. Off by default, and off measures nothing.
 - Vector store: `VECTOR_BACKEND=pgvector` (default, `chunks.embedding` + HNSW) or `qdrant`
   (dense + sparse; compose profile `qdrant`, `QDRANT_URL`, and `qdrant` in
   `ALLOWED_INTERNAL_HOSTS`). No automatic choice and no fallback between them.
@@ -588,6 +819,8 @@ same largest needed context is `context_configuration_invalid`, a missing field
 is skipped and names them. **Not yet verified against the pinned ollama 0.12.6 image**
 (ENV-204): written to Ollama's API documentation and tested with a stand-in answer.
 `ingest_queue` reports the jobs waiting in the ingest queue (information only).
+`ingest_name_masking` compares `INGEST_NAME_MASKING` of the backend, the ingest worker and the
+sync worker (325); different values are `ingest_name_masking_mismatch`.
 
 ## Measured
 

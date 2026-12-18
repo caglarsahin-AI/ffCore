@@ -39,7 +39,8 @@ def load(w, count):
     """A source with `count` files, its raw and silver runs done."""
     files = {f"b{n}.md": document_text(f"Belge {n}", f"isaret{n}x") for n in range(count)}
     write_tree(w["root"], files)
-    source = create_fs_source(w, schedule={"kind": "manual"})
+    # 320b: these runs are watched document by document; several at once is test_320b_*.
+    source = create_fs_source(w, schedule={"kind": "manual"}, parallel_documents=1)
     response = w["admin"].put(
         sources_url(w, f"/{source['id']}/acl-mappings"),
         json={"mappings": [{"external_group": "*", "role": "analyst"}]},
@@ -78,6 +79,11 @@ class Switch:
 
         monkeypatch.setattr(store_class, "upsert", upsert)
         monkeypatch.setattr(store_class, "delete_by_document", delete)
+
+        async def delete_in_kb(store, kb_id, document_id):  # FOLLOWUP-331: Qdrant's own path
+            return await delete(store, document_id)
+
+        monkeypatch.setattr(store_class, "delete_document_in_kb", delete_in_kb)
         monkeypatch.setattr(ingest.LocalEmbedClient, "embed", vectors)
 
 

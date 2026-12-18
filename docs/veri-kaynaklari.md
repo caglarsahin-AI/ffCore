@@ -47,6 +47,27 @@ after the document it is working on, a gold run after its current slice; a run t
 next slice is cancelled at once. What was finished stays;
 the next silver delta does the rest. A new **full** run starts from the beginning.
 
+**Documents at once (`parallel_documents`, 320b).** A source works on 1 to 8 of its documents at
+the same time in a silver or gold run (default 3, also for the sources that existed before 0.2.6;
+1 is one at a time, as before). It is how a run works, not what it writes, so it can change at any
+time, also on a source that has read (unlike the text filter), and takes effect from the next run
+or slice. The run still counts its documents in their order: the counters, the place a stopped run
+goes on from, the five errors in a row and the timing lines are those of one at a time, and the
+same corpus ends with the same document states, chunks, vectors and copy decisions with 1 and 3
+(a document that repeats another's text is the copy of the one before it in the run, whichever
+finished converting first). Only the split between `reused` and `embedded` can differ: a chunk's
+vector is taken over from another document only once that one is written, so with several at once
+a few chunks are embedded instead of reused; the vectors are the same. A cancel, the end of a
+slice or the five-in-a-row stop starts no further document; those already begun end their
+conversion and are counted as they end. On the five-in-a-row stop, one still waiting for its
+embedding group is `failed` with `run_stopped` instead, and the next silver delta takes it again
+(the table below; docs/bilgi-tabani.md, "Several documents at once"). Each document converting needs its
+own converter process with its models: the worker's memory grows with the largest value of the
+installation's sources (docs/kurulum.md, "Ingest worker memory"). The first run that asks for more
+documents at once than any before replaces the worker's converter processes with that many, after
+the files they are converting; the new ones load their models once (about a minute each) and never
+add to the old ones beyond that many. A smaller value later keeps the larger set.
+
 **Items that fail in silver or gold (04-8).** A document that did not get into the search is an
 error of the run with its code, and is not counted as added or updated. What happens next depends
 on the reason:
@@ -54,8 +75,9 @@ on the reason:
 | Reason | Codes | Next silver delta |
 |---|---|---|
 | The vector store or the embedding service | `vector_store_error`, `vector_store_unavailable`, `embed_dim_mismatch`, `embedding_failed`, … | takes the item again |
-| The document itself (broken, too slow, too large for the converter, refused by the store) | the converter's code, for example `docling_failed` or `timeout`; `vector_store_rejected` | leaves it; a new version, a full run or `make reconvert` tries it again |
+| The document itself (broken, too slow, too large for the converter, refused by the store) | the converter's code, for example `docling_failed` or `timeout` (an attachment never started: `attachment_budget`); `vector_store_rejected` | leaves it; a new version, a full run or `make reconvert` tries it again |
 | Anything else | `ingest_failed`, `item_timeout` | takes the item again |
+| Converted, waiting for its embedding group when five errors in a row stopped the run (327) | `run_stopped` | takes the item again |
 
 Five documents in a row that fail for the first reason end the run as `failed` with that code, so
 an outage does not go through the whole source. One success in between starts the count again; a
@@ -236,7 +258,8 @@ indexed, while the page still is.
 A source may carry a named **text filter** (`text_filter`, FOLLOWUP-263), the same filters as
 `ingest-raw`: `pii_regex` masks e-mail addresses, phone numbers, national ids, IBANs and card
 numbers; `pii_ner` masks those and person names (the name recognition model runs in the backend
-API container; the ingest worker calls it). Silver, chunks and the document metadata (title, breadcrumb, attachment names) are
+API container; the ingest worker calls it) while `INGEST_NAME_MASKING=true`; the default is
+`false`, which applies `pii_ner` as `pii_regex` (below). Silver, chunks and the document metadata (title, breadcrumb, attachment names) are
 masked; the raw layer keeps what the source returned. The default is none.
 
 - A personnel-data source (a PRSIM Jira project or Confluence space, a `prsim…` folder) is read
@@ -244,7 +267,8 @@ masked; the raw layer keeps what the source returned. The default is none.
   with another filter is `422 prsim_requires_ner`. For Jira and Confluence the space is known
   only per item, so the source registers and each personnel-data item is refused in the run
   (`prsim_requires_ner` on the item; nothing reaches silver). Choose `pii_ner` when you register
-  a source that can see a PRSIM project or space.
+  a source that can see a PRSIM project or space. This rule is on the registered filter and
+  holds whatever `INGEST_NAME_MASKING` says (below).
 - The filter is fixed once the source has read anything or while a sync is queued or running
   (`409 text_filter_locked`; the source shows it as `text_filter_locked`): changing it would
   leave the earlier documents under the old filter without saying so. Register a new source for
@@ -258,8 +282,71 @@ masked; the raw layer keeps what the source returned. The default is none.
   (`prsim/<file name>`) becomes the document name and shows in search results, chat sources
   and the item list. Name files in a personnel-data folder without person names.
 - Choosing or clearing it needs the kind's registrar, like a change of what the source reads.
+
+### Person names off for the installation (`INGEST_NAME_MASKING`)
+
+One installation setting (`.env`, package 325, KARARLAR 2026-12-17) says whether `pii_ner` looks
+for person names: `true` or `false`, nothing else (`1`, `yes`, `on`, `TRUE` and the like stop the
+start-up too, so the value written is the value compared). `false` is the default (K-106-0071): the code
+and `.env.example` say `false`. The compose file has no default: an environment file without the
+line, or with an empty value, stops `docker compose up` with `INGEST_NAME_MASKING is not set`, so
+an upgraded installation chooses instead of changing without saying so.
+
+> **Warning.** With `false` person names enter the knowledge base unmasked: silver text, chunks,
+> vectors, titles and breadcrumbs. An installation whose sources carry patient or customer names
+> must set `INGEST_NAME_MASKING=true`.
+
+- `true`: everything above holds as written.
+- `false`: wherever `pii_ner` is asked, in every source (PRSIM, Confluence, network folders) and
+  in `ingest-raw --text-filter pii_ner`, `pii_regex` is applied: e-mail, phone, national id, IBAN
+  and card are masked, person names are not looked for and no name recognition is asked. A
+  source with no filter or with `pii_regex` is not touched.
+- The source's registered `text_filter` does not change (it stays `pii_ner`, locked as before);
+  the source shows the filter applied as `effective_text_filter` (`pii_regex`), and the console's
+  source form says that person names are not masked in this installation. The registration
+  rule above is unchanged: a personnel-data source still registers only with `pii_ner`.
+- A document records what was applied (`metadata.text_filter = "pii_regex@<version>"`) and what
+  was asked (`metadata.text_filter_requested = "pii_ner"`). A reindex does not refuse such a
+  personnel-data record (`prsim_requires_ner` is for the M3 mode, which asked `pii_regex`), and
+  `ingest-raw` does not refuse it as `text_filter_mismatch`.
+- No download again. Documents written earlier with `pii_ner` are converted with `pii_regex` at
+  their next silver conversion (the source's silver run with **All documents**, a knowledge-base
+  rebuild or `make reindex LAYER=silver`); their chunks and vectors are computed again then.
+  **New and changed** converts only what changed. Metadata (title, breadcrumb) masked at
+  registration stays masked.
+- Turned back to `true`: documents already converted keep their names until they are converted
+  again. Run the source's silver run with **All documents** (or a knowledge-base rebuild, or
+  `make reindex LAYER=silver`) right after the restart: **New and changed** leaves them as they
+  are, while the API already shows `effective_text_filter: pii_ner`. That conversion masks names
+  again, in the text and in the metadata registered while it was `false`; `ingest-raw` converts
+  such records again instead of counting them `unchanged`.
+- What stays: the regex mask, the attachment names `Ek <n>` in personnel data, the egress mask
+  (`GUARDRAIL_EGRESS_*`, a separate setting) and the stop on customer data in `ingest-raw`
+  (`customer_data_suspected`).
+- **Same value in three services.** `backend` (`ingest-raw`, the API's
+  `effective_text_filter`) and `worker` (registration and silver conversion of data-source items,
+  uploads, reindex) apply it; `sync-worker` (raw runs) applies nothing but reads and publishes it,
+  so a wrong value there shows. All three must read the same value; FFCore's compose file passes
+  one `INGEST_NAME_MASKING` to all three. Each logs it when it starts (`ingest_name_masking=… service=…`; with `false` a
+  warning with the code `ingest_name_masking_off`, the value and the service, no content) and
+  publishes it in Redis. `/readyz` reports the check `ingest_name_masking`
+  (`api=…, ingest-worker=…, sync-worker=…`); different values fail it with
+  `ingest_name_masking_mismatch` (503), and every ingest job and data-source run logs the same
+  code as an error. A process with `false` while another says `true` would let names in that the
+  installation masks: its work stops before it starts. An ingest job waits a minute and is
+  tried again, five tries in all, then fails with the code `ingest_name_masking_mismatch`: the
+  data-source run, the document or the knowledge base's rebuild shows `failed` with that code,
+  so the source is not left locked by a run that waits. `ingest-raw` stops with the same code at
+  once. The other way (`true` among `false`) masks more than asked and is only logged. Restart
+  the service with the wrong value, then start the failed run, upload or rebuild again.
+- The published values stay in Redis (append-only) and are written only when a service starts.
+  While the services restart with a new value, the first one up may log
+  `ingest_name_masking_mismatch` once against the others' old value (and a `false` job waits
+  until they are up); this passes when all three have started. If Redis loses its data, the check
+  compares only the services started since then until the others restart.
 - Each document records the filter it was written with (`metadata.text_filter`,
-  `<name>@<version>`); a reindex from raw applies the same one.
+  `<name>@<version>`); a reindex from raw applies the same one, with `INGEST_NAME_MASKING`
+  applied at that time.
 
 ## Permissions (ACL)
 
@@ -377,7 +464,8 @@ against a real Confluence 6.x.
 **Corporate CA (https).** Outbound calls trust the image's system trust store only; the
 environment's `SSL_CERT_FILE` is not read. A Data Center host whose certificate a corporate CA
 signed fails the TLS check until the CA bundle is given with `OUTBOUND_CA_FILE` (FOLLOWUP-260).
-The bundle is added to the system store, not used instead of it. Every service that takes the
+The bundle is added to the system store, not used instead of it. A replaced file is read again
+at the next call, without a restart (FOLLOWUP-331). Every service that takes the
 shared app environment (`x-app-env` in `deploy/docker-compose.yml`) reads the setting and needs
 the mount: mount it read-only into each one listed below, then set
 `OUTBOUND_CA_FILE=/etc/ffcore/corp-ca.pem`:
@@ -542,7 +630,8 @@ sync, items and last error. A running sync refreshes every few seconds.
 - **Add a source** (project admin; a network folder only for the superadmin, the option is
   shown disabled with the reason otherwise): one page with the knowledge base, kind, what to read
   (one folder, pattern, space key or site id per line), credentials, schedule, sync mode and
-  the deletion limit (empty keeps the installation default). Saving does not start a run.
+  the deletion limit (empty keeps the installation default) and **Documents at once**
+  (1 to 8, default 3; editable also after the source has read). Saving does not start a run.
   Credentials are never shown again; when editing, they are sent only if typed anew.
 - **Source page:** test the connection (the item count, or a coded error such as
   `item_path_missing` with the number of files), pause or resume, edit, **Empty source** and
@@ -603,7 +692,7 @@ of a source whose knowledge base is gone fails `kb_deleted` and writes nothing.
 
 | Method and path | Purpose |
 |---|---|
-| `GET`, `POST /data-sources` | list, register (`kind`, `config`, `secret`, `schedule`, `sync_mode`, `prune_max_ratio`, `text_filter`) |
+| `GET`, `POST /data-sources` | list, register (`kind`, `config`, `secret`, `schedule`, `sync_mode`, `prune_max_ratio`, `text_filter`, `parallel_documents`) |
 | `GET`, `PATCH`, `DELETE /data-sources/{id}` | read, change (kind, deployment and knowledge base are fixed), delete |
 | `POST /{id}/test` | reach the source, return its item count or an error code |
 | `POST /{id}/sync` | `{layer, mode, force_prune}` → 202 with the queued run |
@@ -631,8 +720,8 @@ Error codes: `path_outside_base` (400), `fs_source_superadmin_only` (403),
 after a change of `FERNET_KEY`; the connection test answers it too), `count_failed`,
 `listing_failed`, `prune_failed`, `raw_failed`, `empty_failed`, `run_abandoned`,
 `run_timeout`, `enqueue_failed` (the queue refused the next slice), `vector_store_error`,
-`vector_store_unavailable`, `embedding_failed` (five documents in a row, 04-8); `item_timeout` and
-`ingest_failed` per item.
+`vector_store_unavailable`, `embedding_failed` (five documents in a row, 04-8); `item_timeout`,
+`ingest_failed` and `run_stopped` (327) per item.
 Confluence/Jira (16-2): `source_auth_failed`, `source_not_found`, `source_query_refused`,
 `source_unavailable`, `source_bad_response`, `rate_limited`, `foreign_url`, `attachment_gone`,
 `attachment_download_failed`, `pagination_loop`, `endpoint_is_platform` (400 at registration).

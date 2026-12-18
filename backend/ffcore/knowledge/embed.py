@@ -10,6 +10,7 @@ never a fallback when the real model fails.
 
 import asyncio
 import hashlib
+import logging
 import math
 import re
 import threading
@@ -20,7 +21,11 @@ from typing import Any, Protocol
 
 from ffcore.core.config import Settings
 
+log = logging.getLogger("ffcore.knowledge.embed")
+
 MAX_TOKENS = 8192
+# Texts in one `POST /internal/embed` request (EmbedRequest); EMBED_BATCH_SIZE may not exceed it.
+EMBED_REQUEST_TEXTS = 64
 # Padded tokens in one call into the model: 64 texts of 512 tokens, as one request had before.
 BATCH_TOKENS = 32_768
 # A message or question that only looks up stored texts is searched by its start: a pasted long
@@ -103,6 +108,20 @@ class BgeM3Embedder:
         if len(dense[0]) != self.dim:
             raise RuntimeError(f"{self.model} returned {len(dense[0])} dimensions, not {self.dim}")
         return Embeddings(dense, sparse, truncated)
+
+
+def apply_model_threads(settings: Settings) -> int:
+    """K-106-0066: MODEL_THREADS sets torch's threads for this process (the API's embedding,
+    reranker and NER calls, also from worker threads); unset keeps torch's own default. Returns
+    the number in effect, which is logged: never a silent guess of what the machine uses."""
+    import torch
+
+    if settings.model_threads is not None:
+        torch.set_num_threads(settings.model_threads)
+    effective = torch.get_num_threads()
+    source = "MODEL_THREADS" if settings.model_threads is not None else "torch_default"
+    log.info("model_threads=%d source=%s", effective, source)
+    return effective
 
 
 def ready(model: Any) -> Any:
@@ -201,6 +220,10 @@ def _tokenizer(model: str) -> Any:
     return AutoTokenizer.from_pretrained(str(hf_path(model)))
 
 
+# Texts per tokenizer call when chunking counts words (330); bounds the batch's memory.
+COUNT_BATCH = 2048
+
+
 def token_counter(settings: Settings):
     """Chunk limits in the embedding model's own tokens (K-04a-0010). The tokenizer alone loads
     in the worker (no model weights); FAKE_EMBED=1 uses the estimate, explicitly."""
@@ -213,4 +236,14 @@ def token_counter(settings: Settings):
     def count(text: str) -> int:
         return len(tokenizer(text, add_special_tokens=False)["input_ids"])
 
+    def many(texts: list[str]) -> list[int]:
+        """`count` of each text, a batch per call (330): the same numbers without the cost of a
+        call per word."""
+        out: list[int] = []
+        for start in range(0, len(texts), COUNT_BATCH):
+            batch = texts[start : start + COUNT_BATCH]
+            out += [len(ids) for ids in tokenizer(batch, add_special_tokens=False)["input_ids"]]
+        return out
+
+    count.many = many
     return count

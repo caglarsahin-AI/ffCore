@@ -11,10 +11,13 @@ The worker never loads the embedding model: it asks the API (`POST /internal/emb
 
 import asyncio
 import atexit
+import contextlib
 import functools
 import hashlib
+import itertools
 import logging
 import re
+import threading
 import time
 import uuid
 from collections import Counter
@@ -22,24 +25,35 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import BinaryIO, Protocol
+from typing import Any, BinaryIO, Protocol
 
 import yaml
 from sqlalchemy import delete, func, literal, or_, select, tuple_
 
-from ffcore.core import db
-from ffcore.core.config import Settings
-from ffcore.knowledge import gates, ingest_mask, jobs, raw_staging, scope
+from ffcore.core import db, installation_settings
+from ffcore.core.config import CONVERT_CPU_LIMIT_FACTOR, Settings, get_settings
+from ffcore.knowledge import (
+    ahead,
+    gates,
+    ingest_mask,
+    jobs,
+    ner_store,
+    raw_staging,
+    scope,
+    step_timing,
+)
 from ffcore.knowledge.chunking import (
     BREADCRUMB_SEPARATOR,
     ChunkingError,
+    ChunkMemo,
     ChunkSettings,
     chunk_markdown,
 )
 from ffcore.knowledge.convert import pipeline as convert_pipeline
 from ffcore.knowledge.convert.types import CONVERTED, ERROR, TIMEOUT, ConversionResult
-from ffcore.knowledge.convert.workers import Limits, PersistentPool
+from ffcore.knowledge.convert.workers import Limits, PersistentPool, PoolClosed, ProcessBudget
 from ffcore.knowledge.embed import Embeddings, get_embedder, token_counter
+from ffcore.knowledge.embed_group import GroupEmbedClient, Later, Outcome, Window, settle
 from ffcore.knowledge.mail_clean import MAIL_METHODS, Cleaned, MailCleaner
 from ffcore.knowledge.normalize import clean_markdown, normalizer_config_id, storable
 from ffcore.knowledge.store import NewChunk, PgKnowledgeStore, sparse_to_json, text_hash
@@ -106,36 +120,175 @@ class HttpEmbedClient:
 Converter = Callable[[Path, str, Settings], ConversionResult]
 
 
-_pools: dict[tuple[int, int, Limits], PersistentPool] = {}
+_pools: dict[tuple[int, int, Limits, int, int], PersistentPool] = {}
+# R-339-0001: files converted in parallel threads (320b) read and replace `_pools` one at a time;
+# without it two threads with a new value each make a process and one is left an orphan.
+_pools_lock = threading.Lock()
+# R-339-0002: when each pool key's values were last read (file_settings), in reading order. A
+# file whose value was read before a newer one does not replace the newer pool: no 4-6-4 flip.
+_reads = itertools.count(1)
+_read_at: dict[tuple[int, int, Limits, int, int], int] = {}
+# 320b: how many converter processes this process may hold: the largest `parallel_documents` a
+# run asked for. It is part of the pool key: a larger value makes a new pool that replaces the
+# smaller one; it never shrinks (each process keeps its loaded models).
+_converter_size = 1
+# R-339-0004: the processes alive across the pools, old and new, stay within _converter_size.
+_budget = ProcessBudget(1)
+
+
+def want_converters(width: int) -> None:
+    """A run converts up to `width` documents at once. The size is part of the pool key
+    (R-339-0003): the next file's `_pool_for` makes the larger pool and closes the smaller one
+    after its files."""
+    global _converter_size
+    with _pools_lock:
+        _converter_size = max(_converter_size, min(max(width, 1), ahead.MAX_PARALLEL_DOCUMENTS))
+
+
+def converter_size() -> int:
+    return _converter_size
 
 
 def close_pools() -> None:
     """Stop the long-lived converter processes (registered at exit: they are not daemons, so
     an exiting interpreter would otherwise wait for them forever)."""
-    for pool in list(_pools.values()):
+    with _pools_lock:
+        pools = list(_pools.values())
+        _pools.clear()
+    for pool in pools:
         pool.close()
-    _pools.clear()
 
 
 atexit.register(close_pools)
 
 
+def _pool_for(settings: Settings) -> PersistentPool:
+    """This process's converter pool for these values; the one place a pool is made or replaced.
+
+    FOLLOWUP-339: the thread count can change between files (the console value), and with it the
+    CPU limit. A pool for other values is taken out and closed: a file it is still converting
+    finishes with the value it started with, and its process is stopped then; the idle ones at
+    once. The dictionary is read and changed under `_pools_lock`; the close runs outside it
+    (R-339-0001) and does not wait (R-339-0004). The new pool's processes load the models again
+    (about a minute, once per change) and, with `_budget`, never outnumber `_converter_size`
+    together with the old pool's files in flight. The documents at once (320b) are in the key.
+    """
+    key = _pool_key(settings)
+    timeout, start_timeout, limits, layout_timeout, size = key
+    with _pools_lock:
+        _budget.raise_to(size)
+        pool = _pools.get(key)
+        replaced = []
+        newer = [k for k in _pools if _read_at.get(k, 0) > _read_at.get(key, 0)]
+        if pool is None and newer:
+            # Read before the value in use now: the newer value wins, this file converts with it.
+            log.info("convert_pool_kept threads=%s newer=%s", limits.threads, newer[0][2].threads)
+            return _pools[newer[0]]
+        if pool is None:
+            replaced = [_pools.pop(k) for k in [k for k in _pools if k != key]]
+            pool = _pools[key] = PersistentPool(
+                timeout=timeout,
+                name="ingest",
+                target=convert_pipeline.CONVERT_TARGET,
+                limits=limits,
+                start_timeout=start_timeout,
+                layout_timeout=layout_timeout,
+                size=size,
+                budget=_budget,
+            )
+    for old in replaced:
+        log.info("convert_pool_replaced threads=%s", settings.convert_threads)
+        old.close()
+    return pool
+
+
+def _pool_key(settings: Settings) -> tuple[int, int, Limits, int, int]:
+    limits = Limits(
+        settings.convert_memory_limit_mb,
+        settings.convert_cpu_limit_effective,
+        threads=settings.convert_threads,
+    )
+    return (
+        settings.convert_timeout_seconds,
+        settings.convert_worker_start_timeout_seconds,
+        limits,
+        settings.convert_layout_timeout_seconds,
+        _converter_size,  # 320b: documents converted at once (R-339-0003)
+    )
+
+
+def _note_read(settings: Settings) -> None:
+    with _pools_lock:
+        _read_at[_pool_key(settings)] = next(_reads)
+
+
 def convert_bounded(path: Path, filename: str, settings: Settings) -> ConversionResult:
-    """Convert in this process's long-lived worker (timeout kill, models loaded once)."""
-    timeout = settings.convert_timeout_seconds
-    start_timeout = settings.convert_worker_start_timeout_seconds
-    limits = Limits(settings.convert_memory_limit_mb, settings.convert_cpu_limit_seconds)
-    key = (timeout, start_timeout, limits)
-    pool = _pools.get(key)
-    if pool is None:
-        pool = _pools[key] = PersistentPool(
-            timeout=timeout,
-            name="ingest",
-            target=convert_pipeline.CONVERT_TARGET,
-            limits=limits,
-            start_timeout=start_timeout,
+    """Convert in this process's long-lived worker (timeout kill, models loaded once).
+
+    A pool another file's newer value closed between `_pool_for` and `convert` refuses
+    (PoolClosed): the current pool is asked for once more. Closed again, the file fails with
+    convert_pool_closed; no endless retry (R-339-0002)."""
+    try:
+        return _pool_for(settings).convert(path)
+    except PoolClosed:
+        log.info("convert_pool_closed retry=1 threads=%s", settings.convert_threads)
+    try:
+        return _pool_for(settings).convert(path)
+    except PoolClosed as exc:
+        # NIT-1 (R-339-0003): the document fails with the code, like any other conversion error.
+        log.error("convert_pool_closed retry=2 threads=%s", settings.convert_threads)
+        return ConversionResult(
+            "", "worker", status=ERROR, warnings=[str(exc)], error_code=exc.code
         )
-    return pool.convert(path)
+
+
+async def file_settings(session, settings: Settings, convert: Converter) -> Settings:
+    """The settings one file is converted with (FOLLOWUP-339): the thread count in effect, read
+    right before the conversion, so a value saved in the console counts from the next file.
+
+    Only the bounded converter has a thread count to set; convert_inline and test converters run
+    in this process and read nothing. A value that cannot be read fails the file loudly: the
+    environment's value is not used instead, it is not what the administrator chose. An invalid
+    stored value (installation_setting_invalid) is logged with its reason; the callers record
+    it on the document or attachment. A database that does not answer is raised as it is."""
+    if convert is not convert_bounded:
+        return settings
+    try:
+        threads = await installation_settings.convert_threads(session, settings)
+    except installation_settings.InstallationSettingInvalid as exc:
+        log.error("%s", exc)
+        raise
+    except Exception as exc:
+        log.error("convert_threads_unreadable error=%s", type(exc).__name__)
+        raise
+    log.info("convert_threads value=%s source=%s", threads.value, threads.source)
+    used = installation_settings.applied(settings, threads)
+    _note_read(used)
+    return used
+
+
+def log_convert_settings(settings: Settings) -> None:
+    """The converter values in effect, at the ingest worker's start (FOLLOWUP-337)."""
+    log.info(
+        "convert_settings convert_threads=%s convert_cpu_limit_seconds=%s source=%s "
+        "convert_timeout_seconds=%s convert_layout_timeout_seconds=%s",
+        settings.convert_threads,
+        settings.convert_cpu_limit_effective,
+        settings.convert_cpu_limit_source,
+        settings.convert_timeout_seconds,
+        settings.convert_layout_timeout_seconds,
+    )
+    computed = settings.convert_cpu_limit_computed
+    if settings.convert_cpu_limit_effective < computed:
+        log.warning(
+            "convert_cpu_limit_below_computed explicit=%s computed=%s timeout=%s threads=%s "
+            "factor=%s",
+            settings.convert_cpu_limit_effective,
+            computed,
+            settings.convert_timeout_seconds,
+            settings.convert_threads,
+            CONVERT_CPU_LIMIT_FACTOR,
+        )
 
 
 def convert_inline(path: Path, filename: str, settings: Settings) -> ConversionResult:
@@ -181,9 +334,27 @@ def _raw_name(filename: str) -> str:
 
 # --- failures (04-8) ---
 
+# An attachment not started because its document's attachments used up jobs.ATTACHMENTS_S.
+ATTACHMENT_BUDGET = "attachment_budget"
+INSTALLATION_SETTING_INVALID = installation_settings.INVALID
+
 # A run stops after this many documents in a row that failed because of the vector store or the
 # embedding service: the next ones would only fail the same way (BUG-299).
 MAX_INFRASTRUCTURE_ERRORS = 5
+
+# 327 (R-327-0001 MAJOR-2): a document whose silver was made but whose gold was still waiting for
+# its embedding group when those errors stopped the run. It is `failed` with this code, counted,
+# and taken again by the next run.
+RUN_STOPPED = "run_stopped"
+
+
+async def stopped_before_gold(document_id: uuid.UUID) -> None:
+    """The row of a document the run gave up before its gold."""
+    await _set_status(
+        document_id,
+        "failed",
+        f"{RUN_STOPPED}: {MAX_INFRASTRUCTURE_ERRORS} errors in a row stopped the run before gold",
+    )
 
 
 class EmbeddingFailed(RuntimeError):
@@ -488,13 +659,14 @@ def _searched_texts(
     *,
     attachment: str | None = None,
     good: bool = False,
+    memo: ChunkMemo | None = None,
 ) -> list[str]:
     """The chunks of the document's body or of one attachment that are searched, cut as gold cuts
     them; `good`: without the ones that are searched with a flag. A text that cannot be chunked
-    has none; gold then fails the document loudly."""
+    has none; gold then fails the document loudly. `memo`: the document's cuts so far (330)."""
     silver = text if attachment is None else f"# Ek: {attachment}\n\n{text}"
     try:
-        chunks = _chunks_for(kb, document, silver, count)
+        chunks = _chunks_for(kb, document, silver, count, memo)
     except ChunkingError:
         return []
     return [
@@ -526,7 +698,8 @@ async def _attachment_texts(
     gone from raw is a row `file_missing`, not an error: one lost file does not stop the rest, and
     the log gets the document and the number, never the name (FOLLOWUP-289). The attachments of
     one document share `jobs.ATTACHMENTS_S` (16-6 r1): the ones not started by then are rows with
-    `timeout`, like a conversion that took too long, and the document is finished without them.
+    `attachment_budget` (FOLLOWUP-337: not `timeout`, they never ran), and the document is
+    finished without them.
     `mails` takes the mail noise away (04-7); `originals` gets every usable text, masked, as it
     was before that."""
     await session.execute(delete(Attachment).where(Attachment.document_id == document.id))
@@ -557,11 +730,20 @@ async def _attachment_texts(
             continue
         started = time.monotonic()
         if started >= end:
-            attachment.gate2_status, attachment.gate2_reason = "skipped", TIMEOUT
-            log.error("attachment document=%s n=%d code=timeout not_started", document.id, n)
+            attachment.gate2_status, attachment.gate2_reason = "skipped", ATTACHMENT_BUDGET
+            log.error("attachment document=%s n=%d code=%s", document.id, n, ATTACHMENT_BUDGET)
+            continue
+        try:
+            used = await file_settings(session, settings, convert)
+        except installation_settings.InstallationSettingInvalid:
+            attachment.gate2_status, attachment.gate2_reason = (
+                "skipped",
+                INSTALLATION_SETTING_INVALID,
+            )
             continue
         # In a thread: the job limit, a cancel and the worker's shutdown are heard meanwhile.
-        result = await asyncio.to_thread(convert, path, name, settings)
+        with step_timing.step("convert"):
+            result = await asyncio.to_thread(convert, path, name, used)
         attachment.convert_engine = result.method
         attachment.convert_seconds = round(time.monotonic() - started, 3)
         if result.status != CONVERTED:
@@ -613,7 +795,8 @@ class _CountingFilter:
         self.counts: Counter = Counter()
 
     async def __call__(self, text: str) -> str:
-        masked, found = await self.filter.mask(text)
+        with step_timing.step("mask"):
+            masked, found = await self.filter.mask(text)
         self.counts.update(found)
         return masked
 
@@ -654,15 +837,50 @@ async def ingest_document(
     embed_client: EmbedClient,
     convert: Converter = convert_bounded,
     attachments: list[str] | None = None,
-) -> IngestReport:
+    gold: bool = True,
+) -> IngestReport | None:
     """raw → silver → gold for one document. `attachments`: file names next to the raw file, in
-    order; None (a reindex, a queued job) takes the ones the document already has (04-6)."""
+    order; None (a reindex, a queued job) takes the ones the document already has (04-6).
+    `gold=False` (327, additive): None when silver is done and gold is still to be made, by the
+    caller (`ingest_in_group`); a report when the document ended before gold."""
+    own = None if step_timing.current() else step_timing.start(settings, document_id)
+    try:
+        with step_timing.active(own):
+            report = await _to_silver(
+                document_id,
+                settings=settings,
+                store=store,
+                embed_client=embed_client,
+                convert=convert,
+                attachments=attachments,
+            )
+            if report is not None or not gold:
+                return report
+            return await _gold(
+                document_id, settings=settings, store=store, embed_client=embed_client
+            )
+    finally:
+        step_timing.emit(own)
+
+
+async def _to_silver(
+    document_id: uuid.UUID,
+    *,
+    settings: Settings,
+    store: VectorStore,
+    embed_client: EmbedClient,
+    convert: Converter,
+    attachments: list[str] | None,
+) -> IngestReport | None:
+    """raw → silver; None when the document goes on to gold."""
     async with db.session_scope() as session:
         document = await session.get(Document, document_id, with_for_update=True)
         kb = await session.get(KnowledgeBase, document.kb_id)
         # Before the conversion: a document that fails shows its title and breadcrumb as well.
         if (document.meta or {}).get("text_filter"):
             document.meta = ingest_mask.refresh_metadata(document.meta)
+            # 325: the label follows INGEST_NAME_MASKING from this conversion on.
+            document.meta = await ingest_mask.apply_setting(document.meta, settings)
         # A connector's breadcrumb (C6 metadata) wins over the file name (16, 19: D5). It is part
         # of every chunk, so the mail cleaning needs it too.
         breadcrumb = (document.meta or {}).get("breadcrumb") or document.filename
@@ -675,7 +893,17 @@ async def ingest_document(
         raw = Path(document.raw_path)
         document.status, document.error = "converting", None
         started = time.monotonic()
-        result = await asyncio.to_thread(convert, raw, document.filename, settings)
+        try:
+            used = await file_settings(session, settings, convert)
+        except installation_settings.InstallationSettingInvalid as exc:
+            # A configuration error, the same for every file: not the document's fault.
+            report = _fail(
+                document, "failed", INSTALLATION_SETTING_INVALID, str(exc), infrastructure=True
+            )
+            await session.commit()
+            return report
+        with step_timing.step("convert"):
+            result = await asyncio.to_thread(convert, raw, document.filename, used)
         document.convert_engine = result.method
         document.convert_seconds = round(time.monotonic() - started, 3)
         document.page_count = result.page_count
@@ -705,8 +933,19 @@ async def ingest_document(
             body = await masking(body)
         mails, originals, original_body = MailCleaner(), [], body
 
+        # 330: the mail cleaning asks for the same texts again; each is cut once per document.
+        # Made on the first question, as the counter was before (a text without mail asks none).
+        memos: list[ChunkMemo] = []
+
         def searched(text: str, **which) -> list[str]:
-            return _searched_texts(kb, document, text, token_counter(settings), **which)
+            if not memos:
+                count = token_counter(settings)
+                memos.append(
+                    ChunkMemo(ChunkSettings.from_kb(kb.chunk_size, kb.chunk_overlap, count))
+                )
+            memo = memos[0]
+            count = memo.settings.count
+            return _searched_texts(kb, document, text, count, memo=memo, **which)
 
         # In a thread, like the conversion. The first text of the record cannot repeat another one.
         body = (
@@ -754,6 +993,8 @@ async def ingest_document(
         # Before the mail cleaning: whether a document is a copy does not depend on it (r1).
         document.text_hash = document_text_hash(original_body, originals)
         store_ = PgKnowledgeStore(session)
+        # 320b: decided in the order of the run's documents, as one at a time would.
+        await ahead.my_turn()
         owner = await store_.text_hash_owner(kb.id, document.text_hash, document.id)
         document.duplicate_of = owner
         document.gate1_status, document.gate1_reason = gates.gate1(
@@ -786,7 +1027,7 @@ async def ingest_document(
             # Vector store first: the pgvector driver updates chunks in its own session and would
             # wait forever on rows this transaction already deleted (review r1 MAJOR-2).
             try:
-                await store.delete_by_document(document.id)
+                await store.delete_document_in_kb(document.kb_id, document.id)
             except VectorStoreError as exc:
                 # 04-8 r1: without the gate results, or full gold would index the refused text.
                 log.error("silver document=%s removal failed: %s", document_id, exc)
@@ -805,11 +1046,15 @@ async def ingest_document(
             await session.commit()
             return IngestReport(document_id, "skipped")
         await session.commit()
-    return await _gold(document_id, settings=settings, store=store, embed_client=embed_client)
+    return None
 
 
-def _chunks_for(kb: KnowledgeBase, document: Document, silver_text: str, count) -> list[NewChunk]:
+def _chunks_for(
+    kb: KnowledgeBase, document: Document, silver_text: str, count, memo: ChunkMemo | None = None
+) -> list[NewChunk]:
+    """`memo` (330): the document's cuts so far, made with the same settings and counter."""
     settings = ChunkSettings.from_kb(kb.chunk_size, kb.chunk_overlap, count)
+    cut = memo.chunks if memo is not None else functools.partial(chunk_markdown, settings=settings)
     out, seen = [], set()
     # An empty body leaves the first attachment's heading at the start of the stripped text.
     if silver_text.startswith("# Ek: "):
@@ -820,7 +1065,7 @@ def _chunks_for(kb: KnowledgeBase, document: Document, silver_text: str, count) 
         name, _, text = piece.partition("\n\n")
         sections.append((f"{document.breadcrumb}{BREADCRUMB_SEPARATOR}Ek: {name}", text))
     for crumb, text in sections:
-        for chunk in chunk_markdown(text, breadcrumb=crumb, settings=settings):
+        for chunk in cut(text, breadcrumb=crumb):
             body_hash = text_hash(chunk.body)
             duplicate = "previous chunk" if body_hash in seen else None
             seen.add(body_hash)
@@ -844,9 +1089,83 @@ def _chunks_for(kb: KnowledgeBase, document: Document, silver_text: str, count) 
 
 async def _embed(client: EmbedClient, texts: list[str]) -> Embeddings:
     try:
-        return await client.embed(texts)
+        with step_timing.step("embed"):
+            return await client.embed(texts)
     except Exception as exc:
         raise EmbeddingFailed(type(exc).__name__) from exc
+
+
+async def gold_texts(document_id: uuid.UUID, *, settings: Settings, model: str) -> list[str]:
+    """327: the texts gold will embed for this document, read only: its searchable chunks whose
+    text has no reusable vector, as `_chunk_and_publish` finds them. A document whose chunks
+    cannot be made gives none here: its own gold run then fails it with the reason (logged)."""
+    try:
+        async with db.session_scope() as session:
+            document = await session.get(Document, document_id)
+            kb = await session.get(KnowledgeBase, document.kb_id)
+            chunks = _chunks_for(
+                kb, document, read_silver(Path(document.silver_path)), token_counter(settings)
+            )
+            indexable = [c for c in chunks if c.chunk_status != "skipped"]
+            reusable = await PgKnowledgeStore(session).reusable_embeddings(
+                kb.id, [c.text_hash for c in indexable], model
+            )
+    except Exception as exc:
+        log.info("embed_group document=%s not_ahead error=%s", document_id, type(exc).__name__)
+        return []
+    return [c.text for c in indexable if c.text_hash not in reusable]
+
+
+async def ingest_in_group(
+    document_id: uuid.UUID,
+    *,
+    settings: Settings,
+    store: VectorStore,
+    group: GroupEmbedClient,
+    convert: Converter = convert_bounded,
+    attachments: list[str] | None = None,
+    then: Callable[[IngestReport], Awaitable] | None = None,
+):
+    """327: `ingest_document` in two halves. Silver now; when the document goes on to gold, a
+    `Later` with the texts gold will embed, whose `finish` makes gold with the group's vectors.
+    `then` takes the document's report (default: `IngestReport.checked`) and gives the result."""
+
+    async def done(report: IngestReport):
+        return await then(report) if then is not None else report.checked()
+
+    steps = step_timing.start(settings, document_id)
+    try:
+        with step_timing.active(steps):
+            report = await ingest_document(
+                document_id,
+                settings=settings,
+                store=store,
+                embed_client=group,
+                convert=convert,
+                attachments=attachments,
+                gold=False,
+            )
+    except BaseException:
+        step_timing.emit(steps)
+        raise
+    if report is not None:
+        step_timing.emit(steps)
+        return await done(report)
+    began = time.monotonic()
+    texts = await gold_texts(document_id, settings=settings, model=group.model)
+    prepared = time.monotonic() - began
+
+    async def finish():
+        try:
+            with step_timing.active(steps):
+                report = await _gold(
+                    document_id, settings=settings, store=store, embed_client=group
+                )
+        finally:
+            step_timing.emit(steps, group.id)
+        return await done(report)
+
+    return Later(document_id, texts, finish, prepared)
 
 
 async def _gold(
@@ -872,9 +1191,10 @@ async def _chunk_and_publish(
         kb = await session.get(KnowledgeBase, document.kb_id)
         document.status = "chunking"
         try:
-            new_chunks = _chunks_for(
-                kb, document, read_silver(Path(document.silver_path)), token_counter(settings)
-            )
+            with step_timing.step("chunk"):
+                new_chunks = _chunks_for(
+                    kb, document, read_silver(Path(document.silver_path)), token_counter(settings)
+                )
         except ChunkingError as exc:
             # Fail loud (review r1 MAJOR-4): no chunk over the limit, no silent cut.
             await session.rollback()
@@ -887,7 +1207,8 @@ async def _chunk_and_publish(
         reusable = await store_.reusable_embeddings(
             kb.id, [c.text_hash for c in indexable], embed_client.model
         )
-        rows = await store_.replace_chunks(document, new_chunks, embed_client.model)
+        with step_timing.step("db"):
+            rows = await store_.replace_chunks(document, new_chunks, embed_client.model)
         document.status = "embedding"
         todo = [r for r in rows if r.chunk_status != "skipped" and r.text_hash not in reusable]
         vectors: dict[uuid.UUID, tuple[list[float], dict[int, float]]] = {}
@@ -938,16 +1259,18 @@ async def _chunk_and_publish(
                     rec = records[i]
                     records[i] = VectorRecord(**{**rec.__dict__, "sparse": sparse})
                     by_id[rec.chunk_id].sparse = sparse_to_json(sparse)
-        await session.flush()
         reused = sum(1 for row in rows if row.chunk_status != "skipped" and row.id not in vectors)
         # Not searchable yet: search reads only `indexed` documents (review r1 MAJOR-3).
         document.status = "embedding"
-        await session.commit()
+        with step_timing.step("db"):
+            await session.flush()
+            await session.commit()
     try:
-        await store.ensure_collection(kb.id, settings.embed_dim)
-        if store.name == "qdrant":
-            await store.delete_by_document(document_id)
-        await store.upsert(records)
+        with step_timing.step("vector"):
+            await store.ensure_collection(kb.id, settings.embed_dim)
+            if store.name == "qdrant":
+                await store.delete_document_in_kb(kb.id, document_id)
+            await store.upsert(records)
     except VectorStoreError as exc:
         # The rows stay (a retry re-publishes them idempotently); the status says what failed.
         await _set_status(document_id, "failed", f"{exc.code}: vector publication failed")
@@ -967,6 +1290,11 @@ async def _chunk_and_publish(
 
 
 async def _set_status(document_id: uuid.UUID, status: str, error: str | None) -> None:
+    with step_timing.step("db"):
+        await _write_status(document_id, status, error)
+
+
+async def _write_status(document_id: uuid.UUID, status: str, error: str | None) -> None:
     async with db.session_scope() as session:
         document = await session.get(Document, document_id, with_for_update=True)
         document.status, document.error = status, error
@@ -995,7 +1323,9 @@ async def ingest_from_raw(
     indexed. metadata: kb_id, filename, optional source, source_item_id, attachments (names next
     to raw_path), updated_at_source, breadcrumb; acl: roles, users. `text_filter` (19, additive):
     a named filter applied to silver and gold, never to raw; recorded as `<name>@<version>`."""
-    document_id = await register_from_raw(raw_path, metadata, acl, text_filter=text_filter)
+    document_id = await register_from_raw(
+        raw_path, metadata, acl, text_filter=text_filter, settings=settings
+    )
     await ingest_document(
         document_id,
         settings=settings,
@@ -1013,10 +1343,16 @@ async def register_from_raw(
     acl: dict,
     *,
     text_filter: ingest_mask.TextFilterName | None = None,
+    settings: Settings | None = None,
 ) -> uuid.UUID:
     """The first half of `ingest_from_raw`: the document's row, nothing converted yet. A caller
-    that needs the report of the second half calls `ingest_document` itself (04-8)."""
-    label = ingest_mask.resolve(text_filter).label if text_filter is not None else None
+    that needs the report of the second half calls `ingest_document` itself (04-8).
+    `settings` (325, additive; the process's when not given): the filter applied is
+    `ingest_mask.applied_filter(text_filter)`; the asked one is kept when they differ."""
+    applied = ingest_mask.applied_filter(
+        text_filter, settings if settings is not None else get_settings()
+    )
+    label = ingest_mask.resolve(applied).label if applied is not None else None
     path = Path(raw_path)
     async with db.session_scope() as session:
         kb = await session.get(KnowledgeBase, uuid.UUID(str(metadata["kb_id"])))
@@ -1039,9 +1375,11 @@ async def register_from_raw(
             # Silver frontmatter, documents.breadcrumb and search results read these fields:
             # masked before they are stored, like the body (r1 MAJOR-2).
             document.meta, meta_counts = await ingest_mask.mask_metadata(
-                ingest_mask.resolve(text_filter), document.meta
+                ingest_mask.resolve(applied), document.meta
             )
             document.meta["text_filter"] = label
+            if applied != text_filter:
+                document.meta[ingest_mask.REQUESTED] = text_filter
             document.meta["text_filter_meta_counts"] = dict(meta_counts)
         if metadata.get("updated_at_source") is not None:
             # The column orders search results (FOLLOWUP-101); the metadata copy stays as given.
@@ -1070,7 +1408,9 @@ class ReindexReport:
 
 class ReindexStopped(Exception):
     """A rebuild ended after `MAX_INFRASTRUCTURE_ERRORS` documents in a row failed because of the
-    vector store or the embedding service (04-8); the rest is untouched. `report`: its slice."""
+    vector store or the embedding service (04-8). The documents not begun are untouched; those
+    begun and still waiting for their embedding group are `failed` with `RUN_STOPPED`, in the
+    report's errors (327). `report`: its slice."""
 
     def __init__(self, code: str, report: ReindexReport) -> None:
         super().__init__(f"{code}: {MAX_INFRASTRUCTURE_ERRORS} documents in a row")
@@ -1170,6 +1510,9 @@ async def check_reindex_silver(
         meta = meta or {}
         label = str(meta.get("text_filter") or "")
         personnel_data = raw_staging.personnel_data(str(meta.get("source") or ""), filename)
+        # 325: a record that asked pii_ner and was converted with pii_regex (INGEST_NAME_MASKING
+        # false) is not the M3 mode: it is converted with what the setting applies now.
+        asked_ner = ingest_mask.asked_filter(meta) == "pii_ner"
         if personnel_data and not label:
             # rv022 R-022-8: a personnel-data record without a filter label would be reconverted
             # with names unmasked; no flag opens that (the M3 mode is pii_regex, labelled).
@@ -1178,7 +1521,7 @@ async def check_reindex_silver(
                 f"{filename} is personnel data written without a text filter; ingest it again "
                 "with pii_ner",
             )
-        if label.startswith("pii_regex@") and personnel_data:
+        if label.startswith("pii_regex@") and personnel_data and not asked_ner:
             if not accept_personnel_data:
                 raise ReindexRefused(
                     "prsim_requires_ner",
@@ -1236,13 +1579,48 @@ async def reindex_gold(
         if document_ids is not None:
             statement = statement.where(Document.id.in_(document_ids))
         rows = (await session.execute(_after(statement, position))).all()
+    order = {row[0]: n for n, row in enumerate(rows)}
+    ids = list(order)
+    # 320b: several documents may publish at once; each keeps the group it was embedded in.
+    groups: dict[uuid.UUID, GroupEmbedClient] = {}
+    filling = asyncio.Lock()
 
     async def one(document_id: uuid.UUID) -> IngestReport:
-        report = await _gold(document_id, settings=settings, store=store, embed_client=embed_client)
+        async with filling:
+            group = groups.pop(document_id, None)
+            if group is None:
+                # 327: the texts of this document and the next ones in one group call; the
+                # documents are then published one by one, in order, as before. All of it is
+                # within this document's time: a next document whose texts do not fit what is
+                # left of the group waits for its own (R-327-0001 MINOR-1), so at most one
+                # request is another's.
+                group = GroupEmbedClient(embed_client, settings)
+                for next_id in ids[order[document_id] :]:
+                    if group.full():
+                        break
+                    if next_id in groups:  # already in a group a document before started
+                        continue
+                    began = time.monotonic()
+                    texts = await gold_texts(next_id, settings=settings, model=group.model)
+                    if not group.fits(texts):
+                        break
+                    group.add(next_id, texts, time.monotonic() - began)
+                    groups[next_id] = group
+                groups.pop(document_id, None)
+                await group.flush()
+        steps = step_timing.start(settings, document_id)
+        try:
+            with step_timing.active(steps):
+                report = await _gold(
+                    document_id, settings=settings, store=store, embed_client=group
+                )
+        finally:
+            step_timing.emit(steps, group.id)
         return report.checked()
 
     # `failed`: the next full gold rebuild takes the document again.
-    report = await _reindex_slice(rows, one, position, slice_s, "failed", on_progress)
+    lanes = await document_lanes(kb_id)
+    report = await _reindex_slice(rows, one, position, slice_s, "failed", on_progress, lanes=lanes)
     log.info(
         "reindex gold kb=%s reused=%d embedded=%d failed=%d",
         kb_id, report.reused, report.embedded, report.failed,
@@ -1273,6 +1651,8 @@ async def _reindex_slice(
     slice_s: float | None,
     given_up: str = "timeout",
     on_progress: Callable[[ReindexReport], Awaitable[None]] | None = None,
+    group: GroupEmbedClient | None = None,
+    lanes: dict[uuid.UUID, ahead.Lane] | None = None,
 ) -> ReindexReport:
     """16-6: `one` for each (id, created_at) row until `slice_s` is over (None: all of them), at
     least once. `report.position` then says where the next call goes on. A document that takes
@@ -1280,18 +1660,27 @@ async def _reindex_slice(
 
     04-8: an unexpected error of one document is `failed` on it and the rest goes on; when that
     cannot be written, the database is away and the error ends the job. Infrastructure errors in
-    a row raise `ReindexStopped`; the position carries their number to the next slice."""
+    a row raise `ReindexStopped`; the position carries their number to the next slice.
+
+    327: `one` may give a `Later` (silver done, gold waits for the `group` call): the documents
+    are then counted when their gold is done, still in the order of the rows. When the errors in
+    a row stop the run, those still waiting are `failed` with `RUN_STOPPED` and counted.
+
+    320b: `lanes` gives each document its source and that source's `parallel_documents`; that
+    many of them run at once (`ahead.Ahead`), counted in the order of the rows. A document not in
+    it is alone. When the slice is over no more are started; the ones begun are counted first.
+    When the errors in a row stop the run, the documents in flight end and are counted too: one
+    waiting for its gold as `RUN_STOPPED`, one that ended as it ended (R-327-0002)."""
     report, end = ReindexReport(), None if slice_s is None else time.monotonic() + slice_s
     in_a_row = int((position or "").split("|")[3]) if (position or "").count("|") == 3 else 0
-    for n, (document_id, created_at) in enumerate(rows, 1):
+
+    async def record(document_id: uuid.UUID, outcome) -> None:
+        nonlocal in_a_row
         report.documents += 1
-        limit = asyncio.timeout(jobs.ITEM_TIMEOUT_S)
-        try:
-            async with limit:
-                result = await one(document_id)
-        except Exception as exc:
+        result, exc = outcome.result, outcome.error
+        if exc is not None:
             report.failed += 1
-            if isinstance(exc, TimeoutError) and limit.expired():
+            if outcome.expired:
                 report.timeouts.append(document_id)
                 error = f"item_timeout: not finished in {jobs.ITEM_TIMEOUT_S} s"
                 await _set_status(document_id, given_up, error)
@@ -1314,12 +1703,64 @@ async def _reindex_slice(
             report.embedded += result.embedded
         if on_progress is not None:
             await on_progress(report)
-        if end is not None and n < len(rows) and time.monotonic() >= end:
-            until = position.split("|")[0] if position else rows[-1][1].isoformat()
-            report.position = f"{until}|{created_at.isoformat()}|{document_id}"
-            if in_a_row:
-                report.position += f"|{in_a_row}"
-            break
+
+    async def abandon(row, later) -> None:
+        document_id = row[0]
+        report.documents += 1
+        report.failed += 1
+        report.errors[document_id] = RUN_STOPPED
+        await stopped_before_gold(document_id)
+        log.error("reindex document=%s code=%s", document_id, RUN_STOPPED)
+        if on_progress is not None:
+            await on_progress(report)
+
+    async def recorded(row, outcome) -> None:
+        await record(row[0], outcome)
+
+    async def stopped(row, outcome) -> None:
+        """A document in flight when the run stopped, without a window: recorded as it ended."""
+        if isinstance(outcome, Outcome):
+            with contextlib.suppress(Exception):
+                await record(row[0], outcome)
+
+    lanes = lanes or {}
+
+    async def started(row) -> Any:
+        return await settle(lambda: one(row[0]), jobs.ITEM_TIMEOUT_S)
+
+    window = Window(group, recorded, abandon) if group is not None else None
+
+    def lane(row) -> ahead.Lane:
+        return lanes.get(row[0], ahead.ONE)
+
+    runner = (
+        window.runner(rows, started, lane=lane)
+        if window is not None
+        else ahead.Ahead(rows, started, lane=lane)
+    )
+    want_converters(runner.width)
+    last = None
+
+    async def after(row) -> None:
+        nonlocal last
+        last = row
+        if end is not None and runner.remaining and time.monotonic() >= end:
+            runner.stop()
+
+    async with runner:
+        if window is not None:
+            window.width = runner.width
+            await window.take(runner, after)
+        else:
+            await runner.feed(recorded, after, stopped)
+    if window is not None:
+        await window.drain()
+    if runner.stopped and last is not None:
+        document_id, created_at = last
+        until = position.split("|")[0] if position else rows[-1][1].isoformat()
+        report.position = f"{until}|{created_at.isoformat()}|{document_id}"
+        if in_a_row:
+            report.position += f"|{in_a_row}"
     return report
 
 
@@ -1356,14 +1797,37 @@ async def reindex_silver(
         found = (await session.execute(scope.add_columns(Document.created_at))).all()
         rows = [(row[0], row[-1]) for row in found]
 
-    async def one(document_id: uuid.UUID) -> IngestReport:
-        report = await ingest_document(
-            document_id, settings=settings, store=store, embed_client=embed_client, convert=convert
+    group = GroupEmbedClient(embed_client, settings)
+
+    async def one(document_id: uuid.UUID):
+        return await ingest_in_group(
+            document_id, settings=settings, store=store, group=group, convert=convert
         )
-        return report.checked()
 
     # `timeout`: `make reconvert PRESET=timeout` takes the document again.
-    return await _reindex_slice(rows, one, position, slice_s, "timeout", on_progress)
+    lanes = await document_lanes(kb_id)
+    with ner_store.counting() as counts:
+        try:
+            return await _reindex_slice(
+                rows, one, position, slice_s, "timeout", on_progress, group=group, lanes=lanes
+            )
+        finally:
+            log.info("silver_ner kb=%s stored=%d asked=%d", kb_id, counts.stored, counts.asked)
+
+
+async def document_lanes(kb_id: uuid.UUID) -> dict[uuid.UUID, ahead.Lane]:
+    """320b: each document of the knowledge base that comes from a data source, with that source
+    and its `parallel_documents`. A document without a source is not in it (alone)."""
+    from ffcore.models.sources import DataSource, SourceItem
+
+    statement = (
+        select(SourceItem.document_id, DataSource.id, DataSource.parallel_documents)
+        .join(DataSource, DataSource.id == SourceItem.data_source_id)
+        .where(DataSource.kb_id == kb_id, SourceItem.document_id.is_not(None))
+    )
+    async with db.session_scope() as session:
+        found = (await session.execute(statement)).all()
+    return {document_id: (source_id, width) for document_id, source_id, width in found}
 
 
 async def chunk_count(session, document_id: uuid.UUID) -> int:

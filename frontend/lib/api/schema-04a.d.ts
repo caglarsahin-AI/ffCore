@@ -138,8 +138,35 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reindex Knowledge Base */
+        /**
+         * Reindex Knowledge Base
+         * @description One rebuild at a time per knowledge base (FOLLOWUP-323): while one is queued or running
+         *     and not abandoned (`locked`), 409 `reindex_running`; other knowledge bases rebuild meanwhile.
+         */
         post: operations["reindex_knowledge_base_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/knowledge-bases/{kb_id}/reindex/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Reindex
+         * @description FOLLOWUP-323, as a data source run's cancel: a rebuild nobody works on (queued, its next
+         *     slice waiting in the queue, or abandoned) is cancelled at once; one at work stops after its
+         *     current document (`cancel_requested`). The documents done are rebuilt, the rest keep their
+         *     earlier layer. 409 `reindex_not_running` when no rebuild is open.
+         */
+        post: operations["cancel_reindex_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -182,6 +209,56 @@ export interface paths {
          */
         post: operations["test_query_api_v1_projects__project_id__knowledge_bases__kb_id__test_query_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/installation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Vector store in use, versions and models
+         * @description Superadmin, or administrator of at least one project. 200 also when a service does not
+         *     answer: its line says so. Only the converter's thread count can be changed (PUT below). A
+         *     stored value the worker refuses is said in the conversion section (source `invalid`, code
+         *     installation_setting_invalid), never a failed page: the writer repairs it here.
+         */
+        get: operations["get_installation_api_v1_installation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/installation/conversion/threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the converter's thread count for the installation
+         * @description Superadmin with write access. The value wins over CONVERT_THREADS from the next file the
+         *     ingest worker converts; a file being converted finishes with its value. A sum of parallel
+         *     documents x threads above the cores is saved too: the page warns, nothing is refused.
+         */
+        put: operations["put_convert_threads_api_v1_installation_conversion_threads_put"];
+        post?: never;
+        /**
+         * Return the converter's thread count to the environment's value
+         * @description Superadmin with write access. Removes the console value; CONVERT_THREADS counts from the
+         *     next file. Without a console value nothing changes and the answer says so.
+         */
+        delete: operations["delete_convert_threads_api_v1_installation_conversion_threads_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -264,6 +341,147 @@ export interface components {
          * @enum {string}
          */
         CheckStatus: "ok" | "failed" | "skipped";
+        /** ComponentVersion */
+        ComponentVersion: {
+            /**
+             * Component
+             * @enum {string}
+             */
+            component: "ffcore" | "postgres" | "pgvector" | "qdrant" | "redis" | "litellm" | "langfuse";
+            /**
+             * Running
+             * @description What the service reports; null when it is unknown.
+             */
+            running: string | null;
+            /**
+             * Tested
+             * @description The version this FFCore release is tested with.
+             */
+            tested: string | null;
+            /**
+             * State
+             * @description same or different from the tested version; unknown: not read, see reason; reported: there is nothing to compare with (FFCore itself).
+             * @enum {string}
+             */
+            state: "same" | "different" | "unknown" | "reported";
+            /**
+             * Reason
+             * @description Why the running version is unknown.
+             */
+            reason: ("not_configured" | "unreachable" | "timeout" | "refused" | "version_not_reported" | "error_status") | null;
+            /**
+             * Status Code
+             * @description The HTTP status of the service's answer; only with reason error_status.
+             */
+            status_code?: number | null;
+        };
+        /**
+         * ConversionSettings
+         * @description FOLLOWUP-337: the converter values of the installation. FOLLOWUP-339: the thread count
+         *     may be set in the console (a value saved there wins over CONVERT_THREADS); the rest is read
+         *     only, from the environment.
+         */
+        ConversionSettings: {
+            /**
+             * Threads
+             * @description Threads of one converter process in effect for the next file; with threads_source `invalid`, the environment's value, for reference only.
+             */
+            threads: number;
+            /**
+             * Threads Source
+             * @description console: saved on the Installation page; environment: CONVERT_THREADS; invalid: the stored value is refused and every file fails until it is saved again or the environment's value is restored (R-339-0001).
+             * @enum {string}
+             */
+            threads_source: "console" | "environment" | "invalid";
+            /**
+             * Threads Stored
+             * @description With `invalid`: the stored value as JSON text.
+             */
+            threads_stored?: string | null;
+            /**
+             * Threads Error
+             * @description With `invalid`: the code the files fail with.
+             */
+            threads_error?: "installation_setting_invalid" | null;
+            /**
+             * Threads Environment
+             * @description CONVERT_THREADS, what counts without a console value.
+             */
+            threads_environment: number;
+            /**
+             * Threads Max
+             * @description The largest value the console accepts.
+             */
+            threads_max: number;
+            /**
+             * Cpu Limit Seconds
+             * @description CPU seconds one file may use.
+             */
+            cpu_limit_seconds: number;
+            /**
+             * Cpu Limit Source
+             * @description explicit: CONVERT_CPU_LIMIT_SECONDS is set; computed: CONVERT_TIMEOUT_SECONDS x threads x 1.2.
+             * @enum {string}
+             */
+            cpu_limit_source: "explicit" | "computed";
+            /**
+             * Layout Timeout Seconds
+             * @description The layout read's time on a text-layer PDF (Docling, pymupdf4llm); past it the PDF's text layer is read.
+             */
+            layout_timeout_seconds: number;
+            /**
+             * Timeout Seconds
+             * @description CONVERT_TIMEOUT_SECONDS: one file's whole time.
+             */
+            timeout_seconds: number;
+            /**
+             * Parallel Documents
+             * @description Documents converted at the same time.
+             */
+            parallel_documents: number;
+            /**
+             * Threads Total
+             * @description parallel_documents x threads.
+             */
+            threads_total: number;
+            /**
+             * Cores
+             * @description CPU cores the backend process sees; information only.
+             */
+            cores: number;
+            /**
+             * Over Cores
+             * @description threads_total is above cores.
+             */
+            over_cores: boolean;
+        };
+        /** ConvertThreadsIn */
+        ConvertThreadsIn: {
+            /**
+             * Threads
+             * @description Threads of one converter process, 1..64.
+             */
+            threads: number;
+        };
+        /** ConvertThreadsOut */
+        ConvertThreadsOut: {
+            /**
+             * Threads
+             * @description The value in effect for the next file.
+             */
+            threads: number;
+            /**
+             * Source
+             * @description console: saved on the Installation page; environment: CONVERT_THREADS.
+             * @enum {string}
+             */
+            source: "console" | "environment";
+            /**
+             * Environment
+             * @description CONVERT_THREADS, what counts without a console value.
+             */
+            environment: number;
+        };
         /** DocumentAttachmentOut */
         DocumentAttachmentOut: {
             /**
@@ -552,6 +770,33 @@ export interface components {
             /** Rejected Chunks Total */
             rejected_chunks_total: number;
         };
+        /** InstallationOut */
+        InstallationOut: {
+            vector_store: components["schemas"]["VectorStoreState"];
+            /** Components */
+            components: components["schemas"]["ComponentVersion"][];
+            models: components["schemas"]["InstalledModels"];
+            conversion: components["schemas"]["ConversionSettings"];
+        };
+        /** InstalledModel */
+        InstalledModel: {
+            /** Name */
+            name: string;
+            /** Revision */
+            revision: string | null;
+        };
+        /** InstalledModels */
+        InstalledModels: {
+            embedding: components["schemas"]["InstalledModel"];
+            rerank: components["schemas"]["InstalledModel"];
+            /** @description null: no NER model is configured. */
+            ner: components["schemas"]["InstalledModel"] | null;
+            /**
+             * Stand Ins
+             * @description FAKE_EMBED=1 (tests only): deterministic stand-ins run, not these models.
+             */
+            stand_ins: boolean;
+        };
         /** KnowledgeBaseCreate */
         KnowledgeBaseCreate: {
             /**
@@ -814,10 +1059,22 @@ export interface components {
             preset: string | null;
             /**
              * Status
-             * @description completed: every document had its turn; `failed` counts the ones that did not succeed. failed: the rebuild itself stopped, `error` is the code.
+             * @description completed: every document had its turn; `failed` counts the ones that did not succeed. failed: the rebuild itself stopped, `error` is the code. cancelled (FOLLOWUP-323): stopped on request; the documents done are rebuilt, the rest keep their earlier layer.
              * @enum {string}
              */
-            status: "queued" | "running" | "completed" | "failed";
+            status: "queued" | "running" | "completed" | "failed" | "cancelled";
+            /**
+             * Cancel Requested
+             * @description A cancel was asked (FOLLOWUP-323); the rebuild stops after its current document.
+             * @default false
+             */
+            cancel_requested: boolean;
+            /**
+             * Locked
+             * @description This rebuild holds the lock of its knowledge base (FOLLOWUP-323): a new request is 409 `reindex_running`. False once it ended or was abandoned: a slice at work without a sign of life past the job timeout, a waiting one past the life of its queue message.
+             * @default false
+             */
+            locked: boolean;
             /**
              * Documents
              * @description Documents in scope. Project admin only.
@@ -1071,6 +1328,27 @@ export interface components {
             /** @description unchanged: same sha256 as the current version, nothing is queued. */
             outcome: components["schemas"]["UploadOutcome"];
             document: components["schemas"]["DocumentOut"];
+        };
+        /**
+         * VectorStoreState
+         * @description The one store of the installation, chosen by VECTOR_BACKEND for every project.
+         */
+        VectorStoreState: {
+            /**
+             * Backend
+             * @enum {string}
+             */
+            backend: "pgvector" | "qdrant";
+            /**
+             * Ok
+             * @description The store answers.
+             */
+            ok: boolean;
+            /**
+             * Code
+             * @description Why not, e.g. vector_store_unavailable.
+             */
+            code: string | null;
         };
     };
     responses: never;
@@ -2111,6 +2389,83 @@ export interface operations {
             };
         };
     };
+    cancel_reindex_api_v1_projects__project_id__knowledge_bases__kb_id__reindex_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                kb_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReindexStatus"];
+                };
+            };
+            /** @description Invalid request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not authenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Role or access mode not sufficient, or cross-origin request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body or parameters failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     search_knowledge_base_api_v1_projects__project_id__knowledge_bases__kb_id__search_post: {
         parameters: {
             query?: never;
@@ -2218,6 +2573,232 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description Invalid request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not authenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Role or access mode not sufficient, or cross-origin request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body or parameters failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_installation_api_v1_installation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstallationOut"];
+                };
+            };
+            /** @description Invalid request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not authenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Role or access mode not sufficient, or cross-origin request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body or parameters failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    put_convert_threads_api_v1_installation_conversion_threads_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConvertThreadsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConvertThreadsOut"];
+                };
+            };
+            /** @description Invalid request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not authenticated. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Role or access mode not sufficient, or cross-origin request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request body or parameters failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_convert_threads_api_v1_installation_conversion_threads_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConvertThreadsOut"];
                 };
             };
             /** @description Invalid request. */

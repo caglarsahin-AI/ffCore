@@ -39,7 +39,7 @@
       "guardrails": "Guardrails",
       "channels": "Channels",
       "usage": "Usage",
-      "systemStatus": "System status",
+      "systemStatus": "Installation",
       "projects": "Projects",
       "users": "Users",
       "apiKeys": "API keys",
@@ -172,6 +172,7 @@
     "activate": "Activate",
     "actions": "Actions",
     "deactivateConfirm": "Deactivate {label}? Its models stop being served.",
+    "vectorNoEffect": "No effect: the vector store is an installation setting.",
     "domainNames": {
       "model": "Models",
       "embedding": "Embeddings",
@@ -457,7 +458,7 @@
     "knowledgeBaseKeyTaken": "This knowledge base key is already used in the project.",
     "aclConflict": "Opening documents to every member cannot be combined with roles or users.",
     "requestTooLarge": "The upload is larger than the server accepts. Send fewer or smaller files at once.",
-    "vectorStoreUnavailable": "The vector store cannot be reached. See System status.",
+    "vectorStoreUnavailable": "The vector store cannot be reached. See Installation.",
     "networkError": "The request did not reach the server. Check the connection and try again.",
     "toolKeyTaken": "This tool key is already used in the project.",
     "endpointUrlNotAllowed": "The address may contain only scheme, host, port and path. Put credentials in the identity settings, not in the address.",
@@ -598,6 +599,8 @@
     "kbDeleted": "The source's knowledge base was deleted.",
     "scheduleInvalid": "The schedule is not valid (hourly needs a minute 0-59; daily, weekly and monthly need a time HH:MM; weekly a weekday; monthly a day 1-28).",
     "prsimRequiresNer": "This folder holds personnel data; it is not indexed until name masking (NER) is turned on.",
+    "reindexRunning": "A rebuild of this knowledge base is already queued or running.",
+    "reindexNotRunning": "No rebuild of this knowledge base is open.",
     "fsSourceSuperadminOnly": "Only the installation superadmin can register a network folder or change what it reads.",
     "knowledgeBaseHasSources": "An active data source feeds this knowledge base; pause or delete the source first.",
     "queueUnavailable": "The sync queue is not reachable; try again in a moment.",
@@ -813,6 +816,7 @@
       "noText": "no text found in the file",
       "conversionFailed": "could not be converted to text",
       "conversionTimeout": "conversion took too long",
+      "attachmentBudget": "not started: the document's attachments used up their 20 minutes",
       "nameSecret": "file name looks like a secret (API key or token); rename the file"
     },
     "unknownReason": "reason {code}",
@@ -845,9 +849,14 @@
         "completed": "Completed",
         "completedWithFailures": "{count, plural, one {Finished, # document failed} other {Finished, # documents failed}}",
         "finished": "Finished",
-        "failed": "Stopped before the end"
+        "failed": "Stopped before the end",
+        "cancelled": "Cancelled"
       },
-      "stale": "No activity for 10 minutes. The worker may be busy with a long document or another job, or it may have stopped.",
+      "locked": "A rebuild of this knowledge base is queued or running. Wait for it to finish or cancel it.",
+      "cancel": "Cancel rebuild",
+      "cancelRequested": "Cancel requested: the rebuild stops after the document at work.",
+      "stale": "No activity for 10 minutes. The rebuild is likely waiting for its turn in the ingest queue, which it shares with uploads and data sources, or working on a long document. It keeps its place until it ends.",
+      "abandoned": "No sign of life for too long: the rebuild is taken as stopped. Rebuild is open again; cancel this one to close its record.",
       "scope": "Documents",
       "scopes": {
         "silverFull": "All documents",
@@ -893,8 +902,9 @@
     "noHitsBody": "Nothing passed the threshold, or you may not read the documents that match."
   },
   "SystemStatus": {
-    "title": "System status",
-    "description": "Whether the installation can serve: models loaded, configuration consistent, vector store reachable.",
+    "title": "Installation",
+    "description": "What this installation runs and whether it can serve: readiness checks, the vector store, versions and models. Read only.",
+    "sectionTitle": "Readiness",
     "overall": {
       "ready": "Ready",
       "warming": "Warming up",
@@ -919,6 +929,81 @@
       "contextConfigurationInvalid": "OLLAMA_CONTEXT_LENGTH is not set or is smaller than the largest model context.",
       "embedDimMismatch": "The vector column dimension does not match EMBED_DIM.",
       "vectorStoreUnavailable": "The vector store cannot be reached."
+    }
+  },
+  "Installation": {
+    "storeTitle": "Vector store in use",
+    "storeOk": "Answers",
+    "storeFailed": "Does not answer",
+    "storeScope": "One store for every project, chosen when FFCore is installed. Provider records do not change it.",
+    "storeChange": "To change it, the operator copies the vectors with make migrate-vectors and then sets VECTOR_BACKEND. Steps: docs/bilgi-tabani.md, \"Moving vectors between drivers\".",
+    "openPage": "Open Installation",
+    "versionsTitle": "Versions",
+    "versionsBody": "Running: what the service reports now. Tested: what this FFCore release is tested with. A different version is a warning; it does not stop FFCore.",
+    "component": "Component",
+    "running": "Running",
+    "tested": "Tested",
+    "state": "State",
+    "unknown": "Unknown",
+    "notCompared": "Not compared",
+    "states": {
+      "same": "As tested",
+      "different": "Different from tested",
+      "unknown": "Unknown",
+      "reported": "Installed"
+    },
+    "reasons": {
+      "not_configured": "Not configured.",
+      "unreachable": "The service cannot be reached.",
+      "timeout": "The service did not answer in time.",
+      "refused": "The outbound policy refused the call (ALLOWED_INTERNAL_HOSTS).",
+      "version_not_reported": "The service answered without a version.",
+      "error_status": "The service answered with an error (HTTP {status})."
+    },
+    "modelsTitle": "Models",
+    "modelNames": {
+      "embedding": "Embedding",
+      "rerank": "Reranking",
+      "ner": "Person name recognition (NER)"
+    },
+    "noNer": "Not configured",
+    "revision": "Revision {revision}",
+    "standIns": "Test stand-ins run instead of the embedding and reranking models (FAKE_EMBED).",
+    "chatModels": "Chat models are registered per project.",
+    "openModels": "Open Models",
+    "conversion": {
+      "title": "Document conversion",
+      "body": "How the ingest worker converts files. A superadmin with write access sets the thread count here for the whole installation; the other values come from the installation's environment (CONVERT_*).",
+      "threads": "Threads per converter process",
+      "threadsEnvironment": "environment value (CONVERT_THREADS): {value}",
+      "threadsSources": {
+        "console": "set in the console",
+        "environment": "from the environment",
+        "invalid": "stored value refused"
+      },
+      "edit": "New thread count",
+      "save": "Save",
+      "reset": "Return to the environment value",
+      "saved": "Saved. It applies from the next file the ingest worker converts.",
+      "range": "A whole number from 1 to {max}.",
+      "overPlanned": "{total} converter threads for {cores} cores: conversions will slow each other down. You can still save it.",
+      "applies": "A new value applies from the next file the ingest worker converts, without a restart; a file being converted finishes with the old value. The converter then loads its models again, once (about a minute). Without a console value CONVERT_THREADS counts.",
+      "error": "{message} (code: {code})",
+      "cpuLimit": "CPU limit per file (CONVERT_CPU_LIMIT_SECONDS)",
+      "cpuLimitValue": "{seconds} s ({source})",
+      "sources": {
+        "explicit": "set explicitly",
+        "computed": "computed: timeout × threads × 1.2"
+      },
+      "layout": "Layout read of a text-layer PDF, Docling and pymupdf4llm (CONVERT_LAYOUT_TIMEOUT_SECONDS)",
+      "timeout": "Time per file (CONVERT_TIMEOUT_SECONDS)",
+      "seconds": "{seconds} s",
+      "total": "Parallel documents × threads / cores",
+      "totalValue": "{documents} × {threads} = {total} / {cores}",
+      "over": "{total} converter threads for {cores} cores: conversions slow each other down. Lower the thread count.",
+      "coresInfo": "Cores: what the backend container sees on this machine; information only, nothing is chosen from it. The ingest worker's container may be limited differently.",
+      "change": "Only a superadmin with write access changes the thread count here. The other values are set by the operator in .env, with a restart of the backend and the worker. Steps: docs/bilgi-tabani.md, \"Converter limits\".",
+      "invalid": "The stored thread count {stored} is refused ({code}): every file fails until a superadmin with write access saves a value here or returns to the environment's value."
     }
   },
   "Tools": {
@@ -2329,6 +2414,9 @@
       },
       "prune_max_ratio": "Deletion limit",
       "pruneRatioHint": "Largest share of items one sync may delete without confirmation; empty keeps {ratio}.",
+      "parallel_documents": "Documents at once",
+      "parallelDocumentsHint": "How many documents a run works on at the same time (1–8). 1 is one at a time; each extra one uses its own converter process and that much more memory.",
+      "parallelDocumentsInvalid": "Enter a whole number from 1 to 8.",
       "ratioInvalid": "Enter a number above 0 and at most 1.",
       "save": "Save",
       "cancel": "Cancel",
@@ -2336,13 +2424,14 @@
       "textFilters": {
         "none": "None",
         "pii_regex": "Personal data patterns (pii_regex)",
-        "pii_ner": "Personal data patterns and person names (pii_ner)"
+        "pii_ner": "Personal data patterns, and person names when the installation masks them (pii_ner)"
       },
       "textFilterHints": {
         "none": "Text is indexed as read. A personnel-data source needs pii_ner.",
         "pii_regex": "E-mail, phone, national id, IBAN and card numbers are masked before indexing; the source copy is kept as read.",
-        "pii_ner": "Person names are masked too (name recognition model). Required for personnel data."
+        "pii_ner": "Person names are masked too (name recognition model) when the installation's INGEST_NAME_MASKING is true; with false (the default) only e-mail, phone, national id, IBAN and card numbers are. Required for personnel data."
       },
+      "textFilterNamesOff": "Person names are not masked in this installation (INGEST_NAME_MASKING=false): this source is converted with the personal data patterns only (pii_regex); e-mail, phone, national id, IBAN and card numbers are masked.",
       "textFilterLocked": "Fixed once the source has read anything or a sync is queued; register a new source to use another filter."
     },
     "back": "Data sources",
@@ -2360,6 +2449,7 @@
       "full": "Full"
     },
     "pruneLimit": "Deletion limit",
+    "parallelDocuments": "Documents at once",
     "credentials": "Credentials",
     "credentialsStored": "Stored (hidden)",
     "tabs": {

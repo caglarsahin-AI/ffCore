@@ -136,9 +136,9 @@ def test_16_6_r1_the_attachments_of_a_document_share_a_time_budget(tmp_path, mon
     texts = asyncio.run(work)
     # The one that was running when the budget ended is finished; the rest is not started.
     assert done == ["ek0.md", "ek1.md"] and [name for name, _ in texts] == done
-    assert [r.gate2_reason for r in session.rows[2:]] == ["timeout"] * 3
+    assert [r.gate2_reason for r in session.rows[2:]] == ["attachment_budget"] * 3
     assert [r.gate2_status for r in session.rows[2:]] == ["skipped"] * 3
-    assert "code=timeout" in caplog.text and "ek2" not in caplog.text
+    assert "code=attachment_budget" in caplog.text and "ek2" not in caplog.text
 
 
 def test_16_6_r1_a_document_with_its_attachments_fits_the_item_limit():
@@ -345,6 +345,9 @@ def test_16_6_r1_a_gate1_rejection_leaves_no_gate2_result_of_before(monkeypatch,
             return []
 
         async def delete_by_document(self, *args):
+            return None
+
+        async def delete_document_in_kb(self, *args):  # FOLLOWUP-331: what ingest calls
             return None
 
     @asynccontextmanager

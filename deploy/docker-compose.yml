@@ -46,6 +46,8 @@ x-langfuse-depends: &langfuse-depends
 
 # Application environment shared by the backend, workers, migrate and the MCP services.
 x-app-env: &app-env
+  # 10-7: the release the backend says it runs (Installation page).
+  FFCORE_VERSION: ${FFCORE_VERSION:?FFCORE_VERSION tanımlı değil}
   DEPLOY_PROFILE: ${DEPLOY_PROFILE:?DEPLOY_PROFILE tanımlı değil}
   INFERENCE_BACKEND: ${INFERENCE_BACKEND:?INFERENCE_BACKEND tanımlı değil}
   # 04a /readyz compares it with the Ollama models' context_tokens (C13).
@@ -56,6 +58,11 @@ x-app-env: &app-env
   EMBED_MODEL: ${EMBED_MODEL:-BAAI/bge-m3}
   RERANK_MODEL: ${RERANK_MODEL:-BAAI/bge-reranker-v2-m3}
   RERANK_MIN_SCORE: ${RERANK_MIN_SCORE:-0.1}
+  # 327: texts per embedding request (at most 64); 326: per-document step times in the log;
+  # K-106-0066: torch threads of the API process (empty = torch's default).
+  EMBED_BATCH_SIZE: ${EMBED_BATCH_SIZE:-64}
+  INGEST_STEP_TIMING: ${INGEST_STEP_TIMING:-false}
+  MODEL_THREADS: ${MODEL_THREADS:-}
   # 04b-2: Turkish normalizer layer A (off) and video transcription (true stops start-up in
   # this build, video_transcriber_unavailable); passed so an .env value is never ignored.
   TEXT_NORMALIZE_TR: ${TEXT_NORMALIZE_TR:-false}
@@ -75,7 +82,11 @@ x-app-env: &app-env
   HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-1}
   TRANSFORMERS_OFFLINE: ${TRANSFORMERS_OFFLINE:-1}
   CONVERT_MEMORY_LIMIT_MB: ${CONVERT_MEMORY_LIMIT_MB:-32768}
-  CONVERT_CPU_LIMIT_SECONDS: ${CONVERT_CPU_LIMIT_SECONDS:-3600}
+  # FOLLOWUP-337: threads per converter process; empty CPU limit = timeout x threads x 1.2;
+  # the layout read's time on a text-layer PDF. The backend reads them for the Installation page.
+  CONVERT_THREADS: ${CONVERT_THREADS:-4}
+  CONVERT_CPU_LIMIT_SECONDS: ${CONVERT_CPU_LIMIT_SECONDS:-}
+  CONVERT_LAYOUT_TIMEOUT_SECONDS: ${CONVERT_LAYOUT_TIMEOUT_SECONDS:-300}
   UPLOAD_MAX_REQUEST_BYTES: ${UPLOAD_MAX_REQUEST_BYTES:-541065216}
   ALLOWED_LANGUAGES: ${ALLOWED_LANGUAGES:-tr,en}
   ARQ_QUEUE_INGEST: ${ARQ_QUEUE_INGEST:-ingest}
@@ -105,6 +116,9 @@ x-app-env: &app-env
   GUARDRAIL_EGRESS_NER: ${GUARDRAIL_EGRESS_NER:?GUARDRAIL_EGRESS_NER is not set}
   NER_MODEL: ${NER_MODEL:-}
   NER_REVISION: ${NER_REVISION:-}
+  # 325: one value for backend, worker and sync-worker (.env.example, docs/veri-kaynaklari.md).
+  # K-106-0071: no default here, so an upgraded installation chooses (.env.example says false).
+  INGEST_NAME_MASKING: ${INGEST_NAME_MASKING:?INGEST_NAME_MASKING is not set}
   PII_TOKEN_TTL_S: ${PII_TOKEN_TTL_S:-1800}
   LITELLM_URL: ${LITELLM_URL:-}
   LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY is not set}
@@ -422,10 +436,12 @@ services:
     image: ${REGISTRY_PREFIX}ffcore/backend:${FFCORE_VERSION:?FFCORE_VERSION tanımlı değil}
     command: ["arq", "ffcore.knowledge.worker.WorkerSettings"]
     restart: unless-stopped
-    # Container memory budget (review r1 MAJOR-5): the converter process peaked at 2.3 GB
-    # resident with Docling, 1.7 GB with PaddleOCR (2026-10-29), plus the arq process. Past it
-    # the kernel kills the converter, the file is `worker_died` and a fresh process goes on.
-    mem_limit: ${WORKER_MEM_LIMIT:-6g}
+    # Container memory budget (review r1 MAJOR-5, 320b): one converter process per document a
+    # data source converts at once (`parallel_documents`, default 3), each up to 4.5 GB with
+    # Docling (2.8 GB, 2026-12-17) and PaddleOCR (1.7 GB, 2026-10-29) loaded, plus the arq
+    # process: 1.2 x (0.3 + N x 4.5) GB, 17g for 3, 6g for 1 (docs/kurulum.md). Past it the
+    # kernel kills a converter, its file is `worker_died` and a fresh process goes on.
+    mem_limit: ${WORKER_MEM_LIMIT:-17g}
     environment:
       <<: *app-env
       INTERNAL_API_URL: http://backend:8000
@@ -693,6 +709,8 @@ services:
     environment:
       FFCORE_BACKEND_URL: http://backend:8000
       NEXT_TELEMETRY_DISABLED: "1"
+      # R-107-0001: npm asks the registry for a newer npm on every run; nothing leaves the stack.
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
       # FOLLOWUP-221: screenshots are written only when set (docs images: /work/docs/images).
       E2E_SCREENSHOT_DIR: ${E2E_SCREENSHOT_DIR:-}
       # 10a-forms (K-10af-0002 D2): tests read LiteLLM's /model/info to prove a model added in the

@@ -4,6 +4,258 @@ Behaviour and configuration changes that a deployment or an API client notices, 
 (handbook/RELEASE_AND_ROLLBACK.md, CHANGE_CONTROL.md). Each entry names the package and what to do,
 if anything.
 
+## 2026-12-17 · 04-10 · A silver rebuild does not look for names twice
+
+- **What:** the person names the NER model finds at ingest (`pii_ner`) are kept in Postgres as
+  category, offsets and score under a keyed hash of the text. A text that did not change is not
+  sent to the model again; new or changed text is. Masking rules run on every rebuild as before.
+  Chat and guardrails do not use it.
+- **What to do:** nothing beyond the migration (`10_0004`, a new table `ner_results`). The first
+  silver run after the upgrade fills it and takes as long as before; the next ones are shorter.
+  No new environment key. The log line `silver_ner ... stored=<n> asked=<n>` shows the effect.
+- **Good to know:** rows hold no text, name or document id and go after 90 days without a read,
+  also with `RETENTION_DRY_RUN=true`; those of a deleted document too. A new `NER_MODEL`,
+  `NER_REVISION`, `SECRET_KEY` or `transformers`, `tokenizers`, `torch` version asks the model
+  again for every text. Each run still asks the model once, so an API on another model stops it.
+
+## 2026-12-17 · FOLLOWUP-339 · The converter's thread count is set on the Installation page
+
+- **New:** a superadmin with write access sets the converter's thread count for the whole
+  installation on the console's Installation page (`PUT /api/v1/installation/conversion/threads`
+  `{threads}`, 1..64) and returns it to the environment's value ("Return to the environment value",
+  `DELETE` on the same path). Everybody else who reads the page (a read-only superadmin, a project
+  administrator) gets 403 for both. Every change and every return is an audit event
+  (`set_convert_threads`, `reset_convert_threads`, resource `installation_setting`) with the old and
+  the new value and their source, nothing else.
+- **Rule:** a value saved in the console wins; without one `CONVERT_THREADS` counts. The page and
+  `GET /api/v1/installation` say which (`conversion.threads_source`: `console` or `environment`,
+  additive, with `threads_environment` and `threads_max`). The other converter values stay read only
+  and come from the environment.
+- **When it applies:** from the next file the ingest worker converts, without a restart. A file
+  being converted finishes with the value it started with. The converter process is then started
+  again with the new value and loads its models once more (about a minute, only when the value
+  changed). Unless `CONVERT_CPU_LIMIT_SECONDS` is set, the CPU limit per file follows the new value
+  (`CONVERT_TIMEOUT_SECONDS × threads × 1.2`).
+- **Warning, not refusal:** documents converted at the same time × threads above the cores is
+  saved and the page warns, before saving and after. The cores are information.
+- **Fail-loud:** the worker reads the value before every file (one database read); the
+  environment's value is never used instead.
+  - A stored value that is not a whole number within 1..64 (a row changed by hand): the document
+    ends `failed` with the code `installation_setting_invalid`, an attachment is skipped with it.
+    The Installation page stays up and says it (`conversion.threads_source: invalid`, with
+    `threads_stored` and `threads_error`, additive); `PUT` and `DELETE` repair the row.
+  - A database that does not answer fails the file; the log says `convert_threads_unreadable`.
+- **To do:** run the migration (`alembic upgrade heads`, new table `installation_settings`, no
+  rows). Nothing changes until somebody saves a value. Downgrade drops the table and with it a
+  saved value; `CONVERT_THREADS` counts again.
+
+## 2026-12-17 · 320b · A data source converts several documents at once
+
+- **Faster:** a data source's silver and gold runs and a knowledge base rebuild work on several
+  documents at the same time: as many as the source's new field **Documents at once**
+  (`parallel_documents`, 1 to 8, default 3) says; a document without a source goes alone.
+  Conversion of the same twelve sample documents with real Docling took 415 s one at a time and
+  209 s three at a time (1.99x, 6 CPUs; `state/evidence/320b-mem-speed.log`). Chunking does not
+  get faster (it runs in the worker's event loop).
+- **Same result:** the documents are still counted in their order, the copy decision too; with 1
+  and 3 a corpus ends with the same states, chunks, vectors and copies. Only the counters
+  `reused` and `embedded` can split differently: a chunk's vector is taken over from another
+  document only once that one is written, so with several at once a few chunks are embedded
+  instead of reused (the vectors are the same). A cancel, the end of a slice and the
+  five-errors-in-a-row stop start no further document and finish the ones begun: on that stop a
+  document waiting for its gold is `failed` with `run_stopped` (327), so a stop waits for the
+  slowest document in flight (in practice its conversion; in theory up to `parallel_documents` ×
+  `ITEM_TIMEOUT_S`, docs/bilgi-tabani.md). The ingest worker opens up to 20 database connections
+  (was 15); docs/kurulum.md, "Database connections", sums them up for `max_connections`.
+- **API (additive):** `parallel_documents` on `DataSourceOut`, `DataSourceCreate` (default 3)
+  and `DataSourceUpdate`; outside 1..8 is 422. It changes also on a source that has read.
+  Console: the data source form and page. The Installation page's `conversion.parallel_documents`
+  is the largest value of the active data sources (1 without any), so its documents × threads sum
+  and warning follow the sources.
+- **Memory:** each document converting needs its own converter process with its models.
+  `WORKER_MEM_LIMIT` is now 17g in the compose file and `.env.example` (was 6g), for the default
+  3; the table in docs/kurulum.md gives it for 1 to 8. A limit too small fails the document whose
+  converter is killed with `worker_died`, never in silence. The first run with more documents at
+  once than any before starts that many converter processes after the running files end; each
+  loads its models once. Also while processes are replaced, no more are alive than the documents
+  at once, so the memory limit above holds (R-339-0004). A converter process that dies takes the
+  processes it started with it (R-339-0005). With FOLLOWUP-339 a document whose converter was
+  closed twice by a new thread count fails with `convert_pool_closed`.
+- **Removed:** `CONVERT_PARALLELISM` (it was never read). A worker or API that still finds it in
+  its environment logs `convert_parallelism_unused` once at start; take the line out.
+- **Upgrading:** the migration `320b_0001` gives every existing source 3. Before starting,
+  either give the worker the memory (`WORKER_MEM_LIMIT`, docs/kurulum.md) or set the sources to
+  what the machine holds (1 is the behaviour of 0.2.5, with 6g). An installation whose worker
+  has 6 GB today (PayCore) goes from 6 to 17 GB for the default 3; where memory is tight, set
+  each source to 1 or 2 instead (1 needs 6g, 2 needs 12g). Threads too: documents at once ×
+  `CONVERT_THREADS` should stay within the worker's cores (PayCore: 3 × 6 = 18); the
+  Installation page warns above them. PaddleOCR was not measured again for
+  this change (its weights were not on the test machine); the formula uses its 1.7 GB of
+  2026-10-29, to be checked on the first installation that converts scans with several at
+  once. Remove `CONVERT_PARALLELISM` from `.env`.
+
+## 2026-12-17 · FOLLOWUP-337 · Converter threads, a CPU limit that follows them, a layout time for PDFs
+
+- **New:** `CONVERT_THREADS` (4): threads of one converter process (torch, OpenMP/MKL/OpenBLAS,
+  Docling, onnxruntime, PaddleOCR), set before the converters load. An explicit number, not the
+  machine's cores.
+- **Changed:** `CONVERT_CPU_LIMIT_SECONDS` is empty by default and then computed:
+  `CONVERT_TIMEOUT_SECONDS × CONVERT_THREADS × 1.2` (2880). The compose file no longer passes 3600.
+  An explicit value below the computed one is used and warned about at the worker's start
+  (`convert_cpu_limit_below_computed`). Before, a converter using about twenty cores spent 3600 CPU
+  seconds in about three minutes and the file ended `convert_cpu_limit` without content.
+- **New:** `CONVERT_LAYOUT_TIMEOUT_SECONDS` (300), below `CONVERT_TIMEOUT_SECONDS` or the start
+  stops with `convert_layout_timeout_invalid`: the time of a text-layer PDF's layout read, Docling
+  and pymupdf4llm together. Stopped by it, by the CPU limit or by the timeout, the PDF's plain text
+  layer is read in a new process in the rest of the file's time; its warnings start with
+  `layout stopped: <code> in <tool>`. Scanned PDFs do not take this path.
+- **Changed:** a text-layer PDF over 200 pages has no layout read: its text layer is read at once
+  (`layout skipped: <n> pages > 200`). Before, PDFs over 150 pages went to pymupdf4llm, which could
+  take the whole file's time; such files now give text in seconds, without headings and tables.
+- **Changed:** pymupdf4llm no longer OCRs pictures on pages with a text layer (2.4 s and 8.9 CPU
+  seconds per page with a picture, 0.34 s and 1.4 without). Text inside those pictures is not read;
+  scanned PDFs keep their OCR.
+- **Changed:** an attachment not started because its document's 20 minutes of attachments were used
+  up is `attachment_budget`, not `timeout`. Reports and filters that counted those as `timeout`
+  count them apart now.
+- **New:** the Installation page and `GET /api/v1/installation` show the converter values
+  (`conversion`, additive), the documents × threads sum against the cores and a warning above them.
+  Read only.
+- **To do:** delete the old `CONVERT_CPU_LIMIT_SECONDS=3600` line from .env (or leave the key empty),
+  otherwise 3600 stays in effect and the worker warns. Set `CONVERT_THREADS` for the machine: the
+  default 4 fits one document at a time on most servers; PayCore sets `CONVERT_THREADS=6`. If
+  `CONVERT_TIMEOUT_SECONDS` is 300 or less, set `CONVERT_LAYOUT_TIMEOUT_SECONDS` below it. Start the
+  backend and the ingest worker again. No migration. Attachments are converted again with their
+  document: a silver rebuild of the knowledge bases whose attachments ended `convert_cpu_limit` or
+  `timeout` reads them under the new limits. Know before you rebuild: text inside pictures on pages
+  that have a text layer is no longer read (pymupdf4llm without OCR, like Docling); a rebuild drops
+  such text from documents that had it.
+
+## 2026-12-17 · 10-7 · Installation page: the vector store in use, versions and models
+
+- **New:** "System status" is now "Installation" (same address). Below the readiness checks it shows
+  the vector store in use and whether it answers, the running version of FFCore, Postgres, the
+  store, Redis, LiteLLM and Langfuse next to the tested one, and the models. Read only, for
+  administrators. A different version is a warning; `/readyz` has not changed.
+- **New:** `GET /api/v1/installation` (`docs/api.md`).
+- **Changed:** Providers shows the store in use and no longer offers `qdrant` and `pgvector` for a new
+  provider; such a record never had an effect. Existing ones stay, with a note, and can be
+  deactivated. The API still accepts both drivers.
+- **Changed:** the project readiness check `vector_provider` says whether the installation's store
+  answers. It needs no provider record any more.
+- **To do:** nothing with FFCore's own compose file. If you run the backend from another compose file,
+  pass `FFCORE_VERSION` to it; without it the page says the FFCore version is unknown.
+
+## 2026-12-17 · 323 · One rebuild at a time per knowledge base, and it can be cancelled
+
+- **Changed:** while a rebuild of a knowledge base is queued or running, **Rebuild** is closed and
+  says why; `POST …/reindex` and `make reindex` refuse a second one (409 `reindex_running`, exit 2).
+  Other knowledge bases rebuild meanwhile. A rebuild waiting in the ingest queue (also after its
+  worker shut down) holds the lock for 25 hours, one at work for the job timeout and 10 minutes, as
+  a data source run; `locked` (new in `ReindexStatus`, additive) says whether it holds. The
+  console's 10 minute note speaks of the queue while the lock holds, and says the rebuild is taken
+  as stopped once it does not.
+- **New:** **Cancel rebuild** and `POST …/reindex/cancel`. A queued or waiting rebuild ends at
+  once, one at work after the document at work; the state is `cancelled` (`ReindexStatus.status`,
+  additive, with `cancel_requested`). Documents done stay rebuilt, the rest keep their earlier
+  layer.
+- **To do:** a client that reads `last_reindex.status` as a closed set learns the new value
+  `cancelled`, and one that starts rebuilds handles 409 `reindex_running` (wait, or cancel). No
+  migration and no new environment key.
+
+## 2026-12-17 · 325 · Person names at ingest can be turned off for the installation (0.2.6)
+
+- **New:** `INGEST_NAME_MASKING` (`true` | `false`, default `false`, K-106-0071). With `false`,
+  `pii_ner` is applied as `pii_regex` in every source and `ingest-raw` run: identifiers are
+  masked, person names are not looked for. A data-boundary decision (KARARLAR 2026-12-17,
+  class D). **Warning:** with `false` person names enter the knowledge base unmasked; an
+  installation whose sources carry patient or customer names sets `true`.
+- **Changed:** the compose file requires the line (`INGEST_NAME_MASKING is not set` stops
+  `docker compose up` when it is missing or empty); `.env.example` says `false`. With `false`
+  each service logs the warning `ingest_name_masking_off` at start-up.
+- **New:** data sources show `effective_text_filter` (additive, OpenAPI 16); the registered
+  `text_filter` does not change. Documents record `text_filter_requested` next to the applied
+  label.
+- **New:** `/readyz` check `ingest_name_masking`; `ingest_name_masking_mismatch` when backend,
+  worker and sync-worker read different values. Each logs its value at start-up.
+- **Changed with `false` only:** `ingest-raw` asks no NER, and neither it
+  (`text_filter_mismatch`) nor a silver reindex (`prsim_requires_ner`) refuses records that asked
+  `pii_ner`. The registration rule for personnel data, the regex mask, `Ek <n>`, the egress mask
+  and the customer-data stop stay.
+- **Changed:** the value is `true` or `false` only (`1`, `yes`, `on`, `TRUE` stop the start-up).
+  A process with `false` while another service says `true` does not ingest: an ingest job waits
+  and is tried again, then fails with the code `ingest_name_masking_mismatch` in the run, the
+  document or the rebuild; `ingest-raw` stops with the same code. The console's source
+  form says when a `pii_ner` source is converted without names masked.
+- **Unchanged:** with `true` nothing changes compared with 0.2.5.
+- **Upgrading:** add the line to the environment file before `up`; without it compose stops.
+  `INGEST_NAME_MASKING=true` keeps the behaviour of 0.2.5 (names masked) and needs nothing else.
+  `false` turns names off: restart backend, worker and sync-worker together (the compose file
+  passes the value to all three; another compose file must pass it to each of them). No raw data is downloaded again:
+  existing documents take the value at their first silver conversion (silver run with
+  **All documents**, rebuild or `make reindex LAYER=silver`), and their chunks and vectors are
+  computed again then; plan that run like a full silver run. Turning `false` back to `true`
+  needs the same **All documents** run (or rebuild) right after the restart: until then documents
+  converted under `false` keep the names, while the API already shows
+  `effective_text_filter: pii_ner`. Details:
+  [veri-kaynaklari.md](veri-kaynaklari.md) "Person names off for the installation".
+
+## 2026-12-17 · 330 · Long texts are chunked faster, with the same chunks
+
+- **Changed:** a text without sentence ends (a log, an export, a page of codes) was chunked word by
+  word, counting the whole gathered text again for every word: 100 KB took about 40 seconds. The
+  end of each chunk is now searched, and the words are counted in batches; the same 129 KB text
+  takes under 2 seconds instead of about 14 (measured on the development machine with the bge-m3
+  tokenizer). A mail with quotes is no longer cut again for every question the mail cleaning asks
+  about it: each text is cut once while its document is processed.
+- **The chunks are the same,** byte for byte, as before this change; tests compare both ways on
+  prose, tables, logs, mail threads, multilingual text, long words and invisible characters, with
+  the real tokenizer too. No reindex is needed, and nothing is to be done.
+
+## 2026-12-17 · 331 · Outbound calls build their TLS trust once (0.2.6)
+
+- **Faster:** every outbound call (embedding requests of a load, Qdrant, the NER service, memory,
+  model calls) built its TLS trust again, loading the whole CA bundle, about 58 ms of CPU each time,
+  even for `http://` targets. The trust is now built once per process and reused. The egress checks
+  are unchanged and still run for every request: the allowlist and `OFFLINE`, the DNS answer and
+  the address that is dialed, every redirect hop, and the certificate check of each connection.
+- **Changed:** replacing the `OUTBOUND_CA_FILE` file, changing the setting or updating the image's
+  system trust store is picked up at the next call, without a restart. A CA file that is removed
+  while FFCore runs makes outbound calls fail, as before; no earlier trust is used in its place.
+- **Faster:** with Qdrant, loading or removing a document deleted its old points in every knowledge
+  base's collection; it now deletes them in the document's own collection only. The result and the
+  error codes are the same.
+- **Nothing to do** when upgrading.
+
+## 2026-12-17 · 326, 327 · Several documents in one embedding request, step times, model threads
+
+- **Faster:** a rebuild or a data source run sends the chunks of several documents in one
+  embedding request, up to `EMBED_BATCH_SIZE` texts (default 64); a ticket record of about three
+  chunks sent three before. The vectors are the same (same model and weights). Measured locally
+  with the real model: see `state/evidence/327-measure.log` (PR note).
+- **Behaviour:** a silver run's counters and its progress on the screen move when a group of
+  documents is done, not after each document: during a silver run a document can become
+  searchable up to 60 seconds later (silver sırasında bir belgenin aranabilir olması en çok 60 sn
+  gecikebilir). A gold run still shows each document as before. A job cut while a group waits
+  (time limit, worker restart) does those documents again next time (at most a minute of waiting
+  documents; a document made in that run is still counted as added). A silver run finishes its
+  first document, and each one after a failure, alone; if the store or the embedding service goes
+  down in the middle of a group, the run stops after five errors in a row as before, and the
+  documents of that group still waiting are `failed` with the new code `run_stopped`, listed in
+  the run's errors and taken again by the next run.
+  A failed group request fails only the document whose text breaks it; the others are indexed.
+- **New settings (`.env.example`):** `EMBED_BATCH_SIZE` was there without an entry; it is now
+  limited to 64 (the request's limit) and a larger value stops start-up. `INGEST_STEP_TIMING`
+  (default `false`) logs one line per document with the time of each step and one per embedding
+  group, ids and numbers only.
+- **New setting `MODEL_THREADS`** (K-106-0066): torch threads of the API process for the
+  embedding model, the reranker and NER; empty (default) keeps torch's own number, as before. The
+  number in effect is logged at start-up. The vectors do not depend on it.
+- **Compose:** `EMBED_BATCH_SIZE`, `INGEST_STEP_TIMING` and `MODEL_THREADS` are passed to the
+  application containers; an installation with its own compose file adds them there.
+- **Upgrading:** nothing to do; no migration. Turn `INGEST_STEP_TIMING` on for the load whose
+  times you want, then off.
+
 ## 2026-12-17 · release · Version 0.2.5 (04-7, 04-8, 04-9, 10-5, 10-6, 316, 318)
 
 - **What:** mail noise is cleaned and the language rule is fairer (04-7); large loads survive an

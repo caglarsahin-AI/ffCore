@@ -44,6 +44,9 @@ export const PRUNE_DECISIONS = [
 ] as const;
 export const WARNING_DECISIONS = ["prune_refused", "count_mismatch", "prune_failed"] as const;
 export const DEFAULT_PRUNE_MAX_RATIO = 0.2; // shown when the source keeps the default
+// 320b: documents of a source a run works on at once (the 16 contract: 1..8, default 3).
+export const DEFAULT_PARALLEL_DOCUMENTS = 3;
+export const MAX_PARALLEL_DOCUMENTS = 8;
 export const ITEMS_PAGE = 100;
 
 const base = (projectId: string) => `/api/v1/projects/${projectId}/data-sources`;

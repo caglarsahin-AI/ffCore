@@ -12,7 +12,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from ffcore.knowledge import ingest, jobs
+from ffcore.knowledge import embed_group, ingest, jobs
 from ffcore.knowledge import worker as ingest_worker
 from ffcore.sources import engine, scheduler
 from ffcore.sources.base import SourceError
@@ -72,7 +72,8 @@ def slices(w, **options):
 def raw_only(w, monkeypatch=None, schedule=None):
     """A source with five files read and its first silver run queued."""
     write_tree(w["root"], {name: document_text(name, f"isaret{name[1]}") for name in NAMES})
-    source = create_fs_source(w, schedule=schedule or {"kind": "manual"})
+    # 320b: these runs are watched document by document; several at once is test_320b_*.
+    source = create_fs_source(w, schedule=schedule or {"kind": "manual"}, parallel_documents=1)
     sync(w, source["id"])
     function, run_id = w["sync_queue"].jobs.pop(0)
     in_worker(
@@ -298,31 +299,50 @@ def interrupted(w, monkeypatch, at, *, job_limit):
     return function, run_id
 
 
-def test_16_6_the_job_limit_ends_the_run_with_a_code(src_world, monkeypatch):
+@pytest.mark.parametrize("wait", ["default", 0])
+def test_16_6_the_job_limit_ends_the_run_with_a_code(src_world, pg, monkeypatch, wait):
+    """327 (K-106-0076): a silver item whose gold waits for its embedding group is not done when
+    the job is cut; the next run does it again. Only the items waiting then are done again: at
+    most embed_group.GROUP_WAIT_S of work (with 0 the window waits for nothing, as before 327)."""
     w = src_world
+    if wait == 0:
+        monkeypatch.setattr(embed_group, "GROUP_WAIT_S", 0)
     source = raw_only(w)
     interrupted(w, monkeypatch, "b2.md", job_limit=0)
     run = silver(w, source)
-    assert (run["status"], run["error"], run["listed"]) == ("failed", "run_timeout", 2)
+    # b0 goes alone (the first item), b1 was waiting for its group when b2 was cut.
+    done = 2 if wait == 0 else 1
+    assert (run["status"], run["error"], run["listed"]) == ("failed", "run_timeout", done)
     assert run["ended_at"] is not None
     seen = recording_items(monkeypatch)
     sync(w, source["id"], layer="silver", mode="delta")
     slices(w)
-    assert seen == NAMES[2:]
+    assert seen == NAMES[done:]
+    # Nothing lost: every file is one indexed document.
+    found = documents(pg, w["kb"])
+    assert len(found) == 5 and {status for *_, status, _ in found} == {"indexed"}
 
 
-def test_16_6_a_worker_restart_goes_on_with_the_same_run(src_world, pg, monkeypatch):
-    """arq runs a job again that its own shutdown cancelled: it takes the run where it stood."""
+@pytest.mark.parametrize("wait", ["default", 0])
+def test_16_6_a_worker_restart_goes_on_with_the_same_run(src_world, pg, monkeypatch, wait):
+    """arq runs a job again that its own shutdown cancelled: it takes the run where it stood.
+    327: an item waiting for its group then is done again, counted once, as `added`: its document
+    was made in this run (R-327-0001 MINOR-2), though registered before the restart."""
     w = src_world
+    if wait == 0:
+        monkeypatch.setattr(embed_group, "GROUP_WAIT_S", 0)
     source = raw_only(w)
     job = interrupted(w, monkeypatch, "b2.md", job_limit=3600)
     run = silver(w, source)
-    assert (run["status"], run["listed"], run["added"]) == ("running", 2, 2)
+    done = 2 if wait == 0 else 1
+    assert (run["status"], run["listed"], run["added"]) == ("running", done, done)
     w["ingest_queue"].jobs.append(job)
     slices(w)
     run = silver(w, source)
-    assert (run["status"], run["listed"], run["added"]) == ("completed", 5, 5)
-    assert len(documents(pg, w["kb"])) == 5
+    assert (run["status"], run["listed"]) == ("completed", 5)
+    assert (run["added"], run["updated"]) == (5, 0)
+    found = documents(pg, w["kb"])
+    assert len(found) == 5 and {status for *_, status, _ in found} == {"indexed"}
 
 
 def test_16_6_an_item_over_its_own_limit_does_not_hold_the_rest(src_world, monkeypatch):

@@ -126,10 +126,17 @@ async def clear_source_deleted(ctx) -> None:
 
 
 async def run_retention(ctx) -> None:
-    """03c: the daily retention pass; counts only while RETENTION_DRY_RUN is true."""
+    """03c: the daily retention pass; counts only while RETENTION_DRY_RUN is true. The kept NER
+    results (04-10) are a copy of what the model answers, not a record: unread ones go also then,
+    or an installation with the default setting would keep them for ever."""
+    from ffcore.knowledge import ner_store
     from ffcore.services import retention_job
 
     settings = get_settings()
+    try:
+        await ner_store.purge(settings)
+    except Exception as exc:  # noqa: BLE001 - the retention pass does not wait for this
+        log.error("ner_store_purge_failed error=%s", type(exc).__name__)
     dry = settings.retention_dry_run
     await retention_job.execute(
         settings, dry_run=dry, trigger="dry_run" if dry else "schedule", actor_id="system"

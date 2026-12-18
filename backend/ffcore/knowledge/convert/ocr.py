@@ -11,6 +11,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
+from ffcore.knowledge.convert import process
 from ffcore.knowledge.convert.types import MIN_TEXT_CHARS, ConversionResult, empty, failed
 from ffcore.knowledge.models import ModelMissing
 
@@ -37,9 +38,12 @@ def _paddle() -> Any:
     dirs = paddle_dirs()
     from paddleocr import PaddleOCR
 
+    # FOLLOWUP-337: the converter process's thread count (PaddleOCR's own default is 10).
+    threads = process.threads()
+    sized = {} if threads is None else {"cpu_threads": threads}
     with _load_lock:
         engine = PaddleOCR(
-            lang="tr", use_angle_cls=True, show_log=False, enable_mkldnn=True, **dirs
+            lang="tr", use_angle_cls=True, show_log=False, enable_mkldnn=True, **dirs, **sized
         )
     _local.paddle = engine
     return engine
