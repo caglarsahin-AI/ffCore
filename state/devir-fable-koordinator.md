@@ -2,7 +2,7 @@
 
 Yazan: koordinatör oturumu `local_5113c38c-fa44-42e9-a63e-ca1c86cb324c` (Opus 5.5). Kullanıcı kararı, 18 Aralık 2026: "yeni fable kordinatöre geçeceğiz. push ettikten sonra hedefleri yapılacakları yeni kordinatöre atayacak promtu verecek şekilde planını yap."
 
-Durum: **TASLAK**. `<...>` alanları 0.2.7 push edilince doldurulur; o ana kadar koordinatör eski oturumdur.
+Durum: **HAZIR** (18 Aralık 2026). 0.2.7 main'de, etiketli ve push onaylı. Yeni koordinatör ACK yazana kadar koordinatör eski oturumdur.
 
 ## 1. Devir planı
 
@@ -24,7 +24,7 @@ Jenkins derlemesi push'tan sonra geldiği için derleme kaydı ve PayCore'a tesl
 
 ### A. 0.2.7 sonrası (hemen)
 1. Kullanıcı Jenkins'te derler; iki `ffcore/*:0.2.7` satırı `deploy/offline/images.txt`'e girer. Bu commit'in kimliği `IMAGES_COMMIT`'tir. Aynı etiketle ikinci derleme imaj kimliklerini değiştirir ve `verify.sh`'ı bozar.
-2. Push onayı alınır; PayCore koordinatörüne etiket, `IMAGES_COMMIT`, `FFCORE_MODELS_VERSION`, yükseltme notu ve `confluence-ocr` silver'ını yeniden başlatma yolu yazılır.
+2. Push onayı alınır; PayCore koordinatörüne etiket, `IMAGES_COMMIT`, `FFCORE_MODELS_VERSION`, yükseltme notu ve `confluence-ocr` silver'ını yeniden başlatma yolu yazılır. PayCore kendi compose dosyasını kullanır: `postgres` servisine `command: ["postgres", "-c", "max_connections=200"]` satırını kendisi ekler (ürün compose'undaki satırla karşılaştır).
 3. PayCore'dan beklenenler: `confluence-ocr` (685 / 1.197'de durdu) ve PRSIM 2024+ sonucu, adım süreleri, hata kodu sayıları, tepe bellek. FOLLOWUP-332'yi ve 0.2.8 kapsamını besler.
 
 ### B. 0.2.8 (kapsamı kullanıcı seçti, 17 Aralık; numara 18 Aralık'ta kaydı)
@@ -46,7 +46,10 @@ PayCore RAG testlerinden çıkan maddeler 0.2.8'e eklenebilir; kullanıcı seçe
 Prompt injection ve içerik kuralları, gateway önbelleği ve `/v1/embeddings`, KB arama API'si, KB'nin MCP sunumu, dayanaklılık skoru, hassas içerik raporu, sorgu anında yetki doğrulaması, kurumsal arama ekranı, bağlayıcı SDK'sı, FOLLOWUP-322, 328, 332, 334, 335, 341, ONNX/int8/GPU. Analiz: `plan/pazar-bosluk-analizi.md`.
 
 ### D. Açık sorular ve temizlik
-- Biten oturumların arşivlenmesi: rel-026 `local_44434f90-bb24-481d-9340-8a52c1fe8577`, 339 inceleme `local_6addaeaa-8f79-48e5-bbf6-11a601622864`. Kullanıcıya soruldu, yanıt yok.
+- Biten oturumların arşivlenmesi: rel-026 `local_44434f90-bb24-481d-9340-8a52c1fe8577`, 339 inceleme `local_6addaeaa-8f79-48e5-bbf6-11a601622864`, w-347 `local_4fd75bee-791e-4803-bfae-5dd4f8268069`, r-347 `local_c24563d0-8f25-47a1-a00a-4a023464b803`. Kullanıcı onayı gerekir.
+- 0.2.7'de koşmayanlar: e2e, frontend, kalan integration, gerçek gömme servisi. Gerçek süreleri ilk kez PayCore yüklemesi gösterir.
+- `347-son-make-test.log` (c2c3ea5f) içinde 08t ve 09'dan 5 birim testi düştü, son uçta geçti; nedeni yazılmadı (K-106-0176).
+- `handbook/SURUM_PAYCORE_TASIMA.md` adım 1 hâlâ "iki profilde" test diyor; "Tam kapı düzeni" kararına uydurulmalı.
 - "Aynı yığında paralel test grubu yok" kuralı 347'nin dört parçalı koşusunun süre ve sonucuyla yeniden değerlendirilir (K-106-0169).
 - `state/kanal/koordinator.md` büyüdü: MERGED paketlerin mesajları arşive taşınır; açık FOLLOWUP 3xx kayıtları yalnız kanalda duruyor, BLOCKERS'a işlenir.
 - Ana checkout'taki değişmiş `docs/images/*`, `state/evidence/hook-guard.log` ve `.claude/launch.json` commit edilmez.
@@ -70,7 +73,7 @@ Uzun: agent platformu, yönetişim, Enterprise RAG, LLM gateway ve LLMOps alanla
 4. KARARLAR.md: "0.2.7 dar düzeltme sürümü", "0.2.7 kapsamı" (artık 0.2.8), "Tam kapı düzeni".
 
 BAŞLANGIÇ DURUMU
-0.2.7 etiketi <TAG_COMMIT>, main <MAIN_COMMIT>, origin ve paycore'da aynı. Derleme: <DERLEME_DURUMU>. Göç: <GOC>. .env değişikliği: <ENV>. Çalışan oturum ve test yığını yok.
+0.2.7 etiketi 0ab3b8ad commit'inde; main bunun ilerisinde, yalnız state kayıtlarıyla. İkisi de origin ve paycore'da (git ls-remote ile doğrula). Derleme: Jenkins işini ben başlatırım (FFCORE_REF=0.2.7, FFCORE_VERSION=0.2.7, BUILD_MODELS=false) ve iki imaj satırını sana yapıştırırım. Göç yok, zorunlu .env değişikliği yok; FFCORE_MODELS_VERSION değişmez. Çalışan oturum ve test yığını yok.
 
 İLK İŞLERİN
 1. Kanala ACK yaz, başlıktaki oturum kimliğini ve state/oturumlar.json kaydını kendine çevir. PayCore koordinatörüne (local_10c713df-077f-42f9-a0a1-c497eb6bc03a) yeni adresini bildir.

@@ -1636,3 +1636,10 @@ Cevap: A-347-0003, R-347-0005. `fix/347-rebuild-siniri` da478b49 main'e alındı
 Kanıt: lint temiz; `make test` 4.311 geçti, 1 düştü (compose `QDRANT_URL` dolu; boş değerle 29 geçti); airgap 92 geçti, 40 atlandı, 45 kurulum hatası (`litellm` yoktu; eklenince 44 geçti, 2 atlandı); değişen yola değen integration 92 geçti (son uç) + 127 geçti (c2c3ea5f); hook 476 (c2c3ea5f). c2c3ea5f'teki ilk `make test` koşusunda 08t ve 09'dan 5 test düşmüştü (`347-son-make-test.log`), son uçta geçti; nedeni TESLİM'de yazmıyor.
 Koşmayan: kalan integration, e2e, frontend, gerçek gömme servisi.
 Sürüm hazırlığı (K-106-0168): `.env.example` 0.2.7, `images.txt` yer tutucu, `docs/degisiklikler.md` 0.2.7 girdisi; hedefli 128 geçti, 1 atlandı (`027-rel-targeted.log`). Göç yok, `models.txt` değişmedi (`BUILD_MODELS=false`). Etiket ve push kullanıcı onayı bekliyor.
+
+### K-106-0177 · 2026-12-18 · → yeni koordinatör, kayıt · HANDOFF
+Kullanıcı (bu oturumda): "Evet, push et" (main ve `0.2.7` etiketi, iki uzak depo). Etiket 0ab3b8ad.
+- Tam sonraki adım: kullanıcı Jenkins'te 0.2.7'yi derler; iki imaj satırı `deploy/offline/images.txt`'e girer, push onayı alınır, `IMAGES_COMMIT` PayCore'a yazılır.
+- İşlerin tam listesi, açık sorular ve prompt: `state/devir-fable-koordinator.md`.
+- Koşan oturum, yığın ve commit edilmemiş iş yok. Ana checkout'taki değişmiş `docs/images/*` ve `state/evidence/hook-guard.log` kasıtlı olarak dışarıda.
+- Yeni koordinatör ACK yazınca bu oturum RETIRED olur ve `state/`'e yazmaz.
