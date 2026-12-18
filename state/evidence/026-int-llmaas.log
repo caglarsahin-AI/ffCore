@@ -24,4 +24,1724 @@
 ........................................................................ [ 85%]
 ......................................................................s. [ 89%]
 ........................................................................ [ 92%]
-................................
+........................................................................ [ 96%]
+.............................................................FEEEEEE     [100%]
+==================================== ERRORS ====================================
+__ ERROR at teardown of test_trj_202_list_keeps_c15_filter_for_admin[qdrant] ___
+
+app = <fastapi.applications.FastAPI object at 0x7f13b19b06e0>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_trj_202_list_keeps_c15_fi1')
+make_user = <function make_user.<locals>.make at 0x7f113dd8d260>
+make_project = <function make_project.<locals>.make at 0x7f110c1d5ee0>
+client_factory = <function client_factory.<locals>.make at 0x7f113dda68e0>
+backend = 'qdrant'
+
+    @pytest.fixture
+    def world(app, app_settings, tmp_path, make_user, make_project, client_factory, backend):
+        from ffcore.core.config import get_settings
+    
+        settings = _settings(app_settings, tmp_path, backend)
+        app.dependency_overrides[get_settings] = lambda: settings
+        queue = FakeQueue()
+        app.dependency_overrides[queue_dependency] = lambda: queue
+        project, other = make_project(), make_project()
+        admin_id, admin = make_user(memberships={project: ("admin", "edit")})
+        analyst_id, analyst = make_user(memberships={project: ("analyst", "edit")})
+        _, peer = make_user(memberships={project: ("analyst", "edit")})
+        _, stranger = make_user(memberships={other: ("admin", "edit")})
+        w = {
+            "settings": settings,
+            "queue": queue,
+            "project": str(project),
+            "admin": client_factory(admin),
+            "analyst": client_factory(analyst),
+            "peer": client_factory(peer),
+            "stranger": client_factory(stranger),
+            "analyst_id": str(analyst_id),
+            "admin_id": str(admin_id),
+        }
+        kb = w["admin"].post(kb_url(w), json={"key": "gizli-kb", "name": "Gizli"}).json()
+        w["kb"] = kb["id"]
+        yield w
+        if backend == "qdrant":
+>           asyncio.run(jobs.get_vector_store(settings).drop_collection(uuid.UUID(kb["id"])))
+
+tests/integration/test_04a_review_r1_acl.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+ffcore/knowledge/vectorstore/qdrant.py:255: in drop_collection
+    await self._call("DELETE", f"/collections/{collection_name(kb_id)}", ok=(200, 404))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ffcore.knowledge.vectorstore.qdrant.QdrantStore object at 0x7f11828ff470>
+method = 'DELETE', path = '/collections/kb_f22cf59b74b4491d9877f84793db7409'
+json = None, ok = (200, 404), points = False
+
+    async def _call(
+        self, method: str, path: str, json: dict | None = None, ok=(200,), points=False
+    ):
+        try:
+            async with SafeOutboundClient(timeout=TIMEOUT, settings=self._settings) as client:
+                response = await client.request(
+                    method, f"{self._base}{path}", headers=self._headers, json=json
+                )
+        except EgressError as exc:
+>           raise VectorStoreError("vector_store_unavailable", f"Qdrant: {exc.code}") from None
+E           ffcore.knowledge.vectorstore.base.VectorStoreError: Qdrant: egress_dns_failed
+
+ffcore/knowledge/vectorstore/qdrant.py:86: VectorStoreError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 21:07:04,892 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 21:07:04,893 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-17 21:07:05,989 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=SecretDecryptError
+2026-12-17 21:07:06,465 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=1221
+2026-12-17 21:07:06,493 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 21:07:06,494 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-17 21:07:06,925 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=SecretDecryptError
+2026-12-17 21:07:07,225 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=SecretDecryptError
+2026-12-17 21:07:07,325 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=457
+2026-12-17 21:07:07,355 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 21:07:07,360 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-17 21:07:08,012 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=SecretDecryptError
+2026-12-17 21:07:08,072 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=SecretDecryptError
+2026-12-17 21:07:08,428 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=588
+2026-12-17 21:07:08,446 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 21:07:08,447 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-17 21:07:09,377 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=SecretDecryptError
+2026-12-17 21:07:09,385 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=SecretDecryptError
+2026-12-17 21:07:09,573 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=SecretDecryptError
+2026-12-17 21:07:09,908 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=1038
+2026-12-17 21:07:10,064 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=SecretDecryptError
+2026-12-17 21:07:10,194 INFO ffcore.access access method=POST path=/api/v1/projects/e19dca02-9b2a-4622-9eab-dca874105a6b/knowledge-bases status=201 ms=280
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=1221
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=SecretDecryptError
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=457
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=SecretDecryptError
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=588
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=SecretDecryptError
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:483 litellm_reconcile_failed attempts=3 error=SecretDecryptError
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=1038
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:483 litellm_reconcile_failed attempts=3 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/e19dca02-9b2a-4622-9eab-dca874105a6b/knowledge-bases status=201 ms=280
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 21:07:10,485 INFO ffcore.access access method=POST path=/api/v1/projects/e19dca02-9b2a-4622-9eab-dca874105a6b/knowledge-bases/f22cf59b-74b4-491d-9877-f84793db7409/documents status=202 ms=259
+2026-12-17 21:07:10,650 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=SecretDecryptError
+2026-12-17 21:07:11,933 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=SecretDecryptError
+2026-12-17 21:07:22,738 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=OperationalError
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/e19dca02-9b2a-4622-9eab-dca874105a6b/knowledge-bases/f22cf59b-74b4-491d-9877-f84793db7409/documents status=202 ms=259
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=SecretDecryptError
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:483 litellm_reconcile_failed attempts=3 error=SecretDecryptError
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:483 litellm_reconcile_failed attempts=3 error=OperationalError
+____ ERROR at setup of test_trj_203_acl_patch_refusal_is_one_row[pgvector] _____
+
+self = <sqlalchemy.engine.base.Connection object at 0x7f113d859340>
+engine = Engine(postgresql+psycopg://ffcore:***@postgres:5432/ffcore_test_65ced76cdf49)
+connection = None, _has_events = None, _allow_revalidate = True
+_allow_autobegin = True
+
+    def __init__(
+        self,
+        engine: Engine,
+        connection: Optional[PoolProxiedConnection] = None,
+        _has_events: Optional[bool] = None,
+        _allow_revalidate: bool = True,
+        _allow_autobegin: bool = True,
+    ):
+        """Construct a new Connection."""
+        self.engine = engine
+        self.dialect = dialect = engine.dialect
+    
+        if connection is None:
+            try:
+>               self._dbapi_connection = engine.raw_connection()
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3299: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:445: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1324: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:709: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:386: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:671: in __init__
+    self.__connect()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:916: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:912: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/psycopg.py:760: in connect
+    return await_(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:167: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:205: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/psycopg/connection_async.py:116: in connect
+    attempts = await conninfo_attempts_async(params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+params = {'host': 'postgres', 'dbname': 'ffcore_test_65ced76cdf49', 'user': 'ffcore', 'password': 'dummy-not-secret-postgres', ...}
+
+    async def conninfo_attempts_async(params: ConnMapping) -> list[ConnDict]:
+        """Split a set of connection params on the single attempts to perform.
+    
+        A connection param can perform more than one attempt more than one ``host``
+        is provided.
+    
+        Also perform async resolution of the hostname into hostaddr. Because a host
+        can resolve to more than one address, this can lead to yield more attempts
+        too. Raise `OperationalError` if no host could be resolved.
+    
+        Because the libpq async function doesn't honour the timeout, we need to
+        reimplement the repeated attempts.
+        """
+        last_exc = None
+        attempts = []
+        if prefer_standby := get_param(params, "target_session_attrs") == "prefer-standby":
+            params = {k: v for k, v in params.items() if k != "target_session_attrs"}
+    
+        for attempt in split_attempts(params):
+            try:
+                attempts.extend(await _resolve_hostnames(attempt))
+            except OSError as ex:
+                last_exc = e.OperationalError(
+                    f"failed to resolve host {attempt.get('host')!r}: {ex}"
+                )
+                logger.debug("%s", last_exc)
+    
+        if not attempts:
+            assert last_exc
+            # We couldn't resolve anything
+>           raise last_exc
+E           psycopg.OperationalError: failed to resolve host 'postgres': [Errno -3] Temporary failure in name resolution
+
+/opt/venv/lib/python3.12/site-packages/psycopg/_conninfo_attempts_async.py:53: OperationalError
+
+The above exception was the direct cause of the following exception:
+
+database_url = 'postgresql+psycopg://ffcore:dummy-not-secret-postgres@postgres:5432/ffcore_test_65ced76cdf49'
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def app(database_url, app_settings):
+        from ffcore.core import db
+        from ffcore.core.config import get_settings
+        from ffcore.main import app
+        from tests.integration.engines import connect_once
+    
+        db.configure(database_url, pooled=False)
+>       asyncio.run(connect_once(db.get_engine()))
+
+tests/integration/conftest.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/engines.py:16: in connect_once
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:210: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3275: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:151: in __init__
+    Connection._handle_dbapi_exception_noconnection(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:2432: in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:149: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3299: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:445: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1324: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:709: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:386: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:671: in __init__
+    self.__connect()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:916: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:912: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/psycopg.py:760: in connect
+    return await_(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:167: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:205: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/psycopg/connection_async.py:116: in connect
+    attempts = await conninfo_attempts_async(params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+params = {'host': 'postgres', 'dbname': 'ffcore_test_65ced76cdf49', 'user': 'ffcore', 'password': 'dummy-not-secret-postgres', ...}
+
+    async def conninfo_attempts_async(params: ConnMapping) -> list[ConnDict]:
+        """Split a set of connection params on the single attempts to perform.
+    
+        A connection param can perform more than one attempt more than one ``host``
+        is provided.
+    
+        Also perform async resolution of the hostname into hostaddr. Because a host
+        can resolve to more than one address, this can lead to yield more attempts
+        too. Raise `OperationalError` if no host could be resolved.
+    
+        Because the libpq async function doesn't honour the timeout, we need to
+        reimplement the repeated attempts.
+        """
+        last_exc = None
+        attempts = []
+        if prefer_standby := get_param(params, "target_session_attrs") == "prefer-standby":
+            params = {k: v for k, v in params.items() if k != "target_session_attrs"}
+    
+        for attempt in split_attempts(params):
+            try:
+                attempts.extend(await _resolve_hostnames(attempt))
+            except OSError as ex:
+                last_exc = e.OperationalError(
+                    f"failed to resolve host {attempt.get('host')!r}: {ex}"
+                )
+                logger.debug("%s", last_exc)
+    
+        if not attempts:
+            assert last_exc
+            # We couldn't resolve anything
+>           raise last_exc
+E           sqlalchemy.exc.OperationalError: (psycopg.OperationalError) failed to resolve host 'postgres': [Errno -3] Temporary failure in name resolution
+E           (Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+/opt/venv/lib/python3.12/site-packages/psycopg/_conninfo_attempts_async.py:53: OperationalError
+_____ ERROR at setup of test_trj_203_acl_patch_refusal_is_one_row[qdrant] ______
+
+self = <sqlalchemy.engine.base.Connection object at 0x7f1112578e30>
+engine = Engine(postgresql+psycopg://ffcore:***@postgres:5432/ffcore_test_65ced76cdf49)
+connection = None, _has_events = None, _allow_revalidate = True
+_allow_autobegin = True
+
+    def __init__(
+        self,
+        engine: Engine,
+        connection: Optional[PoolProxiedConnection] = None,
+        _has_events: Optional[bool] = None,
+        _allow_revalidate: bool = True,
+        _allow_autobegin: bool = True,
+    ):
+        """Construct a new Connection."""
+        self.engine = engine
+        self.dialect = dialect = engine.dialect
+    
+        if connection is None:
+            try:
+>               self._dbapi_connection = engine.raw_connection()
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3299: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:445: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1324: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:709: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:386: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:671: in __init__
+    self.__connect()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:916: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:912: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/psycopg.py:760: in connect
+    return await_(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:167: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:205: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/psycopg/connection_async.py:116: in connect
+    attempts = await conninfo_attempts_async(params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+params = {'host': 'postgres', 'dbname': 'ffcore_test_65ced76cdf49', 'user': 'ffcore', 'password': 'dummy-not-secret-postgres', ...}
+
+    async def conninfo_attempts_async(params: ConnMapping) -> list[ConnDict]:
+        """Split a set of connection params on the single attempts to perform.
+    
+        A connection param can perform more than one attempt more than one ``host``
+        is provided.
+    
+        Also perform async resolution of the hostname into hostaddr. Because a host
+        can resolve to more than one address, this can lead to yield more attempts
+        too. Raise `OperationalError` if no host could be resolved.
+    
+        Because the libpq async function doesn't honour the timeout, we need to
+        reimplement the repeated attempts.
+        """
+        last_exc = None
+        attempts = []
+        if prefer_standby := get_param(params, "target_session_attrs") == "prefer-standby":
+            params = {k: v for k, v in params.items() if k != "target_session_attrs"}
+    
+        for attempt in split_attempts(params):
+            try:
+                attempts.extend(await _resolve_hostnames(attempt))
+            except OSError as ex:
+                last_exc = e.OperationalError(
+                    f"failed to resolve host {attempt.get('host')!r}: {ex}"
+                )
+                logger.debug("%s", last_exc)
+    
+        if not attempts:
+            assert last_exc
+            # We couldn't resolve anything
+>           raise last_exc
+E           psycopg.OperationalError: failed to resolve host 'postgres': [Errno -3] Temporary failure in name resolution
+
+/opt/venv/lib/python3.12/site-packages/psycopg/_conninfo_attempts_async.py:53: OperationalError
+
+The above exception was the direct cause of the following exception:
+
+database_url = 'postgresql+psycopg://ffcore:dummy-not-secret-postgres@postgres:5432/ffcore_test_65ced76cdf49'
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def app(database_url, app_settings):
+        from ffcore.core import db
+        from ffcore.core.config import get_settings
+        from ffcore.main import app
+        from tests.integration.engines import connect_once
+    
+        db.configure(database_url, pooled=False)
+>       asyncio.run(connect_once(db.get_engine()))
+
+tests/integration/conftest.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/engines.py:16: in connect_once
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:210: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3275: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:151: in __init__
+    Connection._handle_dbapi_exception_noconnection(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:2432: in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:149: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3299: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:445: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1324: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:709: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:386: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:671: in __init__
+    self.__connect()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:916: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:912: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/psycopg.py:760: in connect
+    return await_(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:167: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:205: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/psycopg/connection_async.py:116: in connect
+    attempts = await conninfo_attempts_async(params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+params = {'host': 'postgres', 'dbname': 'ffcore_test_65ced76cdf49', 'user': 'ffcore', 'password': 'dummy-not-secret-postgres', ...}
+
+    async def conninfo_attempts_async(params: ConnMapping) -> list[ConnDict]:
+        """Split a set of connection params on the single attempts to perform.
+    
+        A connection param can perform more than one attempt more than one ``host``
+        is provided.
+    
+        Also perform async resolution of the hostname into hostaddr. Because a host
+        can resolve to more than one address, this can lead to yield more attempts
+        too. Raise `OperationalError` if no host could be resolved.
+    
+        Because the libpq async function doesn't honour the timeout, we need to
+        reimplement the repeated attempts.
+        """
+        last_exc = None
+        attempts = []
+        if prefer_standby := get_param(params, "target_session_attrs") == "prefer-standby":
+            params = {k: v for k, v in params.items() if k != "target_session_attrs"}
+    
+        for attempt in split_attempts(params):
+            try:
+                attempts.extend(await _resolve_hostnames(attempt))
+            except OSError as ex:
+                last_exc = e.OperationalError(
+                    f"failed to resolve host {attempt.get('host')!r}: {ex}"
+                )
+                logger.debug("%s", last_exc)
+    
+        if not attempts:
+            assert last_exc
+            # We couldn't resolve anything
+>           raise last_exc
+E           sqlalchemy.exc.OperationalError: (psycopg.OperationalError) failed to resolve host 'postgres': [Errno -3] Temporary failure in name resolution
+E           (Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+/opt/venv/lib/python3.12/site-packages/psycopg/_conninfo_attempts_async.py:53: OperationalError
+____ ERROR at setup of test_trj_203_route_refusal_keeps_route_row[pgvector] ____
+
+self = <sqlalchemy.engine.base.Connection object at 0x7f113914dd00>
+engine = Engine(postgresql+psycopg://ffcore:***@postgres:5432/ffcore_test_65ced76cdf49)
+connection = None, _has_events = None, _allow_revalidate = True
+_allow_autobegin = True
+
+    def __init__(
+        self,
+        engine: Engine,
+        connection: Optional[PoolProxiedConnection] = None,
+        _has_events: Optional[bool] = None,
+        _allow_revalidate: bool = True,
+        _allow_autobegin: bool = True,
+    ):
+        """Construct a new Connection."""
+        self.engine = engine
+        self.dialect = dialect = engine.dialect
+    
+        if connection is None:
+            try:
+>               self._dbapi_connection = engine.raw_connection()
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3299: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:445: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1324: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:709: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:386: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:671: in __init__
+    self.__connect()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:916: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:912: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/psycopg.py:760: in connect
+    return await_(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:167: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:205: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/psycopg/connection_async.py:116: in connect
+    attempts = await conninfo_attempts_async(params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+params = {'host': 'postgres', 'dbname': 'ffcore_test_65ced76cdf49', 'user': 'ffcore', 'password': 'dummy-not-secret-postgres', ...}
+
+    async def conninfo_attempts_async(params: ConnMapping) -> list[ConnDict]:
+        """Split a set of connection params on the single attempts to perform.
+    
+        A connection param can perform more than one attempt more than one ``host``
+        is provided.
+    
+        Also perform async resolution of the hostname into hostaddr. Because a host
+        can resolve to more than one address, this can lead to yield more attempts
+        too. Raise `OperationalError` if no host could be resolved.
+    
+        Because the libpq async function doesn't honour the timeout, we need to
+        reimplement the repeated attempts.
+        """
+        last_exc = None
+        attempts = []
+        if prefer_standby := get_param(params, "target_session_attrs") == "prefer-standby":
+            params = {k: v for k, v in params.items() if k != "target_session_attrs"}
+    
+        for attempt in split_attempts(params):
+            try:
+                attempts.extend(await _resolve_hostnames(attempt))
+            except OSError as ex:
+                last_exc = e.OperationalError(
+                    f"failed to resolve host {attempt.get('host')!r}: {ex}"
+                )
+                logger.debug("%s", last_exc)
+    
+        if not attempts:
+            assert last_exc
+            # We couldn't resolve anything
+>           raise last_exc
+E           psycopg.OperationalError: failed to resolve host 'postgres': [Errno -3] Temporary failure in name resolution
+
+/opt/venv/lib/python3.12/site-packages/psycopg/_conninfo_attempts_async.py:53: OperationalError
+
+The above exception was the direct cause of the following exception:
+
+database_url = 'postgresql+psycopg://ffcore:dummy-not-secret-postgres@postgres:5432/ffcore_test_65ced76cdf49'
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def app(database_url, app_settings):
+        from ffcore.core import db
+        from ffcore.core.config import get_settings
+        from ffcore.main import app
+        from tests.integration.engines import connect_once
+    
+        db.configure(database_url, pooled=False)
+>       asyncio.run(connect_once(db.get_engine()))
+
+tests/integration/conftest.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/engines.py:16: in connect_once
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:210: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3275: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:151: in __init__
+    Connection._handle_dbapi_exception_noconnection(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:2432: in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:149: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3299: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:445: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1324: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:709: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:386: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:671: in __init__
+    self.__connect()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:916: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:912: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/psycopg.py:760: in connect
+    return await_(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:167: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:205: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/psycopg/connection_async.py:116: in connect
+    attempts = await conninfo_attempts_async(params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+params = {'host': 'postgres', 'dbname': 'ffcore_test_65ced76cdf49', 'user': 'ffcore', 'password': 'dummy-not-secret-postgres', ...}
+
+    async def conninfo_attempts_async(params: ConnMapping) -> list[ConnDict]:
+        """Split a set of connection params on the single attempts to perform.
+    
+        A connection param can perform more than one attempt more than one ``host``
+        is provided.
+    
+        Also perform async resolution of the hostname into hostaddr. Because a host
+        can resolve to more than one address, this can lead to yield more attempts
+        too. Raise `OperationalError` if no host could be resolved.
+    
+        Because the libpq async function doesn't honour the timeout, we need to
+        reimplement the repeated attempts.
+        """
+        last_exc = None
+        attempts = []
+        if prefer_standby := get_param(params, "target_session_attrs") == "prefer-standby":
+            params = {k: v for k, v in params.items() if k != "target_session_attrs"}
+    
+        for attempt in split_attempts(params):
+            try:
+                attempts.extend(await _resolve_hostnames(attempt))
+            except OSError as ex:
+                last_exc = e.OperationalError(
+                    f"failed to resolve host {attempt.get('host')!r}: {ex}"
+                )
+                logger.debug("%s", last_exc)
+    
+        if not attempts:
+            assert last_exc
+            # We couldn't resolve anything
+>           raise last_exc
+E           sqlalchemy.exc.OperationalError: (psycopg.OperationalError) failed to resolve host 'postgres': [Errno -3] Temporary failure in name resolution
+E           (Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+/opt/venv/lib/python3.12/site-packages/psycopg/_conninfo_attempts_async.py:53: OperationalError
+_____ ERROR at setup of test_trj_203_route_refusal_keeps_route_row[qdrant] _____
+
+self = <sqlalchemy.engine.base.Connection object at 0x7f125426eff0>
+engine = Engine(postgresql+psycopg://ffcore:***@postgres:5432/ffcore_test_65ced76cdf49)
+connection = None, _has_events = None, _allow_revalidate = True
+_allow_autobegin = True
+
+    def __init__(
+        self,
+        engine: Engine,
+        connection: Optional[PoolProxiedConnection] = None,
+        _has_events: Optional[bool] = None,
+        _allow_revalidate: bool = True,
+        _allow_autobegin: bool = True,
+    ):
+        """Construct a new Connection."""
+        self.engine = engine
+        self.dialect = dialect = engine.dialect
+    
+        if connection is None:
+            try:
+>               self._dbapi_connection = engine.raw_connection()
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3299: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:445: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1324: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:709: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:386: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:671: in __init__
+    self.__connect()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:916: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:912: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/psycopg.py:760: in connect
+    return await_(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:167: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:205: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/psycopg/connection_async.py:116: in connect
+    attempts = await conninfo_attempts_async(params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+params = {'host': 'postgres', 'dbname': 'ffcore_test_65ced76cdf49', 'user': 'ffcore', 'password': 'dummy-not-secret-postgres', ...}
+
+    async def conninfo_attempts_async(params: ConnMapping) -> list[ConnDict]:
+        """Split a set of connection params on the single attempts to perform.
+    
+        A connection param can perform more than one attempt more than one ``host``
+        is provided.
+    
+        Also perform async resolution of the hostname into hostaddr. Because a host
+        can resolve to more than one address, this can lead to yield more attempts
+        too. Raise `OperationalError` if no host could be resolved.
+    
+        Because the libpq async function doesn't honour the timeout, we need to
+        reimplement the repeated attempts.
+        """
+        last_exc = None
+        attempts = []
+        if prefer_standby := get_param(params, "target_session_attrs") == "prefer-standby":
+            params = {k: v for k, v in params.items() if k != "target_session_attrs"}
+    
+        for attempt in split_attempts(params):
+            try:
+                attempts.extend(await _resolve_hostnames(attempt))
+            except OSError as ex:
+                last_exc = e.OperationalError(
+                    f"failed to resolve host {attempt.get('host')!r}: {ex}"
+                )
+                logger.debug("%s", last_exc)
+    
+        if not attempts:
+            assert last_exc
+            # We couldn't resolve anything
+>           raise last_exc
+E           psycopg.OperationalError: failed to resolve host 'postgres': [Errno -3] Temporary failure in name resolution
+
+/opt/venv/lib/python3.12/site-packages/psycopg/_conninfo_attempts_async.py:53: OperationalError
+
+The above exception was the direct cause of the following exception:
+
+database_url = 'postgresql+psycopg://ffcore:dummy-not-secret-postgres@postgres:5432/ffcore_test_65ced76cdf49'
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    @pytest.fixture
+    def app(database_url, app_settings):
+        from ffcore.core import db
+        from ffcore.core.config import get_settings
+        from ffcore.main import app
+        from tests.integration.engines import connect_once
+    
+        db.configure(database_url, pooled=False)
+>       asyncio.run(connect_once(db.get_engine()))
+
+tests/integration/conftest.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/engines.py:16: in connect_once
+    async with engine.connect() as connection:
+               ^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/base.py:152: in __aenter__
+    return await self.start(is_ctxmanager=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/engine.py:283: in start
+    await greenlet_spawn(self.sync_engine.connect)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:210: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3275: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:151: in __init__
+    Connection._handle_dbapi_exception_noconnection(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:2432: in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:149: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3299: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:445: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1324: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:709: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:386: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:671: in __init__
+    self.__connect()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:916: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:912: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/psycopg.py:760: in connect
+    return await_(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:167: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:205: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/psycopg/connection_async.py:116: in connect
+    attempts = await conninfo_attempts_async(params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+params = {'host': 'postgres', 'dbname': 'ffcore_test_65ced76cdf49', 'user': 'ffcore', 'password': 'dummy-not-secret-postgres', ...}
+
+    async def conninfo_attempts_async(params: ConnMapping) -> list[ConnDict]:
+        """Split a set of connection params on the single attempts to perform.
+    
+        A connection param can perform more than one attempt more than one ``host``
+        is provided.
+    
+        Also perform async resolution of the hostname into hostaddr. Because a host
+        can resolve to more than one address, this can lead to yield more attempts
+        too. Raise `OperationalError` if no host could be resolved.
+    
+        Because the libpq async function doesn't honour the timeout, we need to
+        reimplement the repeated attempts.
+        """
+        last_exc = None
+        attempts = []
+        if prefer_standby := get_param(params, "target_session_attrs") == "prefer-standby":
+            params = {k: v for k, v in params.items() if k != "target_session_attrs"}
+    
+        for attempt in split_attempts(params):
+            try:
+                attempts.extend(await _resolve_hostnames(attempt))
+            except OSError as ex:
+                last_exc = e.OperationalError(
+                    f"failed to resolve host {attempt.get('host')!r}: {ex}"
+                )
+                logger.debug("%s", last_exc)
+    
+        if not attempts:
+            assert last_exc
+            # We couldn't resolve anything
+>           raise last_exc
+E           sqlalchemy.exc.OperationalError: (psycopg.OperationalError) failed to resolve host 'postgres': [Errno -3] Temporary failure in name resolution
+E           (Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+/opt/venv/lib/python3.12/site-packages/psycopg/_conninfo_attempts_async.py:53: OperationalError
+___ ERROR at teardown of test_trj_203_route_refusal_keeps_route_row[qdrant] ____
+
+    @pytest.fixture(scope="session")
+    def database_url() -> str:
+        admin = make_url(_admin_url())
+        name = f"ffcore_test_{uuid.uuid4().hex[:12]}"
+        plain = admin.set(drivername="postgresql").render_as_string(hide_password=False)
+        with psycopg.connect(plain, autocommit=True) as conn:
+            conn.execute(f'CREATE DATABASE "{name}"')
+        url = admin.set(database=name).render_as_string(hide_password=False)
+        try:
+            subprocess.run(
+                ["alembic", "upgrade", "heads"],
+                cwd=BACKEND,
+                env={**os.environ, "DATABASE_URL": url},
+                check=True,
+                capture_output=True,
+            )
+            yield url
+        finally:
+>           with psycopg.connect(plain, autocommit=True) as conn:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/conftest.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.12/site-packages/psycopg/connection.py:100: in connect
+    attempts = conninfo_attempts(params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+params = {'user': 'ffcore', 'password': 'dummy-not-secret-postgres', 'dbname': 'ffcore', 'host': 'postgres', ...}
+
+    def conninfo_attempts(params: ConnMapping) -> list[ConnDict]:
+        """Split a set of connection params on the single attempts to perform.
+    
+        A connection param can perform more than one attempt more than one ``host``
+        is provided.
+    
+        Also perform async resolution of the hostname into hostaddr. Because a host
+        can resolve to more than one address, this can lead to yield more attempts
+        too. Raise `OperationalError` if no host could be resolved.
+    
+        Because the libpq async function doesn't honour the timeout, we need to
+        reimplement the repeated attempts.
+        """
+        last_exc = None
+        attempts = []
+        if prefer_standby := (
+            get_param(params, "target_session_attrs") == "prefer-standby"
+        ):
+            params = {k: v for k, v in params.items() if k != "target_session_attrs"}
+    
+        for attempt in split_attempts(params):
+            try:
+                attempts.extend(_resolve_hostnames(attempt))
+            except OSError as ex:
+                last_exc = e.OperationalError(
+                    f"failed to resolve host {attempt.get('host')!r}: {ex}"
+                )
+                logger.debug("%s", last_exc)
+    
+        if not attempts:
+            assert last_exc
+            # We couldn't resolve anything
+>           raise last_exc
+E           psycopg.OperationalError: failed to resolve host 'postgres': [Errno -3] Temporary failure in name resolution
+
+/opt/venv/lib/python3.12/site-packages/psycopg/_conninfo_attempts.py:55: OperationalError
+=================================== FAILURES ===================================
+________ test_09_r4_major1_second_exam_waits_and_comes_first_next_tick _________
+
+pg = <psycopg.Connection [IDLE] (host=postgres user=ffcore database=ffcore_test_65ced76cdf49) at 0x7f11afb39910>
+project = UUID('8d282d1f-3116-4677-8442-2fbdaca4ded1')
+database = <module 'ffcore.core.db' from '/work/backend/ffcore/core/db.py'>
+app_settings = Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('**********'), ser...flush_s=60, retention_dry_run=True, retention_audit_drop_enabled=False, retention_batch=5000, alert_service_down_s=300)
+
+    def test_09_r4_major1_second_exam_waits_and_comes_first_next_tick(
+        pg, project, database, app_settings
+    ):
+        import time
+    
+        from ffcore.evaluation.runner import Budget, active_runs
+    
+        first, second = _judged_exam(pg, project, n=1), _judged_exam(pg, project, n=1)
+        pg.execute(
+            "UPDATE eval_runs SET updated_at = now() - interval '1 hour' WHERE id = %s", (first,)
+        )
+        before = pg.execute("SELECT updated_at FROM eval_runs WHERE id = %s", (second,)).fetchone()[0]
+        deadline = time.monotonic() + 0.3 * T  # one tick's deadline, shared by both exams
+>       _advance(database, app_settings, first, judge=_Judge(delay=2.0 * T),
+                 budget=Budget(20, deadline=deadline, call_s=0.05 * T))  # fmt: skip
+
+tests/integration/test_09_advance.py:470: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_09_advance.py:139: in _advance
+    asyncio.run(go())
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/test_09_advance.py:127: in go
+    await advance_eval(
+ffcore/evaluation/runner.py:575: in advance_eval
+    await session.commit()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/session.py:1308: in commit
+    await greenlet_spawn(self.sync_session.commit)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:199: in greenlet_spawn
+    result = context.switch(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:2095: in commit
+    trans.commit(_to_root=True)
+<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction.commit>:2: in commit
+    return target(fn, self, _to_root=_to_root)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py:137: in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:1330: in commit
+    self._prepare_impl()
+<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction._prepare_impl>:2: in _prepare_impl
+    return target(fn, self)
+           ^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py:137: in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:1304: in _prepare_impl
+    self.session.flush()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4543: in flush
+    self._flush(objects)
+<sqlalchemy generated warned() wrapper for sqlalchemy.orm.session.Session._flush>:2: in _flush
+    return target(fn, self, objects=objects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/deprecations.py:281: in warned
+    return fn(*args, **kwargs)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4686: in _flush
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4647: in _flush
+    flush_context.execute()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py:467: in execute
+    rec.execute(self)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py:643: in execute
+    util.preloaded.orm_persistence._save_obj(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py:84: in _save_obj
+    _emit_update_statements(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py:916: in _emit_update_statements
+    c = connection.execute(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1463: in execute
+    return meth(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/sql/elements.py:533: in _execute_on_connection
+    return connection._execute_clauseelement(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1683: in _execute_clauseelement
+    ret = self._execute_context(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1804: in _execute_context
+    conn = self._revalidate_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:690: in _revalidate_connection
+    self._invalid_transaction()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <sqlalchemy.engine.base.Connection object at 0x7f1188edde20>
+
+    def _invalid_transaction(self) -> NoReturn:
+>       raise exc.PendingRollbackError(
+            "Can't reconnect until invalid %stransaction is rolled "
+            "back.  Please rollback() fully before proceeding"
+            % ("savepoint " if self._nested_transaction is not None else ""),
+            code="8s2b",
+        )
+E       sqlalchemy.exc.PendingRollbackError: Can't reconnect until invalid transaction is rolled back.  Please rollback() fully before proceeding (Background on this error at: https://sqlalche.me/e/21/8s2b)
+
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:680: PendingRollbackError
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 20:20:47,248 INFO ffcore.evaluation eval_tick_out_of_time eval_run=e3ffede5-62ef-4b76-95d9-b6d53643b651 item=q1 cuts=1
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.evaluation:runner.py:564 eval_tick_out_of_time eval_run=e3ffede5-62ef-4b76-95d9-b6d53643b651 item=q1 cuts=1
+_____________ test_trj_202_list_keeps_c15_filter_for_admin[qdrant] _____________
+
+self = <sqlalchemy.engine.base.Connection object at 0x7f1129851f10>
+engine = Engine(postgresql+psycopg://ffcore:***@postgres:5432/ffcore_test_65ced76cdf49)
+connection = None, _has_events = None, _allow_revalidate = True
+_allow_autobegin = True
+
+    def __init__(
+        self,
+        engine: Engine,
+        connection: Optional[PoolProxiedConnection] = None,
+        _has_events: Optional[bool] = None,
+        _allow_revalidate: bool = True,
+        _allow_autobegin: bool = True,
+    ):
+        """Construct a new Connection."""
+        self.engine = engine
+        self.dialect = dialect = engine.dialect
+    
+        if connection is None:
+            try:
+>               self._dbapi_connection = engine.raw_connection()
+                                         ^^^^^^^^^^^^^^^^^^^^^^^
+
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3299: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:445: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1324: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:709: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:386: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:671: in __init__
+    self.__connect()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:916: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:912: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/psycopg.py:760: in connect
+    return await_(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:167: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:205: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/psycopg/connection_async.py:116: in connect
+    attempts = await conninfo_attempts_async(params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+params = {'host': 'postgres', 'dbname': 'ffcore_test_65ced76cdf49', 'user': 'ffcore', 'password': 'dummy-not-secret-postgres', ...}
+
+    async def conninfo_attempts_async(params: ConnMapping) -> list[ConnDict]:
+        """Split a set of connection params on the single attempts to perform.
+    
+        A connection param can perform more than one attempt more than one ``host``
+        is provided.
+    
+        Also perform async resolution of the hostname into hostaddr. Because a host
+        can resolve to more than one address, this can lead to yield more attempts
+        too. Raise `OperationalError` if no host could be resolved.
+    
+        Because the libpq async function doesn't honour the timeout, we need to
+        reimplement the repeated attempts.
+        """
+        last_exc = None
+        attempts = []
+        if prefer_standby := get_param(params, "target_session_attrs") == "prefer-standby":
+            params = {k: v for k, v in params.items() if k != "target_session_attrs"}
+    
+        for attempt in split_attempts(params):
+            try:
+                attempts.extend(await _resolve_hostnames(attempt))
+            except OSError as ex:
+                last_exc = e.OperationalError(
+                    f"failed to resolve host {attempt.get('host')!r}: {ex}"
+                )
+                logger.debug("%s", last_exc)
+    
+        if not attempts:
+            assert last_exc
+            # We couldn't resolve anything
+>           raise last_exc
+E           psycopg.OperationalError: failed to resolve host 'postgres': [Errno -3] Temporary failure in name resolution
+
+/opt/venv/lib/python3.12/site-packages/psycopg/_conninfo_attempts_async.py:53: OperationalError
+
+The above exception was the direct cause of the following exception:
+
+world = {'settings': Settings(deploy_profile='llmaas', inference_backend='ollama', offline=False, database_url=SecretStr('****...ect': 'e19dca02-9b2a-4622-9eab-dca874105a6b', 'admin': <starlette.testclient.TestClient object at 0x7f113472cc80>, ...}
+
+    def test_trj_202_list_keeps_c15_filter_for_admin(world):
+>       doc_id = user_only(world)
+                 ^^^^^^^^^^^^^^^^
+
+tests/integration/test_trj_202_admin_manages_acl.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_trj_202_admin_manages_acl.py:23: in user_only
+    drain(w)
+tests/integration/test_04a_review_r1_acl.py:105: in drain
+    asyncio.run(go())
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/test_04a_review_r1_acl.py:96: in go
+    await ingest.ingest_document(
+ffcore/knowledge/ingest.py:855: in ingest_document
+    return await _gold(
+ffcore/knowledge/ingest.py:1173: in _gold
+    return await _chunk_and_publish(
+ffcore/knowledge/ingest.py:1272: in _chunk_and_publish
+    await _set_status(document_id, "failed", f"{exc.code}: vector publication failed")
+ffcore/knowledge/ingest.py:1290: in _set_status
+    await _write_status(document_id, status, error)
+ffcore/knowledge/ingest.py:1295: in _write_status
+    document = await session.get(Document, document_id, with_for_update=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/ext/asyncio/session.py:807: in get
+    return await greenlet_spawn(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:210: in greenlet_spawn
+    result = context.throw(*sys.exc_info())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:3852: in get
+    return self._get_impl(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4039: in _get_impl
+    return db_load_fn(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/loading.py:702: in _load_on_pk_identity
+    session.execute(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:2473: in execute
+    return self._execute_internal(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:2350: in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:2173: in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction._connection_for_bind>:2: in _connection_for_bind
+    return target(fn, self, bind, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/state_changes.py:137: in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/orm/session.py:1203: in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3275: in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:151: in __init__
+    Connection._handle_dbapi_exception_noconnection(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:2432: in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:149: in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py:3299: in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:445: in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:1324: in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:709: in checkout
+    rec = pool._do_get()
+          ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/impl.py:301: in _do_get
+    return self._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:386: in _create_connection
+    return _ConnectionRecord(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:671: in __init__
+    self.__connect()
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:916: in __connect
+    with util.safe_reraise():
+         ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:166: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/pool/base.py:912: in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/create.py:645: in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/engine/default.py:869: in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/psycopg.py:760: in connect
+    return await_(
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:167: in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/util/concurrency.py:205: in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:378: in create
+    cls._handle_exception_no_connection(dbapi, error)
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:409: in _handle_exception_no_connection
+    raise error.with_traceback(exc_info[2])
+/opt/venv/lib/python3.12/site-packages/sqlalchemy/connectors/asyncio.py:376: in create
+    connection = await connection_awaitable
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.12/site-packages/psycopg/connection_async.py:116: in connect
+    attempts = await conninfo_attempts_async(params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+params = {'host': 'postgres', 'dbname': 'ffcore_test_65ced76cdf49', 'user': 'ffcore', 'password': 'dummy-not-secret-postgres', ...}
+
+    async def conninfo_attempts_async(params: ConnMapping) -> list[ConnDict]:
+        """Split a set of connection params on the single attempts to perform.
+    
+        A connection param can perform more than one attempt more than one ``host``
+        is provided.
+    
+        Also perform async resolution of the hostname into hostaddr. Because a host
+        can resolve to more than one address, this can lead to yield more attempts
+        too. Raise `OperationalError` if no host could be resolved.
+    
+        Because the libpq async function doesn't honour the timeout, we need to
+        reimplement the repeated attempts.
+        """
+        last_exc = None
+        attempts = []
+        if prefer_standby := get_param(params, "target_session_attrs") == "prefer-standby":
+            params = {k: v for k, v in params.items() if k != "target_session_attrs"}
+    
+        for attempt in split_attempts(params):
+            try:
+                attempts.extend(await _resolve_hostnames(attempt))
+            except OSError as ex:
+                last_exc = e.OperationalError(
+                    f"failed to resolve host {attempt.get('host')!r}: {ex}"
+                )
+                logger.debug("%s", last_exc)
+    
+        if not attempts:
+            assert last_exc
+            # We couldn't resolve anything
+>           raise last_exc
+E           sqlalchemy.exc.OperationalError: (psycopg.OperationalError) failed to resolve host 'postgres': [Errno -3] Temporary failure in name resolution
+E           (Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+/opt/venv/lib/python3.12/site-packages/psycopg/_conninfo_attempts_async.py:53: OperationalError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-17 21:07:04,892 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 21:07:04,893 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-17 21:07:05,989 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=SecretDecryptError
+2026-12-17 21:07:06,465 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=1221
+2026-12-17 21:07:06,493 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 21:07:06,494 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-17 21:07:06,925 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=SecretDecryptError
+2026-12-17 21:07:07,225 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=SecretDecryptError
+2026-12-17 21:07:07,325 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=457
+2026-12-17 21:07:07,355 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 21:07:07,360 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-17 21:07:08,012 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=SecretDecryptError
+2026-12-17 21:07:08,072 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=SecretDecryptError
+2026-12-17 21:07:08,428 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=588
+2026-12-17 21:07:08,446 INFO ffcore.knowledge.embed model_threads=4 source=torch_default
+2026-12-17 21:07:08,447 INFO ffcore.knowledge.name_masking ingest_name_masking=true service=api: pii_ner masks person names
+2026-12-17 21:07:09,377 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=SecretDecryptError
+2026-12-17 21:07:09,385 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=SecretDecryptError
+2026-12-17 21:07:09,573 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=1 error=SecretDecryptError
+2026-12-17 21:07:09,908 INFO ffcore.access access method=POST path=/api/v1/auth/login status=200 ms=1038
+2026-12-17 21:07:10,064 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=SecretDecryptError
+2026-12-17 21:07:10,194 INFO ffcore.access access method=POST path=/api/v1/projects/e19dca02-9b2a-4622-9eab-dca874105a6b/knowledge-bases status=201 ms=280
+------------------------------ Captured log setup ------------------------------
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=1221
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=SecretDecryptError
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=457
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=SecretDecryptError
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=588
+INFO     ffcore.knowledge.embed:embed.py:123 model_threads=4 source=torch_default
+INFO     ffcore.knowledge.name_masking:name_masking.py:30 ingest_name_masking=true service=api: pii_ner masks person names
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=SecretDecryptError
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:483 litellm_reconcile_failed attempts=3 error=SecretDecryptError
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=1 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/auth/login status=200 ms=1038
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:483 litellm_reconcile_failed attempts=3 error=SecretDecryptError
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/e19dca02-9b2a-4622-9eab-dca874105a6b/knowledge-bases status=201 ms=280
+----------------------------- Captured stderr call -----------------------------
+2026-12-17 21:07:10,485 INFO ffcore.access access method=POST path=/api/v1/projects/e19dca02-9b2a-4622-9eab-dca874105a6b/knowledge-bases/f22cf59b-74b4-491d-9877-f84793db7409/documents status=202 ms=259
+2026-12-17 21:07:10,650 WARNING ffcore.litellm_reconcile litellm_reconcile_retry attempt=2 error=SecretDecryptError
+2026-12-17 21:07:11,933 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=SecretDecryptError
+2026-12-17 21:07:22,738 ERROR ffcore.litellm_reconcile litellm_reconcile_failed attempts=3 error=OperationalError
+------------------------------ Captured log call -------------------------------
+INFO     ffcore.access:logging.py:263 access method=POST path=/api/v1/projects/e19dca02-9b2a-4622-9eab-dca874105a6b/knowledge-bases/f22cf59b-74b4-491d-9877-f84793db7409/documents status=202 ms=259
+WARNING  ffcore.litellm_reconcile:litellm_reconcile.py:487 litellm_reconcile_retry attempt=2 error=SecretDecryptError
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:483 litellm_reconcile_failed attempts=3 error=SecretDecryptError
+ERROR    ffcore.litellm_reconcile:litellm_reconcile.py:483 litellm_reconcile_failed attempts=3 error=OperationalError
+=============================== warnings summary ===============================
+tests/integration/test_04_10_ner_store.py: 9 warnings
+tests/integration/test_10_6_source_progress.py: 11 warnings
+tests/integration/test_16_1_api.py: 21 warnings
+tests/integration/test_16_1_attachments.py: 4 warnings
+tests/integration/test_16_1_r2.py: 10 warnings
+tests/integration/test_16_1_scale.py: 1 warning
+tests/integration/test_16_1_scheduler.py: 10 warnings
+tests/integration/test_16_1_sync.py: 15 warnings
+tests/integration/test_16_2_r2.py: 5 warnings
+tests/integration/test_16_5_minutes_schedule.py: 119 warnings
+tests/integration/test_16_6_long_layer_runs.py: 6 warnings
+tests/integration/test_263_source_text_filter.py: 24 warnings
+tests/integration/test_273_empty_source.py: 2 warnings
+tests/integration/test_320b_parallel_documents.py: 6 warnings
+tests/integration/test_325_ingest_name_masking.py: 10 warnings
+tests/integration/test_f264_monthly_schedule.py: 6 warnings
+  /work/backend/ffcore/sources/scheduler.py:64: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(SyncRun.data_source_id)
+
+tests/integration/test_04a_worker.py::test_04a_upload_job_runs_in_worker
+tests/integration/test_04a_worker.py::test_04a_job_for_missing_row_retries_then_fails_loud
+  /opt/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+tests/integration/test_16_3_2_acl_groups.py::test_16_3_2_acl_groups_lists_every_reported_group_with_counts
+  sys:1: SAWarning: SELECT statement has a cartesian product between FROM element(s) "source_items" and FROM element "g".  Apply join condition(s) between each element to resolve.
+
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: tagMap is deprecated. Please use TAG_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+tests/integration/test_17_3_password.py::test_17_3_password_refused_by_client_is_401[\t]
+  /opt/venv/lib/python3.12/site-packages/pyasn1/codec/ber/encoder.py:952: DeprecationWarning: typeMap is deprecated. Please use TYPE_MAP instead.
+    warnings.warn(f"{attr} is deprecated. Please use {newAttr} instead.", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_09_advance.py::test_09_r4_major1_second_exam_waits_and_comes_first_next_tick
+FAILED tests/integration/test_trj_202_admin_manages_acl.py::test_trj_202_list_keeps_c15_filter_for_admin[qdrant]
+ERROR tests/integration/test_trj_202_admin_manages_acl.py::test_trj_202_list_keeps_c15_filter_for_admin[qdrant]
+ERROR tests/integration/test_trj_203_single_denied_row.py::test_trj_203_acl_patch_refusal_is_one_row[pgvector]
+ERROR tests/integration/test_trj_203_single_denied_row.py::test_trj_203_acl_patch_refusal_is_one_row[qdrant]
+ERROR tests/integration/test_trj_203_single_denied_row.py::test_trj_203_route_refusal_keeps_route_row[pgvector]
+ERROR tests/integration/test_trj_203_single_denied_row.py::test_trj_203_route_refusal_keeps_route_row[qdrant]
+ERROR tests/integration/test_trj_203_single_denied_row.py::test_trj_203_route_refusal_keeps_route_row[qdrant]
+2 failed, 1890 passed, 42 skipped, 264 warnings, 6 errors in 5373.85s (1:29:33)
+int_llmaas_exit=1

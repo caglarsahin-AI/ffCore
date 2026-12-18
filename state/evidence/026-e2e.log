@@ -1,0 +1,35 @@
+===== e2e HEAD=f9033b1fc6533948cb5d29974e172bc644e41ca8 07:03:59
+== NER weights copy (no network) 07:04:02
+models--akdeniz27--bert-base-turkish-cased-ner
+== A. stack FAKE_EMBED=0 07:04:19
+ Container ffcore-026-sync-worker-1  Healthy
+ Container ffcore-026-mcp-sql-1  Healthy
+ Container ffcore-026-mcp-search-1  Healthy
+== A. seed prompts + superadmin 07:05:51
+2026-12-18 04:06:20,605 WARNING langfuse Prompt 'platform_rules-label:production' not found during refresh, evicting from cache.
+prompts created: ['eval_judge_rubric_v2', 'memory_extract', 'platform_rules']
+prompts already present: -
+superadmin created: a52f8714-e179-4e5f-9d8a-6075f1d3b937
+== A. @model-missing 07:06:43
+ Volume "ffcore-026_e2e_node_modules"  Creating
+ Volume "ffcore-026_e2e_node_modules"  Created
+ Container ffcore-026-postgres-1  Running
+ Container ffcore-026-redis-1  Running
+ Container ffcore-026-fake-oidc-1  Running
+ Container ffcore-026-litellm-1  Running
+ Container ffcore-026-migrate-1  Created
+ Container ffcore-026-backend-1  Running
+ Container ffcore-026-postgres-1  Waiting
+ Container ffcore-026-postgres-1  Waiting
+ Container ffcore-026-postgres-1  Healthy
+ Container ffcore-026-postgres-1  Healthy
+ Container ffcore-026-migrate-1  Starting
+ Container ffcore-026-migrate-1  Started
+ Container ffcore-026-migrate-1  Waiting
+ Container ffcore-026-postgres-1  Waiting
+ Container ffcore-026-redis-1  Waiting
+ Container ffcore-026-litellm-1  Waiting
+ Container ffcore-026-redis-1  Healthy
+ Container ffcore-026-litellm-1  Healthy
+ Container ffcore-026-postgres-1  Healthy
+ Container ffcore-026-migrate-1  Exited

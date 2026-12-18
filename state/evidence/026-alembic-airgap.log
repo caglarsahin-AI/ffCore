@@ -1,0 +1,24 @@
+===== alembic round trip airgap 00:13:13
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+339_0001 (08, 05a, 17, 03c, 04b, 04a, 15, 16, 06b, 11, 14, 05b, 12, 07, 03b, 03a, 06a, 09) (head)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+339_0001 (head)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 339_0001 -> 320b_0001, FOLLOWUP-339: installation_settings
+INFO  [alembic.runtime.migration] Running downgrade 320b_0001 -> 10_0004, 320b: data_sources.parallel_documents (documents of a source worked on at once)
+INFO  [alembic.runtime.migration] Running downgrade 10_0004 -> 10_0003, 04-10: ner_results
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+10_0003
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 10_0003 -> 10_0004, 04-10: ner_results
+INFO  [alembic.runtime.migration] Running upgrade 10_0004 -> 320b_0001, 320b: data_sources.parallel_documents (documents of a source worked on at once)
+INFO  [alembic.runtime.migration] Running upgrade 320b_0001 -> 339_0001, FOLLOWUP-339: installation_settings
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+339_0001 (head)
+alembic_airgap_exit=0

@@ -42,3 +42,6 @@ Paket: 0.2.6-birlesik · (Koordinatör işledi.) Docker daemon yeni konteyner ba
 
 ### T-026-0012 · 2026-12-18 · → koordinator · DURUM
 Paket: 0.2.6-birlesik · (Koordinatör işledi.) Docker yeniden başladı (K-106-0149). Yığın c01cdc93'te down -v + up --no-build --pull never ile temiz; worker döngüsü model_cache'te bge-m3 yok (integration etkilenmez, e2e kendi FAKE_EMBED/NER kopyasıyla). alembic uçta iki profil gidiş-dönüş exit 0, tek head 339_0001; lint exit 0. Sırada hooks, birim+contract ×2, frontend, e2e A/B, ekranlar, TESLİM.
+
+### T-026-0013 · 2026-12-18 · → koordinator · ENGEL
+Paket: 0.2.6-birlesik · (Koordinatör işledi.) Docker yine konteyner başlatamıyor (07:15 probe 90 s rc=124; e2e-run 07:06'dan beri Created). Kendi süreç ve konteynerlerini adıyla temizledi; yığın ayakta. Uç f9033b1f: hooks 476; frontend vitest 548/548, eslint/tsc/check:api 0; birim+contract c01cdc93 llmaas 4274/1F, airgap 4273/2F, hepsi 08t_15 test yalıtımı (yığın ağında 04-10 ner_store önceki satırı döndürüyor); f9033b1f yalnız test dosyası: autouse fixture ile depo ıskalar; 08t_15+04_10_ner_store+325 iki profil 106 geçti. Kalan: e2e A/B, ekranlar, YIĞIN-KAPA, TESLİM.

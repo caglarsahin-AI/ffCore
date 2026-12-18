@@ -1,0 +1,12 @@
+== llmaas (stack network)
+1 file already formatted
+All checks passed!
+........................................................................ [ 67%]
+..................................                                       [100%]
+106 passed in 20.78s
+== airgap (stack network)
+1 file already formatted
+All checks passed!
+........................................................................ [ 67%]
+..................................                                       [100%]
+106 passed in 15.07s
