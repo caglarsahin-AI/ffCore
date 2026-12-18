@@ -605,7 +605,9 @@ converts and its gold takes another: the ingest worker opens up to 2 × 8 + 4 = 
   and no text is embedded twice. Documents in flight beside it do the same, and no new one is
   started, so at most twice the source's `parallel_documents` less one go on this way. Every slice
   gets at least one step further (a document counted, a silver text written or a request
-  answered). An uploaded document of that size goes on in further jobs at the end of the queue.
+  answered); one that did not by then may ask once more. When the embedding service does not
+  answer, that request fails its document (`embedding_failed`), and five in a row end the run
+  (04-8): the slice still ends well before the worker's job limit. An uploaded document of that size goes on in further jobs at the end of the queue.
   The worker log has a line for each stop, `embedding_paused document=<id> stored= left=`.
   **Until such a document is whole, search does not find it**, also in a gold rebuild, where it
   was found before: a document of 9,000 chunks at 0.43 s a chunk takes about seven slices, and
