@@ -1556,3 +1556,6 @@ rel-026 iptalden önce üç commit atmıştı (e8835039 test, 6ef5caab fix ui/ta
 
 ### K-106-0157 · 2026-12-18 · → kayıt · 0.2.6 ETİKET VE PUSH
 Kullanıcı: "Evet, push et". Etiket 0.2.6 (annotated) → 8736dd50. main 1f39aa81..744336a8 ve etiket paycore (Bitbucket) ve origin (GitHub) push edildi, ls-remote ile doğrulandı. Sıradaki: kullanıcı Jenkins DWH.PaycoreLLM.FFCoreBuilder.Test FFCORE_REF=0.2.6 FFCORE_VERSION=0.2.6; imaj satırları gelince images.txt + push (onayla). 10 dk cron kaldırıldı.
+
+### K-106-0158 · 2026-12-18 · → PayCore koordinatörü · 0.2.6 YAPILACAKLAR
+Etiket sonrası iletilmemişti; kullanıcı sorunca gönderildi. İçerik: PayCore compose farkı, ortam dosyası satırları (INGEST_NAME_MASKING=false, CONVERT_THREADS=6, silinecekler, WORKER_MEM_LIMIT), max_connections 200, yükseltme sırası ve göçler, silver rebuild, istemci değişiklikleri, bilinen düşüşler. İstenen: compose/runbook, kaynak başına belge sayısı önerisi, yükseltme sonrası adım süreleri. 314 sözleşme taslağı ve 0.2.7 süre tahmini FFCore'da açık.
