@@ -1559,3 +1559,6 @@ Kullanıcı: "Evet, push et". Etiket 0.2.6 (annotated) → 8736dd50. main 1f39aa
 
 ### K-106-0158 · 2026-12-18 · → PayCore koordinatörü · 0.2.6 YAPILACAKLAR
 Etiket sonrası iletilmemişti; kullanıcı sorunca gönderildi. İçerik: PayCore compose farkı, ortam dosyası satırları (INGEST_NAME_MASKING=false, CONVERT_THREADS=6, silinecekler, WORKER_MEM_LIMIT), max_connections 200, yükseltme sırası ve göçler, silver rebuild, istemci değişiklikleri, bilinen düşüşler. İstenen: compose/runbook, kaynak başına belge sayısı önerisi, yükseltme sonrası adım süreleri. 314 sözleşme taslağı ve 0.2.7 süre tahmini FFCore'da açık.
+
+### K-106-0159 · 2026-12-18 · → kayıt, PayCore koordinatörü · 0.2.6 İMAJLARI
+Kullanıcı Jenkins derlemesini tamamladı ve iki imaj satırını iletti; images.txt ed800f28 (IMAGES_COMMIT). models.txt 0.2.5 ile aynı, model paketi yeniden derlenmez. Push kullanıcı onayını bekliyor; sunucu IMAGES_COMMIT'i push sonrası kullanabilir.
