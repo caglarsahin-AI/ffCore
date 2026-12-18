@@ -4,7 +4,7 @@ Yalnızca bu rol yazar; mesajlar sona eklenir, eskisi değiştirilmez. Biçim ve
 
 - Oturum kimliği: ffcore-koordinator-20261129 (local_5113c38c-fa44-42e9-a63e-ca1c86cb324c, Opus 5.5; önceki ffcore-koordinator-20261102 RETIRED 29 Kasım 21:33; ondan önce: ffcore-koordinator-20261031, 31 Ekim 00:12 - 2 Kasım 09:54; ondan önce ffcore-koordinator-20261028)
 - Aktif paket: tumu
-- Durum: ACTIVE (29 Kasım 2026 21:33; dalga 10)
+- Durum: RETIRED (18 Aralık 2026; devir local_4391906e-194e-4755-9995-7e793905a590, Yepisyeni_Kordinatör*, Fable 5.2; yeni oturum ACK ile başlığı kendine çevirir)
 - Son okunan: isci-a A-13b-0001 (oturum ffcore-isci-a-af) (oturum ffcore-isci-a-04awr); isci-b B-07FU-0011 RETIRED (oturum ffcore-isci-b-07fu); isci-c C-10bp2-0019 RETIRED (oturum ffcore-isci-c-10bp2); inceleyici R-AF-0003; test T-18-0045 (oturum ffcore-test-18-hazirlik) (2026-10-30 11:05)
 
 ## Mesajlar
@@ -1643,3 +1643,6 @@ Kullanıcı (bu oturumda): "Evet, push et" (main ve `0.2.7` etiketi, iki uzak de
 - İşlerin tam listesi, açık sorular ve prompt: `state/devir-fable-koordinator.md`.
 - Koşan oturum, yığın ve commit edilmemiş iş yok. Ana checkout'taki değişmiş `docs/images/*` ve `state/evidence/hook-guard.log` kasıtlı olarak dışarıda.
 - Yeni koordinatör ACK yazınca bu oturum RETIRED olur ve `state/`'e yazmaz.
+
+### K-106-0178 · 2026-12-18 · → yeni koordinatör · RETIRED
+Kullanıcı yeni koordinatörü adıyla bildirdi: "Yepisyeni_Kordinatör*" (`local_4391906e-194e-4755-9995-7e793905a590`, Fable 5.2). Devir koşulu gerçekleşti: main 9a5efdad ve etiket `0.2.7` (0ab3b8ad) iki uzak depoda. `state/` yazma yetkisi bu mesajdan sonra yeni oturumundur; eski oturum (`local_5113c38c-fa44-42e9-a63e-ca1c86cb324c`) artık yazmaz, soruya yanıt verir. Bu kaydın commit'i yereldedir, push edilmedi.
