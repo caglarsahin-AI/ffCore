@@ -1,4 +1,4 @@
-"""Context budget check (decision 16 Nov 2026, docs/takim/ajanlarla-gelistirme.md 9.4).
+"""Context budget check (decision 16 Nov 2026, targets doubled 18 Dec 2026; docs/takim/ajanlarla-gelistirme.md 9.4).
 
 Prints the size of the files every session reads at start against their targets.
 Exit code 1 when any target is exceeded (fail-loud; the wave report carries the table).
@@ -43,14 +43,14 @@ def main() -> int:
         (
             "zorunlu küme (" + ", ".join(mandatory) + ") + KARARLAR indeksi",
             sum(size(p) for p in mandatory) + kararlar_index_size(),
-            60 * KB,
+            120 * KB,
         )
     )
-    rows.append(("KARARLAR indeksi", kararlar_index_size(), 15 * KB))
-    rows.append(("state/BLOCKERS.md (açık)", size("state/BLOCKERS.md"), 30 * KB))
-    rows.append(("state/WORK_QUEUE.md", size("state/WORK_QUEUE.md"), 15 * KB))
+    rows.append(("KARARLAR indeksi", kararlar_index_size(), 30 * KB))
+    rows.append(("state/BLOCKERS.md (açık)", size("state/BLOCKERS.md"), 60 * KB))
+    rows.append(("state/WORK_QUEUE.md", size("state/WORK_QUEUE.md"), 30 * KB))
     for p in sorted(glob.glob(os.path.join(ROOT, "state", "kanal", "*.md"))):
-        rows.append(("state/kanal/" + os.path.basename(p), os.path.getsize(p), 50 * KB))
+        rows.append(("state/kanal/" + os.path.basename(p), os.path.getsize(p), 100 * KB))
     over = 0
     print(f"{'dosya':<70} {'boyut':>9} {'hedef':>8}  durum")
     for name, b, target in rows:

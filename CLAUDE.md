@@ -4,7 +4,7 @@ Kurumsal yapay zekâ platformu: model dışındaki her şey (kapı, bilgi taban�
 
 ## Okuma sırası
 
-**Zorunlu (her oturum, toplam ≤ 60 KB hedefi; bağlam bütçesi kararı 16 Kasım 2026):**
+**Zorunlu (her oturum, toplam ≤ 120 KB hedefi; bağlam bütçesi kararı 16 Kasım 2026, hedefler 18 Aralık 2026):**
 
 0. `FELSEFE.md` (her kuralın üstünde) ve `handbook/FELSEFE_UYGULAMA.md` (her PR planında üç felsefe sorusu)
 1. Bu dosyanın kuralları; `handbook/MULTI_AGENT_PROTOCOL.md` (roller, kanal, tek yazar, arşiv); `handbook/SECURITY_AND_PERMISSIONS.md`
