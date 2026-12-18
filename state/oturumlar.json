@@ -432,6 +432,15 @@
       "ad": "0.2.7 · 347+346 bağımsız inceleme",
       "durum": "RETIRED",
       "kapandi": "2026-12-18"
+    },
+    "local_62fb7c47-ef70-4fd6-9a8e-3345dffb47f4": {
+      "rol": "inceleyici",
+      "paket": "test-olcum",
+      "ad": "Test tekrarı ölçümü (salt okuma)",
+      "acildi": "2026-12-18",
+      "model": "claude-opus-5-5",
+      "durum": "AKTIF",
+      "not": "yalnız okuma; rapor state/evidence/test-olcum-20261218.md; test ve yığın koşmaz"
     }
   }
 }

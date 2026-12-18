@@ -111,3 +111,11 @@ Kullanıcı devralma metnini düzeltti (bu oturumda); KARARLAR "Koordinatör yet
 - Ürün tanımı: AI Agent Platform, AI Governance / AI Control Plane, Enterprise RAG / Knowledge Assistant, AI / LLM Gateway, LLMOps. Hedef: ürünün kullanılabilir, iyi sürümlerini çıkarmak.
 - Yetki: teknik, ortam ve brief kararı yapısal değişiklikse kullanıcıya sorulur; ürün özelliği gibi süreci kısaltan kararlar sorulmadan alınır, gerekçe kaydedilir. Main'e alma, push, etiket ve dış etkili işler sorulmaya devam eder.
 - Düzeltme: K-106-0180 saat damgası hatalı yazıldı (19:40); gerçek saat yaklaşık 18:58.
+
+### K-106-0182 · 2026-12-18 19:31 · → tumu · DURUM
+Paket: 0.2.7 · Cevap: K-106-0177 · Durum: IMPLEMENTED
+Kullanıcı Jenkins derleme çıktısını yapıştırdı; iki imaj satırı deploy/offline/images.txt'e yazıldı.
+- backend sha256:72eac7b5a9eb972989468633743a2ef2295dd0c0564bc8d3efc03f5b19ba3898, frontend sha256:7faec5a067f2cb9b8b787d6b5eacf3a2c3d78f6b932264d8792313d3fc858678.
+- IMAGES_COMMIT 62baae18626f0938934f14eaa7d3526f92e56553 (yerel; 0.2.7 etiketinin torunu). Push kullanıcı onayı bekliyor; PayCore'a bildirim push'tan sonra.
+- Kanıt: test_19_offline.py 16 geçti (state/evidence/027-images-targeted.log); ağsız tek konteyner ffkoord-images-027, --rm ile kapandı, volume açılmadı.
+- Ayrıca test-olcum oturumu açıldı (local_62fb7c47-ef70-4fd6-9a8e-3345dffb47f4, Opus 5.5, yalnız okuma): test tekrarı ve süre ölçümü, rapor state/evidence/test-olcum-20261218.md.
