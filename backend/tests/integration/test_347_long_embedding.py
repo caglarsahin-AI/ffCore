@@ -415,6 +415,60 @@ def test_347_a_rebuild_s_slice_run_again_counts_once(w, pg, monkeypatch, layer):
     assert set(states(pg, w["kb"]).values()) == {("indexed", "")}
 
 
+def cut_after_the_pause(w, monkeypatch, work):
+    """The worker shuts down when the large document was paused, before the slice wrote where it
+    stopped: arq runs the same message again, from the same place."""
+
+    def write(position):
+        raise asyncio.CancelledError()
+
+    async def go():
+        with pytest.raises(asyncio.CancelledError):
+            await work()
+
+    with monkeypatch.context() as patched:
+        patched.setattr(ingest.Position, "write", write)
+        in_worker(w, go)
+
+
+def large_first(pg, w):
+    """The first document of the slice gets a request whatever the time is: it ends half done."""
+    pg.execute(
+        "UPDATE documents SET created_at = created_at - interval '1 hour'"
+        " WHERE kb_id = %s AND filename LIKE '%%b.md'",
+        (w["kb"],),
+    )
+
+
+@pytest.mark.parametrize("full", [False, True])
+def test_347_a_gold_rebuild_cut_after_a_pause_finds_the_document_again(w, pg, monkeypatch, full):
+    loaded(w, monkeypatch)
+    forget(w, pg)
+    work = RebuildJobs(w, "gold", full=full)
+    large_first(pg, w)
+    cut_after_the_pause(w, monkeypatch, lambda: work.work(work.redis.jobs[0]))
+    assert large_status(pg, w) == "embedding"
+    work.rest()
+    assert work.record["status"] == "completed"
+    assert set(states(pg, w["kb"]).values()) == {("indexed", "")}
+
+
+@pytest.mark.parametrize("mode", ["delta", "full"])
+def test_347_a_source_gold_run_cut_after_a_pause_finds_the_document_again(
+    w, pg, monkeypatch, mode
+):
+    source = loaded(w, monkeypatch)
+    forget(w, pg)
+    sync(w, source["id"], layer="gold", mode=mode)
+    large_first(pg, w)
+    cut_after_the_pause(w, monkeypatch, lambda: source_slice(w, w["ingest_queue"].jobs[0][1]))
+    assert large_status(pg, w) == "embedding"
+    slices(w, slice_s=600)
+    run = layer_run(w, source, "gold")
+    assert (run["status"], run["errors"]) == ("completed", [])
+    assert set(states(pg, w["kb"]).values()) == {("indexed", "")}
+
+
 def test_347_a_rebuild_that_meets_the_job_limit_leaves_no_half_document(w, pg, monkeypatch):
     loaded(w, monkeypatch)
     forget(w, pg)

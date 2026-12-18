@@ -227,7 +227,7 @@ def test_10_5_the_counters_go_on_over_the_slices(world, filled, work, monkeypatc
 
 def test_10_5_failed_documents_are_shown(world, filled, work, monkeypatch):
     async def slice_(
-        rows, one, position, slice_s, given_up="timeout", on_progress=None, lanes=None
+        rows, one, position, slice_s, given_up="timeout", on_progress=None, lanes=None, **kwargs
     ):
         report = ingest.ReindexReport(documents=3, failed=2)
         await on_progress(report)
@@ -241,7 +241,7 @@ def test_10_5_failed_documents_are_shown(world, filled, work, monkeypatch):
 
 def test_10_5_a_rebuild_that_breaks_says_so(world, filled, work, monkeypatch):
     async def breaks(
-        rows, one, position, slice_s, given_up="timeout", on_progress=None, lanes=None
+        rows, one, position, slice_s, given_up="timeout", on_progress=None, lanes=None, **kwargs
     ):
         # The stop of 04-8: an error with a code leaves the slice, with the slice's last counts.
         report = ingest.ReindexReport(documents=1)
