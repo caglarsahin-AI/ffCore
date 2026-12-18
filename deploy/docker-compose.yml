@@ -197,6 +197,9 @@ services:
   postgres:
     image: ${REGISTRY_PREFIX}pgvector/pgvector:0.8.1-pg16
     restart: unless-stopped
+    # 346: the FFCore processes open up to 95 connections, LiteLLM its own (docs/kurulum.md,
+    # "Database connections"); Postgres's own default is 100. Wins over an earlier ALTER SYSTEM.
+    command: ["postgres", "-c", "max_connections=${POSTGRES_MAX_CONNECTIONS:-200}"]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER tanımlı değil}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanımlı değil}
