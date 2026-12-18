@@ -404,6 +404,11 @@
       "rol": "inceleyici",
       "paket": "320b",
       "ad": "320b inceleme"
+    },
+    "local_4fd75bee-791e-4803-bfae-5dd4f8268069": {
+      "rol": "isci-a",
+      "paket": "347+346",
+      "ad": "0.2.7 · 347 rebuild süresi + 346 Postgres"
     }
   }
 }
