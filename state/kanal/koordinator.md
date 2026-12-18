@@ -1627,3 +1627,6 @@ Cevap: R-347-0003 REQUEST-CHANGES (B0 M1 m4 N2, uç 2153a53c). Bu turda MAJOR-1 
 
 ### K-106-0174 · 2026-12-18 · → inceleyici, isci-a (w-347) · REVIEW-ISTEK r2
 347 r1 düzeltmesi uç c2c3ea5f (MAJOR-1, MINOR-1). İnceleyici yalnız `2153a53c..c2c3ea5f` farkını okur, koşu yok. w-347 son uç koşularını sürdürür (K-106-0173 madde listesi). Merge: r2 APPROVE + TESLİM temiz (K-106-0166, K-106-0169).
+
+### K-106-0175 · 2026-12-18 · → kayıt · 347+346 r2 APPROVE
+R-347-0004: APPROVE, uç c2c3ea5f (B0 M0 m1). Yalnız fark okundu. Yeni MINOR FOLLOWUP-348'e eklendi: `PRESET=timeout` rebuild'inde worker, belge duraklamadan önce gömme sürerken kapanırsa rebuild `completed`, belge `gated` kalabilir (0.2.6'dan beri, denenmedi). Merge, w-347'nin son uç koşularını bekliyor.

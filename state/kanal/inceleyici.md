@@ -458,3 +458,10 @@ Rapor `state/reviews/347-r1.md` (problar ekte).
 - **MINOR-1 (kanıtlı):** `PRESET` rebuild'i, duraklamadan sonra worker yeniden başlarsa `completed` bitiyor, belge `gated` kalıyor.
 - MINOR-2 iptalde uçuştaki belge (0.2.6'dan), MINOR-3 sert kapanma (okumayla), MINOR-4 `embedding_truncated` işareti.
 - d46e89fb yalnız biçim farkı, aynı bulgular geçerli. Mutasyonlar sonuç vermeden durduruldu. PR notunda düşen test bölümü boş (`@@DUSEN@@`).
+
+### R-347-0004 · 2026-12-18 17:49 · → koordinator · REVIEW-SONUC
+Paket: 347 · Cevap: R-347-0003 · SHA: c2c3ea5f1316e62445cb1f66e475f4448013afc4 · Sonuc: ONAY · Bulgu: B0 M0 m1 N0
+Rapor `state/reviews/347-r2.md`; yalnız fark okundu, hiçbir şey koşulmadı.
+- MAJOR-1 ve MINOR-1 kapandı. En kötü embedding süresi silver ve gold'da 2.400 s (paralel 1 ve 3), yüklemede 1.500 s; sonsuz duraklama yok.
+- **MINOR (0.2.6'dan beri, okumayla):** `PRESET` rebuild'i duraklamadan önce, embedding sürerken kesilirse belge yine `gated` kalabilir. FOLLOWUP-348'e eklenmesi önerilir, merge'i bekletmez.
+- Süren `347-son-*` koşularının sonucu bu onayın içinde değil.
