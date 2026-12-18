@@ -103,7 +103,7 @@ Bu tablo yalnız durumdur (bağlam bütçesi kararı, 16 Kasım 2026). Tam satı
 | 320b | MERGED 9f1ab440 (0.2.6 birleşik dal d65c6ab2, T-026-0014; önceki: READY ec68a638 (R-320b-0001 APPROVE koşullu: P2 yetim süreç birleşik dalda kapanır; docs MINOR'lar birleşik dalda; kalan FOLLOWUP-343); önce CLAIMED (327 teslimini bekler)) | w-320b oturumu (isci-a) | 327 ucundan | K-106-0068 |
 | 337 | MERGED 9f1ab440 (0.2.6 birleşik dal d65c6ab2, T-026-0014; önceki: READY (87e98424, R-337-0002 APPROVE)) | w-337 oturumu (isci-c) | feat/337-donusturucu-sinirlari (10-7 ucundan) | K-106-0085; C-337-0005 TESLİM f866b939 (unit+contract 3871×2, frontend 504, gerçek PDF ölçüsü); K-106-0096; R-337-0001 REQUEST-CHANGES → K-106-0105; C-337-0010 TESLİM r1 87e98424 (int 114 ×2, unit 3874 ×2); K-106-0113; R-337-0002 APPROVE (mutasyon 6/6) → K-106-0117 |
 | 339 | MERGED 9f1ab440 (0.2.6 birleşik dal d65c6ab2, T-026-0014; önceki: READY f7ed8764 (R-339-0003 APPROVE; birleşik dal notları K-106-0129); önce DELIVERED (03393997), inceleme bekler) | w-339 oturumu (isci-b) | feat/339-konsol-cekirdek-payi (f866b939'dan) | K-106-0092; K-106-0093 PLAN-ONAY; K-106-0096; B-339-0004 TESLİM 03393997 (unit 3888/6 → yeniden 199/199 ×2, int 90/2 → 13/13 ×2, vitest 513); K-106-0109 |
-| 347+346 | CLAIMED (0.2.7) | w-347 oturumu (isci-a) | fix/347-rebuild-siniri (main'den) | K-106-0163, K-106-0165 |
+| 347+346 | MERGED cd43992a (0.2.7; uç da478b49, R-347-0005 APPROVE) | w-347 oturumu (isci-a) | fix/347-rebuild-siniri (main'den) | K-106-0163, K-106-0165 |
 
 ## PoC sonrası
 
