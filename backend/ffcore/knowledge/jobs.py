@@ -19,6 +19,10 @@ INGEST_QUEUE = "ingest"
 INGEST_JOB_TIMEOUT_S = 3600
 SLICE_S = 300
 ITEM_TIMEOUT_S = 3000
+# 347: no embedding request starts after this many seconds of a slice; a document that still needs
+# vectors then goes on in the next slice (`embed_group.SliceClock`). Twice the slice: the group of
+# ordinary documents in flight at its end is still embedded. A request may take 900 s.
+EMBED_STOP_S = 2 * SLICE_S
 # A slice that waits in the queue between two others is alive as long as its message: arq keeps
 # one for 24 hours and then drops it (16-6 r1). Data source runs and rebuilds wait alike.
 WAITING_ABANDON_AFTER = timedelta(hours=25)

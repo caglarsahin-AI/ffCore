@@ -10,6 +10,10 @@ The vectors are those of the same model and weights, computed by the same `BgeM3
 (longest first, little padding): only the neighbours of a text in its batch change. A group call
 that fails fails no document: it is logged, and every document then asks for its own texts as
 before, so the error lands on the document whose text causes it (ARCH-06: none is left out).
+
+347: the embedding is part of the slice's time (`SliceClock`). After `jobs.EMBED_STOP_S` no request
+starts; a document that still needs vectors ends in `EmbeddingPaused`. That is no error: what it
+has is stored and the next slice goes on with it.
 """
 
 import asyncio
@@ -34,19 +38,70 @@ log = logging.getLogger("ffcore.knowledge.ingest")
 GROUP_WAIT_S = 60
 
 
+class EmbeddingPaused(Exception):
+    """347: the slice's embedding time is over before this document has all its vectors. Not an
+    error of the document: it is not counted, and the next slice goes on with it."""
+
+    def __init__(self, document_id: uuid.UUID | None = None) -> None:
+        super().__init__("the slice's embedding time is over")
+        self.document_id = document_id
+
+
+@dataclass
+class SliceClock:
+    """The time of one slice (or one upload job), so that it ends before the worker's job limit.
+
+    `progressed`: the slice got somewhere that stays (a document counted, its silver written, a
+    request answered). Until then a request is made whatever the time is: each slice goes on by
+    one step at least, and a service that is away fails its document instead of pausing it for
+    ever."""
+
+    embed_until: float
+    until: float
+    progressed: bool = False
+
+    @classmethod
+    def start(cls) -> "SliceClock":
+        now = time.monotonic()
+        return cls(now + jobs.EMBED_STOP_S, now + jobs.SLICE_S + jobs.ITEM_TIMEOUT_S)
+
+    def may_embed(self) -> bool:
+        return not self.progressed or time.monotonic() < self.embed_until
+
+    def budget(self, seconds: float) -> float:
+        """`seconds`, or what is left of the slice's whole time when that is less."""
+        return max(min(seconds, self.until - time.monotonic()), 0.001)
+
+
 class GroupEmbedClient:
     """An embedding client (`model`, `embed`) that answers from the group's vectors; a text the
-    group does not hold is asked of `client`, alone, like before."""
+    group does not hold is asked of `client`, alone, like before. With a `clock` (347) neither
+    asks once the slice's embedding time is over."""
 
-    def __init__(self, client, settings: Settings):
+    def __init__(self, client, settings: Settings, clock: SliceClock | None = None):
         # EMBED_BATCH_SIZE is at most the request's limit (Settings refuses more at start).
         self.client = client
         self._settings = settings
         self._vectors: dict[str, tuple[list[float], dict[int, float], bool]] = {}
         self._waiting: dict[str, None] = {}
         self.documents: list[uuid.UUID] = []
+        self._texts: dict[uuid.UUID, list[str]] = {}
         self._prepare_s = 0.0
         self.id = _group_id()
+        self.clock = clock
+
+    def may_embed(self) -> bool:
+        return self.clock is None or self.clock.may_embed()
+
+    def held(self, text: str) -> tuple[list[float], dict[int, float], bool] | None:
+        """(dense, sparse, truncated) of a text the group embedded."""
+        return self._vectors.get(text)
+
+    def untouched(self, document_id: uuid.UUID) -> bool:
+        """347: the time is over and none of the document's texts has a vector: there is nothing
+        to make or to store of it in this slice."""
+        texts = self._texts.get(document_id)
+        return bool(texts) and not self.may_embed() and not any(t in self._vectors for t in texts)
 
     @property
     def model(self) -> str:
@@ -59,6 +114,7 @@ class GroupEmbedClient:
     def add(self, document_id: uuid.UUID, texts: list[str], prepare_s: float = 0.0) -> None:
         """The texts one document will ask for; `prepare_s` is what finding them took."""
         self.documents.append(document_id)
+        self._texts[document_id] = texts
         self._prepare_s += prepare_s
         for text in texts:
             if text not in self._vectors:
@@ -82,10 +138,12 @@ class GroupEmbedClient:
         self._waiting.clear()
         began = time.perf_counter()
         for start in range(0, len(texts), self.size):
+            if not self.may_embed():
+                break  # 347: the documents whose texts are left are paused
             part = texts[start : start + self.size]
             requests += 1
             try:
-                result = await self.client.embed(part)
+                result = await self._ask(part)
             except Exception as exc:
                 failed += 1
                 # The type only: the message may hold content.
@@ -115,13 +173,22 @@ class GroupEmbedClient:
         self._vectors.clear()
         self._waiting.clear()
         self.documents = []
+        self._texts = {}
         self._prepare_s = 0.0
         self.id = _group_id()
+
+    async def _ask(self, texts: list[str]) -> Embeddings:
+        result = await self.client.embed(texts)
+        if self.clock is not None:
+            self.clock.progressed = True
+        return result
 
     async def embed(self, texts: list[str]) -> Embeddings:
         missing = list(dict.fromkeys(t for t in texts if t not in self._vectors))
         if missing:
-            result = await self.client.embed(missing)
+            if not self.may_embed():
+                raise EmbeddingPaused()
+            result = await self._ask(missing)
             asked = zip(missing, result.dense, result.sparse, result.truncated, strict=True)
             found = {text: (dense, sparse, cut) for text, dense, sparse, cut in asked}
         else:
@@ -144,6 +211,8 @@ class Later:
     finish: Callable[[], Awaitable[Any]]
     # What finding `texts` took: the group's line shows it (326).
     prepare_s: float = 0.0
+    # 347: its silver was made in this slice; False for a document carried from the one before.
+    fresh: bool = True
 
 
 @dataclass
@@ -172,6 +241,10 @@ async def settle(call: Callable[[], Awaitable[Any]], budget: float) -> Outcome:
     return Outcome(result, seconds=_own(began, held))
 
 
+async def _nothing() -> None:
+    """The second half of an item that is given up."""
+
+
 def _own(began: float, held: "ahead.Budget") -> float:
     return time.monotonic() - began - held.paused
 
@@ -198,7 +271,10 @@ class Window:
     timer is the runner's (`due`): it runs out whichever item in flight is running. When the run
     stops, every item in flight ends its first half and is then given its end (`take`): waiting for
     its gold, given up; ended, recorded. A stop therefore waits for the slowest item in flight. The
-    second halves of a group run `width` at once and are recorded in order."""
+    second halves of a group run `width` at once and are recorded in order.
+
+    347: with the group's `clock`, an item whose vectors do not fit the slice ends in
+    `EmbeddingPaused`; `record` gets that outcome like any other and carries the item."""
 
     def __init__(
         self,
@@ -223,6 +299,8 @@ class Window:
 
     async def _recorded(self, key: Any, outcome: Outcome) -> None:
         self._careful = outcome.error is not None
+        if self.group.clock is not None and not isinstance(outcome.error, EmbeddingPaused):
+            self.group.clock.progressed = True
         await self._record(key, outcome)
 
     async def _given_up(self, key: Any, later: Later) -> None:
@@ -237,6 +315,9 @@ class Window:
             return  # its task was cancelled: the job itself is cut
         if isinstance(outcome.result, Later):
             await self._given_up(key, outcome.result)
+            return
+        if isinstance(outcome.error, EmbeddingPaused):
+            await self._given_up(key, Later(outcome.error.document_id, [], _nothing))
             return
         with contextlib.suppress(Exception):
             await self._record(key, outcome)
@@ -266,6 +347,8 @@ class Window:
     async def put(self, key: Any, outcome: Outcome) -> None:
         if isinstance(outcome.result, Later):
             later = outcome.result
+            if later.fresh and self.group.clock is not None:
+                self.group.clock.progressed = True
             if not self._waiting:
                 self._since = time.monotonic()
             self._waiting.append((key, later, outcome.seconds))
@@ -294,7 +377,14 @@ class Window:
 
         async def finish(entry: tuple[Any, Later, float]) -> Outcome:
             _, later, used = entry
-            outcome = await settle(later.finish, max(jobs.ITEM_TIMEOUT_S - used, 0.001))
+            if self.group.untouched(later.document_id):
+                return Outcome(error=EmbeddingPaused(later.document_id), seconds=used)
+            left = max(jobs.ITEM_TIMEOUT_S - used, 0.001)
+            if self.group.clock is not None:
+                left = self.group.clock.budget(left)
+            outcome = await settle(later.finish, left)
+            if isinstance(outcome.error, EmbeddingPaused):
+                outcome.error.document_id = later.document_id
             outcome.seconds += used
             return outcome
 

@@ -22,6 +22,7 @@ that ended is recorded): none is left half done unsaid.
 """
 
 import asyncio
+import contextlib
 import time
 from collections import deque
 from collections.abc import AsyncIterator, Awaitable, Callable, Hashable, Sequence
@@ -84,6 +85,21 @@ async def my_turn() -> None:
     if turn is None:
         return
     turnstile, index = turn
+    await _untimed(turnstile.wait(index))
+
+
+@contextlib.asynccontextmanager
+async def unhurried(lock: asyncio.Lock) -> AsyncIterator[None]:
+    """347: `lock`, held by the items before this one; the wait for it is not the item's time."""
+    await _untimed(lock.acquire())
+    try:
+        yield
+    finally:
+        lock.release()
+
+
+async def _untimed(wait: Awaitable[Any]) -> None:
+    """`wait` with the item's time limit standing still."""
     held = budget.get()
     limit = held.limit if held is not None else None
     when = limit.when() if limit is not None else None
@@ -91,7 +107,7 @@ async def my_turn() -> None:
         limit.reschedule(None)
     began = time.monotonic()
     try:
-        await turnstile.wait(index)
+        await wait
     finally:
         waited = time.monotonic() - began
         if held is not None:

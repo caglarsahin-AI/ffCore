@@ -16,6 +16,7 @@ from ffcore.core import db
 from ffcore.core.config import get_settings, warn_removed_settings
 from ffcore.core.logging import configure_logging
 from ffcore.knowledge import ahead, ingest, jobs, name_masking, reindex_status
+from ffcore.knowledge.embed_group import EmbeddingPaused, GroupEmbedClient, SliceClock
 from ffcore.knowledge.jobs import get_vector_store
 from ffcore.models.knowledge import Document
 
@@ -79,7 +80,12 @@ def _document_failed(document_id: str):
     return fail
 
 
-async def ingest_document_job(ctx, document_id: str) -> dict:
+async def ingest_document_job(
+    ctx, document_id: str, root: str | None = None, part: int = 0
+) -> dict:
+    """One uploaded document. 347: one whose embedding does not fit the job goes on in a new job at
+    the end of the queue (`root`: the first job's id, `part`: which one this is), from its silver
+    and the vectors it has."""
     from arq import Retry
 
     settings = get_settings()
@@ -90,13 +96,38 @@ async def ingest_document_job(ctx, document_id: str) -> dict:
         if ctx.get("job_try", 1) < MAX_ROW_WAIT_TRIES:
             raise Retry(defer=2)
         raise LookupError(f"document {document_id} not found after {MAX_ROW_WAIT_TRIES} tries")
-    report = await ingest.ingest_document(
-        uuid.UUID(document_id),
-        settings=settings,
-        store=get_vector_store(settings),
-        embed_client=ingest.HttpEmbedClient(settings),
-    )
+    client = GroupEmbedClient(ingest.HttpEmbedClient(settings), settings, SliceClock.start())
+    try:
+        report = await ingest.ingest_document(
+            uuid.UUID(document_id),
+            settings=settings,
+            store=get_vector_store(settings),
+            embed_client=client,
+            resume=part > 0,
+        )
+    except EmbeddingPaused:
+        await _go_on(ctx, settings, document_id, root or ctx["job_id"], part + 1)
+        return {"status": "embedding", "part": part}
     return {"status": report.status, "reused": report.reused, "embedded": report.embedded}
+
+
+async def _go_on(ctx, settings, document_id: str, root: str, part: int) -> None:
+    """The rest of an upload. A fixed id per part, as a rebuild's slices: a job that arq runs again
+    does not queue it twice. A queue that refuses it fails the document, never silently."""
+    try:
+        await ctx["redis"].enqueue_job(
+            "ingest_document_job",
+            document_id,
+            root,
+            part,
+            _job_id=f"{root}:{part}",
+            _queue_name=settings.arq_queue_ingest,
+        )
+    except Exception:
+        async with db.session_scope() as session:
+            await ingest.give_up_carried(session, [uuid.UUID(document_id)])
+            await session.commit()
+        raise
 
 
 async def reindex_job(

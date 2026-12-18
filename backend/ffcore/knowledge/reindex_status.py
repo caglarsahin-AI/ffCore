@@ -107,6 +107,15 @@ def public(record: dict, admin: bool) -> dict:
     return out
 
 
+async def _give_up(session, record: dict) -> dict:
+    """347: the rebuild of this record does not go on. The documents it carried and did not finish
+    are `failed` with `run_stopped`, and counted."""
+    carried = [uuid.UUID(c) for c in record.get("carried", ())]
+    marked = len(await ingest.give_up_carried(session, carried))
+    counts = {name: record[name] + marked for name in ("done", "failed")}
+    return {**record, **counts, "carried": []}
+
+
 async def claim(session, kb_id: uuid.UUID) -> None:
     """Before a rebuild is queued, in the transaction that then writes its record (`queued`):
     the row lock makes a second request wait for the first and then see its record."""
@@ -122,6 +131,7 @@ async def cancel(session, kb_id: uuid.UUID) -> dict:
     now = _now()
     if waiting(record) or not holds_lock(record, datetime.now(UTC)):
         # Nobody works on it: its next job finds the record cancelled when it starts.
+        record = await _give_up(session, record)
         record = {**record, "status": "cancelled", "finished_at": now, "updated_at": now}
     else:
         record = {**record, "cancel_requested": True}
@@ -152,6 +162,8 @@ async def queued(session, kb_id, job_id, layer, full, preset, documents) -> None
     written the job's record already: it stays."""
     current = await _locked(session, kb_id)
     if current is None or current["job_id"] != job_id:
+        if current is not None:
+            await _give_up(session, current)  # an abandoned one: before the new one works
         await _store(session, kb_id, _record(job_id, layer, full, preset, documents, _now()))
 
 
@@ -165,6 +177,7 @@ class Tracker:
         self.began = self.written = time.monotonic()
         self.stop: str | None = None
         self.overtaken_by: str | None = None  # the job whose record took this one's place
+        self.carried: list[str] = []  # 347: what this slice carries to the next one
 
     async def start(self, layer: str, full: bool, preset: str | None, enqueued: datetime) -> None:
         """The first slice. The record may still be the one of an earlier rebuild, when the API
@@ -177,6 +190,8 @@ class Tracker:
                 and datetime.fromisoformat(record["requested_at"]) < enqueued
             ):
                 at = enqueued.isoformat()
+                if record is not None:
+                    await _give_up(session, record)
                 record = _record(self.job_id, layer, full, preset, documents, at)
             if record["job_id"] != self.job_id:
                 self.overtaken_by = record["job_id"]
@@ -200,10 +215,13 @@ class Tracker:
             "done": self.base[0] + report.documents,
             "failed": self.base[1] + report.failed,
         }
+        self.carried = [str(c) for c in report.carried]
 
     async def progress(self, report) -> None:
+        known = set(self.carried)
         self._count(report)
-        if time.monotonic() - self.written >= PROGRESS_S:
+        # A document carried is written at once: whoever ends the rebuild has to know it.
+        if time.monotonic() - self.written >= PROGRESS_S or not known.issuperset(self.carried):
             await self.write()
             self.check()
 
@@ -224,6 +242,12 @@ class Tracker:
                     if record["status"] == "cancelled":
                         changes.pop("status", None)  # cancelled at once: it stays so
                 record = {**record, **self.counts, **changes, "updated_at": _now()}
+                # More than is carried now: the finished ones among them are never touched.
+                record["carried"] = sorted({*record.get("carried", ()), *self.carried})
+                if record["status"] == "completed":
+                    record["carried"] = []
+                elif changes.get("finished_at"):
+                    record = await _give_up(session, record)
                 await _store(session, self.kb_id, record)
                 await session.commit()
         self.written = time.monotonic()

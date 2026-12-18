@@ -50,7 +50,13 @@ from ffcore.core import db
 from ffcore.core.config import Settings
 from ffcore.core.secrets import decrypt_json
 from ffcore.knowledge import ingest, jobs, ner_store, raw_staging, removal
-from ffcore.knowledge.embed_group import GroupEmbedClient, Window, settle
+from ffcore.knowledge.embed_group import (
+    EmbeddingPaused,
+    GroupEmbedClient,
+    SliceClock,
+    Window,
+    settle,
+)
 from ffcore.knowledge.jobs import JobQueue
 from ffcore.knowledge.normalize import storable
 from ffcore.knowledge.vectorstore.base import VectorStore, VectorStoreError
@@ -1115,13 +1121,19 @@ class _Progress:
     at: str = ""  # the last time a slice started or stopped
     previous: str | None = None  # the cursor before this run
     in_a_row: int = 0  # silver: infrastructure errors since the last success (04-8)
+    # 347: the documents whose embedding goes on in the next slice (gold: every one that did in
+    # this run, its position has the exact ones). A run that ends marks the half done among them.
+    carried: list[str] = field(default_factory=list)
 
     @classmethod
     def read(cls, cursor: str | None) -> "_Progress | None":
         return cls(**json.loads(cursor)) if cursor and cursor.startswith("{") else None
 
     def write(self) -> str:
-        return json.dumps(asdict(self))
+        values = asdict(self)
+        if not self.carried:
+            del values["carried"]  # as 0.2.6 wrote it
+        return json.dumps(values)
 
 
 async def _claim_layer(run_id: uuid.UUID) -> tuple[SyncRun, DataSource, _Progress, Stats]:
@@ -1141,6 +1153,8 @@ async def _claim_layer(run_id: uuid.UUID) -> tuple[SyncRun, DataSource, _Progres
         if run.status == "queued":
             # A run that ended without its worker (`run_abandoned`) leaves its progress behind.
             previous = progress.previous if progress else state.cursor
+            if progress is not None:
+                await _give_up_carried(session, progress)
             progress = _Progress(run=str(run.id), previous=previous)
             run.status, run.started_at = "running", _now()
         elif not (
@@ -1160,6 +1174,29 @@ async def _claim_layer(run_id: uuid.UUID) -> tuple[SyncRun, DataSource, _Progres
     return run, source, progress, stats
 
 
+async def _give_up_carried(session, progress: _Progress) -> list[str]:
+    """347: the run does not go on. The documents it carried and did not finish are `failed` with
+    `run_stopped`; their items stay open (`silver_hash`), so the next silver delta takes them.
+    Returns the items' external ids."""
+    marked = await ingest.give_up_carried(session, [uuid.UUID(c) for c in progress.carried])
+    progress.carried = []
+    if not marked:
+        return []
+    statement = select(SourceItem.external_id).where(SourceItem.document_id.in_(marked))
+    return list((await session.scalars(statement.order_by(SourceItem.external_id))).all())
+
+
+async def abandon_carried(session, run: SyncRun) -> None:
+    """347: for a run given up without its worker (`run_abandoned`). The caller commits."""
+    if run.layer == "raw":
+        return
+    state = await _cursor(session, run.data_source_id, run.layer)
+    progress = _Progress.read(state.cursor) if state is not None else None
+    if progress is not None and progress.run == str(run.id):
+        await _give_up_carried(session, progress)
+        state.cursor = progress.write()
+
+
 async def _pause_layer(run: SyncRun, stats: Stats, progress: _Progress) -> bool:
     """The run waits for its next slice: the counters so far are visible, anyone may take it.
     False when it was cancelled meanwhile: it does not wait for its turn only to end."""
@@ -1177,6 +1214,9 @@ async def _pause_layer(run: SyncRun, stats: Stats, progress: _Progress) -> bool:
     return True
 
 
+STOPPED_HALF = "the run ended before the document had all its vectors"
+
+
 async def cancel_waiting(session, run: SyncRun) -> bool:
     """Ends a silver or gold run that waits between two slices; its message is refused later. The
     caller holds the run's row lock and commits. False: a slice is at work (or it is a raw run)."""
@@ -1186,9 +1226,18 @@ async def cancel_waiting(session, run: SyncRun) -> bool:
     progress = _Progress.read(state.cursor) if state is not None else None
     if progress is None or progress.run != str(run.id) or not progress.waiting:
         return False
+    for external_id in await _give_up_carried(session, progress):
+        run.listed += 1
+        run.errors = [*(run.errors or []), _stopped_error(external_id)]
     state.cursor = progress.previous
     run.status, run.ended_at = "cancelled", _now()
     return True
+
+
+def _stopped_error(external_id: str) -> dict:
+    stats = Stats()
+    stats.error(external_id, ingest.RUN_STOPPED, STOPPED_HALF)
+    return stats.errors[0]
 
 
 async def _end_layer(
@@ -1200,6 +1249,10 @@ async def _end_layer(
         else:
             state = await _cursor(session, run.data_source_id, run.layer)
             state.cursor = progress.previous
+        if status != "completed":
+            for external_id in await _give_up_carried(session, progress):
+                stats.listed += 1
+                stats.error(external_id, ingest.RUN_STOPPED, STOPPED_HALF)
         await _finish(run.id, stats, status=status, error=error, session=session)
         await session.commit()
     if status == "completed":
@@ -1318,6 +1371,20 @@ async def _silver_items(source_id: uuid.UUID, full: bool, after: str | None) -> 
     return items
 
 
+async def _carried_items(source_id: uuid.UUID, carried: list[str]) -> list[SourceItem]:
+    """347: the items of the documents the slice before carried, in its order, still to be done."""
+    async with db.session_scope() as session:
+        statement = select(SourceItem).where(
+            SourceItem.data_source_id == source_id,
+            *SILVER_ITEMS,
+            SourceItem.document_id.in_([uuid.UUID(c) for c in carried]),
+            SourceItem.silver_hash.is_distinct_from(SourceItem.content_hash),
+        )
+        items = list((await session.scalars(statement)).all())
+        session.expunge_all()
+    return sorted(items, key=lambda item: carried.index(str(item.document_id)))
+
+
 async def _open_items(source_id: uuid.UUID) -> None:
     """Before a full silver run: every item is open until the run did it, so that the next delta
     takes the rest of a run that was stopped or cancelled (04-8 r1)."""
@@ -1339,13 +1406,33 @@ async def _silver(
     infrastructure errors in a row end the run (04-8). 327: an item's gold waits for the group
     call of the items after it (`Window`); the item is counted when its gold is done, in order.
     When the errors in a row stop the run, the items still waiting are errors `run_stopped`, their
-    documents `failed`, and the items stay open for the next run."""
+    documents `failed`, and the items stay open for the next run. 347: an item whose vectors do
+    not fit the slice is carried: not counted, no error; the next slice goes on with its gold."""
     driver = make_driver(source, settings)
     end = None if slice_s is None else time.monotonic() + slice_s
-    shown = _Shown(run.id)
+    clock = None if slice_s is None else SliceClock.start()
+    shown, again, paused = _Shown(run.id), set(), False
+
+    def passed(item: SourceItem) -> None:
+        # A carried item is behind the run's place already.
+        if item.external_id not in again:
+            progress.after = item.external_id
+
+    def closed(document_id) -> None:
+        if str(document_id) in progress.carried:
+            progress.carried.remove(str(document_id))
 
     async def record(item: SourceItem, outcome) -> None:
+        nonlocal paused
         exc = outcome.error
+        if isinstance(exc, EmbeddingPaused):
+            paused = True
+            if str(exc.document_id) not in progress.carried:
+                progress.carried.append(str(exc.document_id))
+            passed(item)
+            return
+        if item.external_id in again:
+            closed(item.document_id)
         if exc is not None:
             code, infrastructure = ingest.failure(exc)
             if isinstance(exc, SourceError):
@@ -1366,13 +1453,14 @@ async def _silver(
             else:
                 stats.updated += 1
         stats.listed += 1
-        progress.after = item.external_id
+        passed(item)
         await shown(stats)
         if infrastructure and progress.in_a_row >= ingest.MAX_INFRASTRUCTURE_ERRORS:
             raise SourceError(code, f"{progress.in_a_row} documents in a row")
 
     async def abandon(item: SourceItem, later) -> None:
         await ingest.stopped_before_gold(later.document_id)
+        closed(later.document_id)
         stats.error(
             item.external_id,
             ingest.RUN_STOPPED,
@@ -1382,14 +1470,24 @@ async def _silver(
 
     # 320b: up to the source's parallel_documents items at once, counted in their order.
     lane = (source.id, source.parallel_documents)
-    window = Window(GroupEmbedClient(embed_client, settings), record, abandon)
+    window = Window(GroupEmbedClient(embed_client, settings, clock), record, abandon)
 
     async def started(item: SourceItem):
+        options = {"resume": True} if item.external_id in again else {}
+        limit = jobs.ITEM_TIMEOUT_S
         return await settle(
             lambda: _silver_item(
-                item, source, driver, settings, store, window.group, convert, run.started_at
+                item,
+                source,
+                driver,
+                settings,
+                store,
+                window.group,
+                convert,
+                run.started_at,
+                **options,
             ),
-            jobs.ITEM_TIMEOUT_S,
+            limit if clock is None else clock.budget(limit),
         )
 
     try:
@@ -1398,6 +1496,14 @@ async def _silver(
         items = await _silver_items(source.id, run.mode == "full", progress.after)
         if progress.after is None:
             await shown.start(stats, len(items))
+        if progress.carried:
+            carried = await _carried_items(source.id, progress.carried)
+            again = {item.external_id for item in carried}
+            # One that is whole by now (a slice cut after it) is counted without work.
+            whole = len(progress.carried) - len(carried)
+            stats.listed, stats.updated = stats.listed + whole, stats.updated + whole
+            progress.carried = [str(item.document_id) for item in carried]
+            items = carried + [item for item in items if item.external_id not in again]
         runner = window.runner(items, started, lane=lambda _: lane)
         ingest.want_converters(runner.width)
         window.width = runner.width
@@ -1411,7 +1517,7 @@ async def _silver(
                 # The items already begun are finished, then the run stops.
                 cancelled = True
                 runner.stop()
-            elif end is not None and time.monotonic() >= end:
+            elif paused or (end is not None and time.monotonic() >= end):
                 runner.stop()
 
         async with runner:
@@ -1419,20 +1525,30 @@ async def _silver(
         await window.drain()
         if cancelled:
             raise _Cancelled()
-        return runner.stopped
+        return runner.stopped or bool(progress.carried)
     finally:
         await driver.aclose()
 
 
 async def _silver_item(
-    item, source, driver, settings, store, embed_client, convert, since: datetime | None = None
+    item,
+    source,
+    driver,
+    settings,
+    store,
+    embed_client,
+    convert,
+    since: datetime | None = None,
+    *,
+    resume: bool = False,
 ) -> bool:
     """One item into silver and gold; True when it is new: it had no document, or its document
     was made in this run (`since`, the run's start; R-327-0001 MINOR-2: a run cut and taken up
     again finds the document it registered before). A document that ended `failed` or
     `timeout` is raised (04-8). The item is done when the document is, or failed by its own fault:
     a schedule does not convert a broken file again every few minutes. Whatever else stops it
-    leaves the item open for the next delta, also in a full run over an item that was done."""
+    leaves the item open for the next delta, also in a full run over an item that was done.
+    `resume` (347): carried from the slice before; its gold goes on from the silver there is."""
     _refuse_personnel_data(
         source, (item.acl_source or {}).get("space", "default"), item.external_id
     )
@@ -1475,6 +1591,7 @@ async def _silver_item(
                 convert=convert,
                 attachments=names,
                 then=done,
+                resume=resume,
             )
         report = await ingest.ingest_document(
             document_id,
@@ -1580,6 +1697,7 @@ async def _gold(run, source, stats, settings, store, embed_client, progress, sli
         )
 
     async def on_progress(report: ingest.ReindexReport) -> None:
+        progress.carried = sorted({*progress.carried, *(str(c) for c in report.carried)})
         await shown(_with_gold(stats, report, documents))
 
     try:

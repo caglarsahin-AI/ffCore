@@ -123,6 +123,7 @@ async def tick(
             if not await is_abandoned(session, run, now):
                 continue  # a long silver or gold run that goes on in slices (16-6)
             run.status, run.error, run.ended_at = "failed", "run_abandoned", now
+            await engine.abandon_carried(session, run)  # 347
             abandoned += 1
         await session.commit()
         last_started = dict(
