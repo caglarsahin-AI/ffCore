@@ -37,6 +37,7 @@ Jenkins derlemesi push'tan sonra geldiği için derleme kaydı ve PayCore'a tesl
 | 4 | FOLLOWUP-340 | Kaynak koşusu worker kapanışında bekliyor işaretlenmez | K-106-0112 |
 | 5 | FOLLOWUP-336 | Yeniden koşan ilk dilimde `done` sıfırlanır (347 aynı kodu değiştirdi: önce hâlâ geçerli mi) | K-106-0077 |
 | 6 | FOLLOWUP-345 | Tablo kutusu klavyeyle odaklanır. Dal `feat/345-tablo-erisilebilirlik` 85fe7130 hazır; e2e B iki temada gerekli | K-106-0155 |
+| 6a | FOLLOWUP-348 | 347 incelemesinden kalanlar: iptalde yarım belge, sert kapanma, kesik işareti, iki NIT | K-106-0173 |
 | 7 | FOLLOWUP-324, 329, 333, 342, 343, 344 | Test kusurları ve 320b inceleme kalanları | K-106-0052, 0063, 0071, 0142, 0143, 0148 |
 
 PayCore RAG testlerinden çıkan maddeler 0.2.8'e eklenebilir; kullanıcı seçer.

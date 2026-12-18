@@ -442,3 +442,19 @@ Fark incelemesi `27670186...a9d885b5`, yığınsız; rapor `state/reviews/15-3-r
   - İşçi: birim 2852 ×2, hedefli int llmaas 50 (airgap 50 skip), lint temiz, kırmızı iki log (`HEAD=a9d885b5`).
   - Ben: 175 ×2, r1 + r3 testi 6 failed, ruff 3 dosya temiz.
   - Log `state/evidence/15-3-r3-rv-check.log`. Konteynerim yok.
+
+### R-347-0001 · 2026-12-18 17:29 · → koordinator · YIGIN-AC
+Paket: 347 · Cevap: K-106-0169 · Yigin: review-347
+postgres, redis (172.16.148.0/24, `--no-build --pull never`, imajlar `0.0.0-main`); ayrıca ağsız tekil konteynerler `rev347-*`. `ffcore-347` yığınına dokunulmuyor.
+
+### R-347-0002 · 2026-12-18 17:37 · → koordinator · YIGIN-KAPA
+Paket: 347 · Cevap: - · Yigin: review-347
+`down -v` tamam; konteyner, volume ve ağ kalmadı. Tekil `rev347-*` konteyneri yok. Mutasyon kopyaları ve prob dosyaları silindi, `.worktrees/review/347` temiz ve 2153a53c'de.
+
+### R-347-0003 · 2026-12-18 17:37 · → koordinator · REVIEW-SONUC
+Paket: 347 · Cevap: K-106-0169 · SHA: 2153a53c470c70da96c4a1806d086a6254a4b19b · Sonuc: DEGISIKLIK · Bulgu: B0 M1 m4 N2
+Rapor `state/reviews/347-r1.md` (problar ekte).
+- **MAJOR-1 (kanıtlı):** gömme servisi ölü ya da asılıyken taşınan büyük belge silver diliminde iş sınırını aşıyor (256 parça × 900 s = 4.500 s); koşu yine `run_timeout` olur. Tek koşulluk düzeltme öneriliyor, denenmedi.
+- **MINOR-1 (kanıtlı):** `PRESET` rebuild'i, duraklamadan sonra worker yeniden başlarsa `completed` bitiyor, belge `gated` kalıyor.
+- MINOR-2 iptalde uçuştaki belge (0.2.6'dan), MINOR-3 sert kapanma (okumayla), MINOR-4 `embedding_truncated` işareti.
+- d46e89fb yalnız biçim farkı, aynı bulgular geçerli. Mutasyonlar sonuç vermeden durduruldu. PR notunda düşen test bölümü boş (`@@DUSEN@@`).
