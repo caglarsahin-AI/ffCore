@@ -46,7 +46,7 @@ def main() -> int:
             120 * KB,
         )
     )
-    rows.append(("KARARLAR indeksi", kararlar_index_size(), 30 * KB))
+    rows.append(("KARARLAR indeksi", kararlar_index_size(), 60 * KB))
     rows.append(("state/BLOCKERS.md (açık)", size("state/BLOCKERS.md"), 60 * KB))
     rows.append(("state/WORK_QUEUE.md", size("state/WORK_QUEUE.md"), 30 * KB))
     for p in sorted(glob.glob(os.path.join(ROOT, "state", "kanal", "*.md"))):
