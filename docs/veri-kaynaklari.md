@@ -78,6 +78,7 @@ on the reason:
 | The document itself (broken, too slow, too large for the converter, refused by the store) | the converter's code, for example `docling_failed` or `timeout` (an attachment never started: `attachment_budget`); `vector_store_rejected` | leaves it; a new version, a full run or `make reconvert` tries it again |
 | Anything else | `ingest_failed`, `item_timeout` | takes the item again |
 | Converted, waiting for its embedding group when five errors in a row stopped the run (327) | `run_stopped` | takes the item again |
+| Some of its vectors made, the rest left for the next slice when the run was cancelled or ended with an error (347) | `run_stopped` | takes the item again, with the vectors it has |
 
 Five documents in a row that fail for the first reason end the run as `failed` with that code, so
 an outage does not go through the whole source. One success in between starts the count again; a
@@ -94,7 +95,8 @@ embeddings, and an outage of a few documents' length stops the run.
 for about five minutes, then goes to the end of the queue and continues when its turn comes again,
 so uploaded documents are not held up for hours. It stays one run in the history: status `running`,
 with counters and errors that grow while it works, and it ends only after the last one. It may
-take days. One item may take up to 50 minutes; above that it is recorded as `item_timeout` and the
+take days. A document whose embedding does not fit a slice goes on in the next one and is found by
+search again when it is whole (347; docs/bilgi-tabani.md, "Embedding longer than a slice"). One item may take up to 50 minutes in a slice; above that it is recorded as `item_timeout` and the
 run goes on. The next silver run tries the item again; after a gold run start a full gold run. The
 attachments of one document share 20 minutes: those not started by then are recorded as `timeout`
 on the document, which is indexed without them. A run that still meets the worker's limit of one

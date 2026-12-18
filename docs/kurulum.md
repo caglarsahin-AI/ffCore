@@ -158,12 +158,11 @@ Under load each process opens up to this many connections to the `postgres` serv
 That is 95 for the FFCore processes alone, above or near Postgres's default `max_connections` of
 100 once LiteLLM is added; a server over its limit refuses new connections with `too many
 clients`. The peaks rarely meet (the ingest worker needs about 2 per document at once, 6 with the
-default 3), but set the limit with room above the sum, for example 200:
-
-```bash
-docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "ALTER SYSTEM SET max_connections = 200"'
-docker compose restart postgres
-```
+default 3), but the limit needs room above the sum. The compose file therefore starts Postgres
+with `max_connections=200` (346); set `POSTGRES_MAX_CONNECTIONS` in the environment file for
+another value and run `docker compose up -d --wait`. It is given on the command line, so it wins
+over a value set earlier with `ALTER SYSTEM`. With a compose file or a Postgres server of your own,
+set the limit there.
 
 ## Backup
 

@@ -21,14 +21,14 @@ import threading
 import time
 import uuid
 from collections import Counter
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, BinaryIO, Protocol
 
 import yaml
-from sqlalchemy import delete, func, literal, or_, select, tuple_
+from sqlalchemy import and_, delete, func, literal, or_, select, tuple_, update
 
 from ffcore.core import db, installation_settings
 from ffcore.core.config import CONVERT_CPU_LIMIT_FACTOR, Settings, get_settings
@@ -53,7 +53,15 @@ from ffcore.knowledge.convert import pipeline as convert_pipeline
 from ffcore.knowledge.convert.types import CONVERTED, ERROR, TIMEOUT, ConversionResult
 from ffcore.knowledge.convert.workers import Limits, PersistentPool, PoolClosed, ProcessBudget
 from ffcore.knowledge.embed import Embeddings, get_embedder, token_counter
-from ffcore.knowledge.embed_group import GroupEmbedClient, Later, Outcome, Window, settle
+from ffcore.knowledge.embed_group import (
+    EmbeddingPaused,
+    GroupEmbedClient,
+    Later,
+    Outcome,
+    SliceClock,
+    Window,
+    settle,
+)
 from ffcore.knowledge.mail_clean import MAIL_METHODS, Cleaned, MailCleaner
 from ffcore.knowledge.normalize import clean_markdown, normalizer_config_id, storable
 from ffcore.knowledge.store import NewChunk, PgKnowledgeStore, sparse_to_json, text_hash
@@ -355,6 +363,41 @@ async def stopped_before_gold(document_id: uuid.UUID) -> None:
         "failed",
         f"{RUN_STOPPED}: {MAX_INFRASTRUCTURE_ERRORS} errors in a row stopped the run before gold",
     )
+
+
+# 347: a document between silver and a whole gold. A carried one (`EmbeddingPaused`) is in one of
+# these until a later slice finishes it; search does not see it.
+HALF_DONE = ("gated", "chunking", "embedding")
+
+
+async def give_up_carried(session, document_ids) -> list[uuid.UUID]:
+    """347: a run ended, or another took its place, while these documents waited for the rest of
+    their vectors: `failed` with `RUN_STOPPED`, so none stays half done unsaid. One that another
+    job finished or took meanwhile is left alone. Returns the ones marked; the caller commits."""
+    if not document_ids:
+        return []
+    marked = await session.scalars(
+        update(Document)
+        .where(Document.id.in_(list(document_ids)), Document.status.in_(HALF_DONE))
+        .values(
+            status="failed",
+            error=f"{RUN_STOPPED}: the run ended before the document had all its vectors",
+        )
+        .returning(Document.id)
+        .execution_options(synchronize_session=False)
+    )
+    found = list(marked.all())
+    for document_id in found:
+        log.error("ingest document=%s code=%s", document_id, RUN_STOPPED)
+    return found
+
+
+async def half_done(document_id: uuid.UUID) -> tuple[bool, str]:
+    """Whether gold can go on from the document's silver, and its status."""
+    async with db.session_scope() as session:
+        document = await session.get(Document, document_id)
+        going_on = document.status in HALF_DONE and document.silver_path is not None
+        return going_on and document.deleted_at is None, document.status
 
 
 class EmbeddingFailed(RuntimeError):
@@ -838,14 +881,24 @@ async def ingest_document(
     convert: Converter = convert_bounded,
     attachments: list[str] | None = None,
     gold: bool = True,
+    resume: bool = False,
 ) -> IngestReport | None:
     """raw → silver → gold for one document. `attachments`: file names next to the raw file, in
     order; None (a reindex, a queued job) takes the ones the document already has (04-6).
     `gold=False` (327, additive): None when silver is done and gold is still to be made, by the
-    caller (`ingest_in_group`); a report when the document ended before gold."""
+    caller (`ingest_in_group`); a report when the document ended before gold.
+    `resume` (347, additive): the job after one whose embedding was paused. Gold goes on from the
+    silver there is; a document another job took meanwhile is left to that job."""
     own = None if step_timing.current() else step_timing.start(settings, document_id)
     try:
         with step_timing.active(own):
+            if resume:
+                going_on, status = await half_done(document_id)
+                if not going_on:
+                    return IngestReport(document_id, status)
+                return await _gold(
+                    document_id, settings=settings, store=store, embed_client=embed_client
+                )
             report = await _to_silver(
                 document_id,
                 settings=settings,
@@ -856,6 +909,8 @@ async def ingest_document(
             )
             if report is not None or not gold:
                 return report
+            if (clock := getattr(embed_client, "clock", None)) is not None:
+                clock.progressed = True  # 347: the next job goes on from this silver
             return await _gold(
                 document_id, settings=settings, store=store, embed_client=embed_client
             )
@@ -1091,6 +1146,8 @@ async def _embed(client: EmbedClient, texts: list[str]) -> Embeddings:
     try:
         with step_timing.step("embed"):
             return await client.embed(texts)
+    except EmbeddingPaused:
+        raise
     except Exception as exc:
         raise EmbeddingFailed(type(exc).__name__) from exc
 
@@ -1125,26 +1182,31 @@ async def ingest_in_group(
     convert: Converter = convert_bounded,
     attachments: list[str] | None = None,
     then: Callable[[IngestReport], Awaitable] | None = None,
+    resume: bool = False,
 ):
     """327: `ingest_document` in two halves. Silver now; when the document goes on to gold, a
     `Later` with the texts gold will embed, whose `finish` makes gold with the group's vectors.
-    `then` takes the document's report (default: `IngestReport.checked`) and gives the result."""
+    `then` takes the document's report (default: `IngestReport.checked`) and gives the result.
+    `resume` (347): a document carried from the slice before; its silver is not made again."""
 
     async def done(report: IngestReport):
         return await then(report) if then is not None else report.checked()
 
+    resumed = resume and (await half_done(document_id))[0]
     steps = step_timing.start(settings, document_id)
     try:
         with step_timing.active(steps):
-            report = await ingest_document(
-                document_id,
-                settings=settings,
-                store=store,
-                embed_client=group,
-                convert=convert,
-                attachments=attachments,
-                gold=False,
-            )
+            report = None
+            if not resumed:
+                report = await ingest_document(
+                    document_id,
+                    settings=settings,
+                    store=store,
+                    embed_client=group,
+                    convert=convert,
+                    attachments=attachments,
+                    gold=False,
+                )
     except BaseException:
         step_timing.emit(steps)
         raise
@@ -1165,7 +1227,7 @@ async def ingest_in_group(
             step_timing.emit(steps, group.id)
         return await done(report)
 
-    return Later(document_id, texts, finish, prepared)
+    return Later(document_id, texts, finish, prepared, fresh=not resumed)
 
 
 async def _gold(
@@ -1212,15 +1274,58 @@ async def _chunk_and_publish(
         document.status = "embedding"
         todo = [r for r in rows if r.chunk_status != "skipped" and r.text_hash not in reusable]
         vectors: dict[uuid.UUID, tuple[list[float], dict[int, float]]] = {}
-        for start in range(0, len(todo), settings.embed_batch_size):
-            batch = todo[start : start + settings.embed_batch_size]
-            result = await _embed(embed_client, [r.text for r in batch])
-            for row, dense, sparse, cut in zip(
-                batch, result.dense, result.sparse, result.truncated, strict=True
-            ):
-                vectors[row.id] = (dense, sparse)
-                if cut:
-                    row.chunk_status, row.chunk_reason = "flagged", "embedding_truncated"
+
+        def embedded(row, dense, sparse, cut) -> None:
+            vectors[row.id] = (dense, sparse)
+            if cut:
+                row.chunk_status, row.chunk_reason = "flagged", "embedding_truncated"
+
+        # A reused vector brings its sparse weights (04b S2); one written before 04b has none, and
+        # the Qdrant driver needs them: asked for again, never indexed half.
+        bare = [
+            r
+            for r in rows
+            if store.name == "qdrant"
+            and r.chunk_status != "skipped"
+            and r.text_hash in reusable
+            and reusable[r.text_hash][1] is None
+        ]
+        size = settings.embed_batch_size
+        try:
+            for start in range(0, len(todo), size):
+                batch = todo[start : start + size]
+                result = await _embed(embed_client, [r.text for r in batch])
+                for row, *values in zip(
+                    batch, result.dense, result.sparse, result.truncated, strict=True
+                ):
+                    embedded(row, *values)
+            for start in range(0, len(bare), size):
+                batch = bare[start : start + size]
+                result = await _embed(embed_client, [r.text for r in batch])
+                for row, sparse in zip(batch, result.sparse, strict=True):
+                    reusable[row.text_hash] = (reusable[row.text_hash][0], sparse)
+        except EmbeddingPaused:
+            # 347: no request starts any more in this slice. What the group embedded of this
+            # document is kept in its rows, where the next slice finds it by text (D3); the store
+            # gets nothing and the document is not `indexed`, so search does not see a half.
+            held = getattr(embed_client, "held", lambda text: None)
+            for row in todo:
+                if row.id not in vectors and (got := held(row.text)) is not None:
+                    embedded(row, *got)
+            weighed = sum(1 for r in bare if reusable[r.text_hash][1] is not None)
+            if not vectors and not weighed:
+                await session.rollback()  # nothing new: its rows and status stay as they were
+                raise EmbeddingPaused(document_id) from None
+            for row in rows:
+                got = vectors.get(row.id) or reusable.get(row.text_hash)
+                if row.chunk_status != "skipped" and got is not None:
+                    row.embedding, row.sparse = got[0], sparse_to_json(got[1])
+            await session.commit()
+            log.info(
+                "embedding_paused document=%s stored=%d left=%d",
+                document_id, len(vectors) + weighed, len(todo) - len(vectors) + len(bare) - weighed,
+            )  # fmt: skip
+            raise EmbeddingPaused(document_id) from None
         records = []
         for row in rows:
             if row.chunk_status == "skipped":
@@ -1228,8 +1333,6 @@ async def _chunk_and_publish(
             if row.id in vectors:
                 dense, sparse = vectors[row.id]
             else:
-                # A reused vector brings its sparse weights (04b S2); one written before 04b has
-                # none, and the Qdrant driver needs them: re-embedded below, never indexed half.
                 dense, sparse = reusable[row.text_hash]
             row.embedding = dense
             row.sparse = sparse_to_json(sparse)
@@ -1247,18 +1350,6 @@ async def _chunk_and_publish(
                     metadata=dict(document.meta),
                 )
             )
-        if store.name == "qdrant":
-            missing = [i for i, r in enumerate(records) if r.sparse is None]
-            if missing:
-                result = await _embed(
-                    embed_client,
-                    [next(x.text for x in rows if x.id == records[i].chunk_id) for i in missing],
-                )
-                by_id = {x.id: x for x in rows}
-                for i, sparse in zip(missing, result.sparse, strict=True):
-                    rec = records[i]
-                    records[i] = VectorRecord(**{**rec.__dict__, "sparse": sparse})
-                    by_id[rec.chunk_id].sparse = sparse_to_json(sparse)
         reused = sum(1 for row in rows if row.chunk_status != "skipped" and row.id not in vectors)
         # Not searchable yet: search reads only `indexed` documents (review r1 MAJOR-3).
         document.status = "embedding"
@@ -1404,6 +1495,42 @@ class ReindexReport:
     timeouts: list[uuid.UUID] = field(default_factory=list)
     # 04-8: the other documents that failed, with their code. `failed` counts both.
     errors: dict[uuid.UUID, str] = field(default_factory=dict)
+    # 347: the documents that go on in the next slice with the vectors they have; not counted yet.
+    carried: list[uuid.UUID] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Position:
+    """Where the next slice goes on (opaque outside): the documents created up to `until`, after
+    (`created_at`, `document_id`), and before them the `carried` ones (347). Written as 0.2.6 did
+    while nothing is carried."""
+
+    until: datetime
+    created_at: datetime
+    document_id: uuid.UUID
+    in_a_row: int = 0  # infrastructure errors since the last success (04-8)
+    carried: list[uuid.UUID] = field(default_factory=list)
+
+    def write(self) -> str:
+        parts = [self.until.isoformat(), self.created_at.isoformat(), str(self.document_id)]
+        if self.in_a_row or self.carried:
+            parts.append(str(self.in_a_row))
+        if self.carried:
+            parts.append(",".join(str(c) for c in self.carried))
+        return "|".join(parts)
+
+
+def read_position(position: str | None) -> Position | None:
+    if position is None:
+        return None
+    until, created_at, document_id, *more = position.split("|")
+    return Position(
+        datetime.fromisoformat(until),
+        datetime.fromisoformat(created_at),
+        uuid.UUID(document_id),
+        int(more[0]) if more else 0,
+        [uuid.UUID(c) for c in more[1].split(",")] if len(more) > 1 else [],
+    )
 
 
 class ReindexStopped(Exception):
@@ -1461,7 +1588,10 @@ def _silver_scope(
     full: bool,
     preset: str | None = None,
     document_ids: list[uuid.UUID] | None = None,
+    unfinished: Sequence[uuid.UUID] = (),
 ):
+    """`unfinished` (347): the documents this rebuild paused before. A slice that is run again
+    takes the half done ones among them also when the preset no longer selects them."""
     statement = select(Document.id, Document.filename, Document.meta).where(
         Document.kb_id == kb_id, Document.deleted_at.is_(None)
     )
@@ -1470,7 +1600,15 @@ def _silver_scope(
         statement = statement.where(Document.id.in_(document_ids))
     if preset is not None:
         # A preset selects by the problem, whatever the status (an mhtml page may be indexed).
-        return statement.where(_preset_condition(parse_preset(preset)))
+        chosen = _preset_condition(parse_preset(preset))
+        if unfinished:
+            left = and_(
+                Document.id.in_(unfinished),
+                Document.status.in_(HALF_DONE),
+                Document.silver_path.is_not(None),
+            )
+            chosen = or_(chosen, left)
+        return statement.where(chosen)
     if not full:
         # The last three: a worker that died left the document between two states (04-8 r1). The
         # ingest worker does one job at a time; `ingest-raw` beside it waits for the row lock.
@@ -1480,10 +1618,17 @@ def _silver_scope(
 
 
 async def reindex_document_count(
-    kb_id: uuid.UUID, layer: str, full: bool, preset: str | None = None
+    kb_id: uuid.UUID,
+    layer: str,
+    full: bool,
+    preset: str | None = None,
+    unfinished: Sequence[uuid.UUID] = (),
 ) -> int:
     """10-5: how many documents a rebuild of the knowledge base takes, by its own selection."""
-    scope_ = _gold_scope(kb_id, full) if layer == "gold" else _silver_scope(kb_id, full, preset)
+    if layer == "gold":
+        scope_ = _gold_scope(kb_id, full)
+    else:
+        scope_ = _silver_scope(kb_id, full, preset, unfinished=unfinished)
     async with db.session_scope() as session:
         return await session.scalar(select(func.count()).select_from(scope_.subquery()))
 
@@ -1544,8 +1689,10 @@ def _gold_scope(kb_id: uuid.UUID, full: bool):
         Document.kb_id == kb_id,
         Document.deleted_at.is_(None),
         Document.silver_path.is_not(None),
+        # 347: `embedding` in a delta too. A document paused in a slice whose worker then stopped
+        # is in no position yet; the same slice, run again, has to find it.
         Document.status.in_(
-            ("indexed",) if not full else ("indexed", "embedding", "chunking", "failed")
+            ("indexed", "embedding") if not full else ("indexed", "embedding", "chunking", "failed")
         ),
         # 04-8: failed before its gates, so the silver file is of an older version.
         or_(Document.status != "failed", Document.gate1_status.is_not(None)),
@@ -1579,6 +1726,10 @@ async def reindex_gold(
         if document_ids is not None:
             statement = statement.where(Document.id.in_(document_ids))
         rows = (await session.execute(_after(statement, position))).all()
+    # 347: a carried document is `embedding` now, so the full scope, whatever this run takes.
+    carried, gone = await _carried(_gold_scope(kb_id, True), position)
+    rows = carried + [row for row in rows if row not in carried]
+    clock = None if slice_s is None else SliceClock.start()
     order = {row[0]: n for n, row in enumerate(rows)}
     ids = list(order)
     # 320b: several documents may publish at once; each keeps the group it was embedded in.
@@ -1586,7 +1737,8 @@ async def reindex_gold(
     filling = asyncio.Lock()
 
     async def one(document_id: uuid.UUID) -> IngestReport:
-        async with filling:
+        # 347: the wait for the groups before is not this document's time.
+        async with ahead.unhurried(filling):
             group = groups.pop(document_id, None)
             if group is None:
                 # 327: the texts of this document and the next ones in one group call; the
@@ -1594,7 +1746,7 @@ async def reindex_gold(
                 # within this document's time: a next document whose texts do not fit what is
                 # left of the group waits for its own (R-327-0001 MINOR-1), so at most one
                 # request is another's.
-                group = GroupEmbedClient(embed_client, settings)
+                group = GroupEmbedClient(embed_client, settings, clock)
                 for next_id in ids[order[document_id] :]:
                     if group.full():
                         break
@@ -1608,6 +1760,8 @@ async def reindex_gold(
                     groups[next_id] = group
                 groups.pop(document_id, None)
                 await group.flush()
+        if group.untouched(document_id):
+            raise EmbeddingPaused(document_id)  # its layer stays as it was until its turn
         steps = step_timing.start(settings, document_id)
         try:
             with step_timing.active(steps):
@@ -1620,7 +1774,18 @@ async def reindex_gold(
 
     # `failed`: the next full gold rebuild takes the document again.
     lanes = await document_lanes(kb_id)
-    report = await _reindex_slice(rows, one, position, slice_s, "failed", on_progress, lanes=lanes)
+    report = await _reindex_slice(
+        rows,
+        one,
+        position,
+        slice_s,
+        "failed",
+        on_progress,
+        lanes=lanes,
+        clock=clock,
+        carried=[row[0] for row in carried],
+        gone=gone,
+    )
     log.info(
         "reindex gold kb=%s reused=%d embedded=%d failed=%d",
         kb_id, report.reused, report.embedded, report.failed,
@@ -1631,17 +1796,28 @@ async def reindex_gold(
 def _after(statement, position: str | None):
     """The documents a reindex still has to do, in the one order every slice uses. Documents
     created after the first slice are not part of it."""
-    if position is not None:
-        until, created_at, document_id, *_ = position.split("|")
+    if (at := read_position(position)) is not None:
         statement = statement.where(
-            Document.created_at <= datetime.fromisoformat(until),
+            Document.created_at <= at.until,
             tuple_(Document.created_at, Document.id)
             > tuple_(
-                literal(datetime.fromisoformat(created_at), Document.created_at.type),
-                literal(uuid.UUID(document_id), Document.id.type),
+                literal(at.created_at, Document.created_at.type),
+                literal(at.document_id, Document.id.type),
             ),
         )
     return statement.order_by(Document.created_at, Document.id)
+
+
+async def _carried(scope, position: str | None) -> tuple[list, int]:
+    """347: the rows of the documents the slice before carried, in its order, and how many of
+    them need nothing more from this run (deleted, or another job has them)."""
+    at = read_position(position)
+    if at is None or not at.carried:
+        return [], 0
+    async with db.session_scope() as session:
+        rows = (await session.execute(scope.where(Document.id.in_(at.carried)))).all()
+    by_id = {row[0]: row for row in rows}
+    return [by_id[c] for c in at.carried if c in by_id], len(at.carried) - len(by_id)
 
 
 async def _reindex_slice(
@@ -1653,6 +1829,10 @@ async def _reindex_slice(
     on_progress: Callable[[ReindexReport], Awaitable[None]] | None = None,
     group: GroupEmbedClient | None = None,
     lanes: dict[uuid.UUID, ahead.Lane] | None = None,
+    *,
+    clock: SliceClock | None = None,
+    carried: Sequence[uuid.UUID] = (),
+    gone: int = 0,
 ) -> ReindexReport:
     """16-6: `one` for each (id, created_at) row until `slice_s` is over (None: all of them), at
     least once. `report.position` then says where the next call goes on. A document that takes
@@ -1670,14 +1850,33 @@ async def _reindex_slice(
     many of them run at once (`ahead.Ahead`), counted in the order of the rows. A document not in
     it is alone. When the slice is over no more are started; the ones begun are counted first.
     When the errors in a row stop the run, the documents in flight end and are counted too: one
-    waiting for its gold as `RUN_STOPPED`, one that ended as it ended (R-327-0002)."""
+    waiting for its gold as `RUN_STOPPED`, one that ended as it ended (R-327-0002).
+
+    347: a document whose vectors do not fit the slice (`EmbeddingPaused`, `clock`) is not counted
+    and not an error: no more documents are started, the position goes past it and names it in
+    `carried`. `carried` (the argument): the first rows, carried from the slice before; `gone` of
+    them are counted without work. At most 2 x the width - 1 documents are carried."""
     report, end = ReindexReport(), None if slice_s is None else time.monotonic() + slice_s
-    in_a_row = int((position or "").split("|")[3]) if (position or "").count("|") == 3 else 0
+    at = read_position(position)
+    in_a_row = at.in_a_row if at is not None else 0
+    resumed, report.documents, report.carried = set(carried), gone, list(carried)
+    paused = False
 
     async def record(document_id: uuid.UUID, outcome) -> None:
-        nonlocal in_a_row
-        report.documents += 1
+        nonlocal in_a_row, paused
         result, exc = outcome.result, outcome.error
+        if isinstance(exc, EmbeddingPaused):
+            paused = True
+            if document_id not in report.carried:
+                report.carried.append(document_id)
+            if on_progress is not None:
+                await on_progress(report)
+            return
+        if document_id in report.carried:
+            report.carried.remove(document_id)
+        if clock is not None:
+            clock.progressed = True
+        report.documents += 1
         if exc is not None:
             report.failed += 1
             if outcome.expired:
@@ -1706,6 +1905,8 @@ async def _reindex_slice(
 
     async def abandon(row, later) -> None:
         document_id = row[0]
+        if document_id in report.carried:
+            report.carried.remove(document_id)
         report.documents += 1
         report.failed += 1
         report.errors[document_id] = RUN_STOPPED
@@ -1726,7 +1927,8 @@ async def _reindex_slice(
     lanes = lanes or {}
 
     async def started(row) -> Any:
-        return await settle(lambda: one(row[0]), jobs.ITEM_TIMEOUT_S)
+        limit = jobs.ITEM_TIMEOUT_S
+        return await settle(lambda: one(row[0]), limit if clock is None else clock.budget(limit))
 
     window = Window(group, recorded, abandon) if group is not None else None
 
@@ -1743,8 +1945,10 @@ async def _reindex_slice(
 
     async def after(row) -> None:
         nonlocal last
-        last = row
-        if end is not None and runner.remaining and time.monotonic() >= end:
+        if row[0] not in resumed:
+            last = row
+        over = paused or (end is not None and time.monotonic() >= end)
+        if over and runner.remaining:
             runner.stop()
 
     async with runner:
@@ -1755,12 +1959,13 @@ async def _reindex_slice(
             await runner.feed(recorded, after, stopped)
     if window is not None:
         await window.drain()
-    if runner.stopped and last is not None:
-        document_id, created_at = last
-        until = position.split("|")[0] if position else rows[-1][1].isoformat()
-        report.position = f"{until}|{created_at.isoformat()}|{document_id}"
-        if in_a_row:
-            report.position += f"|{in_a_row}"
+    if runner.stopped or report.carried:
+        # Only carried documents were at work: the place among the others stays.
+        document_id, created_at = last or (at.document_id, at.created_at)
+        until = at.until if at is not None else rows[-1][1]
+        report.position = Position(
+            until, created_at, document_id, in_a_row, list(report.carried)
+        ).write()
     return report
 
 
@@ -1778,12 +1983,14 @@ async def reindex_silver(
     position: str | None = None,
     slice_s: float | None = None,
     on_progress: Callable[[ReindexReport], Awaitable[None]] | None = None,
+    unfinished: Sequence[uuid.UUID] = (),
 ) -> ReindexReport:
     """`make reindex LAYER=silver`: reconvert from raw (never the source); then gold. Refused
     as a whole when an M3 personnel-data record is in scope without the flag (r2 NOTE-5).
     With a preset (`make reconvert`) only the documents that problem hit are reconverted.
     `document_ids` (16, additive) narrows the run to a data source's documents. `slice_s` and
-    `position`: see `_reindex_slice` (16-6); the first slice checks the whole scope."""
+    `position`: see `_reindex_slice` (16-6); the first slice checks the whole scope.
+    `unfinished`: see `_silver_scope` (347)."""
     if position is None:
         await check_reindex_silver(
             kb_id,
@@ -1793,15 +2000,25 @@ async def reindex_silver(
             document_ids=document_ids,
         )
     async with db.session_scope() as session:
-        scope = _after(_silver_scope(kb_id, full, preset, document_ids), position)
+        scope = _after(_silver_scope(kb_id, full, preset, document_ids, unfinished), position)
         found = (await session.execute(scope.add_columns(Document.created_at))).all()
         rows = [(row[0], row[-1]) for row in found]
-
-    group = GroupEmbedClient(embed_client, settings)
+    # 347: one that is whole by now (an upload, a slice cut after it) needs nothing more.
+    open_ = _silver_scope(kb_id, True).where(Document.status.not_in(("indexed", "skipped")))
+    again, gone = await _carried(open_.add_columns(Document.created_at), position)
+    carried = [row[0] for row in again]
+    rows = [(row[0], row[-1]) for row in again] + [r for r in rows if r[0] not in carried]
+    clock = None if slice_s is None else SliceClock.start()
+    group = GroupEmbedClient(embed_client, settings, clock)
 
     async def one(document_id: uuid.UUID):
         return await ingest_in_group(
-            document_id, settings=settings, store=store, group=group, convert=convert
+            document_id,
+            settings=settings,
+            store=store,
+            group=group,
+            convert=convert,
+            resume=document_id in carried or document_id in unfinished,
         )
 
     # `timeout`: `make reconvert PRESET=timeout` takes the document again.
@@ -1809,7 +2026,17 @@ async def reindex_silver(
     with ner_store.counting() as counts:
         try:
             return await _reindex_slice(
-                rows, one, position, slice_s, "timeout", on_progress, group=group, lanes=lanes
+                rows,
+                one,
+                position,
+                slice_s,
+                "timeout",
+                on_progress,
+                group=group,
+                lanes=lanes,
+                clock=clock,
+                carried=carried,
+                gone=gone,
             )
         finally:
             log.info("silver_ner kb=%s stored=%d asked=%d", kb_id, counts.stored, counts.asked)
