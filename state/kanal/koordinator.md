@@ -1541,3 +1541,6 @@ Lint adımı 02:19'dan beri duruyordu; rel-026 kök nedeni buldu (T-026-0011). D
 
 ### K-106-0150 · 2026-12-18 · → kullanıcı · DOCKER İKİNCİ KEZ
 e2e Created'da kaldı; rel-026 doğruladı (T-026-0013). Gradle konteynerleri yeniden çalışıyor; kullanıcıdan gradle durdurma ve Docker yeniden başlatma istendi.
+
+### K-106-0152..0153 · 2026-12-18 · → rel-026 · E2E AXE DÜŞÜŞLERİ
+e2e B: 253 geçti, 4 düştü (10c1_6 compare ×2, 10c2_6 retention ×2), hepsi axe `scrollable-region-focusable`; retries 0. rel-026 ilerleme filtresi ✘ satırlarını kaçırmıştı, düzeltildi. Koordinatör tahmini: 0.2.6 frontend bu ekranlara dokunmuyor; 2026-11-29 tam e2e geçti; b4df2d32 (0.2.4, SidebarInset min-w-0) sonrası geniş tablo kaydırma kabı odaklanamıyor → hata 0.2.4'ten beri prod'da. Karar (koordinatör, küçük frontend düzeltmesi): doğrulanırsa 0.2.6'ya girer; ortak kaydırma kabına tabIndex/role/aria-label (metin messages'tan), önce kırmızı vitest, 10c1_6+10c2_6 iki temada yeniden.
