@@ -24,6 +24,7 @@ Kural (16 Kasım 2026): yeni madde ≤ 600 karakter, gerekçe ayrıntısı PR no
 - 2026-12-17 · 0.2.7 kapsamı (son): RAG kullanılabilirliği; 314, sorgu yeniden yazma, 338, 340, 336, test kusurları; kalanı 0.3.0 · [Ürün ve pazar]
 - 2026-12-17 · PLAN 9: zamanlanmış ve webhook tetikleyici kapsama alındı; alt agent ve bağlayıcı SDK kapsam dışı kalır · [Ürün ve pazar] · tersine
 - 2026-12-17 · Kubernetes: çekirdek değişmeden Helm chart + HA belgesi; Compose ana yol kalır · [Ürün ve pazar] · tersine
+- 2026-12-18 · Tam kapı düzeni: iki profil iki yığında paralel, yığınsız testler yanında, ağır yabancı iş durur · [Geliştirme düzeni]
 - (A3, 27 Ekim) PoC'de giriş kalır ama küçülür · [Kimlik ve roller]
 - (A4, 27 Ekim) LiteLLM team/sanal anahtar/`end_user` bütçesi kullanılmaz · [Kimlik ve roller]
 - (A2) API anahtarları, kotalar, retention, uyarılar, bildirim ayarları 03c'dir · [Kimlik ve roller]
@@ -430,6 +431,7 @@ Brief'lerde yazmayan ama planı şekillendiren kararlar. Koordinatör oturumu bu
 - **Paket başına yeni oturum, istisnasız** (29 Ekim 2026, kullanıcı): işçi B'nin 00i→01→02→05a→07'yi tek oturumda sürdürmesi geri alındı; her paket yeni oturumda başlar, "burada devam et" yalnız o paket için ve kullanıcı açıkça söylerse. Koordinatör sormadan sürdürmez.
 - **Koordinatöre karar yetkisi devri** (28 Ekim 2026, kullanıcı: "şu ana kadarki kararları sen alabilirdin; benzerlerini sen al, devam ettir"): koordinatör şu sınıftaki kararları kullanıcıya sormadan alır, KARARLAR'a tarihli yazar ve günlük raporda bildirir: ortam ve araç yerleşimi (ENV-19/20 türü), pinli imaj ve bağımlılık seçimi (DECISION-23 türü, C sınıfı dahil), brief–PLAN çelişkisi ve brief düzeltmesi (DRIFT), örnek veri ve test tasarımı (DECISION-24, 33 madde türü), işçi izinleri ve iş sırası. Kullanıcı bu kararları geri çevirebilir; geri çevrilen karar silinmez, "tersine karar" diye işaretlenir (DOC-18). **Kullanıcıda kalanlar:** secret ve `.env`, `origin` push ve dış sisteme bağlanma, paycoreLLM branch merge'i, donmuş sözleşme kırma (`BREAKING-`), D sınıfı değişiklik, çekirdek kapsamdan özellik çıkarma ya da ekleme, bütçe/donanım/marka/alan adı, M3 ve M4 model-eşik kararları (ölçüm sonrası). Bunlar META-01 biçiminde (A/B/C, önerili) sorulmaya devam eder.
 - **İşçi oturumlarına üçüncü taraf imaj çekme izni** (28 Ekim 2026, kullanıcı): compose'daki pinli imajları çekme ve yerelde çalıştırma izni işçilere verildi; `.env`, secret ve dış sistem kuralları değişmedi.
+- **Tam kapı düzeni** (18 Aralık 2026, kullanıcı; 0.2.7'den itibaren): sürüm ve birleşik dal tam kapısında llmaas ve airgap integration iki ayrı yığında aynı anda koşar (2 yığın, üç yığın sınırı içinde; 0.2.6'da arka arkaya ~3 sa 10 dk). Birim, sözleşme, hook ve frontend yığınsız tek konteynerde (`--network none`) integration'la aynı anda koşar. Kapı başlamadan kullanıcıdan makinedeki ağır yabancı işleri (ör. gradle) durdurması istenir; yük altında Docker DNS zaman aşımı ve zamanlama testi düşüşleri 0.2.6'da sahte hata üretti. Test grubu başına ayrı ajan ya da aynı yığında paralel grup yok: tek Postgres/Qdrant/Redis paylaşılır, hız ajan değil makine kapasitesidir.
 
 ## Reddedilenler (gerekçeli, FELSEFE ARCH-14)
 
