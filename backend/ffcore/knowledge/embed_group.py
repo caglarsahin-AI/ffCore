@@ -74,9 +74,13 @@ class SliceClock:
     def may_embed(self) -> bool:
         return self.in_time() or not (self.progressed or self.late)
 
+    def left(self) -> float:
+        """What is left of the slice's whole time."""
+        return max(self.until - time.monotonic(), 0.001)
+
     def budget(self, seconds: float) -> float:
         """`seconds`, or what is left of the slice's whole time when that is less."""
-        return max(min(seconds, self.until - time.monotonic()), 0.001)
+        return min(seconds, self.left())
 
 
 class GroupEmbedClient:
@@ -188,7 +192,7 @@ class GroupEmbedClient:
             return await self.client.embed(texts)
         self.clock.late = self.clock.late or not self.clock.in_time()
         # No request outlasts the slice, whatever limit the client has of its own.
-        async with asyncio.timeout(self.clock.budget(jobs.INGEST_JOB_TIMEOUT_S)):
+        async with asyncio.timeout(self.clock.left()):
             result = await self.client.embed(texts)
         self.clock.progressed = True
         return result
