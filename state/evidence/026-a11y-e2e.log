@@ -1,0 +1,24 @@
+===== a11y e2e HEAD=6ef5caabb4832db927f43888f082f71467ce9d9b 09:20:46
+== NER weights copy (no network) 09:20:48
+ Network ffcore-026_default  Creating
+ Network ffcore-026_default  Created
+ Volume "ffcore-026_knowledge_storage"  Creating
+ Volume "ffcore-026_knowledge_storage"  Created
+ Volume "ffcore-026_langfuse_postgres_data"  Creating
+ Volume "ffcore-026_langfuse_postgres_data"  Created
+ Volume "ffcore-026_redis_data"  Creating
+ Volume "ffcore-026_redis_data"  Created
+ Volume "ffcore-026_qdrant_data"  Creating
+ Volume "ffcore-026_qdrant_data"  Created
+ Volume "ffcore-026_langfuse_minio_data"  Creating
+ Volume "ffcore-026_langfuse_minio_data"  Created
+ Volume "ffcore-026_model_cache"  Creating
+ Volume "ffcore-026_model_cache"  Created
+ Volume "ffcore-026_langfuse_clickhouse_logs"  Creating
+ Volume "ffcore-026_langfuse_clickhouse_logs"  Created
+ Volume "ffcore-026_postgres_data"  Creating
+ Volume "ffcore-026_postgres_data"  Created
+ Volume "ffcore-026_langfuse_clickhouse_data"  Creating
+ Volume "ffcore-026_langfuse_clickhouse_data"  Created
+models--akdeniz27--bert-base-turkish-cased-ner
+== stack FAKE_EMBED=1 09:21:02

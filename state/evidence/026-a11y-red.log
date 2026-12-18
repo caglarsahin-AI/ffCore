@@ -1,0 +1,213 @@
+===== red vitest HEAD=d65c6ab2 09:17:12
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/work/frontend[39m
+
+ [31m❯[39m tests/unit/test_026_table_scroll_region.test.tsx [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 183[2mms[22m[39m
+[31m     [31m×[31m the scrolling box is a region a keyboard can focus, named from messages in both languages[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m a caller's label names the region instead of the default[39m[32m 153[2mms[22m[39m
+[31m     [31m×[31m the focused region shows a focus ring that follows the theme's ring colour[39m[32m 23[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/unit/test_026_table_scroll_region.test.tsx[2m > [22mtest_026_table_scroll_region[2m > [22mthe scrolling box is a region a keyboard can focus, named from messages in both languages
+[31m[1mAssertionError[22m: en: expected undefined to be truthy[39m
+
+[32m- Expected:[39m
+true
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m tests/unit/test_026_table_scroll_region.test.tsx:[2m34:41[22m[39m
+    [90m 32|[39m   it("the scrolling box is a region a keyboard can focus, named from m…
+    [90m 33|[39m     for (const [locale, messages] of [["en", en], ["tr", tr]] as const…
+    [90m 34|[39m       [34mexpect[39m(messages[33m.[39m[33mUi[39m[33m.[39mtable[33m,[39m locale)[33m.[39m[34mtoBeTruthy[39m()[33m;[39m
+    [90m   |[39m                                         [31m^[39m
+    [90m 35|[39m       [34mrenderTable[39m(locale)[33m;[39m
+    [90m 36|[39m       const region = screen.getByRole("region", { name: messages.Ui.ta…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/test_026_table_scroll_region.test.tsx[2m > [22mtest_026_table_scroll_region[2m > [22ma caller's label names the region instead of the default
+[31m[1mTestingLibraryElementError[22m: Unable to find an accessible element with the role "region" and name "Policies"
+
+Here are the accessible roles:
+
+  table:
+
+  Name "":
+  [36m<table[31m
+    [33mclass[31m=[32m"w-full caption-bottom text-sm"[31m
+    [33mdata-slot[31m=[32m"table"[31m
+    [33mlabel[31m=[32m"Policies"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  [36m<tbody[31m
+    [33mclass[31m=[32m"[&_tr:last-child]:border-0"[31m
+    [33mdata-slot[31m=[32m"table-body"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  row:
+
+  Name "cell":
+  [36m<tr[31m
+    [33mclass[31m=[32m"border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"[31m
+    [33mdata-slot[31m=[32m"table-row"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  cell:
+
+  Name "cell":
+  [36m<td[31m
+    [33mclass[31m=[32m"p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"[31m
+    [33mdata-slot[31m=[32m"table-cell"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"relative w-full overflow-x-auto"[31m
+      [33mdata-slot[31m=[32m"table-container"[31m
+    [36m>[31m
+      [36m<table[31m
+        [33mclass[31m=[32m"w-full caption-bottom text-sm"[31m
+        [33mdata-slot[31m=[32m"table"[31m
+        [33mlabel[31m=[32m"Policies"[31m
+      [36m>[31m
+        [36m<tbody[31m
+          [33mclass[31m=[32m"[&_tr:last-child]:border-0"[31m
+          [33mdata-slot[31m=[32m"table-body"[31m
+        [36m>[31m
+          [36m<tr[31m
+            [33mclass[31m=[32m"border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"[31m
+            [33mdata-slot[31m=[32m"table-row"[31m
+          [36m>[31m
+            [36m<td[31m
+              [33mclass[31m=[32m"p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"[31m
+              [33mdata-slot[31m=[32m"table-cell"[31m
+            [36m>[31m
+              [0mcell[0m
+            [36m</td>[31m
+          [36m</tr>[31m
+        [36m</tbody>[31m
+      [36m</table>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m tests/unit/test_026_table_scroll_region.test.tsx:[2m45:19[22m[39m
+    [90m 43|[39m   it("a caller's label names the region instead of the default", () =>…
+    [90m 44|[39m     [34mrenderTable[39m([32m"en"[39m[33m,[39m en[33m.[39m[33mRetention[39m[33m.[39mpoliciesTitle)[33m;[39m
+    [90m 45|[39m     expect(screen.getByRole("region", { name: en.Retention.policiesTit…
+    [90m   |[39m                   [31m^[39m
+    [90m 46|[39m     expect(screen.queryByRole("region", { name: en.Ui.table })).toBeNu…
+    [90m 47|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/test_026_table_scroll_region.test.tsx[2m > [22mtest_026_table_scroll_region[2m > [22mthe focused region shows a focus ring that follows the theme's ring colour
+[31m[1mTestingLibraryElementError[22m: Unable to find an accessible element with the role "region"
+
+Here are the accessible roles:
+
+  table:
+
+  Name "":
+  [36m<table[31m
+    [33mclass[31m=[32m"w-full caption-bottom text-sm"[31m
+    [33mdata-slot[31m=[32m"table"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  [36m<tbody[31m
+    [33mclass[31m=[32m"[&_tr:last-child]:border-0"[31m
+    [33mdata-slot[31m=[32m"table-body"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  row:
+
+  Name "cell":
+  [36m<tr[31m
+    [33mclass[31m=[32m"border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"[31m
+    [33mdata-slot[31m=[32m"table-row"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+  cell:
+
+  Name "cell":
+  [36m<td[31m
+    [33mclass[31m=[32m"p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"[31m
+    [33mdata-slot[31m=[32m"table-cell"[31m
+  [36m/>[31m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"relative w-full overflow-x-auto"[31m
+      [33mdata-slot[31m=[32m"table-container"[31m
+    [36m>[31m
+      [36m<table[31m
+        [33mclass[31m=[32m"w-full caption-bottom text-sm"[31m
+        [33mdata-slot[31m=[32m"table"[31m
+      [36m>[31m
+        [36m<tbody[31m
+          [33mclass[31m=[32m"[&_tr:last-child]:border-0"[31m
+          [33mdata-slot[31m=[32m"table-body"[31m
+        [36m>[31m
+          [36m<tr[31m
+            [33mclass[31m=[32m"border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted"[31m
+            [33mdata-slot[31m=[32m"table-row"[31m
+          [36m>[31m
+            [36m<td[31m
+              [33mclass[31m=[32m"p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0"[31m
+              [33mdata-slot[31m=[32m"table-cell"[31m
+            [36m>[31m
+              [0mcell[0m
+            [36m</td>[31m
+          [36m</tr>[31m
+        [36m</tbody>[31m
+      [36m</table>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m tests/unit/test_026_table_scroll_region.test.tsx:[2m51:24[22m[39m
+    [90m 49|[39m   it("the focused region shows a focus ring that follows the theme's r…
+    [90m 50|[39m     [34mrenderTable[39m([32m"en"[39m)[33m;[39m
+    [90m 51|[39m     [35mconst[39m cls [33m=[39m screen[33m.[39m[34mgetByRole[39m([32m"region"[39m)[33m.[39mclassName[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 52|[39m     [34mexpect[39m(cls)[33m.[39m[34mtoContain[39m([32m"focus-visible:outline-2"[39m)[33m;[39m
+    [90m 53|[39m     [34mexpect[39m(cls)[33m.[39m[34mtoContain[39m([32m"focus-visible:outline-ring"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m   Start at [22m 06:17:16
+[2m   Duration [22m 1.92s[2m (transform 307ms, setup 0ms, import 589ms, tests 183ms, environment 976ms)[22m
+
+vitest_exit=1

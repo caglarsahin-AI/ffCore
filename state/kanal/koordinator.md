@@ -1550,3 +1550,6 @@ Axe düzeltmesi birleşik dalda (ortak ui/table.tsx kabı scroll-table.tsx kalı
 
 ### K-106-0155 · 2026-12-18 · → rel-026, kayıt · 0.2.6 MAIN + SÜRÜM HAZIRLIĞI
 Kullanıcı: axe düzeltmesi "0.2.7'ye kalsın". rel-026'ya düzeltmeyi durdurma bildirildi; dalda kalan kırmızı test e8835039 main'e alınmadı (0.2.7 başlangıcı). K-106-0138 koşulu sağlandı (bilinen düşüşler kullanıcı kararıyla kabul): main merge 9f1ab440 (--no-ff d65c6ab2). K-106-0139 sürüm hazırlığı: 3f00e7dc docs release girdisi, 8736dd50 .env.example 0.2.6 + images.txt yer tutucu. FOLLOWUP-345 (0.2.7): ortak ui/table.tsx kaydırma kabı odaklanabilir bölge (scroll-table.tsx kalıbı), e2e 10c1_6/10c2_6 axe; 339 koyu ekran görüntüsü kayması; e2e026.sh PIPESTATUS. Etiket ve push kullanıcı onayı bekliyor.
+
+### K-106-0156 · 2026-12-18 · → kayıt · FOLLOWUP-345 DALI
+rel-026 iptalden önce üç commit atmıştı (e8835039 test, 6ef5caab fix ui/table.tsx + Ui.table en/tr, vitest 551/551; 85fe7130 docs). Main'e alınmadı (main d65c6ab2'yi aldı). 0.2.7 için `feat/345-tablo-erisilebilirlik` 85fe7130'da korundu; 0.2.7'de e2e B ve 10c1_6/10c2_6 iki temada, degisiklikler satırı 0.2.6 girdisinin üstüne yeniden. Yığınlar ffcore-026 ve ffcore-026pre kapalı.
