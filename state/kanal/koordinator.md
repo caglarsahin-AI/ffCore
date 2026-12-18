@@ -1584,3 +1584,9 @@ Geçici yol: kaynakta `parallel_documents=1` ve silver'ı veri kaynağından "Al
 ### K-106-0164 · 2026-12-18 · → kayıt · PayCore düzeltme sürümünü bekliyor
 PayCore koordinatörü aktardı (kullanıcının o oturumdaki sözü: "Düzeltmeyi bekle"): FOLLOWUP-347 geçici yolu uygulanmıyor; `confluence-ocr` 685 / 1.197'de, kalan OCR ve PRSIM 2024+ düzeltme sürümüne kadar duruyor. Günlük sayıları gelmeyecek. Sürüm kararı bu oturumda kullanıcıdan bekleniyor.
 Kapsam notu: yalnız süre sınırı koymak yetmeyebilir; gömmesi 3000 s'yi aşan belge (0,43 s/parça ile yaklaşık 7.000 parça) her koşuda `item_timeout` olur ve hiç indekslenmez. PayCore'dan en büyük belgelerin parça sayısı istendi.
+
+### K-106-0165 · 2026-12-18 · → isci-a (w-347) · GÖREV · 0.2.7: FOLLOWUP-347 + 346
+Kullanıcı kararı: dar düzeltme sürümü, numarası 0.2.7 (önceki 0.2.7 kapsamı 0.2.8). Dal `fix/347-rebuild-siniri`, worktree `.worktrees/fix/347-rebuild-siniri`.
+**347 kabul:** (1) hiçbir dilim iş sınırına (3600 s) dayanmaz: gömme süresi sayılır, uçuştaki belgeler dahil; yetişmeyen belge hata sayılmadan sonraki dilime kalır. (2) Gömmesi bir dilime sığmayan belge (9.000 parça, 0,43 s/parça) sonunda indekslenir: yazılan vektörler kaybolmaz, her dilim ilerler. (3) İki yol da kapsanır: bilgi tabanı silver/gold rebuild'i ve kaynak silver/gold koşusu. (4) 04-8 (beş hata), 323 (iptal), 327 (grup) ve 320b (sıra, N=1 ile aynı sonuç) kuralları bozulmaz; yarım belge aramada görünmez. (5) Tek belgenin dönüştürmesi 50 dakikayı aşarsa bugünkü `item_timeout` kalır.
+**346 kabul:** ürün compose'unda Postgres `max_connections` açık varsayılan 200 ile ayarlanabilir; elle `ALTER SYSTEM` adımı belgelerden kalkar; yükseltme notunda komut satırının eski `ALTER SYSTEM` değerini ezdiği ve 0.2.5'e dönüşte boş CPU sınırı notu yer alır.
+Önce PLAN mesajı (tasarım + üç felsefe sorusu), onaydan sonra kod. Test yalnız hedefli; tam kapı son uçta ayrıca koşar.
